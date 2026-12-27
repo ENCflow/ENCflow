@@ -12,7 +12,7 @@ with the same factor and transport formula from the depth and velocity of the ou
 items "Resistance partitioning on steep gravel beds" and "Effective shear stress" of
 [Sediment transport, hillslope and long-term processes](../../../docs/en/users_guide/sediment.md).
 
-In the 7 configurations that carry bed load, the steady rate / capacity is 0.9993–1.0004 (tolerance ±0.5 %). The factor is
+In the 7 configurations that carry bed load, the steady rate / capacity is 0.9995–1.0008 (tolerance ±0.5 %). The factor is
 $`\varphi`$ = 0.880, 0.707 and 0.216 at $`h/D_{84}`$ = 8.65, 4.33 and 1.00, and the effective-shear factor is 0.351. The
 configuration in which $`\varphi\tau_*`$ falls below the critical value ($`h/D_{84}`$ = 0.25) carries no bed load. The
 configuration without partitioning is bit-identical to the reference.
@@ -249,36 +249,36 @@ along the channel. Grey is the tolerance of item 1 (window, 1500 s).
 
 | Configuration | $`\bar h/h_n`$ | $`\bar V\bar h/q`$ | $`h_{\mathrm{out}}`$ (m) | $`\varphi\tau_{*,\mathrm{out}}`$ | Factor | $`q_{\mathrm{run}}`$ (m³/s) | $`q_{\mathrm f}`$ (m³/s) | Item 2 ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| off | 1.0002 | 0.9976 | 0.1902 | 0.5798 | 1 | 0.019476 | 0.019477 | 0.9999 |
-| d044 | 1.0005 | 0.9981 | 0.1905 | 0.4074 | 0.7070 | 0.010130 | 0.010132 | 0.9998 |
-| d19 | 1.0012 | 0.9994 | 0.1906 | 0.1244 | 0.2158 | 0.000656 | 0.000656 | 1.0004 |
+| off | 1.0002 | 0.9976 | 0.1902 | 0.5798 | 1 | 0.019481 | 0.019477 | 1.0002 |
+| d044 | 1.0005 | 0.9981 | 0.1904 | 0.4075 | 0.7068 | 0.010135 | 0.010136 | 0.9999 |
+| d19 | 1.0012 | 0.9994 | 0.1907 | 0.1244 | 0.2159 | 0.000656 | 0.000656 | 1.0000 |
 | d76 | 1.0018 | 1.0001 | 0.1907 | 0.0241 | 0.0419 | 0 | 0 | no bed load |
-| d0 | 1.0002 | 0.9976 | 0.1903 | 0.5087 | 0.8802 | 0.015345 | 0.015356 | 0.9993 |
-| d19_mpm | 1.0012 | 0.9994 | 0.1907 | 0.1244 | 0.2159 | 0.000653 | 0.000653 | 1.0004 |
-| te | 1.0007 | 0.9985 | 0.1906 | 0.5760 | 0.3514 | 0.006766 | 0.006765 | 1.0000 |
-| te_cap | 1.0012 | 0.9995 | 0.1906 | 0.0721 | 1 | 0.001529 | 0.001530 | 0.9998 |
+| d0 | 1.0002 | 0.9976 | 0.1903 | 0.5088 | 0.8802 | 0.015352 | 0.015360 | 0.9995 |
+| d19_mpm | 1.0012 | 0.9994 | 0.1906 | 0.1243 | 0.2158 | 0.000653 | 0.000652 | 1.0008 |
+| te | 1.0007 | 0.9985 | 0.1906 | 0.5760 | 0.3514 | 0.006763 | 0.006764 | 0.9998 |
+| te_cap | 1.0012 | 0.9995 | 0.1907 | 0.0720 | 1 | 0.001526 | 0.001526 | 1.0004 |
 
 The factor column is $`\varphi f_e`$. Item 3 passes with `result/Log.txt` byte-identical, and item 4 passes with all 3
 configurations stopping with their messages.
 
-- The item-2 ratio is 0.9993–1.0004; the largest deviation is −0.07 % in d0, followed by +0.04 % in d19 and d19_mpm.
+- The item-2 ratio is 0.9995–1.0008; the largest deviation is +0.08 % in d19_mpm, followed by −0.05 % in d0.
 - Relative to the capacity of the formula without the factor, the ledger rate is 0.79 times in d0, 0.53 times in d044,
   0.35 times in te, and 0.034 times in d19 (0.053 times in d19_mpm with the MPM formula).
-- Because of the start-up, the mean ledger rate over 0–1500 s is 0.6 % above the steady rate in off. The ledger of d76 is
-  the same 3.41e-5 m³ at 1500 s and 3000 s (moved only during the start-up), and the difference is exactly 0.
+- Because of the start-up, the mean ledger rate over 0–1500 s is 0.7 % above the steady rate in off. The ledger of d76 is
+  the same 3.33e-5 m³ at 1500 s and 3000 s (moved only during the start-up), and the difference is exactly 0.
 - In item 1 the mean depth is within 0.2 % of the normal depth and the discharge within 0.3 %. The coefficient of variation
   of the depth is 0.00025 or less.
-- The largest bed change in the window is 0.70 mm in off at 1500 s (x = 397 m), 0.10 mm in d0 and 0 elsewhere. The value
+- The largest bed change in the window is 0.80 mm in off at 1500 s (x = 400 m), 0.10 mm in d0 and 0 elsewhere. The value
   of off is not the upstream lowering but the tail of the lowering toward the outlet (Fig. 2 (d)). At 3000 s, which is not
-  judged, it is 4.2 mm in off, close to the 5 mm tolerance.
+  judged, it is 4.4 mm in off, close to the 5 mm tolerance.
 - The upstream lowering (where |Δz| > 1 mm) reaches, at 1500 s, x = 163 m in off, 141 m in d0, 111 m in d044, 104 m in te,
-  74 m in te_cap, 33 m in d19 and 31 m in d19_mpm. Counted with |Δz| > 0.01 mm, off reaches 212 m. By 3000 s, off and d0
-  have used up the 2 m mobile layer at the upstream end (in the 3000-s runs the soil-depth limiter acts 2808 times in off
-  and 65 times in d0).
-- The outlet cell drops because of the property of the free-outflow boundary (developer.md §89.22): in off by 3.2 cm at
-  1500 s and 3.3 cm at 3000 s, in d0 by 1.6 cm, and by 0.3 cm or less elsewhere. Since the capacity is evaluated from the
-  outlet depth and velocity at that time, this does not affect item 2.
-- The limit `fluv_dzmax` on the bed change per step acts on 7412 edges in off, 3356 in d0 and 1489 in d044. The counts are
+  74 m in te_cap, 33 m in d19 and 31 m in d19_mpm. Counted with |Δz| > 0.01 mm, off reaches 213 m. By 3000 s, off and d0
+  have used up the 2 m mobile layer at the upstream end (in the 3000-s runs the soil-depth limiter acts 7 times in off
+  and once in d0).
+- The outlet cell drops because of the property of the free-outflow boundary (developer.md §89.22): in off by 3.3 cm at
+  1500 s and 3.4 cm at 3000 s, in d0 by 1.7 cm, and in d044 by 0.4 cm; elsewhere it changes by 0.02 cm or less. Since the
+  capacity is evaluated from the outlet depth and velocity at that time, this does not affect item 2.
+- The limit `fluv_dzmax` on the bed change per step acts on 7323 edges in off, 2985 in d0 and 1731 in d044. The counts are
   the same in the 1500-s and 3000-s runs, so all of it happens before 1500 s.
 - The long profile of the upstream lowering in d19 and d19_mpm has a stepped oscillation over 2–3 cells (Fig. 2 (d),
   x = 15–40 m). It is not judged.
@@ -298,7 +298,7 @@ configurations stopping with their messages.
   effective shear stress to the size fractions, are checked in [test/bedmix](../../bedmix/en/README.md). The paths where the
   factor acts on the toe of bank erosion (`f_berode`) and on the cover capacity of bedrock incision (`f_rockinc`) are not
   checked (only this case and test/bedmix use `f_taupart` in test/).
-- Item 1 is judged at 1500 s only. The bed change in the window at 3000 s is not judged (4.2 mm in off, as above).
+- Item 1 is judged at 1500 s only. The bed change in the window at 3000 s is not judged (4.4 mm in off, as above).
 - The MPI checks cover only the two configurations d19 and te and the regression.
 
 ## How to run

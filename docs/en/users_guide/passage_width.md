@@ -757,11 +757,14 @@ conveyance.
   along the diagonal, by 10 % on the 5 m grid and by 20 to 30 % on the 10 m
   grid (3 % in the sediment reaching the fan, and within 2 s in the arrival
   at the apex).
-- **Split of bedload**: bedload uses the reassignment table of the water as
-  it is. If `fluv_diagratio` differs from `p_diagratio`, the splits disagree
-  and the bedload capacity of a one-cell-wide channel becomes 2.41 times as
-  large. Keep `fluv_diagratio` at its default (the same value as
-  `p_diagratio`) (developer.md §89.4).
+- **Split of bedload**: by default (`fluv_route = 1`) bedload follows the water
+  discharge, so the reassignment of the water acts on the sand as well. The
+  distribution on the geometric passage widths (`fluv_route = 0`) and the
+  direction corrections of 1 use the reassignment table of the water as it is.
+  If `fluv_diagratio` differs from `p_diagratio`, these splits disagree; with
+  `fluv_route = 0` and `fluv_diagratio = 0`, the bedload capacity of a
+  one-cell-wide channel becomes 2.41 times as large. Keep `fluv_diagratio` at
+  its default (the same value as `p_diagratio`) (developer.md §89.4 and §152.10).
 - **Carrying over calibrated values**: changing the reassignment setting
   changes velocities, bed shear stress and sediment run-out. Roughness and
   sediment coefficients calibrated with another setting cannot be used as
@@ -802,9 +805,9 @@ conveyance.
   narrow opening) and look at the differences in the quantities of interest (peak discharge, arrival
   time, maximum velocity, sediment run-out). If the differences are small
   for your purpose, the defaults are fine.
-- **Computations with sediment**: the reassignment also applies to the
-  passage widths of bedload. Calibrate the bed shear stress and sediment
-  transport with the setting you will use.
+- **Computations with sediment**: changing the reassignment setting also
+  changes the distribution of bedload (§7). Calibrate the bed shear stress and
+  sediment transport with the setting you will use.
 
 ### 8.3 What 4 changes in the examples
 
@@ -825,7 +828,7 @@ method.
 | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md) | maximum force on a box in the rows of buildings (no forest, 4 rows, 8 rows) | 113 → 131, 81 → 91, 56 → 61 N | larger (measured 100, 60, 46 N) |
 | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) | maximum level, mean of the 9 points in the harbor | 7.9 → 7.3 cm | larger (measured 9.0 cm) |
 | [levee_breach](../../../examples/levee_breach/en/README.md) | peak discharge through the main breach (15 cells wide) and water into the landside; discharge through the breaches 5 cells and 1 cell wide of the supplement | 630 → 606 m³/s, 4.79 → 4.65 million m³, 138 → 127 m³/s, 34 → 26 m³/s | nothing to compare with |
-| [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | discharge into the one-cell-wide tunnel in the big flood, deposit in the reservoir and its capacity after 5 years | about 270 → about 260 m³/s, 0.28 → 0.32 million m³, 90 → 89 % | nothing to compare with |
+| [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | discharge into the one-cell-wide tunnel in the big flood, deposit in the reservoir and its capacity after 5 years | about 275 → about 260 m³/s, 0.27 → 0.31 million m³, 90 → 89 % | nothing to compare with |
 | [timberyard](../../../examples/timberyard/en/README.md) | largest volume of timber in the town behind a tide wall with open gates | 34,244 → 32,137 m³ | nothing to compare with |
 | [tsunami_town](../../../examples/tsunami_town/en/README.md) | debris deposited in the town behind a seawall with openings | 41,140 → 40,031 m³ | nothing to compare with |
 | the terrain of [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | level just upstream of the dam when 200 m³/s passes through the fully open gate, 2 cells wide (steady trial with water only) | 102.00 → 102.20 m | nothing to compare with |

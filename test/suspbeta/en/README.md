@@ -17,7 +17,7 @@ The equilibrium concentration agrees with the formula within a relative 5.1e-6 a
 3 channels), and the decay rate of the adaptation agrees with the discretised prediction within 3.7e-4. β covers 1.003 to
 73, and the pickup function is evaluated both with and without the damping. The river formula also reproduces the numbers of the
 example printed in its source to the printed digits. The residual of the total solid in the closed box is 1.7e-18 m·cell, and the `sed_rn` and `fluv_taufac` runs of each pair
-differ by at most 7.2e-16 m. This verifies that the formulas are built into the model correctly; it does not compare the
+differ by at most 5.6e-16 m. This verifies that the formulas are built into the model correctly; it does not compare the
 formulas themselves with measured concentration profiles (see Limitations).
 
 **Contents**
@@ -255,8 +255,8 @@ the row through the centre of the mound of water.
 | 3. Equilibrium feed, vr | 5.9e-6, 3.1e-6, 2.4e-6 | pass |
 | 3. Equilibrium feed, rv | 1.5e-5, 7.2e-6, 7.2e-6 | pass |
 | 4. Residual of the total solid; co-update difference (cons) | 1.7e-18 m·cell; 9.4e-15 m ($`\max h_s`$ = 1.6e-5 m) | pass |
-| 5. Difference of the pool pair; largest change of the floor, bank and bedrock | 7.2e-16 m; 14 mm, 15 mm, 0.016 mm | pass |
-| 5. Difference of the pmix pair; largest change of the floor | 2.2e-16 m; 0.34 mm | pass |
+| 5. Difference of the pool pair; largest change of the floor, bank and bedrock | 5.6e-16 m; 14 mm, 15 mm, 0.016 mm | pass |
+| 5. Difference of the pmix pair; largest change of the floor | 3.3e-16 m; 0.36 mm | pass |
 | 6. Printed example: critical velocity; suspended load ($`\alpha`$ = 0.012, 0.008) | 0.3815 m/s (printed 0.38); 0.618, 0.412 kg/s/m (printed 0.62, 0.41) | pass |
 
 - In uniform flow $`u_* = \sqrt{g h S}`$, so A and C, which have the same depth, have the same $`a`$ and β although their

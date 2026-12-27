@@ -288,7 +288,7 @@ def result_theory(V):
            ha='left', va='center', color=F.TEXT)
     a.set_yscale('log')
     a.set_xlim(0, 300)
-    a.set_ylim(5e-5, 1.0)
+    a.set_ylim(6e-6, 1.0)
     a.set_xlabel(T('時刻 (s)', 'time (s)'))
     a.set_ylabel(T('交換層の細粒(1 mm)の割合', 'fine (1 mm) fraction of the exchange layer'))
     a.set_title(T('(a) armor: 上流端の細粒の割合の減衰(判定 2c・2d)', '(a) armor: decay of the fine fraction upstream (checks 2c, 2d)'))

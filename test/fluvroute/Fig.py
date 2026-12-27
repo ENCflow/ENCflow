@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""test/fluvroute の図: 掃流砂を浅水流の辺の水の流量に沿って配る fluv_route の 3 つの構成。
+"""test/fluvroute の図: 掃流砂を浅水流の辺の水の流量に沿って配る fluv_route の 5 つの構成。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result_cross.webp・figs/result_uni_box.webp(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_depth.svg(配置)・figs/result_cross.webp・figs/result_uni_box.webp・
+                          figs/result_depth.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果を読み、検定(Check_fluvroute.py)と同じ量を
 描く: 急勾配の水路の谷底の地盤高の 2 階差分の rms(result_cross*/Z*.txt)、一様な流れの 60 分の河床変化の差
-(result_uni*/Z0000・Z0002.txt)、閉じた箱の土砂の体積(save_box1/state.dat の z)。しきい値と区間は
+(result_uni*/Z0000・Z0002.txt)、閉じた箱の土砂の体積(save_box1/state.dat の z)、段のある水路の段の下にたまった砂と
+まっすぐな水路の横への配り直し(save_step*・save_para*/state.dat の z)。しきい値と区間は
 Check_fluvroute.py の定数の行から読む(Check は import すると判定を回すので import しない)。
 """
 import os
@@ -22,14 +24,15 @@ sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 from make_init import (NX_U, NY_U, DX, S_U, SD0, NX_C, NY_C, W_CROSS, CROSS, WALL,  # noqa: E402
-                       NX_B, NY_B, DX_B, Z_B, H_HI, H_LO, SD_B)
+                       NX_B, NY_B, DX_B, Z_B, H_HI, H_LO, SD_B, NX_S, NY_S, DX_S, S_S, N_S, Q_S, X_STEP, H_STEP, H0_S,
+                       NX_P, NY_P, DX_P, S_P, N_P, D_P, B_P, para_n, q_para, z_of)
 
 
 def check_constants():
     """Check_fluvroute.py の定数の行(区間・しきい値)だけを読む。"""
     ns = {}
     for line in open(os.path.join(HERE, 'Check_fluvroute.py'), encoding='utf-8'):
-        if re.match(r'^(UNI_I1|TOL_UNI|ALT_ROUTE|ALT_I1|TOL_VOL)\b', line):
+        if re.match(r'^(UNI_I1|TOL_UNI|ALT_ROUTE|ALT_I1|TOL_VOL|TOL_STEP|T_STEP|PARA_X1|TOL_PARA)\b', line):
             exec(line.split('#')[0], ns)
     return ns
 
@@ -343,7 +346,98 @@ def result_uni_box():
     F.save(fig, 'result_uni_box.webp')
 
 
+def setup_depth():
+    """水深の変わる 2 つの水路(step・para)の配置。"""
+    fig, (a, b) = F.figure(1, 2, width=11.0, height=3.9, gridspec_kw=dict(width_ratios=[1.25, 1.0]))
+    # (a) step: 縦断
+    x = (np.arange(NX_S) + 0.5) * DX_S
+    zb = np.array([z_of('step', i + 1, 1) for i in range(NX_S)])
+    eta = 10.0 - S_S * x + H0_S
+    eta[x > X_STEP] = 10.0 - S_S * X_STEP + H0_S
+    F.section(a, x, zb, eta, zmin=3.4, cells=False)
+    F.dim(a, (150, 10.0 - S_S * 150), (150, 10.0 - S_S * 150 + H0_S), '%.1f m' % H0_S, offset=(34, 0))
+    F.dim(a, (640, zb[-1]), (640, eta[-1]), '%.1f m' % (H0_S + H_STEP), offset=(34, 0))
+    F.arrow(a, (20, 10.9), (110, 10.9))
+    F.note(a, 20, 12.15, T('区間流入 %.1f m²/s(西の全 %d セル。均等)' % (Q_S, NY_S), 'inflow %.1f m²/s (all %d west cells, split equally)' % (Q_S, NY_S)),
+           ha='left', va='bottom', color=F.TEXT)
+    F.note(a, NX_S * DX_S - 8, 12.15, T('東の辺: 規定水位', 'east edge: fixed water level'), ha='right', va='bottom', color=F.TEXT)
+    F.note(a, 30, 6.6, T('幅 %.0f m(%d 行)、南北は壁\n勾配 %.3f、n = %.2f\nMPM、d50 = 2 mm、容量給砂' % (NY_S * DX_S, NY_S, S_S, N_S),
+                         '%.0f m wide (%d rows), walls N and S\nslope %.3f, n = %.2f\nMPM, d50 = 2 mm, capacity feed' % (NY_S * DX_S, NY_S, S_S, N_S)),
+           ha='left', va='center', color=F.TEXT)
+    a.set_xlim(0, NX_S * DX_S)
+    a.set_ylim(3.4, 13.0)
+    a.set_xlabel(T('x (m)  ― Δx = %.0f m、%d × %d セル' % (DX_S, NX_S, NY_S), 'x (m)  ― Δx = %.0f m, %d × %d cells' % (DX_S, NX_S, NY_S)))
+    a.set_ylabel(T('高さ (m)', 'elevation (m)'))
+    a.set_title(T('(a) step0・step1: 途中で深くなる水路(縦断)', '(a) step0, step1: channel that deepens (long section)'))
+    # (b) para: 横断
+    n = np.array([para_n(j + 1) for j in range(NY_P)])
+    zr = D_P * (n / B_P) ** 2
+    act = np.abs(n) <= 42.0
+    F.section(b, n[act], zr[act], np.where(np.abs(n[act]) < B_P, D_P, zr[act]), zmin=-1.2)
+    F.dim(b, (0, 0.0), (0, D_P), '%.0f m' % D_P, offset=(4, 0))
+    F.dim(b, (-B_P, D_P + 0.45), (B_P, D_P + 0.45), T('水面の幅 %.0f m' % (2 * B_P), 'surface width %.0f m' % (2 * B_P)))
+    F.note(b, 0, -0.62, T('流れは紙面に直交。勾配 %.3f、n = %.2f、等流 %.0f m³/s\nMPM、d50 = 2 mm、容量給砂、河床勾配の項なし' % (S_P, N_P, q_para()),
+                          'flow normal to the page; slope %.3f, n = %.2f, uniform flow %.0f m³/s\nMPM, d50 = 2 mm, capacity feed, no bed-slope term' % (S_P, N_P, q_para())),
+           ha='center', va='center', color=F.TEXT)
+    b.set_xlim(-42.5, 42.5)
+    b.set_ylim(-1.2, 4.3)
+    b.set_xlabel(T('軸からの距離 (m)  ― Δx = %.0f m、長さ %.0f m' % (DX_P, NX_P * DX_P), 'distance from the axis (m)  ― Δx = %.0f m, %.0f m long' % (DX_P, NX_P * DX_P)))
+    b.set_ylabel(T('中央の河床からの高さ (m)', 'height above the bed at the axis (m)'))
+    b.set_title(T('(b) para0・para1: まっすぐな水路(横断)', '(b) para0, para1: straight channel (cross-section)'))
+    fig.tight_layout()
+    F.save(fig, 'setup_depth.svg')
+
+
+def result_depth():
+    """判定 4(段の下にたまった砂)と判定 5(まっすぐな水路の横への配り直し)。"""
+    fig, (a, b) = F.figure(1, 2, width=11.0, height=4.1, gridspec_kw=dict(width_ratios=[1.15, 1.0]))
+    # (a) step: 段のまわりの河床の縦断(9 行の平均)
+    x = (np.arange(NX_S) + 0.5) * DX_S
+    z0 = np.array([z_of('step', i + 1, 1) for i in range(NX_S)])
+    i0 = int(round(X_STEP / DX_S))
+    a.plot(*F.steps(x, z0), color=F.GROUND_LINE, lw=1.1, zorder=2, label=T('初め', 'initial'))
+    for r, ls in ((0, '-'), (1, (0, (4, 2)))):
+        z = state_z('step%d' % r, NX_S, NY_S)
+        v = (z - z0)[:, i0:].sum(axis=1).mean() * DX_S
+        a.plot(*F.steps(x, z.mean(axis=0)), color=COL[r], lw=1.6, ls=ls, zorder=3,
+               label=NAME[r] + T('  段の下に %.1f m²' % v, '  %.1f m² below the step' % v))
+    a.set_xlim(240, 520)
+    a.set_ylim(5.2, 10.6)
+    a.set_xlabel('x (m)')
+    a.set_ylabel(T('河床の高さ (m)(9 行の平均)', 'bed elevation (m) (mean of the 9 rows)'))
+    a.set_title(T('(a) step: 地形 40 時間後の河床の縦断(判定 4)', '(a) step: bed after 40 h of bed time (check 4)'))
+    a.legend(loc='lower left', fontsize=7.5)
+    F.grid(a)
+    # (b) para: 横への配り直し(断面の平均の変化を引いた、行ごとの平均)
+    rows = [j for j in range(NY_P) if abs(para_n(j + 1)) < B_P]
+    n = np.array([para_n(j + 1) for j in rows])
+    zp = np.array([[z_of('para', i + 1, j + 1) for i in range(NX_P)] for j in rows])
+    i1, i2 = int(round(C['PARA_X1'] / DX_P)), int(round(C['PARA_X2'] / DX_P))
+    b.axhspan(-C['TOL_PARA'] * 100, C['TOL_PARA'] * 100, color=F.BAND, lw=0, zorder=0,
+              label=T('1 の rms の上限 ±%.0f cm' % (C['TOL_PARA'] * 100), 'upper limit of the rms for 1: ±%.0f cm' % (C['TOL_PARA'] * 100)))
+    b.axhline(0, color=F.THEORY, lw=0.9, ls=(0, (4, 2)), label=T('横へ動かない(理論)', 'no lateral movement (theory)'))
+    for r in (0, 1):
+        dz = (state_z('para%d' % r, NX_P, NY_P)[rows] - zp)[:, i1:i2]
+        ni = int(round(C['PARA_DX'] / DX_P))
+        q = dz.reshape(len(rows), -1, ni)
+        q = q - q.mean(axis=(0, 2), keepdims=True)
+        b.plot(n, q.mean(axis=(1, 2)) * 100, color=COL[r], lw=1.4, marker='o', ms=4, zorder=3,
+               label=NAME[r] + '  rms %.1f cm' % (np.sqrt((q ** 2).mean()) * 100))
+    b.set_xlim(-B_P, B_P)
+    b.set_ylim(-14, 10)
+    b.set_xlabel(T('軸からの距離 (m)(左右の端が水際)', 'distance from the axis (m) (the water edges are at both ends)'))
+    b.set_ylabel(T('横への配り直し (cm)', 'lateral redistribution (cm)'))
+    b.set_title(T('(b) para: 1 時間後(x = %.0f〜%.0f m の平均。判定 5)' % (C['PARA_X1'], C['PARA_X2']),
+                  '(b) para: after 1 h (mean of x = %.0f–%.0f m; check 5)' % (C['PARA_X1'], C['PARA_X2'])))
+    b.legend(loc='upper center', fontsize=7.5, ncol=2)
+    F.grid(b)
+    fig.tight_layout()
+    F.save(fig, 'result_depth.svg')
+
+
 if __name__ == '__main__':
     setup()
+    setup_depth()
     result_cross()
     result_uni_box()
+    result_depth()

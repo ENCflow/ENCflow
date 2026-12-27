@@ -12,13 +12,13 @@ fluidisation and boundary inflow, and the surface fraction and one-step erosion 
 classes the flow can move; and checks that the balance of each class closes. It runs 35 configurations (4 of them stop at
 initialisation) on a 20 × 60-cell slope with a break in gradient.
 
-An equal-size mixture with uniform composition agrees with the single-size run to 1.8e-15 m (bed change 2.86e-3 m), and with
-different classes in the exchange layer and the substrate it still agrees to 8.9e-16 m under first-order upwind (under MUSCL the
+An equal-size mixture with uniform composition agrees with the single-size run to 8.9e-16 m (bed change 2.86e-3 m), and with
+different classes in the exchange layer and the substrate it still agrees to 1.8e-15 m under first-order upwind (under MUSCL the
 difference is 0.29 % of the bed change). The equal-size run also agrees with the single-size run to 1.8e-15 m while a released
-soil mass is still flowing down (2.5 s). At 20 s, when the flow has stopped, the two differ by 1.1 cm because the flow computation
-amplifies rounding differences; this difference is not judged. The compositions of fluidisation and boundary inflow agree with
-the formula and the input within 4.8e-15, the surface fraction of `f_dbsel` agrees with the formula to 9.9e-14, and the one-step
-erosion agrees with $`K_3^2`$ and $`K_3`$ times the size-blind erosion to 4.1e-17 m. The residuals of the class ledgers are
+soil mass is still flowing down (2.5 s). At 20 s, when the flow has stopped, the two differ by 5.3e-15 m, but the difference
+grows to as much as 4.0e-5 m with other builds and settings, so it is not judged. The compositions of fluidisation and boundary
+inflow agree with the formula and the input within 5.3e-15, the surface fraction of `f_dbsel` agrees with the formula to
+9.9e-14, and the one-step erosion agrees with $`K_3^2`$ and $`K_3`$ times the size-blind erosion to 4.1e-17 m. The residuals of the class ledgers are
 1.3e-12 m³ or less.
 
 **Contents**
@@ -257,20 +257,20 @@ the class ledgers (the larger of bed and flow) and differences of the totals cou
 
 | Check | Value | Tolerance |
 |---|---|---|
-| 1 | 1.8e-15 m (bed change 2.86e-3 m), compositions 4.2e-15, 2.2e-15, 2.6e-15, largest $`h_s`$ 1.63e-3 m | 1e-12 m, 1e-11 |
-| 2 | 8.9e-16 m, share of the smaller label 0.48, class 3 is 0 | 1e-12 m |
-| 3 | 8.35e-6 m (0.29 % of the bed change), residual 7.3e-14 m³ | 2 %, 1e-9 m³ |
-| 4 | residuals 1.1e-13, 3.1e-14, 2.6e-13 m³; difference between the two sides of the exchange 0; differences of the totals 8.7e-13, 7.4e-13, 1.7e-13 m³ (totals 216.0, 216.0, 360.0 m³); column sums 2.2e-19, 1.1e-19, 1.4e-17 m; fraction sums 2.2e-16; exchange 1.165, 0.396, 10.195 m³. s3: rise 1.0443 m, 6016 fluidised cell-updates in total | 1e-9 m³ |
-| 5 | deviations from the composition 0.125, 0.300, 0.575: 4.3e-15, 3.6e-15, 4.8e-15 (826 cells with deposit), difference of the totals 7.1e-14 m³ (86.4 m³). Difference between r3e and r1e at 2.5 s 1.8e-15 m (84.1 m³ of solids in the flow, ground change outside the release area 2.2e-2 m) | 1e-11, 1e-9 m³, 1e-10 m |
+| 1 | 8.9e-16 m (bed change 2.86e-3 m), compositions 2.6e-15, 1.4e-15, 3.1e-15, largest $`h_s`$ 1.62e-3 m | 1e-12 m, 1e-11 |
+| 2 | 1.8e-15 m, share of the smaller label 0.48, class 3 is 0 | 1e-12 m |
+| 3 | 8.35e-6 m (0.29 % of the bed change), residual 3.9e-14 m³ | 2 %, 1e-9 m³ |
+| 4 | residuals 8.8e-14, 3.2e-14, 2.3e-13 m³; difference between the two sides of the exchange 0; differences of the totals 8.2e-13, 6.8e-13, 8.5e-14 m³ (totals 216.0, 216.0, 360.0 m³); column sums 4.3e-19, 1.1e-19, 1.4e-17 m; fraction sums 2.2e-16; exchange 1.165, 0.396, 13.358 m³. s3: rise 1.0241 m, 5881 fluidised cell-updates in total | 1e-9 m³ |
+| 5 | deviations from the composition 0.125, 0.300, 0.575: 3.1e-15, 5.3e-15, 4.0e-15 (842 cells with deposit), difference of the totals 1.4e-14 m³ (86.4 m³). Difference between r3e and r1e at 2.5 s 1.8e-15 m (84.1 m³ of solids in the flow, ground change outside the release area 2.1e-2 m) | 1e-11, 1e-9 m³, 1e-10 m |
 | 6 | columns 0 m, compositions 1.4e-17, 1.4e-17, soil depth and elevation 1.8e-15 m, 0 outside the release area | 1e-12 m |
-| 7 | inflow 27.000000 m³, shares 2.8e-17, outflow 0.0862 m³ (share difference 4.0e-12 m³), compositions 3.5e-15, 3.6e-15, 1.4e-15 (436 cells with deposit), residual 1.3e-12 m³ | 1e-9 m³, 1e-11 |
-| 8 | inflow 8.9910, 0.0000, 18.0090 m³ (difference from the formula 1.0e-9 m³), residual 3.3e-13 m³ | 1e-6 m³ |
-| 9 | sediment in the flow of rt1 0.8616 m³. alt2: 4.7e-9 m³, difference of the totals 1.0e-12 m³; alt3: bed 4.7e-9 and suspended 0 m³, difference of the totals 5.1e-13 m³ | 1e-6 m³, 1e-9 m³ |
+| 7 | inflow 27.000000 m³, shares 2.8e-17, outflow 0.0854 m³ (share difference 4.0e-12 m³), compositions 4.2e-15, 3.2e-15, 1.9e-15 (442 cells with deposit), residual 1.3e-12 m³ | 1e-9 m³, 1e-11 |
+| 8 | inflow 8.9910, 0.0000, 18.0090 m³ (difference from the formula 1.0e-9 m³), residual 3.2e-13 m³ | 1e-6 m³ |
+| 9 | sediment in the flow of rt1 0.8616 m³. alt2: 2.0e-8 m³, difference of the totals 8.1e-13 m³; alt3: bed 2.2e-9 and suspended 0 m³, difference of the totals 7.4e-13 m³ | 1e-6 m³, 1e-9 m³ |
 | 10 | film in 144 cells, difference of the fraction sums 0, minimum 0.30 | 1e-11 |
-| 11 | residual 2.7e-14 m³, difference of the totals 1.6e-13 m³ (144.0 m³), deposit on the bedrock of the flat part in 20 cells | 1e-9 m³ |
-| 12 | for sel3 and sel3b: residuals 6.2e-14 and 3.0e-14 m³, differences of the totals 6.7e-13 and 5.8e-13 m³, amount of class 3 6.9e-16 and 9.2e-16 m, difference from the formula 9.4e-14 and 9.9e-14 (800 and 780 cells), largest erosion depth 13.312 and 14.000 mm (bound 14.000 mm), 720 and 760 cells with $`F_3`$ > 0.9 and 0.99, thickest deposit 0.066 and 0.081 m (surface $`F_3`$ 2.1e-8 and 5.5e-10), erosion reduced 1,604,650 and 1,614,758 times | 1e-12 m, 1e-11 |
+| 11 | residual 5.0e-14 m³, difference of the totals 9.9e-14 m³ (144.0 m³), deposit on the bedrock of the flat part in 20 cells | 1e-9 m³ |
+| 12 | for sel3 and sel3b: residuals 6.2e-14 and 1.9e-14 m³, differences of the totals 6.7e-13 and 6.5e-13 m³, amount of class 3 6.9e-16 and 9.5e-16 m, difference from the formula 9.4e-14 and 9.9e-14 (800 and 780 cells), largest erosion depth 13.312 and 14.000 mm (bound 14.000 mm), 720 and 760 cells with $`F_3`$ > 0.9 and 0.99, thickest deposit 0.066 and 0.081 m (surface $`F_3`$ 2.1e-8 and 5.5e-10), erosion reduced 1,604,650 and 1,614,758 times | 1e-12 m, 1e-11 |
 | 13 | selp0: slope erosion 1.2e-4 m or more, class 3 columns 2.21e-5 m, flat part 8.3e-11 m. selp1, selp2: bulk 4.1e-17 and 3.3e-17 m, columns of classes 1 and 2 3.4e-21 and 6.8e-21 m (0.70 and 1.00 times), compositions 1.4e-15 and 1.1e-15, flat part 0 | 1e-12 m, 1e-11 |
-| 14 | all values equal, erosion reduced 0 times, erosion 0.396 m³ | identical |
+| 14 | all values equal, erosion reduced 0 times, erosion 0.397 m³ | identical |
 | 15 | 0 m, compositions 0, erosion reduced 0 times (0 % of selc3), erosion 0.396 m³ | 1e-12 m, 1 % |
 | 16 | 0 to the flow, bed change 0, erosion reduced 549,068 times | 0 |
 
@@ -278,38 +278,38 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
 
 - **The bed changes of template e are small**: in 30 s e1 lowers the slope (rows 2 to 39) by 1.4 to 2.9 mm and deposits up to
   2.14e-3 m in rows 40 to 42 at the break in gradient (Figure 3a; values computed from the results). The flow sediment reaches
-  1.63e-3 m. Checks 1 to 3 are made on these small changes.
-- **The MUSCL difference appears near the break in gradient and at the top of the slope**: m3 − e1 is largest, 8.35e-6 m, at
-  row 41, column 1 (next to the west wall), with 8.0e-6 and 4.1e-6 m in rows 40 and 3 (Figure 3b). This is about 1/7 of the
+  1.62e-3 m. Checks 1 to 3 are made on these small changes.
+- **The MUSCL difference appears near the break in gradient and at the top of the slope**: m3 − e1 is largest, 8.35e-6 m, in
+  row 41 next to both walls (columns 1 and 20), with 8.1e-6 and 4.2e-6 m in rows 40 and 3 (Figure 3b). This is about 1/7 of the
   tolerance (2 % of the bed change = 5.7e-5 m). No correction aligns the sum with one-column transport, because it would break
   the conservation of each class (developer.md §139.9).
 - **Agreement with the single-size run is checked while the mass is flowing**: at 2.5 s, 84.1 m³ of the 86.4 m³ of released solids
-  are still in the flow, and the ground outside the release area has changed by up to 2.2 cm. At this time r3e and r1e differ by
-  1.8e-15 m. The difference stayed within 1.7e-13 m in 12 combinations of the build (default, optimised with `OPT = fast` in
+  are still in the flow, and the ground outside the release area has changed by up to 2.1 cm. At this time r3e and r1e differ by
+  1.8e-15 m. The difference stayed within 3.2e-14 m in 12 combinations of the build (default, optimised with `OPT = fast` in
   `make.inc`, and with bounds checking) and of `f_overfall` and `fluv_stepcap` set to 0 and 1 (computations not in Run.sh).
-- **Run until the flow stops, r3 and r1 differ by about 1 cm**: the bed differs by up to 1.1e-2 m at 20 s (row 39, column 19,
-  where r1 deposits 0.25 m; Figure 3d). The cause is the flow computation, not the treatment of the size classes. In a dry cell at the
-  front of the debris flow, the fraction that sets the width of an edge (blocking height ÷ depth) jumps from 0 to 1 for a ground
-  difference of 1e-9 m, which turns a rounding difference into a large one. Even r1 alone, which should be symmetric about the
-  centre line, differs by 0.7 cm between its two halves at 20 s. Over the 8 combinations of the default and optimised
-  builds with the same 4 settings, the difference between r3 and r1 is 1.0 to 6.5 cm in 7 and 8.8e-8 m in the remaining one
-  (optimised build, `f_overfall = 0`, `fluv_stepcap = 1`). It is only shown, not judged (developer.md §201.11).
+- **Run until the flow stops, the difference between r3 and r1 depends on the build and settings**: the bed differs by up to
+  5.3e-15 m at 20 s (Figure 3d), and by up to 4.0e-5 m in the 12 combinations above. This is a rounding
+  difference that grows in the flow computation, not an effect of the size classes: even r1 alone, which should be symmetric about
+  the centre line, differs by 6.5e-6 m between its two halves at 20 s. When the bed load is distributed by the geometric pass
+  widths (`fluv_route = 0`), the growth is much larger: r3 and r1 differ by 1.1 cm, and the two halves of r1 by 0.7 cm. In a dry
+  cell at the front of the debris flow, the fraction that sets the width of an edge (blocking height ÷ depth) then jumps from 0
+  to 1 for a ground difference of 1e-9 m. The difference is only shown, not judged (developer.md §152.10, §201.11).
 - **sel3 does not cover the surface in 30 s**: in sel3, whose bulk erosion is proportional to $`K_3^2`$, the largest $`F_3`$ is
   0.966 (500 of the 800 cells at erosion depths of 13.2 to 13.35 mm), while in sel3b, proportional to $`K_3`$, 760 cells have
   $`F_3`$ > 0.99 (720 cells at erosion depths of 13.99 mm or more; values computed from the results). This is why the "covered"
   thresholds of the check differ (0.9 and 0.99).
-- **How often the criterion acts in selb1 depends on the build**: in the default build the erosion is reduced 0 times. In the `-Ofast` build (`OPT = fast` in `make.inc`), in cells at the front of the
+- **How often the criterion acts in selb1 depends on the build**: in the default build the erosion is reduced 0 times and the save of
+  selb1 has the same values as that of selb0. In the `-Ofast` build (`OPT = fast` in `make.inc`), in cells at the front of the
   starting flow where the speed is below 1e-15 m/s, the Shields number (proportional to the square of the speed) falls below
-  1e-30 and the classes become immobile, and the criterion acts 778 times. The amount that the size-blind law erodes there is
-  tiny, and in both builds the save of selb1 has the same values as that of selb0 (check 15 asks for agreement within round-off,
-  because a build can leave a tiny difference; developer.md §143.8, §170.7).
-- **Supply-limiter messages**: at the end of r3, s3, b3 and bt3, "class supply limiter" is reported 900,462, 70,516, 23,640 and
-  22,572 times in total (cells × classes), and the mobile-layer limiter of the single-size r1 299,286 times. The checks pass,
+  1e-30 and the classes become immobile. The size-blind law still erodes a tiny amount there, so the criterion acts 727 times.
+  The amount is lost in round-off, and the save has the same values as that of selb0 (see developer.md §143.8, §170.7).
+- **Supply-limiter messages**: at the end of r3, s3, b3 and bt3, "class supply limiter" is reported 887,307, 63,351, 17,934 and
+  16,870 times in total (cells × classes), and the mobile-layer limiter of the single-size r1 295,295 times. The checks pass,
   but the cause has not been examined. On the graded and boulder beds the exchange layer of 4 mm is thinner than the largest
   grain size (8 mm, 1 m), and a warning is printed at run time (a choice for the test).
-- **The outflow of b3 is 0.3 % of the inflow**: of 27 m³, 0.0862 m³ leaves through the south edge; the rest deposits downstream
-  of the break in gradient (full width of rows 40 to 60) and in 18 cells on both sides of the flow spreading from the inlet
-  (1.2 mm or less; values computed from the results). The outflow shares are compared as volume differences (because of
+- **The outflow of b3 is 0.3 % of the inflow**: of 27 m³, 0.0854 m³ leaves through the south edge; the rest deposits downstream
+  of the break in gradient (full width of rows 40 to 60) and in 24 cells on both sides of the flow spreading from the inlet
+  (1.3 mm or less; values computed from the results). The outflow shares are compared as volume differences (because of
   round-off at the front, according to a comment in Check).
 - **MPI**: Run_MPI.sh with np = 1, 2 and 4 passes all 92 checks, and the 56 saved files are byte-identical to the serial run
   (computations not in Run.sh).
@@ -325,7 +325,8 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
   resistance and exchange rates, the rise of concentration when fines become interstitial fluid, or sorting within the flow
   (boulders gathering at the front)
   ([the debris-flow supplement](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
-- Agreement with the single-size run until the debris flow stops is not checked (rounding differences grow; see the results). The
+- Agreement with the single-size run until the debris flow stops is shown but not judged (how far rounding differences grow
+  depends on the build and settings; see the results). The
   process up to the stop is checked only through the composition and the totals.
 - There is one substrate layer, and a thick deposit mixes uniformly with the substrate apart from the exchange-layer thickness.
   No configuration checks how it mixes (the deposits of r3 and b3 have uniform composition).

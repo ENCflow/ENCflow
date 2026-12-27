@@ -179,7 +179,7 @@ def write_param(name):
             else:
                 continue
         out.append(line)
-        if c.get("corner") and line.startswith("&list_enc"):
+        if c.get("corner") and key == "f_scalar_flux":
             out.append("  f_opening_dynamic = 4     ! 塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)")
     with open(f"param_{name}.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")

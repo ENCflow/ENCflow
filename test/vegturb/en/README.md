@@ -15,7 +15,7 @@ with walls on all sides. The formula and the way to prepare the input are in the
 
 The equilibrium concentration agrees with the formula within a relative 2.4e-7 at all 12 points (4 sections × 3 channels), and
 the bed change by bed load agrees within 5.4e-7 of the largest change in all three configurations. The residual of the total
-sand in the pool is 3.3e-16 m·cell. This verifies that the formula is built into the model correctly; it does not compare the
+sand in the pool is 1.1e-14 m·cell. This verifies that the formula is built into the model correctly; it does not compare the
 formula of the coefficient $`c_t`$ itself with experiments (see Limitations).
 
 **Contents**
@@ -52,7 +52,7 @@ climbs the step in the east.
 | mx | none | everywhere | mixed sizes 0.2 and 2 mm (fractions 0.4 and 0.6); size class 1 is suspended | 0, 1 |
 | bl | none | south of row 31 | bed load, 0.5 mm, Ashida–Michiue | 2 |
 | mb | none | south of row 31 | bed load of mixed sizes 0.5 and 5 mm (fractions 0.4 and 0.6, hiding by the modified Egiazaroff formula) | 2 |
-| box | none | inside a circle | bed load, 1 mm, Meyer-Peter and Müller, cap at upward steps (`fluv_stepcap = 1`) | 3 |
+| box | none | inside a circle | bed load, 1 mm, Meyer-Peter and Müller, cap at upward steps (`fluv_stepcap = 1`), distribution on the geometric pass widths (`fluv_route = 0`) | 3 |
 | cons | none | inside a circle | both bed load, 0.5 mm, and suspended sediment, 0.2 mm | 4 |
 
 The configurations without the drag on the flow (`fn_vegdrag1`) serve to change only the shear on the sand while the flow stays
@@ -87,7 +87,9 @@ c_t = 0.19\,\frac{k_t}{U^2} = 0.19 \times 1.2\left[\frac{C_D\,\phi}{(1 - \phi)\,
   velocity in $`\beta`$ uses the flow roughness alone; the vertical mixing by the stem turbulence is not counted.
 - **Budget of bed load**: bl, mb and box update the bed only once, at the end. From the depth and the velocity at that time the
   bed load $`q_b(\tau_*)`$ of each edge is built with the formula, and the difference between what enters and leaves each cell is
-  compared with the bed change. The depth, velocity and $`c_t`$ of an edge are the means of the cells on its two sides.
+  compared with the bed change. The depth, velocity and $`c_t`$ of an edge are the means of the cells on its two sides. The
+  edge transport of box is built with the projection of the velocity and the geometric pass width, so only box is computed with
+  `fluv_route = 0`. bl and mb, channels with flow in one direction, keep the default (1), which follows the water discharge.
 - **Climbing a step** (`fluv_stepcap = 1`): at an edge that climbs a step higher than half the depth of the supplying cell, the
   part of the friction and the part of the turbulence are each capped by the value of the supplying cell itself.
 
@@ -164,7 +166,7 @@ value of the formula with the depth and velocity. (d) Judged values and their li
 | 2. budget of bed load, bl | 1.3e-7, 2.0e-7, 1.7e-7 | pass |
 | 2. budget of bed load, mb | 5.4e-7, 2.2e-7, 1.7e-7 | pass |
 | 3. edges in all directions, box (2027 edges with bed load; the cap acts on 43 for the friction and on 38 for the turbulence) | 1.0e-7 | pass |
-| 4. residual of the total sand, difference of the simultaneous update (cons) | −3.3e-16 m·cell, 6.7e-15 m | pass |
+| 4. residual of the total sand, difference of the simultaneous update (cons) | −1.1e-14 m·cell, 6.7e-15 m | pass |
 
 - In ik, where the flow is the same, the stem turbulence raises the dimensionless shear stress from 0.97 to 3.86 (B) and 11.4
   (C) and the concentration from 0.74 % to 2.5 % and 4.9 %. The bed load (bl) becomes 11 and 64 times as large.

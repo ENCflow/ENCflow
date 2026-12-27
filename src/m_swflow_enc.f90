@@ -63,6 +63,7 @@ module m_swflow_enc
   public :: breach_share                 ! 河道と堤内地の間のエッジの、全壊した破堤口の割合(m_geomorph が土砂を通す分。§226)
   public :: m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面で、掃流砂を通す割合(m_geomorph の境界の面。§220・§226)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
+  public :: m_swflow_enc_cell_flux             ! セルの単位幅流量の大きさ(m_geomorph の掃流砂の配分 fluv_route = 1。§152.8)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため
                                          ! (m_record 専用・読み取り専用。§24.1/§24.2)
@@ -6265,6 +6266,53 @@ function m_swflow_enc_edge_flux(i, j, in, jn) result(q)
   if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
   q = sign_e(k) * sx_mod%mn(ke(k),ie,je) * geo%l8(k) * fw
 end function
+
+
+!----------------------------------------------------------------------
+! セルの単位幅流量の大きさ (m2/s)(掃流砂を辺の水の流量に沿って配る fluv_route = 1 の、割る流量。§152.8)
+!   辺の流量の合成 (m, n) の大きさを、水が通る幅あたりに直したもの: 流速 u, v と同じ方向別の通水率(河道幅。§18・§26。
+!   m, n はセルの幅あたりのまま持っている)と、家屋の空隙率 gv で割る。自帯の有効セルだけに書く(ハロの交換は呼び出し側)。
+!   m, n は時間ステップの終わりの値で、再開の直後も restore_uvmn が作り直してある。
+!   rq(k) は、辺 k だけを水が通るときの、セルの単位幅流量の大きさ / 辺の流量 (1/m)(流量 (m, n) の合成の重みから。
+!   正方格子では、軸の辺で 1/(2 Δx)、斜めの辺で 1/(√2 Δx)。通過幅 0 の辺は 0)
+!----------------------------------------------------------------------
+subroutine m_swflow_enc_cell_flux(g, s, qc, rq)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(inout) :: qc(dcp%ish:, dcp%jsh:)
+  real, intent(out) :: rq(1:8)
+  integer :: i, j, k
+  real :: cxv, cyv
+  rq(1:8) = 0.0
+  do k = 1, 8
+    if (geo%l8(k) > 0.0) rq(k) = sqrt(geo%w8mx(k)**2 + geo%w8my(k)**2) / geo%l8(k)
+  end do
+  !$omp parallel do schedule(dynamic) private(i, j, cxv, cyv) &
+  !$omp   default(none) shared(dcp, g, s, chn, sct, qc)
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      if (g%x(i,j) <= 0) cycle
+      cxv = 1.0
+      cyv = 1.0
+      if (chn%have_width) then
+        if (chn%have_cwd) then
+          cxv = chn%cwxd(i,j)
+          cyv = chn%cwyd(i,j)
+        else
+          cxv = chn%cwx(i,j)
+          cyv = chn%cwy(i,j)
+          if (sct%have_sect) then
+            if (sct%sdep(i,j) > 0.0 .and. sct%sfl(i,j) <= 0.0) then   ! 冪の形の σ(河道)のセル(m_swflow_enc_post と同じ)
+              call cw_cell(g, i, j, sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j)), cxv, cyv)
+            end if
+          end if
+        end if
+      end if
+      qc(i,j) = sqrt((s%m(i,j) / cxv)**2 + (s%n(i,j) / cyv)**2) / s%gv(i,j)
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
 
 
 !----------------------------------------------------------------------

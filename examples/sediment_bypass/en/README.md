@@ -47,7 +47,7 @@ What is written here is a general description. This example does not use the dim
 | Real phenomenon | How ENCflow represents it | Settings |
 |---|---|---|
 | Floods carry gravel along the bed and deposit it at the upstream end of the reservoir where the flow slows | Bed load (MPM formula) and the bed continuity equation. The original bed does not erode (soil depth 0); only deposited sediment moves | `f_fluvial = 1`, `f_qbform = 2`, `fn_sd` |
-| Silt is carried in suspension and settles deep in the reservoir | Advection of the suspended sediment concentration with entrainment and settling, and the ledger of bed fines | `f_suspend = 1`, `f_bedfines = 1`, `inflow_cs` |
+| Silt is carried in suspension and settles deep in the reservoir | Advection of the suspended sediment concentration (carried by discharges that do not mix it with the neighbouring rows) with entrainment and settling, and the ledger of bed fines | `f_suspend = 1`, `f_bedfines = 1`, `inflow_cs`, `f_scalar_flux = 1` |
 | Diversion weir and dam | Represented as terrain (two columns each; the crest of the dam's spillway is the normal water level). Structures (weirs, gates) carry no sediment, so they are not used | `fn_z` |
 | Tunnel | A roofless trench one cell (10 m) wide cut into the ridge outside the valley. Its floor does not erode. Water and sediment flow by the same equations as in the valley | `fn_z`, `fn_sd` |
 | Gravel rolls down the delta front; gravel on the bottom of a deep reservoir does not climb the face of the dam | Correction of the transport direction by the bed slope, angle-of-repose avalanching, cap on the shear for up-steps, distribution of bed load along the water discharge | `fluv_slope = 1`, `f_repose = 1`, `fluv_stepcap = 1`, `fluv_route = 1` |
@@ -81,9 +81,6 @@ centre line and the tunnel invert.
   (porosity 0.4).
 - **Initial state**: the reservoir at the normal water level of 120 m; the river upstream of the weir, the tunnel and the
   river below the dam start dry. The east edge of the domain is a free outflow; the other edges are walls.
-- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
-  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
-  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Time step and terrain update**: the terrain is updated every step (`dt_geomorph = 0.25`), and the limit on the bed
   change per edge per update, `fluv_dzmax`, is 0.2 m (default 0.05 m; the reason is in
   [the one-cell-wide intake](#the-one-cell-wide-intake)).
@@ -116,10 +113,10 @@ Bed along the valley centre line after 5 years.
 
 | Case | Capacity after 5 years | Deposit in the reservoir (weir to dam) | Deposit in the river upstream of the weir | Water through the tunnel (years 2–5) | Sediment leaving the domain |
 |---|---|---|---|---|---|
-| `nobypass` | 58 % | 1.45 million m³ (67 % of supply) | 0.15 million m³ (7 %) | — | 25 % |
+| `nobypass` | 58 % | 1.45 million m³ (67 % of supply) | 0.14 million m³ (7 %) | — | 26 % |
 | `bypass` | 100 % | 0 | 0.14 million m³ (6 %) | 100 % | 93 % |
-| `nobypass_flood` | 52 % | 1.70 million m³ (65 %) | 0.16 million m³ (6 %) | — | 28 % |
-| `bypass_flood` | 90 % | 0.28 million m³ (11 %) | 0.14 million m³ (6 %) | 85 % | 83 % |
+| `nobypass_flood` | 52 % | 1.71 million m³ (65 %) | 0.15 million m³ (6 %) | — | 29 % |
+| `bypass_flood` | 90 % | 0.27 million m³ (10 %) | 0.14 million m³ (5 %) | 85 % | 84 % |
 
 Deposits are bulk volumes (porosity 0.4); percentages are relative to the bulk volume of sediment supplied over the 5
 years (2.16 million m³ for `bypass` and `nobypass`, 2.63 million m³ for the two cases with big floods). The sediment that
@@ -131,16 +128,16 @@ passes through the reservoir without SBT and leaves the domain is mainly silt ov
   x = 2,200 m in 5 years). This is the result of floods always staying within the tunnel capacity, and is the upper end of
   what an SBT can do.
 - **With big floods exceeding the capacity (`bypass_flood`)**: during the big flood of 500 m³/s the tunnel carries about
-  270 m³/s, and the remaining 200–260 m³/s overflows the diversion weir into the reservoir. The sediment brought by the two
-  days of big flood builds a delta at the upstream end of the reservoir (front at x = 1,600 m after 5 years), and the
-  capacity decreases by 10 % in 5 years. Without SBT it decreases by 48 % over the same 5 years, so the deposit in the
-  reservoir falls from 1.70 to 0.28 million m³, about one sixth. The big flood takes up 20 % of the flood days of a year,
-  but water enters the reservoir almost only on those days.
-- **In front of the diversion weir**: the pool in front of the weir fills with gravel to about 1 m below the crest by the
-  middle of the first year. After that, gravel flows over the filled forebay into the tunnel. The deposit in the river
-  upstream of the weir (about 4 m just upstream of the weir, about 0.9 m 500 m upstream) is almost the same as the deposit
-  at the upstream end of the reservoir without SBT. The SBT reduces the sedimentation inside the reservoir, but not the
-  rise of the river bed upstream of it.
+  275 m³/s, and the rest overflows the diversion weir into the reservoir (190–265 m³/s in the records of the transect at
+  x = 1,495 m). The sediment brought by the two days of big flood builds a delta at the upstream end of the reservoir
+  (front at x = 1,600 m after 5 years), and the capacity decreases by 10 % in 5 years. Without SBT it decreases by 48 %
+  over the same 5 years, so the deposit in the reservoir falls from 1.71 to 0.27 million m³, about one sixth. The big
+  flood takes up 20 % of the flood days of a year, but water enters the reservoir almost only on those days.
+- **In front of the diversion weir**: the pool in front of the weir fills with gravel to just below the crest (0.2–0.5 m
+  below it) by the middle of the first year. After that, gravel flows over the filled forebay into the tunnel. The
+  deposit in the river upstream of the weir (about 4 m at 100 m upstream of the weir, about 0.8 m at 500 m) is almost the
+  same as the deposit at the upstream end of the reservoir without SBT. The SBT reduces the sedimentation inside the
+  reservoir, but not the rise of the river bed upstream of it.
 - **Below the dam**: the gravel leaving the tunnel outlet runs straight down the 1/100 river below and hardly deposits there
   (the river below is only 300 m long and its original bed does not erode). To look at bed changes downstream, take a
   longer reach below the dam.
@@ -151,18 +148,19 @@ passes through the reservoir without SBT and leaves the domain is mainly silt ov
   and the velocity 6.093 m/s. This agrees with Manning uniform flow (unit discharge 20 m²/s, roughness 0.035, slope
   0.00932, wide rectangular section without wall friction): 3.282 m and 6.093 m/s (Froude number 1.07). Only 2,000 m³
   deposits on the tunnel floor in 5 years; the 200 m³/s flow carries all the incoming gravel through.
-- **Sediment budget**: in `bypass`, the gravel leaving through the east edge of the domain is 1.293 million m³ (bulk). The
-  silt supply of 0.720 million m³ passes the reservoir almost entirely, giving 2.013 million m³ in total. This agrees with
-  "supply 2.160 million m³ − deposit in the domain 0.152 million m³" = 2.008 million m³ (the difference of 5,000 m³ comes
+- **Sediment budget**: in `bypass`, the gravel leaving through the east edge of the domain is 1.296 million m³ (bulk). The
+  silt supply of 0.720 million m³ passes the reservoir almost entirely, giving 2.016 million m³ in total. This agrees with
+  "supply 2.160 million m³ − deposit in the domain 0.148 million m³" = 2.012 million m³ (the difference of 4,000 m³ comes
   from assuming that all the silt passes; part of the silt settles in the domain).
 - **Water budget**: from the second year on, the discharge below the dam and the tunnel outlet (transect 3) equals the
-  inflow, 200.0 m³/s, and the conserved quantity S in Log.txt stays constant (2.838 m from the second year on).
+  inflow, 200.0 m³/s, and the conserved quantity S in Log.txt stays almost constant (2.837 m; it changes by 0.3 mm from the end
+  of the second year to the end of the fifth).
 
 ## The one-cell-wide intake
 
 With `fluv_dzmax` left at its default of 0.05 m and the terrain updated every 1 s, the intake cell of the tunnel (the
 second cell through the valley wall) fills up to the crest of the diversion weir within the first year. After that, the
-discharge entering the tunnel drops to 20 m³/s.
+discharge entering the tunnel keeps falling, down to 27 m³/s at the end of the year.
 
 This is not physics but a consequence of a limit in the bed-load computation. Gravel gathers in the intake cell through
 several edges on the valley side (axial and diagonal), while only one edge, into the tunnel, carries it away.
@@ -182,14 +180,14 @@ widths, a short cut across that corner remains, and the discharge of such a narr
 (`f_opening_dynamic = 4` in `&list_enc`; the default is 3) to `bypass_flood` (`make corner`) changes the results as
 follows.
 
-| `bypass_flood` | Discharge into the tunnel in the big flood | Discharge over the weir | Capacity after 5 years | Deposit in the reservoir (weir to dam) | Deposit in the river upstream of the weir | Water through the tunnel (years 2–5) | Sediment leaving the domain |
+| `bypass_flood` | Discharge into the tunnel in the big flood | Discharge into the reservoir (x = 1,495 m) | Capacity after 5 years | Deposit in the reservoir (weir to dam) | Deposit in the river upstream of the weir | Water through the tunnel (years 2–5) | Sediment leaving the domain |
 |---|---|---|---|---|---|---|---|
-| Default (3) | about 270 m³/s | 200–260 m³/s | 90 % | 0.28 million m³ (11 %) | 0.14 million m³ (6 %) | 85 % | 83 % |
-| Corner rule (4) | about 260 m³/s | 210–270 m³/s | 89 % | 0.32 million m³ (12 %) | 0.15 million m³ (6 %) | 83 % | 82 % |
+| Default (3) | about 275 m³/s | 190–265 m³/s | 90 % | 0.27 million m³ (10 %) | 0.14 million m³ (5 %) | 85 % | 84 % |
+| Corner rule (4) | about 260 m³/s | 210–275 m³/s | 89 % | 0.31 million m³ (12 %) | 0.15 million m³ (6 %) | 83 % | 82 % |
 
 The discharge entering the tunnel in the big flood falls by a few percent, and that much more water and sediment enter the
 reservoir. After 5 years the deposit in the reservoir is a little over 10 % larger and the capacity 1 percentage point
-smaller, which does not change the conclusion against the reservoir without SBT (deposit 1.70 million m³, capacity 52 %).
+smaller, which does not change the conclusion against the reservoir without SBT (deposit 1.71 million m³, capacity 52 %).
 
 ## Limitations and accuracy
 
@@ -225,8 +223,7 @@ make figs       # draw the figures (python3 plot_results.py and python3 plot_res
 python3 plot_results.py   # figures and the numbers for the tables in the README (standard output)
 ```
 
-One case takes 80–100 minutes on one thread and 40–60 minutes on two (a guide for the machine this example was made on).
-The cases without SBT take a little longer because the reservoir is deeper.
+One case takes 55–100 minutes on one thread and 40–60 minutes on two (a guide for the machine this example was made on).
 
 The weir height (`WEIR_H`), the position and slope of the tunnel (`X_IN`, `X_OUT`, `Y_T`), and the size and duration of
 the big flood (`Q_BIG`, `QB_BIG`, `BIG_MIN`) can be changed at the top of make_init.py. After changing them, recompute

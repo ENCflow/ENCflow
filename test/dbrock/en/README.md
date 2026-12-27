@@ -254,10 +254,10 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 8.6e-10 m³).
 | DB2-3 cumulative incision | 3.37e-14 m; ΣRi A / ledger − 1 = −1.07e-9 | 1e-12 m; 1e-7 |
 | DB2-4 activity | Ledger 1.242 m³; largest absolute z − z0 0.475 m | above 1e-3 m³ and 1e-3 m |
 | DB5-0 restart | state.dat and geomorph_rockinc.dat both bit-identical | bit identity |
-| DB5-1 incision carries on | 2.88e-9 (ledgers 1.2034, 3.0457, 0.38155 m³); smallest increment 0 | 1e-7; 0 or more |
-| DB5-2 deposition of the residual sediment | Message 4.651320300 m³, Σh_s A 4.651320305 m³ (relative 1.0e-9) | 1e-7 |
+| DB5-1 incision carries on | 2.82e-9 (ledgers 1.2031, 3.0455, 0.38122 m³); smallest increment 0 | 1e-7; 0 or more |
+| DB5-2 deposition of the residual sediment | Message 4.651346710 m³, Σh_s A 4.651346706 m³ (relative 9e-10) | 1e-7 |
 | DB5-3 h_s = 0 | 0 | 0 |
-| DB5-4 rock surface | 7.81e-14 m | 1e-12 m |
+| DB5-4 rock surface | 7.29e-14 m | 1e-12 m |
 | DB7 input errors | All 5 configurations stop with the expected message | — |
 | DB8-1 analytical solution | 1.11e-15 (τ_d = 648.3–710.5 Pa) | 1e-9 |
 | DB8-2 crests erode more | +0.0385 | above 0 |
@@ -276,11 +276,11 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 8.6e-10 m³).
   printed ledger (nine digits).
 - **Restart (DB5-0).** The run restarted from the save at 10 s is bit-identical to the straight run, and the ledgers of
   the two halves (0.963797985 + 0.278173673 m³) add up to the ledger of the straight run, 1.24197166 m³, to the printed digits.
-- **Alternating runs (DB5).** The ledgers of the stages are 1.203 m³ (flood), 3.046 m³ (debris flow) and 0.382 m³
-  (flood), and the largest increments of the cumulative incision are 5.07 cm (row 6), 9.38 cm (row 24) and 2.27 cm (row 6)
+- **Alternating runs (DB5).** The ledgers of the stages are 1.203 m³ (flood), 3.045 m³ (debris flow) and 0.381 m³
+  (flood), and the largest increments of the cumulative incision are 5.07 cm (row 6), 9.37 cm (row 24) and 2.27 cm (row 6)
   (derived). The save after the debris flow holds 4.651 m³ of solids in the flow; the initialisation of stage 3 deposits
   them in place, and h_s is 0 at the end. Both flood stages print a note that the thin-layer drainage rate × update interval
-  exceeds 0.5 (0.549, 0.563). The note says that the cover dynamics of the flood stages depend on the update interval; it
+  exceeds 0.5 (0.554, 0.563). The note says that the cover dynamics of the flood stages depend on the update interval; it
   does not affect the DB5 criteria (agreement with the ledgers and the relation of the rock surface).
 - **Bumps (DB8).** τ_d is 695–711 Pa on crest rows and 648–651 Pa on trough rows; the mean Ri is 15.0 cm on crest rows
   and 13.9 cm on trough rows (8.0 % more; derived). The crest row with τ_d = 695 Pa is row 50, whose downstream row 51 has
@@ -289,7 +289,7 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 8.6e-10 m³).
   slope in the flow direction as a central difference gives DB8-1 = 0.14 and DB8-2 = −0.0050 (trough rows erode more and
   the bumps grow), and fails both. An executable that takes the effective gravity from the slope in the flow direction as
   g cos²θ_f (g_e 0.8 % smaller on crest rows) gives DB8-1 = 2.0e-2 and fails.
-- **Margins.** The judged values are at most 8 % of their tolerances (the largest is DB5-4, 7.81e-14 m). DB2-2, DB5-1
+- **Margins.** The judged values are at most 8 % of their tolerances (the largest is DB5-4, 7.29e-14 m). DB2-2, DB5-1
   and DB5-2 compare with the ledger printed on the screen (nine digits), so they come out around 1e-9.
 
 ## Limitations

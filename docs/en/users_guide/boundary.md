@@ -276,6 +276,11 @@ inflow volume is not preserved in that cell's budget.
   initialisation with an error). The level of a sea cell is forced by the
   tide ([tide](tide.md)), so place stage cells on the "solved" cells on
   the land side.
+- **In runs with a moving bed (`f_fluvial = 1`), do not place the stage cells next to a free-outflow
+  [edge boundary](#edge-boundaries-list_bound_edge).** The water added to keep the level leaves across the edge all the time and takes
+  sediment with it, so the bed of the stage cells is scoured deeply, and the water level upstream can fall as well (the breach along a
+  river in the test case [breachflow](../../../test/breachflow/en/README.md#limits)). Keep the stage cells away from the edge, or
+  set the thickness of their mobile layer (`sd0`, `fn_sd`) to 0.
 - A large level difference between prescribed cells and their
   surroundings produces a local dam-break flow. If the initial Cn_max
   is large, review dt.

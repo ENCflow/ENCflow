@@ -11,10 +11,10 @@ compares grain-independent limits with single-size runs, checks static armouring
 and a one-cell formula, recomputes the outflow of each class with Ashida and Michiue's[^ashida72] eqs. (31) and (32), and
 checks that the balance of each class closes. It runs 43 configurations on a straight channel, a mesa and a beach.
 
-A mixture with all classes at 3 mm agrees with the single-size bed to 8.9e-15 m. The upstream lowering by static armouring
+A mixture with all classes at 3 mm agrees with the single-size bed to 7.1e-15 m. The upstream lowering by static armouring
 without feed agrees with the theoretical value $`L_a F_0/(1 - f_{\rm sub})`$ = 0.021971 m, the decay rate of the fine
-fraction is 0.19 % below the rate of the one-cell formula, and the outflow of each class is 1.0007 to 1.0008 times the formula. The
-residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.3e-12 m³ on the channel and at most 4.4e-11 m³ on
+fraction is 0.16 % below the rate of the one-cell formula, and the outflow of each class is 1.0002 times the formula. The
+residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.1e-12 m³ on the channel and at most 4.4e-11 m³ on
 the mesa and the beach, whose stocks are larger.
 
 **Contents**
@@ -134,7 +134,9 @@ own derivation for the check.
 
 **Outflow at the downstream end (check 3).** The amount through the 3 faces of the east open boundary (one axial and two
 diagonal, each with passage width $`w = \sqrt{2} - 1`$) is computed from the depth, velocity and composition of the last
-cells and integrated with the trapezoidal rule over the outputs every 10 s:
+cells and integrated with the trapezoidal rule over the outputs every 10 s. In the computation the bed load leaves along the
+water discharge of each face (the default of `fluv_route`); for a flow at right angles to the edge, both give
+$`q_k \Delta y`$ for the sum of the 3 faces.
 
 ```math
 G_k = \int_{100\,\rm s}^{160\,\rm s}\sum_{j=3}^{7}\sum_{l=1}^{3} w\,\max\Bigl(0,\ \frac{\mathbf{e}_l\cdot\mathbf{u}}{V}\Bigr)\,q_k\,dt
@@ -219,47 +221,47 @@ residuals of the class ledgers of the bed and of the suspended ledger. Dashed li
 
 | Check | Value | Tolerance |
 |---|---|---|
-| 1a, 1d, 1f | 8.9e-15, 1.8e-15, 1.4e-14 m (change 0.027, 0.0039, 0.027 m) | 1e-10 m |
-| 1b | 4.2e-14 | 1e-12 |
-| 1c, 1e, 1g | 1.049197570, 0.2006906998, 1.046852114 m³, the same as the partner in the 10 printed digits; 0.191 times without effective shear, 0.998 times without partition | relative 1e-8 |
-| 1h, 1i | 0 (change in one step 4.7e-6 m), D84 = 3.8193664156 mm; at 100 s 4.5e-5 m, outflow 0.5799281 < 0.5799705 m³ | 1e-10 m, 1e-6 m |
-| 7a, 7b, 7c | 3.2e-14 m (change 0.116 m), 8.1e-17 m (largest $`h_s`$ 1.4e-3 m), 0 | 1e-10 m, 1e-12 |
-| 8a–8d | 5.7e-14 m³ (0.5128 m³ to the suspended load), −1.8e-15 m³ (outflow 0.4438 m³), the two sides of the exchange agree in the 10 printed digits, 2.2e-16 | 1e-10 m³ |
-| 8e | 2.5e-6 mm (change of Dm 0.760 mm) | 1e-5 mm |
-| 8f | 5.7e-14, −2.5e-16 m³, the exchange 0.4793733624 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
-| 8g | $`\Delta F_1`$ 0.0074, $`\Delta z`$ 1.1e-4 m, suspended inflow 0.4268 m³, residuals 4.8e-13, −1.9e-15 m³ | 0.02, 1e-3 m |
+| 1a, 1d, 1f | 7.1e-15, 1.8e-15, 8.9e-15 m (change 0.027, 0.0039, 0.027 m) | 1e-10 m |
+| 1b | 6.4e-14 | 1e-12 |
+| 1c, 1e, 1g | 1.031131255, 0.1997635599, 1.028861155 m³, the same as the partner in the 10 printed digits; 0.194 times without effective shear, 0.998 times without partition | relative 1e-8 |
+| 1h, 1i | 0 (change in one step 9.2e-6 m), D84 = 3.8193664156 mm; at 100 s 4.2e-5 m, outflow 0.5900056 < 0.5900560 m³ | 1e-10 m, 1e-6 m |
+| 7a, 7b, 7c | 8.9e-15 m (change 0.112 m), 2.6e-17 m (largest $`h_s`$ 1.4e-3 m), 0 | 1e-10 m, 1e-12 |
+| 8a–8d | 6.3e-14 m³ (0.5166 m³ to the suspended load), −8.0e-16 m³ (outflow 0.4474 m³), the two sides of the exchange agree in the 10 printed digits, 2.2e-16 | 1e-10 m³ |
+| 8e | 4.4e-6 mm (change of Dm 0.762 mm) | 1e-5 mm |
+| 8f | 8.5e-14, −3.0e-15 m³, the exchange 0.4687317281 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
+| 8g | $`\Delta F_1`$ 0.0073, $`\Delta z`$ 1.05e-4 m, suspended inflow 0.4310 m³, residuals 4.8e-13, 2.1e-15 m³ | 0.02, 1e-3 m |
 | 9a, 9c, 9e | 8.9e-14, 1.4e-14, 1.4e-14 m (change 4.56, 4.56, 6.00 m) | 1e-10 m |
 | 9b, 9d, 9f | residuals 3.6e-12, 8.7e-13, 2.6e-13 m³; 8 mm fraction of the talus 0.599, generation 145.328723 m³ = bedrock lowering (ratio error 7.7e-11), into the sea cells 8.610, 20.933, 69.807 m³ | 1e-10 m³ |
 | 10, 11 | 3.6e-15, 5.3e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 4.4e-11 m³, limiter does not act | 1e-10 m |
-| 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 3.2e-13 | 1e-6 m, 1e-6 |
-| 2c, 2d | 0.5000 → 0.4573 → 0.4137 → … (monotonic); rates 0.04934 and 0.04944 1/s (−0.19 %) | 3 % |
-| 3 | ledger/formula = 1.0007, 1.0007, 1.0008 (0.0796, 0.1048, 0.0591 m³) | 0.5 % |
-| 4, 4b | at the inflow cells $`\Delta z`$ 0, 0 m and $`\Delta F`$ 2.8e-16, 2.2e-16 (downstream change 0.0167, 0.0183 m), residual of 4b 5.7e-14 m³ | 1e-12 |
-| 5a–5d | 1.3e-12 m³ (stock 299.2 m³), feed 1.2e-16, 2.2e-16, change of the banks 0.3025 m | 1e-10 m³ |
-| 6 | relative feed errors 9.3e-5, 3.7e-4, 8.3e-4, residual 3.6e-14 m³ | 2e-3 |
+| 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 2.0e-13 | 1e-6 m, 1e-6 |
+| 2c, 2d | 0.5000 → 0.4571 → 0.4136 → … (monotonic); rates 0.04936 and 0.04944 1/s (−0.16 %) | 3 % |
+| 3 | ledger/formula = 1.0002, 1.0002, 1.0002 (0.0820, 0.1080, 0.0613 m³) | 0.5 % |
+| 4, 4b | at the inflow cells $`\Delta z`$ 0, 0 m and $`\Delta F`$ 5.0e-16, 4.4e-16 (downstream change 0.0168, 0.0163 m), residual of 4b 5.7e-14 m³ | 1e-12 |
+| 5a–5d | 1.0e-12 m³ (stock 299.4 m³), feed 1.2e-16, 2.2e-16, change of the banks 0.2819 m | 1e-10 m³ |
+| 6 | relative feed errors 9.3e-5, 3.7e-4, 8.3e-4, residual 4.3e-14 m³ | 2e-3 |
 
 All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit-identical.
 
 - **In armor the fines decay more slowly than the rate of 60–120 s for the first 40 s or so** (0–50 s in Figure 2a). The flow
   starts from rest; the upstream speed is 0.84 m/s at 10 s and 1.24 m/s at 50 s (values from the outputs). The formula rate
   from the output hydraulics also rises from 0.0096 to 0.050 1/s in that time, and the decay rate of the output fraction over
-  each 10 s (0.0089 to 0.049 1/s) follows it. Check 2d avoids this start by using 60–120 s.
+  each 10 s (0.0090 to 0.049 1/s) follows it. Check 2d avoids this start by using 60–120 s.
 
-- **The outflow of hide2 exceeds the formula by 0.067 to 0.076 % in all 3 classes** (ratios 1.000666, 1.000682, 1.000755;
-  values from the results). That is about 1/7 of the tolerance of 0.5 %; the source of the difference has not been examined.
+- **The outflow of hide2 exceeds the formula by 0.021 to 0.024 % in all 3 classes** (ratios 1.000210, 1.000222, 1.000241;
+  values from the results). That is about 1/20 of the tolerance of 0.5 %; the source of the difference has not been examined.
 - **The resistance-partition limits (1f, 1h) are checked where the partition has little effect**: the depth in the std
-  channel is 0.44 to 0.49 m (single_tp, where there is soil), $`h/D_{84}`$ ≈ 150, and the partition factor is 0.9988 to
-  0.9990 (values from the results). The outflow is 0.998 times that without the partition, and the outflows of tpmix and
-  tpfix differ by only 7e-5 (relative). Whether the path that takes D84 from the composition follows the formula is not
+  channel is 0.44 to 0.47 m (single_tp, where there is soil), $`h/D_{84}`$ ≈ 150, and the partition factor is 0.9988 to
+  0.9989 (values from the results). The outflow is 0.998 times that without the partition, and the outflows of tpmix and
+  tpfix differ by only 9e-5 (relative). Whether the path that takes D84 from the composition follows the formula is not
   checked in shallow flow, where the factor departs from 1 (the partition itself in shallow flow is checked in
   [test/taupart](../../taupart/en/README.md)).
 - **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (3.6e-12 to 4.4e-11 m³) are larger
-  than on the channel (3.6e-14 to 1.3e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
-  the channel (66 to 121 m³); relative to the stock they are 3.0e-16 to 1.1e-14 in every configuration (values from the
+  than on the channel (4.3e-14 to 1.0e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
+  the channel (66 to 121 m³); relative to the stock they are 3.0e-16 to 8.5e-15 in every configuration (values from the
   results).
 - **The class supply limiter acts often**: the mixed-size configurations on the types with 4 soil-free columns at the
-  downstream end (std, deep, bank) print "class supply limiter" 20,826 to 356,934 times at the end (excluding the restart
-  halves); the configurations of type free do not. The 356,934 times of equal are exactly 3 times the 118,978 times of the
+  downstream end (std, deep, bank) print "class supply limiter" 26,600 to 356,841 times at the end (excluding the restart
+  halves); the configurations of type free do not. The 356,826 times of equal are exactly 3 times the 118,942 times of the
   mobile-layer limiter of single (3 classes), and both appear to be the times the outflow of the 4 soil-free columns (20
   cells × 6000 steps = 120,000 at most) was held at 0. This is not an error, but when a user's run prints the same message
   often, it is a hint to review dt_geomorph or $`L_a`$ (item (3) of the supplement's "Limits of accuracy").

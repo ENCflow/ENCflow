@@ -66,6 +66,7 @@ def geomorph(model, taucd):
     if model == "W":
         return ("  dt_geomorph = 0.0\n  morfac = 1.0\n"
                 "  f_fluvial = 1             ! 清水の出水(裸岩なので掃流砂は動かない)\n"
+                "  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した\n"
                 "  fluv_d50 = 0.1\n  fluv_porosity = 0.4\n" + rock +
                 "  rock_kp = %.3e          ! 土石流の項と同じ係数・閾値を流水の剥離則に当てる\n"
                 "  rock_tauc = %.1f\n  rock_m = %.1f\n" % (KD, taucd, MD))

@@ -322,11 +322,11 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
 | 2 | −7.303e-13 | 5.063e-14 | −1.890e-3 | max hs 2.595e-4 (column 30) | max hs 8.546e-11 | — |
 | 3 | 4.441e-16 | 1.350e-13 | −1.413e-2 | max hs 1.162e-2 (column 30) | max hs 9.616e-4 | — |
 | 4 | 9.726e-14 | 7.994e-14 | −1.575e-2 | max hs 5.288e-4 (column 30) | max hs 4.852e-6 | (4) 1.243e-14 |
-| 5 | −1.470e-13 | 1.095e-13 | −2.000e-3 | max dz 4.683e-4 (row 41) | same (rows 41–60 are the flat) | — |
+| 5 | 9.347e-13 | 7.527e-14 | −2.000e-3 | max dz 4.686e-4 (row 41) | same (rows 41–60 are the flat) | — |
 | 6 | −6.495e-14 | 4.530e-14 | −2.748e-3 | max dz 2.126e-3 (column 30) | max dz 4.015e-4 | (4) −5.795e-14, (5) 1.355e-20 m, Σhg 1.600e-3 |
 | 8 | −2.491e-13 | 4.174e-14 | −5.100e-3 | max dz 5.395e-3 (column 30) | max dz 1.023e-3 | (4) −4.093e-12, (5) 2.711e-20 m, Σhg 4.056e-3, (6) 0.5351 |
 
-- The ledgers close within round-off in all seven configurations (solids at most 7.4e-13 m·cell, the co-moving update
+- The ledgers close within round-off in all seven configurations (solids at most 9.4e-13 m·cell, the co-moving update
   at most 1.35e-13 m, water at most 4.10e-12 m·cell). The water ledger of configuration 8 closes only with the
   retained-water term w_r Σdz = −0.535 m·cell (the initial groundwater storage is 300 m·cell and the shortfall of
   retained water is 0).
@@ -334,7 +334,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
   is a slope cell with an initial elevation of 0.2 m; against the flat cell downstream its steepest slope is 0.2, and C∞
   drops to 0.24. The concentration of configuration 1 is 0.49 in columns 27–29 (below C∞ = 0.54, so erosion
   continues), 0.27 in column 30 and 0.01 in column 31 (derived values). Measured on the flat alone, configurations 1, 2,
-  4 and 6 do not reach the thresholds. Configuration 5 checks the flat alone and reaches 0.468 mm against the threshold
+  4 and 6 do not reach the thresholds. Configuration 5 checks the flat alone and reaches 0.469 mm against the threshold
   0.2 mm (the last slope row 40 has a deposit of 1.770 mm).
 - The flow is a thin sheet flow. In the screen output of configuration 1 the maximum speed is 0 up to 15 s and
   0.18 m/s at 20 s, and the maximum depth at 30 s is 4.1 mm. The flow does not move until 18 s, when the depth of the
@@ -352,7 +352,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
   much. The only difference between the two is `f_dbwet = 1`.
 - The min dz −2.000e-3 m of configuration 5 is exactly the thickness of the mobile layer, which is used up in 740 of the
   800 slope cells (derived value). The screen output warns that the bed-load supply limiter (mobile-layer thickness)
-  fired in 5 cell updates.
+  fired in 2 cell updates.
 - On the flat of configuration 6, hg = sy0 sd holds to 1.4e-20 m. With `f_dbwet = 0` (a computation not in Run.sh) it
   becomes 8.7e-5 m and check (5) fails, while the other checks still pass.
 - The surface water of configuration 8, Σh = 3.070 m·cell, is larger than the 1.984 m·cell of configuration 6, and the

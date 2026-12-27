@@ -32,7 +32,7 @@ install: all
 clean:
 	rm -rf result
 	rm -rf result_* save_*
-	rm -f encflow encflow_mpi a.out Screen*.log z_*.txt sd_*.txt h_*.txt inflow_*.txt
+	rm -f encflow encflow_mpi a.out Screen*.log z_*.txt sd_*.txt h_*.txt inflow_*.txt bc_*.txt mask_*.txt
 
 cleanref:
 	rm -rf reference

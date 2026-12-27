@@ -221,8 +221,8 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "f838a75bf5c38924bc60dad40f05b926b9f2b0d90001c76518a127946c4df2ed",
-      "target_sha256": "38e4918b13cdaf0bd57e8ac5994fcdbc3d650c502f2c179cbcba8410fb3c5f40",
+      "source_sha256": "a1f360149d2da75d7df5ae529ef64cec8e99b937549a35f349e73f921a46fcc0",
+      "target_sha256": "095568072a7aa974a133f4d323837a67f67a57c5e98ba786c2252d5a6aedf58f",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -239,8 +239,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "16306036644da48c534b8894eaa82ed71d55c4daf7ad97411721d669a293796e",
-      "target_sha256": "8bc808e7a57f143d4318ed035471d4668229724224b74bbdcb5b4cc862722327",
+      "source_sha256": "230942e05ceffb2b417b9c04bfa55414a8cd59fe579a11642815f50d0e020d8b",
+      "target_sha256": "21997daf7e0a68d673a6384e68d521e8b41c195fe98956e5a2604921daa12ab3",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -284,8 +284,8 @@
     {
       "source": "docs/users_guide/diagratio.md",
       "target": "docs/en/users_guide/diagratio.md",
-      "source_sha256": "5346f40efa87cef4b68629904d83109ae66a80b86f2bca916efbb327e2b6c7f1",
-      "target_sha256": "862ae83372079bd98239b4cb795aed730915d73e441ad080c751c80e467cc0ec",
+      "source_sha256": "df7d19c68786bd70cbf9b569d439739956b4e1c9f2ac7dd52682a77960a3b401",
+      "target_sha256": "de69b942ec2fb4407c1151b5745ddf12f228f0076f645ea4687b187b713f983c",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -320,8 +320,8 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "690de6c161dda5514fa767006781dcf30464597890425024dee74705ba806f0b",
-      "target_sha256": "7261e4b53be01f443ee275eb64038d5096f95f6a9b30165b4bc46f66741076a2",
+      "source_sha256": "6c041bf41b1486780524be6f901538d6a5a3fc902beb4511e36bce2479e9ecb3",
+      "target_sha256": "90c1c3c743f6c47aff120127637360973b84a12e1af61931ff7f0d02bb779f04",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -374,8 +374,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0f97cbff1a7990398bea67161fb4ea7953c130891d5785e3278c4ecbb0ba119e",
-      "target_sha256": "bab60244a8c515784187a69062992aa975d59f2c2a4a6337e5e609f3ccbee52f",
+      "source_sha256": "12590b61f3436bfc52fce375bc2314e19a6121c02103552d79282c43c3b3e590",
+      "target_sha256": "8ec108f61d936095e7e8c60a3785f9177a52a7b861e7c3d080c578a58acb7a48",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -419,9 +419,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "7bf7798e9419d6427d211deb0700b6ab8e702a16cd5fbe1db3f4b59851ea84c7",
-      "target_sha256": "d179384339858889feb8984b4dcc4cef00e4ae3bcc7dc9d1f450f7955488471b",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "bafdd2f90e754adc11c668423d72438bf53b336b0c4c92ee4a4b1099fa5aefaa",
+      "target_sha256": "e27d5baf9de7e487ddce4621d7cef0edfad20e67b04012eff89e944aa88449af",
+      "reviewer": "Claude (Claude Code session; changed passages for the new fluv_route default compared line by line with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -455,8 +455,8 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "106dd40d1409342411c273f033e4fbeb97b4d411b31fbffc49897403eaddc8cf",
-      "target_sha256": "6880b244238ca956065a1e005df2d06ac4ff340392b3697908f462abe32824ee",
+      "source_sha256": "6db5737f05b1c0752aed915fc35042d9e234280d85bd780dc8eb746053d17c16",
+      "target_sha256": "c65c9d69b555e955c9b5fef6d74804da14e5911922983109bffa5ee5590556af",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -536,8 +536,8 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "b7040d304c3be40b13def456ee41d34082416eafa42c2bc0380627e64d826b71",
-      "target_sha256": "6038343092cd9d9628cd864b47a0e80af5b0e4746a90401662f1da0cd9cece7f",
+      "source_sha256": "d763fc27a8f8ebbbb59dcf54a4043e275468503f733c8f3764219e02de99d77e",
+      "target_sha256": "5d99e3b100cc09187479e364ff3cfe11ba6c2a5b0830b602614ba99ae1d34baa",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "125e6f7497d1c7a76824df78de58d8882fb0f2c97eaaf567a19a1b9f368224a2",
-      "target_sha256": "5b2c1a27264be6abf00856d8706b38c95f80e6659c4bc50dfbd55ffc93e820dc",
-      "reviewer": "Claude (Claude Code session; compared the numbers of the uniform-flow configurations of test/fluvroute in both languages)",
+      "source_sha256": "5f9f68fbb03d93eabb966a1588c3abcd732670d034fff0bd3a1002b43c05e3c3",
+      "target_sha256": "47810906d8a3ec19fbdc399c9be5cbf1475843ddc6933e2de7f89b8f1145a20f",
+      "reviewer": "Claude (Claude Code session; limits at free-outflow faces, bypass-tunnel values and gravel through the gate; the changed paragraphs and table rows compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -671,9 +671,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "d6583e86cb20971326d9e33bbb7d8f2e2448dbeb8def771a909f614e9193f7a5",
-      "target_sha256": "fa91a18375d43d1af40296e13a204f49b79128b2e73870b792289e9fb0d2ea96",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the bullet on giving the sea level or observed groundwater levels to stage cells",
+      "source_sha256": "e8746d27507b470cf5671c97403ec297fc05830b0f85556d4d75009c73294d04",
+      "target_sha256": "fd3e9aa0ade00dc00825479199fae58600e126fc5f914e32e2cf9b61574604da",
+      "reviewer": "Claude (Claude Code session; after merging main, the rows changed on both sides were compared line by line with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -716,9 +716,9 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "d06774933aa9883f71e7d2314b0b7f69e417df2f79540d15ca9a1fdcdb6571e8",
-      "target_sha256": "df41f1ceab82235f93653812e19ef904722db8a1b059ced876701b2aef5c95d7",
-      "reviewer": "Claude (Claude Code session; compared the paragraph on when Qbx, Qby, Qsx and Qsy are 0)",
+      "source_sha256": "3026c7beff1fa00d120927d1eeab7f74bb45c57b3cc317cf6cf48fe0b9c7d8b3",
+      "target_sha256": "a1786eba496ec1f3805aa14204a43fb0cdf2f468ea92249885e400020ce2e84e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "956e2f533a61d50341989cc4c0f639c91b914fcf2d270a5fa036824d3de4a53b",
-      "target_sha256": "875d62ba4582ad6024ccfef1865df1895fec283c83e2755801f7b5e07f825c2c",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the introduction of section 3 and the row of the subsurface dam in Okinawa",
+      "source_sha256": "717a32824080393d356155ccfdf2bdc4b3af248c22e6c21b1827bce9067b8c8c",
+      "target_sha256": "8d4b26617d769813deccae86bcfef14f78c81683413ce9406e55cabd56e2dc59",
+      "reviewer": "Claude (Claude Code session; after merging main, the rows changed on both sides were compared line by line with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -842,8 +842,8 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "a7281391b90df0361d797ae608ce0f4bf00599f04fa7c4cd88b3defc4a8180a6",
-      "target_sha256": "56fadc4c7d7ae936c3ea607227dbac9b763438bdfe6bb974e6d8085b57585ef5",
+      "source_sha256": "348aa7180c174611f79afe9abce2183c5e02a428da66ce4e194fe9df4565db8e",
+      "target_sha256": "0e89c9a0a3eb87ff819718b3701646d1adb20d75c57b07e9c929198339ccff47",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -1049,9 +1049,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "e8102cad531e50d1ebdf4eb6f233898c9c9926ab0e8607dfa1187a6732db123d",
-      "target_sha256": "ee8896b64c368c17075812580fb921ae2790be62d94dc9e20f6aa2e1db0e410e",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the row of subsurface_dam and its line in the list of chained processes",
+      "source_sha256": "44181f9b2683287620133f3fb39243653fec3799536dfcd39767a4218e57ad03",
+      "target_sha256": "3fd770c9bb825d9f4a707f33623152ce700353ad77c35e1c77aeb472aeba6f6b",
+      "reviewer": "Claude (Claude Code session; after merging main, the rows changed on both sides were compared line by line with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -2912,8 +2912,8 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "e07c94308d5b1b67f7277214a3d67b0abff71c76cdaf1c9764262b2d665272c2",
-      "target_sha256": "7bfbc56694c75c77c376153e2a7d99228273c287f620894ce364e48a307d9222",
+      "source_sha256": "88977af9b15eb103303561f2c1691150500b6654a12135fd38d5b86e67388e06",
+      "target_sha256": "92a7deef32e9d30d53a8506499263e7b37900f70b34a364cb12f08991f581a1b",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -5243,74 +5243,74 @@
     {
       "source": "examples/reservoir_sediment/README.md",
       "target": "examples/reservoir_sediment/en/README.md",
-      "source_sha256": "f22470e429a99e7c6a20488fcb05ca5c2b927c803478f2780be87f4a84f0dfd0",
-      "target_sha256": "1ec11fc1e839636f0acf0c855448dfe87ddeae6a5426c5e43d93b7a2ecd13e79",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "cdca20703d459878dcd1bb948ceb03240d3a884b45a6cc214e90677913adbe46",
+      "target_sha256": "69db63a11876fa6d47174b0fa56cc7ee53ce97b5ebda91fa6c24c487766770b3",
+      "reviewer": "Claude (Claude Code session; recomputation with the corrected bed-load routing and f_scalar_flux = 1; every changed paragraph, table row and number compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/annual.png",
       "target": "examples/reservoir_sediment/en/figs/annual.png",
-      "source_sha256": "a924ea5d5452e60f8c1478bed0e7b52ac1044b9baf848129f4eeaf426c8358bf",
-      "target_sha256": "6ae3dd8106ee06be3010de40b151c5668464edb51e3c2fbc08883653d52c1920",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "51b2ac6d532a56f53adeb37f3918101bb855a148bd4b0e0ebb36ffa993733bab",
+      "target_sha256": "b3195993f06e354878f8973f3e79aaa73968e58bb381f62dfdef5daf9daa58f5",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/flush_plan.png",
       "target": "examples/reservoir_sediment/en/figs/flush_plan.png",
-      "source_sha256": "20c7cee86890bf312e84a976e42a948fe0e7d0cecb521b09983e94b4db25fad7",
-      "target_sha256": "216ee9b526f0f1e3098c7b94ae468b9de4078145fc263b62ef9f3552ab5a24ce",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "29edf3be9ca19540ebd4961c9e67a616464f053c8ccdbb9584066e4864e15d88",
+      "target_sha256": "4e73dca16077a9f5185abd998a9bdca2ce124c337a69adceedf5bc7fa6410d50",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/flush_profile.png",
       "target": "examples/reservoir_sediment/en/figs/flush_profile.png",
-      "source_sha256": "b03a1157505853558d7bc251d422b3e5bc059d0ab503c342d0572cbb713bc79b",
-      "target_sha256": "9eff1f3a3006c6f34847cbbb47c4d2c32bac240ce66e5d5fddb93c7c103ce334",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "d283ec122063e786e14fbaebef893d5e750726b6bace00aaec5ee6471a752a2f",
+      "target_sha256": "bca4183fd617b840ebd78ca2cbc6752eafa156d9bbd00faadf69d513b2c470d0",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/flush_series.png",
       "target": "examples/reservoir_sediment/en/figs/flush_series.png",
-      "source_sha256": "3338d0336a375fa1e1555015902eaa61148928a640f03753179125b657e9df9e",
-      "target_sha256": "340afac6c7ea218406b6c2f20c3cf999b141f6aed9f285c057dafa6f7adb573e",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "9677b7b90bdd762eb068f1cb435f9c71e046d29cb351f5ca3b451f69c735a172",
+      "target_sha256": "d75649d4f380cbc09f665a84c8dae9b3292669c438e8cc0401930d551155e9b9",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/grid.png",
       "target": "examples/reservoir_sediment/en/figs/grid.png",
-      "source_sha256": "eeaa5c64976c3a69a8a4f7a78e73f3656305f81ffe096e926cf52243a02b1b61",
-      "target_sha256": "2baf45ab1b04b12f8eb19811679d37e858cf2caeb69844394ccbc1c6a8a192db",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "2952367be79a7275150a9cae69cbc19160d578f4945927feed96f0488a331025",
+      "target_sha256": "cb34acdde343bfd715a7496a06a92263167ce83458bc65a671e775eaadcac1da",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/plan.png",
       "target": "examples/reservoir_sediment/en/figs/plan.png",
-      "source_sha256": "a1e5b1580d1cc6011487876c6dab739ae42293265665dbc1d9173619acf3cc5a",
-      "target_sha256": "b77cbba22699af06fe3fc2c0006cf8ebcd39f7d55402454112bedc3f39e1b249",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "a4bcf18e8fb66d605aca58a18ba4afe75de23005ea2a7f5a1f6e23be00dc5860",
+      "target_sha256": "5ec27ca311021863ca0e3f4658d4d63b4108b84c1550ca3d86f0ae725682e9b3",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/profile.png",
       "target": "examples/reservoir_sediment/en/figs/profile.png",
-      "source_sha256": "90187bbb52e9f3ecac84cdf12c5f29fe5f5aa9b95525c2c67ee3cd73a6f501c5",
-      "target_sha256": "d5252a9322ce09c4ec1a60e9dad3a3fb1ed2bf6c32b6f0f3f4bb898e08b3df16",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "52fdb401090f0c3b1905119e9de36d5c3f6e17172265a93a5628b2239cb8b246",
+      "target_sha256": "59f10f047c6b0ddb0fb75d7a55c91c5f6033f13b086c6f98ae5da9f07adcb4d5",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/setup.png",
@@ -5324,38 +5324,38 @@
     {
       "source": "examples/reservoir_sediment/figs/storage.png",
       "target": "examples/reservoir_sediment/en/figs/storage.png",
-      "source_sha256": "00fe944ee2bc5220aa280ecf3ea2fe4d9bc13598f51972c60624bfcf3530c601",
-      "target_sha256": "64b44c86e36ba15755bc15f754a1810f569eacd8faf85af7f60183dd4b140c9f",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "f9a675aeecdd3fffc665a89a4573ce2c3dce304bcdc5c3bc5beb308fa2cb18b2",
+      "target_sha256": "00a4a6c2b9ad609bb6c2d551135a402fee3deb3a35f1accba4aaf26aa583c307",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/trap.png",
       "target": "examples/reservoir_sediment/en/figs/trap.png",
-      "source_sha256": "5330184137570950bb3951d1badea311b55003bb13910a631dfc9c6acd21c408",
-      "target_sha256": "d1c44bbd6d8c71a0f26d39cb8ca28db22c3fab72c4e72176d9f96a01673534da",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "source_sha256": "8ddad4f91136b7f542b69a882a8951c0acaa937db5446fa5b9a4969ad692ce94",
+      "target_sha256": "4dc52edc9c2ab5458b2ec8f58e9cfa3cb21843e1a11a60e00fb2e292c870c2af",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/flushing.md",
       "target": "examples/reservoir_sediment/en/flushing.md",
-      "source_sha256": "a41d1f98151a977a1d67cca2203e7e875039ccdca2e500136260a7d39476b849",
-      "target_sha256": "02806af1b00411f2949f59e28392d4f05dda2dec204d19220971a4df5e7b7e01",
-      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "source_sha256": "3707de2737af54817c4564de7eb0eb25287d2b8a103a29eb61192539680929f8",
+      "target_sha256": "b251de9302ac3f6131881d7ee6bd168ba68ad1d652704d9547fbb15c86652c15",
+      "reviewer": "Claude (Claude Code session; recomputation with the corrected bed-load routing and f_scalar_flux = 1; every changed paragraph, table row and number compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/sedimentation.md",
       "target": "examples/reservoir_sediment/en/sedimentation.md",
-      "source_sha256": "954e57c14bd0415e40e0f45211810b1e58712878bf25e2d5f04a7bfbc2b14d82",
-      "target_sha256": "0403a854fe501a04b834be4cdc86b653d44afe9da2d3a6b10b6d3adb652c45db",
-      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "source_sha256": "11be854b93cb374c9934867d4e76175932fa60b410464fdf174de1e7a711311d",
+      "target_sha256": "396e4efe6cf7470e1a5cddc75eadc0413fc6dd95b0f4bb955cfa68d71262816c",
+      "reviewer": "Claude (Claude Code session; recomputation with the corrected bed-load routing and f_scalar_flux = 1; every changed paragraph, table row and number compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/retention_basin/README.md",
@@ -5603,38 +5603,38 @@
     {
       "source": "examples/sediment_bypass/README.md",
       "target": "examples/sediment_bypass/en/README.md",
-      "source_sha256": "6f2db6e392b831093b72c7464a839c90a608a5f7713c079120c3952904b374a6",
-      "target_sha256": "5acf659861a2b6b9a9e80f2d2b06903574d1b80e428b24b7883a2124395e2109",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "340faeb164927dec121cb8f2d0980ae22e39ea29e2750df1aabd12014f2a8ae9",
+      "target_sha256": "2000246f785c710fd996212c66ba6b3a62167f1e2116285b0adaab4cba5deef5",
+      "reviewer": "Claude (Claude Code session; recomputation with the corrected bed-load routing and f_scalar_flux = 1; every changed paragraph, table row and number compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/sediment_bypass/figs/capacity.svg",
       "target": "examples/sediment_bypass/en/figs/capacity.svg",
-      "source_sha256": "f1f8f28de332a73dfcfcbcd672d2c02d459805772d2c09791e306ec287335ded",
-      "target_sha256": "32f36baf2719cc3a2850684e3aa11e22332c777847e8c79a55a81c4661c48b84",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "source_sha256": "a5012d174f672f002ed8ff1b5c0105cfe493ebfa4c1e1d4d66f4d3d5771d8fdd",
+      "target_sha256": "ccc892d881366a09c048c4a11e3810bc4f1fc48e6b038bca14802f920ffd44a9",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/sediment_bypass/figs/plan.webp",
       "target": "examples/sediment_bypass/en/figs/plan.webp",
-      "source_sha256": "1ac125da57133dd573a4ce53f09f3b7faf0d97cab18969c65e3d3f08852a9948",
-      "target_sha256": "7f6a4882bc2feb40bd3bd9850ecb2830e7f1c011cbffb6be4972a0124c68caaf",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "source_sha256": "7bd73a5577b1eda9bf5688e9479afc9624aa65bfdc6718f4089d690febc46b3d",
+      "target_sha256": "968afa9a53220f97ad10521d03e9259f94c1d7fd26bac42bafee1c33bc04fcad",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/sediment_bypass/figs/profile.svg",
       "target": "examples/sediment_bypass/en/figs/profile.svg",
-      "source_sha256": "32fa3bf29d2abe9d161b9c7eebac82d6e9da4d88f84bcb37a9d0d644a64817d6",
-      "target_sha256": "dda20e60a58ace79476bd19a88a6ac9cd85d56183bbf46285320a37d2e8269fd",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; titles, labels and legends compared, same data and layout)",
+      "source_sha256": "fce06e00032336f7f5cc7a83a3f1a468ecc21974474fae0aa1163a69f65061cb",
+      "target_sha256": "952cfd905c7f35e637f31b622c2c16129d161adb2e28d5afb43bd2159b574bc9",
+      "reviewer": "Claude (Claude Code session; figures drawn by the same script from the same results; both languages viewed side by side (labels, legends, values))",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/sediment_bypass/figs/setup.webp",
@@ -7574,9 +7574,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "ee970a4f73bb65cc9212c1a5f7eeca679f73f7ece43bbe8b44c3dcea41303f3d",
-      "target_sha256": "07c74275554f88d3f29ea5c4d6f1fb86385a9935177479be9e44ec7e454bccf6",
-      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
+      "source_sha256": "fab0a74482bd4cca60b06db36c61151596899f31ec60598d0c8aa486a8064295",
+      "target_sha256": "08874bcb5d21375052a4a117e6889a92034b5101ed1dffe4185bf8bfd4fd6193",
+      "reviewer": "Claude (Claude Code session; after merging main, the rows changed on both sides were compared line by line with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -7655,29 +7655,29 @@
     {
       "source": "test/bankface/README.md",
       "target": "test/bankface/en/README.md",
-      "source_sha256": "fc1c0b8e40cb0b1569979ecb8771210c90537e32347f8073a05bef0f8f125f02",
-      "target_sha256": "41cdb9c1686dcc4abec01b332e6290b94e6b5ba53aeb1c182706b24278fd8c33",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0b24eddd7bb0a9f026118e6224d6b340db6147349e3ebfadc5a969515e7adaa4",
+      "target_sha256": "1d02bf53bfa715d0cb9a0a797b517a5344a2a48745e024e95c7a7e65ac7f7fd9",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, formulas and figure texts of test/bankface in both languages against the new runs)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/bankface/figs/result.webp",
       "target": "test/bankface/en/figs/result.webp",
-      "source_sha256": "d83fb1fe594d0d979ea5e69ff8166ba557e1a37c1744a41a9a34563de3334c0e",
-      "target_sha256": "ec5655a8ad7ea3c8f70284dd609ba32bd03800ba19f1ffe4ed695da02fd99769",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "0d9ece1083ef93dabd8390871794075da25647c0a430902271613b5774093bda",
+      "target_sha256": "7662602b207543821855c1dbe0c6dbaba6a91ea2dc4ce53d7a979000ed48ecf1",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, formulas and figure texts of test/bankface in both languages against the new runs)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/bankface/figs/setup.webp",
       "target": "test/bankface/en/figs/setup.webp",
-      "source_sha256": "8a7507457fb86ddae99051418ad7d3c4870290c38ddd8656ab01fcdb9d7066de",
-      "target_sha256": "5cee4f5434018b1b108cedc54c9a0fe90887f99202353f6ca55ce0f79c47a8d6",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "0fcb2240e52f2ff04816d4b071fb31d6dc58543e5cb75e62a796419b19f0f824",
+      "target_sha256": "a3c71c3af2d2fb28002b45efc0d1647de146e2bbf7649ed7d850c070e3ef5874",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, formulas and figure texts of test/bankface in both languages against the new runs)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/bankhalo/README.md",
@@ -7745,8 +7745,8 @@
     {
       "source": "test/bedfines/README.md",
       "target": "test/bedfines/en/README.md",
-      "source_sha256": "7fb05823078efdce08f9cefcd7b50c3b57cc98d3bd417c8778f53c83dcbdce2a",
-      "target_sha256": "b70d5d11aea30a71b0baf56e30f3ca12071fce2ca10cadb239068534dc77b5c6",
+      "source_sha256": "afeb300c33dc63f145aceccfff29e66c2458fc0cc2ea298855327a7f87b348af",
+      "target_sha256": "adcdcf0529bc1199475347902c5cd061c412bac0de4b97f6105090085ec35d0f",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -7754,8 +7754,8 @@
     {
       "source": "test/bedfines/figs/result.webp",
       "target": "test/bedfines/en/figs/result.webp",
-      "source_sha256": "68682081c0e9306382ee86144b8518da61f10ea2dd5b50389d019b9bcbf039a6",
-      "target_sha256": "eb0fdc3a9cd4e566333b566cf5aac665c9668134fde308d7931c4ee5de81aae7",
+      "source_sha256": "d992add7f77c62019c6f38fa0b9a22ecce39e0c74dff21e14f4d23e039f307e5",
+      "target_sha256": "82062b291f6334af35d359c13bc048bf0c270a1ea12f0b03c05e98312d1254ac",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -7772,8 +7772,8 @@
     {
       "source": "test/bedmix/README.md",
       "target": "test/bedmix/en/README.md",
-      "source_sha256": "6392491322e9d3bc158c95af0de7ff3e6183ab874132c781a1b90886d7090942",
-      "target_sha256": "94260583cc4692c7169dbb20ca2b680988e2fcdefe1c3b50e16934381d86fda2",
+      "source_sha256": "b82deb97ec51cda74d12c97a59ddc8db4df1d1b0bfa1aa8ca606d3c21566200d",
+      "target_sha256": "c55c50f51d87781f817578da4dd9e85913eee8b7e35d60d83af70e8723ed441c",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -7781,8 +7781,8 @@
     {
       "source": "test/bedmix/figs/result_checks.webp",
       "target": "test/bedmix/en/figs/result_checks.webp",
-      "source_sha256": "ddca3cdd75cfa0daa66fc0149140ea9ad64d589919c90ece3c5ec56fe47155c0",
-      "target_sha256": "e1c5ce7edb1b2638ec5e8d780afb4c41d691772e6e5fa41c60cb8776476e3af8",
+      "source_sha256": "56fa59ea93458f35b91420efdc83d54e408157514f00d0796824b167b2c701c2",
+      "target_sha256": "0122b229eb965cf197e362f0f78b426ee3996e1bcbdd1992761b61046727f383",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -7790,11 +7790,11 @@
     {
       "source": "test/bedmix/figs/result_theory.webp",
       "target": "test/bedmix/en/figs/result_theory.webp",
-      "source_sha256": "31dfec78e4da724aebe0a5a9c2f242f03efe4a7b35dbaf3de6ce42b7930b29aa",
-      "target_sha256": "558adf148e0cc403bcfa12085c8ee9cdcccc5367a143b0a76f522df1a34f7634",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
+      "source_sha256": "90cd72a245d3caceeea5cb5c34de673b422084565f09eafa32a91e9fc98a6526",
+      "target_sha256": "9f8aacf9cf5168529ffc20da207493b856075c0e800570044421c3c473057d17",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/bedmix/figs/setup.webp",
@@ -7889,20 +7889,20 @@
     {
       "source": "test/bendsed/README.md",
       "target": "test/bendsed/en/README.md",
-      "source_sha256": "39bf63af37b99709b02d4985229e72d3319204107ba960abab8efc21c3c9f8b3",
-      "target_sha256": "1f0d9f89e13e5798e326cd18c006e0d959f249dcb15cbfb6d7abd26d9674f618",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e1391f7b18dd9e67bc2c538b6960e9fa1d4401386106b3fd4a1deca7e3a992e4",
+      "target_sha256": "5968d997ec29adc157a24bbdde5fe81f25ea0fd67a1701517a18a18719e5a828",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/bendsed/figs/result.webp",
       "target": "test/bendsed/en/figs/result.webp",
-      "source_sha256": "813660777f78c6d012287cbb3d3b8c93907d903e142fecbc2fe6f92b13106f0b",
-      "target_sha256": "f4067fcf35b12bc9168c3dd8c00110d2c7366c99ab8c9931e6682aa63c09c94b",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "72b994dde231e249209db4574bd3fddb535cc0b33116523b1c70b0b3205f4206",
+      "target_sha256": "546c1c0fc219c8b32823252119fb0d681d025bc8578600e13cf50a430b398b30",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/bendsed/figs/setup.webp",
@@ -7916,29 +7916,29 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "e5c4dee45d271566edbae573d6b800950cc5097dd750e7d4aa0f654372d0897d",
-      "target_sha256": "87cc695eea5be62b9c6a8799e5a6d6e56575e16aa5f4ed93009436a658e2cedc",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "source_sha256": "0427e8288ae3ced32f9c250a7d320257860325a628bc08e0b7684c5d9caad38c",
+      "target_sha256": "30e67f427feace90affd38229bd46838756a16a163f62ca64dd39838c35f9d6f",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/berode/figs/repose.svg",
       "target": "test/berode/en/figs/repose.svg",
-      "source_sha256": "fd57ba32c24ec5675f16ab33ac1ddabbcb51891e3b47d2f484d96ffbfae4f3fd",
-      "target_sha256": "93341d41af67e6c5da13fc959737ba33ead2b0427056c7da97f33a487d43de7d",
-      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same Fig.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "7fae7a2f7bab0748709e52badf70f771be79c8fa6c883c8f4e9be9ff1e93aaf2",
+      "target_sha256": "e863f5063b3eaafada1fa2f5be5b2a9bd3a212f5f1aa1f1dbfd5c234fa0385db",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/berode/figs/result.webp",
       "target": "test/berode/en/figs/result.webp",
-      "source_sha256": "a63f9728203f71e2bd8efc9c5504af4a5bbcd8fb4b8522b24d47bd0366b5727c",
-      "target_sha256": "ce94b43eb07a53960243973af447947099e022fd950d48a52396d055f2952a10",
-      "reviewer": "Claude (assistant): redrawn by the same Fig.py from the same results with the en argument; viewed both versions; numbers and panel contents match the Japanese figure and the README text",
+      "source_sha256": "72ce0ba0530fa13dd6678d3550a06d6dab2ea3016ac8131f1ee9cb1501d0bb73",
+      "target_sha256": "4a40ab9ae9c21f0f3b245ee1b9796c0f3f90310f38f82d227ad339bc56dea231",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/berode/figs/setup.webp",
@@ -8123,29 +8123,29 @@
     {
       "source": "test/breachflow/README.md",
       "target": "test/breachflow/en/README.md",
-      "source_sha256": "513c1f27198530bdc3ff009bdec21b88d6762546ee4e5f05628c7c380d6e0a97",
-      "target_sha256": "3676a0f0405e698b7b75d4128ef9d6689e71ca7b92335cc5ff7052f6dd1577e4",
-      "reviewer": "Claude (Claude Code session; compared the revised bullet on the 5 m grid trial, both ratios 0.95, sentence by sentence)",
+      "source_sha256": "c2dd4dcc0fde42f4944ee484350906e0b32747fec6276b5c65d25e72247959cb",
+      "target_sha256": "804ea60972ff4e1eafb7ad57f501807b1e136a0c361ba774a4fddc175e41538f",
+      "reviewer": "Claude (Claude Code session; changed passages for the new fluv_route default compared line by line with the Japanese original)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/breachflow/figs/bed.webp",
       "target": "test/breachflow/en/figs/bed.webp",
-      "source_sha256": "d40a837fca39110e55ea3d3ae1787ade0cedd6355e46235283dd3531b2418cb1",
-      "target_sha256": "dd165f418cb7858e840223e2ac7ce75b25633707f73831c01848774fa5aaad9b",
-      "reviewer": "Claude (Claude Code session; compared the redrawn Japanese and English figures: same data, labels translated)",
+      "source_sha256": "0ec2d86e618d9f2057e895c1b06ceb71f993fe737e2b743925c71119f51ac67d",
+      "target_sha256": "de3423cd16be4763252e09813d07c4b7510f6700d6e6ddc5baa40db7e1d840eb",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/breachflow/figs/result.svg",
       "target": "test/breachflow/en/figs/result.svg",
-      "source_sha256": "a090e1ed681643df9e040459c62135bd2dd19a6a93d779f2a83cb2a5514d6420",
-      "target_sha256": "5980aa33d7a9478ea216cbe334bec9f60a6068f658bf3b8c2d3936e001d8449d",
-      "reviewer": "Claude (Claude Code session; compared the redrawn Japanese and English figures: same data, labels translated)",
+      "source_sha256": "0b9d213953cd6c2d60a43c8a6e62081ba5d614c3e541b6b72b1431459b6a56b4",
+      "target_sha256": "5210bd014cbbab98ab204058843c4e7eb1377e61606ac4b9a74340a02d7b7377",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/breachflow/figs/setup.svg",
@@ -8663,8 +8663,8 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "d2e4e1d1eee81998c91c9d43e147d8c2ef8a86c357040ee052b441c6a5b6252e",
-      "target_sha256": "0f723e976f9c47624e282f59f1d10c41236982826712f9d31be71b29cb578c76",
+      "source_sha256": "60264540071bda3475924e5c641626ad67a7ad19cbc57595a9fcc4e6355e4e92",
+      "target_sha256": "7de72ec109c3cc6261866d2a4495ae312a723df10dd235eb68b195fddc042e13",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -8672,8 +8672,8 @@
     {
       "source": "test/dbmix/figs/result_checks.webp",
       "target": "test/dbmix/en/figs/result_checks.webp",
-      "source_sha256": "d4b61318ab05bfade3cd8489b82f731355cf06b52e3e4598362bfb5f0aefe38e",
-      "target_sha256": "6a3847aafc623d615344d6db749b0eb795a46cf6e2de3386867bf473fdfa8a51",
+      "source_sha256": "dbff7343748969f3aefff789872051b5364d962e2a1b2694a2a515fc3932ffca",
+      "target_sha256": "3fe8293d47b10706e2f67121bac41e99f77e78b179f57f43730c6f8df396ceb8",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -8681,8 +8681,8 @@
     {
       "source": "test/dbmix/figs/result_maps.webp",
       "target": "test/dbmix/en/figs/result_maps.webp",
-      "source_sha256": "1fad7b4db157ed59124bcafc3ee1f821ac2000f13c0c2c318edcf15e62fe8aaa",
-      "target_sha256": "f0eeca493b17aa58aa7e9ba62ca662d50d61881b2dc1e4c69bda5b33b2fe0525",
+      "source_sha256": "e6bb7c84ed411ea3ba3c96a83eece0ef26cea29075543f649f9ca0783f441888",
+      "target_sha256": "fc2b09346c83a00c9597e64aa413f2e1f53d874b657ff4523c87ffea558dcae8",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -8735,8 +8735,8 @@
     {
       "source": "test/dbrock/README.md",
       "target": "test/dbrock/en/README.md",
-      "source_sha256": "745fc0fc3eaf14bbe6b455910a77d03053e227892bda5822a549f172f72adadf",
-      "target_sha256": "d5483482088b56f639beb6c053a27ecb214980edc03aecd20300cd095f1bf6d1",
+      "source_sha256": "59c936818d73e28c030462cdaa144474b12d6491218d67315322b936107611d8",
+      "target_sha256": "510057c612bf3d2c0521e44fa277baa53c3b7330a0f9fa199aea9618bcadd21d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -8744,8 +8744,8 @@
     {
       "source": "test/dbrock/figs/result.webp",
       "target": "test/dbrock/en/figs/result.webp",
-      "source_sha256": "a8a2ee35e22fa51286f9593d4987c0be6d7c29a2189080b2c580a484d3a8d8fc",
-      "target_sha256": "29f5203f833e803938c451b185d61960b800ea562511a5a8846e77d27e496a9f",
+      "source_sha256": "0e3cb03a8dead2aea736a8c8049e177a857a756f2c012b4ab0890e7523a95ce8",
+      "target_sha256": "986a1471b4233df7aee3262c0b2c38a48dedaae4186f2b11af3968481b25f91e",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -8789,8 +8789,8 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "66481f6c2ac4b323897b56d2b5756ed524c66ac2c3767f7c74201d74c873c281",
-      "target_sha256": "595709097b8988c173168272d0fae868fdfb0ae69e9b2432f2a3e00cd4ba7178",
+      "source_sha256": "d7b9ee58588a7d13838fd9538f86cbab0f9787c2984e89ca010079c1adc5b189",
+      "target_sha256": "e31e8a5cc2c45902ea483cd3b6a81927a5268efc22beceb0f6676132c699c53d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -8807,8 +8807,8 @@
     {
       "source": "test/debris/figs/ledger.webp",
       "target": "test/debris/en/figs/ledger.webp",
-      "source_sha256": "dd4a7b0b4443bc9f72abe4fb9947e917f6c26ca57b09d5fb6980295abbb12ed7",
-      "target_sha256": "05467acc0f78974a53bdaf579fe374cb168924e1000c36b2449da627180c4adc",
+      "source_sha256": "847b1f02f28fb065c53b2931bbbd3011bd5dac250dd413f5c69eda0e0ec242bb",
+      "target_sha256": "312bde64f79c5d4daf341e80c4f0ca522cfdf908cf7a3d161496685c5770987e",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -9068,8 +9068,8 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "3915abc20dd84de7c34b7043144d079e5d293f2ceae47b0fc2a574287d984338",
-      "target_sha256": "9692862bb00bdd4b14ac862c50b55690a3d8739ee4787b970217d9f4fff661d0",
+      "source_sha256": "9b670935ccaa1e7d96c14cfdeffe17a3d0c8cda6f28e71314723c5a0fb399683",
+      "target_sha256": "96411d3d735e0f599f11483ef65b5d207c2f9b2b0fca38baf82cf5fdb5ed68e1",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -9077,11 +9077,11 @@
     {
       "source": "test/fixation/figs/result.webp",
       "target": "test/fixation/en/figs/result.webp",
-      "source_sha256": "7bf73125b4a7e6ac79583c5dcd938ada01602d5e9e3747d03bb6ca8548d8cdf5",
-      "target_sha256": "2191f6916061000aa5150287ba9daaff90480e66c1cc174910dc9eff0e02d058",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "74b7806f90bade6371af3d455e7f971b4129638ee2dc744699f42930307619fc",
+      "target_sha256": "cf2cfb63b26f3248fe47cab0c03ff2b972da40b90de55eba6bbc6b66dd9338b6",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fixation/figs/setup.webp",
@@ -9131,20 +9131,20 @@
     {
       "source": "test/fluvial/README.md",
       "target": "test/fluvial/en/README.md",
-      "source_sha256": "eea4f977199a62f2b6546dabfd8776572efe9f9a3f8a054211769e477a3472e2",
-      "target_sha256": "0fb58679a88447cb5a583213abcf54d9e196b034aa8804b330c65bb761f529d8",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "eb4a45cdfb9dbcf8fa06240b8a90ce6e97a73ff69f6e1e1d33bf13f515317e31",
+      "target_sha256": "1d3d3d0bcf0120e37ff796ee2cc96eadd7d115053e155f612ad19b0e7ce2d9f6",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvial/figs/fluvial.webp",
       "target": "test/fluvial/en/figs/fluvial.webp",
-      "source_sha256": "319d2f787358be8750fa8542b7f3b21717040853d0d4ac4aaec4fd4d2619e38f",
-      "target_sha256": "7a09028382e9752c09f7890a7c541b98a3854dd42f7d3f49770edd918736b43b",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "15fc61df7e092babc523060a292434adb05c593e8be158f0d7b95be98912f225",
+      "target_sha256": "eff20df8037c6c92ee457be99bc348f9cb1a63cccf2cfa14a7aa67adef600428",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvial/figs/setup.webp",
@@ -9158,27 +9158,36 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "0b9e4c84b0358cd190bd5889f0a3bd7cf74cb246c11bb68645e6fb4869c12556",
-      "target_sha256": "5f2cf4d2fb7bfbc4c279ddf6ced66ecd6da9c96d73c6a1752bfa7bbd7f312e76",
-      "reviewer": "Claude (Claude Code session; compared the numbers of the uniform-flow configurations of test/fluvroute in both languages)",
+      "source_sha256": "6767de5b19b2e70011dfe169f374f7ac27f4314ffa2e38cde85a351bd68b6651",
+      "target_sha256": "790d89cc80ad00f9cd4d120000391538eb492669230a5deb88444b2965e1dd18",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvroute/figs/result_cross.webp",
       "target": "test/fluvroute/en/figs/result_cross.webp",
-      "source_sha256": "e02a5b3fde23625c664b5b80487234a67f1dd23f988d6b0b54ce52cac66fc92d",
-      "target_sha256": "23805b7fddf962bfa9b65a744de978be6b02c33ed8b305443882447e049d99d3",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "7e3b7aa68cfbba25dca65070ab01b06bdc70bccb85ab6a2819faf18a325446d2",
+      "target_sha256": "186280b23a2c1a65e4933dd287c782948e84b23a743aac10c5e4bee48ba9eb07",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "test/fluvroute/figs/result_depth.svg",
+      "target": "test/fluvroute/en/figs/result_depth.svg",
+      "source_sha256": "328602936194833d68bf75ea825a5b0d727bebc46eadc3ce9c37e6afee7891c8",
+      "target_sha256": "77de504c007a2ab09ec8f5e88b2cee1b441b2a97d59ffebe9864d731ec1a24c0",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvroute/figs/result_uni_box.webp",
       "target": "test/fluvroute/en/figs/result_uni_box.webp",
-      "source_sha256": "140d8b70420fe8b1a72ce7699c33fb80f2245a32b6f39824c86ab80204ec1b24",
-      "target_sha256": "441dc3a0fa479f81f3c6c8e9e1ac7e3b92087361681a22bb11d655ab3fef4a81",
-      "reviewer": "Claude (Claude Code session; looked at both figures side by side)",
+      "source_sha256": "c70ac69832f0a9d0f9a90c022fc4da70b87f691ad8801ba4878bd90fcb62197d",
+      "target_sha256": "09c920f029cdc9b74d1ad2c1be58bdd59be5c15e8b12b59b8cb8ce2e530d3df6",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -9190,6 +9199,15 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/fluvroute/figs/setup_depth.svg",
+      "target": "test/fluvroute/en/figs/setup_depth.svg",
+      "source_sha256": "a722aa41570ef2d95494b6790b2aa28bf77cb370a979449ae0873bdcd59a07b6",
+      "target_sha256": "0b6c91e8bd87783eeb14082df882bd7e1627400439c7ca19c5c636c248e5cfee",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluxline/README.md",
@@ -9428,8 +9446,8 @@
     {
       "source": "test/gvsed/README.md",
       "target": "test/gvsed/en/README.md",
-      "source_sha256": "b32b47a8f77f2d7290e3a9f947e991d142e47cc24650a75e2f72ffddf9883c9a",
-      "target_sha256": "aa4846f8a217a5057ec0014f8223cb0f4c66986c12c51b62f1b0b53039423454",
+      "source_sha256": "6cd1cc7039c6ef8e8015d0d587400304763daef5445e1a08c033b6635f45bfb6",
+      "target_sha256": "1a8f7f51fc672bb945ab4112c0cf243100d0b0736c8d308bedc7debf86e0a04d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -9437,8 +9455,8 @@
     {
       "source": "test/gvsed/figs/result_budget.webp",
       "target": "test/gvsed/en/figs/result_budget.webp",
-      "source_sha256": "23ef9883cf913c2827f1522bf80e4db47ca89b99530e7f1205a1764d36ff026f",
-      "target_sha256": "7871f8aa7fc28ffebbdaf70197c5cc2900e857fccf8ea0900aafa68f49518f15",
+      "source_sha256": "851f07e444882d5bab8a2c928d4347992d9767a00ab8a9a4a37628f4454c6ad9",
+      "target_sha256": "c029742336cd3bd1e8e95e6ce13e72bfb9b8ef9e46bc76cac6ac66ee4833d26d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -9446,8 +9464,8 @@
     {
       "source": "test/gvsed/figs/result_maps.webp",
       "target": "test/gvsed/en/figs/result_maps.webp",
-      "source_sha256": "373225fa7aa99608392dccd5f3303f2aaf2aaa50f5d94beb3ea5ae2cbabb4fa6",
-      "target_sha256": "533ddd8cf34cdb4982a254f8aafe622334e075518ef2d78a619db48e62f2fb73",
+      "source_sha256": "999dc613d229a54e3849e95a8b3e35c0b598be4195b00226fea06ac8c45ba013",
+      "target_sha256": "32f81eb4ea40d817fc4f943df0b930f155e5c97029c154c2f405756c8140bd59",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -9842,11 +9860,11 @@
     {
       "source": "test/hillsoil/README.md",
       "target": "test/hillsoil/en/README.md",
-      "source_sha256": "02775987e1b55ca43dcf2976c9e763f4177bb76ee346db6a76a4b87ee8bc6fbd",
-      "target_sha256": "1f9ffc1a0eaa9f9dea67b64afffafef546a2cadcb8b0e2a2dc7fe9f4022b4a8c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "c45f2531b96fc641fa8ff193ce237ebca2ad4488d4f98e1ab3d8083cbd834761",
+      "target_sha256": "3b0b4a13a850d51fda8f03cf66e5ea02e012b66834534adcbdb250f656502c4f",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/hillsoil/figs/result_c2.webp",
@@ -10481,11 +10499,11 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "222ea9c78399f8ca136320eb54db854528e5eb818e3d06a984494252212b93d5",
-      "target_sha256": "294e026be461ec732273e3e67398a707ae737aa2d0d3bb293da1fa8ee8bea4a2",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "ad83450e5db6f0967a0253c21f96e0757fa28f084de6c23e9da19239eea74cf5",
+      "target_sha256": "bfc584b4e1fc92d96f3f4ad87a5f155e82a06f3d051507db5de0b4f06858081a",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/paddy/figs/result.webp",
@@ -10499,11 +10517,11 @@
     {
       "source": "test/paddy/figs/result_checks.webp",
       "target": "test/paddy/en/figs/result_checks.webp",
-      "source_sha256": "240b90e21bc1e75f706b2b0b2daaa4312607359added06a07732556f2f257e76",
-      "target_sha256": "7eebc1725124b7533ce4d63adf15b0c796e51cb88e211c77f010b10ead12fe9c",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same Fig.py from the same results and looked at)",
+      "source_sha256": "2c5e12fcc02dc8a0f8dd5cfca11d3e1ab57c32a2c8760f172d37503380da2084",
+      "target_sha256": "695ec603c7721184b95b291d137e61469f13466e4a9073d789afa8c8440f912e",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/paddy/figs/setup.webp",
@@ -10805,20 +10823,20 @@
     {
       "source": "test/rockinc/README.md",
       "target": "test/rockinc/en/README.md",
-      "source_sha256": "e4568a6e2163498ab1559f0c8deadcf504e517fc5237d99f9316d93c1b8d1934",
-      "target_sha256": "fc91b940df04ebfc38f5d3b807b139dc6d359f08ce5473d7e8b277ca1cd6ac73",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "3157974458576ed6e92613bfec51fd0f7fa1260493c901d7c543fdfa93839735",
+      "target_sha256": "7693cc15baf8845ca666dd8a6f3511c9a30bc9d3f5ff37137a67f3622ff948a3",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/rockinc/figs/result.webp",
       "target": "test/rockinc/en/figs/result.webp",
-      "source_sha256": "0e82f1635d77d95bcb8c4029919616ec5cf2baf46e750343ffd0d2d40589ef37",
-      "target_sha256": "1ba60f57c9c0c9afd0634ead07c5bd11b9f2749d5dc8258a8334ac1688955d36",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "c60b9baa39d6ae9ac28e91171144ae05909bb8ee9d7d7f69a770eaa6d9107002",
+      "target_sha256": "306e0bf1b9a0c4ab8ae78abd3a378dedef56a1ae52de6f638805e1f5be286cd6",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/rockinc/figs/result_steep.webp",
@@ -10985,26 +11003,26 @@
     {
       "source": "test/sedfeed/README.md",
       "target": "test/sedfeed/en/README.md",
-      "source_sha256": "d648314fa3481bacdb527ded6ddad74b1490e65337dc231278ada70c0531e7cf",
-      "target_sha256": "c2070b6b4b79ab0c66627493d9169360a38bdef942a11f9a35958613b277b737",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "674216150310c9f0cacfa45aa06a95f5c9f730d5576505efa88ee9d2bd40acf9",
+      "target_sha256": "ae2493b453e18a768c66fac3916e80f949469ac2aaef3565224970c7945e1adc",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/sedfeed/figs/result_bed.webp",
       "target": "test/sedfeed/en/figs/result_bed.webp",
-      "source_sha256": "a4d47f70723f6e350c9f8eacb4b3c4b31d06ad399e204063c514131928aab884",
-      "target_sha256": "d000eefba3257bf0dd9a017cd65af9af791d7b639cce65194883fbe84cae0127",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "d0e912a6aaff489c9319126bebda27334cfb0f96f047bb72bf8eff80ce36a094",
+      "target_sha256": "b12f03beb36ed755434182fd97de2906be11721b5d5e23e7d6bb8e2bb820c16c",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/sedfeed/figs/result_ledger.webp",
       "target": "test/sedfeed/en/figs/result_ledger.webp",
-      "source_sha256": "2f1c8a6822bf06429dfe6435eaa13af881ebb3e6e053cac8c841df56fbc5975d",
-      "target_sha256": "1a2d4b314fdc3439d24adb4bdcf98bc5c5e41c308f194018c31123336ee096fb",
+      "source_sha256": "35cb0d475a6cdde075566e99ce130f6abf0c0b9448a24d23cb51f90a538dae86",
+      "target_sha256": "fd7ed73985f1090618ea4eebddac958e718440e3776674f81cf1c339e0a33c56",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -11192,11 +11210,11 @@
     {
       "source": "test/slopefric/figs/result.webp",
       "target": "test/slopefric/en/figs/result.webp",
-      "source_sha256": "372fd7603f366c64ea5c03e4955e1f0d93bdead46e6b74c0b9a4adb6623dee04",
-      "target_sha256": "660bd724c7c0c9fe9f7f1a6bf04ad15bb1b608bb074dc2b6d63a76302da84914",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "c128946141e1952ade180ef163065afeadf6a7b67be3f3cbd1e74b74fb87e272",
+      "target_sha256": "f110427e79094caf639617d3acdb23031b4c8de037eaf2212cdb7af501858f70",
+      "reviewer": "Claude (Claude Code session; figure redrawn in both languages by the same script from the same results, looked at)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/slopefric/figs/setup.webp",
@@ -11543,8 +11561,8 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "33dbc41a8139339c676992491b4943c9d239900c04e3ad8e7ea991384852a870",
-      "target_sha256": "8584a6d81313f822f65ca29dac07397f2cf8f3961b5ff63b0f8337e88ee081ba",
+      "source_sha256": "eec9eec01b1a08254c9781d7b6c8d324f05332d3eb36f877a932a26d278215b2",
+      "target_sha256": "83fa5ad6d768d46b773058b2c1fc1dae7368147811bea6b5529c052f4e5ae761",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -11552,11 +11570,11 @@
     {
       "source": "test/suspbeta/figs/result.svg",
       "target": "test/suspbeta/en/figs/result.svg",
-      "source_sha256": "a7c7aafec055c129f1267962a1fb2035122b1000bcf3329d9cbbedbd879d4645",
-      "target_sha256": "f5f0422383f5161c12256dce610dab7c90bdf9cc11db56bcde7a492e03156e00",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "ca873eba41c33e2974b147cbe78c1182755b6614030ecd17de399ce7eb6e9438",
+      "target_sha256": "2da45edb5730316501045a363e3ba3bfa11ad70c41d2c583e3e64a62e960a3c2",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/suspbeta/figs/setup.svg",
@@ -11633,20 +11651,20 @@
     {
       "source": "test/taupart/README.md",
       "target": "test/taupart/en/README.md",
-      "source_sha256": "8dae1f207cdc7e31ee3b545bd26a2a517bb98f457b5f962e97be5844a7183a11",
-      "target_sha256": "8a9736b170b47f4cb1d86061582cf5a042a61ff71080ff65a841d5c4109db410",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
+      "source_sha256": "f147f6287cc02d0d43a0602b8a7bf83eed7bb60b8e22b5cd2f1e951942e519d5",
+      "target_sha256": "fbb0b92b0da8a697b4b355ff7646efc5ef1ae82a0e2f6bf55997df6796e1b3a0",
+      "reviewer": "Claude (Claude Code session; changed passages for the new fluv_route default compared line by line with the Japanese original)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/taupart/figs/result.webp",
       "target": "test/taupart/en/figs/result.webp",
-      "source_sha256": "a616e015a0beb88d0d78f581eb80d82abba4ea5431b81ce4502155362fece783",
-      "target_sha256": "6d4115404dfa3dfdcd3233007e1c6d986e6badf49cc6131d287de2e6ec4e0783",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results with the gravity of the analysis set to 9.8; the English figure viewed and its labels and values checked against the Japanese figure and the README; the committed figures reproduce byte for byte with the previous script",
+      "source_sha256": "7e1835359ac687f716cacfbc72d5c386accceae6e0417703e0cbd2a822287ba4",
+      "target_sha256": "9cde1709c4dc36ac3aa1452756f6a77d68f8c65c4a0f1c3b299151e9076c0cf8",
+      "reviewer": "Claude (Claude Code session; figure redrawn in both languages by the same script from the same results, looked at)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/taupart/figs/setup.webp",
@@ -11921,8 +11939,8 @@
     {
       "source": "test/vegturb/README.md",
       "target": "test/vegturb/en/README.md",
-      "source_sha256": "967b63e91905cd1dbd83f66e34622fe3f1c1bf9b4eabdbbe3dbaed6d2b34d2db",
-      "target_sha256": "1d0146953025609a386cba60ac4a62f86c028dd0983b4c9811d4a4825a93062e",
+      "source_sha256": "e5a0f3f04c49ef0d8a9b5154397da1dd17b112593dfcbe9345ffefe062701808",
+      "target_sha256": "f41887bb6b22525f87b1e9b465b4e95d5910aef76f8dafff94c12a9bc2fedc7e",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -11930,8 +11948,8 @@
     {
       "source": "test/vegturb/figs/result.svg",
       "target": "test/vegturb/en/figs/result.svg",
-      "source_sha256": "d025d0d5960b9464928ae5779b759668d65ba928a1b9ef8d517a373fa1ff85e5",
-      "target_sha256": "a88a2c51429eddf9858b7c9c0b1625556d3900da2b34dcf585d33b6d800623dc",
+      "source_sha256": "4f750d83a8ed22010c6cb0d83d5736a9602a4db4bfb453d1ef6d5228cbcd729e",
+      "target_sha256": "e7033bbb4bdd9dd5ab66d2e65d67e7441240be6beeb35ccc1d160d39c572349d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -12164,20 +12182,20 @@
     {
       "source": "test/wallsed/README.md",
       "target": "test/wallsed/en/README.md",
-      "source_sha256": "e1032030399d99b89a1b70afb0e7f20a907f39bac0938af21b767488caedd53e",
-      "target_sha256": "b7f3a46e897c718b47c4fce3f8dd217aeb23cda6032be925c3e7f8670916fdc4",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "33919e76464423508393c2ec37f6805a3c11a9e789a0be95aed705341e4f34e1",
+      "target_sha256": "ef2c32f969ec8da74336635972186e9d7b91ff2e294470c1b19339152f6c55b6",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wallsed/figs/result.webp",
       "target": "test/wallsed/en/figs/result.webp",
-      "source_sha256": "f3ba1d8485d87fb0fb1822c74cf82ae3f5edd288f5e6df160e653cb4cd562162",
-      "target_sha256": "d610f0e4c0eca0aeb923ef3488cb7adf3fd21b90f95094ba504a99e269a32de9",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same Fig.py from the same results and looked at)",
+      "source_sha256": "006f559622ee3659b14f15a953d115918bf24be013b5bcf22a52371c7802fb25",
+      "target_sha256": "57db9fd58705c5fea598716b4f07fd7503bdeb40afa14fa389e62540e5690bee",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wallsed/figs/setup.webp",
@@ -12272,20 +12290,20 @@
     {
       "source": "test/wave_river/README.md",
       "target": "test/wave_river/en/README.md",
-      "source_sha256": "1661054717fbb695fbb64f1312d532c62cbbf9b8d284512498e411388745a970",
-      "target_sha256": "ca2bf087fcaf594ef6916b966bc7bdf53a68cf8a9913750edcca53cb8c729523",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b50694bbce7fa0e483ea2d1e94773e03eeff13a05fa0f9e407c7b19117844cf7",
+      "target_sha256": "d63ea90b76f2c0b2177cb257c951d15e8458e30ded67894d175020faff2b14a1",
+      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wave_river/figs/result.webp",
       "target": "test/wave_river/en/figs/result.webp",
-      "source_sha256": "348055cd9b7f54b0311eafdbe78453cd32c24421ec4d222ede75e90f1d5a7408",
-      "target_sha256": "805374d62ba8446eb8df13cb379548f8395df01bd69c8d25c9dd1fb6062a1b1a",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "9876b7515a21a98a224d320d530e57c835542bd51546febc59c4987e575278ef",
+      "target_sha256": "f3d417edcf4dae541f0f974f54ceec6c15f705b692f46058fcd42ecfca5cea81",
+      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wave_river/figs/setup.webp",
