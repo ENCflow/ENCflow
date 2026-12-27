@@ -137,7 +137,6 @@
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush・examples/spill_intake・examples/missouri_dye(developer.md §202・§204・§216・§236・§245)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§242・§254・§255)
-- [00dh](handoff/00dh.md) 壁の向こうの地盤の高さと、初めの流速があるときの最初の 1 ステップの屈曲の項(2026-12-25 記録。利用者の判断待ち。developer.md §229.4・§240.5)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
 - [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、水面の横揺れを育てる(2026-12-25。例題 examples/spill_intake で発見。developer.md §236.6)
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
@@ -147,7 +146,6 @@
 - [00du](handoff/00du.md) 移流項: 斜めのエッジの側方面の新しい数え方(f_advection_diagonal = 1)を既定にするかどうかと、残っている弱点(2026-12-26。選択肢としては実装済み。利用者の決定待ち。developer.md §251・§252)
 - [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
 - [00dv](handoff/00dv.md) 物質を運ぶ流量の組み替え(f_scalar_flux = 1)を既定にするか(2026-12-26。利用者の判断待ち。developer.md §255.7)
-- [00dy](handoff/00dy.md) 準定常の波浪場を再開すると、次の波の更新まで、診断の出力 Wr(ローラーのエネルギー)が 0 になる(2026-12-26 記録。例題 delta の段 5 の設定で発見。developer.md §241.7)
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py の残り: 船・車両への拡張と、実験と合わない所(2026-12-27。developer.md §258)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
