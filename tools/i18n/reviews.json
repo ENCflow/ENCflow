@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "d1eb65a62fed7092440e61467557d80fce8ce2a38dea37b6f335d03aa42daff2",
-      "target_sha256": "b82517382cfa1e25b177f5f346ace7da204603ef0800dd6f5be79e521b5df211",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the comparison rules for cells that are not square and the new weights of f_advection_diagonal = 1; the merged rows and the recomputed values compared in both languages; the link to the development record renumbered in both)",
+      "source_sha256": "ccef578966a900ffc1f10164e76242279b0fa523f12265dad8541303356a6f6f",
+      "target_sha256": "3a5cf5d23156e67f7d7dfb46e7a90cae946f5723cac7bcc697f49d03bfee8510",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, numbers and links of both versions)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -230,11 +230,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "b381c71ba427cfa578b7c1a795a18bc8cbaa01258ba5694a9fdcb582b410ccd2",
-      "target_sha256": "19ccbd39520223d17af5255809763493d4beefc35fb8d9429e9e116243fabb20",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "b24c8c5ad6b27961ec6942578464b7ba64d4c138968fff2a2288a84e107d83fc",
+      "target_sha256": "d8313254af8382e89fd94adb3b085a109c57553759399d84c42bbc5741ec1f3b",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, numbers and links of both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/channel_models.md",
