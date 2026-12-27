@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "a718c730f9297f1795b34c47647a2d1d79a380ab78e447034604b034734f5adc",
-      "target_sha256": "8e04494970ac052f993400e2fe46cd3555aee611d25377ba80b9567ada29df96",
-      "reviewer": "Claude (Claude Code session; compared the corrected sentences on the effect of the mud concentration)",
+      "source_sha256": "3bcb2ba1b8b935ca9f7dfcfb775447c3958763206968a1de3ab6607a9a9e6c43",
+      "target_sha256": "0b225bfa99574a6aa08a1b594aec173ba27f9641ba9c041bca738d902454cd39",
+      "reviewer": "Claude (Claude Code session; the note on DeltaRCM compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/developer.md",
@@ -383,11 +383,11 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "cc63701b37083924580fc945c920c056c19880f3c59e2163960fa61a0b745927",
-      "target_sha256": "2a6c5c0c71374152e615a0cbbbf531ffc04c690a458224037110cae969518d13",
-      "reviewer": "Claude (Claude Code session; compared the corrected sentences on the effect of the mud concentration)",
+      "source_sha256": "653703e4db6dde1244f2dabd7217b1bce3c31bcfda3164ebea106f14fd639f77",
+      "target_sha256": "08d95f5824a7f867d345a417123bf4e3394c2adedaf63f6a1e881b22c8bcf07a",
+      "reviewer": "Claude (Claude Code session; stage 3 recomputed: text, table and numbers compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -671,11 +671,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "4855f8f6789188930ff27e45b8e193c180155db87c7f1bb5d68ea0fa3e2bd525",
-      "target_sha256": "ee1d3ae80141ced7d7730d9667fdf4fdafd06daca4c0861520c9687a68ba3a85",
-      "reviewer": "Claude (Claude Code session; compared the added sentence on the estimates by hand)",
+      "source_sha256": "1a55d46d1ec38d54a17e901ef5f3c0d09736afde8911a4bda78844a3bd7031d0",
+      "target_sha256": "475bc1d88723a1453ffddcdd1a871b05355268103a73d3adaf15fa459d62811e",
+      "reviewer": "Claude (Claude Code session; stage 3 recomputed: text, table and numbers compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -725,11 +725,11 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "ca6ae2ba515588631001cdef3c6590f4df5624067cf6a0a881423dc7829d58a2",
-      "target_sha256": "a180fd3a0ac95b38b0d494291177224077465969ceee10ed0dd8165dbd0ae28b",
-      "reviewer": "Claude (Claude Code session; compared the changed values, sentences and curves of both languages)",
+      "source_sha256": "b775b149e5af3aa84ffb69c774d6bd4075a5cbfb94b1a0752d8d00e3892b575e",
+      "target_sha256": "1146b521a675635d7fa664c854ea02b9b6aeefbe08fbc944ee5a2191de7f70c4",
+      "reviewer": "Claude (Claude Code session; stage 3 recomputed: text, table and numbers compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -2867,11 +2867,11 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "fe16c38a6af2e323e09c7fe1c991b4028bb88690eb3f3dc622b9af22ff468167",
-      "target_sha256": "841ce778e78b0fb1d08cd8fe7edef4b645bb95948f23443f29e3726d242cef37",
-      "reviewer": "Claude (Claude Code session; stage 5 section and table, the wave-front item of stage 4, the tide items and the background-viscosity note compared sentence by sentence in both languages)",
+      "source_sha256": "c0c57fae247e7a423ca666b683dd912b076fe3e288e2a84fa8cf8212e54d1ff9",
+      "target_sha256": "d0baf51b516a2028d35407c0bb762dc66249ab79c75d71ae0e827765cf3b7f33",
+      "reviewer": "Claude (Claude Code session; stage 3 recomputed: text, table and numbers compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/delta/figs/base_evolution.webp",
@@ -2890,6 +2890,24 @@
       "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/fix_final.webp",
+      "target": "examples/delta/en/figs/fix_final.webp",
+      "source_sha256": "a581dd8870f6c384994f8706b77d7b858753acca35e56a8a98fd54d397389f77",
+      "target_sha256": "0bd2210b352bbb57de1d2e66365f441bc2a81b2fa41aa836599efffd57f077a1",
+      "reviewer": "Claude (Claude Code session; same data, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/delta/figs/fixation.webp",
+      "target": "examples/delta/en/figs/fixation.webp",
+      "source_sha256": "72afd4e2bd83189bd153bbe04521d951d5baa88317580b9f94e5fbf85bfe41cb",
+      "target_sha256": "456f96dcc968ca1b31790aa4ee0415446b4e7f3227486c2f7154ce47ea6c7ed8",
+      "reviewer": "Claude (Claude Code session; same data, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/delta/figs/mechanism.webp",

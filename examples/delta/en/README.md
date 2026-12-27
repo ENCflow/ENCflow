@@ -14,8 +14,7 @@ adds the mechanisms one at a time in the order sand/mud ratio, floods and vegeta
 waves, the coastal wave field that resolves the waves, and tides, and compares how the shape of the
 delta changes. Use it as a guide to choosing which ENCflow mechanisms the delta you want to
 reproduce needs. The values are schematic, chosen to make the phenomena visible, and do not
-reproduce any particular delta. The schematic, the set-up figure and the figures of wfsed have
-English labels; the other result figures have Japanese labels (shared with the Japanese version).
+reproduce any particular delta.
 
 **Contents**
 
@@ -84,7 +83,7 @@ wave field, and stage 7 makes the river of stage 6 smaller).
 |---|---|---|---|---|
 | 1 | Mouth bar, bifurcation, lobes, avulsion (the basis of a river-dominated delta) | Shallow-water flow, bedload of sand and suspended load of mud, correction of the transport direction by the bed slope, angle-of-repose avalanching. The sea is ordinary cells | `f_fluvial`, `fluv_bcfeed = 1`; `f_suspend`, `inflow_cs`, `f_bedfines`; `fluv_slope = 1`; `f_repose = 1`; `f_htype = 2`, `f_bc_e = 2` | base |
 | 2 | A sand-rich fan, and a mud-rich delta with a ragged shoreline | The same mechanisms as stage 1, changing the amount of mud (the inflow concentration) | `inflow_cs` | sand, mud |
-| 3 | Distributaries stabilized by floods and vegetation | Time series of the discharge, fixation by vegetation (weakened when submerged), bank erosion | `inflow_val`; `f_fixation` (`fix_tdec`, `fix_ctau_bank`); `f_berode` | varq, fix |
+| 3 | Distributaries under alternating floods and low flow, held by banks hardened by vegetation | Time series of the discharge, fixation by vegetation (weakened when submerged), bank erosion | `inflow_val`; `f_fixation` (`fix_tdec`, `fix_ctau_bank`); `f_berode` | varq, fix |
 | 4 | A wave-influenced delta (a front smoothed by the waves, different shapes on the two sides of the mouth) | Longshore transport by oblique waves (an estimate without resolving the waves). The sand supply is given as a fixed amount | `fn_wave` (`wave_lsm`, `wave_vmax`); `inflow_qb`, `fluv_bcfeed = 0` | baseqb, wave |
 | 5 | Stage 4 plus wave refraction, the shadow of the delta, wave-driven flow, stirring of mud, and sand pushed up by the swash | The coastal wave field, stirring and transport by waves, swash-zone transport (in place of the longshore transport of stage 4) | `fn_wavefield` (`wf_flow = 2`, `f_wf_current = 1`); `f_wfsed`; `f_wfswash`; background viscosity `p_diffusion_nu` | wfsed |
 | 6 | A tide-influenced delta (flats flooded and exposed by the tide, flow at the mouth changing with the tide) | A time series of the tide level on the offshore side (a strip of sea mask). morfac lowered below that of the cases without tide (in this example the landform change in one tidal cycle cannot be called small); the sides crossing the coast treated as if the coast continued outside | `fn_sw`, `fn_tide` (`titype = 2`), `morfac`, `f_bc_n`, `f_bc_s = 3` | notide, tide |
@@ -272,7 +271,7 @@ Deposit thickness at 4000 h. Left: sand, with more sand; right: mud, with more m
   there is. In laboratory experiments with cohesive sediment (Hoyal & Sheets 2009) the delta also grows
   by repeated extension of distributaries and switching of the flow. The shape that appears in those
   computations when there is much mud, a few long distributaries reaching offshore (a bird's-foot), does
-  not appear in this example, however ("Properties of mud" under "What this model cannot represent").
+  not appear here just by adding mud, however ("Properties of mud" under "What this model cannot represent").
   This is a comparison of one pair of runs, and the values change from realization to realization ("The
   shape differs between realizations" in the notes).
 
@@ -281,32 +280,66 @@ Deposit thickness at 4000 h. Left: sand, with more sand; right: mud, with more m
 From the left: emerged land, maximum radius, number of distributaries (0.5 R), and rugosity (standard
 deviation ÷ mean of the shoreline radius) over time.
 
-### Stage 3: floods and vegetation — stable distributaries (varq, fix)
+### Stage 3: floods and vegetation — distributaries changed by fixation (varq, fix)
 
-![Fixation](../figs/fixation.png)
+![Fixation](figs/fixation.webp)
 
-Deposit thickness at 4000 h. Left: discharge variation only (varq); middle: reference (strong
-fixation that does not weaken when submerged); right: fixation + submerged decay + bank coefficient
-(fix).
+Deposit thickness at 4000 h (during a flood). Left: discharge variation only (varq); middle: reference
+(strong fixation that does not weaken when submerged); right: fixation + submerged decay + bank
+coefficient (fix).
 
-| | Emerged land (10³ m²) | Maximum radius (m) | Shoreline radius mean / standard deviation (m) | Distributaries (0.5 R / 0.8 R) and width |
-|---|---|---|---|---|
-| varq (discharge variation, no fixation) | 65 | 462 | 302 / 98 | 2 / 5 (50–100 m wide) |
-| Reference: strong fixation that does not weaken when submerged (c_τ 10, T_fix 20 h, no submerged decay) | 71 | 555 | 355 / 127 | 12 / 3 (5–10 m wide) |
-| fix (fixation + submerged decay + bank coefficient + bank erosion) | 67 | 470 | 318 / 69 | 10 / 8 (20–30 m wide) |
+| | Emerged land (10³ m²) | Maximum radius (m) | Shoreline radius mean / standard deviation (m) | Main distributaries (width and share of the flow on the arc 100 m from the mouth) | Number of distributaries (0.5 R / 0.8 R) |
+|---|---|---|---|---|---|
+| varq (discharge variation, no fixation) | 66 | 425 | 284 / 63 | 2 (54 % in 58 m, 41 % in 51 m) | 22 / 3 |
+| Reference: strong fixation that does not weaken when submerged (c_τ 10, T_fix 20 h, no submerged decay) | 56 | 532 | 255 / 191 | 1 (93 % in 82 m) | 8 / 12 |
+| fix (fixation + submerged decay + bank coefficient + bank erosion) | 63 | 490 | 275 / 116 | 1 (97 % in 66 m) | 10 / 4 |
 
-- **No fixation (varq)**: at every flood the bars are submerged and eroded again, and wide
-  distributaries build a fan while shifting position.
-- **Fixation that does not weaken when submerged (reference)**: once a bar has emerged it stays
-  fixed, and the distributaries become straight channels one grid cell wide. Real vegetation
-  weakens when submerged for long, so the submerged decay `fix_tdec` is set to about the duration
-  of a flood.
-- **Fixation + submerged decay + bank coefficient (fix)**: the distributaries stabilize as smooth
-  channels 20–30 m wide, and the rugosity of the shoreline is smallest. What widens the
-  distributaries is the erosion of the bed of bars whose fixation has weakened while submerged;
-  the contribution of bank erosion is small.
+(The share of the flow is the share in the sum of speed × depth along the arc. The numbers include narrow
+channels one or two cells wide.)
 
-![Final landform of fix](../figs/fix_final.png)
+- **No fixation (varq)**: by 800 h the bar in front of the mouth grows above the water surface and the flow
+  splits into two channels, to the north-east and to the south-east. Except at 1600 h, when there are four
+  channels, these two distributaries stay about 50 m wide and extend until 4000 h, and the land forms
+  between them and on both sides. The land grows to about the water level of the floods; in the flood at
+  4000 h, about one tenth of the land seen at low flow is under water.
+- **Fixation + submerged decay + bank coefficient (fix)**: what first emerges at low flow is the natural
+  levees on both sides of the flow. By 800 h the levees are fixed and hold the flow from both sides, so
+  the bar in front of the mouth does not emerge, and until 1600 h the flow stays in one channel that
+  widens offshore like a trumpet (105 m wide at 100 m from the mouth) and extends straight ahead. Between
+  1600 and 2000 h the northern levee breaks about 40 m from the mouth (the bed drops by up to 1.3 m).
+  After that about 90 % of the flow takes a single channel to the north-east (about 60 m wide) and builds a
+  new lobe in the north.
+- **Fixation changes the shape**: the amounts of deposit (282 in varq and 280×10³ m³ in fix) and of emerged
+  land hardly change. With fixation the flow gathers in fewer distributaries and the lobe extends to one
+  side, so the maximum radius and the rugosity of the shoreline become larger. The same holds for the mean
+  of the 10 outputs taken every 400 h: the rugosity (standard deviation / mean) is 0.45 in fix and 0.22 in
+  varq, and the number of distributaries (0.5 R) is 5 and 10. This is a comparison of one pair of runs, so
+  the differences also contain the differences between realizations ("The shape differs between
+  realizations" in the notes).
+- **Strong fixation that does not weaken when submerged (reference)**: the natural levees are fixed by 800 h and
+  are hardly eroded after that (at most 1 % of the land drops by more than 0.1 m by the next output). Because
+  the levees do not break, the channel keeps extending straight ahead of the mouth, and by 2000 h its end has
+  split into four narrow distributaries 20–35 m wide. They extend offshore like branches, at first almost
+  symmetrically to the north and south; at 4000 h the flow is concentrated in one of them, on the south side
+  (2.5 times the flow of the second one, on the arc 300 m from the mouth). The form, a few long and narrow
+  distributaries reaching offshore, comes close to a bird's-foot (the land fills 13 % of the half disc with the
+  maximum radius, against 23 % in varq and 17 % in fix). The deposit (274×10³ m³) is nearly the same, and the
+  emerged land is 15 % smaller than in varq. Real vegetation weakens under long submergence, so fix is given a
+  decay while submerged, `fix_tdec`, of about the duration of a flood.
+- **Comparison with other studies**: in computations with the simplified model DeltaRCM, vegetation makes
+  the shoreline more ragged and the channels deeper, narrower and less mobile (Lauzon & Murray 2018). In
+  this example, too, during the flood at 4000 h the shoreline of fix is more ragged than that of varq, the
+  area the flow passes through (60–300 m from the mouth) is half as large, and the depth (mean weighted by
+  the discharge) is 1.5 times as large (0.72 and 0.48 m). The banks are also eroded less: the share of the
+  land whose bed drops by more than 0.1 m by the next output (400 h later) is 4–52 % in varq and 0–5 % in
+  fix, in the 8 comparisons from 800 h on. Whether the channels change direction less often cannot be
+  confirmed from this one pair: the two distributaries of varq also keep their directions from 2400 h on,
+  and the flow of fix moved to the north-east once on the way.
+- **Bank erosion**: the bank erosion law moved 0.8×10³ m³ of sediment from the banks by 4000 h (bulk volume;
+  0.3 % of the deposit), so its contribution to the amounts is small. Whether it helped the northern levee
+  to break has not been checked.
+
+![Final landform of fix](figs/fix_final.webp)
 
 fix at 4000 h (the panels are arranged as in the final landform of base).
 
@@ -693,8 +726,10 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
 - **Properties of mud**: mud is represented by an effective settling velocity (`susp_wf`) and the
   threshold and rate of resuspension (`susp_tausc`, `susp_esa`). These values are calibration
   parameters. Flocculation, consolidation and the strength that the cohesion of mud gives to banks are
-  not represented directly. This may be one reason why a bird's-foot, with a few long distributaries
-  reaching offshore, does not appear in the mud case of stage 2, but it has not been checked.
+  not represented directly. Weak banks are probably one reason why a bird's-foot, with a few long
+  distributaries reaching offshore, does not appear in the mud case of stage 2: a shape close to it forms
+  in the reference run of stage 3, where banks are hardly eroded once they have hardened. No run has been
+  made, however, that gives banks the strength of cohesive mud.
 - **Grain sizes**: the sediment of this example consists of only two kinds, sand of one grain size
   (bedload) and one kind of mud (suspended load). A range of sand grain sizes can be given with the
   mixed-size bed (`f_bedmix`), but it cannot be combined with mud (the ledger of fines `f_bedfines`),
@@ -874,7 +909,7 @@ deviation between realizations.
   - It has been checked that the runs go through and that the per-class balances and the balance of the
     suspended sediment close, but how the sorting and the shape of the delta respond has not been
     evaluated.
-- Stability of the distributaries → `fix_tfix`, `fix_ctau`, `fix_tdec` (about the duration of a
+- Change of the distributaries by fixation → `fix_tfix`, `fix_ctau`, `fix_tdec` (about the duration of a
   flood), `fix_ctau_bank`, the period of floods and low flows (`inflow_val`).
 - Secondary flow → `f_secflow = 1`, `sec_nstar = 7` (the values of examples/meander).
 - River-to-wave ratio R → the fixed feed `inflow_qb` and the offshore waves `wave_h0`, `wave_t`.

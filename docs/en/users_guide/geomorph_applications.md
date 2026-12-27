@@ -147,12 +147,16 @@ the number of distributaries is nearly the same, and a bird-foot, with a few lon
 distributaries reaching offshore, does not appear in the example (stage 2). The shape
 differs between realisations (the instability of the bifurcation amplifies round-off; the
 volume of the deposit hardly changes), so argue with the statistics of several realisations
-with a few cm of noise on the bed. To look at the persistence of distributaries,
+with a few cm of noise on the bed. To look at the effect of banks hardened by vegetation,
 combine alternating floods and low flows with `f_fixation=1`, set `fix_tdec`
 (decay while submerged) to about the duration of a flood and `fix_ctau_bank`
-below the bed c_tau (without the decay an exposed bar becomes permanent and the
-distributaries collapse to grid-width channels). Resolve the distributaries
-with at least width/5 cells. To add a tide, place a strip of sea mask along the offshore side and give
+below the bed c_tau. In stage 3 of the example, the natural levees that emerged and became
+fixed held the flow from both sides, and the flow gathered in one distributary (two without
+fixation; the volume of the deposit and the area of emerged land were nearly the same).
+In a reference run with strong fixation and no decay, the levees did not break, and the end of
+the channel straight ahead of the mouth split into four narrow distributaries, which extended
+offshore like branches (a shape close to a bird-foot). Resolve the distributaries with cells of
+1/5 of their width or less. To add a tide, place a strip of sea mask along the offshore side and give
 the [tide level](tide.md) (fn_tide), and lower morfac so that the landform
 change in one tidal cycle stays small (as a compromise with the computing
 time, stages 6 and 7 of the example stop at 5 tidal cycles with morfac 24 and

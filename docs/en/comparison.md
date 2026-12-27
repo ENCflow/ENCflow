@@ -228,7 +228,8 @@ the table of Sec. 2, and the references in Sec. 4.
     with discharge variation and other processes) and where coefficients must be transferable.
   - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 1.5 to 3.5 hours
     on 4 threads; examples/delta). The elongated channels that DeltaRCM produces for mud-rich deltas do not appear in
-    the runs of examples/delta.
+    examples/delta just by adding mud (a shape close to them forms in a reference run where hardened banks are hardly
+    eroded).
 - **OpenLISEM and RSR (rainfall runoff and mass flows side by side)**: few models solve rainfall runoff and mass flows
   in one run; besides ENCflow, practically only OpenLISEM (Hazard edition) does.
   - ENCflow: in the post-ashfall rain-triggered mudflow (examples/ashfall_lahar), the runoff computation drives the
