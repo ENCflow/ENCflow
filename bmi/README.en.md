@@ -349,6 +349,55 @@ the release given from outside was decided is not kept in the outputs of
 ENCflow, so keep the program of the rule together with the results. The
 acceptance test is [test/bmi_dam](../test/bmi_dam/en/README.md).
 
+### Sample for drifting bodies
+
+[python/drift_bodies.py](python/drift_bodies.py) is a sample that moves
+rectangular bodies such as boxes and debris, one by one, in the flow of
+ENCflow (developer.md §258). The debris and driftwood features of ENCflow
+itself carry objects as an amount per cell and do not treat the position,
+orientation and collisions of each object. When these are needed, the
+bodies are moved outside the model.
+
+```sh
+python3 ../../bmi/python/drift_bodies.py param.txt bodies.csv --fixed fixed.csv --reaction --csv drift.csv
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `param.txt` | An ENCflow case. No setting for the bodies is needed |
+| `bodies.csv` | List of the moving bodies. The first line holds the column names `name,x,y,angle,length,width,mass` (name, coordinates of the centre in m, direction of the length in degrees counterclockwise from east, length and width in m, mass in kg). With the extra columns `cd,cm,mu` (drag, inertia and bed friction coefficients) they can differ from body to body |
+| `--fixed` | List of rectangles that do not move (buildings, quays, walls), with the columns `x,y,angle,length,width` |
+| `--reaction` | Returns the drag on the bodies to the flow, as an increment of the roughness of the cells under them (ENC grid only) |
+| `--csv` | Output file (`drift.csv` when omitted): time, name, position, orientation, velocity and spin, velocity and depth of the water under the body, and the share of the weight carried by the bed |
+| `--every` | Output interval (s; 0.5 when omitted) |
+
+The coordinates are those of the BMI grid (origin at the lower-left corner
+of the domain, or real coordinates with georeferencing). After each step of
+ENCflow, the sample gets the depth, velocity and ground level, and solves
+the translation and rotation of the bodies from the drag, the slopes of the
+water surface and of the ground, the bed friction and the contact between
+bodies. The equations, the sources of the coefficients and the
+simplifications of its own are written at the top of the script. With
+`from drift_bodies import run` the same computation can be called from a
+program.
+
+- **Only the rectangles of `--fixed` stop a body.** Masks, steps in the
+  ground level and the edge of the grid do not (a body that leaves the grid
+  is no longer computed). For something that also stops the water, such as a
+  building, give the same shape through the mask or the ground level too.
+- **Choose the coefficients for the objects at hand.** The defaults (drag
+  1.5, inertia 1.75, bed friction 0.3) are values from research on tsunami
+  debris. What real ships and vehicles need, such as a drag that depends on
+  the direction, mooring, wind and flooding of the inside, is not included.
+- **The reaction is an approximation.** Only the drag is returned, and the
+  volume occupied by the bodies is not counted. Because it overwrites the
+  roughness, it cannot be combined with features that change the roughness
+  during the run.
+
+The comparison with theory is [test/bmi_drift](../test/bmi_drift/en/README.md),
+and the comparison with the boxes of a wave-basin experiment is in
+[examples/tsunami_debris](../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi).
+
 ### Variables and grids of a nested system
 
 A case whose root parameter file has `fn_nest` (docs/users_guide/nest.md)
@@ -439,6 +488,7 @@ mpirun -np 4 ./test_encflow_bmi_mpi param.txt
 | [python/test_vars.py](python/test_vars.py) | Acceptance test of feature-dependent variables (variable lists, values, re-initialize, set of hg / swe (same-value invariance, effect of a different value) and its acceptance rules; run in [test/bmi_vars](../test/bmi_vars/en/README.md). `Run.sh` also runs the static driver and bmi-tester) |
 | [python/test_nest.py](python/test_nest.py) | Acceptance test of multi-grid exposure (grid information, variable lists, 1:1 self-nesting identity, re-initialize, same-value set; run in [test/bmi_nest](../test/bmi_nest/en/README.md). `Run.sh` also runs the static driver and bmi-tester) |
 | [python/test_dam.py](python/test_dam.py) | Acceptance test of the dam quantities and external operation (point grid of the dams, a release given from outside matching a time-series dam on every row, the sample controller, a set for dams not in external operation being ignored, get agreeing with the CSV, volume conservation, re-initialize; run in [test/bmi_dam](../test/bmi_dam/en/README.md). `Run.sh` also runs the sample, the static driver and bmi-tester) |
+| [test/bmi_drift](../test/bmi_drift/en/README.md) | Comparison of the [sample for drifting bodies](#sample-for-drifting-bodies) with theory (lag behind the flow, friction, water pressure, spin, collision, reaction). `Run.sh` runs it all |
 | `python/check_bmi.sh` | Runs the official CSDMS conformance test, bmi-tester (list the input files the parameter file refers to after it) |
 
 To reproduce the conformance check:
@@ -461,6 +511,7 @@ cd ../bmi_nest && ./Run.sh          # nested system (acceptance test + bmi-teste
 | `python/encflow_bmi.py` | bmipy-conformant class `EncflowBmi` (for bmi-tester and pymt-style tools) |
 | `python/live_view.py` | Live visualization sample |
 | `python/dam_control.py` | Sample of the external operation of dams (a controller that keeps the level; [Dams](#dam-reservoir-quantities-and-external-operation)) |
+| `python/drift_bodies.py` | Sample for drifting rectangular bodies ([Sample for drifting bodies](#sample-for-drifting-bodies)) |
 | `python/test_set_value.py`, `python/test_nest.py`, `python/test_vars.py`, `python/test_dam.py` | Acceptance tests (above) |
 
 ## Limitations and notes

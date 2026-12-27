@@ -1,0 +1,41 @@
+! 四角い物体の漂流の見本(bmi/python/drift_bodies.py)を、理論値と比べる試験
+!   四周が壁の、平らで摩擦のない池(20 m × 17 m、水深 0.2 m)。初めに、全体へ東から北へ 30 度の向きの 1 m/s を与える。
+!   壁の影響は長波の速さ 1.4 m/s で水に乗って伝わるので、池の中央の物体のまわりは、計算の 4 秒の間、一様な流れのまま。
+!   物体は Check_bmi_drift.py が与える(判定は README.md)
+
+&list_sysparam
+  dt = 0.025                ! 時間刻み (s)
+  t0 = 0
+  tt = 4                    ! 計算時間 (s)
+  dt_disp = 1
+  dt_file = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  dir_result = 'result'     ! BMI を使わない計算(比べる相手)
+  f_output_mode = 2         ! バイナリ(.bil)
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 80
+  ny = 68
+  dx = 0.25
+  dy = 0.25
+  f_ztype = 0               ! 平坦
+  z0 = 0.0
+  f_rntype = 0              ! 摩擦なし
+  rn0 = 0.0
+/
+
+&list_initial
+  f_htype = 0               ! 一様な水深
+  h0 = 0.2
+  u0 = 0.8660254037844387   ! 東向き (m/s)
+  v0 = -0.5                 ! 南向きが正なので、北向き 0.5 m/s
+/

@@ -82,7 +82,7 @@ An overview of what has been compared.
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
-| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami |
+| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees, lag and collisions of boxes moved one by one | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, dispersion in a river and mixing across it, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field), spreading of a dye in a large river (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
@@ -132,7 +132,7 @@ with short periods (4 and 6 hours) that grow in shallow water and the lag of the
 |---|---|---|---|
 | Dam break on a wet bed (bore) | Stoker's analytical solution | Distance travelled by the bore +1.2 % (−0.3 to +3.4 % depending on the time step), depth behind it −1.5 %, velocity +1.2 %. Not judged | [test/dambreak](../../test/dambreak/en/README.md) |
 | Dam breaks, a river and an oblique uniform flow on cells that are not square | Stoker's analytical solution, the one-dimensional solution with radial symmetry, Manning's formula | Distance of the bore at an aspect ratio of 4: ±1.1 % (plane), −3.2 to +0.3 % (circular; −4.6 to +0.9 % on square cells). River discharge 0.996 times at 8. The uniform flow does not change | [test/rectcell](../../test/rectcell/en/README.md) |
-| Bores oblique to the grid axes, and an oblique hydraulic jump | Stoker's analytical solution with a uniform velocity added | `f_advection_diagonal = 1`: bore speed −0.7 to +1.4 %, velocity along the front within 2.9 % of the velocity behind the bore. Default 0: −5.7 to +1.6 %, up to 17 % | [test/obliquebore](../../test/obliquebore/en/README.md) |
+| Bores oblique to the grid axes, and an oblique hydraulic jump | Stoker's analytical solution with a uniform velocity added | `f_advection_diagonal = 1`: bore speed −0.8 to +1.4 %, velocity along the front at most 3.0 % off (of the velocity behind the bore). Default 0: −5.7 to +1.6 %, up to 17 % | [test/obliquebore](../../test/obliquebore/en/README.md) |
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |
@@ -533,9 +533,10 @@ The backwater of jammed driftwood, the clogging of culverts, and where and when 
 assume. Compared with flume experiments on the backwater of driftwood jams, the default coefficients fit jams formed by wood that arrives
 together with branches and leaves, but give too low a rise for jams packed as a box and too high a rise for jams of arriving logs only.
 Compared with a wave-basin experiment of boxes carried by a tsunami, the debris arrives earlier than the boxes while they move onshore (the
-inertia of the bodies is not included) and moves at almost the same speed while they return offshore. How much wood is captured, the loss of
-clogged culverts, the way trees fall, the movement of driftwood, and the movement of debris in the field have been compared with neither
-experiments nor observations.
+inertia of the bodies is not included) and moves at almost the same speed while they return offshore. When the boxes are moved one by one
+through the external coupling (BMI), the motion onshore agrees, but the width of the sideways spreading and the motion back offshore do not.
+How much wood is captured, the loss of clogged culverts, the way trees fall, the movement of driftwood, and the movement of debris in the
+field have been compared with neither experiments nor observations.
 
 ### Compared with analytical solutions and theory
 
@@ -544,6 +545,7 @@ experiments nor observations.
 | Backwater and capture of accumulated driftwood | Gradually varied flow with resistance, solution of the capture rule | Rise of the water level 0.986–1.005 times. Captured share 1.005–1.013 times | [test/driftwood](../../test/driftwood/en/README.md) |
 | Discharge of a culvert clogged by driftwood | Discharge law including the loss | Within 0.04–0.11 % | [test/driftwood](../../test/driftwood/en/README.md) |
 | Where and when trees are lost by scour or by the force of the flow | Formulas of the root depth, the root strength and the moment of the flow | The places agree, the times agree within one step (5 s), and so does the volume handed to the driftwood. The formulas themselves are not compared with experiments | [test/vegloss](../../test/vegloss/en/README.md) |
+| Lag, friction and collisions of boxes moved one by one (BMI sample) | Solutions of the equation of motion, total hydrostatic force, conservation of momentum | The lag behind the flow agrees within 0.1–0.4 %. When the drag is returned to the flow, the momentum lost by the water is 0.92–1.00 times its impulse | [test/bmi_drift](../../test/bmi_drift/en/README.md) |
 
 ### Compared with experiments and field observations
 
@@ -552,6 +554,7 @@ experiments nor observations.
 | Backwater of a driftwood jam packed as a box | 548 flume tests at 1:30 and 1:6 (Schalko 2018) | With the measured packing ratio and fitted drag coefficients (1.7 for logs only, more with the share of branches and leaves), the median ratio is 0.98 and 0.99, and 89 % of the tests are within ±30 % | With the default coefficients, the median ratio is 0.80 for logs only and 0.34 with branches and leaves. The computed depth at the downstream end of the jam is lower | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
 | Backwater of a driftwood jam formed by arriving wood | 41 points of flume tests of the same study (read from a figure) | For the 11 points with branches and leaves, the ratio with the default coefficients is 0.86–1.21 | For the 30 points with logs only, the median ratio with the default coefficients is 1.75 (a drag coefficient of 0.3 fits). The more wood, the more the computation exceeds the measurements | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
 | Groups of boxes carried by a tsunami | Wave-basin experiment at about 1:20 with 1, 4 and 9 boxes (Rueben et al. 2014) | Without boxes, the front arrives within 0.3 s. The speed of the boxes returning offshore is within 0.03 m/s of the computed water on average | Moving onshore, the debris arrives 0.9–2.5 s earlier than the boxes (no inertia). Neither the difference by the number of boxes nor the sideways spreading appears | [tsunami_debris](../../examples/tsunami_debris/en/README.md) |
+| Boxes carried by a tsunami, moved one by one (BMI sample) | The same wave-basin experiment: 1, 4 and 9 boxes, and 4 boxes with a fixed box | The error of the mean position onshore is 0.2 m (0.3–0.5 m with other settings of the flow), and more boxes are slower as measured (coefficients from the literature, layouts without the fixed box) | The sideways spreading is 40–70 % of the measured one and depends on the grid. The position after the return is off by −0.8 to +2.6 m at 57 s. Around the fixed box, the positions of single boxes are off by 1.5–1.9 m | [tsunami_debris](../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi) |
 
 Comparisons with experiments in which wood jams at bridges, with surveys of flood and tsunami debris, and with surveys of trees lost from
 coastal forests are still missing.
