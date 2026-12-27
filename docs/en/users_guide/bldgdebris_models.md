@@ -260,8 +260,15 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
 - **When you use the speed of the water as the impact speed, note whether the flow accelerates or decelerates there.** Where the water speeds
   up, it is an upper estimate. Where the water slows down abruptly, as just in front of a building, a real body can be faster than the water
   because of its inertia.
-- **The arrival time and speed of individual floating objects** are the task of a model that tracks each object. You can also solve the
-  equation above as a post-process from the computed depth and velocity (`plot_results.py` of the example does this).
+- **For the arrival time and speed of individual objects, move the objects one by one.** ENCflow itself does not do this, but a Python
+  sample, `bmi/python/drift_bodies.py`, moves rectangular bodies one by one and is coupled with the flow through BMI
+  ([usage](../../../bmi/README.en.md#sample-for-drifting-bodies)). Besides the drag and added mass of 6.1, it includes the friction on the
+  bed, the contact between bodies and the force by which the bodies push back on the flow. Compared with the basin experiment above, the
+  mean position of the boxes on their way to the shore agrees with an error of 0.2 m where there is no fixed obstacle (0.3 to 0.5 m with
+  other settings of the flow). The sideways spreading appears when the force on the flow is included, but it is only 40 to 70 % of the measured
+  one and depends on the cell size. The way back to the sea does not agree ([comparison in the example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
+- **For a single object, a post-process is enough.** Integrate the equation of 6.1 in time in the computed depth and velocity
+  (`plot_results.py` of the example does this).
 
 ### 6.4 Limits
 
@@ -276,7 +283,8 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
 - [test/bldgdebris](../../../test/bldgdebris/en/README.md): debris-volume conservation, one-way coupling with driftwood, water-volume conservation under void-ratio feedback, split-run continuation.
 - [test/gvchange](../../../test/gvchange/en/README.md): unit checks of the void-ratio update procedure.
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): tsunami run-up into a town (damage and the fate of the debris with the tsunami height, a raised seawall and closing its opening; a supplement compares without/with driftwood, depth/load criterion, feedback on/off).
-- [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md): comparison with a wave-basin experiment of boxes carried by a tsunami (§6.2).
+- [test/bmi_drift](../../../test/bmi_drift/en/README.md): the BMI sample that moves bodies one by one, checked against theoretical values such as the lag formula of 6.1, the distance to stop by friction and the speeds before and after a collision (§6.3).
+- [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md): comparison with a wave-basin experiment of boxes carried by a tsunami (§6.2, §6.3).
 
 ## References
 
