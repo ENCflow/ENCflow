@@ -716,18 +716,18 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "6518bdc8b500713d9fc4f2f645fa834de54ea0f44816b51ae4fc90314be7f504",
-      "target_sha256": "f5db436407b9fbfdc9ab2d1cf8e1394eef0ee58a06fcec6c0ec703307c64c538",
-      "reviewer": "Claude (Claude Code session; the changed sentences on the delta example, the side walls, the stripes and the swash example compared in both languages)",
+      "source_sha256": "d06774933aa9883f71e7d2314b0b7f69e417df2f79540d15ca9a1fdcdb6571e8",
+      "target_sha256": "df41f1ceab82235f93653812e19ef904722db8a1b059ced876701b2aef5c95d7",
+      "reviewer": "Claude (Claude Code session; compared the paragraph on when Qbx, Qby, Qsx and Qsy are 0)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "b775b149e5af3aa84ffb69c774d6bd4075a5cbfb94b1a0752d8d00e3892b575e",
-      "target_sha256": "1146b521a675635d7fa664c854ea02b9b6aeefbe08fbc944ee5a2191de7f70c4",
-      "reviewer": "Claude (Claude Code session; stage 3 recomputed: text, table and numbers compared)",
+      "source_sha256": "77392d5d341eb1d3280b320978b777cec75ef4f33d443a313a4285e7de5e5813",
+      "target_sha256": "fcf0cfe263af35bb68ee14c418b03910251d83d9ae22467be467408a160efb5a",
+      "reviewer": "Claude (Claude Code session; compared the new section 13, its contents line and the sentence on the restart check in section 11)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -12173,11 +12173,11 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "c1e93620630de63dff1d90c1d7167b932519ad1cc2e62dc825b1cb4cbe9bbbad",
-      "target_sha256": "3d4b89f295958ce8199e94ef5c179d682c41c47bc057592c49d8581c551fd2ed",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the Japanese and English changes from both sides line by line)",
+      "source_sha256": "b7418b5fad696180ffbbbe8dc855a614d38a152f49658a8186519b1d41c0a80f",
+      "target_sha256": "18127e0ed98c189040ef3b94f5bfb9e20fcc897a066eaa38637c96d9d010e2eb",
+      "reviewer": "Claude (Claude Code session; compared item 10 and the results bullet on the restart)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wfcurrent/figs/result_current.webp",

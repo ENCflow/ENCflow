@@ -38,6 +38,7 @@ is §90.21).
 10. [Parameters and the basis of their defaults](#10-parameters-and-the-basis-of-their-defaults)
 11. [Verification cases](#11-verification-cases)
 12. [Models the implementation drew on and the parts original to ENCflow](#12-models-the-implementation-drew-on-and-the-parts-original-to-encflow)
+13. [Changes that altered results (for comparing with earlier versions)](#13-changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## 1. Position and overall structure
 
@@ -970,7 +971,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [examples/longshore_lab](../../../examples/longshore_lab/en/README.md) | Large-basin experiments on longshore currents | Compares the cross-shore distributions of the longshore current, wave height and mean water level with the measurements. Also looks at the momentum budget and at the time and distance the current needs to reach balance (§6.7) |
 
 For test/wfshoal, wfreflect, wfcurrent, wfdoppler, wfsed and wfswash, it is also checked that a run
-continued after a restart is byte-identical to an uninterrupted run. For test/wfshoal, wfshadow,
+continued after a restart is byte-identical to an uninterrupted run. test/wfcurrent also checks that the
+distributions written right after a restart between two updates of the waves equal the last ones before saving.
+For test/wfshoal, wfshadow,
 wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the results with MPI np = 1, 2 and 4 are
 bit-identical to the serial reference. test/wfswash only checks agreement with MPI np = 1 (np ≤ 4).
 For examples/longshore_lab, the whole-basin computation was confirmed to be byte-identical to the serial run
@@ -1051,6 +1054,19 @@ interactions and the change of frequency by a current varying in time are not tr
 wavenumber field, an approximation of diffraction, wind growth, sweep solvers) and the decisions are
 in docs/wavefield_plan.md §9 and developer.md §90.17. The bibliography and the status of checks
 against the originals are in docs/wavefield_plan.md §11 and §12 and developer.md §90.
+
+## 13. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the changes to the output of the wave field are listed (newest first). The changes to the flow at the
+boundary faces of a lateral Neumann side (type 3) are in the table of §8 of the [hydraulics supplement](hydraulics.md).
+The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-27 | In a run started from a saved state (`f_state_restore` = 1 or 2), the distribution of the roller energy `Wr` is written with the saved values from the first output on ([suspend and restart](restart.md)) | Only the output `Wr` of runs that solve the roller (`wf_flow` ≥ 1, `f_wf_roller = 1`) and write it (`f_wf_outdiag = 1`), when started from a saved state. Before, 0 was written until the next update of the waves (`dt_wave`) in the quasi-steady mode (`wf_mode = 2`), and only in the output at the start time in the unsteady mode. The computation of waves, flow and sediment and the saved files do not change | §90.30 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
