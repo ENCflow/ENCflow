@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "3751894d905c6f4a0465f79b2aebcd8ca3507cbc5be71348d950cef5cc8ad2a0",
-      "target_sha256": "dd2c986f2d87193292847ec1e011a8a9d3412fc87b918b7e3fc85eff77c645c2",
-      "reviewer": "Claude (Claude Code session; read the whole English page and compared the changed run times and passages, all numbers and links)",
+      "source_sha256": "3c117266121c5fa0858c9707323341e9723600f7a455b4e5d33e0c6f48b9fa1a",
+      "target_sha256": "1f877bc129733ca6d928a6333f3e517966b609aeb83fe55125052aa47ae56a6b",
+      "reviewer": "Claude (Claude Code session; compared the new note on the lateral mixing of mud sentence by sentence, with all numbers and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
