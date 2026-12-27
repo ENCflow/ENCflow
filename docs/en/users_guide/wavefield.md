@@ -72,10 +72,11 @@ The longshore transport of fn_wave cannot be combined with the sediment transpor
 (`f_wfsed`) or with the wave-driven flow (`wf_flow` ≥ 1) (the run stops at the start: the CERC rate
 already includes the transport by the wave-driven longshore current, so the same transport would be
 counted twice). With the same river, sediment supply and waves, the two give different shorelines
-(stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave a spit grows
-downdrift from the river-mouth bar; with f_wfsed a shallow arcuate platform spreads in front of the
-mouth). The land formed with f_wfsed depends on the coefficients of the swash-zone transport, so when
-discussing the shoreline planform, read it alongside the fn_wave result.
+(stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave a plain
+whose front is nearly parallel to the wave crests grows on the updrift side of the mouth; with f_wfsed
+the sand first moves to the downdrift side, no such plain forms, and the emerged land is only 30 % of
+that with fn_wave). The land formed with f_wfsed depends on the coefficients of the swash-zone
+transport, so when discussing the shoreline planform, read it alongside the fn_wave result.
 
 ## Trying it out (minimal input)
 
@@ -444,8 +445,8 @@ advection does not accelerate the flow entering through the side. The outside is
 as the same coast and topography continuing, however, so place the sides on a stretch where the
 flow, the topography and the waves are as uniform alongshore as possible, and keep the area of
 interest well away from the sides. param_wfsed.txt of examples/delta makes the north and south
-sides walls for the flow, like the wave case it is compared with (the longshore current rises
-from the wall on the inflow side and turns offshore at the wall on the other side).
+sides walls for the flow, like the wave case it is compared with (the flow along the shore turns
+offshore at the walls).
 
 ## Change of waves by currents (f_wf_current)
 
@@ -486,7 +487,9 @@ of the [diffusion term](diffusion.md) (`f_diffusion_term = 2` and `p_diffusion_n
 or so in `&list_enc`). In wfsed of examples/delta (depth 2 m, period 6 s, Δx = 5 m) the stripes
 of the offshore velocity (rms of the deviation from the 3×3 mean), which more than double in
 3 hours, stay constant with ν0 = 0.05, while the velocity near the shoreline and the maximum of
-the river-mouth jet hardly change (−1%).
+the river-mouth jet hardly change (−1%). When the run is continued until the delta has grown (15 hours
+of hydraulic time), however, weak stripes (up to 0.04 m/s in velocity) appear in the quiet water beside
+it. In long runs, check that no stripes have appeared in the velocity field.
 
 ### Cost and convergence
 
@@ -657,7 +660,7 @@ The formulas, coefficients and mapping to the grid are in the
   moved off it, and the sum of the absolute volumes the longshore flux passed through faces; per
   rank).
 - Example: wfsed of [examples/delta](../../../examples/delta/en/README.md) ("Stage 5" in its
-  README). The swash-zone transport makes the emerged land about 1.4 times larger and piles the
+  README). The swash-zone transport makes the emerged land about 1.9 times larger and piles the
   land up to the height the swash reaches (the edges of the land are ragged at the scale of one
   cell).
 

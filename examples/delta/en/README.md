@@ -14,8 +14,7 @@ adds the mechanisms one at a time in the order sand/mud ratio, floods and vegeta
 waves, the coastal wave field that resolves the waves, and tides, and compares how the shape of the
 delta changes. Use it as a guide to choosing which ENCflow mechanisms the delta you want to
 reproduce needs. The values are schematic, chosen to make the phenomena visible, and do not
-reproduce any particular delta. The schematic, the set-up figure and the figures of wfsed have
-English labels; the other result figures have Japanese labels (shared with the Japanese version).
+reproduce any particular delta.
 
 **Contents**
 
@@ -55,21 +54,25 @@ English labels; the other result figures have Japanese labels (shared with the J
   act to stiffen the banks (Lauzon & Murray 2018).
 - **Waves**: oblique waves carry sand along the shore in the surf zone (longshore transport). The
   longshore transport smooths out the protrusion of the mouth, making the front a smooth arc, and
-  extends a spit to the downdrift side. Depending on the ratio of the river sediment supply to the
-  amount the waves can carry away along the shore, a delta changes from a bird's-foot to an arcuate
-  or cuspate shape (Nienhuis et al. 2015). A delta exposed to oblique waves is skewed to the
+  extends a spit to the downdrift side. Depending on the ratio of the river's sand supply to the
+  amount the waves can carry away on both sides of the mouth, a delta changes from a bird's-foot to
+  an arcuate or cuspate shape (Nienhuis et al. 2015). A delta strongly exposed to oblique waves becomes
+  asymmetric across the mouth: the updrift side is sandy, and more of the river's mud settles on the
   downdrift side (Bhattacharya & Giosan 2003). Waves also stir the mud and keep it from settling.
 - **Tides**: at a mouth where the flow reverses with the rise and fall of the tide, bars elongated
   along the flow line up and the mouth widens seaward like a funnel (Dalrymple & Choi 2007).
+  Distributaries subject to tides are reported to migrate more slowly and to be less easily flooded by
+  the river (Hoitink et al. 2017).
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.webp)
 
 Schematic (scales exaggerated; plan views have north up). (a)(b) What happens at a river mouth
 without waves. (c)–(f) The shape of the delta as changed by the sand/mud ratio, vegetation and
 waves. (g) The influence of tides (stages 6 and 7). The names in parentheses are the corresponding
-cases.
+cases. The panels show the shapes known from real deltas; how far they appear in the runs of this
+example is described in the results of each stage.
 
 **The delta to reproduce, and the mechanisms to add**: starting from a river mouth without waves
 (stage 1), the mechanisms are added one at a time. Every stage from 2 on builds on the mechanisms
@@ -79,12 +82,12 @@ wave field, and stage 7 makes the river of stage 6 smaller).
 | Stage | Phenomenon or delta to reproduce | Mechanisms to add | Main settings | Cases |
 |---|---|---|---|---|
 | 1 | Mouth bar, bifurcation, lobes, avulsion (the basis of a river-dominated delta) | Shallow-water flow, bedload of sand and suspended load of mud, correction of the transport direction by the bed slope, angle-of-repose avalanching. The sea is ordinary cells | `f_fluvial`, `fluv_bcfeed = 1`; `f_suspend`, `inflow_cs`, `f_bedfines`; `fluv_slope = 1`; `f_repose = 1`; `f_htype = 2`, `f_bc_e = 2` | base |
-| 2 | A sandy fan, a muddy bird's-foot | The same mechanisms as stage 1, changing the amount of mud (the inflow concentration) | `inflow_cs` | sand, mud |
-| 3 | Distributaries stabilized by floods and vegetation | Time series of the discharge, fixation by vegetation (weakened when submerged), bank erosion | `inflow_val`; `f_fixation` (`fix_tdec`, `fix_ctau_bank`); `f_berode` | varq, fix |
-| 4 | A wave-influenced delta (arcuate front, spit, skew to the downdrift side) | Longshore transport by oblique waves (an estimate without resolving the waves). The sand supply is given as a fixed amount | `fn_wave` (`wave_lsm`, `wave_vmax`); `inflow_qb`, `fluv_bcfeed = 0` | baseqb, wave |
+| 2 | A sand-rich fan, and a mud-rich delta with a ragged shoreline | The same mechanisms as stage 1, changing the amount of mud (the inflow concentration) | `inflow_cs` | sand, mud |
+| 3 | Distributaries under alternating floods and low flow, held by banks hardened by vegetation | Time series of the discharge, fixation by vegetation (weakened when submerged), bank erosion | `inflow_val`; `f_fixation` (`fix_tdec`, `fix_ctau_bank`); `f_berode` | varq, fix |
+| 4 | A wave-influenced delta (a front smoothed by the waves, different shapes on the two sides of the mouth) | Longshore transport by oblique waves (an estimate without resolving the waves). The sand supply is given as a fixed amount | `fn_wave` (`wave_lsm`, `wave_vmax`); `inflow_qb`, `fluv_bcfeed = 0` | baseqb, wave |
 | 5 | Stage 4 plus wave refraction, the shadow of the delta, wave-driven flow, stirring of mud, and sand pushed up by the swash | The coastal wave field, stirring and transport by waves, swash-zone transport (in place of the longshore transport of stage 4) | `fn_wavefield` (`wf_flow = 2`, `f_wf_current = 1`); `f_wfsed`; `f_wfswash`; background viscosity `p_diffusion_nu` | wfsed |
 | 6 | A tide-influenced delta (flats flooded and exposed by the tide, flow at the mouth changing with the tide) | A time series of the tide level on the offshore side (a strip of sea mask). morfac lowered below that of the cases without tide (in this example the landform change in one tidal cycle cannot be called small); the sides crossing the coast treated as if the coast continued outside | `fn_sw`, `fn_tide` (`titype = 2`), `morfac`, `f_bc_n`, `f_bc_s = 3` | notide, tide |
-| 7 | Towards the tide-dominated side: a delta where the tidal exchange exceeds the river (flats on top of the delta and ebb channels; the shapes made by tidal currents moving sand back and forth do not appear at the scale of this example) | The same mechanisms as stage 6, with a smaller river discharge and sediment supply (making the tidal exchange relatively larger) | `inflow_val`, `inflow_qb` (river discharge and sediment), `morfac` | smallq, tidedom |
+| 7 | Towards the tide-dominated side: a delta where the tidal exchange is about as large as the river (flats on top of the delta and ebb channels; the shapes made by tidal currents moving sand back and forth do not appear at the scale of this example) | The same mechanisms as stage 6, with a smaller river discharge and sediment supply (making the tidal exchange relatively larger) | `inflow_val`, `inflow_qb` (river discharge and sediment), `morfac` | smallq, tidedom |
 
 **Phenomena and mechanisms**:
 
@@ -116,7 +119,7 @@ sediment](../../../docs/en/users_guide/geomorph.md#suspended-sediment-f_suspend)
 
 ## Geometry and settings
 
-![Set-up](figs/setup.png)
+![Set-up](figs/setup.webp)
 
 Left: initial terrain and boundaries of base (north up). Middle: section along the channel centre.
 Right: size of the domain of each case (origin at the river mouth).
@@ -149,18 +152,18 @@ Right: size of the domain of each case (origin at the river mouth).
 
 | Stage | Case | Parameter file | Domain, basin depth | River discharge, mud concentration | Mechanisms added | Landform time | Run time (4 threads) |
 |---|---|---|---|---|---|---|---|
-| 1 | base | param.txt | 1000 × 600 m, 2 m | 30 m³/s, mud 0.0005 | — | 1500 h (morfac 100) | 45 min |
-| 2 | sand | param_sand.txt | 1200 × 1600 m, 1.5 m | 30 m³/s, mud 0.00015 | less mud | 4000 h (morfac 200) | 2 h |
-| 2 | mud | param_mud.txt | 1600 × 2600 m, 1.5 m | 30 m³/s, mud 0.001 | more mud | 4000 h | 3.5 h |
-| 3 | varq | param_varq.txt | 1200 × 1600 m, 1.5 m | floods of 30 / low flows of 6 m³/s, 20 min each; mud 0.0005 | variation of the discharge | 4000 h | 2 h |
-| 3 | fix | param_fix.txt | same | same | variation of the discharge + fixation by vegetation (c_τ 3, T_fix 100 h, roughness increment ratio 2, submerged decay T_dec 50 h, bank coefficient 0.5) + bank erosion | 4000 h | 1.5 h |
-| 4 | baseqb | param_baseqb.txt | same as base | same as base; sand as a fixed feed of 0.00715 m³/s (the mean of base) | reference without waves (sand given as a fixed amount) | 1500 h | 1 h |
+| 1 | base | param.txt | 1000 × 600 m, 2 m | 30 m³/s, mud 0.0005 | — | 1500 h (morfac 100) | 1 h |
+| 2 | sand | param_sand.txt | 1200 × 1600 m, 1.5 m | 30 m³/s, mud 0.00015 | less mud | 4000 h (morfac 200) | 2.5 h |
+| 2 | mud | param_mud.txt | 1600 × 2600 m, 1.5 m | 30 m³/s, mud 0.001 | more mud | 4000 h | 5 h |
+| 3 | varq | param_varq.txt | 1200 × 1600 m, 1.5 m | floods of 30 / low flows of 6 m³/s, 20 min each; mud 0.0005 | variation of the discharge | 4000 h | 2.5 h |
+| 3 | fix | param_fix.txt | same | same | variation of the discharge + fixation by vegetation (c_τ 3, T_fix 100 h, roughness increment ratio 2, submerged decay T_dec 50 h, bank coefficient 0.5) + bank erosion | 4000 h | 2.5 h |
+| 4 | baseqb | param_baseqb.txt | same as base | same as base; sand as a fixed feed of 0.00715 m³/s (about 1.2 times the sand of base) | reference without waves (sand given as a fixed amount) | 1500 h | 55 min |
 | 4 | wave | param_wave.txt | same | same | longshore transport by offshore waves (significant wave height 0.6 m, period 6 s, from the east-southeast at an incidence angle of 30°) | 1500 h | 1 h |
-| 5 | wfsed | param_wfsed.txt | same | same | the same waves as wave (directional spreading 20°) through the coastal wave field, stirring and transport by waves, and swash-zone transport | 1500 h | 50 min |
-| 6 | notide | param_notide.txt | same as base (north and south sides lateral Neumann) | same as baseqb | reference without tide | 1490 h (morfac 100) | 40 min |
-| 6 | tide | param_tide.txt | same (easternmost 3 columns = tidal strip) | same | M2 tide (range 2 m) | 1490 h (morfac 24, 5 tidal cycles) | 2 h |
-| 7 | smallq | param_smallq.txt | same as notide | 3 m³/s (1/10), mud 0.0005, sand as a fixed feed of 0.000715 m³/s (1/10) | reference without tide (river reduced to 1/10) | 14900 h (morfac 1000) | 40 min |
-| 7 | tidedom | param_tidedom.txt | same as tide | same as smallq | M2 tide (range 2 m) | 14900 h (morfac 240, 5 tidal cycles) | 2 h |
+| 5 | wfsed | param_wfsed.txt | same | same | the same waves as wave (directional spreading 20°) through the coastal wave field, stirring and transport by waves, and swash-zone transport | 1500 h | 1 h |
+| 6 | notide | param_notide.txt | same as base (north and south sides lateral Neumann) | same as baseqb | reference without tide | 1490 h (morfac 100) | 1 h |
+| 6 | tide | param_tide.txt | same (easternmost 3 columns = tidal strip) | same | M2 tide (range 2 m) | 1490 h (morfac 24, 5 tidal cycles) | 3 h |
+| 7 | smallq | param_smallq.txt | same as notide | 3 m³/s (1/10), mud 0.0005, sand as a fixed feed of 0.000715 m³/s (1/10) | reference without tide (river reduced to 1/10) | 14900 h (morfac 1000) | 1 h |
+| 7 | tidedom | param_tidedom.txt | same as tide | same as smallq | M2 tide (range 2 m) | 14900 h (morfac 240, 5 tidal cycles) | 3 h |
 
 c_τ is the ratio by which the erosion threshold increases at full fixation (the roughness
 increment ratio has the same form), T_fix is the time over which fixation progresses, and T_dec is
@@ -172,19 +175,19 @@ the time over which fixation weakens while submerged.
 cd examples/delta
 make                                # links to the executables and the inputs (z_*.txt, sd_*.txt; for the tide, sw_tide.txt, tide_m2.txt)
 ./encflow param.txt                 # base (the others: ./encflow param_sand.txt etc.)
-python3 plot_results.py base        # fig_base_evolution.png, fig_base_final.png, fig_base_timeseries.png, timeseries_base.csv
-python3 plot_results.py mechanism   # schematic of the mechanisms, figs/mechanism.png (uses no results)
-python3 plot_results.py setup       # set-up figure, figs/setup.png
-python3 plot_results.py tide        # for the tidal cases also fig_tide_phases.png (flow in the last cycle), fig_tide_series.png (water level, discharge at the mouth)
-python3 plot_results.py tidecmp     # comparison with no tide, figs/tide_cmp.png and figs/tidedom_cmp.png, with the totals (after the four runs)
+make ens                            # inputs and parameter files of the 6 realizations (run them with ./encflow param_ens_w1.txt etc.)
+make morfac                         # settings of stage 7 with morfac lowered to 120 and 60 (run with ./encflow param_tidedom_mf120.txt etc.)
+python3 plot_results.py base        # figures of one case: evolution of the deposit, final landform, time series (for the tidal cases also the flow in the last cycle, the water level and the discharge)
+python3 plot_results.py tidecmp     # stages 6 and 7: comparison with no tide, figures and totals (after the four runs)
+python3 plot_results.py morfac      # stage 7: figure and values of the comparison of morfac (after the 2 runs set up by make morfac)
+python3 plot_compare.py             # stages 2-4 and the realizations: figures that set cases side by side, with the totals (only the cases with results)
+python3 plot_compare.py table       # totals of the final landform of all cases (emerged land, maximum radius, shoreline radius, number of distributaries)
+python3 plot_results.py mechanism   # schematic of the mechanisms (uses no results; setup draws the set-up figure)
 ```
 
-Plotting needs Python 3 with NumPy and matplotlib. Adding `en` to the arguments writes figures with
-English labels to en/figs/. plot_results.py draws the time evolution of the deposit thickness, the
-final landform and the time series of one case; `<case>_evolution.png`, `<case>_final.png`,
-`<case>_phases.png` and `<case>_series.png` in figs/ are figures of the same form. The scripts for the figures that set cases side by side
-(sandmud, sandmud_timeseries, fixation, wave_cmp, ensemble) and for the totals of the shoreline
-radius and of the number of distributaries are not included in this example.
+Plotting needs Python 3 with NumPy, matplotlib and Pillow. The figures shown in the Japanese README go to figs/; the
+other figures of plot_results.py go to the case directory as `fig_<case>_…`. With `en` among the arguments the figures have
+English labels (those shown in this README go to en/figs/).
 
 ## Results
 
@@ -195,133 +198,251 @@ to the farthest land; and the number of distributaries is the number of channels
 radius 0.5 R and 0.8 R centred on the mouth. All figures have north up; the colour is the change in
 ground elevation (deposit thickness) and the black line is the shoreline.
 
-Because the shape of the delta differs between realizations (see "The shape differs between
-realizations" in the notes), recomputing with the same settings changes the positions of the lobes
-and the number of distributaries, and the deposit, emerged land and maximum radius can change
-within a few %.
+The shape of the delta differs between realizations (see "The shape differs between realizations" under
+"Notes"). Even a small change of the settings or the grid changes the positions of the lobes and the
+number of distributaries. Among 6 realizations with small perturbations of the ground elevation (1200 h),
+the deposit differs by only 0.6 %, but the emerged land differs by 16 % and the maximum radius by 11 %
+(maximum minus minimum, divided by the mean). Read the differences between the cases against this spread.
 
 ### Stage 1: a river mouth without waves — mouth bar, bifurcation, lobes (base)
 
-![Evolution of base](../figs/base_evolution.png)
+![Evolution of base](figs/base_evolution.webp)
 
-- **Mouth bar and bifurcation**: at 150 h of landform time a mouth bar about 1.5 m thick forms in
-  front of the mouth; at 300 h the flow splits around both sides of the bar and the bar becomes
-  land.
-- **Lobes**: at 600–900 h two distributaries extend obliquely forward and lobes grow. The forward
-  advance levels off at 190 m, after which the lateral lobes grow.
-- **Separation of sand and mud**: at 1500 h there are 15.7×10³ m² of emerged land and 194×10³ m³ of
-  deposit (97 % of the supply). The sediment that entered is 39×10³ m³ of sand and 81×10³ m³ of
-  mud (solid volumes); the sand forms the body of the delta and the mud settles thinly over the
-  prodelta 600–800 m outside it (lower right of the figure below).
+- **Mouth bar and bifurcation**: at 150 h of landform time a mouth bar 1–1.8 m thick forms in front of
+  the mouth. At 300 h the flow splits about equally around both sides of the bar (about 40 % each to
+  the north and to the south, across an arc 100 m from the mouth), and the edges of the bar start to
+  become land.
+- **Lobes and switching of the channels**: from 450 h the balance between north and south breaks; at
+  600–1050 h about 80 % of the water goes to the south, and a lobe extends to the southeast of the
+  mouth. As the lobe grows, the flow changes its direction: at 1200–1350 h the share that goes straight
+  ahead of the mouth rises to 40 %, and at 1500 h 60 % of the water goes to the north and starts to
+  build a new lobe. By 1500 h the land has advanced 230 m from the mouth. The set-up is symmetric
+  between north and south, so the first lean to the south has no meaning of its own (see "The shape
+  differs between realizations" in the notes).
+- **Separation of sand and mud**: at 1500 h there are 14.3×10³ m² of emerged land and 193×10³ m³ of
+  deposit (97 % of the supply). The sediment that entered is 31×10³ m³ of sand and 88×10³ m³ of mud
+  (solid volumes; the capacity feed enters with the composition of the bed at the inlet, so it includes
+  the mud mixed in that bed). The sand forms the body of the delta (90 % of it within 200 m of the
+  mouth), and the mud settles thinly over the prodelta outside it (mean thickness 0.4 m at 300–400 m
+  from the mouth and a little less than 0.1 m at 600–800 m; lower right of the figure below).
 
-![Final landform of base](../figs/base_final.png)
+![Final landform of base](figs/base_final.webp)
 
 base at 1500 h. Upper left: ground elevation; upper right: depth; lower left: velocity; lower
 right: mud fraction of the deposit.
 
-### Stage 2: the ratio of sand to mud — fan and bird's-foot (sand, mud)
+### Stage 2: the ratio of sand to mud — the rugosity of the shoreline (sand, mud)
 
-![Sand/mud ratio](../figs/sandmud.png)
+![Sand/mud ratio](figs/sandmud.webp)
 
-Deposit thickness at 4000 h. Left: sand, with more sand; right: mud, with more mud. The sand
-fractions in the figure titles (50 %, 13 %) are rough estimates; the fractions in the table below
-are computed from the amounts that actually entered in the computation.
+Deposit thickness at 4000 h. Left: sand, with more sand; right: mud, with more mud.
 
 | | sand (more sand) | mud (more mud) |
 |---|---|---|
-| Mud inflow concentration (sand fraction of the sediment that entered) | 0.00015 (57 %) | 0.001 (15 %) |
-| Deposit (fraction of the supply) | 247×10³ m³ (98 %) | 816×10³ m³ (97 %) |
-| Emerged land | 47×10³ m² | 241×10³ m² |
-| Shoreline radius, mean ± standard deviation (rugosity) | 295 ± 60 m (0.20) | 533 ± 225 m (0.42) |
-| Distributaries (0.5 R / 0.8 R) | 10 / 6 | 2 / 1 |
+| Mud inflow concentration (sand fraction of the sediment that entered) | 0.00015 (54 %) | 0.001 (9 %) |
+| Deposit (fraction of the supply) | 249×10³ m³ (98 %) | 827×10³ m³ (97 %) |
+| Emerged land | 43×10³ m² | 258×10³ m² |
+| Shoreline radius, mean ± standard deviation (rugosity) | 251 ± 60 m (0.24) | 490 ± 137 m (0.28) |
+| Rugosity, mean of the 10 outputs taken every 400 h | 0.25 | 0.39 |
+| Distributaries (0.5 R / 0.8 R) | 15 / 6 | 11 / 0 |
 
-- **More sand gives a fan**: a nearly semicircular fan with many short distributaries.
-- **More mud gives a bird's-foot**: after splitting once into three, one channel wins and a long,
-  narrow distributary extends 900 m offshore.
-- Even after removing the difference in supply (3.3 times more for mud), the rugosity of the
-  shoreline and the number of distributaries remain as differences in shape. The trend "the more
-  mud, the fewer and longer the distributaries" is the same as in other models (DeltaRCM: Liang et
-  al. 2015; Delft3D: Edmonds & Slingerland 2010, Caldwell & Edmonds 2014) and in flume experiments
-  (Hoyal & Sheets 2009).
+- **More sand gives a fan**: a nearly semicircular fan. The flow leaving the mouth splits at the bars
+  and changes its main direction from north-east (1600 h) to east (2400 h) and south-east
+  (3200–4000 h), building the fan part by part. At 4000 h a main channel about 100 m wide runs to the
+  south-east, and many narrow channels with speeds of 0.2–0.4 m/s remain on the older deposits.
+- **More mud gives a delta with a ragged shoreline**: the flow gathers in one or two main distributaries
+  (roughly 50–100 m wide) and builds lobes while changing its direction: north-east and south-east until
+  1200 h, north-east alone at 1600 h, northward from 2000 to 2800 h, and south-east from 3200 h on. The
+  abandoned distributaries remain as troughs, and finger-like protrusions, formed where the
+  distributaries extended, line the edge of the lobes.
+- **Compared at the same volume of deposit**: 3.4 times more sediment enters in the run with more mud.
+  When both deposits have reached about 250×10³ m³ (4000 h in sand, 1200 h in mud), the emerged land
+  (43 and 45×10³ m²) and the number of distributaries (15 / 6 and 12 / 5) are nearly the same, and the
+  difference is in the rugosity of the shoreline (0.24 and 0.42). Compared at the same time, too, the
+  shoreline of mud is the more ragged one in every output from 800 h on.
+- **The size of the difference changes with time**: at 4000 h the rugosities (0.24 and 0.28) differ less
+  than before, because the flow of mud has moved to the south-east and the land on the south side, which
+  had lagged behind, has grown and filled the large embayment of the shoreline. mud has 0 distributaries
+  at 0.8 R in the table because the main channel to the south-east reaches the open sea before the arc
+  of 0.8 R (radius 600 m; R is set by the northern lobe, which grew earlier).
+- **Comparison with other studies**: that more mud makes the shoreline more ragged, and that the
+  switching of the flow builds lobes in different directions, agrees in tendency with the
+  reduced-complexity model DeltaRCM (Liang et al. 2015). In computations with Delft3D, too (Edmonds &
+  Slingerland 2010, Caldwell & Edmonds 2014), the shoreline is more ragged the more cohesive sediment
+  there is. In laboratory experiments with cohesive sediment (Hoyal & Sheets 2009) the delta also grows
+  by repeated extension of distributaries and switching of the flow. The shape that appears in those
+  computations when there is much mud, a few long distributaries reaching offshore (a bird's-foot), does
+  not appear here just by adding mud, however ("Properties of mud" under "What this model cannot represent").
+  This is a comparison of one pair of runs, and the values change from realization to realization ("The
+  shape differs between realizations" in the notes).
 
-![Time series of the sand/mud cases](../figs/sandmud_timeseries.png)
+![Time series of the sand/mud cases](figs/sandmud_timeseries.svg)
 
-From the left: emerged land, maximum radius, number of distributaries (0.5 R), and standard
-deviation of the shoreline radius over time.
+From the left: emerged land, maximum radius, number of distributaries (0.5 R), and rugosity (standard
+deviation ÷ mean of the shoreline radius) over time.
 
-### Stage 3: floods and vegetation — stable distributaries (varq, fix)
+### Stage 3: floods and vegetation — distributaries changed by fixation (varq, fix)
 
-![Fixation](../figs/fixation.png)
+![Fixation](figs/fixation.webp)
 
-Deposit thickness at 4000 h. Left: discharge variation only (varq); middle: reference (strong
-fixation that does not weaken when submerged); right: fixation + submerged decay + bank coefficient
-(fix).
+Deposit thickness at 4000 h (during a flood). Left: discharge variation only (varq); middle: reference
+(strong fixation that does not weaken when submerged); right: fixation + submerged decay + bank
+coefficient (fix).
 
-| | Emerged land (10³ m²) | Maximum radius (m) | Shoreline radius mean / standard deviation (m) | Distributaries (0.5 R / 0.8 R) and width |
-|---|---|---|---|---|
-| varq (discharge variation, no fixation) | 65 | 462 | 302 / 98 | 2 / 5 (50–100 m wide) |
-| Reference: strong fixation that does not weaken when submerged (c_τ 10, T_fix 20 h, no submerged decay) | 71 | 555 | 355 / 127 | 12 / 3 (5–10 m wide) |
-| fix (fixation + submerged decay + bank coefficient + bank erosion) | 67 | 470 | 318 / 69 | 10 / 8 (20–30 m wide) |
+| | Emerged land (10³ m²) | Maximum radius (m) | Shoreline radius mean / standard deviation (m) | Main distributaries (width and share of the flow on the arc 100 m from the mouth) | Number of distributaries (0.5 R / 0.8 R) |
+|---|---|---|---|---|---|
+| varq (discharge variation, no fixation) | 66 | 425 | 284 / 63 | 2 (54 % in 58 m, 41 % in 51 m) | 22 / 3 |
+| Reference: strong fixation that does not weaken when submerged (c_τ 10, T_fix 20 h, no submerged decay) | 56 | 532 | 255 / 191 | 1 (93 % in 82 m) | 8 / 12 |
+| fix (fixation + submerged decay + bank coefficient + bank erosion) | 63 | 490 | 275 / 116 | 1 (97 % in 66 m) | 10 / 4 |
 
-- **No fixation (varq)**: at every flood the bars are submerged and eroded again, and wide
-  distributaries build a fan while shifting position.
-- **Fixation that does not weaken when submerged (reference)**: once a bar has emerged it stays
-  fixed, and the distributaries become straight channels one grid cell wide. Real vegetation
-  weakens when submerged for long, so the submerged decay `fix_tdec` is set to about the duration
-  of a flood.
-- **Fixation + submerged decay + bank coefficient (fix)**: the distributaries stabilize as smooth
-  channels 20–30 m wide, and the rugosity of the shoreline is smallest. What widens the
-  distributaries is the erosion of the bed of bars whose fixation has weakened while submerged;
-  the contribution of bank erosion is small.
+(The share of the flow is the share in the sum of speed × depth along the arc. The numbers include narrow
+channels one or two cells wide.)
 
-![Final landform of fix](../figs/fix_final.png)
+- **No fixation (varq)**: by 800 h the bar in front of the mouth grows above the water surface and the flow
+  splits into two channels, to the north-east and to the south-east. Except at 1600 h, when there are four
+  channels, these two distributaries stay about 50 m wide and extend until 4000 h, and the land forms
+  between them and on both sides. The land grows to about the water level of the floods; in the flood at
+  4000 h, about one tenth of the land seen at low flow is under water.
+- **Fixation + submerged decay + bank coefficient (fix)**: what first emerges at low flow is the natural
+  levees on both sides of the flow. By 800 h the levees are fixed and hold the flow from both sides, so
+  the bar in front of the mouth does not emerge, and until 1600 h the flow stays in one channel that
+  widens offshore like a trumpet (105 m wide at 100 m from the mouth) and extends straight ahead. Between
+  1600 and 2000 h the northern levee breaks about 40 m from the mouth (the bed drops by up to 1.3 m).
+  After that about 90 % of the flow takes a single channel to the north-east (about 60 m wide) and builds a
+  new lobe in the north.
+- **Fixation changes the shape**: the amounts of deposit (282 in varq and 280×10³ m³ in fix) and of emerged
+  land hardly change. With fixation the flow gathers in fewer distributaries and the lobe extends to one
+  side, so the maximum radius and the rugosity of the shoreline become larger. The same holds for the mean
+  of the 10 outputs taken every 400 h: the rugosity (standard deviation / mean) is 0.45 in fix and 0.22 in
+  varq, and the number of distributaries (0.5 R) is 5 and 10. This is a comparison of one pair of runs, so
+  the differences also contain the differences between realizations ("The shape differs between
+  realizations" in the notes).
+- **Strong fixation that does not weaken when submerged (reference)**: the natural levees are fixed by 800 h and
+  are hardly eroded after that (at most 1 % of the land drops by more than 0.1 m by the next output). Because
+  the levees do not break, the channel keeps extending straight ahead of the mouth, and by 2000 h its end has
+  split into four narrow distributaries 20–35 m wide. They extend offshore like branches, at first almost
+  symmetrically to the north and south; at 4000 h the flow is concentrated in one of them, on the south side
+  (2.5 times the flow of the second one, on the arc 300 m from the mouth). The form, a few long and narrow
+  distributaries reaching offshore, comes close to a bird's-foot (the land fills 13 % of the half disc with the
+  maximum radius, against 23 % in varq and 17 % in fix). The deposit (274×10³ m³) is nearly the same. The
+  emerged land is 15 % smaller than in varq, but this difference is about as large as the differences between
+  realizations ("The shape differs between realizations" in the notes). Real vegetation weakens under long
+  submergence, so fix is given a decay while submerged, `fix_tdec`, of about the duration of a flood.
+- **Comparison with other studies**: in computations with the simplified model DeltaRCM, vegetation makes
+  the shoreline more ragged and the channels deeper, narrower and less mobile (Lauzon & Murray 2018). In
+  this example, too, during the flood at 4000 h the shoreline of fix is more ragged than that of varq, the
+  area the flow passes through (60–300 m from the mouth) is half as large, and the depth (mean weighted by
+  the discharge) is 1.5 times as large (0.72 and 0.48 m). The banks are also eroded less: the share of the
+  land whose bed drops by more than 0.1 m by the next output (400 h later) is 4–52 % in varq and 0–5 % in
+  fix, in the 8 comparisons from 800 h on. Whether the channels change direction less often cannot be
+  confirmed from this one pair: the two distributaries of varq also keep their directions from 2400 h on,
+  and the flow of fix moved to the north-east once on the way.
+- **Bank erosion**: the bank erosion law moved 0.8×10³ m³ of sediment from the banks by 4000 h (bulk volume;
+  0.3 % of the deposit), so its contribution to the amounts is small. Whether it helped the northern levee
+  to break has not been checked.
+
+![Final landform of fix](figs/fix_final.webp)
 
 fix at 4000 h (the panels are arranged as in the final landform of base).
 
-### Stage 4: oblique waves — an arcuate delta by longshore transport (baseqb, wave)
+### Stage 4: oblique waves — a plain built on the updrift side by longshore transport (baseqb, wave)
 
-![Without and with waves](../figs/wave_cmp.png)
+![Without and with waves](figs/wave_cmp.webp)
 
 Deposit thickness at 1500 h. Left: without waves (baseqb); middle: reference (wave with
 `wave_lsm = 0`: the depth from which the shoreline orientation is taken is smoothed with the
 default cell-radius kernel (radius 2 cells), so the orientation is set at the grid scale;
-"cell-radius kernel" in the figure title); right: with waves (wave, `wave_lsm = 10 m`).
+"cell-radius kernel" in the figure title); right: with waves (wave, `wave_lsm = 10 m`). Black line:
+depth 0.05 m (edge of the land); blue arrow: direction in which the waves travel. The sea is drawn as
+far as x = 700 m.
 
 wave adds offshore waves (significant wave height 0.6 m, period 6 s, coming from the
 east-southeast at an incidence angle of 30° to the shoreline) to baseqb, the reference without
-waves. The river sand supply is the same (38.6×10³ m³ solid; deposit 195 versus 194×10³ m³), and
-the ratio R of the river sediment supply to the amount the waves can carry along the shore is about
-0.5. The shoreline orientation is taken after smoothing over a length `wave_lsm = 10 m` (twice the
-grid spacing).
+waves. The river sand supply is the same (38.6×10³ m³ solid). The ratio R (Nienhuis et al. 2015) of
+this sand supply (0.012 m³/s in bulk) to the largest amount these waves can carry away on both sides
+of the mouth (0.067 m³/s on each side and 0.13 m³/s on both by the CERC formula) is about 0.1; it is
+below 1, so the waves dominate. The shoreline orientation is taken after smoothing over a length
+`wave_lsm = 10 m` (twice the grid spacing).
 
-| | baseqb (no waves) | wave (with waves) | Reference: wave with `wave_lsm = 0` |
+| Landform 1500 h | baseqb (no waves) | wave (with waves) | Reference: wave with `wave_lsm = 0` |
 |---|---|---|---|
-| Emerged land | 16.0×10³ m² | 31.6×10³ m² | 37.8×10³ m² |
-| Maximum radius | 246 m | 316 m | 435 m |
-| Shoreline radius mean / standard deviation | 182 / 49 m | 244 / 58 m | 266 / 79 m |
-| Distributaries (0.5 R / 0.8 R) | 5 / 9 | 8 / 4 | 6 / 1 |
+| Deposit (bulk) | 194×10³ m³ | 195×10³ m³ | 195×10³ m³ |
+| Emerged land (of which mostly mud) | 19.0×10³ m² (6.5×10³ m²) | 31.2×10³ m² (16.4×10³ m²) | 32.6×10³ m² (20.3×10³ m²) |
+| Area shallower than 0.5 m (including land) | 43.3×10³ m² | 50.1×10³ m² | 54.4×10³ m² |
+| Offshore advance (from the original shoreline to the farthest land) | 228 m | 238 m | 288 m |
+| Share of the sand (south of the mouth / in front / north) | 22 / 33 / 45 % | 43 / 37 / 20 % | 24 / 45 / 31 % |
+| Area with more than 0.3 m of sand (alongshore × offshore) | 320 × 205 m | 360 × 200 m | 420 × 245 m |
+| Normal of the southern front (from east towards south) and deviation from a straight line: 900 h | 3°, 9 m | 32°, 6 m | 53°, 45 m |
+| The same: 1500 h | 2°, 10 m | 28°, 35 m | 48°, 25 m |
+| Main distributaries (width and share of the flow on the arc 100 m from the mouth) | 70 m (89 %) | 57 m (75 %), 33 m (16 %) | 97 m (89 %) |
 
-- **Without waves (baseqb)**: the mouth bar bifurcates and a lobate delta with a network of
-  distributaries forms.
-- **With waves (wave)**: a spit extends downdrift (north) from the mouth bar, the deposit spreads
-  along the shoreline on both sides of the mouth, and the delta becomes arcuate in front and skewed
-  to the downdrift side (twice the emerged land; the distributaries at 0.8 R drop from 9 to 4). The
-  features of a wave-influenced delta (spit, arcuate front, deposition along the shoreline, fewer
-  distributaries) appear.
-- **Smoothing of the shoreline orientation, `wave_lsm`**: the direction of the longshore transport
-  is set by the shoreline orientation taken from the depth gradient. If it is taken at the grid
-  scale (reference column), the shoreline instability due to high-angle waves grows at the grid
-  scale, finger-like bars parallel to the wave crests line up within the deposit, and the emerged
-  land and the maximum radius are overestimated. Take the shoreline orientation after smoothing
-  over a physical length `wave_lsm` (twice the grid spacing to 1/4 of the surf-zone width).
+("Mostly mud" is the land cells where more than half of the deposit is mud. "In front" is within 50 m
+north and south of the channel axis. The front is the line of 0.5 m depth; a straight line is fitted to
+its part south of the mouth, and the deviation is the rms. In the cases with waves the land extends far
+along the shore, so the maximum radius and the shoreline radius do not represent the size of the delta
+and are left out of this table.)
+
+- **Without waves (baseqb)**: the flow, split at the bar in front of the mouth, later gathers in one
+  main channel (89 % of the flow at 1500 h) and builds a lobe to the east-northeast. Which way the main
+  channel turns differs between realizations ("The shape differs between realizations" in the notes).
+- **With waves (wave), south (updrift) of the mouth**: the longshore transport spreads the sand that
+  protrudes in front of the mouth to the south, and a plain with a straight front forms. One third of
+  the sand lies south of the mouth even at 600–1050 h, when the main channel points to the north of
+  east. The normal of the front turns from 48° south of east at 300 h towards the direction the waves come
+  from (30°), and points 31–36° south of east at 600–1200 h (the front is parallel to the dashed line in
+  the evolution figure). The CERC transport becomes zero when the front is parallel to the wave crests, so
+  the front settles at an angle that differs from it only by what is needed to carry the sand arriving
+  from the mouth (about 2° by our estimate).
+- **Movement of the main channel**: from 1200 h the main channel of wave points to the east-southeast
+  (75 % of the flow at 1500 h), and its outlet crosses the southern front and builds a new lobe. The
+  front at 1500 h is therefore ragged (deviation from a straight line 35 m). The position of the main
+  channel differs between realizations, so not all the differences in the sand shares and the front at
+  1500 h are due to the waves. The effect of the waves alone was checked by running 17 h with and
+  without waves from the landforms of wave at 300, 600 and 900 h: the waves spread the sand in front of
+  the mouth to both sides, north and south.
+- **With waves (wave), north (downdrift) of the mouth**: the normal of the front points about 30° north
+  of east, about 60° away from the waves. This exceeds the angle of about 42° at which the transport is
+  largest, so irregularities are not smoothed out (high-angle waves; "Incidence angle of the waves" in
+  the notes), and part of the front lies in the shadow of the delta, where there is no longshore
+  transport. Short hooked bars remain on the front, and no long spit grows along the shore.
+- **How the land grows**: the emerged land is 1.6 times that of baseqb, but the area shallower than 0.5
+  m only 1.2 times. The land grows less by the delta spreading than by the shallows filling up to the
+  water surface: the longshore transport moves sediment regardless of the depth and stops at dry cells,
+  so it fills the shallows up to the surface. At 1200 h the emerged land is 19×10³ m² in wave and 13×10³
+  m² in baseqb; this difference is larger than the spread among the 6 realizations of the base
+  configuration (10.0–11.7×10³ m²; "The shape differs between realizations" in the notes).
+- **How the mud moves**: this longshore transport moves the sediment with the composition of the bed, so
+  mud deposited in shallow water also moves along the shore and becomes land. Of the land gained over
+  baseqb, 80 % is mostly mud, and in the southern plain mud makes up 80 % of the deposit beyond
+  150 m from the mouth. That part has alternating ridges and troughs one cell wide, parallel to the
+  shore (an apparent pattern set by the grid spacing). Real waves stir the mud and keep it from
+  settling, so this large gain of muddy land is a limitation of a formula that moves mud in the same
+  way as sand (stage 5 computes the stirring of mud by the waves).
+- **Effect of the domain sides**: the southern plain reaches the wall at the southern side at 1200 h,
+  and mud also gathers in front of the northern wall. The land formed in front of the closed walls
+  (2.4×10³ m² farther than 250 m north or south of the mouth) is an apparent form that a real coast does
+  not have.
+- **Compared with real deltas**: as in a delta strongly exposed to oblique waves, the two sides of the
+  mouth differ and a plain spreads on the updrift side. That the updrift side is sandy and the
+  downdrift side muddy (Bhattacharya & Giosan 2003) is not clear, because of the movement of mud
+  described above.
+- **Smoothing of the shoreline orientation, `wave_lsm`**: the direction of the longshore transport is
+  set by the shoreline orientation taken from the depth gradient. If it is taken at the grid scale
+  (reference column), the shoreline instability due to high-angle waves grows at the grid scale: narrow
+  bars roughly parallel to the wave crests line up offshore and reach the wall at the northern side.
+  Take the shoreline orientation after smoothing over a physical length `wave_lsm` (twice the grid
+  spacing to 1/4 of the surf-zone width).
 - The small puddles left within the deposit form because the longshore transport does not move the
   sand of dry cells; angle-of-repose avalanching (`f_repose`) smooths them out.
 
-![Evolution with waves](../figs/wave_evolution.png)
+![Evolution with waves](figs/wave_evolution.webp)
+
+Deposit thickness of wave through time. Blue arrow: direction in which the waves travel; dashed line:
+direction of the wave crests.
 
 ### Stage 5: resolving the waves — refraction, shadow, longshore current, swash (wfsed)
 
-![Evolution with the coastal wave field](figs/wfsed_evolution.png)
+![Evolution with the coastal wave field](figs/wfsed_evolution.webp)
 
 wfsed gives the same river, feed and waves as wave, not through the CERC-type longshore transport
 (`fn_wave`) but through the coastal wave field (`fn_wavefield`), which resolves the waves, and
@@ -330,56 +451,72 @@ direction of travel 150°, directional spreading 20°) enter from the east side,
 computes refraction, breaking and the shadow of the delta itself. The river-mouth jet stops the
 waves through the change of waves by currents (`f_wf_current = 1`; the counterpart of `wave_vmax`
 in wave). The wave-driven flow (radiation stress with the roller, GLM, wave–current friction;
-`wf_flow = 2`) drives a northward longshore current, and sand and mud are stirred by the orbital
+`wf_flow = 2`) drives a flow along the shore, and sand and mud are stirred by the orbital
 velocity of the waves and carried by the Eulerian mean velocity and the onshore velocity due to
 wave skewness and asymmetry (`f_wfsed = 1`). At the shoreline, the swash-zone transport
 (`f_wfswash = 1`, equilibrium foreshore slope `wfswash_tanbe = 0.1`) pushes the sand of the
 shallows up to the height the swash reaches. On the north and south sides the waves are lateral
 Neumann (the same coast continues outside) and the flow meets walls (as in wave).
 
-| Landform 1500 h | wfsed | Reference: without swash-zone transport (`f_wfswash = 0`) |
-|---|---|---|
-| Deposit (bulk) | 154×10³ m³ (sand 64×10³ m³ = nearly all of the feed; mud 89×10³ m³ = 66 % of the supply) | 154×10³ m³ (sand 64×10³ m³; mud 90×10³ m³ = 67 %) |
-| Emerged land (depth below 0.05 m) | 7.5×10³ m² | 5.3×10³ m² |
-| Mean ground elevation of the land | 0.30 m | 0.08 m |
-| Shallows (depth below 0.5 m) | 19.6×10³ m² | 23.7×10³ m² |
-| Maximum land advance from the river mouth | 142 m | 118 m |
-| Fraction of the deposit north of the channel axis | 0.51 (sand 0.49) | 0.52 (sand 0.51) |
+| Landform 1500 h | wfsed | Reference: without swash-zone transport (`f_wfswash = 0`) | No waves (baseqb) |
+|---|---|---|---|
+| Deposit (bulk) | 140×10³ m³ (sand 64×10³ m³ = 100 % of the supply, mud 76×10³ m³ = 56 %) | 140×10³ m³ (sand 64×10³ m³ = 100 % of the supply, mud 76×10³ m³ = 56 %) | 194×10³ m³ (sand 64×10³ m³ = 100 % of the supply, mud 129×10³ m³ = 96 %) |
+| Emerged land (of which mostly mud) | 9.2×10³ m² (0.7×10³ m²) | 5.0×10³ m² (0.2×10³ m²) | 19.0×10³ m² (6.5×10³ m²) |
+| Mean ground elevation of the land (above still water) | 0.26 m | 0.07 m | 0.05 m |
+| Area shallower than 0.5 m (including land) | 30.2×10³ m² | 37.4×10³ m² | 43.3×10³ m² |
+| Offshore advance (from the original coastline to the farthest land offshore) | 202 m | 138 m | 228 m |
+| Sand platform (at least 0.5 m thick; alongshore × offshore) | 290 × 205 m | 295 × 185 m | 320 × 205 m |
+| Share of the sand (south / in front / north of the mouth) | 31 / 43 / 26 % | 30 / 42 / 28 % | 22 / 33 / 45 % |
 
-(Totals of `python3 plot_results.py wfsed`, with the sand/mud and north/south split and the ground
-elevation of the land computed from the final ground elevation Z, mud thickness Sf and depth H. The
-emerged land and the shallows are the areas of cells seaward of the river mouth. The reference
-column is a run with `f_wfswash` set to 0 in param_wfsed.txt.)
+(The deposit, emerged land and advance are the totals of `python3 plot_results.py wfsed`; the rest was
+computed from the final ground elevation Z, mud thickness Sf and depth H. The mostly-mud land and "in
+front" are taken as in the table of stage 4. The reference column is a run with `f_wfswash` set to 0 in
+param_wfsed.txt.)
 
-- **How the sand spreads**: whereas in wave (CERC) a spit extends north from the mouth bar and the
-  emerged land reaches 31.6×10³ m², in wfsed the sand spreads in front of the mouth as a shallow
-  arcuate platform about 390 m alongshore and 210 m seaward, with little skew to the north
-  (downdrift).
-- **How land forms**: the swash-zone transport piles the sand on the crest of the platform up to
-  the height the swash reaches; land appears at 450 h of landform time and keeps growing until
-  1500 h. The land grows on the crest of the platform on both sides of the mouth (larger on the
-  north side) as a rise averaging 0.30 m (above the still water level, close to the runup limit).
-  The swash zone is about one cell wide, so the edges of the land are ragged at the scale of one
-  cell and shallow pools (one cell) remain inside the land. By the end, the swash-zone transport
-  has moved 2.5×10³ m³ (solid) of sand onto the dry foreshore and 0.4×10³ m³ off it.
-- **Without the swash-zone transport (reference column)**: the sand stays in the shallows; the
-  emerged land is about 30 % smaller at 5.3×10³ m², the land averages 0.08 m in elevation (bar
-  crests at about the still water level), and the shallows are correspondingly wider
-  (23.7×10³ m²). The amount of emerged land depends on the coefficients of the swash-zone transport
-  and on the equilibrium foreshore slope `wfswash_tanbe` (a quantity given from the grain size), so
-  read the shape of the shoreline together with wave (CERC) ("Swash-zone transport" in the
-  [user's guide](../../../docs/en/users_guide/wavefield.md#swash-zone-transport-f_wfswash)).
-- **Mud**: the waves stir the mud and keep it from settling, and it spreads over the whole basin as
-  a thin layer (6 cm on average for x > 500 m). At the end, 22 % of the supply is still suspended in
-  the water and 12 % has left through the open east side (in base 97 % of the supply is deposited).
+- **How the sand spreads**: at first the sand settles towards the north (downdrift) of the mouth. At 450 h
+  the centroid of the sand is on the channel axis in baseqb without waves, 27 m to the south (updrift) in
+  wave with the CERC formula, and 22 m to the north in wfsed. When the waves are resolved, 70 % of the
+  flow leaving the mouth turns north-east (300–450 h) and carries the sand north. From 900 h the main
+  channel turns to the east-southeast and sand also settles on the south side, and by 1500 h the south and
+  the north hold about the same amount. The result is a sand platform in front of the mouth, about as large
+  as in baseqb without waves. Unlike in wave, no plain with a front parallel to the wave crests forms.
+- **The wave-driven flow**: at the start, while the coast is straight, the flow along the shore runs north
+  (downdrift) on both sides of the mouth. Once the platform has formed (from 300 h), the flow parts at the
+  platform: it runs north on the north side and south on the south side (about 0.1–0.3 m/s on both), and
+  turns offshore at the walls on both sides.
+- **How land forms**: the swash-zone transport piles the sand on the crest of the platform up to the
+  height the swash reaches; land begins to appear at 300 h of landform time and keeps growing until 1500 h.
+  It grows on both sides of the mouth (two thirds on the north side) as a rise averaging 0.26 m and reaching
+  0.6–0.8 m above the still water level. The swash zone is about one cell wide, so the edges of the land
+  are ragged at the scale of one cell and shallow pools (mostly one cell) remain inside the land. By the
+  end, the swash-zone transport has moved 2.4×10³ m³ (solid) of sand onto the dry foreshore and
+  0.3×10³ m³ off it.
+- **Without the swash-zone transport (reference column)**: the sand stays in the shallows; the emerged
+  land is about half as large at 5.0×10³ m², the land averages 0.07 m in elevation (bar crests at about
+  the still water level), and the shallows are correspondingly wider. The amount of emerged land depends
+  on the coefficients of the swash-zone transport and on the equilibrium foreshore slope `wfswash_tanbe`
+  (a quantity given from the grain size), so read the shape of the shoreline together with wave (CERC)
+  ("Swash-zone transport" in the [user's
+  guide](../../../docs/en/users_guide/wavefield.md#swash-zone-transport-f_wfswash)).
+- **Half the land of the run without waves**: the emerged land is half that of baseqb (at 1200 h, too,
+  it is 4 against 13×10³ m², and this difference is larger than the spread of 10.0–11.7×10³ m² among the
+  6 realizations of the base configuration). Of the difference, 60 % is land that is mostly mud: the
+  waves stir the mud in shallow water and keep it from settling, so the shallows beside the platform do
+  not fill with mud. In wave (CERC) the emerged land is as large as 31.2×10³ m² for the opposite reason:
+  that case carries mud along the shore in the same way as sand and fills the shallows with it (stage
+  4).
+- **Mud**: 56 % of the mud supply is deposited (96 % in baseqb). At the end, 19 % is suspended in the
+  water, and 25 % has left through the open east side. Half of the deposited mud lies near the shore north
+  and south of the platform (within 150 m of the original coastline) and most of the rest on the deeper bed
+  in front of the platform; only a thin layer, 2 cm on average, remains offshore (x > 500 m).
 
-![Final landform with the coastal wave field](figs/wfsed_final.png)
+![Final landform with the coastal wave field](figs/wfsed_final.webp)
 
 wfsed at 1500 h (the panels are arranged as in the final landform of base).
 
 ### Stage 6: tides — a river mouth with rise and fall (notide, tide)
 
-![Without and with tide](figs/tide_cmp.png)
+![Without and with tide](figs/tide_cmp.webp)
 
 Landform 1490 h (tide at the rising mean tide). Top: deposit thickness and shoreline. Bottom: classes
 of bed elevation (at or below the low-tide level −1 m, intertidal height −1 to +1 m, at or above the
@@ -391,66 +528,71 @@ the two differ only in the tide and in the landform acceleration (morfac 100 in 
 
 | Landform 1490 h | notide (without tide) | tide (with tide) |
 |---|---|---|
-| Deposit (bulk) | 170×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 106×10³ m³ = 79 % of the supply) | 134×10³ m³ (sand 50×10³ m³ = 78 % of the sand fed, mud 84×10³ m³ = 63 % of the supply) |
-| Sediment carried out by bedload through the north and south sides (solid) | 0 | 16×10³ m³ (sand amounting to 22 % of the feed, and mud moving with the sand) |
-| Extent of the sand body (sand 0.3 m or thicker): along the coast × offshore | 300 m × 212 m | 600 m (the full width of the domain) × 132 m |
-| Emerged land (depth below 0.05 m at mean tide) | 17.2×10³ m² | 6.9×10³ m² (the island of the mouth bar; top at +0.66 m) |
-| Flats (dry at low tide, flooded at high tide) | — | 36.7×10³ m² |
-| Discharge at the mouth (last cycle) | 30 m³/s | 29.2–30.7 m³/s (never reversed) |
-| Tidal discharge in and out of the flats πP/T (P = water volume over the flats at high tide) | — | 4.1 m³/s (14 % of the river) |
+| Deposit (bulk) | 175×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 111×10³ m³ = 83 % of the supply) | 139×10³ m³ (sand 53×10³ m³ = 82 % of the sand fed, mud 87×10³ m³ = 65 % of the supply) |
+| Sediment carried out by bedload through the north and south sides (solid) | 0 | 13.9×10³ m³ (sand amounting to 18 % of the feed, and mud moving with the sand) |
+| Extent of the sand body (sand 0.3 m or thicker): along the coast × offshore | 345 m × 172 m | 600 m (the full width of the domain) × 148 m |
+| Emerged land (depth below 0.05 m at mean tide) | 17.6×10³ m² | 6.8×10³ m² (mostly the island of the mouth bar; top at +0.56 m) |
+| Flats (dry at low tide, flooded at high tide) | — | 47.1×10³ m² |
+| Discharge at the mouth (last cycle) | 30 m³/s | 29.4–30.6 m³/s (never reversed) |
+| Tidal discharge in and out of the flats πP/T (P = water volume over the flats at high tide) | — | 5.6 m³/s (19 % of the river) |
 
 (Totals of `python3 plot_results.py tidecmp` and the ledger at the end of the run (sediment that left
 through the north and south sides). The split into sand and mud is from the final bed elevation Z and
 the mud thickness Sf. πP/T is the amplitude of the discharge in and out of the flats approximated by a
 sine, a measure for this example.)
 
-- **The outlet of the river changes between high and low tide**: at high tide the jet from the mouth
-  goes straight offshore. As the tide falls, the mouth bar in front of the mouth (top at +0.66 m)
-  emerges as an island; the river flow splits on both sides of it and runs north and south along a
-  trough at the foot of the coast (bed around −1.1 m), at 0.7–0.8 m/s at low tide.
+- **The outlet of the river changes between high and low tide**: at high tide the river water passes
+  over the submerged bar and spreads offshore. As the tide falls, the bar in front of the mouth (top at
+  +0.56 m) emerges as an island; the river flow splits on both sides of it and runs north and south
+  along the coast. The split differs from cycle to cycle: at the low tide of the fourth cycle it is 2 to
+  the south against 1 to the north, and at the low tide of the last cycle nearly all of the river water
+  turns south and flows at 0.7–0.8 m/s on average through a channel 70–100 m wide (bed around −1.3 m).
 - **The deposit spreads along the coast**: the flow running along the coast at every low tide carries
-  sand, so the sand body spreads over the full width of the domain, and a little over 20 % of the sand
+  sand, so the sand body spreads over the full width of the domain, and a little under 20 % of the sand
   fed leaves through the north and south sides (treated as if the same coast continued outside). This
-  sand left around the low tides of the 4th and 5th tidal cycles (almost none before that): once the
-  sand spreading along the coast had reached the sides, the water running along the coast at low tide
-  (at most 0.8–1.0 m/s in the rows of the sides) carried it out. The amount leaving through the sides
-  changes greatly from run to run depending on whether a low-tide channel reaches a side ("Sides
-  crossing the coast" under "Notes"). The offshore extent is 60 % of that of notide. At mean tide only
-  the island of the mouth bar is land, but at low tide 36.7×10³ m² of flats appear.
+  sand left in the 4th and 5th tidal cycles (almost none before that): once the sand spreading along the
+  coast had reached the sides, the water running along the coast at low tide (at most 0.9 m/s in the
+  rows of the sides) carried it out. The amount leaving through the sides changes greatly depending on
+  whether a low-tide channel reaches a side ("Sides crossing the coast" under "Notes"). At mean tide
+  only the island of the mouth bar and the two sides of the mouth are land, but at low tide 47.1×10³ m²
+  of flats appear.
 - **Still river-dominated**: the channel is narrow and its banks are higher than high tide, so little
-  water is stored by the tide upstream of the mouth, and the discharge at the mouth stays at
-  29–31 m³/s without reversing. The tidal discharge in and out of the flats is also 14 % of the
-  river. Even on the rising tide, only 6 % of the cells of the channels that carry the river water at
-  low tide flow landward, and the tidal current in the basin is about 0.05 m/s (0.14 m/s at most),
-  short of the speed at which sand starts to move (about 0.25–0.3 m/s for depths of 1–2 m, from the
-  critical dimensionless shear stress 0.05). tide is a tide-influenced, river-dominated delta: the tide
-  changes the shape through the rise and fall of the water level (by moving the outlet of the river
-  and changing the strength of the backwater) more than through tidal currents.
+  water is stored by the tide upstream of the mouth, and the discharge at the mouth stays at 29–31 m³/s
+  without reversing. The tidal discharge in and out of the flats is also 19 % of the river. Even on the
+  rising tide, only 2–9 % of the cells of the channels that carry the river water at low tide flow
+  landward (faster than 0.05 m/s; third to fifth tidal cycles), and the tidal current in the basin is
+  about 0.05 m/s (0.10 m/s at most), short of the speed at which sand starts to move (about 0.25–0.3 m/s
+  for depths of 1–2 m, from the critical dimensionless shear stress 0.05). tide is a tide-influenced,
+  river-dominated delta: the tide changes the shape through the rise and fall of the water level (by
+  moving the outlet of the river and changing the strength of the backwater) more than through tidal
+  currents.
 - **The channel at low tide**: even when the sea falls to −1 m at low tide, the water level of the
   channel just inside the mouth stays at −0.57 m (set by the water level of the flow paths beyond the
-  mouth), and the flow there speeds up to 1.8 m/s (0.5 m/s at high tide). The sand that settles in the
-  channel near the mouth under the backwater of high tide (about 9 cm thick) is washed out by the fast
-  flow at low tide.
-- **The trough at the foot of the coast**: the trough through which the river flows at low tide
-  results from the coast of this example being a vertical step that cannot be eroded (land at +1.5 m,
-  bed −1.2 m in front of it). Real tidal coasts are gently sloping flats, and the river reaches the
-  sea through channels cut into the flats (no comparison with a gently sloping coast has been made).
+  mouth), and the flow there speeds up to 1.8 m/s (0.5 m/s at high tide). Computations with Delft3D
+  also show that at low tide the water surface of the river is drawn down towards the mouth and the flow
+  accelerates there (Leonardi et al. 2013). The sand that settles in the river channel under the backwater
+  of high tide (0.6 m thick on average over the channel) is washed out by the fast flow from the ebb to
+  low tide.
+- **The channel along the coast**: the channel along the coast through which the river flows at low tide
+  probably results from the coast of this example being a vertical step that cannot be eroded (land at
+  +1.5 m, bed −1.2 m in front of it). Real tidal coasts are gently sloping flats, and the river reaches
+  the sea through channels cut into the flats (no comparison with a gently sloping coast has been made).
 
-![Flow in the last cycle](figs/tide_phases.png)
+![Flow in the last cycle](figs/tide_phases.webp)
 
 Flow in the last tidal cycle of tide (landform 1192–1490 h). From the top left: flood (mean tide),
 high tide, ebb (mean tide), low tide. Colour is the speed, arrows the direction of the flow, and tan
 the dry areas.
 
-![Water level and discharge at the mouth](figs/tide_series.png)
+![Water level and discharge at the mouth](figs/tide_series.svg)
 
 Top: water level in the channel just inside the mouth, 100 m off the mouth and in the middle of the
 basin, with the imposed tide (the line 100 m off the mouth is horizontal at the bed elevation while
 that point is dry). Bottom: discharge through the mouth.
 
-### Stage 7: tidal exchange larger than the river — flats and ebb channels (smallq, tidedom)
+### Stage 7: a smaller river — flats and ebb channels (smallq, tidedom)
 
-![Without and with tide (river 1/10)](figs/tidedom_cmp.png)
+![Without and with tide (river 1/10)](figs/tidedom_cmp.webp)
 
 Landform 14900 h (tidedom at the rising mean tide). The panels are arranged as in the figure of
 stage 6. Left: without tide (smallq); right: with tide (tidedom).
@@ -463,47 +605,50 @@ reference with the same river and no tide (morfac 1000).
 
 | Landform 14900 h | smallq (without tide) | tidedom (with tide) |
 |---|---|---|
-| Deposit (bulk) | 192×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 128×10³ m³ = 95 % of the supply) | 193×10³ m³ (sand 63×10³ m³ = 99 % of the sand fed, mud 130×10³ m³ = 97 % of the supply) |
-| Sediment carried out by bedload through the north and south sides (solid) | 0 | 0.57×10³ m³ (sand amounting to just under 1 % of the feed, and mud moving with the sand) |
-| Extent of the sand body (sand 0.3 m or thicker): along the coast × offshore | 365 m × 188 m | 600 m (the full width of the domain) × 412 m |
-| Emerged land (depth below 0.05 m at mean tide) | 64.7×10³ m² | 34.1×10³ m² |
-| Land even at high tide (bed elevation +1 m or higher) | — | 3.4×10³ m² (along the original coast; mostly +1.0 to 1.05 m) |
-| Flats (dry at low tide, flooded at high tide) | — | 72.0×10³ m² |
-| Discharge at the mouth (last cycle) | 3 m³/s | 2.6–3.1 m³/s (never reversed; 1.2–4.1 m³/s while the river outlet shifts at the start of the cycle) |
-| Tidal discharge in and out of the flats πP/T | — | 7.3 m³/s (2.4 times the river) |
+| Deposit (bulk) | 188×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 125×10³ m³ = 93 % of the supply) | 131×10³ m³ (sand 37×10³ m³ = 59 % of the sand fed, mud 93×10³ m³ = 69 % of the supply) |
+| Sediment carried out by bedload through the north and south sides (solid) | 0 | 20.6×10³ m³ (sand amounting to 41 % of the feed, and mud moving with the sand) |
+| Extent of the sand body (sand 0.3 m or thicker): along the coast × offshore | 345 m × 158 m | 595 m (almost the full width of the domain) × 292 m |
+| Emerged land (depth below 0.05 m at mean tide) | 57.6×10³ m² | 25.9×10³ m² |
+| Land even at high tide (bed elevation +1 m or higher) | — | 2.8×10³ m² (just south of the mouth; +1.00 to 1.04 m) |
+| Flats (dry at low tide, flooded at high tide) | — | 41.0×10³ m² |
+| Discharge at the mouth (last cycle) | 3 m³/s | 2.9–3.3 m³/s (never reversed) |
+| Tidal discharge in and out of the flats πP/T | — | 4.1 m³/s (1.4 times the river) |
 
 (Totals computed as in the table of stage 6. The offshore extent of tidedom is measured to the tips of
 the streaks stretching offshore described below.)
 
-- **The tidal exchange exceeds the river**: the tidal discharge in and out of the flats on top of the
-  delta (πP/T, the same measure as in stage 6) is 7.3 m³/s, 2.4 times the river (3 m³/s); in tide it
-  is 0.14 times. By this measure the tide exceeds the river. The value grows as the flats grow: at
-  landform 8942 h it is 1.6 times (0.94 times in the run with morfac 120, in which sand left through the
-  south side and the flats were narrower; "Check with a lower morfac" below).
+- **The tidal exchange is about as large as the river**: the tidal discharge in and out of the flats on
+  top of the delta (πP/T, the same measure as in stage 6) is 0.75–0.89 times the river (3 m³/s) in the
+  first four tidal cycles and 1.4 times in the last one, when the flats have widened (0.19 times in the
+  last cycle of tide).
 - **The top of the delta becomes flats**: whereas in smallq land at the height of the sea surface
-  spreads out (64.7×10³ m²; median bed elevation of the area with 0.3 m or more of deposit +0.02 m),
-  the top of the delta in tidedom becomes flats at intertidal height (72.0×10³ m²; the same median
-  −0.60 m), and only 3.4×10³ m² along the original coast is land even at high tide (at about the water
-  level of high tide). 97 % of the mud supplied settles (95 % in smallq), and the deposit on the flats
-  averages 0.64 m of sand and 1.08 m of mud.
-- **Channels at ebb and low tide**: at ebb and low tide the river water and the water draining from
-  the flats gather in channels cut into the flats (at low tide the median speed in the channels is
-  0.5 m/s, at most 1.0 m/s). The route of the channels changes from one tidal cycle to the next. Up to
-  the fourth tidal cycle the river water went out into the eastern basin at low tide, but at the start
-  of the last cycle it shifted to a channel heading for the north side (the panel of the rising tide in
-  the figure is in the middle of this shift), and at low tide 10.7 m³/s (3.6 times the river) leaves
-  through the north side.
-- **The flood does not move sand**: on the rising tide (at mean tide) the sea spreads slowly over the
-  flats from offshore; the speed over the flats is 0.1 m/s or less in 90 % of the cells and exceeds
-  0.25 m/s in less than 1 % of them (rising tides of the second to fifth tidal cycles; on the rising
-  tide of the last cycle, however, 7 % of the cells exceed 0.25 m/s, because the river water runs fast
-  over the flats while the river outlet shifts). Sand moves only with the river and the ebb; at every
-  low tide the fast flow towards the low sea carries sand, so the sand body spreads further along the
-  coast than in smallq, and offshore the traces of the low-tide channels stretch out as streaks ("The
-  streaks stretching straight offshore" below). The shapes made by sand moving back and forth with the
-  flood and the ebb (bars elongated along the tidal currents, a funnel-shaped mouth) do not appear.
-  tidedom is a delta whose tidal exchange exceeds the river and whose top has become flats and ebb
-  channels, but the shapes of a tide-dominated delta cannot be made at this scale.
+  (57.6×10³ m²; median bed elevation of the area with 0.3 m or more of deposit −0.04 m) spreads in a
+  semicircle around the mouth, the top of the delta in tidedom becomes flats at intertidal height
+  (41.0×10³ m²; the same median −0.64 m), and only 2.8×10³ m² just south of the mouth is land even at
+  high tide (at about the water level of high tide). The deposit on the flats averages 0.60 m of sand
+  and 1.20 m of mud.
+- **40 % of the sand leaves through the south side**: from the ebb to the low tide of the second tidal
+  cycle, a channel one cell wide grows straight south from in front of the mouth and reaches the south
+  side. From then until the fourth cycle the river water at ebb and low tide flows to the south side
+  through this channel and through the next one, which forms along the coast (at most 0.7–0.9 m/s in the
+  row of the side), and carries out about as much sediment as the sand that comes in (0.6, 1.0 and 1.1
+  times the feed of one cycle in the second, third and fourth cycles, including the mud mixed in). In
+  the last cycle the outlet of the river shifts to the north and hardly any sand leaves. About 60 % of
+  the shortfall of the deposit against smallq (58×10³ m³ in bulk) is this sediment that left through the
+  side (the rest is mud that stayed in suspension or left in suspension). The amount depends on whether
+  a low-tide channel reaches a side ("Sides crossing the coast" under "Notes").
+- **Channels at ebb and low tide**: at ebb and low tide the river water and the water draining from the
+  flats gather in channels one to a few cells wide (at the low tide of the last cycle the median speed
+  in the channels is 0.44 m/s, at most 1.2 m/s). The route of the channels changes from one tidal cycle
+  to the next: at low tide the river water heads offshore in the first cycle, to the south side in the
+  second to fourth, and offshore straight ahead of the mouth and to the north in the last.
+- **The flood hardly moves sand**: on the rising tide (at mean tide) the sea spreads slowly over the
+  flats from offshore; the speed over the flats is 0.15 m/s or less in 90 % of the cells and exceeds
+  0.25 m/s in 2 % of them or fewer (in all five cycles; 7–18 % on the falling tide at the same mean
+  level). Sand is moved by the river and the ebb, so the shapes made by sand moving back and forth with
+  the flood and the ebb (bars elongated along the tidal currents, a funnel-shaped mouth) do not appear.
+  tidedom is a delta whose top has become flats and ebb channels, but the shapes of a tide-dominated
+  delta cannot be made at this scale.
 - **Why the tidal current is weak**: by continuity, the speed of the tidal current at a point is
   roughly proportional to the length L of the water body landward of that point that the tide fills
   (u ≈ L × rate of rise of the tide ÷ depth). In this example the tide rises at most at
@@ -513,53 +658,62 @@ the streaks stretching offshore described below.)
   water body landward of it is even smaller and almost no tidal current arises. In real tide-dominated
   deltas the tide travels far up the distributaries, and mouths widening seaward and wide intertidal
   areas produce a large tidal exchange (Dalrymple & Choi 2007).
-- **The streaks stretching straight offshore**: the two streaks that stretch along y = 315 m and
-  435 m to x = 550–570 m in the figure are a channel one cell (5 m) wide (median bed elevation −0.7 to
-  −0.9 m) with levees on both sides (median −0.4 to −0.5 m; the original sea bed is −2.0 m). Both
-  formed in the half cycle around the low tide of the second tidal cycle (from the falling mean tide to
-  the next rising mean tide; 1490 h of landform time); at that low tide the river water split into
-  these two channels and flowed offshore (0.7 m/s). Afterwards there is hardly any flow in the
-  channels and their shape does not change. The bundle of streaks at y = 200–270 m stretching to
-  x = 500–520 m was made by the river water flowing east around the low tide of the fourth tidal cycle.
-  The channels are as wide as the grid spacing: when a channel narrows to the grid spacing it aligns
-  with the grid directions ("Resolving the distributaries" under "Notes"), and with morfac 240 the half
-  cycle around low tide corresponds to 1490 h of landform time, during which the channels and levees
-  grow fully (in tidedom the limit `fluv_dzmax` on one landform update acted on 16,155 edges; in smallq
-  on 425). These streaks are not bars elongated by tidal currents. With a lower morfac the streaks
-  become shorter or do not form (next item).
-- **Check with a lower morfac**: runs with morfac 120 and 60 (`morfac` of param_tidedom.txt set to 120
-  and 60, `tt` to 268272 and 536544, giving 6 and 12 tidal cycles) are compared at landform 8942 h
-  (3 tidal cycles of tidedom). In all three runs the top of the delta becomes flats and ebb channels
-  (flats of 42.3, 32.1 and 46.0×10³ m² for morfac 240, 120 and 60), the flow over the flats is weak on
-  the rising tide (in most rising tides 90 % of the cells are at 0.1 m/s or less), and the channels run
-  fast at low tide (median speed 0.45–0.52 m/s). None of them shows the shapes of a tide-dominated
-  delta. Two things differ. The streaks stretching offshore: the two streaks of morfac 240 (previous
-  item) become a single streak reaching x = 430 m with 120, and do not form with 60, where the delta
-  instead spreads compactly to the south-east as far as x = 460 m. Read the streaks as particular to
-  runs with a large morfac. The other is the sand leaving through the north and south sides. With
-  morfac 120, at the low tides of the 4th to 6th tidal cycles the river water flows to the south side
-  along a channel following the coast (0.7–0.9 m/s), and 40 % of the sand fed leaves, mainly through the
-  south side (1 % with 240 and with 60). The flats are narrower accordingly, and the tidal discharge
-  in and out of the flats is 0.94 times the river (1.6 times with 240, 1.5 times with 60). Where the
-  low-tide channels head differs from run to run, as does the split of the flow between distributaries
-  ("The shape differs between realizations" under "Notes"), and these three runs cannot separate the effect of
-  morfac from the difference between realizations. Read the amount of sand leaving through the north
-  and south sides, and the extent of the flats that changes with it, as values that change greatly
-  depending on whether a low-tide channel reaches a side ("Sides crossing the coast" under "Notes").
-  Whether morfac 60 is small enough has not been checked, as there is no run with a still lower
-  morfac.
+- **The streaks stretching straight offshore**: the streaks that stretch offshore along y = 250–350 m in
+  the figure are troughs one cell (5 m) wide with banks one cell wide on both sides. The three at y =
+  290–345 m (to x = 380–440 m) formed around the low tide of the first tidal cycle, and those at y =
+  250–285 m (to x = 410–460 m) from the ebb of the last cycle onwards. The median bed elevation of each
+  streak is −0.5 to −1.2 m in the trough and −0.6 to +0.3 m on the banks (the original sea bed is −2.0
+  m). The three of the first cycle hardly change after the river water has moved elsewhere. They form
+  because a channel that narrows to the grid spacing aligns with the grid directions ("Resolving the
+  distributaries" under "Notes") and because, with the default distribution of the bedload, narrow
+  banks grow close to the water surface ("The mouth bar and `f_dry_head_cap`" under "Notes"); they are
+  not bars elongated by tidal currents. In smallq, without tide, a single channel also grows straight
+  offshore from the mouth for 230 m until about 3000 h.
+- **The shape changes greatly with morfac**: runs with morfac lowered to 120 (6 tidal cycles) and 60 (12
+  tidal cycles) up to the same landform time of 8942 h (3 tidal cycles of tidedom) are compared in the
+  figure and table below (`make morfac` creates the settings). In all three runs the top of the delta
+  turns into flats, the flow on the rising tide is weak (at mean level, 0.16 m/s or less on 90 % of the
+  submerged flats), and the channels run fast at low tide. None of them shows the shapes of a
+  tide-dominated delta. The course and length of the channels, the extent of the flats and the amount of
+  sand leaving through the sides, on the other hand, differ greatly from run to run, and lowering morfac
+  does not bring them closer to a definite shape. The one-cell-wide channel that runs straight offshore
+  becomes longer as morfac is lowered; with 60 it reaches the tidal strip at the offshore end
+  (x = 985 m) at the end of the sixth tidal cycle (the strip does not let the bedload through, so after
+  that the channel bends along the strip). Why it becomes longer with a lower morfac has not been
+  checked. Read the shape of the channels, the extent of the flats and the amount of sand leaving through
+  the sides in this stage as values that show how the mechanisms work, and do not use them as estimates
+  for a real delta.
 
-![Flow in the last cycle](figs/tidedom_phases.png)
+![Comparison of morfac](figs/tidedom_morfac.webp)
+
+Deposit thickness at landform 8942 h (rising tide at mean level). From the left: morfac 240 (tidedom),
+120 and 60. Black line = shoreline.
+
+| Landform 8942 h | morfac 240 (tidedom) | morfac 120 | morfac 60 |
+|---|---|---|---|
+| Sand / mud kept in the domain (fraction of the supply) | 62 % / 68 % | 98 % / 96 % | 72 % / 75 % |
+| Sand that left through the north and south sides (fraction of the sand fed) | 38 % (mostly south) | 2 % | 28 % (mostly north) |
+| Offshore extent of the sand body (sand 0.3 m or thicker) | 292 m | 408 m | 832 m (to the tidal strip) |
+| Emerged land (depth below 0.05 m at mean tide) | 14.1×10³ m² | 12.8×10³ m² | 13.7×10³ m² |
+| Flats | 25.1×10³ m² | 41.4×10³ m² | 25.2×10³ m² |
+| Tidal discharge in and out of the flats, πP/T | 2.4 m³/s (0.8 times the river) | 4.3 m³/s (1.4 times) | 2.1 m³/s (0.7 times) |
+| Speed in the low-tide channels (median / maximum) | 0.55 / 0.91 m/s | 0.50 / 1.24 m/s | 0.62 / 1.16 m/s |
+
+(Computed as in the table of stage 6. `python3 plot_results.py morfac` draws the figure and prints the
+values. The sand that left is the sand fed minus the sand kept in the domain)
+
+![Flow in the last cycle](figs/tidedom_phases.webp)
 
 Flow in the last tidal cycle of tidedom (landform 11923–14904 h). The panels are arranged as in the
-figure of stage 6. The rising tide is at a moment when the river outlet is shifting from the eastern
-basin to the north side, and the river water runs fast over the flats.
+figure of stage 6. On the rising tide and at high tide the river water flows south along a channel
+following the coast. At ebb the outlet shifts to the north and splits into a channel stretching straight
+offshore and one following the coast to the north side. At low tide there are channels stretching
+straight offshore and one that turns north halfway.
 
-![Water level and discharge at the mouth](figs/tidedom_series.png)
+![Water level and discharge at the mouth](figs/tidedom_series.svg)
 
 Arranged as in the figure of stage 6. Except while the river water fills the channel at the start
-(4 h of hydraulic time) and while the river outlet shifts at the start of the last cycle (hydraulic
-49.5–52.5 h; 1.2–4.1 m³/s), the discharge at the mouth stays at 2.6–3.2 m³/s and never reverses.
+(4 h of hydraulic time), the discharge at the mouth stays at 2.7–3.3 m³/s and never reverses.
 
 ## What this model cannot represent (differences from real phenomena)
 
@@ -576,9 +730,12 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   layer; the buoyancy effect by which fresh water leaving the mouth spreads over the heavier sea
   water and is carried offshore (Wright 1977) is not resolved.
 - **Properties of mud**: mud is represented by an effective settling velocity (`susp_wf`) and the
-  threshold and rate of resuspension (`susp_tausc`, `susp_esa`). Flocculation, consolidation and
-  the strength that the cohesion of mud gives to banks are not represented directly. These values
-  are calibration parameters.
+  threshold and rate of resuspension (`susp_tausc`, `susp_esa`). These values are calibration
+  parameters. Flocculation, consolidation and the strength that the cohesion of mud gives to banks are
+  not represented directly. Weak banks are probably one reason why a bird's-foot, with a few long
+  distributaries reaching offshore, does not appear in the mud case of stage 2: a shape close to it forms
+  in the reference run of stage 3, where banks are hardly eroded once they have hardened. No run has been
+  made, however, that gives banks the strength of cohesive mud.
 - **Grain sizes**: the sediment of this example consists of only two kinds, sand of one grain size
   (bedload) and one kind of mud (suspended load). A range of sand grain sizes can be given with the
   mixed-size bed (`f_bedmix`), but it cannot be combined with mud (the ledger of fines `f_bedfines`),
@@ -590,9 +747,11 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   have no standard values in the literature and need calibration.
 - **Waves**: wave (CERC type) does not resolve the waves and only gives the longshore transport in
   the shoreline band from the offshore waves. There is no stirring by waves, no cross-shore
-  transport and no wave-driven flow. wfsed resolves wave refraction, breaking and shadow, and the
-  wave-driven flow, stirring and transport, but it does not treat diffraction or reflection, and it
-  does not resolve the swash itself either: the swash-zone transport is given by empirical formulas.
+  transport and no wave-driven flow. The longshore transport moves the sediment with the
+  composition of the bed, so mud deposited in the surf zone is carried along the shore in the same
+  way as sand (stage 4). wfsed resolves wave refraction, breaking and shadow, and the wave-driven
+  flow, stirring and transport, but it does not treat diffraction or reflection, and it does not
+  resolve the swash itself either: the swash-zone transport is given by empirical formulas.
 - **Compressed time**: because the landform change is multiplied by morfac, one cycle of flood and
   low flow (44 min of hydraulic time) corresponds to 147 h of landform time. It does not correspond
   to the frequency or duration of real floods.
@@ -608,22 +767,60 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   sea. Represent the area where the delta grows by ordinary cells with an initial water level, and
   hold the sea level with long-wave radiation on the offshore side (`f_bc_e = 2`; the reference
   level is derived automatically from `e0`).
+- **The mouth bar and `f_dry_head_cap`**: this example sets the cap on the water that climbs onto higher ground to
+  `f_dry_head_cap = 2` (the default is 4). With the default, the banks on both sides of the flow leaving the mouth grow to
+  the water surface, a channel between banks one cell wide extends straight offshore, and neither a mouth bar nor a
+  bifurcation forms. The default cap also reduces the water that climbs onto a submerged bank, but it does not reduce the
+  bedload, so sand alone keeps reaching the bank. In runs with cells and time steps of half the size (2.5 m; up to 100 h of
+  landform time) a mouth bar forms with 2 and with the default, and their deposits differ by less than 0.01 m. The straight
+  channel is therefore taken as an artefact of the coarse grid, and this example uses 2, which on the 5 m grid is closer to
+  the 2.5 m result (user's guide, [limits of the cap on the edge
+  depth](../../../docs/en/users_guide/dry_head_cap.md#4-limits-of-3)). In runs that examine when and how much river water
+  spills over its banks, keep the default, with which these do not depend on the time step.
+
+  In stage 7, where the river is cut to 1/10, a channel of the same form grows straight at first even with 2 (230 m
+  offshore in smallq; between 3000 and 4500 h of landform time the banks break near the mouth and the deposit becomes a
+  fan). It also appears when the grid spacing is halved (up to 3000 h; the banks break a little earlier), so this one is
+  not an artefact of the coarse grid but a form given by the default distribution of the bedload (`fluv_route = 0`). With
+  `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, no straight channel forms and the
+  deposit is a fan from the start. Which of the two is closer to a real river has not been checked.
 - **The shape differs between realizations**: no random numbers are used and the computation is
-  deterministic, but the distribution of the flow between the two distributaries on either side of
-  the mouth bar is an unstable balance, so differences as small as round-off grow exponentially
-  (10–40 times every 150 h, saturating at 900 h). Which side the lobe grows on can change with the
-  compiler or the thread count. Although the shape differs between realizations, the deposit,
-  emerged land and maximum radius differ by only a few % (figure below: 5 realizations with ±2 cm
-  perturbations of the ground elevation and 1 realization with a correlated perturbation). When
-  discussing the average shape, compare statistics over several realizations.
+  deterministic, but the distribution of the flow between the two distributaries on either side of the
+  mouth bar is an unstable balance, so differences as small as round-off grow exponentially. In base the
+  largest difference between the bed elevation and its north–south mirror image grows from 0.0002 m at
+  150 h to 0.03 m at 300 h, 1 m at 450 h and 1.9 m at 600 h, and levels off there. With the default
+  build (`OPT = strict`) the results do not depend on the number of threads, but in a build with
+  optimizations that change floating-point values (`OPT = fast`) the side on which the lobe grows can
+  change. Among 6 realizations with perturbations of the ground elevation (figure below; 1200 h) the
+  deposit ranges over 153.0–153.9×10³ m³, the emerged land over 10.0–11.7×10³ m², the maximum radius
+  over 219–245 m and the number of distributaries (0.5 R) over 6–10, and the main channel turns north in
+  five of them and south in one. The rugosity scatters widely at 1200 h (0.24–0.39), but its mean over
+  the 7 outputs from 300 to 1200 h is 0.26–0.33, and the differences between the cases of stages 2 and 3
+  (time means of 0.25 and 0.39, 0.22 and 0.45) are larger than this spread. When discussing the average
+  shape, compare statistics over several realizations.
 - **Resolving the distributaries**: resolve the distributaries with a grid spacing of at most 1/5 of
-  their width. Rotating the channel axis by 20° does not change the bifurcation angle, and there is
-  no alignment with the grid diagonals. However, when the banks are stiff and the channel width
-  drops to the grid spacing, the channels appear in 8 directions (a computation with a grid spacing
-  of 2.5 m confirmed that the widths of the main distributaries are preserved to the meter).
-- **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not
-  reach the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and
-  ±1300 m sideways.
+  their width. When the banks are stiff and the channel width drops to the grid spacing, the channels
+  appear in 8 directions. In the trial runs from which this example grew (their set-up differs in
+  details; [record of the trials](../../../docs/delta_plan.md), in Japanese, §2.2 and §2.7), rotating
+  the channel axis by 20° did not change the bifurcation angle, and the channels did not align with the
+  grid diagonals. When the grid spacing was reduced from 5 m to 2.5 m, the width of the channels (median
+  weighted by the discharge) stayed nearly the same, 10 m and 11 m, and the width of the main channel
+  with velocities above 0.5 m/s changed from 10 m to 16 m. The channels of the small river of stage 7
+  are only one cell wide and do not meet this condition; their straight course comes from the grid
+  directions.
+- **Lateral mixing of the mud**: the mud carried by the flow also mixes with the neighbouring columns through
+  a numerical error (user's guide, [effects of numerical
+  diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). This example keeps the default
+  distribution of the discharge that carries the mud (`f_scalar_flux = 0` in `&list_enc`). In a run of base
+  with `f_scalar_flux = 1`, which suppresses this mixing, the deposit (154×10³ m³) and the emerged land
+  (10.7×10³ m²) at 1200 h hardly change, but the flow leans to one side later. Of the flow that splits to
+  the north and south at the mouth, the larger share is 50 % at 600 h (65–80 % in base and the 6
+  realizations with the default setting) and 57 % at 1200 h (61–91 %). This is a comparison with a single
+  run; it has not been checked with perturbations of the ground elevation.
+- **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not reach
+  the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and ±1300 m
+  sideways. In stage 4, wave has ±300 m to the sides, and mud moving along the shore reaches the wall at
+  the southern side at 1200 h.
 - **How to give the sand when waves act**: combining the capacity feed (fixing the bed at the inlet
   and letting in as much sand as the flow can carry) with waves makes the sand transport at the
   inlet increase as the waves carry the sand at the mouth away along the shore, so the river sand
@@ -636,38 +833,45 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   (about 1.1 m in this example), the channel is judged to be water reached by the waves, the
   longshore transport acts on shallow bars inside the channel, and the bed can diverge. Set
   `wave_vmax` between the velocity in the channel and that at the delta front (0.5 m/s in this
-  example, against 0.8 m/s in the channel and 0.3 m/s at the front) to exclude fast-flowing cells
-  from the waves (verified in test/wave_river).
+  example, against 0.9 m/s in the channel and 0.1 m/s or less at the front; at the outlets of the main
+  channels the front also exceeds 0.5 m/s, and no longshore transport acts there) to exclude
+  fast-flowing cells from the waves (verified in test/wave_river).
 - **Incidence angle of the waves**: avoid `wave_dir` within ±22.5° of head-on to the channel (the
   reach of the waves is propagated from upwind in 8 directions, so head-on waves enter the channel
   along it). For waves more oblique than about 45°, the protrusions of the shoreline grow instead
   of being smoothed, and a spit keeps extending from the mouth along the wave crests (the high-angle
   wave instability, the mechanism by which real spits and capes form; Ashton et al. 2001). This
-  example uses 30°, which smooths the protrusions.
+  example uses 30° to the original shoreline, which smooths the protrusions. As the delta grows,
+  however, the angle to the waves exceeds 45° at its northern front (stage 4).
 - **Background viscosity of wfsed**: combining the change of waves by currents with the wave-driven
-  flow makes grid-scale velocity stripes grow in the quiet water offshore, so a small background
-  viscosity (`f_diffusion_term = 2`, `p_diffusion_nu = 0.05` m²/s) stops them ("Grid-scale stripes
-  offshore and background viscosity" in the [user's
-  guide](../../../docs/en/users_guide/wavefield.md#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)).
+  flow lets grid-scale velocity stripes grow in the quiet water offshore, so a small background
+  viscosity (`f_diffusion_term = 2`, `p_diffusion_nu = 0.05` m²/s) holds them down
+  ("Grid-scale stripes offshore and background viscosity" in the
+  [user's guide](../../../docs/en/users_guide/wavefield.md#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)).
+  Even so, from 1200 h, after the delta has grown, weak stripes appear in the quiet water to its north-east
+  (x 300–490 m); at 1500 h they amount to at most 0.04 m/s in velocity and 3 cm in deposit thickness (the
+  deposit there averages 34 cm).
 - **Tides and landform acceleration**: morfac shortens time by using the fact that landform change is
   much slower than the flow, and with a periodic forcing such as the tide it can be used only while the
   landform change in one tidal cycle is small (Roelvink 2006). As a compromise with the computing time,
-  the tidal cases of this example keep morfac at 24 (240 in tidedom, whose sediment is 1/10) and solve
-  5 tidal cycles. The sand that enters in one tidal cycle is a quarter of the sand of the final delta of
-  tide, so the landform change in one cycle cannot be called small. In the check of tidedom with
-  morfac 120 and 60 (stage 7), the flats and the difference between the flows on the rising and the
-  falling tide appear in the same way, but the streaks stretching offshore grow long only with
-  morfac 240 and do not form with 60. Read the details of the landform as values that depend on morfac
-  (for the amount of sediment leaving through the north and south sides, see "Sides crossing the
-  coast" below). The references without tide have a steady flow, so they see the same landform time
-  with the cheaper morfac 100 (1000 in smallq).
+  the tidal cases of this example keep morfac at 24 (240 in tidedom, whose sediment is 1/10) and solve 5
+  tidal cycles. The sand that enters in one tidal cycle is a quarter of the sand of the final delta of
+  tide, so the landform change in one cycle cannot be called small. In the check of tidedom with morfac
+  120 and 60 (stage 7), the course and length of the channels, the extent of the flats and the amount of
+  sand leaving through the sides changed greatly, and lowering morfac did not bring them closer to a
+  definite shape. Read the details of the landform as values that depend on morfac (for the amount of
+  sediment leaving through the north and south sides, see "Sides crossing the coast" below). The
+  references without tide have a steady flow, so they see the same landform time with the cheaper morfac
+  100 (1000 in smallq).
 - **How the tidal cases are compared**: the output is every quarter of a tidal cycle (rising mean tide,
   high tide, falling mean tide, low tide). The extent of land changes with the tide level, so the
   deposit, emerged land and so on are compared at the frames of the rising mean tide.
 - **The tidal strip**: the tide is given on a strip of sea mask in the easternmost 3 columns. Suspended
-  sediment that reaches the strip leaves the system, and bedload stops at its edge (the strip is kept
-  600 m or more from the delta). The apparent water-column thickness of the strip `hsea0` matches the
-  basin depth (2 m; tide_m2.txt made by make_init.py).
+  sediment that reaches the strip leaves the system, and bedload stops at its edge. The strip is 540 m
+  away even from the tip of the sand body of tidedom, which reaches furthest offshore, but in the check
+  with morfac 60 (stage 7) the channel that grows offshore reached the strip at the end of the sixth
+  tidal cycle. The apparent water-column thickness of the strip `hsea0` matches the basin depth (2 m;
+  tide_m2.txt made by make_init.py).
 - **How the tide level is given**: the tide level is updated every step (`dt_tiupdate = 0.005` min =
   0.3 s, not more than the time step), and the tide table `tival` is given every 4.5 min (tide_m2.txt
   made by make_init.py). The natural period of this basin is 10–18 min (835 m long, 1–3 m deep); with
@@ -679,17 +883,17 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   low tide and the deposit spreads along the coast, so the north and south sides are lateral Neumann
   (`f_bc_n`, `f_bc_s = 3`; the same coast continues outside). With walls, the deposit would hit the
   walls. The references (notide, smallq) use the same sides. The lateral Neumann sides let the river water and
-  sediment that ran along the coast leave as they are (in the last cycle of tide most of the river
-  water leaves through the north and south sides), and depending on the time of the tide they also
-  pass part of the tidal exchange. The flow through the sides adds about 0.03 m/s to the basin and
-  moves no sediment. When a low-tide channel reaches a side along the coast, sand leaves together with
-  the river water. The amount is set by whether the channel reaches the side and differs greatly from
-  run to run (22 % of the sand fed by landform 1490 h in tide of stage 6; by landform 8942 h, 1 % in
-  tidedom of stage 7 and in the check with morfac 60, and 40 % in the check with morfac 120). The
-  domain of this example extends 300 m north and south of the mouth; widening it to the north and
-  south may reduce the amount leaving through the sides (not checked).
+  sediment that ran along the coast leave as they are (at the low tide of the last cycle of tide most of
+  the river water leaves through the north and south sides), and depending on the time of the tide they
+  also pass part of the tidal exchange. Offshore of the delta the flow across the sides is 0.03 m/s or
+  less and moves no sediment. When a low-tide channel reaches a side along the coast, sand leaves together
+  with the river water. The amount is set by whether the channel reaches the side and differs from run to
+  run (18 % of the sand fed by landform 1490 h in tide of stage 6; by landform 8942 h in stage 7, 38 % in
+  tidedom, 2 % in the check with morfac 120 and 28 % in the check with morfac 60). The domain of this
+  example extends 300 m north and south of the mouth; widening it to the north and south may reduce the
+  amount leaving through the sides (not checked).
 
-![Differences between realizations](../figs/ensemble.png)
+![Differences between realizations](figs/ensemble.webp)
 
 The same configuration as base at 1200 h. Top row and the left two of the bottom row:
 6 realizations with perturbations of the ground elevation (w1–w5 with white ±2 cm perturbations,
@@ -717,15 +921,16 @@ deviation between realizations.
     1.6 mm), the per-class supply limiter fires often under the landform acceleration of this example
     (morfac 100). The capacity feed enters with the outflow after the limiter, so the sand that comes in
     is reduced as well: in a trial run of 50 h of landform time, the net deposition is less than 20 % of
-    that with 5 cm and the grid-scale roughness is 3.6 times as large. With 5 cm the limiter fires 1/26
-    as often.
+    that with 5 cm, and stripes along the flow that go up and down from cell to cell form on the channel
+    bed (mean step to the next cell 0.4 m, against less than 0.02 m with 5 cm). With 5 cm the limiter
+    fires 1/35 as often.
   - In the fixed-feed configurations (param_baseqb.txt, param_wave.txt) the composition of the feed
     `inflow_qbfrac(1:3,1)` (e.g. `= 0.2, 0.5, 0.3`) is required. The wave-field configuration
     (param_wfsed.txt; `f_wfsed`, `f_wfswash`) cannot be combined with it.
   - It has been checked that the runs go through and that the per-class balances and the balance of the
     suspended sediment close, but how the sorting and the shape of the delta respond has not been
     evaluated.
-- Stability of the distributaries → `fix_tfix`, `fix_ctau`, `fix_tdec` (about the duration of a
+- Change of the distributaries by fixation → `fix_tfix`, `fix_ctau`, `fix_tdec` (about the duration of a
   flood), `fix_ctau_bank`, the period of floods and low flows (`inflow_val`).
 - Secondary flow → `f_secflow = 1`, `sec_nstar = 7` (the values of examples/meander).
 - River-to-wave ratio R → the fixed feed `inflow_qb` and the offshore waves `wave_h0`, `wave_t`.

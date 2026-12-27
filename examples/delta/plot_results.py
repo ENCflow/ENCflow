@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # examples/delta の図化: 堆積厚(Z − Z0000)の時間発展、最終地形・水深・流速・泥割合、
-#   デルタ体積と前進距離の時系列。使い方: python3 plot_results.py <case>(base|baseqb|sand|mud|varq|fix|wave|wfsed)
-#   result_<case>/ を読み、fig_<case>_evolution.png・fig_<case>_final.png・fig_<case>_timeseries.png と
-#   timeseries_<case>.csv を書く。python3 plot_results.py <case> en で英語ラベル版の PNG を en/figs/ に書く
-#   (basename は同じ。timeseries_<case>.csv はケース直下のまま)。
-#   python3 plot_results.py mechanism は機構の模式図 figs/mechanism.png を、setup は設定の図 figs/setup.png
-#   (make_init.py の初期地形から)を書く。どちらも計算結果を使わない。en を足すと en/figs/ に英語版を書く。
-#   段 6・7(潮汐): python3 plot_results.py tide(tidedom)は上の 3 図に加えて fig_<case>_phases.png(最後の 1 周期の
-#   流れ)と fig_<case>_series.png(水位・河口の流量)を書く。3 図は平均潮位(上げ)のフレームで描く。
-#   python3 plot_results.py tidecmp は潮汐なしの基準との比較図 figs/tide_cmp.png(notide と tide)・
-#   figs/tidedom_cmp.png(smallq と tidedom)(en は en/figs/)と数表を書く。
+#   デルタ体積と前進距離の時系列。使い方: python3 plot_results.py <case> [en](base|baseqb|sand|mud|varq|fix|wave|wfsed|…)
+#   result_<case>/ を読み、<case>_evolution.webp・<case>_final.webp・<case>_timeseries.svg と timeseries_<case>.csv を書く。
+#   README に載せた図(SHOWN)は figs/ に、ほかの図は頭に fig_ を付けてケース直下に書く。引数 en で英語ラベルの図を書く
+#   (README の図は en/figs/、ほかの図は fig_en_ を頭に付けて同じ所)。
+#   python3 plot_results.py mechanism は機構の模式図 figs/mechanism.webp を、setup は設定の図 figs/setup.webp
+#   (make_init.py の初期地形から)を書く。どちらも計算結果を使わない。
+#   段 6・7(潮汐): python3 plot_results.py tide(tidedom)は上の 3 図に加えて <case>_phases.webp(最後の 1 周期の
+#   流れ)と <case>_series.svg(水位・河口の流量)を書く。3 図は平均潮位(上げ)のフレームで描く。
+#   python3 plot_results.py tidecmp は潮汐なしの基準との比較図 figs/tide_cmp.webp(notide と tide)・
+#   figs/tidedom_cmp.webp(smallq と tidedom)と数表を書く。
+#   python3 plot_results.py morfac は、段 7 の morfac の確かめ(make morfac の 2 設定の計算の後)の図 figs/tidedom_morfac.webp
+#   と数表を書く。
+#   依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 import sys, os, csv, glob, re
 import numpy as np
 import matplotlib
@@ -22,7 +25,6 @@ def T(ja, en):
 
 
 ARGS = [a for a in sys.argv[1:] if a != "en"]
-FIGDIR = "en/figs" if EN else "."
 matplotlib.rcParams["axes.unicode_minus"] = False
 if EN:
     matplotlib.rcParams["font.family"] = ["DejaVu Sans"]
@@ -35,6 +37,7 @@ else:
         except Exception:
             pass
 import matplotlib.pyplot as plt
+from plot_compare import savefig, wave_arrow, crest_line   # 図の保存(線の図は .svg、面を塗る図は .webp)、波の向きの矢印と、波の峰の向きの線
 
 # ---------------------------------------------------------------- 模式図・設定の図(計算結果を使わない)
 #   python3 plot_results.py mechanism|setup [en]。既定は figs/、en では en/figs/ に書く
@@ -250,25 +253,28 @@ def _panel_veg(ax):
     _label(ax, 5.35, -0.15, T("低水期に現れた砂州に\n植生(緑)が根付く\n→ 削られにくい",
                               "vegetation (green) takes\nroot on bars exposed at\nlow flow → harder to erode"),
            size=8)
-    _label(ax, 5.35, -2.6, T("冠水が続くと弱まる。\n分流路の位置が安定する", "weakens if submerged long;\nchannels stay in place"),
+    _label(ax, 5.35, -2.6, T("冠水が続くと弱まる。\n固まった岸が流れを押さえる", "weakens if submerged long;\nhard banks hold the flow"),
            size=8)
 
 
 def _panel_wave(ax):
     _plan(ax, T("(f) 波の影響(wave・wfsed)", "(f) Wave influence (wave, wfsed)"))
-    # 前縁が滑らかな弧状の陸地と、風下(北)へ伸びる砂嘴
-    th = np.linspace(-np.pi / 2, np.pi / 2, 200)
-    r = 2.0 + 0.55 * np.cos(th - 0.25)
-    xs, ys = 2.0 + r * np.cos(th) * 0.95, -0.15 + 1.25 * r * np.sin(th)
-    ax.add_patch(Polygon(np.c_[xs, ys], closed=True, fc=C_SAND, ec="none", zorder=2))
-    ax.add_patch(Polygon(np.c_[2.0 + 1.3 * (xs - 2.0), -0.15 + 1.22 * (ys + 0.15)], closed=True, fc=C_SAND,
-                         ec="none", alpha=0.32, zorder=1.5))
-    _line(ax, [(2.45, 2.4), (2.55, 3.1), (2.5, 3.8), (2.38, 4.5)], C_SAND, 6, z=2)   # 砂嘴
+    d = np.array([np.cos(np.deg2rad(150)), np.sin(np.deg2rad(150))])     # 波の進む向き(東南東から北西へ)
+    c = np.array([-d[1], d[0]])                                          # 波の峰の向き
+    # 陸地: 風上(南)側は前縁が波の峰に平行な砂の平地、風下(北)側はデルタの陰で短い
+    tip = np.array([4.05, 0.1])
+    foot = tip + (2.0 - tip[0]) / c[0] * c
+    land = _smooth([tip, (4.12, 0.75), (3.75, 1.45), (3.0, 1.9), (2.0, 2.15)])
+    ax.add_patch(Polygon(np.vstack([[2.0, foot[1]], land]), closed=True, fc=C_SAND, ec="none", zorder=2))
+    e = -0.55 * d                                                        # 水中の砂の幅
+    pale = _smooth([tip + e, (4.85, 0.85), (4.35, 1.9), (3.3, 2.5), (2.0, 2.75)])
+    ax.add_patch(Polygon(np.vstack([[2.0, foot[1] - 1.1], pale]), closed=True, fc=C_SAND, ec="none", alpha=0.32,
+                         zorder=1.5))
+    _blob(ax, 2.72, 3.15, 0.6, 0.95, C_MUD, z=1.6, alpha=0.45, seed=41, amp=0.05)             # 砂嘴の陰の泥
+    _line(ax, [(3.75, 1.4), (3.72, 2.3), (3.5, 3.2), (3.15, 4.0)], C_SAND, 6, z=2)               # 砂嘴
     _line(ax, [(2.0, 0.0), (2.8, 0.05), (3.6, 0.15)], C_WATER, 2.6)
-    # 波の峰(進む向き 150°: 東南東から北西へ)
-    d = np.array([np.cos(np.deg2rad(150)), np.sin(np.deg2rad(150))])
-    c = np.array([-d[1], d[0]])
-    clip = Rectangle((6.0, -5.0), 4.0, 8.2, transform=ax.transData)
+    # 波の峰
+    clip = Rectangle((6.6, -5.0), 3.4, 8.2, transform=ax.transData)
     for s in np.arange(-4, 5) * 0.85:
         p0 = np.array([8.4, -0.8]) + s * d
         seg = np.array([p0 - 6 * c, p0 + 6 * c])
@@ -276,21 +282,20 @@ def _panel_wave(ax):
         ln.set_clip_path(clip)
     _arrow(ax, 9.6, 3.55, 9.6 + 2.0 * d[0], 3.55 + 2.0 * d[1], C_WAVE, lw=2.0, ms=13)
     _label(ax, 9.9, 4.95, T("波の進む向き", "wave direction"), size=7.5, ha="right", va="top", color=C_WAVE)
-    # 沿岸漂砂(砕波帯で岸沿いに北へ)
-    for a0, a1 in ((-62, -32), (-12, 18), (30, 58)):
-        t0, t1 = np.deg2rad(a0), np.deg2rad(a1)
-        rr = lambda t: 2.0 + 0.55 * np.cos(t - 0.25) + 0.35
-        p0 = (2.0 + rr(t0) * np.cos(t0) * 0.95, -0.15 + 1.25 * rr(t0) * np.sin(t0))
-        p1 = (2.0 + rr(t1) * np.cos(t1) * 0.95, -0.15 + 1.25 * rr(t1) * np.sin(t1))
-        ax.add_patch(FancyArrowPatch(p0, p1, connectionstyle="arc3,rad=0.15", arrowstyle="-|>",
-                                     mutation_scale=10, color=C_SED, lw=1.8, zorder=6))
-    _arrow(ax, 2.85, 2.5, 2.85, 4.3, C_SED, lw=1.8, ms=10)
-    _label(ax, 3.05, 4.65, T("風下へ砂嘴", "spit grows\ndowndrift"), size=8, va="top")
-    _label(ax, 5.0, 4.75, T("沿岸漂砂\n(砕波帯で\n岸沿いに)", "longshore\ntransport\n(surf zone)"), size=8,
+    # 沿岸漂砂: 河口の前の砂は両側へ。南の海岸では北へ運ばれ、風上側の隅に集まる
+    a, b = tip - 0.3 * d + 0.5 * c, tip - 0.3 * d + 2.3 * c
+    _arrow(ax, a[0], a[1], b[0], b[1], C_SED, lw=1.8)
+    ax.add_patch(FancyArrowPatch((4.5, 0.55), (4.05, 1.85), connectionstyle="arc3,rad=0.25", arrowstyle="-|>",
+                                 mutation_scale=10, color=C_SED, lw=1.8, zorder=6, shrinkA=0, shrinkB=0))
+    _arrow(ax, 4.08, 2.25, 3.62, 3.75, C_SED, lw=1.8)
+    _arrow(ax, 2.35, -4.85, 2.35, -3.9, C_SED, lw=1.8)
+    _label(ax, 3.45, 4.75, T("風下側: 砂嘴と、\nその陰の泥", "downdrift: spit,\nmud in its lee"), size=8, va="top")
+    _label(ax, 4.75, 3.05, T("沿岸漂砂\n(砕波帯で\n岸沿いに)", "longshore\ntransport\n(surf zone)"), size=8,
            color=C_SED, va="top")
-    _arrow(ax, 5.35, 3.35, 4.45, 2.35, C_SED, lw=0.7, ms=6)
-    _label(ax, 2.3, -4.4, T("前縁は滑らかな弧状", "smooth arcuate front"), size=8)
+    _label(ax, 3.0, -3.55, T("風上側: 前縁が波の\n峰に平行な砂の平地", "updrift: sand plain,\nfront parallel\nto the crests"),
+           size=8, va="top")
     _label(ax, 1.0, 4.75, T("↑ 北\n(風下)", "↑ north\n(downdrift)"), size=7.5, color="0.25", va="top", ha="center")
+    _label(ax, 1.0, -4.35, T("↓ 南\n(風上)", "↓ south\n(updrift)"), size=7.5, color="0.25", va="center", ha="center")
 
 
 def _panel_tide(ax):
@@ -327,7 +332,7 @@ def _panel_tide(ax):
 
 
 def mechanism():
-    """機構の模式図(計算結果を使わない)。figs/mechanism.png(en は en/figs/)。"""
+    """機構の模式図(計算結果を使わない)。figs/mechanism.webp(en は en/figs/)。"""
     fig = plt.figure(figsize=(16, 8.4))
     gs = fig.add_gridspec(2, 4, hspace=0.18, wspace=0.06, top=0.9, bottom=0.02, left=0.01, right=0.99)
     _panel_section(fig.add_subplot(gs[0, 0:2]))
@@ -346,14 +351,12 @@ def mechanism():
                          T("泥(濁り・プロデルタ)", "mud (turbid water, prodelta)"), T("植生", "vegetation"),
                          T("波の峰", "wave crests"), T("砂の運ばれる向き", "sand transport")],
                loc="upper center", ncol=8, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.995))
-    os.makedirs(SCHEMDIR, exist_ok=True)
-    fig.savefig(os.path.join(SCHEMDIR, "mechanism.png"), dpi=110)
-    plt.close(fig)
+    savefig(fig, os.path.join(SCHEMDIR, "mechanism.webp"), dpi=110)
 
 
 # ---------------------------------------------------------------- 設定の図(make_init.py の入力から)
 def setup():
-    """設定の図(make_init.py が作る初期地形から)。figs/setup.png(en は en/figs/)。"""
+    """設定の図(make_init.py が作る初期地形から)。figs/setup.webp(en は en/figs/)。"""
     import make_init
     from matplotlib.colors import ListedColormap
     z, sd, rows = make_init.build("base")
@@ -429,9 +432,8 @@ def setup():
     ax.set_xlabel(T("河口からの距離 (m)", "distance from the mouth (m)"))
     ax.set_title(T("ケースごとの領域", "Domain of each case"), fontsize=10)
     ax.grid(alpha=0.3)
-    os.makedirs(SCHEMDIR, exist_ok=True)
-    fig.savefig(os.path.join(SCHEMDIR, "setup.png"), dpi=110)
-    plt.close(fig)
+    savefig(fig, os.path.join(SCHEMDIR, "setup.webp"), dpi=110)
+
 
 # ---------------------------------------------------------------- 段 6(潮汐)の図と集計
 #   tide・tidedom は潮の 1/4 周期ごとに出力する(4 枚で 1 周期: 平均潮位の上げ・満潮・平均潮位の下げ・干潮)。
@@ -447,15 +449,17 @@ def read_rec(path):
     return np.array(rows_)
 
 
-def tide_metrics(rdir, pfile_, lch=150.0, mouth_q=30.0):
-    """1 ケースの最終(平均潮位の上げ)の地形の集計と、河口の流量・干潟の潮の出入りの集計。"""
+def tide_metrics(rdir, pfile_, lch=150.0, mouth_q=30.0, nf=None):
+    """1 ケースの最終(平均潮位の上げ)の地形の集計と、河口の流量・干潟の潮の出入りの集計。nf を与えると、最終でなくその
+    フレームの地形を集計する。"""
     ptxt_ = open(pfile_).read()
     dx = float(re.search(r"^\s*lx\s*=\s*([0-9.eE+-]+)", ptxt_, re.M).group(1)) / \
         float(re.search(r"^\s*nx\s*=\s*([0-9.eE+-]+)", ptxt_, re.M).group(1))
     nums = sorted(int(os.path.basename(f)[1:5]) for f in glob.glob(os.path.join(rdir, "Z[0-9][0-9][0-9][0-9].txt"))
                   if int(os.path.basename(f)[1:5]) < 9000)
     tidal = re.search(r"^\s*fn_tide\s*=", ptxt_, re.M) is not None
-    nf = max(k for k in nums if k % TIDE_PH == 0) if tidal else max(nums)   # 潮汐は平均潮位(上げ)の最後
+    if nf is None:
+        nf = max(k for k in nums if k % TIDE_PH == 0) if tidal else max(nums)   # 潮汐は平均潮位(上げ)の最後
     rd = lambda pfx, k: np.loadtxt(os.path.join(rdir, "%s%04d.txt" % (pfx, k)))
     z0, z, h = rd("Z", 0), rd("Z", nf), rd("H", nf)
     sf = rd("Sf", nf)
@@ -505,8 +509,8 @@ def finished(c):
 def tidecmp():
     """潮汐なしの基準と潮汐のケースの最終の堆積厚と地盤高の区分(段 6: notide と tide、段 7: smallq と tidedom)。"""
     from matplotlib.colors import ListedColormap
-    pairs = (("tide_cmp.png", (("notide", T("潮汐なし(notide)", "no tide (notide)")), ("tide", T("潮汐あり(tide)", "with tide (tide)")))),
-             ("tidedom_cmp.png", (("smallq", T("潮汐なし(smallq)", "no tide (smallq)")),
+    pairs = (("tide_cmp.webp", (("notide", T("潮汐なし(notide)", "no tide (notide)")), ("tide", T("潮汐あり(tide)", "with tide (tide)")))),
+             ("tidedom_cmp.webp", (("smallq", T("潮汐なし(smallq)", "no tide (smallq)")),
                                   ("tidedom", T("潮汐あり(tidedom)", "with tide (tidedom)")))))
     for fname, cases in pairs:
         if not all(finished(c) for c, _ in cases):
@@ -552,9 +556,32 @@ def tidecmp():
         cb = fig.colorbar(im2, ax=axs[1, :], shrink=0.8, ticks=[0, 1, 2])
         cb.ax.set_yticklabels([T("−1 m 以下(干潮で水中)", "≤ −1 m (under water at low tide)"), T("−1〜+1 m(潮間帯)", "−1 to +1 m (intertidal)"),
                                T("+1 m 以上(満潮でも陸)", "≥ +1 m (land at high tide)")])
-        os.makedirs(SCHEMDIR, exist_ok=True)
-        fig.savefig(os.path.join(SCHEMDIR, fname), dpi=110)
-        plt.close(fig)
+        savefig(fig, os.path.join(SCHEMDIR, fname), dpi=110)
+
+
+def morfac_check():
+    """段 7 の morfac の確かめ: tidedom の潮 3 周期(地形 8942 h)と同じ地形時間の堆積厚を、morfac 240・120・60 で並べる。"""
+    cases = (("tidedom", 240), ("tidedom_mf120", 120), ("tidedom_mf60", 60))
+    cyc = {m: 3 * 240 // m for _, m in cases}           # 地形 8942 h までの潮の周期の数
+    if not all(os.path.exists(os.path.join("result_%s" % c, "Z%04d.txt" % (TIDE_PH * cyc[m]))) for c, m in cases):
+        print("skip tidedom_morfac.webp (results missing or still running)")
+        return
+    fig, axs = plt.subplots(1, 3, figsize=(15, 3.3), constrained_layout=True, sharey=True)
+    for ax, (c, m) in zip(axs, cases):
+        rdir, nf = "result_%s" % c, TIDE_PH * cyc[m]
+        z0, z, h = (np.loadtxt(os.path.join(rdir, p)) for p in ("Z0000.txt", "Z%04d.txt" % nf, "H%04d.txt" % nf))
+        ny_, nx_ = z.shape; dx = 5.0
+        im = ax.imshow(z - z0, extent=[0, nx_ * dx, ny_ * dx, 0], cmap="RdBu_r", vmin=-2, vmax=2)
+        ax.contour((np.arange(nx_) + 0.5) * dx, (np.arange(ny_) + 0.5) * dx, h, levels=[0.05], colors="k", linewidths=0.6)
+        ax.set_title(T("morfac %d(潮 %d 周期)", "morfac %d (%d tidal cycles)") % (m, cyc[m]), fontsize=11)
+        ax.set_xlabel("x (m)")
+        mt = tide_metrics(rdir, "param_tidedom.txt", nf=nf)
+        print("morfac %3d frame %d: deposit %.0f m3 (sand %.0f, mud %.0f), land(h<0.05) %.0f m2, sand body(>0.3 m) along %.0f m x "
+              "across %.0f m, flats %.0f m2, pi*P/T = %.2f m3/s"
+              % (m, nf, mt["deposit"], mt["sand"], mt["mud"], mt["land"], mt["along"], mt["across"], mt["flat"], mt["q_flat"]))
+    axs[0].set_ylabel("y (m)")
+    fig.colorbar(im, ax=axs, shrink=0.85, label=T("堆積厚 Δz (m)", "deposit thickness Δz (m)"))
+    savefig(fig, os.path.join(SCHEMDIR, "tidedom_morfac.webp"), dpi=110)
 
 
 def tide_figures(rdir, frames_all, dx, lch=150.0):
@@ -576,15 +603,14 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
         X, Y = np.meshgrid(xx[::st], yy[::st])
         uu, vv = u[::st, ::st], v[::st, ::st]
         ok = wet[::st, ::st] & (np.hypot(uu, vv) > 0.03)
-        ax.quiver(X[ok], Y[ok], uu[ok], vv[ok], color="#c0392b", scale=12, width=0.0022, headwidth=3.5)
+        ax.quiver(X[ok], Y[ok], uu[ok], -vv[ok], color="#c0392b", scale=12, width=0.0022, headwidth=3.5)   # v は南が正。矢印は画面の上(北)が正
         ax.set_xlim(100, 600); ax.set_ylim(ny_ * dx, 0)
         eta = float(np.median(e[:, -10][np.isfinite(e[:, -10])]))
         ax.set_title(T("%s(潮位 %+.2f m)", "%s (tide level %+.2f m)") % (lab, eta), fontsize=10)
         ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
     fig.colorbar(im, ax=axs, shrink=0.7, label=T("流速 |V| (m/s)。矢印 = 流れの向き。黄土色 = 乾いた所",
                                                  "speed |V| (m/s); arrows = flow direction; tan = dry"))
-    fig.savefig(out("fig_%s_phases.png" % case), dpi=110)
-    plt.close(fig)
+    savefig(fig, out("phases.webp"), dpi=110)
     # 時系列: 水位(観測点)と河口の流量
     fig, axs = plt.subplots(2, 1, figsize=(12, 6.4), sharex=True, constrained_layout=True)
     for k, lab in ((1, T("河口の手前の河道", "channel just inside the mouth")), (2, T("河口の前 100 m", "100 m off the mouth")),
@@ -607,20 +633,26 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
     axs[1].set_ylabel(T("流量 (m³/s)", "discharge (m³/s)")); axs[1].legend(fontsize=8, loc="lower right"); axs[1].grid(alpha=0.3)
     mf = float(re.search(r"^\s*morfac\s*=\s*([0-9.eE+-]+)", open("param_%s.txt" % case).read(), re.M).group(1))
     axs[1].set_xlabel(T("水理時間 (h)(地形時間 = 水理時間 × morfac %g)", "hydraulic time (h) (landform time = hydraulic time × morfac %g)") % mf)
-    fig.savefig(out("fig_%s_series.png" % case), dpi=110)
-    plt.close(fig)
+    savefig(fig, out("series.svg"), dpi=110)
 
 
 case = ARGS[0] if ARGS else "base"
-if case in ("mechanism", "setup", "tidecmp"):
-    {"mechanism": mechanism, "setup": setup, "tidecmp": tidecmp}[case]()
+if case in ("mechanism", "setup", "tidecmp", "morfac"):
+    {"mechanism": mechanism, "setup": setup, "tidecmp": tidecmp, "morfac": morfac_check}[case]()
     sys.exit(0)
 d = "result_%s" % case
-os.makedirs(FIGDIR, exist_ok=True)
+SHOWN = ("base_evolution", "base_final", "fix_final", "wave_evolution", "wfsed_evolution", "wfsed_final",
+         "tide_phases", "tide_series", "tidedom_phases", "tidedom_series")      # README に載せた図
 
 
-def out(name):                       # 既定はケース直下(従来どおり)。EN では en/figs/
-    return os.path.join(FIGDIR, name) if EN else name
+def out(name):
+    """図の書き先: README に載せた図は figs/(en は en/figs/)、ほかは fig_<case>_…(en は fig_en_<case>_…)としてケース直下"""
+    full = "%s_%s" % (case, name)
+    if os.path.splitext(full)[0] in SHOWN:
+        return os.path.join(SCHEMDIR, full)
+    return ("fig_en_" if EN else "fig_") + full
+
+
 pfile = {"base": "param.txt"}.get(case, "param_%s.txt" % case)
 ptxt = open(pfile).read()
 def pget(key, default):
@@ -663,10 +695,12 @@ for ax, k in zip(axs.flat, idx):
     dz = load("Z", n) - z0; h = load("H", n)
     im = ax.imshow(dz, extent=ext, cmap="RdBu_r", vmin=-2, vmax=2)
     ax.contour(x, y, h, levels=[0.05], colors="k", linewidths=0.6)
+    wave_arrow(ax, ptxt, nx * DX, ny * DX)
+    crest_line(ax, ptxt, LCH + 65.0, ny * DX - 10.0, 0.5 * ny * DX + 20.0, label=(k == idx[0]))
     ax.set_title(T("地形 %.0f h (水理 %.1f h): Δz (m)", "landform %.0f h (hydraulic %.1f h): Δz (m)") % (t * MORFAC / 3600, t / 3600))
     ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
 fig.colorbar(im, ax=axs, shrink=0.8, label="Δz = Z − Z0 (m)")
-fig.savefig(out("fig_%s_evolution.png" % case), dpi=110)
+savefig(fig, out("evolution.webp"), dpi=110)
 
 # --- 最終: 標高・水深・流速・細粒分
 n, t = frames[-1]
@@ -687,7 +721,7 @@ if sf is not None:
     axs[1, 1].set_title(T("堆積物に占める泥(細粒分)の割合 Sf/Δz", "mud (fines) fraction of the deposit Sf/Δz")); fig.colorbar(im, ax=axs[1, 1])
 for ax in axs.flat:
     ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
-fig.savefig(out("fig_%s_final.png" % case), dpi=110)
+savefig(fig, out("final.webp"), dpi=110)
 
 # --- 時系列: デルタ体積(堆積 bulk)、陸地の最大前進、陸化面積、浅瀬の面積
 rows = []
@@ -707,7 +741,7 @@ axs[1].plot(rows[:, 0], rows[:, 2], "o-"); axs[1].set_ylabel(T("河口からの�
 axs[2].plot(rows[:, 0], rows[:, 3] / 1e3, "o-", label=T("陸化 (h<0.05)", "emerged land (h<0.05)")); axs[2].plot(rows[:, 0], rows[:, 4] / 1e3, "s-", label=T("浅瀬 (h<0.5)", "shallows (h<0.5)"))
 axs[2].set_ylabel(T("面積 (10³ m²)", "area (10³ m²)")); axs[2].legend()
 for ax in axs: ax.set_xlabel(T("地形時間 (h)", "landform time (h)")); ax.grid(alpha=0.3)
-fig.savefig(out("fig_%s_timeseries.png" % case), dpi=110)
+savefig(fig, out("timeseries.svg"), dpi=110)
 print("final: morph %.0f h, deposit %.0f m3, land advance %.0f m, land area %.0f m2" % (rows[-1, 0], rows[-1, 1], rows[-1, 2], rows[-1, 3]))
 if case in ("tide", "tidedom"):
     tide_figures(d, frames_all, DX, LCH)
