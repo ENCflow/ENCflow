@@ -1,8 +1,8 @@
 #!/bin/bash
-# rectcell: 正方形でないセル(Δx ≠ Δy)の移流項の検定(逐次実行。developer.md §246)
+# rectcell: 正方形でないセル(Δx ≠ Δy)の移流項の検定(逐次実行。developer.md §246・§257.2)
 #   ./Run.sh
-# 13 構成(make_rectcell.py の CASES)を計算して、Check_rectcell.py が、ダム破壊の 2 つの解と、列ごとのマニングの式で
-# 判定する。reference は持たない。結果は result_serial/ にも複製する(Run_MPI.sh のバイト比較用)
+# 21 構成(make_rectcell.py の CASES)を計算して、Check_rectcell.py が、ダム破壊の 2 つの解、列ごとのマニングの式、一様な
+# 流れ、不等流の水深で判定する。reference は持たない。結果は result_serial/ にも複製する(Run_MPI.sh のバイト比較用)
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1
 
