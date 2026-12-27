@@ -689,7 +689,7 @@ $`\lambda_m`$ を使う点は ENC と同じです)。STG は旧互換のため�
 | [tutorials/wave](../../tutorials/wave/README.md) | 水槽の波(Step 1〜2) | dt と閾値 $`\theta`$ の効果。Runge 列・Cn 列の読み方 |
 | [test/wave](../../test/wave/README.md) | 回帰テストの基本ケース | 既定設定のビット再現(np=1, 2, 4) |
 | [test/dambreak](../../test/dambreak/README.md) | Stoker の段波解析解 | 段波の位置と中間の水深が、回帰の時間刻みで解析解に 1.5 % 以内(時間刻みで変わる。§6.4) |
-| [test/obliquebore](../../test/obliquebore/README.md) | 格子の軸に 0〜45° の向きに進む段波と、斜めの跳水 | 既定では、段波の速さが向きで変わる(幅 2.0〜7.1 %)。移流項の `f_advection_diagonal = 1` で 0.3〜1.4 % になる([移流項のスキーム](advection.md#81-用途で選ぶ値) §8.1) |
+| [test/obliquebore](../../test/obliquebore/README.md) | 格子の軸に 0〜45° の向きに進む段波と、斜めの跳水 | 既定では、段波の速さが向きで変わる(幅 2.0〜7.1 %)。移流項の `f_advection_diagonal = 1` で 0.3〜1.5 % になる([移流項のスキーム](advection.md#81-用途で選ぶ値) §8.1) |
 | [test/dryfront](../../test/dryfront/README.md) | 乾いた水平な床のダム崩壊(Ritter の解)と円柱の水の広がり | `f_front_velocity = 1` で水深の分布と重心が理論に 3 % 以内、前縁が向きによらない。前縁の遅れ(既定の 0 で 30 %)の大きさ(§5.3) |
 | [test/chichibu](../../test/chichibu/README.md) | 実地形の洪水 | 既定設定の格子収束と MPI 一致 |
 | [test/diffusion](../../test/diffusion/README.md) | ガウス形ジェット | セル流速の再構成の平滑化 $`(p_d/4)\Delta^2 u''`$ の大きさ(§4)と初期流量の整合(§6.1) |
