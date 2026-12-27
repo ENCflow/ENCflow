@@ -15,13 +15,17 @@
          release・leak       流れ込みの始まりの 1 時間後に、上流のダムの放流で流量を 100 → 200 m3/s にする。流れ込みは 1 時間・3 時間
          wando               両岸にワンド(水制の間のよどみ)がある川。流量 100 m3/s、1 時間の流れ込み
   SENS   short               流量 100 m3/s、10 分間の流れ込み(重ね合わせの確認と、下の感度の計算の基準)。下の計算も 10 分間
-         mix0・mix10         混合係数をなくす(格子の数値拡散だけで混ざる)、2.5 倍にする
+         mix03・mix10        川幅の方向の混合を 0.3・1.0 h u* にする(蛇行する川の範囲の両端)
+         mix0                混合を与えない(格子の数値拡散だけで混ざる)
+         disp                流れの方向の分散(5.93 h u*。水深方向の流速差による分)も入れる
          rough・dthalf・left・intake・edge0   粗度・時間刻み・流れ込む岸・取水・エッジ水深を変える
-         coarse8・coarse16   格子 8 m・16 m(混合係数なし)
+         coarse8・coarse16   格子 8 m・16 m
+         coarse8_flux0       格子 8 m で、物質を、水の計算の流量のまま運ぶ(f_scalar_flux = 0。既定は、隣の列と混ざらないように組み替えた
+                             流量で運ぶ)
   FINE   fine                格子 2 m(10 分間の流れ込み)
-混合係数
-  川幅の方向の混合の目安は 0.6 h u*(緩く曲がる自然の川。Fischer ら 1979)。格子 4 m の数値拡散は 0.32 h u*(mix0 の結果
-  から)なので、足りない分を足す。h u* は流速に比例するので、流量に比例させる
+川幅の方向の混合
+  目安の 0.6 h u*(緩く曲がる自然の川。Fischer ら 1979)を、そのまま wq_disp_t に与える。h は水深、u* は摩擦速度で、混合の強さは、
+  セルごと・時刻ごとに、水深・流速・粗度に合わせて変わる
 """
 import os
 import sys
@@ -49,16 +53,17 @@ RATE = 100.0e3 / 3600.0           # 流れ込む速さ (g/s)。1 時間で 100 k
 SECTIONS = (250.0, 500.0, 1000.0, 1500.0, 2000.0)      # 測線とプローブを置く断面 (m)
 
 # spin = 物質が流れ込む前に、流れを落ち着かせる時間 (s)。流量が小さいと、水面の揺れが収まるのに時間がかかる
-BASE = {"dx": 4.0, "dt": 0.4, "q": 100.0, "spin": 2400.0, "dur": 3600.0, "after": 3.2, "side": "R", "diff": 0.04, "rn": RN, "wando": False,
-        "release": False, "intake": False, "edge": True}
-RUNS = {"normal": BASE, "low": dict(BASE, q=50.0, diff=0.02, spin=6000.0, after=3.9), "high": dict(BASE, q=200.0, diff=0.08, after=2.3, dt=0.35),
+BASE = {"dx": 4.0, "dt": 0.4, "q": 100.0, "spin": 2400.0, "dur": 3600.0, "after": 3.2, "side": "R", "mix": 0.6, "disp": 0.0, "rn": RN, "wando": False,
+        "release": False, "intake": False, "edge": True, "flux": True}        # flux = False は f_scalar_flux = 0
+RUNS = {"normal": BASE, "low": dict(BASE, q=50.0, spin=6000.0, after=3.9), "high": dict(BASE, q=200.0, after=2.3, dt=0.35),
         "release": dict(BASE, after=2.6, release=True, dt=0.35), "leak": dict(BASE, dur=10800.0, after=4.6, release=True, dt=0.35),
         "wando": dict(BASE, wando=True, after=8.5)}
 SHORT = dict(BASE, dur=600.0, after=1.5)
-SENS = {"short": SHORT, "mix0": dict(SHORT, diff=0.0), "mix10": dict(SHORT, diff=0.10), "rough": dict(SHORT, rn=0.035),
-        "dthalf": dict(SHORT, dt=0.2), "left": dict(SHORT, side="L"), "intake": dict(SHORT, intake=True), "edge0": dict(SHORT, edge=False),
-        "coarse8": dict(SHORT, dx=8.0, dt=0.8, diff=0.0), "coarse16": dict(SHORT, dx=16.0, dt=1.6, diff=0.0)}
-FINE = {"fine": dict(SHORT, dx=2.0, dt=0.2, diff=0.075, after=2.0)}
+SENS = {"short": SHORT, "mix03": dict(SHORT, mix=0.3), "mix10": dict(SHORT, mix=1.0), "mix0": dict(SHORT, mix=0.0), "disp": dict(SHORT, disp=5.93),
+        "rough": dict(SHORT, rn=0.035), "dthalf": dict(SHORT, dt=0.2), "left": dict(SHORT, side="L"), "intake": dict(SHORT, intake=True),
+        "edge0": dict(SHORT, edge=False), "coarse8": dict(SHORT, dx=8.0, dt=0.8), "coarse16": dict(SHORT, dx=16.0, dt=1.6),
+        "coarse8_flux0": dict(SHORT, dx=8.0, dt=0.8, flux=False)}
+FINE = {"fine": dict(SHORT, dx=2.0, dt=0.2, after=2.0)}
 ALL = {**RUNS, **SENS, **FINE}
 
 
@@ -179,7 +184,8 @@ def write_grid(opt):
 TITLE = {"normal": "流量 100 m3/s、1 時間の流れ込み", "low": "流量 50 m3/s、1 時間の流れ込み", "high": "流量 200 m3/s、1 時間の流れ込み",
          "release": "1 時間の流れ込みと、流れ込みの始まりの 1 時間後からのダムの放流", "leak": "3 時間の流れ込みと、流れ込みの始まりの 1 時間後からのダムの放流",
          "wando": "両岸にワンドがある川、1 時間の流れ込み", "short": "流量 100 m3/s、10 分間の流れ込み(重ね合わせの確認と、感度の計算の基準)",
-         "mix0": "感度: 混合係数なし", "mix10": "感度: 混合係数 0.10 m2/s", "rough": "感度: 粗度 0.035", "dthalf": "感度: 時間刻みを半分", "left": "感度: 左岸からの流れ込み",
+         "mix0": "感度: 混合を与えない", "mix03": "感度: 川幅の方向の混合 0.3 h u*", "mix10": "感度: 川幅の方向の混合 1.0 h u*",
+         "disp": "感度: 流れの方向の分散も入れる", "coarse8_flux0": "感度: 格子 8 m、物質を水の計算の流量のまま運ぶ", "rough": "感度: 粗度 0.035", "dthalf": "感度: 時間刻みを半分", "left": "感度: 左岸からの流れ込み",
          "intake": "感度: 取水口で 2 m3/s を汲む", "edge0": "感度: エッジ水深を既定にする", "coarse8": "感度: 格子 8 m", "coarse16": "感度: 格子 16 m",
          "fine": "感度: 格子 2 m"}
 
@@ -207,7 +213,7 @@ def write_param(name, r):
     ser = series(opt)
     rep = {"dt": f"{opt['dt']:g}", "tt": f"{opt['spin'] + opt['after'] * 3600.0:.0f}", "fn_record": f"'{d}/record.txt'", "dir_data": f"'{d}'",
            "dir_result": f"'result_{name}'", "nx": r.nx, "ny": r.ny, "dx": f"{r.dx:g}", "dy": f"{r.dx:g}", "rn0": f"{opt['rn']:g}",
-           "fn_hinit": f"'h_{flow_name}.txt'", "wq_diff": f"{opt['diff']:g}", "fn_wq_pt_cell(1)": f"'factory_{opt['side']}.txt'"}
+           "fn_hinit": f"'h_{flow_name}.txt'", "wq_disp_t": f"{opt['mix']:g}", "fn_wq_pt_cell(1)": f"'factory_{opt['side']}.txt'"}
     rep.update({f"wq_pt_series(:,{k},1)": v for k, v in enumerate(ser, 1)})
     q = flow(opt)
     rep.update({f"inflow_val(:,{k},1)": f"{q[k - 1][0]:g}, {q[k - 1][1]:g}" for k in (1, 2)})
@@ -225,6 +231,11 @@ def write_param(name, r):
         key = line.split("=")[0].strip() if "=" in line and not st.startswith("!") else None
         if key in ("f_hcap_upwind", "f_dry_head_cap") and not opt["edge"]:
             continue
+        if key == "wq_disp_t" and opt["mix"] == 0.0:             # 混合を与えない
+            done.add(key)
+            continue
+        if key == "wq_disp_t" and opt["disp"] > 0.0:
+            out.append(f"  wq_disp_l = {opt['disp']:g}          ! 流れの方向の分散 (h u* の何倍か)。水深方向の流速差による分(Elder 1959)")
         if key in rep:
             head, _, tail = line.partition("=")
             val, bar, com = tail.partition("!")
@@ -238,6 +249,8 @@ def write_param(name, r):
                 line = line.ljust(max(col, len(line) + 1)) + "! " + com.strip()
             done.add(key)
         out.append(line)
+        if key == "f_scalar_scheme" and not opt["flux"]:
+            out.append("  f_scalar_flux = 0         ! 物質を運ぶ流量: 水の計算の流量のまま(既定は、隣の列と混ざらないように組み替える)")
         if key == "inflow_val(:,2,1)":
             out += [f"  inflow_val(:,{k},1) = {a:g}, {b:g}" for k, (a, b) in enumerate(q[2:], 3)]
     if opt["intake"]:
