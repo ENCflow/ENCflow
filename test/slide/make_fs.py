@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/slide 構成 5〜8 の入力と設定ファイルの生成(Run.sh・Run_MPI.sh が呼ぶ)。
+"""test/slide 構成 5〜9 の入力と設定ファイルの生成(Run.sh・Run_MPI.sh が呼ぶ)。
 
 斜面安定判定 f_slide の選択子(developer.md §28.19)の検定。地形は一様な勾配の平面
 z = Z0 − A x − B y(40 m × 30 m、Δx = 1 m。|∇z| = 0.3905 で、向きは格子の 8 方向のどれとも合わない。
@@ -48,6 +48,9 @@ y の向きにも傾くので、MPI の帯の境界をまたいで近傍を読�
     fs_k1 / fs_k0 : 膜は 0.3 m(0.6 倍)。1 は判定せず、流動化しない(土層 2 m)。0 は流動化する
                     (判定すれば不安定であることの確認)。fs_f1 と合わせて、判定を外す下限の比
                     (本体の sl_film = 0.5)が 0.2 と 0.6 の間にあることを見る
+構成 9: 判定するセルのない地形(developer.md §257)
+    fs_flat       : 平らな地形・飽和した土層 1 m、流動化あり。どのセルも判定されず(安全率の出力は番兵 −1)、
+                    何も動かずに、終わりの表示(最小の安全率は none)まで進む
 
   python3 make_fs.py        d_fs/ の地形・土層厚・初期水深と p_fs_*.txt を書く
   python3 make_fs.py list   ケース名を 1 行ずつ出す
@@ -92,6 +95,8 @@ CASES = {
     "fs_f0":   dict(sd=2.0,   sat=FILM_SAT, lake=False, slide=1, seep=0, wet=0, noflow=0, dmax=0.5, c=0.0, phi=25.0, nup=3, film=0.1),
     "fs_k1":   dict(sd=2.0,   sat=FILM_SAT, lake=False, slide=1, seep=0, wet=0, noflow=1, dmax=0.5, c=0.0, phi=25.0, nup=3, film=0.3),
     "fs_k0":   dict(sd=2.0,   sat=FILM_SAT, lake=False, slide=1, seep=0, wet=0, noflow=0, dmax=0.5, c=0.0, phi=25.0, nup=3, film=0.3),
+    # 平らな地形(判定するセルがない)
+    "fs_flat": dict(sd=1.0,   sat=1.0, lake=False, slide=1, seep=0, wet=0, noflow=0, dmax=0.0, c=0.0,    phi=25.0, nup=1, flat=True),
 }
 
 
@@ -169,6 +174,9 @@ def write_case(name, c):
         ini = "  f_htype = 0\n  h0 = 0.0\n"
     zfile = "z_dug.txt" if isdug else "z.txt"
     znote = f"平面 z = {Z0:g} − {A:g} x − {B:g} y" + (f"。一部を {REL_D:g} m 掘る" if isdug else "")
+    terrain = f"  f_ztype = 1\n  fn_z = '{zfile}'            ! {znote}\n"
+    if c.get("flat"):
+        terrain = f"  f_ztype = 0\n  z0 = {Z0:g}                   ! 平らな地形(判定するセルがない)\n"
     rel = ""
     if isrel:
         rel = (f"  fn_dbinit = 'rel_m.txt'    ! 湖の下の一部を深さ {REL_D:g} m だけ流動化する\n"
@@ -180,7 +188,7 @@ def write_case(name, c):
                "  db_reltime = 1.0\n")
     with open(f"p_{name}.txt", "w") as f:
         f.write(f"""!======================================================================
-! slide: ケース {name}(make_fs.py が生成。構成 5〜8 の説明は make_fs.py の先頭)
+! slide: ケース {name}(make_fs.py が生成。構成 5〜9 の説明は make_fs.py の先頭)
 !======================================================================
 &list_sysparam
   f_gridsystem = 0
@@ -214,9 +222,7 @@ def write_case(name, c):
   ly = {NY * DX:g}
   nx = {NX}
   ny = {NY}
-  f_ztype = 1
-  fn_z = '{zfile}'            ! {znote}
-  f_rntype = 0
+{terrain}  f_rntype = 0
   rn0 = 0.03
 {sdl}  sy0 = {SY0:g}
 /

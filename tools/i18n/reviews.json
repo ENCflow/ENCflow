@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "c5cced461ae9bf3ab164327e45074f3b6b4335aaaa12e3bf891496f4608e4c9e",
-      "target_sha256": "006b4185dd460ec6ae72f6d129d65c8a610c763d1f442437b8802e184ab87aca",
-      "reviewer": "Claude (Claude Code session; compared the sentence on the conditioned river bed in section 8.1 with the Japanese original)",
+      "source_sha256": "a804ab9fe75cd7237064c9f16a51de0fc598789e939613dca1f6760b3c198b07",
+      "target_sha256": "dced359bb6d9d446fbfb0408d6c447991d3b821617b89b3422d79ff703e1853a",
+      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the comparison rules for cells that are not square and the new weights of f_advection_diagonal = 1; the merged rows and the recomputed values compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -221,11 +221,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "f1a6ec82d060d026098fcfde875ac37fb2069349ac06923763bc9061905cfd4e",
-      "target_sha256": "0c145719d95291c12bb7ee27d2616cfb1b3e79861717f55fae7e60150b1bfcea",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both versions line by line after the example was recomputed)",
+      "source_sha256": "3517bb51f59938e5053626e7c03bdac628f5dd0401aaf7197583911dc0062c04",
+      "target_sha256": "a19877d6c357edc58233135cb36e801639f22e4656b762c96eaf8c8c5a3befec",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -365,18 +365,18 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "f02fb50cbf016e259164ac5ffe97987631ecc89a966919c98253f94041aad9d1",
-      "target_sha256": "39df1cf64359a5b998955957786579a5ba0d909e6d4a854b39b7bc4159b182a9",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the added line on teton_dam and the changed text on cells that are not square; both compared)",
+      "source_sha256": "613acb59ca08b433cfdf57eab65306f257be3a6f8a0a965a736391f27a9e1a11",
+      "target_sha256": "234e4b29cc901b63aa8c7f9db2a0e8cf073c81eef3eda3a317f71304135b9270",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "4c5422b7fcd6fc5d0cbd4ba16e25f0f45dad76cf5408c4eb3078493719a9a9ca",
-      "target_sha256": "96da08f0a17e9ad292133fffec41e7e5b473693add570f4a8b0740de0c1cb2a9",
-      "reviewer": "Claude (Claude Code session; page merged from two branches: headings, tables, bullets and numbers compared)",
+      "source_sha256": "4ebe48c6b24ad23d47eeb2920ede9063c6f67f7def4aa7ea914daa3102470c1c",
+      "target_sha256": "7c2387ab13c6386083bb7cb1960307d14229d027d36cca16ee0e1c519b21d588",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -419,20 +419,20 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "6972a44b83e381b1e1c178517b3cff31478e1c3f863b75e5f3e49ac58a68bf0b",
-      "target_sha256": "27e6779837286876733765e1351d7cdfd05c1a16b7ebff2d0141c925459b7582",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "7bf7798e9419d6427d211deb0700b6ab8e702a16cd5fbe1db3f4b59851ea84c7",
+      "target_sha256": "d179384339858889feb8984b4dcc4cef00e4ae3bcc7dc9d1f450f7955488471b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "ea14cf1a07b865dfe1fe2df5fe23f5f97833f716d325dced11103e06fa19e107",
-      "target_sha256": "91ac5116b1b59d44db6b121310aae22dd2b77fd844082db55a514cf919b6c623",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "103c3a1874169c45bd92b2418a2479010a7a5ffe1e4bd75c19cb7a23be9b76aa",
+      "target_sha256": "4636f183473d9c6764904eed0818a850a0730112965d7725a048c3146863ffe4",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/io.md",
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "7ce605303314b82e25b993caaae99ec599b569ea3fe64f8a5195e83703d6209b",
-      "target_sha256": "c8c49fe97699e4c96922a1d29e04c3df805577ae38957b86655caa1e6a1f0adf",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the example tsunami_debris and the values of f_advection_diagonal = 1; both compared)",
+      "source_sha256": "a2cef407e6b831e2c487a0e4a3853e5977bb3209efccc471cb2fd3666f43131e",
+      "target_sha256": "ae6500393e6e1cc77c5f0f788123c27086e9d33c4eb8021aa39eab8da885f476",
+      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the comparison rules for cells that are not square and the new weights of f_advection_diagonal = 1; the merged rows and the recomputed values compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -7421,11 +7421,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "301c5258855c311a8755e121d3c881b13c1a173381e5757c5d9578b1b9a123a8",
-      "target_sha256": "76c22271c8a27a05aeb2745c793e696e124f97fc580233534ce2a58a3279f2ce",
+      "source_sha256": "f8d085ca510c279ddd13b4d9f7550726e042fd3164b1ce9321cd4a6bff9a0097",
+      "target_sha256": "fc4f0014bce8fb5cbf16fcccb1afa34632388c797937f49d9013ff5d0d368145",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/avalanche/README.md",
@@ -10256,9 +10256,18 @@
     {
       "source": "test/obliquebore/README.md",
       "target": "test/obliquebore/en/README.md",
-      "source_sha256": "1c74587b4fb23b739acc905b5a83c5665be1f90edfb50cc31cfab36c415ceac7",
-      "target_sha256": "7f134097c9e038b33316ca73c70783366a3c1a6e3bafe448883536d3a0fe805f",
-      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build; then only the section number of the development record changed in both)",
+      "source_sha256": "5f15ca289cda743cf3115d0eef0a51bff29ff09806052af58426a5b7ae61766b",
+      "target_sha256": "30021b9cc80bf6f38941cf4e7896ed434644126133b888ce8d98c9ec2edfd389",
+      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the comparison rules for cells that are not square and the new weights of f_advection_diagonal = 1; the merged rows and the recomputed values compared in both languages)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "test/openside/README.md",
+      "target": "test/openside/en/README.md",
+      "source_sha256": "130638351ab313d47b96bf23ad422f4d791fc3fda02c0a253a169b3d29685a88",
+      "target_sha256": "208e2ddfdae0381af97f641356b854a0ff343205656786df6c976670b0c89736",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -10454,9 +10463,9 @@
     {
       "source": "test/rectcell/README.md",
       "target": "test/rectcell/en/README.md",
-      "source_sha256": "d9fa092bde3f99c8c70a5b8cef490f56cae11d9e21f218d4e855f9c80830dc19",
-      "target_sha256": "06fa136e59cb0f50e86a7379f835c17cc4be6c728efd3f76b664b5dc93a2c8c8",
-      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
+      "source_sha256": "121f562cc3121c24d2aa2b578fdeb8c0c74da3284916b596747b4894156b1dce",
+      "target_sha256": "f109c2246381db4d08bf9b2b9057c69f22da0b6accd3494a521e43011a336995",
+      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the comparison rules for cells that are not square and the new weights of f_advection_diagonal = 1; the merged rows and the recomputed values compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -10724,11 +10733,11 @@
     {
       "source": "test/scalarflux/README.md",
       "target": "test/scalarflux/en/README.md",
-      "source_sha256": "e8a92b120be05203045a31939d3fe5e47c99622d5cbbbf25454bf94142ca494a",
-      "target_sha256": "4e9804d475ecc131c7f78013886892bdf5aaf21c9136fe3c6cdf998c9a0dc0e0",
+      "source_sha256": "beda6e1f601b77ffddd058dbb521e12c5a8fdd38afa69375fb488db720a8c490",
+      "target_sha256": "3189e2cc28d0761dddd2d394222ba402ad9c4b68ac177cd353be05d2a65cf9f6",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/scalarflux/figs/result.svg",
@@ -10922,11 +10931,11 @@
     {
       "source": "test/slide/README.md",
       "target": "test/slide/en/README.md",
-      "source_sha256": "940dbfa483410009fcb506fc039bb6ffdc67637e040368b1177f73145c1dbc92",
-      "target_sha256": "d721ab7447a2cec8f68999bf6826e9de01cc166198e1c83fc01d27ee712f5481",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "d60f2c6ef3169138df88b5f5a940e2b36498fc92dc622b6fab78d5dee18722a0",
+      "target_sha256": "9bd9a70d80dd0c1b89e0352a6c07177eb9efe3f0868c94e9fa54cd34bead96ac",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/slide/figs/fslide.webp",

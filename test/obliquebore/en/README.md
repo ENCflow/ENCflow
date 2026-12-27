@@ -147,10 +147,10 @@ itself.
 
 | Configuration | `f_advection_diagonal` | Speed of the front (%) | Depth behind the front (%) | Velocity along the front (% of the velocity behind the bore) |
 |---|---:|---:|---:|---:|
-| 4 m × 2 m, 30° | 1 | −0.1 | −0.1 | +0.6 |
-| 4 m × 2 m, 30° | 0 (default) | −3.3 | −1.7 | −2.8 |
+| 4 m × 2 m, 30° | 1 | −0.2 | 0.0 | +0.1 |
+| 4 m × 2 m, 30° | 0 (default) | −0.6 | +0.2 | −3.6 |
 | 4 m × 2 m, 60° | 1 | +0.9 | −0.9 | +0.8 |
-| 4 m × 2 m, 60° | 0 (default) | −1.8 | +0.3 | +5.4 |
+| 4 m × 2 m, 60° | 0 (default) | −0.4 | +0.2 | +3.0 |
 
 The run at 60° on 2 m × 4 m cells gives the same value in every cell as the run at 30° on 4 m × 2 m cells (east-west and north-south
 swapped).

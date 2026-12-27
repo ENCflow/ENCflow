@@ -64,6 +64,7 @@ the lake, and `fs_m0` digs the same shape from the start and fills it with clear
 | 6 | `d2`, `d1` | 2 m, 0.9, `slide_dmax = 0.5` m | only the top 0.5 m judged and fluidised |
 | 7 | `w1`, `w0`, `w2` | 1 m, 1, `f_slide_wet` = 1, 0, 1, φs = 20° (`w2`: 25°) | only failures caused by pore pressure |
 | 8 | `n1`, `n0`; `f1`, `f0`, `k1`, `k0` | 2 m, 0.9 with `d1` for 2 updates; 2 m, 0.8 with films of 0.1 and 0.3 m for 3 updates | `f_slide_noflow` = 1, 0 |
+| 9 | `flat` | flat ground, 1 m, 1; size and duration as in configuration 5 | the run reaches its end when no cell is judged |
 
 The cases of configuration 5 other than `gdyn`, and `d2`, only evaluate (`f_slide = 2`) and compare the safety factor
 `Fs0001.bil` at the end of the run (the first update; the second for `m1`). The others fluidise (`f_slide = 1`).
@@ -169,7 +170,7 @@ $`d`$ (the ratio 0.5 is our own constant).
 ## Pass criteria
 
 `Check_slide.py` reads the final `state.dat` of configurations 1–4, and `Check_slide_fs.py` reads `state.dat` and
-`Fs0001.bil` of configurations 5–8; they apply the inequalities below. $`R`$ is the failure area (i = 5–15, j = 5–16).
+`Fs0001.bil` of configurations 5–9; they apply the inequalities below. $`R`$ is the failure area (i = 5–15, j = 5–16).
 
 **Configuration 1 (`release`) and configuration 4 (`wet`).** Configuration 4 replaces (3) with the ledger including
 retained water and adds (5) ($`S > 0`$ only for the dry layer).
@@ -245,6 +246,9 @@ number of fluidisations $`n`$ = 1 (`f1`), 2 (`f0`), 0 (`k1`), 2 (`k0`) through t
 ```math
 s_{d0} - \left(n + \tfrac{1}{2}\right) d_{\max} - \tfrac{1}{2} d_{\mathrm{film}} < s_d < s_{d0} - \left(n - \tfrac{1}{2}\right) d_{\max} - \tfrac{1}{2} d_{\mathrm{film}}
 ```
+
+**Configuration 9 (`flat`).** The output safety factor is the sentinel −1 in every cell, $`z`$ and $`s_d`$ do not change, $`h_s`$ is 0, and
+the message at the end gives the smallest safety factor as `none (no cell was judged)`.
 
 When all items pass, Run.sh ends with `=== slide verification PASS ===`.
 
@@ -330,6 +334,7 @@ cells of configurations 6–8 (minimum to maximum) and the accepted ranges.
 | `gdyn` | ledgers | 0 | solids 0, water 1.1e-13 m³, min dz −5.789 m (1167 cell-fluidisations) |
 | `d1` | lowering, sd, hs, hg, h | 0.5, 1.5, 0.3, 0.45, 0.09 m | at most 3.6e-15 m; ledgers solids 0, water 6.8e-13 m³ |
 | `w1`, `w0`, `w2` | interior sd | 1, 0, 0 m | 1, 0, 0 m (dz of `w1` 3.6e-15 m) |
+| `flat` | number of cells judged; change of z, sd and hs | 0; 0 m | 0; 0 m |
 | `n1`, `n0`; `f1`, `f0`, `k1`, `k0` | interior sd (two edge rows excluded) | > 1.4, < 1.2 m; the ranges above | 1.500, 1.000; 1.500, 1.000, 2.000, 1.000 m |
 
 - Under the lake `le1` is only 0.11 % below the still-water value. In computations with lateral groundwater flow the
@@ -372,14 +377,14 @@ cells of configurations 6–8 (minimum to maximum) and the accepted ranges.
 
 ```
 make
-./Run.sh            # serial (configurations 1–4 and the 22 cases of 5–8, about 1 minute or less)
+./Run.sh            # serial (configurations 1–4 and the 23 cases of 5–9, about 1 minute or less)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draws Figures 1–4 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
 ```
 
 There is no comparison with a reference. `Check_slide.py` and `Check_slide_fs.py` decide pass or fail. `Run.sh` copies
 the final state of each configuration to `save*_serial/` (together with Fs9999, D9999 and F9999 of configuration 2,
-Fs9999 of configuration 3 and `Fs0001.bil` of configurations 5–8), and `Run_MPI.sh` compares the MPI `state.dat` and these
+Fs9999 of configuration 3 and `Fs0001.bil` of configurations 5–9), and `Run_MPI.sh` compares the MPI `state.dat` and these
 outputs byte by byte with the serial results. The hazard outputs are not in `state.dat`, so the output files themselves
 are compared (developer.md §28.9). In the default build a difference fails the run; in a `make OPT=fast` build it only
 warns (developer.md §172.2).
@@ -389,8 +394,8 @@ warns (developer.md §172.2).
 | `param.txt`, `param_fs.txt`, `param_fs2.txt` | configurations 1, 2, 3 |
 | `param_wet.txt` | configuration 4, saturated (Run.sh makes the dry `param_wetdry.txt` with sed) |
 | `make_dbinit.py` | failure-depth distribution `dbinit.txt` (configurations 1, 4) |
-| `make_fs.py` | inputs `d_fs/` and settings `p_fs_*.txt` of configurations 5–8 (22 cases; the argument `list` prints the names) |
-| `Check_slide.py`, `Check_slide_fs.py` | criteria of configurations 1–4 and 5–8 (the latter keeps its constants paired with `make_fs.py`) |
+| `make_fs.py` | inputs `d_fs/` and settings `p_fs_*.txt` of configurations 5–9 (23 cases; the argument `list` prints the names) |
+| `Check_slide.py`, `Check_slide_fs.py` | criteria of configurations 1–4 and 5–9 (the latter keeps its constants paired with `make_fs.py`) |
 | `Run.sh`, `Run_MPI.sh` | input generation, runs, checks |
 | `Fig.py` | Figures 1–4 (uses functions of `Check_slide_fs.py`) |
 | `save*/`, `result*/` | final states and outputs; configurations 1 and 2 both write `result/`, so the outputs of configuration 2 remain |
@@ -401,7 +406,8 @@ warns (developer.md §172.2).
 - [Mass flows](../../../docs/en/users_guide/massflow.md) §4 (instantaneous fluidisation, slope-stability test, options) and §3 (exchange of retained water, `f_dbwet = 3`)
 - The section "Debris flow / landslide" of [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — `fn_dbinit`, `f_slide`, hazard output `f_out_fs`
 - The Green-Ampt section of [Groundwater](../../../docs/en/users_guide/gwflow.md) — infiltration and initial saturation `gw_sat0`
-- developer.md §28.1 (structure), §28.9 (hazard outputs), §28.17 (retained water and initial groundwater), §28.19 (options), §28.20 and §28.21 (head under a lake), §28.24 and §136 (`f_slide_noflow`)
+- developer.md §28.1 (structure), §28.9 (hazard outputs), §28.17 (retained water and initial groundwater), §28.19 (options), §28.20 and §28.21 (head under a lake), §28.24, §136 (`f_slide_noflow`)
+  and §257.5 (the final message when no cell is judged)
 - [test/debris](../../debris/en/README.md) (retained water in configuration 8), [test/dbonset](../../dbonset/en/README.md) (slope direction and safety factor), [examples/debris_dam](../../../examples/debris_dam/en/README.md) (landslide dam)
 
 ## References

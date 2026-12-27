@@ -53,7 +53,7 @@ module subroutine adv_init(p, g, b)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
-  real :: dr
+  real :: dr, c, rs
   integer :: l, kk, n, i, j
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   if (opt%f_advection_scheme >= 2) then
@@ -85,12 +85,31 @@ module subroutine adv_init(p, g, b)
       else
         tx_mod%ksa = [ 4, 0, 5, 0, 0, 4, 0, 5 ]
       end if
-      ! f_advection_diagonal = 1(§252): 軸リンクの、斜めのエッジの線への射影(x の向き dx²/dr²、y の向き dy²/dr²。和は 1)と、
-      ! 流れごとの重みの流量の比を、通過幅あたりの流量で取る切り替え
+      ! 開いたリンクの通過幅は、向きによって違う(縦横比 2 で、x・y・斜めの向きが 0.83:3.41:0.66)。リンクの流量・幅を比べる
+      ! 4 か所(stream_share の θ_l、line_flow、path_value の寄せる度合い、arrival_excess の c_l)は、この違いを除いて比べる
+      ! (§257.2)。wop は、開いたリンクに使う幅で、正方形のセルの通過幅の平均。正方形の大きさは、斜めの 1 セル幅の水路の幅
+      ! dx·dy/dr が同じになるようにとる(1 辺 √2·dx·dy/dr)
+      tx_mod%wop = g%dx * g%dy / dr * (sqrt(2.0) * (1.0 - opt%p_diagratio) + opt%p_diagratio) / 2
+      ! rth(l, kk) は θ_l の係数。隣り合う軸と斜めのリンクの流量の比 Q_kk / Q_l は、リンク l の向きの一様な流れで
+      ! r0 = l8(kk) cosφ / l8(l)(φ は 2 本のなす角)。正方形のセルの値 rs = (p/2) / (1−p)(l が軸)・(1−p) / p(l が斜め)
+      ! にそろえる: rth = rs / r0。長い辺の向きの軸リンクが l なら 1。同じ種類(軸どうし・斜めどうし)の組と、逆向きの組は 1
+      if (opt%p_diagratio > 0.0 .and. opt%p_diagratio < 1.0) then
+        do kk = 1, 8
+          do l = 1, 8
+            if (geo%l8(l) <= 0.0 .or. geo%l8(kk) <= 0.0) cycle
+            if ((din(l) * djn(l) == 0) .eqv. (din(kk) * djn(kk) == 0)) cycle
+            c = geo%n8x(l) * geo%n8x(kk) + geo%n8y(l) * geo%n8y(kk)
+            if (c <= 0.0) cycle
+            rs = opt%p_diagratio / 2 / (1.0 - opt%p_diagratio)
+            if (din(l) * djn(l) /= 0) rs = (1.0 - opt%p_diagratio) / opt%p_diagratio
+            tx_mod%rth(l,kk) = rs * geo%l8(l) / (geo%l8(kk) * c)
+          end do
+        end do
+      end if
+      ! f_advection_diagonal = 1(§252): 軸リンクの、斜めのエッジの線への射影(x の向き dx²/dr²、y の向き dy²/dr²。和は 1)
       if (opt%adv_diagonal) then
         tx_mod%prj(4:5) = g%dx**2 / (g%dx**2 + g%dy**2)
         tx_mod%prj([2, 7]) = 1.0 - tx_mod%prj(4)
-        tx_mod%perw = .true.
       end if
     end if
     ! 斜めエッジの側方面を横切る軸リンク 1 本が面の流束に占める割合(流向の方向平均。
@@ -791,8 +810,10 @@ contains
   !     辺が流れの向きから ±45° 以内なら 0.707 以上になる。κ = 2 は、しきいを 0.5(±61° 以内)に置いて、一様で
   !     ない流れにも余裕を持たせた値(p_stream_kappa。1〜2 で結果はほとんど変わらない。§112.11)。格子で
   !     解像された流れは w = 1(3・0 と同じ)になり、線 k の連結がほとんど水を運ばない面だけが中立へ寄る。
-  !     正方形でないセルでは、連結の通過幅が違うので、一様な流れでも実流量の比は 1/κ を下回り得る(縦横比 4 で、線 k の
-  !     連結が「細い流れ」になる)。f_advection_diagonal = 1 は、通過幅あたりの流量で比べる(tx%perw。§251.5・§252)。
+  !     正方形でないセルでは、連結の通過幅と向きが違うので、一様な流れでも実流量の比は 1/κ を下回り得る(短い辺の向きの
+  !     流れで、斜めの連結が「細い流れ」になる)。そのため、連結 l の向きの一様な流れでの比を、正方形のセルの 0.707 に
+  !     そろえてから比べる(係数 tx%rth。§251.5・§257.2)。通過幅あたりの流量の比で比べると、長い辺の向きの流れでも、斜めの
+  !     連結の比が 0.707 より大きくなって(縦横比 2 で 0.894)、岸の遅い水を数えすぎ、流れに沿って余分な抵抗が増える。
   !   - ω_o: 斜めの流入元のセルへの流入のうち、辺の向きに前向きの連結から入った割合(src_fwd)。1 なら、斜めの
   !     流れは、同じ河道の階段を辺の向きに流れてきた水で、線 k の連結の遅い流速を掛けない。0 なら、別の向きから
   !     来た水(支川)が斜めに入るので、直交して入る流れと同じ扱い(w_3)にする。これがないと、45° 回した合流で、
@@ -828,7 +849,7 @@ contains
     real, intent(in) :: w3            ! 3 の重み(donor_share)
     real :: w
     real :: ql(1:8), qo(1:8), fl(1:8), wl(1:8), q, qin, qth, isg, oh, th, num, den
-    real :: rw                        ! 通過幅の比(θ_l の流量の比を、通過幅あたりで取るときだけ 1 でない)
+    real :: rw                        ! 流量の比を、正方形のセルの比に直す係数(tx%rth。正方形なら 1)
     integer :: l
     w = w3
     if (qf <= 0.0) return
@@ -858,7 +879,7 @@ contains
       else if (tx%gst(l,kk) > 0.0) then
         th = 1.0
         rw = 1.0
-        if (tx%perw) rw = geo%l8(l) / geo%l8(kk)
+        if (tx%rect) rw = tx%rth(l,kk)
         if (p_stream_kappa * ql(kk) * rw < ql(l)) then
           th = p_stream_kappa * ql(kk) * rw / ql(l)
           th = th + (1.0 - th) * (1.0 - src_fwd(ci + din(l), cj + djn(l), kk)) * w3
@@ -1818,12 +1839,27 @@ contains
   ! f_advection_diagonal = 1(§252)では、比べる相手を、8 リンクの流量(流入と流出)の最大にする: 流入の最大だと、水が 8 方向へ
   ! 出ていくだけのセルで、丸めの大きさの流入があるか・ないかで、w が 0 と 1 の間を飛ぶ(円形のダム破壊の中心で、対称な計算の
   ! 左右の差が育った。§251.5)
+  ! 正方形でないセルでは、通過幅あたりの流量で比べる(§257.2): 実流量のままだと、細長いセルの一様な流れの中で、線の上流側からの
+  ! 流入が、通過幅の広いリンクの ε 倍に満たず、並んで流れている水を、並んでいないと数える
   pure function line_flow(ci, cj, kk) result(w)
     integer, intent(in) :: ci, cj, kk
-    real :: w, qk, qmax, qe
+    real :: w, qk, qmax, qe, q
     integer :: l, mi, mj
     call mirror_cell(ci, cj, mi, mj)
     w = 0.0
+    if (tx%rect) then
+      qk = max(0.0, -link_q(mi, mj, kk)) / geo%l8(kk)
+      qmax = 0.0
+      do l = 1, 8
+        if (geo%l8(l) <= 0.0) cycle
+        q = -link_q(mi, mj, l) / geo%l8(l)
+        if (opt%adv_diagonal) q = abs(q)
+        qmax = max(qmax, q)
+      end do
+      qe = opt%p_adv_donor_eps * qmax
+      if (qe > 0.0) w = min(1.0, qk / qe)
+      return
+    end if
     if (opt%adv_diagonal) then
       qk = max(0.0, -link_q(mi, mj, kk))
       qmax = 0.0
@@ -2877,7 +2913,7 @@ contains
   !   - c_l は、連結 l の流速を、この辺の通過幅に直す換算。広い連結へ出るときは、幅の比で遅くなる(対角 → 軸で
   !     0.707)。狭い連結へ入るときは、流れの全部が入るなら(f = 1)幅の比で速くなる分を数え(軸 → 対角で 1.41。
   !     階段の「幅の違いは加減速に数えない」取り決め。§110.6。path_value と同じ)、一部が枝分かれして入るなら、
-  !     入ってきた速さのまま。
+  !     入ってきた速さのまま。W_l・W_e は conv_width(正方形でないセルでは、開いた連結の、向きによる幅の違いを除く)。
   !   - φ = (Σ Q_l + Q_un) / (Σ Q_l + Q_un + Q_sea) は、海セルからの流入(Q_sea)でない割合。海陸エッジの流速は
   !     見かけ水柱厚の尺度で、到着の速さに使えない(§68.35)ので、海からの流入の分は数えない(path_value と同じ)。
   !   - この辺が面のセルの流出でない(Q_e ≤ 0)とき、この辺の通過幅が 0 のときは 0。
@@ -2892,7 +2928,7 @@ contains
     integer :: l, mi, mj
     logical :: sea
     e = 0.0
-    we = wlk8(ci, cj, kout)
+    we = conv_width(ci, cj, kout)
     if (we <= 0.0) return
     call links8(ci, cj, q8)
     do l = 1, 8
@@ -2924,7 +2960,7 @@ contains
     do l = 1, 8
       c2(l) = 0.0
       if (cq(l) <= 0.0) cycle
-      wl = wlk8(ci, cj, l)
+      wl = conv_width(ci, cj, l)
       cl = max(fsh * wl / we, min(1.0, wl / we))
       c2(l) = cq(l) * (abs(uvk8(ci, cj, l)) * cl)**2
     end do
@@ -2933,6 +2969,45 @@ contains
     if (ue0**2 <= a2) return
     e = (ue0**2 - a2) / 2
     if (qsea > 0.0) e = e * ((qin + qun) / (qin + qun + qsea))
+  end function
+
+  ! 向きの違う連結を比べるとき(arrival_excess の c_l と、path_value の寄せる度合い)に使う、セル (ci, cj) の l 近傍への
+  ! 連結の幅 (m)。正方形のセルでは、通過幅(wlk8)そのもの。正方形でないセルの扱いは developer.md §257.2(ENCflow 独自)。
+  !   - 両側が開いた連結の通過幅は、向きによって違う(縦横比 2 で、x・y・斜めの向きが 0.83:3.41:0.66)。開いた水面では、流れの
+  !     幅の違いではないので、そのまま比べると、一様な流れでも「広い連結へ出て遅くなる」と数えて、流れに余分な抵抗が付く。
+  !   - 両側を壁・高い地盤に塞がれた 1 セル幅の水路では、連結の幅は水路の幅そのもの(x・y・斜めの向きで dy・dx・dx·dy/dr)で、
+  !     曲がりの前後の流速の違いを、正しく表す。開いた連結と同じように比べると、斜めの連結へ曲がるたびに、余分な損失が付く。
+  !   そこで、塞がった度合い β = (通過幅 / 開いた連結の通過幅 − 1) / bcl(l)(0〜1)で、2 つの間を直線で結ぶ:
+  !     W = W̄ + β (N_l − W̄)    (W̄ = wop: 開いた連結に使う幅、N_l = l8 (1 + bcl): 1 セル幅の水路の幅)
+  !   W̄ は、斜めの 1 セル幅の水路の幅 dx·dy/dr の 0.586 倍(既定の p_diagratio)で、どの向きの N_l よりも狭い。実際の通過幅の
+  !   平均にすると、細長いセル(縦横比 4 以上)で、長い辺に沿う水路の幅 N_l より広くなり、岸に接する列で余分な損失が付く。
+  !   正方形のセル(既定の p_diagratio)では、開いた連結の通過幅がどれも W̄ に等しく、W は通過幅そのものになる。
+  !   - 絞られた連結(通過幅が、開いた連結より狭い)と、川幅(fn_wrw)がセルより狭い河道どうし・河口の連結は、通過幅のまま
+  !     (どちらも、連結の幅が流れの幅)。4 近傍(p_diagratio = 0)は、開いた連結と塞がれた連結の通過幅が同じなので、通過幅のまま
+  pure function conv_width(ci, cj, l) result(r)
+    integer, intent(in) :: ci, cj, l
+    real :: r, b, wn, w(1:2)
+    integer :: k, mi, mj
+    logical :: riv(1:2)
+    r = wlk8(ci, cj, l)
+    if (.not. tx%rect) return
+    if (r < geo%l8(l) .or. geo%bcl(l) <= 0.0) return
+    wn = geo%l8(l) * (1.0 + geo%bcl(l))
+    if (chn%have_width) then                    ! 川幅で絞られているか(m_swflow_enc_channel の width_face・wcap と同じ条件)
+      do k = 1, 2                               ! 両端のセルの川幅(河道でないセル・海セルは 0)と、河道が続くか
+        if (k == 1) call mirror_cell(ci, cj, mi, mj)
+        if (k == 2) call mirror_cell(ci + din(l), cj + djn(l), mi, mj)
+        w(k) = 0.0
+        riv(k) = .true.                         ! 開いた辺の外は、同じ幅の河道が続くとみる
+        if (mi < 1 .or. mi > g%nx .or. mj < 1 .or. mj > dcp%ny_g) cycle
+        w(k) = g%wrw(mi,mj)
+        riv(k) = g%rw(mi,mj) > 0 .or. g%sw(mi,mj) > 0
+      end do
+      if (w(1) > 0.0 .and. w(1) < wn .and. riv(2)) return
+      if (w(2) > 0.0 .and. w(2) < wn .and. riv(1)) return
+    end if
+    b = (r / geo%l8(l) - 1.0) / geo%bcl(l)
+    if (b < 1.0) r = tx%wop + b * (wn - tx%wop)
   end function
 
   ! 経路の値 ū_p。面のセル (ci, cj) へ実際に水を運ぶリンク l(この辺を除く。実流量 Q_l > 0、速さ s_l、辺の
@@ -2950,6 +3025,9 @@ contains
   !   軸と斜めが交互に並ぶ河道で幅の違いが加減速に数えられ、等流の水深が ±6〜9 % 動く(§110.6 の試作 1)。
   ! - f を 2 度掛ける: 流入のうちこの辺へ出る分(f Q_in)を取り、中立から寄せる度合いにも f を使う。本流の
   !   横から河岸へあふれる辺(f ≪ 1)は中立のまま(本流の運動量を持ち込まない。§102 の旧 2 の失敗の型)。
+  !   正方形でないセルでは、寄せる度合いの f だけを、比べるための幅 W(conv_width)に直した流量 Q_l W_l / w_l(w_l は通過幅)の
+  !   割合で取る(§257.2)。実流量の割合のままだと、開いた水面で、通過幅の広い向きの辺だけが強く寄り、段波の前線で、流れの
+  !   向きが曲がる(縦横比 2 のセルの、長い辺から 15〜30° の向きの段波で、前線に沿う偽の流れが後ろの流速の 1 %)。
   ! - この式は、流出のうち流入で賄われない分(面のセルの貯留・湧き出し・降雨から出る水)を「静止から動き出す
   !   水」と数える(r = Q_in / Q_out とすると ū_p − u_e = f u_e (r h_e / h̆_in − 1))。池の出口では正しく、流出が
   !   流入を上回ると強まり、下回ると弱まる(池の水位の揺れを抑える向き)。しかし、流入のリンクがほとんど
@@ -2985,7 +3063,7 @@ contains
     real, intent(in) :: sg            ! σ(面 c で +1、面 n で −1)
     real, intent(in) :: ue0           ! この辺の流速 u_e(c → n が正)
     real :: u
-    real :: cq(1:8), cs(1:8), cm(1:8), co(1:8), ca(1:8)
+    real :: cq(1:8), cs(1:8), cm(1:8), co(1:8), ca(1:8), cn(1:8)
     real :: q, qin, qs, qm, qout, qsea, qe, qth, we, den, fsh, wgt, se, he, hlim, beta
     integer :: l, mi, mj, oi, oj
     logical :: sea, tin
@@ -3048,6 +3126,13 @@ contains
     ! 中立から寄せる度合い: f ×(流入が流出の ε 倍に満たなければ、その比)×(流入のうち海セルからでない割合)。
     ! 割り算は qin < qth のときだけ(qth > qin > 0。商は 1 未満)
     wgt = fsh
+    if (tx%rect) then                 ! 正方形でないセル: 通過幅を、比べるための幅に直した流量の割合
+      do l = 1, 8
+        cn(l) = 0.0
+        if (co(l) > 0.0) cn(l) = co(l) * (conv_width(ci, cj, l) / wlk8(ci, cj, l))
+      end do
+      wgt = cn(kout) / (((cn(2) + cn(7)) + (cn(4) + cn(5))) + ((cn(1) + cn(8)) + (cn(3) + cn(6))))
+    end if
     qth = opt%p_adv_donor_eps * qout
     if (qin < qth) wgt = wgt * (qin / qth)
     if (opt%adv_stream) then
@@ -3098,7 +3183,7 @@ contains
     real, intent(in) :: w3            ! 3 の重み(donor_share)
     real :: w
     real :: ql(1:8), qo(1:8), fl(1:8), wl(1:8), q, qin, qth, isg, oh, th, num, den
-    real :: rw                        ! 通過幅の比(θ_l の流量の比を、通過幅あたりで取るときだけ 1 でない)
+    real :: rw                        ! 流量の比を、正方形のセルの比に直す係数(tx%rth。正方形なら 1)
     integer :: l
     w = w3
     if (qf <= 0.0) return
@@ -3128,7 +3213,7 @@ contains
       else if (tx%gst(l,kk) > 0.0) then
         th = 1.0
         rw = 1.0
-        if (tx%perw) rw = geo%l8(l) / geo%l8(kk)
+        if (tx%rect) rw = tx%rth(l,kk)
         if (p_stream_kappa * ql(kk) * rw < ql(l)) then
           th = p_stream_kappa * ql(kk) * rw / ql(l)
           th = th + (1.0 - th) * (1.0 - src_fwd(ci + din(l), cj + djn(l), kk)) * w3

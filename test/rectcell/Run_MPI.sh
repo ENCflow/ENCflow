@@ -1,9 +1,9 @@
 #!/bin/bash
-# rectcell: MPI 実行(N ランク)+ 検定 + 出力のバイト一致の確認(developer.md §246)
-#   ./Run_MPI.sh [N](既定 2。N <= 14。1 ランクに 2 行以上が要り、川の格子は 29 行。6 行しかない bore_2x4・bore_1x4 は 3 ランクまでで回す)
-# 逐次(Run.sh)と同じ 13 構成を N ランクで回して同じ検定を行い、4 構成(np1)は同じバイナリの np = 1 と、出力の
+# rectcell: MPI 実行(N ランク)+ 検定 + 出力のバイト一致の確認(developer.md §246・§257.2)
+#   ./Run_MPI.sh [N](既定 2。1 ランクに 2 行以上が要るので、行の数の半分が N より少ない構成は、そのランクの数で回す)
+# 逐次(Run.sh)と同じ 21 構成を N ランクで回して同じ検定を行い、6 構成(np1)は同じバイナリの np = 1 と、出力の
 # ファイル(Log.txt と分布。結果のフォルダに写した設定ファイルを除く)をバイト比較する。帯の境は、ダム破壊の行のあいだ、
-# 円の中心、川の横断の中ほどを横切る。逐次の結果(Run.sh が result_serial/ に残す)があれば、全構成をそれともバイト比較する
+# 円の中心、川の横断の中ほど、斜めの一様な流れ、曲がった水路を横切る。逐次の結果(Run.sh が result_serial/ に残す)があれば、全構成をそれともバイト比較する
 # (CI の MPI のジョブには無い)
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -22,11 +22,10 @@ differs() {   # differs <結果のフォルダ> <比べるフォルダ>: 違う�
 
 python3 "$sdir/make_rectcell.py" || exit 1
 cases=$(python3 -B -c "import make_rectcell as M; print(*M.CASES)") || exit 1
-np1="bore_4x1 bore_1x4 ring_4x1 wedge_16x4"
+np1="bore_4x1 bore_1x4 ring_4x1 wedge_16x4 uni_4x1_10 bend_4x1"
 for c in $cases; do
     rm -rf result_$c
-    n=$NP
-    case $c in bore_*x4) [ "$n" -le 3 ] || n=3 ;; esac
+    n=$(python3 -B -c "import make_rectcell as M; print(min($NP, M.size('$c')[1] // 2))") || exit 1
     run "$n" p_$c.txt Screen_$c.log
 done
 python3 "$sdir/Check_rectcell.py" || exit 1

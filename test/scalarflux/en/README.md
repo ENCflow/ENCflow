@@ -211,17 +211,9 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 - Only uniform flows are compared with a theory. At the water's edge, at banks higher than the water surface, and around the ends and
   corners of levees, buildings and structures, some links are left out of the rearrangement and part of the extra mixing remains. The pond
   only checks that a uniform concentration is kept.
-- In outlet, the Runge-Kutta method that skips stages where it can is switched off (`f_adaptive_runge = 0`), because with the default the
-  water itself depends on the number of ranks in this layout (by up to 2×10⁻⁴ of the depth). This is an error unrelated to the
-  rearrangement; it can occur in a run that starts with moving water and has a river with a width leaving through the western or eastern
-  edge.
 - The trench test is a simple condition in which only settling and entrainment balance. Whether the width and depth of a scour channel in
   a real river agree with measurements is the subject of the
   [example breach_mississippi](../../../examples/breach_mississippi/en/README.md).
-- With rectangular cells, a uniform flow oblique to the long side meets extra resistance, which is an error of the rules of the
-  advection term ([explanation of the advection term, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)).
-  With cells of 10 m × 8 m, at 67.5° and 112.5°, the depth in the corners of the domain is off by 0.2 % after 100 s. It has nothing to
-  do with the rearrangement. The two directions of c11r were chosen so that this error does not occur.
 
 ## Run
 
@@ -244,7 +236,7 @@ python3 Fig.py       # figures (needs numpy and matplotlib; python3 Fig.py en fo
 - [test/tracer](../../tracer/en/README.md) (measurement of the numerical diffusion without the rearrangement),
   [test/wqdisp](../../wqdisp/en/README.md) (dispersion of water quality)
 - [Example breach_mississippi](../../../examples/breach_mississippi/en/README.md) (scour beyond a levee breach)
-- [Developer record §254, §255](../../../docs/developer/255.md)
+- [Developer record §254, §255](../../../docs/developer/255.md), [§257.4](../../../docs/developer/257.md) (the river outlet in parallel runs)
 
 ## References
 
