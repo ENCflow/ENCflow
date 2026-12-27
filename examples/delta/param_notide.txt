@@ -3,7 +3,7 @@
 !   param_baseqb.txt の河川・海盆・給砂に、tide と同じ南北の辺(側方 Neumann)と計測を足す。東辺は
 !   baseqb と同じ長波放射で海面を 0 m に保つ。流れが定常なので morfac は baseqb と同じ 100 で、
 !   水理 14.9 h で tide と同じ地形 1490 h を見る。
-!   入力: make(z_base.txt, sd_baseqb.txt)。4 スレッドで約 40 分。
+!   入力: make(z_base.txt, sd_baseqb.txt)。4 スレッドで約 1 時間。
 !   実行: ./encflow param_notide.txt。図化: python3 plot_results.py notide
 !======================================================================
 &list_sysparam

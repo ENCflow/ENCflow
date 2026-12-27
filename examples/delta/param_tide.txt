@@ -8,7 +8,7 @@
 !   見る。分布出力は潮の 1/4 周期ごと(4 枚で 1 周期)。
 !   南北の辺は側方 Neumann(外にも同じ海岸が続く)。干潮で河口砂州を回り込む流れが堆積を海岸沿いに
 !   広げるので、壁で止めないようにする。比較の基準は潮汐だけを除いた param_notide.txt。
-!   入力: make(z_base.txt, sd_baseqb.txt, sw_tide.txt, tide_m2.txt)。4 スレッドで約 2 時間。
+!   入力: make(z_base.txt, sd_baseqb.txt, sw_tide.txt, tide_m2.txt)。4 スレッドで約 3 時間。
 !   実行: ./encflow param_tide.txt。図化: python3 plot_results.py tide
 !======================================================================
 &list_sysparam

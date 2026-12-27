@@ -4,7 +4,7 @@
 !   0.000715 m³/s)。流れが定常なので morfac は 1000(1 回の地形更新の変化は baseqb と同じ)で、
 !   水理 14.9 h で tidedom と同じ地形 14900 h を見る。東辺は長波放射で海面を 0 m に保ち、南北の辺は
 !   tidedom と同じ側方 Neumann。
-!   入力: make(z_base.txt, sd_baseqb.txt)。4 スレッドで約 40 分。
+!   入力: make(z_base.txt, sd_baseqb.txt)。4 スレッドで約 1 時間。
 !   実行: ./encflow param_smallq.txt。図化: python3 plot_results.py smallq
 !======================================================================
 &list_sysparam

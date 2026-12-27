@@ -226,7 +226,7 @@ the table of Sec. 2, and the references in Sec. 4.
     sediment uses empirical formulae at the same level as other physics-based 2D models (Delft3D, CAESAR-Lisflood),
     and the fixation is phenomenological. The advantage lies where the flow dynamics matter (backwater, jets, coupling
     with discharge variation and other processes) and where coefficients must be transferable.
-  - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 1.5 to 3.5 hours
+  - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 2.5–5 hours
     on 4 threads; examples/delta). The elongated channels that DeltaRCM produces for mud-rich deltas do not appear in
     examples/delta just by adding mud (a shape close to them forms in a reference run where hardened banks are hardly
     eroded).

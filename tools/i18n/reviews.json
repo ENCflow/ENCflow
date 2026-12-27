@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "3bcb2ba1b8b935ca9f7dfcfb775447c3958763206968a1de3ab6607a9a9e6c43",
-      "target_sha256": "0b225bfa99574a6aa08a1b594aec173ba27f9641ba9c041bca738d902454cd39",
-      "reviewer": "Claude (Claude Code session; the note on DeltaRCM compared)",
+      "source_sha256": "5cd533661f369dd2330b2d8f9aa94c71c5bb35eff9058c20947ae57dc1736664",
+      "target_sha256": "228dfb2d2eb65df7a4eba12a6a8adc9811eea587a0b457dbfac75e103c195086",
+      "reviewer": "Claude (Claude Code session; compared the changed run time and the surrounding item)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "1ba565115843ce009bfcfd18a2945c760702eb1d1635d380b1487665cee7806d",
-      "target_sha256": "1adb19b6f8b8fa4d6c122bffa4ef08d55257a68215baaa3844c69fee932ddd27",
-      "reviewer": "Claude (Claude Code session; compared the changed passages sentence by sentence, all numbers, links and figure panels)",
+      "source_sha256": "3751894d905c6f4a0465f79b2aebcd8ca3507cbc5be71348d950cef5cc8ad2a0",
+      "target_sha256": "dd2c986f2d87193292847ec1e011a8a9d3412fc87b918b7e3fc85eff77c645c2",
+      "reviewer": "Claude (Claude Code session; read the whole English page and compared the changed run times and passages, all numbers and links)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },

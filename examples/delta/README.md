@@ -128,18 +128,18 @@
 
 | 段 | ケース | 設定ファイル | 領域・海盆の水深 | 川の流量・泥の濃度 | 加える機構 | 地形時間 | 所要(4 スレッド) |
 |---|---|---|---|---|---|---|---|
-| 1 | base | param.txt | 1000 × 600 m、2 m | 30 m³/s、泥 0.0005 | — | 1500 h(morfac 100) | 45 分 |
-| 2 | sand | param_sand.txt | 1200 × 1600 m、1.5 m | 30 m³/s、泥 0.00015 | 泥を減らす | 4000 h(morfac 200) | 2 時間 |
-| 2 | mud | param_mud.txt | 1600 × 2600 m、1.5 m | 30 m³/s、泥 0.001 | 泥を増やす | 4000 h | 3.5 時間 |
-| 3 | varq | param_varq.txt | 1200 × 1600 m、1.5 m | 出水 30 / 低水 6 m³/s を 20 分ずつ、泥 0.0005 | 流量の変動 | 4000 h | 2 時間 |
-| 3 | fix | param_fix.txt | 同上 | 同上 | 流量の変動 + 植生の定着(c_τ 3、T_fix 100 h、粗度の増分比 2、冠水の減衰 T_dec 50 h、河岸の係数 0.5)+ 側岸侵食 | 4000 h | 1.5 時間 |
-| 4 | baseqb | param_baseqb.txt | base と同じ | base と同じ。砂は固定給砂 0.00715 m³/s(base の砂の約 1.2 倍) | 波なしの基準(砂の量を決めて与える) | 1500 h | 1 時間 |
+| 1 | base | param.txt | 1000 × 600 m、2 m | 30 m³/s、泥 0.0005 | — | 1500 h(morfac 100) | 1 時間 |
+| 2 | sand | param_sand.txt | 1200 × 1600 m、1.5 m | 30 m³/s、泥 0.00015 | 泥を減らす | 4000 h(morfac 200) | 2.5 時間 |
+| 2 | mud | param_mud.txt | 1600 × 2600 m、1.5 m | 30 m³/s、泥 0.001 | 泥を増やす | 4000 h | 5 時間 |
+| 3 | varq | param_varq.txt | 1200 × 1600 m、1.5 m | 出水 30 / 低水 6 m³/s を 20 分ずつ、泥 0.0005 | 流量の変動 | 4000 h | 2.5 時間 |
+| 3 | fix | param_fix.txt | 同上 | 同上 | 流量の変動 + 植生の定着(c_τ 3、T_fix 100 h、粗度の増分比 2、冠水の減衰 T_dec 50 h、河岸の係数 0.5)+ 側岸侵食 | 4000 h | 2.5 時間 |
+| 4 | baseqb | param_baseqb.txt | base と同じ | base と同じ。砂は固定給砂 0.00715 m³/s(base の砂の約 1.2 倍) | 波なしの基準(砂の量を決めて与える) | 1500 h | 55 分 |
 | 4 | wave | param_wave.txt | 同上 | 同上 | 沖波(有義波高 0.6 m、周期 6 s、東南東から入射角 30°)の沿岸漂砂 | 1500 h | 1 時間 |
-| 5 | wfsed | param_wfsed.txt | 同上 | 同上 | wave と同じ波(方向分散 20°)を、沿岸の波浪場と、波による攪拌・輸送、遡上域の輸送で | 1500 h | 50 分 |
-| 6 | notide | param_notide.txt | base と同じ(南北の辺は側方 Neumann) | baseqb と同じ | 潮汐なしの基準 | 1490 h(morfac 100) | 40 分 |
-| 6 | tide | param_tide.txt | 同上(東端 3 列は潮位の帯) | 同上 | M2 潮汐(潮差 2 m) | 1490 h(morfac 24、潮 5 周期) | 2 時間 |
-| 7 | smallq | param_smallq.txt | notide と同じ | 3 m³/s(1/10)、泥 0.0005、砂は固定給砂 0.000715 m³/s(1/10) | 潮汐なしの基準(川を 1/10 に) | 14900 h(morfac 1000) | 40 分 |
-| 7 | tidedom | param_tidedom.txt | tide と同じ | smallq と同じ | M2 潮汐(潮差 2 m) | 14900 h(morfac 240、潮 5 周期) | 2 時間 |
+| 5 | wfsed | param_wfsed.txt | 同上 | 同上 | wave と同じ波(方向分散 20°)を、沿岸の波浪場と、波による攪拌・輸送、遡上域の輸送で | 1500 h | 1 時間 |
+| 6 | notide | param_notide.txt | base と同じ(南北の辺は側方 Neumann) | baseqb と同じ | 潮汐なしの基準 | 1490 h(morfac 100) | 1 時間 |
+| 6 | tide | param_tide.txt | 同上(東端 3 列は潮位の帯) | 同上 | M2 潮汐(潮差 2 m) | 1490 h(morfac 24、潮 5 周期) | 3 時間 |
+| 7 | smallq | param_smallq.txt | notide と同じ | 3 m³/s(1/10)、泥 0.0005、砂は固定給砂 0.000715 m³/s(1/10) | 潮汐なしの基準(川を 1/10 に) | 14900 h(morfac 1000) | 1 時間 |
+| 7 | tidedom | param_tidedom.txt | tide と同じ | smallq と同じ | M2 潮汐(潮差 2 m) | 14900 h(morfac 240、潮 5 周期) | 3 時間 |
 
 c_τ は定着しきったときの侵食の閾値の増分比(粗度の増分比も同じ形)、T_fix は定着が進む時間、T_dec は
 冠水中に定着が弱まる時間です。
