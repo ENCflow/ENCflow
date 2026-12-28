@@ -452,6 +452,11 @@ counts.
 - **Which of the two is closer to the experiment depends on the comparison.** For CASE-2 in Table 9, the ships are closer. With the
   positions of `fleet`, compared with the shares of the 270 ships of the experiment, the debris is closer (mean difference 14.0 points for
   the debris and 18.6 for the ships, also counted by the end position only). This experiment alone cannot tell which computation is right.
+- **How the discharge that carries the debris is shared out does not change the conclusions.** Table 9 is for the setting that carries the
+  debris with the discharges of the water computation as they are (`f_scalar_flux = 0`). With the setting that reduces the mixing with
+  neighbouring rows caused by the grid (`f_scalar_flux = 1`,
+  [rearranging the carrying discharge](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)), the shares change by up to 3 points
+  and the mean positions by up to 0.08 m. The mean difference from the experiment changes by only 0.3 points.
 - **When to use which**: The debris model needs nothing but ENCflow (no Python) and suits large numbers of drifting objects when only
   their overall spread matters. Use `drift_ships.py` to include the size, heading and moorings of a ship, or to see where a ship tends to
   pass and to run aground.

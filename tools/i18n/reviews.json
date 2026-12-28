@@ -3101,8 +3101,8 @@
     {
       "source": "examples/drifting_ships/README.md",
       "target": "examples/drifting_ships/en/README.md",
-      "source_sha256": "c55d51832ce847e2067a4b0e311df06ce387720dc54ea7e0927087441449013f",
-      "target_sha256": "4443ce3748b728b4988fa3430e83096aeda8615231c38e078f8ba02d198dfa96",
+      "source_sha256": "f53bbdd82eed2c873c5da6bd8760b02ee59dabe22048fcaa618ed67adac8d18a",
+      "target_sha256": "2348fe73572a9f8867b707354fee7a1141947fa3dab23e305776994a81549993",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"

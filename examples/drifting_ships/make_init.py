@@ -301,6 +301,7 @@ def write_case(name):
         rep["dt_file"] = "0.5"
         text = text.replace("  fn_enc = '-'", "  fn_bldgdebris = '-'       ! 瓦礫モデル(下の &list_bldgdebris)\n  fn_enc = '-'")
         text = text.replace("  f_out_v = 1\n", "  f_out_v = 1\n  f_out_hbd = 1             ! 浮いている瓦礫・止まった瓦礫\n  f_out_wbd = 1\n")
+        text = text.replace("&list_enc\n/", "&list_enc\n  f_scalar_flux = 0         ! 瓦礫を、水の計算の流量のまま運ぶ(1 にすると、流れに沿うリンクへ組み替えて運ぶ)\n/")
         text = text.rstrip() + "\n" + DEBRIS_LIST.replace("'stock.txt'", f"'../{name}/stock.txt'")
         n = 0
     else:
