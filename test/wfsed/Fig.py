@@ -2,14 +2,14 @@
 """test/wfsed の図: 沿岸の波浪場による土砂の攪拌と輸送(fn_geomorph の f_wfsed)。
 
   python3 Fig.py        → figs/setup.webp(配置)・figs/result_beach.webp・figs/result_formula.webp・
-                          figs/result_shore.webp(結果)
+                          figs/result_shore.webp・figs/result_bluff.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt)と param*.txt の値から描く。結果図は ./Run.sh の結果(result*/ の
 最終出力 9998 の bil と Screen_stir.log の沈降速度)を読み、Check_wfsed.py と同じ量を組み立てて描く:
 海浜(基本)の中央の行 j = 4 の沿岸漂砂・岸沖の輸送・地形の変化と CERC、独立に組み立てた式
 (Soulsby 1997 の平衡濃度と掃流砂の流砂量、Ruessink ら 2012 の u_a、砕波の乱れ k_b)との差、
-高波浪(storm)と低波浪(calm)の岸沖の輸送の向き。y の成分(v・Qby・Qsy)は南向きが正なので、
+高波浪(storm)と低波浪(calm)の岸沖の輸送の向き、崩れる砂の崖(bluff)の地形。y の成分(v・Qby・Qsy)は南向きが正なので、
 図では北向きの沿岸漂砂(−Qby・−Qsy)を正に描く。セルの番号 i は 1 始まり(x = (i − 0.5)Δx)。
 """
 import math
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
-from Check_wfsed import (NX, NY, JC, G, RHO, SGRAV, D50, TAUSC, ESA, BETA, read_bil,  # noqa: E402
+from Check_wfsed import (NX, NY, NXB, JC, G, RHO, SGRAV, D50, TAUSC, ESA, BETA, read_bil,  # noqa: E402
                          wavenumber, taumax, wave_vec, asym_velocity, screen_value)
 
 DX = 10.0                                  # 海浜の格子幅(param.txt)
@@ -578,6 +578,58 @@ def result_shore():
     F.save(fig, 'result_shore.webp')
 
 
+# ---------------------------------------------------------------- 崩れる砂の崖
+def result_bluff():
+    """(a) 初期と (b) 300 秒後の地盤高の平面、(c) 行 5 の断面(0・100・300 秒と、100 秒の水面)"""
+    d, dx, jr = res('bluff'), 5.0, 4
+    xc = (np.arange(NXB) + 0.5) * dx
+    z = {k: np.array(read_bil(d, 'Z', k, NXB, NY), dtype=float) for k in ('0000', '0001', '0003')}
+    h1 = np.array(read_bil(d, 'H', '0001', NXB, NY), dtype=float)
+    fig = F.plt.figure(figsize=(11.0, 5.4), dpi=F.DPI)
+    gs = fig.add_gridspec(2, 2, height_ratios=(1.0, 1.75), hspace=0.42, wspace=0.10,
+                          left=0.065, right=0.90, top=0.95, bottom=0.09)
+    x0 = 100.0
+    ext = [0, NXB * dx, NY * dx, 0]
+    for k, (key, name) in enumerate((('0000', T('(a) 初期の地盤高(白は静水面の高さ)', '(a) Initial bed level (white: still water level)')),
+                                     ('0003', T('(b) 300 秒後', '(b) After 300 s')))):
+        a = fig.add_subplot(gs[0, k])
+        im = a.imshow(z[key], extent=ext, cmap='BrBG_r', vmin=-5.0, vmax=5.0, interpolation='nearest', aspect='auto')
+        a.axhline((jr + 0.5) * dx, color=F.TEXT, lw=0.8, ls='--')
+        a.set_xlim(x0, NXB * dx)
+        a.set_xlabel('x (m)')
+        if k == 0:
+            a.set_ylabel(T('y (m)(北端から)', 'y from the north (m)'))
+            F.arrow(a, (104, 9), (119, 6.4), color='white')
+            a.text(112, 13, T('波', 'waves'), color='white', ha='center', va='center', fontsize=9)
+        else:
+            a.tick_params(labelleft=False)
+        a.set_title(name)
+    cax = fig.add_axes([0.915, 0.625, 0.014, 0.325])
+    fig.colorbar(im, cax=cax, label=T('地盤高 (m)', 'bed level (m)'))
+    a = fig.add_subplot(gs[1, :])
+    eta = np.where(h1[jr] > 0.001, z['0001'][jr] + h1[jr], np.nan)
+    F.section(a, xc, z['0001'][jr], eta=eta, zmin=-6.0)
+    a.plot(*F.steps(xc, z['0000'][jr]), color=F.THEORY, lw=1.2, ls='--', label=T('地盤高: 初期', 'bed level: initial'))
+    a.plot(*F.steps(xc, z['0001'][jr]), color=S[1], lw=1.8, label=T('地盤高: 100 秒後(塗った面と水面もこの時刻)', 'bed level: after 100 s (shaded ground and water too)'))
+    a.plot(*F.steps(xc, z['0003'][jr]), color=S[2], lw=1.4, label=T('地盤高: 300 秒後', 'bed level: after 300 s'))
+    # 100 秒後に、水のあるセルのうち、隣との水深の比がいちばん大きい浅いセル
+    wet = [i for i in range(1, NXB - 1) if 0.001 < h1[jr][i] < 0.3]
+    i = max(wet, key=lambda m: max(h1[jr][m - 1], h1[jr][m + 1]) / h1[jr][m])
+    dn = max(h1[jr][i - 1], h1[jr][i + 1])
+    F.note(a, xc[i], z['0001'][jr][i] + 0.75, T('水深 %.0f cm のセルが、水深 %.1f m のセルの隣にできる' % (h1[jr][i] * 100, dn),
+                                                 'a cell %.0f cm deep forms next to a cell %.1f m deep' % (h1[jr][i] * 100, dn)),
+           ha='center', va='bottom')
+    a.annotate('', xy=(xc[i], z['0001'][jr][i] + h1[jr][i] + 0.05), xytext=(xc[i], z['0001'][jr][i] + 0.8),
+               arrowprops=dict(arrowstyle='-|>', color=F.TEXT2, lw=1.0))
+    a.set_xlim(x0, NXB * dx)
+    a.set_ylim(-6.0, 3.0)
+    a.set_xlabel('x (m)')
+    a.set_ylabel(T('高さ (m)', 'elevation (m)'))
+    a.legend(loc='lower right', fontsize=8, frameon=True, framealpha=0.9, edgecolor='none')
+    a.set_title(T('(c) 行 j = 5 の断面', '(c) Section along the row j = 5'))
+    F.save(fig, 'result_bluff.webp')
+
+
 def main():
     setup()
     need = ['result', 'result_stir', 'result_bed', 'result_storm', 'result_calm', 'result_turb']
@@ -585,6 +637,8 @@ def main():
         result_beach()
         result_formula()
         result_shore()
+        if os.path.isdir(res('bluff')):
+            result_bluff()
     else:
         print('result*/ not found: skipping the result figures (run ./Run.sh first)')
 

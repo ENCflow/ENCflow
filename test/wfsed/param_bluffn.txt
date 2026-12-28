@@ -1,0 +1,91 @@
+!======================================================================
+! wfsed: 砂の崖が嵐の波で崩れる、その 2(崖が、横の辺の外まで同じ形で続く)
+!   param_bluff.txt と同じ波を、どの行も同じ高さ 0.8 m の砂の崖(z_bluffn.txt)に当てる。流れの西の辺は長波放射で、
+!   南北の辺は側方 Neumann(f_bc_n = f_bc_s = 3。辺の外に同じ海岸が続く)。5 分。
+!   辺の外のセルは、辺に沿ったセルの写しである。写しから入る浮遊砂も、写しのもとのセルにある量までに抑える(§262)。
+!   抑えないと、崩れた砂でほぼ乾いた辺のセルの写しから、そこにある以上の砂が入り、2 分で浮遊砂の量が発散する。
+!   確認事項(Check_wfsed.py bluffn): 最後まで計算でき、浮遊砂の量 hs が負にならず、地形の変化が初めの土の厚さを
+!   超えない(save_bluffn/state.dat の倍精度で)。砂が南北と西の辺から出入りするので、総量の保存は判定しない。
+!   制限が働いたことは、終了時の警告(Screen_bluffn.log)で確かめる(Run.sh)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.2
+  t0 = 0
+  tt = 300
+  dt_disp = 50
+  dt_file = 100
+  dt_recrd = 100
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_geomorph = '-'
+  fn_wavefield = '-'
+  dir_result = 'result_bluffn'
+  f_check_cfl = 1
+  f_output_mode = 3
+  f_out_z = 1
+  f_out_h = 1
+  f_out_e = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_hs = 1
+  f_state_save = 1
+  dir_save = 'save_bluffn'
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2
+  e0 = 0.0
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 8
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_bluffn.txt'
+  f_rntype = 0
+  rn0 = 0.025
+  sd0 = 10.0
+/
+
+&list_bound_edge
+  f_bc_w = 2                ! 西: 長波放射
+  f_bc_e = 0                ! 東: 壁(陸)
+  f_bc_n = 3                ! 南北: 側方 Neumann(岸に沿って同じ海岸が続く)
+  f_bc_s = 3
+/
+
+&list_geomorph
+  dt_geomorph = 1.0
+  morfac = 10               ! 地形の変化を 10 倍に速める
+  f_fluvial = 1
+  f_qbform = 2              ! MPM
+  fluv_d50 = 0.0002
+  fluv_tausc = 0.05
+  fluv_porosity = 0.4
+  f_suspend = 1
+  f_esform = 1
+  susp_d50 = 0.0002
+  susp_tausc = 0.05
+  susp_esa = 1.0e-4
+  susp_beta = 1.0
+  f_repose = 1              ! 安息角より急な斜面を崩す
+  f_wfsed = 1               ! 波浪場による攪拌と輸送
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 2, 2   ! 西が入射、東(陸)は吸収、南北は側方 Neumann
+  wf_hm0 = 3.0
+  wf_trep = 10.0
+  wf_dir = 10.0             ! 東から 10° 北へ進む
+  dt_wave = 60
+  wf_flow = 2
+  f_wf_roller = 1
+/

@@ -118,7 +118,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [wfreflect/](wfreflect/) | 沿岸の波浪場の反射の辺で、掃引解・直立壁の解析解と一致して反射でエネルギーが失われず、対称な地形の半分の領域が全体の北半分と一致すること | 沿岸の波浪場 fn_wavefield の wf_bc_side = 3(反射の辺) | ref・解析 |
 | [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・岸の表し方・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |
 | [wfdoppler/](wfdoppler/) | 流れによる波浪場の変化で、逆流・順流の上の作用量の流束がドップラーの分散関係に合い、逆流による阻止の位置と台帳が正しいこと | 沿岸の波浪場 fn_wavefield の f_wf_current | ref・解析 |
-| [wfsed/](wfsed/) | 波浪場による土砂の攪拌と輸送で、平衡濃度と流砂量が独立の式に合い、沿岸漂砂の向き・分布と侵食・回復の向き、土砂の保存が成り立つこと | fn_geomorph の f_wfsed・wfsed_facsk・wfsed_facas、側方 Neumann の辺の土砂 | ref・解析 |
+| [wfsed/](wfsed/) | 波浪場による土砂の攪拌と輸送で、平衡濃度と流砂量が独立の式に合い、漂砂の向きと分布、侵食・回復の向き、土砂の保存、出る砂の上限が成り立つこと | fn_geomorph の f_wfsed・wfsed_facsk・wfsed_facas、側方 Neumann の辺の土砂 | ref・解析 |
 | [wfswash/](wfswash/) | 遡上域の輸送で、1 回の更新の量が Larson ら (2004) の式と一致し、前浜が平衡勾配へ向かって越えず、閉じた海盆で土砂が保存されること | fn_geomorph の f_wfswash・wfswash_tanbe | 解析・自己検証 |
 | **地下水・都市排水** | | | |
 | [gwdefault/](gwdefault/) | 地下水の 4 つの構成で、既定値を省いた最小入力と既定値をすべて書いた入力の結果がバイト一致し、既定値の表示が期待どおりであること | 地下水 &list_gwflow の既定値 | 一致・画面出力 |

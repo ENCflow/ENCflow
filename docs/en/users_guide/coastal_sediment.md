@@ -631,17 +631,24 @@ sand lost from the part shallower than 3 m (including the dry beach), per metre 
   waves running up would cut the beach above it, too. The loss of beaches and dunes and the retreat of the shoreline
   (7 m in this trial calculation) are therefore underestimated.
 - **Make the strip one cell wide.** With a width of 4 cells, even with the lateral sides set to "the same coast
-  continues" (`f_bc_n = 3`, `f_bc_s = 3`), small differences between neighbouring cells grew along the shore, and the
-  run stopped after 9 to 10 hours (storm with a wave height of 2 m).
-- **For this beach profile, do not add the angle-of-repose avalanching (`f_repose`).** With it, the step does
-  collapse, but the run on a 2.5 m grid stopped after half a day of the storm. On a 5 m grid with the coefficient
-  0.05, the run finished, but the sand on the sea bed had grown to 88 times its initial amount. The reason is that a
-  very shallow cell at the water's edge can give away more sand than it holds, and that there is no limit to prevent
-  this ([restrictions of the coastal wave field](wavefield.md#waves-and-sediment)). Without the avalanching, this
-  happened in none of the trial calculations, and the sand lost in the storm differs by only 1 % between the 5 m and
-  the 2.5 m grid.
-- **At the end, check that the amount of sand adds up.** If the messages at the end include
-  `suspended volume fraction exceeded 0.1` with a maximum (`max`) close to 1, do not use the run.
+  continues" (`f_bc_n = 3`, `f_bc_s = 3`), small differences between neighbouring cells grow along the shore and change
+  the amount of sand lost (from 17 to 28 m³ per metre of shore in 7 hours of a storm with a wave height of 2 m). Once the
+  differences have grown, water can keep entering through the lateral sides, raise the level by several metres and stop
+  the run.
+- **With the angle-of-repose avalanching (`f_repose = 1`), the step collapses.** It collapses until the slope to the
+  next cell is 30°, and the sand above it is lost, too. With the coefficient 0.1, the amount of sand lost after the
+  storm does not change, and 10 days later it only rises from 138 to 144 m³/m, but 32 m³/m of sand above sea level is
+  gone after the 10 days and the shoreline has retreated by 26 m. Do not trust the shape of the few cells at the
+  water's edge, though. With the coefficient 0.05, a pillar of sand one cell wide, rising 2.4 m above the sea, stood
+  next to a hole 4.4 m deep at the end of the storm. The reason is that in a very shallow cell at the water's edge the
+  sand becomes denser than the formulas allow ([restrictions of the coastal wave
+  field](wavefield.md#waves-and-sediment)).
+- **On the 5 m and the 2.5 m grid, the sand lost in the storm differs by only 1 %** (coefficient 0.1).
+- **Read the messages at the end.** `suspended volume fraction exceeded 0.1` tells you that the sand became too dense
+  in some cells. It does not appear in the runs of the table above. In a run in which it appears, do not read the
+  landform at the water's edge. `… was limited to what the cell holds in N cell-steps` counts how often the sand
+  leaving a very shallow cell was reduced to what the cell held. It appears a few times in the runs of the table
+  above, too, but hardly changes the result (the height of the sea bed differs by 0.2 mm at most).
 - **Do not read the cells next to the offshore edge.** Spurious sand piles up in the cells that touch the offshore
   side. Keep that side at a depth where the height of the sand changes little (12 m in the example).
 

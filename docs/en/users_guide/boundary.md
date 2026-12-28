@@ -496,6 +496,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   sides near the inflow end. In a trial of a section (three cells wide) where the front of a tsunami ran up along the edges,
   the water volume grew by 0.7 %. When you compute a laterally uniform flow on one to a few cells, use walls (type 0) on the
   sides (wall friction is not counted).
+- **When the bed along a lateral Neumann (type 3) edge moves and departs from that of the rows further inside, water can keep
+  entering through the edge**: there is no surface slope across the edge, so probably nothing pushes back an inflow once it has
+  started (this has not been examined in detail). In trials of a coast whose bed is moved by waves (4 to 8 cells wide), the
+  level rose by about 10 m after differences in the bed between the rows had grown, and the run stopped with a Courant number
+  above 1. Keep the reach where the bed changes much away from the edge. Also check that the water level (E) and S(m) on the
+  screen (the domain-mean storage depth) do not grow with water that the input does not supply.
 - **Where a levee or seawall meets a lateral Neumann (type 3) edge obliquely, the overflow in the row at the edge differs from
   that further inside**: outside the edge the wall is taken to continue normal to the edge. In a trial with a levee at 45°, the
   overflow in the rows at the two opposite edges was 1.21 and 0.50 times that of the inner rows (while the level is below the

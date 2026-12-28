@@ -1431,7 +1431,9 @@ the vertical ($`a \to 0`$, $`\alpha_s \to 0`$), and the more the suspended sedim
 one, $`u_* = \sqrt{g\,n^2\,U^2/h^{1/3}}`$ (without the correction for shear along a slope). The velocity
 $`\mathbf u_d`$ is computed from the depth and velocity at the start of each step and added to the edge fluxes of the
 suspended-sediment advection as the mean of the two cells. The transport stays conservative, so the total solids are
-conserved.
+conserved. When the amount leaving a cell in one step would exceed what the cell holds, it is reduced to that amount
+(the same limit as in §8.4 of the
+[wave field explanation](wavefield_models.md#84-form-of-the-suspended-and-bed-load-transport)).
 
 What it cannot do and the limits of accuracy:
 
@@ -2262,8 +2264,10 @@ results run earlier, the main changes to the processes explained here are listed
 reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone
 by settings. Changes on the shallow-water side (`f_gravity_correction`, which evaluates the shear of sediment
 transport along the slope, `f_opening_dynamic`, which sets how blockage is measured, and others) are in the tables of
-[steep-slope gravity correction](steep_slope.md) §8 and [passage-width adjustment](passage_width.md) §11. The
-development record (developer.md) is in Japanese.
+[steep-slope gravity correction](steep_slope.md) §8 and [passage-width adjustment](passage_width.md) §11. Changes to
+the sediment of the coastal wave field (`f_wfsed`), and the limit on the outgoing suspended load, which also applies to
+the secondary-flow transport (`susp_secflow`), are in the table of the [wave field explanation](wavefield_models.md)
+§13. The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|

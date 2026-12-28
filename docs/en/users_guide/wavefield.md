@@ -848,19 +848,23 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   bed slopes milder than 1/30, and its use on steeper beds is not advised. It may underestimate the
   skewness for swell that is narrow in direction.
 - **When only a cross-shore profile is computed, make it one cell wide.** With a width of several
-  cells along the shore, small differences between neighbouring cells grow even with side Neumann
-  edges, and storm waves can stop the run (after 9 to 10 hours in trial calculations with a width of
-  4 cells and waves 2 m high; [primer](coastal_sediment.md#encflow)).
-- Suspended sediment is carried by the Eulerian mean velocity, so where a shallow cell close to
-  drying touches a deep cell, sediment can leave the shallow cell against the direction of the
-  water. There is no limit that keeps a cell from giving more than it holds. In a trial of
-  examples/delta the largest fraction lost in one step was 4.9 % (developer.md §90.15). In trial
-  calculations of a beach profile with the angle-of-repose collapse `f_repose` added, however, the
-  step at the water's edge collapsed, very shallow cells formed, and they kept giving more sediment
-  than they held. The run on a 2.5 m grid stopped after half a day of the storm. The run on a 5 m
-  grid finished, but the sediment on the sea bed had grown to 88 times its initial amount
-  (developer.md §260.5). If the messages at the end include
-  `suspended volume fraction exceeded 0.1` with a maximum (`max`) close to 1, do not use the run.
+  cells along the shore, small differences between neighbouring cells grow along the shore even with
+  side Neumann edges. When the bed and the flow differ between the rows, water can keep entering
+  through the side Neumann edges, raise the level and stop the run (in a trial calculation with a
+  width of 4 cells, waves 2 m high and the swash-zone transport, the level rose by about 10 m and the
+  run stopped after a little over 9 hours; [primer](coastal_sediment.md#encflow)).
+- **The suspended sediment leaving a very shallow cell is limited to what the cell holds.** Suspended
+  sediment is carried by the Eulerian mean velocity, so where a shallow cell touches a deep one,
+  sediment can leave the shallow cell against the direction of the water, and in one step more than
+  the cell holds (for example when collapsed sand suddenly makes the water's edge shallow). When it
+  would exceed that amount, it is reduced to it. The total does not change
+  ([explanation](wavefield_models.md#84-form-of-the-suspended-and-bed-load-transport) §8.4). The
+  number of reductions is in the message `… was limited to what the cell holds in N cell-steps` at
+  the end. The volume concentration of suspended sediment also tends to be high in such cells, and
+  when it exceeds 0.1 that count is reported too. The formulas for suspended sediment assume a thin
+  concentration, so in runs with large counts pillars of sand one cell wide and deep holes can form at
+  the water's edge. Do not read the bed around those cells
+  ([dense suspended sediment](sediment.md#dense-suspended-sediment-susp_cmax)).
 
 ### Settings that cannot be combined
 
