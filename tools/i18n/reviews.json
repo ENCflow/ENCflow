@@ -7601,56 +7601,56 @@
     {
       "source": "examples/tsunami_treeloss/README.md",
       "target": "examples/tsunami_treeloss/en/README.md",
-      "source_sha256": "40c37a8cc85dc7ca58b1bdabfaf65758bc926304bb77a2f9f71f2892b7309826",
-      "target_sha256": "7442c858631f6cc582229a821c81f715b12cae2b7fe452ca1a521ec9c911b219",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "fbe64b1b0dee8918c1c2dabe33bfc896adc680852267133953e0c0fe31bf105f",
+      "target_sha256": "35ec603db486c4d6ca2480d1ee6efba4f1143c60529b738de5deff616696ad17",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/tsunami_treeloss/figs/behind.svg",
       "target": "examples/tsunami_treeloss/en/figs/behind.svg",
-      "source_sha256": "da28e0068bc0cf726d911d7286b24e1709d2440eda492a7d406fd429784e25ac",
-      "target_sha256": "68ac116751956618ae71db01df51dc98ea8d96a287e59f6de8911ff949c126fd",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "7ce48a4d465e089e442ed56c18d7f34015d344e29e0eace059fb1429d557c2c7",
+      "target_sha256": "15db3ead5c6455f44af20f2cc9356c75fa4147e36247c17cea8646675996aade",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/tsunami_treeloss/figs/maps.webp",
       "target": "examples/tsunami_treeloss/en/figs/maps.webp",
-      "source_sha256": "db57ca519db740693a22ba7a6009d2ea377161a0caaf42654bfefdb507db1f08",
-      "target_sha256": "eff09b0046b0b24457b4777448c8db695ac8d4dd8e4c397983554dfbd82c3736",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "76a4a7d4c4bd86c496f20f20f3880edaab60c9c026fcc2e6995e4f0ab48febc5",
+      "target_sha256": "b0d8d6aacac17b447ead4441c1444e99ef2525fa1f35152e489e5c1388f5bf46",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/tsunami_treeloss/figs/setup.svg",
       "target": "examples/tsunami_treeloss/en/figs/setup.svg",
-      "source_sha256": "9953c9f218382e24dcfa59433e6223ccd8bd9f3c2d45acac6e73f7401bb307e5",
-      "target_sha256": "e7e8abdcafe5b31dc944aee612af61abedb76ba8383825ffc62a930667f19e4e",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "d2f291b7da1523173bc36010d9aa0aedb1b3661961ded1112d1e21c06222606a",
+      "target_sha256": "b6109ba672f6b97f4d9ec1f3be9d2c008146de8ca4f1155e2a577362fdf295ed",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/tsunami_treeloss/figs/standing.svg",
       "target": "examples/tsunami_treeloss/en/figs/standing.svg",
-      "source_sha256": "f49350bd5d08aa2765ce7a63cbed01c9189b8aee68eef36028efa4ef077a82af",
-      "target_sha256": "e3420eac523313246b7450f14fb73c9b6e8d4167241e329cb43c31d94bfac864",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "9d5ffaeee6aa1ad668af1b8b456e457baeabaee2413c233dfc4bce7caeb57be6",
+      "target_sha256": "c62c54218482efc0626020459a5332ca2e9031057d86bfd51af8009e06f03f44",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/tsunami_treeloss/figs/strips.webp",
       "target": "examples/tsunami_treeloss/en/figs/strips.webp",
-      "source_sha256": "f85f9362d0055b415171331e873e90f3c2fdb15327e67fbdc8e3303e838ecc48",
-      "target_sha256": "58a6f8cac2f6cb6f0bf8eb6fcd7eedf9e95882d42ead6c469fbbd877c0c77b3a",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "3f4213b8779ef2cae26b976d8ece35d3fcc70df0c2bfc978a21434f818f50e47",
+      "target_sha256": "c387c5d880c11c48db753422b1f3c9b497ffaf62032a75fcc95ba0e5fe4dc028",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/underground_mall/README.md",

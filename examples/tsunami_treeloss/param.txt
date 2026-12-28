@@ -13,7 +13,6 @@
   dt_file = 15              ! 分布の出力は 15 秒おき
   dt_recrd = 5              ! 失われた木の面積・流木の量の出力は 5 秒おき
   fn_geoinfo = '-'          ! 格子・地盤高・粗度・砂の厚さ・海岸林の抵抗(下の &list_geoinfo)
-  fn_enc = '-'              ! ENC の設定(下の &list_enc)
   fn_initial = '-'          ! 初期水位(下の &list_initial)
   fn_boundary = '-'         ! 4 辺の境界(下の &list_bound_edge。津波は海側の辺から入れる)
   fn_geomorph = '-'         ! 砂(下の &list_geomorph)
@@ -28,11 +27,6 @@
   f_out_z = 1               ! 地盤高 Z(侵食・堆積 = Z − Z0000)
   f_out_vgs = 1             ! 立っている木の割合 Vs と、モーメントの比の期間最大 Vm9999
   f_out_hd = 1              ! 流動流木 Hd
-/
-
-&list_enc
-  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
-                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
 /
 
 &list_geoinfo
@@ -64,7 +58,6 @@
 
 &list_geomorph
   f_fluvial = 1             ! 掃流砂
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   f_qbform = 1              ! 芦田・道上の式
   fluv_d50 = 0.0002         ! 粒径 0.2 mm(細かい海浜砂)
   fluv_tausc = 0.05         ! 限界無次元掃流力
