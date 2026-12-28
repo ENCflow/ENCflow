@@ -594,7 +594,7 @@ The discharge divided by that of the counterpart:
 | A real breach of a river whose bed is up to 17 m below the landside (Mississippi River, 1993; breach 470–625 m wide)[^jacobson97] | fixed | total of the discharges measured on 15 days | 0.48 | 0.46 |
 | The same, with the scour surveyed after the flood given from the start | fixed | the same | 1.07 | 0.78 |
 | The same, without the surveyed scour (river transport formula `f_esform = 4`) | moved by bed load and suspended load | the same | 0.71 | 0.47 |
-| The same, without the surveyed scour (discharge of the suspended sediment not rearranged, `f_scalar_flux = 0`; Itakura–Kishi formula) | the same | the same | 0.54 | 0.37 |
+| The same, without the surveyed scour (discharge of the suspended sediment not rearranged, `f_scalar_flux = 0`; Itakura–Kishi formula) | the same | the same | 0.57 | 0.40 |
 
 The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md), and
 those of the Mississippi River the runs of the example [breach_mississippi](../../../examples/breach_mississippi/en/README.md); both
@@ -631,7 +631,7 @@ prescribed, does not move, because the row touches an edge with free outflow (se
   times: the scoured volume comes close to the survey, but the channel deeper than 5 m is only half as wide and two-thirds as long as
   surveyed. This run uses the river transport formula (`f_esform = 4`) for the suspended load; with the Itakura–Kishi formula and
   without rearranging the discharge that carries the sand (`f_scalar_flux = 0`), the channel stayed one cell wide and the discharge
-  was 0.54 times. The scoured volume also depends on the formula of the suspended load and on the assumed grain size
+  was 0.57 times. The scoured volume also depends on the formula of the suspended load and on the assumed grain size
   ([limits of sediment and landform change](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). In the trial with a bed 3 m lower,
   too, moving the bed made the total discharge 1.9 times as large, and runs with a fixed bed do not include this increase in
   either representation.

@@ -239,9 +239,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "15d4304f67d5935f3f84798bae6d4e91d0bc693e8c07d34d0cb92e6be52e9092",
-      "target_sha256": "c82dca94a7a4b87d4381a780344239b1f3b57dc2cca5c974181a8a297f1b31dc",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs changed on the two merged branches with their English counterparts)",
+      "source_sha256": "c54f730039a25ee4a5fa1d7c3214f883a8de175692b89df5faf61d0cdc476d12",
+      "target_sha256": "36f015bbaac0789bf4fd1425f97290a08cbc66d20db47b75cf7a59a30e381fb0",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
     },
@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "b820043154788c5542bbd18d07eb5a46937aea86b855c20f54aeba04e3ec9e8f",
-      "target_sha256": "735b6656868baca52057e0851672a835d2afb9abeb9123f06ba41b15833b172e",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs changed on the two merged branches with their English counterparts)",
+      "source_sha256": "b674b3e8d2fd2ea9d3fe77492b2fb240dfc65eaa10515ab6f0c77ae2d06b9a26",
+      "target_sha256": "979895d0596f7d0890fdd2eb0c97077105621dd1fc62bd59480cf2bf94dbb40c",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
     },
@@ -1679,47 +1679,47 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "ea610ae6e68376ede2932cdbe94175d696a71eae15ee56c548a72ebeb2553ccf",
-      "target_sha256": "6488bb649cd09423f706754c80a66663fc30d981270e788a03965f33c2d21467",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "96812012268d81978a1017a38c6c48d0fbe04591ce93925ee8d3885f5b1aaf41",
+      "target_sha256": "d4ace62fba7befaa0eac8749db7e745f6a0e380502e9aa8a1187dd3af04783aa",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_mississippi/figs/bed.webp",
       "target": "examples/breach_mississippi/en/figs/bed.webp",
-      "source_sha256": "5c28eaa1572d627f5111e4904296727618b575184d5964319abf3244fe58e764",
-      "target_sha256": "f8e61e95dc8ebc14c769cb28c27a0dff9557db7551fe7e7b69f9251ead9a07e7",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "1608a8ab5b47930d4e7cf37d56f1041776e9794b0fa9f56740fafaea0ebd435e",
+      "target_sha256": "3a954a65c1844f7200bbfffa6603616ae95e9bfe2c407834a2989ec7b2bcda94",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_mississippi/figs/cases.svg",
       "target": "examples/breach_mississippi/en/figs/cases.svg",
-      "source_sha256": "167ff58f3d79139718ce61f30e4406f5fc954d5a09cff26b88ba1cba19855d32",
-      "target_sha256": "abfdaa7ed53d182c64c4e71753398294f677cda6ef00e4e749b14b7aba9795cf",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "3a4ff4c1cded9e42612fd1a0fef6bf854a32af7f8fdb9b8ed474572c77f1d0e0",
+      "target_sha256": "478078117dca7f82336667c0a41644e8694b06fdf0e61e59d3230187261fa5be",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_mississippi/figs/discharge.svg",
       "target": "examples/breach_mississippi/en/figs/discharge.svg",
-      "source_sha256": "6709b3862771612617a2fd0706ba0a7c1a7e3ee7e3872f2f88e8734f50c672ef",
-      "target_sha256": "a0168007b9ee1fd5ecc2453c832a7854bc1cf3287bb32c9ff0def8d67f677afa",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "ecb4648c0ab1dba32c52372ef2fe172e25491dbb8e3a0260147ffe75d964d5ad",
+      "target_sha256": "09e44a87e88cc13a665275c8435ebd347a967208de86291fd68b160bd7d6ba15",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_mississippi/figs/sections.svg",
       "target": "examples/breach_mississippi/en/figs/sections.svg",
-      "source_sha256": "f544bee3923d52067073002a12c92875a4ac8de6d6157c67bca14378f2b7137f",
-      "target_sha256": "b6291fb7525817a4f532de176eeeb4ec8ece1d44f7f67c786b07ff235878c9b5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "6fedd25ffc641d85fcc606af3010c2d9a819d161af455f3f6363d617f3767cd6",
+      "target_sha256": "5e9272f2b51847d4377caef9239a6e92e65f2fba7ce8c717f79b16578d6b9061",
+      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_mississippi/figs/setup.webp",
