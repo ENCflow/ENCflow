@@ -270,8 +270,8 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
   For ships there is a sample with forces that depend on the heading and the depth, and with mooring lines, `bmi/python/drift_ships.py`
   ([usage](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships)). Compared with a model experiment of a group of ships afloat in a
   bay, the destinations show the same tendency in shallow water, where ships run aground. In deeper water, where no ship runs aground, far too
-  few ships go out to sea. The debris model has the same shortfall, probably because the flow that carries drifting objects seaward comes
-  out too weak on a coarse grid. In the backwash of the shallow case, ships keep moving seaward by their momentum while the debris slows down
+  few ships go out to sea. The debris model has the same shortfall. The reason lies in the computed flow that carries drifting objects (on a
+  coarse grid, its seaward part comes out too weak). In the backwash of the shallow case, ships keep moving seaward by their momentum while the debris slows down
   with the water, so a larger share of the ships goes out to sea
   ([comparison in the example](../../../examples/drifting_ships/en/README.md#difference-from-the-debris-model)).
 - **For a single object, a post-process is enough.** Integrate the equation of 6.1 in time in the computed depth and velocity

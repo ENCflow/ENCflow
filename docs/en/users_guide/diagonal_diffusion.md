@@ -711,8 +711,9 @@ varies across the stream.
   [drifting_ships](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)
   (depths of 6–10 cm, velocities of about 0.1 m/s), the circulation that remains
   after the waves end weakens sooner on a coarser grid. The mean flow that
-  returns seaward along the side wall is +0.4, −0.4 and −1.6 cm/s for Δ = 8, 4
-  and 2 cm (positive towards the shore), so even its direction changes. Adding
+  returns seaward along the side wall is +0.4, −0.4, −1.6 and −3.3 cm/s for Δ = 8,
+  4, 2 and 1 cm (positive towards the shore): even its direction changes, and it
+  has not converged at 1 cm. Adding
   eddy viscosity to the run with Δ = 4 cm brings it closer to the 8 cm result,
   but the value needed is $`1`$–$`2.4 \times 10^{-3}`$ m²/s (depending on the
   quantity compared), two to four times the difference between the numerical

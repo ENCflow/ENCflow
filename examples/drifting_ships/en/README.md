@@ -15,11 +15,14 @@ also computed with the debris model of ENCflow, to see how moving ships one by o
   computation.
 - **In the deep case, where no ship runs aground (CASE-1), too few ships go out to sea.** Of the ships that start in the same circle, 93 %
   go out to sea in the experiment, and none in the computation.
-- **The shortfall seems to come from the coarseness of the grid on which the flow is computed, not from the forces on the ships.** The
-  ships of CASE-1 follow the water almost exactly (the velocities of the ships and the water differ by 5–8 % of the speed of the water),
-  and other formulas of the forces change the destination of only 4–7 % of the ships. As the grid is refined from 8 to 4 and 2 cm (8, 4
-  and 2 m in the field), the ships from the circle on the other side end 1.4, 0.9 and 0.3 m short of the line that counts as out to sea.
-  Even so, none crosses the line, and the result has not converged with the grid
+- **The shortfall comes from the computation of the flow, not from the forces on the ships.** The ships of CASE-1 follow the water almost
+  exactly (the velocities of the ships and the water differ by 5–8 % of the speed of the water), and other formulas of the forces change
+  the destination of only 4–7 % of the ships. The computed flow changes greatly with the size of the grid. As the grid is refined from 8 to
+  4 and 2 cm (8, 4 and 2 m in the field), the ships from the circle on the other side end 1.4, 0.9 and 0.3 m short of the line that counts
+  as out to sea, and in the flow on a 1 cm grid most of them go out to sea (80–90 % by an estimate).
+- **Even so, the flow cannot be said to agree with the experiment.** On the 1 cm grid the ships go out to sea in the third backwash, one
+  cycle later than in the experiment, where they go out in the second. Of the ships from the other two circles, still none goes out to sea
+  on the 1 cm grid (23 and 34 % do in the experiment). The reason for the remaining difference is not known
   ([why too few ships go out to sea in CASE-1](#why-too-few-ships-go-out-to-sea-in-case-1)).
 - **The shares of the 270 ships depend on where the ships are assumed to start**, because the paper does not list their starting points.
   The mean difference from the experiment is 21–33 points in CASE-1 and 4.7–22 points in CASE-2 (10 points in both cases for the
@@ -285,8 +288,13 @@ Table 6. Share of the 270 ships by the region where they end (%), in the order o
 ## Why too few ships go out to sea in CASE-1
 
 Many of the ships that went out to sea in the experiment moved along the oblique side wall at the top of the figure, on the side away from
-the breakwater. The computed ships take the same side, but do not reach the line that counts as out to sea within the 60 s. What matters
-most is the coarseness of the grid: on a coarse grid, the flow that carries ships seaward along the side wall comes out too weak.
+the breakwater. The computed ships take the same side, but do not reach the line that counts as out to sea within the 60 s. The ships are
+carried by the water, so the reason lies in the computation of the flow. Changing one condition at a time separates the difference from
+the experiment into two parts. One comes from the coarseness of the grid: on a coarse grid, the flow that carries ships seaward along the
+side wall comes out too weak. The other is a difference of the flow during the second inflow. It remains however fine the grid, and its
+reason is not known.
+
+### Coarseness of the grid
 
 ![Mean flow after the wave maker stops, and tracks of the ships from circle C, on grids of 8, 4 and 2 cm](figs/grid.webp)
 
@@ -294,17 +302,29 @@ Table 7. Grid size and the ships from the three circles in CASE-1. The mean velo
 over x = 5.5–6.5 m within 0.6 m of the side wall on the side of C, and is positive towards the shore. The difference of the levels is the
 one in Table 3 (0–30 s).
 
-| Grid (in the field) | Median of x at the end, A / B / C (m) | Ships from B that end in the inner channel (%) | Mean velocity along the side wall (cm/s) | Difference from the measured levels, P2 / P7 |
-|---|---|---|---|---|
-| 8 cm (8 m) | 5.16 / 7.00 / 6.38 | 3 | +0.4 | 0.36 / 0.57 |
-| 4 cm (4 m, standard) | 5.22 / 7.20 / 5.92 | 13 | −0.4 | 0.36 / 0.59 |
-| 2 cm (2 m) | 5.34 / 7.32 / 5.30 | 39 | −1.6 | 0.36 / 0.58 |
+| Grid (in the field) | Median of x at the end, A / B / C (m) | Ships from C that go out to sea (%) | Ships from B that end in the inner channel (%) | Mean velocity along the side wall (cm/s) | Difference from the measured levels, P2 / P7 |
+|---|---|---|---|---|---|
+| 8 cm (8 m) | 5.16 / 7.00 / 6.38 | 0 | 3 | +0.4 | 0.36 / 0.57 |
+| 4 cm (4 m, standard) | 5.22 / 7.20 / 5.92 | 0 | 13 | −0.4 | 0.36 / 0.59 |
+| 2 cm (2 m) | 5.34 / 7.32 / 5.30 | 0 | 39 | −1.6 | 0.36 / 0.58 |
+| 1 cm (1 m, see below) | 5.30 / 7.38 / 4.90 | 91 | 51 | −3.3 | 0.36 / 0.57 |
+| Experiment | 6.12 / 6.01 / 4.86 | 93 | 3 | — | — |
 
-- **The finer the grid, the farther seaward the ships from C go.** Each halving of the grid moves their end seaward by 0.5–0.6 m. On the 2
-  cm grid they come within 0.3 m of the line that counts as out to sea (x = 4.98 m), but none of them crosses it yet.
-- **The difference arises after the wave maker stops.** At 22 s, when it stops, the positions of the ships from C differ by only 0.03 m
-  between the three grids (medians). In the 38 s that follow, they move 0.3 m towards the shore on the 8 cm grid, 0.2 m seaward on the 4 cm
-  grid, and 0.8 m seaward on the 2 cm grid.
+The 1 cm row is not a computation of ships but an estimate from the flow alone (about two and a half hours on 4 threads; it is not among
+the cases of this example). Instead of ships, plates of the same size as the ships were moved with the mean flow under each plate. On the
+other three grids, the ends of these plates (medians) agree with those of the computed ships within 0.2 m. On the 2 cm grid, however, the
+plates from circle C end 0.1 m farther seaward than the ships, and 7 % of them go out to sea (none of the ships does). If the plates are
+as far seaward on the 1 cm grid, the share of the ships from C that go out to sea becomes 76 %. The share from B that ends in the inner
+channel is also up to 10 points larger with the plates.
+
+The 4.86 m of circle C in the experiment is where the tracks in the figure of the paper stop, just past the line that counts as out to sea.
+
+- **The finer the grid, the farther seaward the ships from C go, and on the 1 cm grid they go out to sea.** From 8 to 2 cm, each halving of
+  the grid moves their end seaward by 0.5–0.6 m. On the 2 cm grid they come within 0.3 m of the line that counts as out to sea (x = 4.98
+  m), but none of them crosses it. On the 1 cm grid most of them do (93 % in the experiment).
+- **The difference arises after the wave maker stops.** At 22 s, when it stops, the positions of the ships from C differ by only 0.05 m
+  between the four grids (medians). In the 38 s that follow, they move 0.3 m towards the shore on the 8 cm grid, and seaward by 0.2 m on
+  the 4 cm grid, 0.8 m on the 2 cm grid and 1.2 m on the 1 cm grid.
 - **What carries the ships is a mean flow that remains after the wave maker stops.** Beside the flow that enters the bay from the tip of the
   breakwater (red in the figure), a flow returns seaward along the side wall on the side of C (blue). This return flow hardly appears on
   the 8 cm grid, and grows stronger as the grid is refined.
@@ -313,18 +333,35 @@ one in Table 3 (0–30 s).
   value on the 8 cm grid (+0.4). This viscosity is about 100 times the turbulent mixing estimated from the bed friction
   ([zero-equation model](../../../docs/en/users_guide/diffusion.md), 0.2–0.3 cm²/s). Neither adding the zero-equation model nor changing
   the advection scheme to first-order upwind changes the value on the 4 cm grid. None of the settings tried can stand in for a finer grid.
-- **The result has not converged with the grid.** Halving the grid does not make the shift of the end smaller (0.46 m from 8 to 4 cm, 0.62
-  m from 4 to 2 cm).
+- **Even at 1 cm, the result cannot be said to have converged with the grid.** The flow that returns seaward along the side wall still
+  becomes twice as fast from 2 to 1 cm. No grid finer than 1 cm was tried.
 - **Comparing water levels does not reveal that the grid is too coarse.** The differences from the measured levels off the bay (P2) and in
-  the inner channel (P7) are nearly the same on the three grids.
+  the inner channel (P7) are nearly the same on the four grids.
 - **Refining the grid does not bring everything closer to the experiment.** Of the ships from circle B, 3 % end in the inner channel in the
-  experiment, but in the computation the share grows as the grid is refined, to 39 % on the 2 cm grid. None of the ships from circles A
-  and B goes out to sea on any of the grids (23 and 34 % do in the experiment).
-- **The treatment of the side walls also changes where the ships go.** In the computation of the paper's authors, on a grid of the same 2 cm,
-  43 % of the ships from circle C go out to sea. To check this, a separate program was written with a finite-difference method of the same
-  kind, and particles of water were followed. An oblique side wall becomes a flight of steps on a square grid. Where these steps take
-  momentum from the flow, 36 % of the particles go out to sea, and where they do not, none does. The ends differ by only about 0.2 m: the
-  particles either cross the line or stop just short of it. ENCflow is close to the second treatment
+  experiment, but in the computation the share grows as the grid is refined, to 39 % on the 2 cm grid and 40–50 % on the 1 cm grid. None of
+  the ships from circles A and B goes out to sea on any of the grids (23 and 34 % do in the experiment).
+
+### The difference that remains on a finer grid
+
+- **The ships go out to sea one cycle later than in the experiment.** The 13 ships that went out to sea from circle C in the experiment all
+  did so in the second backwash, and so did the 6 ships in the computation of the paper's authors. On the 1 cm grid they go out in the third
+  backwash, at 46–60 s. Even if the share comes closer to that of the experiment, it does not mean that the flow is right.
+- **In the second inflow, just before that, the computed ships go back too far towards the shore.** The ships from C move 0.67 m towards the
+  shore in the experiment, but 1.0–1.1 m on every grid (0.59 m in the computation of the paper's authors). At about the same time (22–27 s),
+  the mean cross-shore velocity behind the breakwater (P6) is 13 cm/s seaward in the measurement, but 4–5 cm/s shoreward on every grid. The
+  pattern of the flow in the bay differs from that of the experiment.
+- **The reason is not known.** A separate program was written with a finite-difference method of the same kind as that of the paper's
+  authors, and particles of water were followed while the treatment of the side walls and the motion of the paddle (periods of 20–23 s)
+  were changed. In every run the particles from C go back 0.9–1.0 m towards the shore in the second inflow, and none goes out to sea in the
+  second backwash. One candidate is the motion of the paddle, which had to be assumed because the paper does not give it, but this could not
+  be confirmed.
+
+### Other conditions tried
+
+- **The treatment of the side walls also changes where the ships go.** An oblique side wall becomes a flight of steps on a square grid. In
+  the separate program on a 2 cm grid, where these steps take momentum from the flow, 36 % of the particles from circle C go out to sea,
+  near the end (56–59 s), and where they do not, none does. The ends differ by only about 0.2 m: the particles either cross the line or stop
+  just short of it. ENCflow is close to the second treatment
   ([Advection schemes](../../../docs/en/users_guide/advection.md#44-when-the-upwind-value-does-not-represent-the-entering-water-walls-dry-cells-boundaries),
   §4.4), and does not count the friction of side walls either. The momentum taken by the steps is a numerical effect set by the grid, not
   the friction of the walls in the experiment. Even if it brings the result closer to the experiment, it does not show that the flow has
@@ -336,11 +373,15 @@ one in Table 3 (0–30 s).
 - **With a paddle period of 20 s, the value of the paper, still none of the ships from the three circles goes out to sea.** The ships from
   C end at x = 6.15 m, closer to the shore than in the standard computation.
 
-What this result shows is that **a grid fine enough to represent eddies and the flow along the side walls is needed to compute whether a
-ship that does not run aground leaves the bay after several cycles**. Water levels that agree with measurements do not mean that ships go to
-the right places. Unless you have confirmed that halving the grid does not change where the ships go, do not use the computed share of ships
-that go out to sea as an estimate. For tsunamis in real harbors too, it has been pointed out that velocities need relatively fine grids and
-are harder to match than water levels[^lynett].
+### What this result shows
+
+**A grid fine enough to represent eddies and the flow along the side walls is needed to compute whether a ship that does not run aground
+leaves the bay after several cycles.** In the computations with ENCflow, the ships from C went out to sea only on the 1 cm grid, which
+divides the 3.6 m from the tip of the breakwater to the opposite side wall into 360 cells. Water levels that agree with measurements do not
+mean that ships go to the right places, and shares of destinations that agree do not mean that the motion on the way is right. Unless you
+have confirmed that halving the grid does not change where the ships go, do not use the computed share of ships that go out to sea as an
+estimate. For tsunamis in real harbors too, it has been pointed out that velocities need relatively fine grids and are harder to match than
+water levels[^lynett].
 
 ## Sensitivity
 
@@ -452,7 +493,8 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
 - **The scatter of the computation is smaller than the real uncertainty.** For ships that do not run aground, the computed destination is
   almost the same for any starting point nearby and any heading. The errors of the computed flow do not appear in `--trials`.
 - **On the 4 cm grid, eddies and the flow along the side walls come out too weak.** The share of the ships that go out to sea without
-  running aground is underestimated ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)). The friction of side walls is not included.
+  running aground is underestimated ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)). Even on a finer grid, the flow from the second
+  inflow on still differs from that of the experiment. The friction of side walls is not included.
 - **The formulas of the forces are for large ships.** The models of this experiment are small and outside the range of the formulas. In
   CASE-1 this matters less, because the ships follow the water. Before and after a ship runs aground, the size of the forces does affect
   its motion.
