@@ -158,8 +158,8 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "53531ccdc2c48073c57f54219d46077418e908927349c84c5aa50d4210834577",
-      "target_sha256": "b31fa55d794302adf3b81936249e2c5b4ed6bb3ce26dc53bbe0964f50e2814ef",
+      "source_sha256": "c7b9f07f95e7a17f9f4ac3a3f08b2ca1d75c40fa334b03280710e6cef520883f",
+      "target_sha256": "472589bfff1bb6a708883471a11a1086fb5266043f420d169da911b6e70413b1",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "87291b6bdcae97c998413f1c0128b01798cf23593514e46245a0820ab7802c60",
-      "target_sha256": "b9aecf0a0f763fec85cbf7ee518d957dc3dc622ade0073ee87110fe751d2b0c5",
+      "source_sha256": "debd6d4f5ad744e623bcf185b2d536a090918c40c44c018510f4be8bd0947f11",
+      "target_sha256": "54d9c45303a8e4a12ea52b054cbc08e82fdb3b97278f2a98cdd141305cfd51ed",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
