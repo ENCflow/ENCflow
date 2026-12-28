@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "cac6c8daccee6c645ddb62268bcde7129bbdafb1318472620f590028d568621a",
-      "target_sha256": "2375fc0ca1cdb9e1b7bb78024a0b67cb12c3fb08adcb4c06817ed1d48cc71206",
-      "reviewer": "Claude (Claude Code session; compared the changed paragraphs and table rows with the Japanese text and the computed values)",
+      "source_sha256": "99d06ba3fe57e1f380d203b5936589843564674577520b50644f1e5ef6502701",
+      "target_sha256": "d34031cfc749d6d73dc84c3fa1c57bb4d181e23216307a76c786ef81813c1b60",
+      "reviewer": "Claude (Claude Code session; the new paragraph on the start of a run was compared sentence by sentence with the Japanese text)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -6080,74 +6080,74 @@
     {
       "source": "examples/stratovolcano/README.md",
       "target": "examples/stratovolcano/en/README.md",
-      "source_sha256": "892fb5e81b82d841a44e601ce0c3705b05cc4c4d3c505b5d69a398db9672b89c",
-      "target_sha256": "d5db0f676fca2f0ad56e123747afc6493bb3930820eb2d14f2f6835c44a1a694",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "3c228f878f7c26642a743d8c8fdf7b71233ace1108e5fd34c22b43c45e0bf5b8",
+      "target_sha256": "64dff98ae1e20b2daeee6b61e0f1d829c79a4ef31e5fca5341f43b8c3d4670f7",
+      "reviewer": "Claude (Claude Code session; the changed values and sentences were compared line by line with the Japanese text and with the output of plot_results.py and plot_flow.py; figure links renamed in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/erosion.png",
-      "target": "examples/stratovolcano/en/figs/erosion.png",
-      "source_sha256": "10a36bd879206885dd53a0239c41c190aef92666b2734aa5d89035701084e2e0",
-      "target_sha256": "a59efa093564e6b434108870d7dc3fb24fa5ce9a117e61fb120e664233472497",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/stratovolcano/figs/erosion.webp",
+      "target": "examples/stratovolcano/en/figs/erosion.webp",
+      "source_sha256": "9ed96e7cb1ce250f3130f14e074b7cb94fa9d98bb64652751e628e01577b020b",
+      "target_sha256": "95892c92fc7d64f910476339f75074f7d4756d66ca7eb9536a62db42b947732e",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/flow.png",
-      "target": "examples/stratovolcano/en/figs/flow.png",
-      "source_sha256": "5f6a4daa48243439d4dcdae471d82a7d95d7c43f83261d6f13d28a60f8f87fd0",
-      "target_sha256": "3230cb88c1068981f90d73b0dc8c8ffabd5b41eea0d711bda94c8c7e30e28cc2",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/stratovolcano/figs/flow.webp",
+      "target": "examples/stratovolcano/en/figs/flow.webp",
+      "source_sha256": "8324ceb120bf1931796cf7c9c8322ab750749e9773036b23e6efdcb467f2e4b3",
+      "target_sha256": "7b9f6170d1fbfe5c253c50778c667947b320721915236a7df53843fc54940ad1",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/flow_temp.png",
-      "target": "examples/stratovolcano/en/figs/flow_temp.png",
-      "source_sha256": "865df9e5d7f05b77426be745c03126abf024d280c2807ee64bdb28117c3d2750",
-      "target_sha256": "16bfd304b903f32a00fdbf5ecd21a435a5cb62c9430b354f6824369225587045",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/stratovolcano/figs/flow_temp.webp",
+      "target": "examples/stratovolcano/en/figs/flow_temp.webp",
+      "source_sha256": "f697131cab108ec79fd48c015930a0430f9e7ea4930ead54d3a3fd455ef0aacf",
+      "target_sha256": "2490ce636cbe318648796614d2b73b859087585f334d6d292652404088eb0018",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/mechanism.png",
-      "target": "examples/stratovolcano/en/figs/mechanism.png",
-      "source_sha256": "83a5586833b8688be651796650f136b135cac0e8e08464bb4766e71e066399d5",
-      "target_sha256": "8c3aa0e522234f9a4b2bb6c7da485df740a23e181b368d65ab3144fc42233a66",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source": "examples/stratovolcano/figs/mechanism.svg",
+      "target": "examples/stratovolcano/en/figs/mechanism.svg",
+      "source_sha256": "20e2c581ba58b076cbe3ac2702868ac815fb44c5956a8e715bd2ae8aa748691b",
+      "target_sha256": "47ec4c0e4223e7758c878b3ce97eead0d0415799e7dd13605adf382af48d9883",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-03"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/section.png",
-      "target": "examples/stratovolcano/en/figs/section.png",
-      "source_sha256": "3f1b889008b6ad26b493fa651dfc673ad5d32d5f1c9891855de05498502cbaa2",
-      "target_sha256": "5bf97246c478efe9400ead3d13af994e3d5a8c1532943385ffd173b067139f4d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/stratovolcano/figs/section.webp",
+      "target": "examples/stratovolcano/en/figs/section.webp",
+      "source_sha256": "7fd7b752041d8bba0a610b192a87d6d562262dab76c8cf4debcfa8824438f776",
+      "target_sha256": "c6e37bb01bfe1292a91637bb7bc3f49fdc81d1af82ae92db209f5848f8780591",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/setup.png",
-      "target": "examples/stratovolcano/en/figs/setup.png",
-      "source_sha256": "1522467639bde0698d577841941ca8c3769884a9e9628a17090e73bc56b722ac",
-      "target_sha256": "9845373ef58345fe720e01cc741c4546be7444b6dd25ea25bc34015f5d90a8d1",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch; visual check)",
+      "source": "examples/stratovolcano/figs/setup.svg",
+      "target": "examples/stratovolcano/en/figs/setup.svg",
+      "source_sha256": "80d2d89fdc6984f5d48ec6bb3e0ea8be655fcb89232f2a0c6add8d1271e80947",
+      "target_sha256": "ab882b66354f2e5612838084f01a6ab81a078ec63848d6ba1328fe2a8c072efa",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-03"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/stratovolcano/figs/volcano.png",
-      "target": "examples/stratovolcano/en/figs/volcano.png",
-      "source_sha256": "a237719317559a1545d306dd6eeb4b4f844353f1c4744eaa7de6ff6d0634575d",
-      "target_sha256": "ef0c47f5cfe75a159f08e65156eeb189ff322210a15b50ae6b4eb267401ec20c",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/stratovolcano/figs/volcano.webp",
+      "target": "examples/stratovolcano/en/figs/volcano.webp",
+      "source_sha256": "7530bf3bb64fc5bc861a3689f2a973a6603aa2fd77a5b734b377ae261fd9fcf2",
+      "target_sha256": "c99391c7dc28f5907347f2ca06ac96715621954db3386f63ae81de9ae3699fca",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-28; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/street_washoff/README.md",

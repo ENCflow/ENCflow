@@ -135,6 +135,14 @@ default 9-point stencil (`creep_diagratio = 1/3`) and
 (`creep_diagratio = 0`); a setting beyond the limit stops at start-up, and the limit is printed as
 "creep stability dt limit".
 
+**The landform also advances `morfac` times faster while the flow is still settling at the start of a run.** When the velocity
+starts from 0, flows that are faster or shallower than the real ones move the bed while the flow accelerates, and the change may
+stay to the end. In trial runs of a steep straight channel (slope 1/143, `morfac = 20`), the bed at the free-outflow edge fell by
+1 mm (2 cm with `fluv_route = 0`) in about the first 5 minutes and stayed there after 20 hours of landform time. When the run
+started from the settled flow, the bed did not move ([test/fluvroute](../../../test/fluvroute/en/README.md)). If this matters, let the
+flow settle with the same settings and a tiny `morfac` (such as 1e-9), save the final state (`f_state_save = 1`), and start from it
+with `f_state_restore = 2` ([interruption and restart](restart.md#using-as-an-initial-condition-f_state_restore--2)).
+
 Event processes and coupled modules have the following restrictions.
 
 - Debris flow `f_debris` and the moving bed layer `f_bedslide` require `morfac = 1`.
