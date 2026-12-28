@@ -745,9 +745,9 @@ conveyance.
   [debris_fan](../../../examples/debris_fan/en/README.md) (valley floor 30 m
   wide, wall slope 0.7) is computed with 0, the sediment reaching the fan is
   smaller than in the computation with 3 by 4 % on the 2.5 m grid (floor
-  12 cells wide), 7 to 9 % at 5 m (6 cells), 10 to 11 % at 10 m (3 cells) and
+  12 cells wide), 8 to 11 % at 5 m (6 cells), 9 to 11 % at 10 m (3 cells) and
   30 % at 20 m (1.5 cells), the arrival at the fan apex is later by 0.4 s,
-  0.4 to 2.5 s, 2 to 8 s and 12 to 28 s, and at 40 m (a grid coarser than the
+  0.4 to 2.5 s, 3 to 8 s and 12 to 28 s, and at 40 m (a grid coarser than the
   valley floor) the debris flow cannot run down the valley. With 3, the
   sediment reaching the fan is within ±3 % of the 2.5 m value on grids of 10 m
   and finer. At 2.5 m the computations with 3, with 0 and with 4 neighbours

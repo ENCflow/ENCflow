@@ -358,17 +358,17 @@ Table 5 (where the substance dissolved in the ponding before the rain (10 mg/L) 
 
 | Outlets | Representation | initial mass kg | pumped out 24 h / 48 h | in the paddies 24 h / 48 h | percolated 48 h | on the surface 48 h | max concentration at the pumping station mg/L (time) | max concentration of the settlement flooding mg/L |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| N | representation B (Δx = 10 m) | 136.8 | 47 / 78 | 27 / 5 | 5 | 11 | 3.32(7.0 h) | 1.65 |
-| N | representation A (Δx = 30 m), one-way | 135.8 | 31 / 66 | 22 / 12 | 6 | 16 | 1.77(14.2 h) | 1.51 |
-| N | representation A (Δx = 30 m), two-way | 135.8 | 27 / 61 | 43 / 18 | 7 | 14 | 1.32(9.7 h) | 1.01 |
-| N | representation A (Δx = 30 m), two-way, catchment fraction | 135.8 | 32 / 64 | 40 / 17 | 6 | 12 | 1.82(9.8 h) | 1.25 |
+| N | representation B (Δx = 10 m) | 136.8 | 47 / 78 | 27 / 5 | 5 | 11 | 3.33(7.0 h) | 1.65 |
+| N | representation A (Δx = 30 m), one-way | 135.8 | 31 / 66 | 22 / 12 | 6 | 16 | 1.80(14.2 h) | 1.48 |
+| N | representation A (Δx = 30 m), two-way | 135.8 | 28 / 61 | 43 / 18 | 7 | 14 | 1.32(9.7 h) | 1.01 |
+| N | representation A (Δx = 30 m), two-way, catchment fraction | 135.8 | 32 / 64 | 40 / 17 | 6 | 12 | 1.81(9.8 h) | 1.22 |
 | D | representation B (Δx = 10 m) | 136.8 | 28 / 50 | 64 / 41 | 7 | 3 | 2.79(7.0 h) | — |
-| D | representation A (Δx = 30 m), one-way | 135.8 | 19 / 39 | 67 / 46 | 7 | 8 | 1.13(15.8 h) | — |
-| D | representation A (Δx = 30 m), two-way | 135.8 | 16 / 37 | 73 / 52 | 7 | 4 | 1.11(9.0 h) | 0.23 |
-| D | representation A (Δx = 30 m), two-way, catchment fraction | 135.8 | 21 / 39 | 70 / 51 | 7 | 4 | 1.30(9.8 h) | — |
+| D | representation A (Δx = 30 m), one-way | 135.8 | 19 / 39 | 67 / 46 | 7 | 8 | 1.14(15.8 h) | — |
+| D | representation A (Δx = 30 m), two-way | 135.8 | 16 / 37 | 73 / 52 | 7 | 4 | 1.12(8.8 h) | 0.21 |
+| D | representation A (Δx = 30 m), two-way, catchment fraction | 135.8 | 21 / 39 | 70 / 51 | 7 | 3 | 1.30(9.8 h) | — |
 
 - **Paddy-field dams keep the substance in the fields longer**: the share pumped out by 48 h falls from 78 % for N to
-  50 % for D in representation B. It also falls from 61–66 % to 37–39 % in representation A, and the drop (24–28
+  50 % for D in representation B. It also falls from 61–66 % to 37–39 % in representation A, and the drop (25–28
   points) is about the same in both representations.
 - **Representation A gives a smaller and later export and concentration peak**: the share pumped out by 48 h is 11–17
   points smaller than in representation B, and the maximum concentration at the pumping station is 40–60 % of that of
@@ -379,15 +379,15 @@ Table 5 (where the substance dissolved in the ponding before the rain (10 mg/L) 
     part, and flows over the surface of the 30 m cells to the channel cells (the small drains are not represented).
 - **In representation B, water passing through the plots flushes them**: with normal outlets (N), the rain on the farm
   roads that enters a plot over the levees passes through it and leaves by the outlet. At 24 h the concentration of the
-  plots ranges widely from 0.004 to 1.08 mg/L, and 5 % of the substance remains in the plots at 48 h (12–18 % in
+  plots ranges widely from 0.008 to 1.08 mg/L, and 5 % of the substance remains in the plots at 48 h (12–18 % in
   representation A).
   - Paddy-field dams (D) throttle the outflow, so less water passes through, and the concentration of the plots at 24 h is
-    0.33 to 1.00 mg/L.
+    0.35 to 1.01 mg/L.
   - A tank of representation A has one concentration per cell and class and mixes at once with the water that enters it
     (fully mixed). The catchment fraction (A30_*2c) brings the maximum concentration at the pumping station a little
     closer to representation B, but most of the difference remains.
 - **The flood water of the settlement also carries the substance of the paddy fields**: when the settlement is flooded in
-  N, the concentration of the flood water reaches 1.65 mg/L in representation B and 1.01–1.51 mg/L in representation A,
+  N, the concentration of the flood water reaches 1.65 mg/L in representation B and 1.01–1.48 mg/L in representation A,
   because the water overflowing the main drain contains the substance that left the paddy fields.
 
 ## Hints for using representation A on coarse grids

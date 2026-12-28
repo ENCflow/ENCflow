@@ -663,11 +663,12 @@ Limits:
 - Where the lateral spreading of a deposit is decided by the flow (momentum
   and pressure), as on a debris-flow fan, the numerical diffusion of the
   scalar hardly changes the spreading. In
-  [examples/debris_fan](../../../examples/debris_fan/en/README.md), switching
-  back to `f_scalar_scheme = 1` changes the spreading of the fan by only
-  0.8 % (what changes is the sharpness of the concentration, lowering the
-  largest deposit thickness by about 10 %), and the 8-neighbour spreading does
-  not depend on the grid, so it is not numerical diffusion.
+  [examples/debris_fan](../../../examples/debris_fan/en/README.md), first-order
+  upwind without the rearranged discharge (`f_scalar_flux = 0`,
+  `f_scalar_scheme = 1`) changes the spreading of the fan by only 0.5 % (what
+  changes is the sharpness of the concentration, lowering the largest deposit
+  thickness by about 20 %). The 8-neighbour spreading is not proportional to
+  the grid spacing either, which also shows that it is not numerical diffusion.
 
 <a id="momentum"></a>
 
@@ -1026,9 +1027,10 @@ with a limiter.
   [Lava flows](lavaflow.md), [Glaciers](glacier.md), developer.md §99). How the diagonal share d is chosen for each
   process is summarised in [choosing the diagonal share d](diagratio.md).
 - **The difference in spreading between 8 and 4 neighbours**: the lateral
-  spreading of a debris-flow fan is larger with 8 neighbours, but it depends
-  neither on the grid nor on the direction of the valley, so it is not
-  numerical diffusion
+  spreading of a debris-flow fan is larger with 8 neighbours on coarse grids,
+  but the two agree as the grid is refined. The spreading with 8 neighbours is
+  not proportional to the grid spacing and hardly changes when the numerical
+  diffusion of the scalar is made stronger, so it is not numerical diffusion
   ([examples/debris_fan](../../../examples/debris_fan/en/README.md)).
 - **Reassignment of passage widths**: the rules that hand diagonal passage
   widths blocked by walls or dry banks back to the open directions are a

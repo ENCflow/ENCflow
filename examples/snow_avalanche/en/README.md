@@ -474,7 +474,7 @@ grid-wide channels correctly
 with a flat floor and steep walls, or where the flow is a few cells wide or less, keep the default: without the
 reassignment the passage width of the rows touching the valley walls is not handed back, and the flow comes out
 slower and smaller (in the debris-flow example [debris_fan](../../debris_fan/en/README.md), the sediment
-reaching the fan decreases by 7 to 9 % on the 5 m grid without the reassignment).
+reaching the fan decreases by 8 to 11 % on the 5 m grid without the reassignment).
 
 | Case | Track snow | Gully direction | Reassignment of openings | Arrival at the gully mouth (s) | Maximum speed in the gully (m/s) | Maximum flow depth in the gully (m) | Tip of the deposit, s (m) | Deposit area (10³ m²) |
 |---|---|---|---|---:|---:|---:|---:|---:|

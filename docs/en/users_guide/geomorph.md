@@ -1882,7 +1882,7 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   ([Limestone dissolution](#limestone-dissolution-f_dissol)), and the uphill-step cap `fluv_stepcap` treats a diagonal
   edge as a step at 1/√2 of the slope of an axis edge ([explanation §3](sediment.md#bed-update-exner-equation)). For the
   runout and deposits of debris flows, with 8 neighbours the differences among grids of 10 to 2.5 m and three valley
-  orientations stay within ±8 % of the reference, and with 4 neighbours the difference due to the valley orientation is
+  orientations stay within ±10 % of the reference, and with 4 neighbours the difference due to the valley orientation is
   more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
