@@ -158,8 +158,8 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "b83e9483526d7a54fad5306923c57a22395617636b2e1394831d7d3a4ba88013",
-      "target_sha256": "c4c8477263dd004c7e4158bb18040c6a9d3a85b9e9170558b7860bb94c191bfe",
+      "source_sha256": "53531ccdc2c48073c57f54219d46077418e908927349c84c5aa50d4210834577",
+      "target_sha256": "b31fa55d794302adf3b81936249e2c5b4ed6bb3ce26dc53bbe0964f50e2814ef",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
@@ -563,20 +563,20 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "96f40a6c35b6f82141378c5543d644fa0c66454dd6519c245a7fc11b01f4edb4",
-      "target_sha256": "d8ff0016f86a2f468a575c22d48742e8e52074bd91b63346aebefdb55e7ac1a5",
-      "reviewer": "Claude (AI assistant); compared the changed parts: which of the two representations of a cutoff wall to use, what the raised base cannot do, and the link to the new verification case",
+      "source_sha256": "93ac9c2e8d59b0099e7d7e4183a67742d6a3bcb56ea0817a7ea9c587ab3d1e92",
+      "target_sha256": "851e8092523e73c3ae3495624c6868628a2f66cb7c302a1ec81b3b40154585f8",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "72cc7e821cf2b15345b5be537491e666fe6df5fb9ee228f56f027a7af5aa91b3",
-      "target_sha256": "1dfab7285ec07283a908954601c4a16b99a757926b8a1a2b3340a6cee0bc0b8f",
+      "source_sha256": "1860f07f8c143ef0424639fd9b238830c95fbef41fc295b7e96be83e6cc03a5e",
+      "target_sha256": "d404c011ca6575982adc07d67b95f1f83573f61fed1bac7b43a4178bca55cef2",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -3866,56 +3866,56 @@
     {
       "source": "examples/estuary_barrage/README.md",
       "target": "examples/estuary_barrage/en/README.md",
-      "source_sha256": "87064d7af914a0a7b01ed6c000c76464879174ac386c270a6a0d93ff6f4e18e3",
-      "target_sha256": "1ea3766e54e4fdf64347847d643abf6a2fc039094c28100c258e416e7c7222b7",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "6a17d7be218b54f78aeed21f4f9ad23a4060ac4fe3de8eebc3bf0b15fdc1d30d",
+      "target_sha256": "3f7ed13121984b56140bd07f996af2228b4ad81d02cc015e0bd09b49a3ceba94",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/estuary_barrage/figs/cross.png",
       "target": "examples/estuary_barrage/en/figs/cross.png",
-      "source_sha256": "1c6d00262b084ac19f18395d18032a15c2dc6dfcc7c9eed9b33ad9cd2cca8619",
-      "target_sha256": "763153c72432d0c56793618950df0a398f78af185b1cceb0dc32b3e573df6408",
-      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
+      "source_sha256": "a27b1a15a891d6cde483d3ed7f8e9833388f74627114fbc2b0a5d76677dbdc01",
+      "target_sha256": "d541396fbb217ec8e8af24c4d2359094172ba3edb004a5e36c2365bcee5324e5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/estuary_barrage/figs/mechanism.png",
       "target": "examples/estuary_barrage/en/figs/mechanism.png",
-      "source_sha256": "6b3a5fdf382882eebdf799484ec85e5aae673bb8d8daaf22ba0c33548cba89dd",
-      "target_sha256": "b2c8d508797e70cc59680820f17155bf1981c4385d504c3db4d5fcc7f948c397",
-      "reviewer": "Claude (Claude Code session; example reruns with f_opening_dynamic default 3)",
+      "source_sha256": "96aef52688ffe286ea50513adea7a956fc231fa556cbe4e7457bd2ec8aef2a7c",
+      "target_sha256": "05a18fe283aba11dbd9a18b859296b23c95cc1d7ffaed7857d6999ae21625437",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-10-31"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/estuary_barrage/figs/plan.png",
       "target": "examples/estuary_barrage/en/figs/plan.png",
-      "source_sha256": "6172f4d01b18ea1b95da4c945e6b9f10f3b4f850683c23204ead554ad28a5b97",
-      "target_sha256": "1c3d64e95c79aaf765641d434b77a9b6abf0d0caa735cd2652806b60f1409de6",
-      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
+      "source_sha256": "73fea4162b8e15f92f28eb990953ec275781897aa0ece96f1a0f36829ee8df65",
+      "target_sha256": "401f457b52e1c0c4616498969ad11ec4fa653bab17f0b8707bcbf5efdcf6a983",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/estuary_barrage/figs/profile.png",
       "target": "examples/estuary_barrage/en/figs/profile.png",
-      "source_sha256": "9227aa49c8636a26b86d5d5912b1d13a866c7135850f8c7da526c3ce6f08ec82",
-      "target_sha256": "0347c13e501a074399dd9441f939e62e46e2ef3c9497623abf1acbe8a02a8251",
-      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
+      "source_sha256": "c2976d0d71118aa31131b7dcf2d4ecc546d8d206d6b6c037821b754389050b9d",
+      "target_sha256": "894e45a855fc2c6e783abc4de7add0a260b6c68a403118d696d3d0d5dc4eb05c",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/estuary_barrage/figs/series.png",
       "target": "examples/estuary_barrage/en/figs/series.png",
-      "source_sha256": "8aad4dfa0a87352ae336085dc7adcc58e68639001b3f117377aa47dc50195d9f",
-      "target_sha256": "7330aedd0dc92825004b2dd65d3ba31ec93ae1cf89fcd6839b38b0340e7c2751",
-      "reviewer": "Claude (AI assistant) — compared with the Japanese source after rerunning estuary_barrage with the salt-layer load head (developer.md §151)",
+      "source_sha256": "3da899666eb2634e9502b11db3ef02a52b726afb2a0131b77b8497eed9fd6377",
+      "target_sha256": "484c25cf5151be38a9da3aa394451e814c83a3481bb122cf3957a2ebf44d91db",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/estuary_barrage/figs/setup.png",
