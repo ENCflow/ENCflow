@@ -217,7 +217,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [bmi_nest/](bmi_nest/) | BMI の多格子公開(grid id・修飾名)。Python からの恒等・再 initialize・同値 set、bmi-tester | BMI・ネスティング | 一致(Python)・bmi-tester |
 | [bmi_vars/](bmi_vars/) | 機能依存の BMI 変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値と違う値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
 | [bmi_dam/](bmi_dam/) | ダムの量の BMI 公開と外部運転で、外から与えた放流量が時系列のダムと全行一致し、見本の制御器と体積保存が成り立つこと(§133) | BMI・構造物(ダム) f_dam_mode = 6 | 一致(Python)・解析・bmi-tester |
-| [bmi_drift/](bmi_drift/) | BMI の見本で 1 個ずつ動かす四角い物体の、水からの遅れ・摩擦で止まる距離・衝突・流れへの反作用が、理論値に合うこと(§258) | BMI・漂流の見本 bmi/python/drift_bodies.py | 解析 |
+| [bmi_drift/](bmi_drift/) | BMI の見本で 1 個ずつ動かす箱と船の、水からの遅れ・摩擦・衝突・船が流れから受ける力・係留索の張力が、理論値と設計基準の計算例に合うこと(§258・§261) | BMI・漂流の見本 bmi/python/drift_bodies.py・drift_ships.py | 解析 |
 | **入出力** | | | |
 | [gtif/](gtif/) | GeoTIFF の読み書きで、型・圧縮・配置・座標系の異なる 33 ファイルの値とメタ情報、書き出したファイルの読み直しが期待値と一致すること | GeoTIFF | 単体テスト |
 | [river_flowline/](river_flowline/) | 河道マスクを標高の落水線に載せ直す前処理で、秩父の 4 つの格子の載せ直し済みのマスクをバイト一致で作り直せること | 前処理 utils/river_flowline | 単体テスト |

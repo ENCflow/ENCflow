@@ -82,7 +82,7 @@ An overview of what has been compared.
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
-| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees, lag and collisions of boxes moved one by one | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami |
+| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees, lag, collisions and mooring lines of boxes and ships moved one by one | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami, models of a ship moored in the back-and-forth flow of a tsunami and of ships adrift in a bay |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, dispersion in a river and mixing across it, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field), spreading of a dye in a large river (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
@@ -536,8 +536,12 @@ together with branches and leaves, but give too low a rise for jams packed as a 
 Compared with a wave-basin experiment of boxes carried by a tsunami, the debris arrives earlier than the boxes while they move onshore (the
 inertia of the bodies is not included) and moves at almost the same speed while they return offshore. When the boxes are moved one by one
 through the external coupling (BMI), the motion onshore agrees, but the width of the sideways spreading and the motion back offshore do not.
-How much wood is captured, the loss of clogged culverts, the way trees fall, the movement of driftwood, and the movement of debris in the
-field have been compared with neither experiments nor observations.
+When a ship moored to a pier is moved in the same way, whether the tension of a line exceeds its breaking load mostly agrees with a model
+test, but the tensions are too small. Compared with a model experiment of a group of ships adrift in a bay, the destinations show the same
+tendency in shallow water, where ships run aground. In deeper water, where no ship runs aground, far too few ships go out to sea (the debris
+model gives the same shortfall). A finer grid reduces the shortfall, but the ships then go out to sea too late. How much wood is captured, the loss of
+clogged culverts, the way trees fall, the movement of driftwood, and the movement of debris and ships in the field have been compared with
+neither experiments nor observations.
 
 ### Compared with analytical solutions and theory
 
@@ -547,6 +551,7 @@ field have been compared with neither experiments nor observations.
 | Discharge of a culvert clogged by driftwood | Discharge law including the loss | Within 0.04–0.11 % | [test/driftwood](../../test/driftwood/en/README.md) |
 | Where and when trees are lost by scour or by the force of the flow | Formulas of the root depth, the root strength and the moment of the flow | The places agree, the times agree within one step (5 s), and so does the volume handed to the driftwood. The formulas themselves are not compared with experiments | [test/vegloss](../../test/vegloss/en/README.md) |
 | Lag, friction and collisions of boxes moved one by one (BMI sample) | Solutions of the equation of motion, total hydrostatic force, conservation of momentum | The lag behind the flow agrees within 0.1–0.4 %. When the drag is returned to the flow, the momentum lost by the water is 0.92–1.00 times its impulse | [test/bmi_drift](../../test/bmi_drift/en/README.md) |
+| Forces and mooring lines of ships moved one by one (BMI sample) | Worked examples of design criteria, solutions of the equation of motion, stretch and tension of the lines | The force of the flow is within 0.3 % of the worked examples. The periods of a moored ship and the speed of a ship driven by a side wind are within 0.01 %, and lines part within two time steps | [test/bmi_drift](../../test/bmi_drift/en/README.md) |
 
 ### Compared with experiments and field observations
 
@@ -556,9 +561,12 @@ field have been compared with neither experiments nor observations.
 | Backwater of a driftwood jam formed by arriving wood | 41 points of flume tests of the same study (read from a figure) | For the 11 points with branches and leaves, the ratio with the default coefficients is 0.86–1.21 | For the 30 points with logs only, the median ratio with the default coefficients is 1.75 (a drag coefficient of 0.3 fits). The more wood, the more the computation exceeds the measurements | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
 | Groups of boxes carried by a tsunami | Wave-basin experiment at about 1:20 with 1, 4 and 9 boxes (Rueben et al. 2014) | Without boxes, the front arrives within 0.3 s. The speed of the boxes returning offshore is within 0.03 m/s of the computed water on average | Moving onshore, the debris arrives 0.9–2.5 s earlier than the boxes (no inertia). Neither the difference by the number of boxes nor the sideways spreading appears | [tsunami_debris](../../examples/tsunami_debris/en/README.md) |
 | Boxes carried by a tsunami, moved one by one (BMI sample) | The same wave-basin experiment: 1, 4 and 9 boxes, and 4 boxes with a fixed box | The error of the mean position onshore is 0.2 m (0.3–0.5 m with other settings of the flow), and more boxes are slower as measured (coefficients from the literature, layouts without the fixed box) | The sideways spreading is 40–70 % of the measured one and depends on the grid. The position after the return is off by −0.8 to +2.6 m at 57 s. Around the fixed box, the positions of single boxes are off by 1.5–1.9 m | [tsunami_debris](../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi) |
+| Ship moored in the flow of a tsunami (BMI sample) | 26 tests of a 1:50 model ship, moored to a pier with eight lines, in a back-and-forth flow (Yoneyama et al. 2010) | Whether a tension exceeds the breaking load agrees in 25 of the 26 tests (force coefficients from design criteria, not fitted) | With the flow oblique or from the side, the tensions are 0.47–0.93 times and the motion away from the pier 0.58–0.85 times the measured ones. The fore-and-aft swing is 0.85–1.8 times, depending on the curve of the lines | [moored_ship](../../examples/moored_ship/en/README.md) |
+| Group of ships carried by a tsunami (BMI sample) | Experiment with nine ships afloat in a 1:100 model of a bay, two water depths with 30 trials each (Heo et al. 2015) | In the shallow case, where ships run aground, 11, 0 and 59 % of the ships from three places go out to sea (14, 0 and 60 % in the experiment) | In the deep case, where no ship runs aground, none goes out to sea (23, 34 and 93 % do in the experiment; on a 1 cm grid most from the third place do, but one cycle late). The shares of the 270 ships depend on where they start; the mean difference is 4.7–33 points | [drifting_ships](../../examples/drifting_ships/en/README.md) |
+| Group of ships carried by a tsunami (debris model, with the ships replaced by an amount of debris) | The same experiment in a model bay | In the shallow case, 0, 0 and 35 % of the debris from the three places goes out to sea (14, 0 and 60 % in the experiment) | In the deep case 1, 0 and 0 % does, far below the 23, 34 and 93 % of the experiment (as with the ships moved one by one). In the backwash of the shallow case, ships keep moving seaward by their momentum, while the debris slows down with the water | [drifting_ships](../../examples/drifting_ships/en/README.md#difference-from-the-debris-model) |
 
-Comparisons with experiments in which wood jams at bridges, with surveys of flood and tsunami debris, and with surveys of trees lost from
-coastal forests are still missing.
+Comparisons with experiments in which wood jams at bridges, with surveys of flood and tsunami debris, with records of ships carried by
+tsunamis, and with surveys of trees lost from coastal forests are still missing.
 
 ### Compared with neither
 
