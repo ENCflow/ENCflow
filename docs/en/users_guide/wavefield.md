@@ -74,11 +74,12 @@ The longshore transport of fn_wave cannot be combined with the sediment transpor
 (`f_wfsed`) or with the wave-driven flow (`wf_flow` ≥ 1) (the run stops at the start: the CERC rate
 already includes the transport by the wave-driven longshore current, so the same transport would be
 counted twice). With the same river, sediment supply and waves, the two give different shorelines
-(stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave a plain
-whose front is nearly parallel to the wave crests grows on the updrift side of the mouth; with f_wfsed
-the sand first moves to the downdrift side, no such plain forms, and the emerged land is only 30 % of
-that with fn_wave). The land formed with f_wfsed depends on the coefficients of the swash-zone
-transport, so when discussing the shoreline planform, read it alongside the fn_wave result.
+(stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave the front of the
+sand platform becomes a straight line nearly parallel to the wave crests, and a spit grows from its
+downdrift end; with f_wfsed the sand first moves to the downdrift side, neither such a front nor a spit
+forms, and the emerged land is only 45 % of that with fn_wave). The land formed with f_wfsed depends on
+the coefficients of the swash-zone transport, so when discussing the shoreline planform, read it
+alongside the fn_wave result.
 
 ## Trying it out (minimal input)
 

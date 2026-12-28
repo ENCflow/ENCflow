@@ -9,7 +9,8 @@
 !   (W_b = max(h_b/S, Δx)。S = 局所の海底勾配)に直し、岸平行の流束ベクトル
 !   q⃗ = q t̂ を両セル平均で 8 方向のエッジへ射影して掃流砂と同じエッジ流束
 !   (gm%wrk%q → apply_edge_flux: 供給量制限・保存則)に乗せる。掃流砂の 1 エッジ・
-!   1 更新の変動の上限 fluv_dzmax は掛けない(§177.4)。
+!   1 更新の変動の上限 fluv_dzmax は掛けない(§177.4)。wave_lsm > 0 では、平滑化の
+!   長さより小さい凹凸を均す局所勾配項 |q| β ∇(h − h_s) を加える(§84.15・§261)。
 !   波は解かない: 伝播・屈折・砕波は「岸平行等深線」の仮定で沖波の式に内包。
 !
 !   露出度(遮蔽の簡易扱い): 砕波帯より深い湿潤セル(h > h_b/γ)を源とし、波の
@@ -413,8 +414,9 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
         ax = ((s%h(ip,j) - gm%wav%hs(ip,j)) - (s%h(im,j) - gm%wav%hs(im,j))) / (real(ip - im) * dx)
         ay = ((s%h(i,jp) - gm%wav%hs(i,jp)) - (s%h(i,jm) - gm%wav%hs(i,jm))) / (real(jp - jm) * dy)
       end if
-      gm%wav%qx(i,j) = q * (tx + bslp * ax)
-      gm%wav%qy(i,j) = q * (ty + bslp * ay)
+      ! 局所勾配項は漂砂の向き(q の符号)によらず穴へ押すので |q| に比例させる: q t̂ + |q| β ∇a(§261)
+      gm%wav%qx(i,j) = q * (tx + sign(bslp, q) * ax)
+      gm%wav%qy(i,j) = q * (ty + sign(bslp, q) * ay)
       nact = nact + 1
     end do
   end do

@@ -1009,13 +1009,19 @@ the growing wavelength is the smoothing cut-off, so the cell-radius kernel lines
 up bars at the grid spacing. With σ given as a length of 2Δx or more the cut-off
 no longer depends on the grid and the straight-shoreline linear theory is
 roughly reproduced ([test/wave_shore](../../../test/wave_shore/en/README.md): with σ = 2Δx the low-angle decay rate is 1.03 and
-the high-angle growth rate 0.77 of theory, the latter slowing to 0.52 in the second
-2.5 h; grid-scale power 27 % → 4 %). Use
+the high-angle growth rate 0.80 of theory, the latter slowing to 0.56 in the second
+2.5 h; grid-scale power 27 % → 5 %). Use
 2Δx up to about a quarter of the surf-zone width W_b. Irregularities shorter than
-σ are smoothed by the local slope term β (`wave_bslp`, default 5). When the drift goes to
-the left as seen facing the sea, however, this term works the wrong way and makes the
-irregularities grow, so set `wave_bslp = 0` there ([trial calculation of longshore
-drift](coastal_sediment.md#encflow)).
+σ are smoothed by the local slope term (coefficient β = `wave_bslp`, default 5; ENCflow's
+own). It adds $`\beta\lvert q\rvert\nabla(h - h_s)`$ ($`h_s`$ is the smoothed depth) to the
+longshore flux q and pushes sand to places deeper than their surroundings. The side to push to
+does not depend on the direction of the drift, so a coast mirrored east to west gives the
+mirror image (checked in test/wave_shore; for the difference from earlier versions see
+[§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)). The gradient is
+taken between the two neighbouring cells, so the term does not act on bumps in every other cell
+(a wavelength of two cells). Bumps of this width remain on the shallow platform of a delta, where
+sediment accumulates fast (in stage 4 of the example [delta](../../../examples/delta/en/README.md)
+the rms difference from the surrounding mean is 0.2–0.3 m).
 
 **Shadowing by submerged bars (`f_wave_shadow`)** reduces longshore transport
 on the beach in the lee of a bar (mouth bar, lobe, breakwater). A wave that has
@@ -1025,8 +1031,8 @@ lee column (inner beach included) is reduced by (h_c/h_trough)^{5/2}
 breakwater in one-line models). Diffraction is not represented, so sand piles at
 the updrift edge of the lee rather than at its centre, and the downdrift side
 erodes. In the submerged breakwater case of test/wave_shore the bed change at
-the lee centre drops to 0.21 times, the deposition at the updrift edge rises 2.2× and the
-downdrift erosion 2.4×. The test uses the depth steps of the grid, so bars and
+the lee centre drops to 0.23 times, the deposition at the updrift edge rises 2.3× and the
+downdrift erosion 2.5×. The test uses the depth steps of the grid, so bars and
 holes shorter than σ also shadow weakly (developer.md §84.15).
 
 **`wave_vmax` is required at river mouths with a mobile bed**: once the
@@ -2224,7 +2230,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit (to round-off), lowering by static armouring and decay rate of the fines (0.19 %), outflow by eqs. (31) and (32) (0.08 %), balance of each class (1e-15 to 1e-14 of the stock) |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit (to round-off), balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment agrees with the formula and the given data to round-off, totals conserved in alternating runs |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
-| [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
+| [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.80 of the linear theory (0.56 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.23 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
 | [test/scalarflux](../../../test/scalarflux/en/README.md) | rearranging the discharge that carries the sand (f_scalar_flux), the dispersion of suspended sediment (susp_disp_t) (§4) | the bed of a trench along the flow stays within 0.03 mm (without the rearrangement it deepens by 0.08 to 0.12 m in 3 minutes); the strength of the mixing across the flow is 0.9995 times the theory |
@@ -2261,6 +2267,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-28 | The local slope term (`wave_bslp`) of the wave-driven longshore transport (`fn_wave`) smooths irregularities smaller than the smoothing length whichever way the sand moves (§3) | Runs with `wave_lsm` > 0 and `wave_bslp` > 0 (the default) that have places where the sand moves to the left as seen facing the sea. Until then the term made irregularities grow there (in a trial calculation of a straight beach under offshore waves 1 m high for half a day, the bed, which should hardly change, changed by up to 2.3 m; now by 0.33 m, close to the 0.36 m when the sand moves to the right). In stage 4 of the example delta, the front of the sand platform became straight (until about 1200 h), a spit grew from its northern end, and the area of the land at 1500 h changed from 31.2 to 20.6×10³ m². Runs with `wave_lsm = 0` do not change | | §261 |
 | 2026-12-24 | The fixation surface of inner bars (`f_fixation`) moves with the displacement of the prescribed bed motion (`fn_bedmotion`) (§3) | Runs that combine the fixation with a prescribed bed motion in which submerged cells subside by more than `fix_dzreset` (default 0.1 m). Until then the subsidence was counted as erosion, and the fixation degree of submerged fixed cells returned to 0 although nothing had been eroded (in configuration sub of test/fixation the fixation degree of the submerged bar was 0; now its mean is 0.838, as in the run without the subsidence). Dry cells and uplifts do not change | | §219 |
 | 2026-12-23 | At the edges of a seawall (`fn_seawall`, `seawall0`), sediment that moves along the bed (bed load, bank erosion, longshore and swash-zone transport by waves) stops, as at the levees of channels (§3) | Runs that combine a seawall with these processes. Until then the sediment passed the wall by the same formula as without a wall wherever the water level was above the ground behind the wall, even with no water flowing over the crest (in the bed-load configuration of test/wallsed the sediment on the landward side grew by 131 m³; now by 0). In the example tsunami_deposit, where a tsunami overtops the levee, the sand deposited on the lowland differs by 0.2 % or less | | §207 |
 | 2026-12-20 | The default way of measuring the free-face height in the window version of rockfall becomes the drop within the disc of radius r_c (default of `rf_iso` 1 → 2; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with the window version (`rf_rc` > 0) of rockfall (`f_rockfall`). Before, the drops to the window cells were converted to the distance r_c, and on a convex shoulder that steepens outward a slope descending diagonally read too high (on the plateau with a convex shoulder of test/rockfall, the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes; with the disc they differ by at most 0.16 m with direction). On the window version of the plateau of test/rockfall, the volume moved by rockfall goes from 2358.92 to 2371.45 m³ and the plateau top (z ≥ 9.5 m) from 225 to 221 cells. The neighbour version (`rf_rc` = 0) does not change | `rf_iso = 1` | §197.12 |

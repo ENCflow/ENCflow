@@ -6,16 +6,18 @@
 
 This case checks the mechanism that drives longshore transport from the shoreline orientation in the surf zone with the
 offshore waves as given forcing (`fn_wave`), using a sinusoidal shoreline perturbation on a beach of uniform slope. With
-7 configurations it checks that the perturbation decays under low-angle waves (α = 20°) at the rate of the linear theory
+9 configurations it checks that the perturbation decays under low-angle waves (α = 20°) at the rate of the linear theory
 of Ashton & Murray (2006) and grows under high-angle waves (α = 60°), that the shoreline smoothing length `wave_lsm`
 suppresses grid-width bars, that the partial shadowing of a submerged breakwater (`f_wave_shadow`) makes the lee beach
-rest, and that the computation does not change when the process is disabled. The mechanism is described in the chapter
+rest, that the computation does not change when the process is disabled, and that swapping the direction of the drift
+between right and left only swaps right and left in the result. The mechanism is described in the chapter
 [wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave).
 
 Over 5 morphological hours, the amplitude of the low-angle perturbation falls 6.00 → 3.10 → 1.51 m, and the measured
-decay rate is 1.03 times the theory. The high-angle amplitude grows 6.00 → 10.25 → 13.38 m, but the growth rate is
-0.77 times the theory, and over the second 2.5 h alone it slows to 0.52 times (derived). The bed change in the centre of
-the breakwater's lee is 0.21 times that without shadowing.
+decay rate is 1.03 times the theory. The high-angle amplitude grows 6.00 → 10.24 → 13.67 m, but the growth rate is
+0.80 times the theory, and over the second 2.5 h alone it slows to 0.56 times (derived). The bed change in the centre of
+the breakwater's lee is 0.23 times that without shadowing. With the terrain and the waves mirrored east to west, the bed
+elevation agrees with the mirror image to the last output digit (1e-4 m).
 
 **Contents**
 
@@ -39,19 +41,20 @@ lines are the ends of the measurement section x = 200–600 m, and the arrows ar
 breakwater, the dotted boxes are the 3 areas of criterion 5, and the arrow at the top right is the direction of
 longshore transport (west). (c) Cross-shore section at x = 400 m. The fill is the bar bathymetry, the dashed line the
 beach without the breakwater (the same as the low section at x = 400 m), and the yellow band the surf zone (the 43 m
-wide strip where the depth is at most the breaking depth $`h_b`$).
+wide strip where the depth is at most the breaking depth $`h_b`$). The small beach of right and left is drawn in
+Figure 4 (a) and (b), under the results.
 
 | Item | Value |
 |---|---|
-| Domain | 800 m × 240 m (320 × 96 cells, Δx = 2.5 m). Walls on all four edges (closed) |
-| Bathymetry | $`z = -0.02\,(y - 20 - \eta_0)`$, $`\eta_0 = 6 \sin(2\pi x/200)`$ m. y is the distance from the north edge; the bed deepens southward (about 4.4 m at the south edge). Soil depth 10 m |
+| Domain | 800 m × 240 m (320 × 96 cells, Δx = 2.5 m). right and left: 200 m × 100 m (80 × 40 cells, same Δx). Walls on all four edges (closed) |
+| Bathymetry | $`z = -0.02\,(y - 20 - \eta_0)`$, $`\eta_0 = 6 \sin(2\pi x/200)`$ m. y is the distance from the north edge; the bed deepens southward (about 4.4 m at the south edge). right has one wavelength of the same perturbation (x = 0–200 m), and left is that terrain mirrored east to west. Soil depth 10 m |
 | Breakwater (bar, bar0) | Off the straight shoreline ($`\eta_0 = 0`$), x = 350–450 m, y = 45–55 m (25–35 m from the shoreline). Crest depth 0.2 m, soil depth 0 (non-erodible) |
 | Initial state | Still water at level 0 (`f_htype = 2`). The 2560 cells (8 rows' worth) north of the shoreline are dry (derived) |
-| Hydraulics | Manning n = 0.025, dt = 0.15 s, 3600 s of flow. The flow is the weak one caused by the bed change (the maximum speed on screen is 0.12 m/s or less) |
+| Hydraulics | Manning n = 0.025, dt = 0.15 s, 3600 s of flow (900 s for right and left). The flow is the weak one caused by the bed change (the maximum speed on screen is 0.12 m/s or less) |
 | Bed load | `f_fluvial = 1` (`f_qbform = 1`, d = 0.5 mm, τ*c = 0.05, λ = 0.4, s = 1.65, `fluv_dzmax` = 0.05 m). A prerequisite for the longshore transport to ride on the bed-load edge fluxes (required by `fn_wave`) |
-| Morphological time | `dt_geomorph` = 1 s, `morfac` = 5. 3600 s of flow = 5 morphological hours |
+| Morphological time | `dt_geomorph` = 1 s, `morfac` = 5. 3600 s of flow = 5 morphological hours (1.25 h for right and left) |
 | Waves | Offshore H₀ = 0.5 m, T = 5 s, K₂ = 0.34, γ = 0.78 (defaults). Direction in the configuration table. `wave_lsm` = 5 m (= 2Δx), `wave_bslp` = 5 |
-| Output | Z, H and Sd at 0, 1800 and 3600 s (morphological 0, 2.5 and 5 h). Z has 4 decimals |
+| Output | Z, H and Sd at 0, 1800 and 3600 s (morphological 0, 2.5 and 5 h); at 0 and 900 s for right and left. Z has 4 decimals |
 
 | Configuration | Wave direction | Difference | Role | Criteria |
 |---|---|---|---|---|
@@ -62,6 +65,8 @@ wide strip where the depth is at most the breaking depth $`h_b`$).
 | bar0 | 110° (α = 20°) | Straight shoreline + breakwater, `f_wave_shadow` = 0 | Control without shadowing | 5 |
 | off | 110° (α = 20°) | `f_wave_longshore` = 0 | The computation does not change when disabled | 4 |
 | nowave | — | No `fn_wave` | Reference for off | 4 |
+| right | 110° (α = 20°) | Small beach (200 m × 100 m) | The drift goes to the right as seen facing the sea (west) | 6 |
+| left | 70° (α = −20°) | The beach of right mirrored east to west | The drift goes to the left (east); the result should be the mirror image of right | 6 |
 
 ## Theory
 
@@ -86,14 +91,16 @@ direction and the shoreward normal, and the normal is taken from the gradient of
 ```math
 Q_s = K_2\,H_0^{12/5}\,T^{1/5}\cos^{6/5}\alpha\,\sin\alpha,
 \qquad
-\mathbf q = \frac{(1-\lambda)\,Q_s}{W_b}\left(\hat{\mathbf t} + \beta\,\nabla(h - h_s)\right),
+\mathbf q = \frac{1-\lambda}{W_b}\left(Q_s\,\hat{\mathbf t} + \lvert Q_s\rvert\,\beta\,\nabla(h - h_s)\right),
 \qquad
 W_b = \max\left(\frac{h_b}{\lVert\nabla h_s\rVert},\ \Delta x\right)
 ```
 
-$`\hat{\mathbf t}`$ is the shore-parallel unit vector. The second term, the local slope term (coefficient
+$`\hat{\mathbf t}`$ is the shore-parallel unit vector. The sign of $`\alpha`$ and $`Q_s`$ gives the direction of the
+drift, positive to the right as seen facing the sea. The second term, the local slope term (coefficient
 β = `wave_bslp`; ENCflow's own), pushes sand into local holes along the gradient of the depth's deviation from the
-smoothed depth and evens out bumps smaller than σ. It acts only when `wave_lsm` > 0. On the straight beach
+smoothed depth and evens out bumps smaller than σ. The side to push to does not depend on the direction of the drift, so
+the term is proportional to the magnitude $`\lvert Q_s\rvert`$. It acts only when `wave_lsm` > 0. On the straight beach
 $`Q_s`$ = 0.0282 m³/s (α = 20°) and 0.0335 m³/s (α = 60°; bulk volume), and the flux is westward. The flux is applied to
 the bed as edge fluxes in the same way as bed load, so in the closed domain the sediment volume is conserved,
 $`\sum (z - z_0)\,\Delta x^2 = 0`$.
@@ -167,6 +174,18 @@ breakwater in a one-line model, and since diffraction is not represented, sand c
 rather than its centre, and the downdrift side erodes (developer.md §84.15). Without shadowing (bar0) the exposure is 0
 or 1, and cells with $`E \ge 0.5`$ form the surf zone.
 
+**Symmetry between right and left.** Nothing in the formulas above tells right from left. When the terrain
+$`z(x, y)`$ and the wave direction $`\varphi`$ (110°) are mirrored east to west ($`X`$ is the east-west length of the
+domain), the solution is only mirrored east to west as well. The drift changes from right to left as seen facing the sea.
+
+```math
+z_0(x, y) \rightarrow z_0(X - x,\ y),
+\qquad
+\varphi \rightarrow 180^\circ - \varphi
+\quad\Longrightarrow\quad
+z(x, y, t_m) \rightarrow z(X - x,\ y,\ t_m)
+```
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`H_0`$, $`T`$ | Offshore significant wave height (0.5) and period (5) | m, s |
@@ -178,8 +197,10 @@ or 1, and cells with $`E \ge 0.5`$ form the surf zone.
 | $`Q_s`$, $`Q_s'`$ | Alongshore transport (bulk volume) and its derivative with respect to α | m³/s |
 | $`K_2`$ | Coefficient of the deep-water CERC formula (0.34) | m^(3/5) s^(−6/5) |
 | $`\alpha`$, $`\alpha_0`$ | Angle between the wave direction and the shoreward normal (local value and straight-shoreline value) | — |
+| $`\varphi`$ | Wave direction (`wave_dir`, counterclockwise from east) | deg |
 | $`\mathbf q`$, $`\hat{\mathbf t}`$ | Solid flux per unit width and the shore-parallel unit vector | m²/s, — |
 | $`h`$, $`h_s`$ | Depth and smoothed depth | m |
+| $`X`$ | East-west length of the domain of right and left (200) | m |
 | $`\sigma`$, $`N`$, $`w`$ | Smoothing length (`wave_lsm` = 5), number of kernel applications (16), kernel weight (1/8) | m, —, — |
 | $`\beta`$ | Coefficient of the local slope term (`wave_bslp` = 5) | — |
 | $`\lambda`$ | Bed porosity (0.4) | — |
@@ -267,8 +288,18 @@ V_u^{\mathrm{bar}} > 0,\quad \frac{V_u^{\mathrm{bar}}}{V_u^{\mathrm{bar0}}} > 1.
 V_d^{\mathrm{bar}} < 0,\quad \frac{V_d^{\mathrm{bar}}}{V_d^{\mathrm{bar0}}} > 1.5
 ```
 
-`Run.sh` fails if any of criteria 1–3 and 5 (`Check_wave_shore.py`) or criterion 4 fails. There is no comparison with a
-reference.
+**6. Swapping the direction of the drift between right and left gives the mirror image** (right, left). $`Z_1`$ is the
+bed elevation at 900 s of flow (morphological 1.25 h). The tolerance of 1e-3 m is 10 times the last output digit. The
+check also makes sure that the bed moves.
+
+```math
+\max_{x,y} \left\lvert Z_1^{\mathrm{right}}(x, y) - Z_1^{\mathrm{left}}(X - x,\ y) \right\rvert < 10^{-3}\ \mathrm{m},
+\qquad
+\max_{x,y} \left\lvert Z_1^{\mathrm{right}} - Z_0^{\mathrm{right}} \right\rvert > 0.1\ \mathrm{m}
+```
+
+`Run.sh` fails if any of criteria 1–3, 5 and 6 (`Check_wave_shore.py`) or criterion 4 fails. There is no comparison
+with a reference.
 
 ## Results
 
@@ -289,31 +320,40 @@ saturate beyond ±0.6 m). The dotted boxes are the 3 judged areas and the solid 
 distribution of the sum of $`\Delta Z`$ over y = 20–55 m. The grey bands are the 3 judged areas; the large values at both
 ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
 
+![Results: bed change with the drift to the right and to the left](figs/result_mirror.webp)
+
+**Figure 4** Check of the symmetry in the direction of the drift (morphological 1.25 h). Bed change $`\Delta Z`$ of (a)
+right and (b) left. The black line is the initial shoreline, the dashed line the offshore edge of the initial surf zone
+(depth $`h_b`$), and the arrows are the wave direction (blue) and the direction of the drift (green). (c) $`\Delta Z`$
+along the row y = 41.25 m, with left mirrored back and laid over right. The large values at both ends are wall effects.
+
 | Item | Quantity | Computed | Theory or bound | Verdict |
 |---|---|---|---|---|
 | 1 low | Amplitude a (0, 2.5, 5 h) | 6.00, 3.10, 1.51 m | Theory 6.00, 3.07, 1.57 m (derived) | Decreasing |
-| 1 low | Decay rate r | 7.670e-5 /s | $`Dk^2`$ = 7.456e-5 /s | Ratio 1.03 (0.65–1.35), pass |
-| 2 high | Amplitude a | 6.00, 10.25, 13.38 m | Theory 6.00, 10.07, 16.90 m (derived) | Increasing |
-| 2 high | Growth rate −r | 4.457e-5 /s | $`\lvert D\rvert k^2`$ = 5.752e-5 /s | Ratio 0.77 (0.5–1.5), pass |
-| 2 high | $`P_{<10}`$ | 4 % | Below 15 % | Pass |
+| 1 low | Decay rate r | 7.676e-5 /s | $`Dk^2`$ = 7.456e-5 /s | Ratio 1.03 (0.65–1.35), pass |
+| 2 high | Amplitude a | 6.00, 10.24, 13.67 m | Theory 6.00, 10.07, 16.90 m (derived) | Increasing |
+| 2 high | Growth rate −r | 4.575e-5 /s | $`\lvert D\rvert k^2`$ = 5.752e-5 /s | Ratio 0.80 (0.5–1.5), pass |
+| 2 high | $`P_{<10}`$ | 5 % | Below 15 % | Pass |
 | 2b high0 | $`P_{<10}`$ | 27 % | 20 % or more | Pass |
-| 3 low, high | Volume sum | −0.02, −0.01 m³ | Absolute value below 9.6 m³ | Pass |
+| 3 low, high | Volume sum | −0.01, −0.01 m³ | Absolute value below 9.6 m³ | Pass |
 | 4 off | state.dat | Byte-identical to nowave | `cmp` | Pass |
-| 5 lee centre | $`V_c`$ | bar 16, bar0 76 m³ | Ratio below 0.5 | Ratio 0.21, pass |
-| 5 updrift edge | $`V_u`$ | bar 228, bar0 101 m³ | Positive, ratio above 1.5 | Ratio 2.2, pass |
-| 5 downdrift | $`V_d`$ | bar −267, bar0 −110 m³ | Negative, ratio above 1.5 | Ratio 2.4, pass |
+| 5 lee centre | $`V_c`$ | bar 17, bar0 75 m³ | Ratio below 0.5 | Ratio 0.23, pass |
+| 5 updrift edge | $`V_u`$ | bar 227, bar0 101 m³ | Positive, ratio above 1.5 | Ratio 2.3, pass |
+| 5 downdrift | $`V_d`$ | bar −267, bar0 −109 m³ | Negative, ratio above 1.5 | Ratio 2.5, pass |
+| 6 right, left | Largest difference from the mirror image | 0 (equal to the last output digit) | Below 1e-3 m | Pass |
+| 6 right | Largest bed change | 0.456 m | Above 0.1 m | Pass |
 
 - The low-angle perturbation shrinks without moving (the phase of the L = 200 m component shifts by 0.3° or less). The
-  rate over the first 2.5 h is 0.98 times the theory and over the second 1.07 times (derived).
+  rate over the first 2.5 h is 0.98 times the theory and over the second 1.08 times (derived).
 - The effect of the walls at both ends appears mainly outside the measurement section. At morphological 5 h of low, the
   westward longshore transport piles sand against the west wall (the 0.5 m contour at x < 50 m moves 13.2 m offshore
-  on average) and erodes along the east wall (12.2 m shoreward on average at x > 750 m). Inside the measurement section
-  the displacement stays within −1.4 to +1.8 m (Figure 2 (a); derived).
-- High-angle growth slows in the second half. The rate is 1.03 times the theory over the first 2.5 h and 0.52 times over
-  the second, and the amplitude at morphological 5 h, 13.38 m, is 0.79 times the theoretical 16.90 m (derived).
+  on average) and erodes along the east wall (12.0 m shoreward on average at x > 750 m). Inside the measurement section
+  the displacement stays within −1.4 to +2.0 m (Figure 2 (a); derived).
+- High-angle growth slows in the second half. The rate is 1.03 times the theory over the first 2.5 h and 0.56 times over
+  the second, and the amplitude at morphological 5 h, 13.67 m, is 0.81 times the theoretical 16.90 m (derived).
   - At morphological 5 h, the 0.5 m contour in the measurement section has a standard deviation of 15.4 m and a
-    displacement range of −29.6 to +34.7 m. Of its power, the L = 200 m component holds 38 %, the 33 m component 28 %,
-    and wavelengths of 10–50 m together 47 % (Figure 2 (b), (d); derived).
+    displacement range of −29.6 to +34.9 m. Of its power, the L = 200 m component holds 39 %, the 33 m component 26 %,
+    and wavelengths of 10–50 m together 45 % (Figure 2 (b), (d); derived).
   - The linear theory describes a small perturbation of a single wavelength, and the growth of this roughness departs
     from it. The cause of the slowdown in the second half and of the 33 m component has not been isolated (this
     configuration has `f_wave_shadow` = 0). The tolerance of criterion 2 (0.5–1.5 times) is wide enough to pass with
@@ -321,20 +361,24 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
 - In high0 (cell-radius kernel), the power below 10 m reaches 27 %, and bumps close to the grid width line the contour
   (Figure 2 (d)). The amplitude of the L = 200 m component is 6.00 → 8.53 → 8.71 m, hardly growing in the second half
   (derived).
-- The volume sum is 0.02 m³ or less in absolute value for all 7 configurations, including those not judged (high0, bar,
-  bar0) (derived).
-- At the breakwater, the change in the centre of the lee with shadowing falls to 0.21 times that without, sand collects
+- The volume sum is 0.03 m³ or less in absolute value for all 9 configurations, including those not judged (high0, bar,
+  bar0, right, left) (derived).
+- At the breakwater, the change in the centre of the lee with shadowing falls to 0.23 times that without, sand collects
   on the updrift edge of the lee (near the east end of the breakwater), and the downdrift side (west) erodes
   more widely than without shadowing (Figure 3).
-  - The largest bed changes are +0.78 m and −0.81 m for bar and +0.60 m and −0.55 m for bar0, concentrated at both ends
+  - The largest bed changes are +0.78 m and −0.81 m for bar and +0.60 m and −0.57 m for bar0, concentrated at both ends
     of the breakwater (derived). Even without shadowing the bed around the breakwater changes; the only difference
     between bar0 and a straight beach is the breakwater's bathymetry (the depth field and the non-erodible crest).
-  - The margins of criterion 5 are 2.4 times for the lee centre (0.21 against 0.5), 1.5 times for the edge (2.2 against
-    1.5) and 1.6 times for downdrift (2.4 against 1.5).
+  - The margins of criterion 5 are 2.2 times for the lee centre (0.23 against 0.5), 1.5 times for the edge (2.3 against
+    1.5) and 1.6 times for downdrift (2.5 against 1.5).
   - The wall effects at both ends (accretion at x < 100 m, erosion at x > 650 m) are of the same size in bar and bar0
     and lie outside the judged areas (Figure 3 (c)).
+- With the direction of the drift swapped, the result agrees with the mirror image to the last output digit (Figure 4). If
+  the local slope term is made proportional to the signed $`Q_s`$ instead of its magnitude $`\lvert Q_s\rvert`$, it makes
+  bumps grow when the drift goes to the left. In a computation with that formula (not in Run.sh), the largest bed change
+  of left is 0.87 m and the largest difference from the mirror image 0.42 m, so criterion 6 fails.
 - The log warning "moved … m3 (solid) through edges" is the sum of the absolute solid volumes passed through edges
-  (before the supply limiter). The 7.68e4 m³ of low counts the uniform alongshore stream once per column, so it is much
+  (before the supply limiter). The 7.69e4 m³ of low counts the uniform alongshore stream once per column, so it is much
   larger than the net change of the bed. The "supply limiter … fired" of bar and bar0 is the flux stopped on the
   breakwater of soil depth 0 (the other cells have 10 m of soil), where the bed cannot be eroded.
 - Computations not in Run.sh (records in developer.md §84.15): at high angle with σ = 10 m and β = 5, refining Δx from
@@ -342,7 +386,7 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
   not following the grid. Applying `f_wave_shadow` = 1 to the low and high configurations gives 0.99 times the theory
   at low angle and 0.64 times at high angle (at high angle the growth slows after 2.5 h and a 33 m component appears).
   The same section also has a table with σ and β varied. The recorded values do not match the present Run.sh results
-  (the row for the same σ = 5 m and β = 5 reads 1.05, 0.86 and 6 %; Run.sh gives 1.03, 0.77 and 4 %).
+  (the row for the same σ = 5 m and β = 5 reads 1.05, 0.86 and 6 %; Run.sh gives 1.03, 0.80 and 5 %).
 
 ## Limitations
 
@@ -350,12 +394,11 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
   outputs, and the time history between them is not judged. The tolerances are wide (±35 % at low angle, 0.5–1.5 times
   at high angle), and the slowdown of high-angle growth in the second half is not caught.
 - The high-angle configuration, in which the undulations grow, is sensitive to how rounding enters. With an `-Ofast` build
-  (`OPT = fast` in `make.inc`), the amplitude at morphological 5 h is 13.28 m (13.38 m with the default build), the growth
-  rate 4.412e-5 /s (4.457e-5 /s) and $`P_{<10}`$ 5 % (4 %). The criteria pass with both builds, and the values of the
-  low-angle and breakwater rows do not change.
+  (`OPT = fast` in `make.inc`), the amplitude at morphological 5 h is 13.40 m (13.67 m with the default build) and the
+  growth rate 4.465e-5 /s (4.575e-5 /s). The high-angle criteria pass with both builds.
 - The domain is closed, and the walls at both ends trap and erode sand. The measurement section leaves out one
   wavelength at each end, but the wall effects (residual from the sine above 0.5 m) reach x ≈ 100 m and 700 m by
-  morphological 5 h, and the residual inside the measurement section is at most 0.40 m (Figure 2 (a); derived).
+  morphological 5 h, and the residual inside the measurement section is at most 0.39 m (Figure 2 (a); derived).
 - The decay rate depends on the smoothing length σ (with σ = 10 m the low-angle rate is 0.40–0.59 times the theory; a
   table in developer.md §84.15, computations not in Run.sh). The guideline for σ is 2Δx to a quarter of the surf-zone
   width, and only one setting, σ = 2Δx, is checked.
@@ -364,10 +407,9 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
   directional spreading are not represented. What the breakwater check confirms is the pattern of a one-line model
   without diffraction (the lee rests, the updrift edge accretes, the downdrift side erodes); the formation of a salient
   in the centre of the lee is not reproduced.
-- The drift goes in one direction only, to the right as seen facing the sea (west with this terrain). When the drift
-  goes to the left, the local slope term works the wrong way and makes ridges parallel to the shore grow, and this test
-  does not show it (`wave_bslp = 0` avoids it; [trial calculation in the
-  primer](../../../docs/en/users_guide/coastal_sediment.md#encflow), developer.md §260.5).
+- For a drift to the left, only the symmetry is checked, on the small low-angle beach (right, left) at morphological
+  1.25 h. In the configurations compared with the theoretical rates and in the breakwater configurations, the drift
+  always goes to the right as seen facing the sea (west with this terrain).
 - Shadowing works only when the lee of the bar lies within the surf zone (a trough deeper than the surf zone becomes a
   wave source again; developer.md §84.15). The beach slope, wave height, period and `morfac` are one set.
 - The river-mouth rule is in [test/wave_river](../../wave_river/en/README.md), the application to a delta in
@@ -379,21 +421,21 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
 
 ```
 make
-./Run.sh            # serial: generate inputs -> low, high, high0, bar, bar0, off, nowave -> checks (about 140 min of CPU on 1 thread; 7 runs)
-./Run_MPI.sh 2      # MPI (N ranks, default 2): compares the state.dat of the 7 configurations with the serial results kept by Run.sh using cmp
-python3 Fig.py      # draws Figures 1-3 into figs/ (English versions into en/figs/ with python3 Fig.py en)
+./Run.sh            # serial: generate inputs -> low, high, high0, bar, bar0, off, nowave, right, left -> checks (about 140 min of CPU on 1 thread; 9 runs)
+./Run_MPI.sh 2      # MPI (N ranks, default 2): compares the state.dat of the 9 configurations with the serial results kept by Run.sh using cmp
+python3 Fig.py      # draws Figures 1-4 into figs/ (English versions into en/figs/ with python3 Fig.py en)
 ```
 
-Pass or fail is decided by `Check_wave_shore.py` (criteria 1–3 and 5) and the `cmp` in `Run.sh` (criterion 4).
+Pass or fail is decided by `Check_wave_shore.py` (criteria 1–3, 5 and 6) and the `cmp` in `Run.sh` (criterion 4).
 
 | File | Contents |
 |---|---|
-| `make_init.py` | Generates the bed (zinit.txt, zinit_bar.txt) and the soil depth (sdinit.txt, sdinit_bar.txt). Its constants are shared with `Check_wave_shore.py` and `Fig.py` |
-| `param_low.txt`, `param_high.txt`, `param_high0.txt`, `param_bar.txt`, `param_bar0.txt`, `param_off.txt`, `param_nowave.txt` | Parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | Input generation, the 7 runs, the checks (`Run_MPI.sh` also compares with the serial results) |
-| `Check_wave_shore.py` | Checks (criteria 1–3 and 5) |
-| `Fig.py` | Figures 1–3 |
-| `result_<configuration>/` | Results. The checks use the 3 outputs of Z |
+| `make_init.py` | Generates the bed (zinit.txt, zinit_bar.txt, zinit_right.txt, zinit_left.txt) and the soil depth (sdinit.txt, sdinit_bar.txt). Its constants are shared with `Check_wave_shore.py` and `Fig.py` |
+| `param_low.txt`, `param_high.txt`, `param_high0.txt`, `param_bar.txt`, `param_bar0.txt`, `param_off.txt`, `param_nowave.txt`, `param_right.txt`, `param_left.txt` | Parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | Input generation, the 9 runs, the checks (`Run_MPI.sh` also compares with the serial results) |
+| `Check_wave_shore.py` | Checks (criteria 1–3, 5 and 6) |
+| `Fig.py` | Figures 1–4 |
+| `result_<configuration>/` | Results. The checks use the 3 outputs of Z (2 for right and left) |
 | `save_<configuration>/`, `save_<configuration>_serial/` | Final state (state.dat). `_serial` is the serial result copied by Run.sh |
 
 ## Related documents
@@ -401,7 +443,7 @@ Pass or fail is decided by `Check_wave_shore.py` (criteria 1–3 and 5) and the 
 - [Wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) — procedure, parameters, limitations
 - [Wave-driven longshore transport, explanation](../../../docs/en/users_guide/sediment.md#wave-driven-longshore-transport-fn_wave) — why to use `wave_lsm` and `f_wave_shadow`
 - [Coastal wave field](../../../docs/en/users_guide/wavefield.md#wave-field-or-wave-driven-longshore-transport-fn_wave) — choosing between this and the longshore transport that solves waves
-- developer.md §84.15 (design and verification of the longshore transport, the smoothing length and partial shadowing; the σ and β table)
+- developer.md §84.15 (design and verification of the longshore transport, the smoothing length and partial shadowing; the σ and β table) and §261 (the local slope term and the direction of the drift)
 - [test/wave_river](../../wave_river/en/README.md), [examples/delta](../../../examples/delta/en/README.md)
 
 ## References

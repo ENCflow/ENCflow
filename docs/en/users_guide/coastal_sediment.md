@@ -539,7 +539,7 @@ exposed to the same waves for 2 days (trial calculation). The 2 days are time of
 |---|---|---|---|
 | 0.5 days | 3,400 m³ | 3,300 m³ | 3,800 m³ |
 | 1 day | 6,700 m³ | 6,600 m³ | 7,600 m³ |
-| 2 days | 13,200 m³ | 12,900 m³ | 15,200 m³ |
+| 2 days | 13,100 m³ | 12,900 m³ | 15,200 m³ |
 
 - **The amount of sand comes to about 90 % of the formula.** The change in the height of the sea bed is also close to
   the theory of section 4: after 1 day, 100 m from the groin, the water has become 0.35 m shallower, against 0.39 m in
@@ -556,11 +556,6 @@ exposed to the same waves for 2 days (trial calculation). The 2 days are time of
   where nothing should change (about 1 m after 2 days). The 0.35 m above is an average across the surf zone.
 - **Do not read the two lateral ends of the domain, either.** The lateral sides let no longshore drift through, so the
   up-drift end is eroded and sand piles up at the down-drift end. Keep the groin far from the ends.
-- **On a coast where the sand moves to the left as seen facing the sea, add `wave_bslp = 0`.** The term that smooths
-  small ridges and troughs works the other way round when the sand moves to the left, and makes them grow. With the
-  default, troughs and ridges 2 m deep formed within half a day on a straight coast without a groin. With 0, the
-  amounts of sand gained and lost around a groin agree within 1 % between the two directions (trial calculation). The
-  ridges of about 1 m mentioned above remain even with 0.
 
 For **the profile of a beach cut by a storm** (B), start from the following settings. West is offshore and east is
 land, and the domain is a strip one cell wide, perpendicular to the shore.
@@ -682,16 +677,17 @@ and levees.
 *Example in which oblique waves are added to the delta of the same river (stage 4 of
 [examples/delta](../../../examples/delta/en/README.md)). Left: without waves. Right: with waves (A). Middle: for
 reference, a run without the length over which the depth is smoothed to read the orientation of the shore
-(`wave_lsm`). In the right panel, a plain spreads south of the river mouth (the side from which the waves come). Its
-front stayed almost parallel to the crests of the waves until about 1,200 hours. At the time shown (1,500 hours) the
-main channel of the river has crossed it, and the edge has become ragged. North of the mouth the sand moves to the
-left, so the caution about `wave_bslp` above applies: the shape of the northern side and the area of the land depend
-on how this term is treated ([notes of the example](../../../examples/delta/en/README.md#notes)).*
+(`wave_lsm`). In the right panel, a spit grows straight on the northern side of the river mouth. The front of the sand
+platform was a straight line almost parallel to the crests of the waves until about 1,200 hours, but at the time shown
+(1,500 hours) it is ragged because of the sand and mud pushed out by the main channel of the river. Whether a spit
+forms depends on a term of ENCflow's own that smooths small irregularities (`wave_bslp`, on by default). The narrow
+ridges offshore are an apparent pattern: they appear because the formula for the shore is also applied to the mud that
+has settled offshore ([notes of the example](../../../examples/delta/en/README.md#notes)).*
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| delta under oblique waves (stage 4 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When waves are added, the sand that settles on the side from which they come rises from 22 % to 43 % of the total, and the area of the land becomes 1.6 times as large | the waves can carry 10 times as much as the river delivers ($`R`$ = 0.1), so the sand is spread to both sides |
-| the same waves computed with A and with B (stage 5 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** The area of the land with B is 30 % of that with A. Switching off the swash-zone transport in B halves it again | compared with the computation without waves, the area of the land is 1.6 times as large with A and half as large with B. A carries mud along the shore in the same way as sand and fills the shallows; B stirs the mud and keeps it from settling. The choice of the formulas decides even whether the land grows or shrinks |
+| delta under oblique waves (stage 4 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When waves are added, the front becomes a straight line almost parallel to the crests of the waves until about 1,200 hours, and a spit grows on the side towards which they travel. The area of the land hardly changes (1.1 times) | the waves can carry 10 times as much as the river delivers ($`R`$ = 0.1), so the sand is spread to both sides |
+| the same waves computed with A and with B (stage 5 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** The area of the land with B is 45 % of that with A. Switching off the swash-zone transport in B halves it again | compared with the computation without waves, the area of the land is almost the same with A (1.1 times) and half as large with B. A carries mud along the shore in the same way as sand and fills the shallows; B stirs the mud and keeps it from settling. The choice of the formulas changes the area of the land by a factor of more than 2 |
 | delta of a river rich in mud (stages 1 and 2 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** With more mud, the raggedness of the front rises from 0.25 to 0.39 (the irregularity of the edge divided by its mean size) | the change goes in the direction described in section 6. The bird-foot shape of the Mississippi River, however, does not appear |
 | delta with a tide, computed with acceleration (stage 7 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When `morfac` is lowered from 240 to 120 and 60, the share of the sand that stays is 62, 98 and 72 %, and the extent of the sand is 292, 408 and 832 m | lowering the factor does not bring the answers closer to one value. With this combination of tide and factors, the extent of the sand cannot be read |
 | tsunami and a coastal levee ([tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)) | **A case with a difference.** A levee 6.2 m high reduces the sand left on the lowland to 18 %. When the settings of the sand are changed, the amount of sand varies by a factor of more than 3, but the share left with the levee stays between 14 and 21 % | the ratio with and without a measure can be stated with more confidence than the amount of sand itself |

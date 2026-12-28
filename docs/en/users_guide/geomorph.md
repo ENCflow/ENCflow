@@ -1277,7 +1277,7 @@ Panel (a) is an illustrative delta shoreline showing the surf zone, the angle α
 | wave_gamma | 0.78 | breaker index gamma |
 | wave_smooth | 2 | smoothing radius of the depth for the shoreline orientation (cells, 1 or 2; when wave_lsm = 0) |
 | wave_lsm | 0 (cell-radius kernel) | smoothing length σ (m) of the depth for the shoreline orientation; > 0 switches to a multi-pass kernel normalized over wet cells. 2Δx or more, up to about a quarter of the surf-zone width. **Recommended** |
-| wave_bslp | 5 | with wave_lsm > 0: coefficient β of the local slope term (smooths irregularities shorter than σ; it works the wrong way when the drift goes to the left as seen facing the sea, so set it to 0 there) |
+| wave_bslp | 5 | with wave_lsm > 0: coefficient β of the local slope term (smooths irregularities shorter than σ; 0 removes the term) |
 | wave_smin | 1e-3 | lower bound of the bed slope that defines a shoreline orientation |
 | wave_vmax | −1 (off) | river-mouth rule: cells with \|V\| above this (m/s) are neither a wave source nor surf zone (shadow). Required at river mouths with a mobile bed |
 
@@ -1300,10 +1300,14 @@ cross-shore transport (beach face, barriers, dunes), wave set-up and rip
 currents, the cross-shore distribution inside the surf zone and directional
 spectra are not represented. Any water deeper than the surf zone is a wave
 source (a lake gets waves too), so mask water bodies that are not meant to or
-put them in the lee. The CERC formula is for sandy beaches, but on a bed that
-contains mud (the fines ledger `f_bedfines`) the same amount is moved with the
-composition of the bed. Mud deposited along the shore therefore moves in the same
-way as sand, and where the side of the domain is a wall it can pile up in front of
+put them in the lee. All water shallower than the breaking depth is treated as surf
+zone, including shoals away from the shore. The CERC formula gives the amount of sand
+carried by the whole surf zone along a shore, so read ridges that line up on a shoal of
+sediment deposited offshore as apparent (notes of the example
+[delta](../../../examples/delta/en/README.md#notes)). The CERC formula is for sandy
+beaches, but on a bed that contains mud (the fines ledger `f_bedfines`) the same amount
+is moved with the composition of the bed. Mud deposited along the shore therefore moves
+in the same way as sand, and where the side of the domain is a wall it can pile up in front of
 it and become land (stage 4 of the example [delta](../../../examples/delta/en/README.md)). Waves
 stirring the mud and keeping it from settling are represented by the wave-field
 transport `f_wfsed`.
@@ -1326,11 +1330,10 @@ is read as a shoreline).
   speed and the speed on the shoreline band). It keeps a channel deeper than the breaking depth
   from becoming a wave source and diverging.
 - Use `f_wave_shadow = 1` to reduce the flux in the lee of submerged bars.
-- On a coast where the sand moves to the left as seen facing the sea, set `wave_bslp = 0`. The local slope term, which is
-  meant to smooth small irregularities, works the wrong way when the drift goes to the left and builds ridges parallel to
-  the shore ([primer](coastal_sediment.md#encflow)). Where the sand moves both to the left and to the right, as at a delta,
-  compute with both 5 and 0 and look at the difference in shape: the area of the land and the shape of the front depend on
-  how this term is treated (notes of the example [delta](../../../examples/delta/en/README.md#notes)).
+- The local slope term `wave_bslp` is ENCflow's own term for smoothing irregularities close to the grid spacing. Where the
+  irregularities of the shoreline grow, as at a delta, compute with both the default 5 and 0 (no term) and look at the
+  difference in shape: the area of the land and the shape of the front depend on this coefficient (notes of the example
+  [delta](../../../examples/delta/en/README.md#notes)).
 
 The reasons and verification are in the [supplement](sediment.md#wave-driven-longshore-transport-fn_wave).
 
@@ -1339,7 +1342,7 @@ final warning reports the solid volume carried through edges by longshore
 transport and the number of surf-zone cell-updates. Verification:
 [test/wave_shore](../../../test/wave_shore/en/README.md) (a shoreline perturbation decays under
 low-angle waves at 1.03 times the rate of the linear theory of Ashton & Murray and grows under
-high-angle waves (the growth rate is 0.77 times the theory); disabled, the run does not change).
+high-angle waves (the growth rate is 0.80 times the theory); disabled, the run does not change).
 
 ## Stirring and transport by the coastal wave field (f_wfsed)
 
