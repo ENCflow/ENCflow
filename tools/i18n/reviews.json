@@ -9905,20 +9905,20 @@
     {
       "source": "test/gwtani/README.md",
       "target": "test/gwtani/en/README.md",
-      "source_sha256": "db855864968d0d1bd56a6ef4472329c974bbba5eb283cec54efb71d8411d8943",
-      "target_sha256": "df54aac21d25a2608a61acf4ff5b4c528d9615b9cd57856e064eb8a97c0e60c6",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "8790266e3e98999436829cd6fb52867b95b66693d7d3a3437ef401a3a9edf49f",
+      "target_sha256": "6f1f5806434c5b024775e2bb00f1857570934c277ae8a810f030be9b3e538a88",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/gwtani/figs/gwtani.webp",
       "target": "test/gwtani/en/figs/gwtani.webp",
-      "source_sha256": "132ce18ddee4fb00307dd0ce5b63a2f48e5a0cfa171371e480127aa4ccab03e7",
-      "target_sha256": "63f0591534df26e034c1767683489d722c5c1e6f67e99893d83abea556c242f7",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "ac9084fda8704beb0c58da91cef35b83e75ac3e34e52b0086aca464744062739",
+      "target_sha256": "cabb03450312ccc5a69b4d3ad627436a28256522398238c384c3de2f0d898e8e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/gwtani/figs/setup.webp",
@@ -10706,11 +10706,11 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "ad83450e5db6f0967a0253c21f96e0757fa28f084de6c23e9da19239eea74cf5",
-      "target_sha256": "bfc584b4e1fc92d96f3f4ad87a5f155e82a06f3d051507db5de0b4f06858081a",
-      "reviewer": "Claude (Claude Code session; compared the changed passages for the new default of fluv_route)",
+      "source_sha256": "80bd56fbbf06e18e0fe69ddbd53538e08973b607cbfaf3cd3a5316ad71d1f26e",
+      "target_sha256": "e61344a25c7f941205954687af9bca126847f3b2b8f52c53c3977682ac338955",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/paddy/figs/result.webp",
@@ -10724,11 +10724,11 @@
     {
       "source": "test/paddy/figs/result_checks.webp",
       "target": "test/paddy/en/figs/result_checks.webp",
-      "source_sha256": "2c5e12fcc02dc8a0f8dd5cfca11d3e1ab57c32a2c8760f172d37503380da2084",
-      "target_sha256": "695ec603c7721184b95b291d137e61469f13466e4a9073d789afa8c8440f912e",
-      "reviewer": "Claude (Claude Code session; compared the redrawn figures side by side: labels, values, curves)",
+      "source_sha256": "267e2f18f70e104eed406435bfe33ee046c71dda538e6d99e3a32687324e4e20",
+      "target_sha256": "7e1587f4bffba55c76ed481cf11d6570957378c48bbe35202aa6544bb80b4fd1",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/paddy/figs/setup.webp",
@@ -11570,11 +11570,11 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "6e73073a9a5616634c546b2f82b00c1faab35a2d61f833a6961ee79a3bd6bf33",
-      "target_sha256": "cf3ffd6c7497a0219a3615570ac591e6d3d87790798d0740674749c140e456c9",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
+      "source_sha256": "d6c1864e8eb0bd0d1178700e2b4eb852d904f5fd95f3ff07386126c87bbe9ca0",
+      "target_sha256": "dfa06956b3d62cd5db1f16da7a5babe540f37574cb8519a5bd55374842060a66",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/stageside/figs/result.webp",

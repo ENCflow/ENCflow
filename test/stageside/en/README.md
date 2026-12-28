@@ -368,11 +368,11 @@ of the single-precision output (about 10⁻⁷ m for a depth of 2–3 m).
   components are 3–18 % smaller (developer.md §240).
 - **The flow and the concentration on the beach with a rising and falling sea level are uniform along the shore** (`w0`; items 7 and 8;
   Figure 4 (b), (c)). At all twelve times the differences between rows in depth, velocity and concentration are 0 (the north–south
-  velocity is at most 10⁻¹⁶ m/s). The ledger of the substance closes to 2.1 × 10⁻⁸ of the mass that has entered. If the flow upstream
+  velocity is at most 10⁻¹⁶ m/s). The ledger of the substance closes to 1.7 × 10⁻⁸ of the mass that has entered. If the flow upstream
   and the horizontal mixing are not read from the mirror cells at the boundary faces, the rows differ by 1.3 mm in depth, 9.7 mm/s in
   velocity and 1.2 mg/L in concentration (developer.md §240).
 - **With the default rules of the advection term (4, 2, 2), small differences between the rows of the beach remain** (`w4`; not judged):
-  at most 0.33 mm in depth, 3.4 mm/s in the cross-shore velocity, 3.6 mm/s in the velocity along the shore and 1.4 × 10⁻⁴ mg/L in
+  at most 0.33 mm in depth, 3.4 mm/s in the cross-shore velocity, 3.6 mm/s in the velocity along the shore and 1.5 × 10⁻⁴ mg/L in
   concentration. The reason is that `f_advection_donor = 4` and `f_advection_lateral = 2` do not act at the boundary faces
   (Limitations).
 - **A small oscillation remains in `r`, which flows out into sea cells**, because the oscillation between the wall in the west and
