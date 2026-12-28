@@ -491,11 +491,11 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "fd15734c5bb1d72ef6dc618ec63fe8fffb49e0d1d6049ef042991359f6ba8462",
-      "target_sha256": "0da257cfb6ad723bc772eaeac05d5f37b7985d18d4c1cbcf3d9d05d1adc7b179",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "3b58543046d8097e59df74064df00618c6ff5e3eb48d00abca6a97d050e3f809",
+      "target_sha256": "d28c2bb7131b83ca38a02cc7d76ef8936c7da348d9848c3178e1287e04df528b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -536,8 +536,8 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "4b333064d62b2b19765768f289a9750534515415455926119779a13856f4b32e",
-      "target_sha256": "65fb323a9af1779114f19261c25faab5b8771f7fe9af5f2f4e0f667f2bcda36e",
+      "source_sha256": "63cd5ecda9d91715ffcf774dccb1837eb884ea57f91974b40a88a4356a2d6148",
+      "target_sha256": "8a5616c881bb0fe2366eb3e275908b41030e8c2778d610b37017d532e6270e6f",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
