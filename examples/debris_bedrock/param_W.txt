@@ -22,8 +22,6 @@
   f_out_vv = 1
 /
 &list_enc
-  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
-                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
   f_gravity_correction = 2
   f_opening_dynamic = 3     ! 塞がりを局所の平面から測る(急勾配の渓流。developer.md §68.41)
 /
@@ -48,7 +46,7 @@
   dt_geomorph = 0.0
   morfac = 1.0
   f_fluvial = 1             ! 清水の出水(裸岩なので掃流砂は動かない)
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
+  fluv_slope = 1            ! 河床勾配の項(掃流砂を斜面の下手へ向ける)。水の流量に沿わせる既定の配り方と一緒に使う
   fluv_d50 = 0.1
   fluv_porosity = 0.4
   f_rockinc = 1

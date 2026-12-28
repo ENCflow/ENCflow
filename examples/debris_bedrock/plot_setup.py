@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """examples/debris_bedrock の機構の模式図と設定の図(計算結果は使わない)。
 
-  python3 plot_setup.py        # figs/mechanism.png, figs/setup.png
+  python3 plot_setup.py        # figs/mechanism.svg, figs/setup.svg
   python3 plot_setup.py en     # 英語ラベル版を en/figs/ に描く
 
-  figs/mechanism.png  (a) 渓流の縦断の模式図(谷頭からの土石流・急な区間の岩盤侵食・勾配の変わり目の
+  figs/mechanism.svg  (a) 渓流の縦断の模式図(谷頭からの土石流・急な区間の岩盤侵食・勾配の変わり目の
                       堆積・被覆)、(b) 混合体のハイドログラフ、(c) 岩盤侵食則と勾配、(d) 長期の連鎖
                       (出水と土石流を交互につなぐ)
-  figs/setup.png      前半の渓流の縦断(5 区間の勾配)、後半の一様勾配の水路と落ち口、設定の要約
+  figs/setup.svg      前半の渓流の縦断(5 区間の勾配)、後半の一様勾配の水路と落ち口、設定の要約
 
 入力は make_init.py が書く z.txt(make で作る)。定数は make_init.py・make_long.py から読む。
 依存: numpy, matplotlib
@@ -37,8 +37,38 @@ matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "D
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
 
-C_ROCK, C_DEP, C_MIX, C_WATER = "#9a9a9a", "#d2b074", "#a0785a", "#bcd8ee"
-C_ERODE, C_FLOW, C_TXT = "#c0392b", "#2c7fb8", "#52514e"
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=110):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi, bbox_inches="tight")
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
+
+C_ROCK, C_DEP, C_MIX, C_WATER = "#dad8d3", "#d2b074", "#a0785a", "#bcd8ee"
+C_ERODE, C_FLOW, C_TXT, C_LAB = "#b03024", "#1f6699", "#3f3e3b", "#7a4f33"       # C_LAB = 混合体の説明の文字
 RHO, G, SG = 1000.0, 9.8, 1.65
 REACH = [(BREAKS[k][0], BREAKS[k + 1][0] if k + 1 < len(BREAKS) else NY * DX, BREAKS[k][1]) for k in range(len(BREAKS))]
 
@@ -69,7 +99,7 @@ def _profile(ax):
     _arrow(ax, -30, z[0] + 7, -3, z[0] + 7, C_MIX, lw=2.2)
     ax.text(-32, z[0] + 8.0, T("谷頭: 混合体のハイドログラフ\n(ピーク %g m³/s、C = %g。水 %g + 固体 %g m³/s)" % (QPEAK, CMIX, QPEAK * (1 - CMIX), QPEAK * CMIX),
                                 "head: hydrograph of the mixture\n(peak %g m³/s, C = %g: water %g + solids %g m³/s)" % (QPEAK, CMIX, QPEAK * (1 - CMIX), QPEAK * CMIX)),
-            fontsize=8, color=C_MIX, va="bottom")
+            fontsize=8, color=C_LAB, va="bottom")
     ax.text(4, 31, T("急な区間だけ削る:\n駆動応力 τ_d = ρ(1 + sC) g_e h_t tanθ が\n閾値 τ_cd を超える。侵食速度\nk_d (τ_d/τ_cd − 1)^m × 露出率 e^{−sd/H*}\n削った岩は 1:1 で可動層へ",
                      "erosion only on the steep reaches: the driving\nstress τ_d = ρ(1 + sC) g_e h_t tanθ exceeds\nthe threshold τ_cd; rate k_d (τ_d/τ_cd − 1)^m\n× exposure e^{−sd/H*}; eroded rock joins the\nmobile layer 1:1"),
             fontsize=8, color=C_ERODE, va="top")
@@ -89,7 +119,7 @@ def _profile(ax):
     ax.text(125, np.interp(125, x, z) + 0.8 * 6 + 3.0,
             T("混合体 = 単層(水 + 土砂。抵抗則と侵食・堆積式は 2 通り)",
               "single-layer mixture (water + sediment;\ntwo resistance laws with their erosion–deposition equations)"),
-            fontsize=8, color=C_MIX, ha="left", va="bottom")
+            fontsize=8, color=C_LAB, ha="left", va="bottom")
     ax.set_xlim(-34, 424)
     ax.set_ylim(z.min() - 8, z.max() + 16)
     ax.set_xlabel(T("谷頭からの距離 (m)", "distance from the head (m)"))
@@ -185,8 +215,7 @@ def mechanism():
     _hydro(fig.add_subplot(gs[1, 0]))
     _law(fig.add_subplot(gs[1, 1]))
     _chain(fig.add_subplot(gs[1, 2]))
-    fig.savefig(f"{FIGDIR}/mechanism.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 def setup():
@@ -196,7 +225,7 @@ def setup():
     gs = fig.add_gridspec(2, 3, width_ratios=[1.4, 1.1, 1.15], height_ratios=[1, 1], wspace=0.32, hspace=0.5)
     # 前半の縦断
     ax = fig.add_subplot(gs[:, 0])
-    ax.fill_between(x, 0, z.mean(axis=1), color=C_ROCK, alpha=0.8)
+    ax.fill_between(x, 0, z.mean(axis=1), color="#c4c1ba")      # 区間の帯(灰色)より濃くする
     ax.plot(x, z.mean(axis=1), "k-", lw=1.2)
     for k, (a, b, s) in enumerate(REACH):
         if k % 2 == 0:
@@ -220,7 +249,7 @@ def setup():
     for s, c in zip(SLOPES, plt.cm.viridis(np.linspace(0.1, 0.9, len(SLOPES)))):
         ax.plot(yy, [zrow(s, j) for j in range(1, NYR + NC + 1)], color=c, lw=1.3, label="S = %g" % s)
     ax.axvspan(NYR * DY, (NYR + NC) * DY, color="#f1dcdc")
-    ax.text(NYR * DY + 1, 95, T("落ち口\n勾配 %g" % SC, "outfall\nslope %g" % SC), fontsize=7, va="top")
+    ax.text(NYR * DY - 3, 95, T("落ち口\n勾配 %g" % SC, "outfall\nslope %g" % SC), fontsize=7, va="top", ha="right")
     ax.set_xlim(0, (NYR + NC) * DY)
     ax.set_xlabel(T("谷頭からの距離 (m)", "distance from the head (m)"))
     ax.set_ylabel("z (m)")
@@ -263,11 +292,9 @@ def setup():
         ax.text(0.3, yv, v, fontsize=8.5, va="top")
         yv -= 0.07 + 0.052 * v.count("\n")
     ax.set_title(T("設定の要約", "Summary of the settings"), fontsize=9, loc="left")
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "setup.svg")
 
 
 if __name__ == "__main__":
     mechanism()
     setup()
-    print(f"{FIGDIR}/mechanism.png, {FIGDIR}/setup.png written")

@@ -455,11 +455,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "6db5737f05b1c0752aed915fc35042d9e234280d85bd780dc8eb746053d17c16",
-      "target_sha256": "c65c9d69b555e955c9b5fef6d74804da14e5911922983109bffa5ee5590556af",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "06300b98417b181b1c60374404b1cb48e3911d8ac91a604934536105504f8931",
+      "target_sha256": "006a9479318f3e705caa8a14b2589202f40fc2190516f1664cb8ea07126f184b",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -2435,92 +2435,92 @@
     {
       "source": "examples/debris_bedrock/README.md",
       "target": "examples/debris_bedrock/en/README.md",
-      "source_sha256": "749b4b049771333321b3f07027fa34d2d190e83af23a71974b5e0810e6473b37",
-      "target_sha256": "4bdb30c514330e843a8543d80b39b377129aeeba1efa66c1b6fc0500d0738c8a",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "8805410e0b1a930db76a5fb04017140a99e9cd5dafd4eb705d07241569d33629",
+      "target_sha256": "cfbbedbfa69b8fbfab560da08237a5b58ac879ac770880b06d1d93d6cf498897",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/cover.png",
-      "target": "examples/debris_bedrock/en/figs/cover.png",
-      "source_sha256": "53166865085c998aa189ccd26cdc37b298773aa5f186ddc64234fc102e6d7604",
-      "target_sha256": "b2fa982107276b1b213f90939e80fc84e894c65986b950227e34a5df81616737",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures side by side after the redraw: same data, layout and values, labels translated)",
+      "source": "examples/debris_bedrock/figs/cover.svg",
+      "target": "examples/debris_bedrock/en/figs/cover.svg",
+      "source_sha256": "8dfc6c5cf280df2ae5ff407002f4395af2893b464ea3ca77dc1cebd8cf8e8b18",
+      "target_sha256": "761c31775c0c3578bd446902b0d55ecf0e97264c9725f461aadc70c306b0174e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/erosion.png",
-      "target": "examples/debris_bedrock/en/figs/erosion.png",
-      "source_sha256": "e93c9931616a833895bf266de7f78562fd055562d3b0a2469a40daa6388654d9",
-      "target_sha256": "5d1f6a89f690d1e0d8b037a48264298133457826c32f55ce388c1ed379325417",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures side by side after the redraw: same data, layout and values, labels translated)",
+      "source": "examples/debris_bedrock/figs/erosion.svg",
+      "target": "examples/debris_bedrock/en/figs/erosion.svg",
+      "source_sha256": "2d31157548b42c0986e58041c09b35e66940a4f55417387047b40bfeb8991edb",
+      "target_sha256": "0df5a7ef47639c89096879ad73042164a8690873ec989c0fa72f2a2846e180cf",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/long_cover.png",
-      "target": "examples/debris_bedrock/en/figs/long_cover.png",
-      "source_sha256": "9ba474c1b1fd693f047a1f1689fe9816f6880120a0f0b275c05eb579fac58939",
-      "target_sha256": "46cd7700be6cdf1facbe74d530d33c8717b1aa9a95e4697e7914befe7b410543",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same mobile-layer curves for size 0.4 m at slopes 0.15, 0.20 and 0.25 and the three frequencies; title, legend and axis labels translated)",
+      "source": "examples/debris_bedrock/figs/long_cover.svg",
+      "target": "examples/debris_bedrock/en/figs/long_cover.svg",
+      "source_sha256": "b45f4bf75f1ae430e0024bd97e0b2a0175ae95641c276d63a2748c9fe13f1190",
+      "target_sha256": "a971bfa8843ed2c4574ba78aeb05b87dc0b4665c1157dd25fdabd218bbaf81bd",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-06"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/long_rate.png",
-      "target": "examples/debris_bedrock/en/figs/long_rate.png",
-      "source_sha256": "a71faa904a2fd03f5157dd2bc199837fe4db85d945597b30a18f33f5c852c458",
-      "target_sha256": "17191f1230e28342f3b339db4441a08644cc78e8e82b115236e55f84fd1773e7",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same lowering-rate curves and dashed sums for sizes 0.1 and 0.4 m, the uplift line and the footnote values (-31 to -3.1 mm/yr); titles, legends, axis labels and footnotes translated)",
+      "source": "examples/debris_bedrock/figs/long_rate.svg",
+      "target": "examples/debris_bedrock/en/figs/long_rate.svg",
+      "source_sha256": "6a727c8f826160af043efc5d3408fccd9d5a2c98324736aef0dadef8a063beeb",
+      "target_sha256": "5678ad18a30a86933afa84195ba8b350e2d5566f5f84bd87f28f421c99e00495",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-06"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/long_slope.png",
-      "target": "examples/debris_bedrock/en/figs/long_slope.png",
-      "source_sha256": "f7847c7188848b10da60d7b17041455189bae58072c988488a7f000ea0464c45",
-      "target_sha256": "4ce961f36747b7d7ff6a5502d7c767e46ae6d088bd4974dc1eab35c62d91e733",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same steady-slope curves against debris-flow frequency and the equilibrium-slope line 0.256; legend, axis labels and annotation translated)",
+      "source": "examples/debris_bedrock/figs/long_slope.svg",
+      "target": "examples/debris_bedrock/en/figs/long_slope.svg",
+      "source_sha256": "72039f43861e58bd165a6725a955504d91ce67feb8ddeb6cd0bc78626aa03cf9",
+      "target_sha256": "317151ba0bf28496843daf6cfcb8a99199e1b9f7fa8262937b74cff186b72ad9",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-06"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/long_uplift.png",
-      "target": "examples/debris_bedrock/en/figs/long_uplift.png",
-      "source_sha256": "30b90cd0bf19a8c6d3e6cdc428c53193f46552282b2b6c96a7bb39b829ade895",
-      "target_sha256": "7bd2972d16681b4c3c0ff08075035aee20e2bbad2c751155b8c6a7c16eaf786b",
-      "reviewer": "Claude (Claude Code session; viewed both images side by side: same slope profiles at 1500, 3000 and 4530 years, the steady slope 0.253 and the mean-slope series with the 1-D prediction; titles, legends and axis labels translated)",
+      "source": "examples/debris_bedrock/figs/long_uplift.svg",
+      "target": "examples/debris_bedrock/en/figs/long_uplift.svg",
+      "source_sha256": "de07ece8d348d5708f8ce082704623d44e0c7c4c1bd92f922a4342d110b73972",
+      "target_sha256": "426c0d82256b87f6ae008df060674123708afed5d0f5ff4a641007776a6ed576",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-06"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/mechanism.png",
-      "target": "examples/debris_bedrock/en/figs/mechanism.png",
-      "source_sha256": "709d7dcd7c71ca20657900b9276fb886de710a96cd0aa5ddc11095e8ae1ce10b",
-      "target_sha256": "c31f7d6280a34a27c62250ddaffae85f24056340ed65aa92c45df94107ee0b96",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/debris_bedrock/figs/mechanism.svg",
+      "target": "examples/debris_bedrock/en/figs/mechanism.svg",
+      "source_sha256": "936c0cd21054919dd00c3326e8b810367fdbfe0249ab0f8095f43b7ebbce669c",
+      "target_sha256": "373de8044156cf7e705106e29d8e90a068471d5d333eef7f9ab812fbeb08957d",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/setup.png",
-      "target": "examples/debris_bedrock/en/figs/setup.png",
-      "source_sha256": "146c737684006ce97d024e8e9c7a22e1be593a72a9051c68c74744ef26d37339",
-      "target_sha256": "4280f1db61d0e16a15a251e173d803382d8b73ea0d74c04412edfb872da22867",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/debris_bedrock/figs/setup.svg",
+      "target": "examples/debris_bedrock/en/figs/setup.svg",
+      "source_sha256": "37d7be154228bd096a8ea94afd6cbb63de490b5bb3947978c6598a7911c0594c",
+      "target_sha256": "d6572198d5d26fc3b0f3e06c16bde9a264d036fadbea1b85bd5b47d4fda1f44e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/debris_bedrock/figs/threshold.png",
-      "target": "examples/debris_bedrock/en/figs/threshold.png",
-      "source_sha256": "8e7ab3b108e14e69c1115c1467b32bf89f4669ac6bf88b3a5f1cf26b31ab15af",
-      "target_sha256": "0435b529efb6aada34d3d39d7e4a62a3222057d2b00ad26827e2f9975ae6d65a",
-      "reviewer": "Claude (Claude Code session; debris_bedrock recomputed with main 39bdd82: values, run times and event figures from the new results, Japanese and English compared)",
+      "source": "examples/debris_bedrock/figs/threshold.svg",
+      "target": "examples/debris_bedrock/en/figs/threshold.svg",
+      "source_sha256": "23533298f5b7ecb06b3c2f587b5a4b6f554943631b9a0d4031a72190856b8758",
+      "target_sha256": "4c2186d7c8ba04753cc7be96b82eaf7da6999857889fc274c142f90c6dcda751",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/debris_dam/README.md",

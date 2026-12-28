@@ -145,7 +145,7 @@
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §248.7)
 - [00du](handoff/00du.md) 移流項: 斜めのエッジの側方面の新しい数え方(f_advection_diagonal = 1)に残っている弱点と、既定にするときに要る作業(2026-12-26。選択肢としては実装済み。既定は 0 のままと決めた = §259.11。developer.md §251・§252・§259)
-- [00ea](handoff/00ea.md) 既定を変える前の設定(`f_scalar_flux = 0`)で計算した例題 6 件の計算し直し(2026-12-27。developer.md §262.6)
+- [00ea](handoff/00ea.md) 既定を変える前の設定(`f_scalar_flux = 0`)で計算した例題 5 件の計算し直し(2026-12-27。developer.md §262.6)
 - [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
 - [00ec](handoff/00ec.md) セルより狭い川(`fn_width`)の、開いた辺での掃流砂の量(2026-12-27。利用者の判断待ち。developer.md §152.14)
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
