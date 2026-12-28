@@ -267,6 +267,13 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
   mean position of the boxes on their way to the shore agrees with an error of 0.2 m where there is no fixed obstacle (0.3 to 0.5 m with
   other settings of the flow). The sideways spreading appears when the force on the flow is included, but it is only 40 to 70 % of the measured
   one and depends on the cell size. The way back to the sea does not agree ([comparison in the example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
+  For ships there is a sample with forces that depend on the heading and the depth, and with mooring lines, `bmi/python/drift_ships.py`
+  ([usage](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships)). Compared with a model experiment of a group of ships afloat in a
+  bay, the destinations show the same tendency in shallow water, where ships run aground. In deeper water, where no ship runs aground, far too
+  few ships go out to sea. The debris model has the same shortfall. The reason lies in the computed flow that carries drifting objects (on a
+  coarse grid, its seaward part comes out too weak). In the backwash of the shallow case, ships keep moving seaward by their momentum while the debris slows down
+  with the water, so a larger share of the ships goes out to sea
+  ([comparison in the example](../../../examples/drifting_ships/en/README.md#difference-from-the-debris-model)).
 - **For a single object, a post-process is enough.** Integrate the equation of 6.1 in time in the computed depth and velocity
   (`plot_results.py` of the example does this).
 
@@ -274,8 +281,8 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
 
 - The guide above is for a box that floats from the start in a flow of constant speed. It does not apply as it is to the timber of houses
   that break up while they are carried, or to objects that soak up water and sink.
-- The comparison with an experiment covers only boxes of one size in a basin at a scale of about 1:20. The debris movement of a real tsunami
-  has not been compared.
+- The comparison with experiments covers only boxes of one size in a basin at a scale of about 1:20, and ship models in a bay at a scale of
+  1:100. The debris movement of a real tsunami has not been compared.
 - The effect of debris on the flow (resistance, damming) is included neither for moving nor for deposited debris.
 
 ## 7. Verification cases
@@ -283,8 +290,9 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
 - [test/bldgdebris](../../../test/bldgdebris/en/README.md): debris-volume conservation, one-way coupling with driftwood, water-volume conservation under void-ratio feedback, split-run continuation.
 - [test/gvchange](../../../test/gvchange/en/README.md): unit checks of the void-ratio update procedure.
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): tsunami run-up into a town (damage and the fate of the debris with the tsunami height, a raised seawall and closing its opening; a supplement compares without/with driftwood, depth/load criterion, feedback on/off).
-- [test/bmi_drift](../../../test/bmi_drift/en/README.md): the BMI sample that moves bodies one by one, checked against theoretical values such as the lag formula of 6.1, the distance to stop by friction and the speeds before and after a collision (§6.3).
+- [test/bmi_drift](../../../test/bmi_drift/en/README.md): the BMI sample that moves bodies one by one, checked against theoretical values such as the lag formula of 6.1, the distance to stop by friction, the speeds before and after a collision and the forces on a ship (§6.3).
 - [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md): comparison with a wave-basin experiment of boxes carried by a tsunami (§6.2, §6.3).
+- [examples/drifting_ships](../../../examples/drifting_ships/en/README.md): comparison with an experiment in a model bay of a group of ships carried by a tsunami, with ships moved one by one and with the debris model side by side (§6.3).
 
 ## References
 
