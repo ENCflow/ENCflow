@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """examples/mountain_valley の機構の模式図と設定の図(計算結果は使わない)。
 
-  python3 plot_setup.py        # figs/mechanism.png, figs/setup.png
+  python3 plot_setup.py        # figs/mechanism.svg, figs/setup.webp
   python3 plot_setup.py en     # 英語ラベル版を en/figs/ に描く
 
-  figs/mechanism.png  (a) 谷の横断の模式図(隆起・風化による土層生成・深さ依存クリープ・渓流の被覆と
+  figs/mechanism.svg  (a) 谷の横断の模式図(隆起・風化による土層生成・深さ依存クリープ・渓流の被覆と
                       下刻)、(b) 渓流の縦断の模式図(斜面からの供給が下流ほど被覆を厚くする・出口の
                       基準面)、(c) 時間の扱い(代表出水と間欠係数による換算)と定常の式
-  figs/setup.png      初期の地形(平面)、横断、倍率の分布(基準面と風化しない渓流)、設定の要約
+  figs/setup.webp     初期の地形(平面)、横断、倍率の分布(基準面と風化しない渓流)、設定の要約
 
 入力は make_init.py が書く z_init.txt・up_base.txt・wthr_hill.txt・rock_base.txt(make で作る)。
 依存: numpy, matplotlib
@@ -36,8 +36,38 @@ matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "D
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
 
-C_ROCK, C_SOIL, C_GRAVEL, C_WATER = "#9a9a9a", "#b98a52", "#d2b074", "#bcd8ee"
-C_UP, C_WTHR, C_CREEP, C_INC, C_FLOW = "#7b4ea3", "#8c510a", "#2a78d6", "#c0392b", "#2c7fb8"
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=110, bbox_inches="tight")
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=110, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", path)
+
+
+C_ROCK, C_SOIL, C_GRAVEL, C_WATER = "#dad8d3", "#b98a52", "#d2b074", "#bcd8ee"
+C_UP, C_WTHR, C_CREEP, C_INC, C_FLOW = "#6a3d93", "#7a4508", "#1c5cab", "#b03024", "#1f6699"
 IF = F_FLOOD / YR                                        # 間欠係数
 H_SS = SDSTAR * math.log(W0_CAL / U_CAL)                 # 定常の土層厚 (m)
 D_EFF = D_CAL * (1.0 - math.exp(-H_SS / HC))             # 実効クリープ係数 (m2/yr)
@@ -71,7 +101,7 @@ def _cross(ax):
     for xi in (-13, 13):
         zi = np.interp(xi, x, zr)
         _arrow(ax, xi, zi - 0.45, xi, zi + 0.05, C_WTHR, lw=1.3, ms=8)
-    ax.text(13.5, np.interp(13, x, zr) - 0.75, T("風化: 岩盤が土層になる\nW0 e^{−H/sd*}(厚いほど遅い)", "weathering turns rock into soil\nW0 e^{−H/sd*} (slower under thick soil)"),
+    ax.text(13.5, np.interp(13, x, zr) - 0.75, T("風化: 岩盤が土層になる\nW0 e^{−H/sd*}(厚いほど遅い)", "weathering turns rock into soil\nW0 e^{−H/sd*} (slower under\nthick soil)"),
             fontsize=8, color=C_WTHR, va="top")
     # クリープ(土層が渓流へ)
     for xi in (-15, -9, 9, 15):
@@ -86,7 +116,7 @@ def _cross(ax):
                         "stream: the flood plucks the rock and gravel abrades it;\nthe cover e^{−H/H*} limits incision. Steady state: incision = uplift"),
             fontsize=8, color=C_INC, va="center")
     ax.text(0, 0.35, T("幅 1 セル", "one cell wide"), ha="center", fontsize=7.5, color=C_FLOW)
-    ax.text(-6.5, np.interp(-6.5, x, zr) + 0.12, T("土層 H", "soil H"), fontsize=8, color="w", ha="right")
+    ax.text(-6.5, np.interp(-6.5, x, zr) + 0.27, T("土層 H", "soil H"), fontsize=8, color="w", ha="right")
     ax.text(-6.5, np.interp(-6.5, x, zr) - 0.55, T("岩盤", "bedrock"), fontsize=8, ha="right")
     ax.text(-21.5, 3.0, T("分水界(壁)", "divide (wall)"), fontsize=7.5)
     ax.text(21.5, 3.0, T("分水界(壁)", "divide (wall)"), fontsize=7.5, ha="right")
@@ -135,7 +165,7 @@ def _long(ax):
     ax.text(130, 7.0 - 0.03 * 130 - 0.85, T("下刻 (E_p0 + β q)(1 − q/q_c) = U\n→ 勾配が決まる", "incision (E_p0 + β q)(1 − q/q_c) = U\n→ sets the slope"),
             fontsize=8, color=C_INC, va="top", ha="center")
     _arrow(ax, 201, 7.0 - 0.03 * 200 + 0.3, 212, 7.0 - 0.03 * 200 + 0.3, C_GRAVEL, lw=2.0)
-    ax.text(203, 7.0 - 0.03 * 200 + 0.6, T("掃流砂は南辺から出る", "bedload leaves at the south edge"), fontsize=7.5)
+    ax.text(214, 7.0 - 0.03 * 200 - 0.1, T("掃流砂は\n南辺から出る", "bedload\nleaves at the\nsouth edge"), fontsize=7.5, ha="right", va="top")
     ax.set_xlim(-16, 216)
     ax.set_ylim(-1.0, 10.5)
     ax.set_xlabel(T("谷頭からの距離 (m)(北 → 南)", "distance from the valley head (m) (north → south)"))
@@ -196,8 +226,7 @@ def mechanism():
     _cross(fig.add_subplot(gs[0]))
     _long(fig.add_subplot(gs[1]))
     _time(fig.add_subplot(gs[2]))
-    fig.savefig(f"{FIGDIR}/mechanism.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 def setup():
@@ -231,7 +260,7 @@ def setup():
     ax.plot(np.concatenate([-k[::-1] * dx, k[1:] * dx]), np.concatenate([zp[::-1], zp[1:]]), color="C3", lw=1.3, ls="--",
             label=T("定常の予測(放物線形。分水界は渓流の底より %.2f m 高い)" % (zp[-1] - zp[0]),
                     "steady prediction (parabola;\ndivide %.2f m above the stream bed)" % (zp[-1] - zp[0])))
-    ax.text(-20, z[j, g.ic - 1] + 3.4, T("斜面の勾配 %g" % SH, "hillslope gradient %g" % SH), fontsize=8)
+    ax.text(0, z[j, g.ic - 1] + 3.4, T("斜面の勾配 %g" % SH, "hillslope gradient %g" % SH), fontsize=8, ha="center")
     ax.set_xlabel(T("渓流からの距離 (m)", "distance from the stream (m)"))
     ax.set_ylabel("z (m)")
     ax.set_ylim(z[j].min() - 1, z[j].max() + 2.4)        # 凡例が分水界の点に重ならない余白
@@ -244,7 +273,7 @@ def setup():
     ax.plot(yy, z[:, g.ic - 1], "k-", lw=1.3, label=T("渓流の初期の谷底(勾配 %g)" % S0, "initial stream bed (slope %g)" % S0))
     ax.plot(yy, z[:, 0], color="0.4", lw=1.0, ls=":", label=T("分水界(東西の端)", "divide (east and west edges)"))
     ax.axvspan((ny - 1) * dx, ny * dx, color="#f1dcdc")
-    ax.text((ny - 1) * dx, z[:, 0].max() - 0.5, T("出口の行 = 基準面", "outlet row = base level"), ha="right", fontsize=7.5, color=C_INC)
+    ax.text((ny - 1) * dx - 2, z[:, g.ic - 1].min() - 0.8, T("出口の行 = 基準面", "outlet row = base level"), ha="right", fontsize=7.5, color=C_INC)
     ax.set_xlim(0, ny * dx)
     ax.set_xlabel(T("谷頭からの距離 (m)", "distance from the valley head (m)"))
     ax.set_ylabel("z (m)")
@@ -285,11 +314,9 @@ def setup():
         ax.text(0.3, yv, v, fontsize=8.5, va="top")
         yv -= 0.07 + 0.052 * v.count("\n")
     ax.set_title(T("主ケース(V_b)の設定", "Settings of the main case (V_b)"), fontsize=9, loc="left")
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 if __name__ == "__main__":
     mechanism()
     setup()
-    print(f"{FIGDIR}/mechanism.png, {FIGDIR}/setup.png written")

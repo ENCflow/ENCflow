@@ -4937,65 +4937,65 @@
     {
       "source": "examples/mountain_valley/README.md",
       "target": "examples/mountain_valley/en/README.md",
-      "source_sha256": "9ed61c0aaf479af9b614afbef48dee0418ae7a7168ea1313277778a0b21dd586",
-      "target_sha256": "51d29d3ab4442954723e51956879e752d4582d4e29899b20032a538d68abd878",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "686433ebdbda75cf6f0e82ce4a8cdaf940008e720a0f60291307b907d9a892f9",
+      "target_sha256": "6a6537611ceccef56b02a3eba5533d97f702c4c9bea689cf8d53130c4d6f437c",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables and figure links with the Japanese text)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/mountain_valley/figs/channel.png",
-      "target": "examples/mountain_valley/en/figs/channel.png",
-      "source_sha256": "eec1bc64f1d1e3300faaaba4b6b517c83d0ee372e01da6275f49ce2aded207b0",
-      "target_sha256": "571f0d7f00b4da53453c150f1d54a60915a9ef9f34aebdb9e577d7740254ca18",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10/11; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/mountain_valley/figs/channel.svg",
+      "target": "examples/mountain_valley/en/figs/channel.svg",
+      "source_sha256": "cbe0ac85c64ef692c74bc0efdac417df0c884c184f8d1df43319bc29a6cfae3d",
+      "target_sha256": "43e67b6a213b72e851f03b79e2f1fd640ae5bbf2b9f8ede58af64f40e3e3a729",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures drawn by the same script)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/mountain_valley/figs/drop.png",
-      "target": "examples/mountain_valley/en/figs/drop.png",
-      "source_sha256": "17c065053fe8ea8df65d8a8f985b9187679a8c36d9827b50890ed19624b4751b",
-      "target_sha256": "acde11f2013f2bf8ccabd52b2e41887f631bb14443ab689b895a2f1eb368fb81",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10/11; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/mountain_valley/figs/drop.svg",
+      "target": "examples/mountain_valley/en/figs/drop.svg",
+      "source_sha256": "a125fa53277700ecc8392f77cf23ac44c274054b72ea63fbd1a28a1140d468a9",
+      "target_sha256": "7636531e26c3f59100666b185ae334360504b6667c0f6b9935902a7d871927ac",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures drawn by the same script)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/mountain_valley/figs/mechanism.png",
-      "target": "examples/mountain_valley/en/figs/mechanism.png",
-      "source_sha256": "e8f61b65f1e7d3fe35070fb7ee507928df456fee417a5e55197f19250ab6b2bd",
-      "target_sha256": "033a2bc03a9ba7f287ec94d2e79391eedad950e4bca3eef7a9b6cd8365cee668",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/mountain_valley/figs/mechanism.svg",
+      "target": "examples/mountain_valley/en/figs/mechanism.svg",
+      "source_sha256": "48cf0929c322652266b9254ab14b1c1e48b8f0036b08a672270e4703551ae491",
+      "target_sha256": "266c7bec8fd6ec2005de05ecc702883e331c3bdd243c1203ab0b0f3f07b3bcc8",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures drawn by the same script)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/mountain_valley/figs/pulse.png",
-      "target": "examples/mountain_valley/en/figs/pulse.png",
-      "source_sha256": "bb3d7258989dc65edd31dbd1f3b2914d8541c47753102b4698cbdf7252e6bf01",
-      "target_sha256": "5ccb356a6545c2af2c0d2dcf5b025c2eebf8dbebcba331ab790d1e0aa292cde6",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10/11; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/mountain_valley/figs/pulse.svg",
+      "target": "examples/mountain_valley/en/figs/pulse.svg",
+      "source_sha256": "e734497752213209d85cd6afee258e5485e08137e0ce94d14c4e0c986fee0037",
+      "target_sha256": "8a82476eb80bec0b79cbf1869383561ccc76ecde61d6ce242f0185ef507f56a5",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures drawn by the same script)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/mountain_valley/figs/setup.png",
-      "target": "examples/mountain_valley/en/figs/setup.png",
-      "source_sha256": "cb2abbb294afdc0c512dffe440d6c8608cd21f5b65b22b9d0d8264267f3279d8",
-      "target_sha256": "a5274692a7d64922fbea919365661bdf9eb35343c721f14abd950280f23f6724",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/mountain_valley/figs/setup.webp",
+      "target": "examples/mountain_valley/en/figs/setup.webp",
+      "source_sha256": "c0fc3dd71670ab45c0f94b0d7c6ed8f19faeeb8295e0e0b6d13560a1017a27bf",
+      "target_sha256": "cb2956fb4fb37f893c87a0c408d232e982b99d9ecc2a0e689c5fc9f3be996ec1",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures drawn by the same script)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/mountain_valley/figs/valley.png",
-      "target": "examples/mountain_valley/en/figs/valley.png",
-      "source_sha256": "92d9ee07c902852c122b8ef0ec3a13f9000e133fa7910be317fcf79a0ebab795",
-      "target_sha256": "d4aed39e5792e986bf8a135b456030bc8a81864597c11839fa0963df06ec7ecc",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10/11; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/mountain_valley/figs/valley.svg",
+      "target": "examples/mountain_valley/en/figs/valley.svg",
+      "source_sha256": "523c94e3934c5cd9c9b30b0a86f620ab73c55cd41fffc07e661364abb464d5b7",
+      "target_sha256": "c898bf27d071a22aade629083ff013e5c84354d9ac38960b6caa26140515fed0",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures drawn by the same script)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/nest_reflect/README.md",
