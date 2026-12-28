@@ -366,9 +366,9 @@ python3 ../../bmi/python/drift_bodies.py param.txt bodies.csv --fixed fixed.csv 
 | --- | --- |
 | `param.txt` | An ENCflow case. No setting for the bodies is needed |
 | `bodies.csv` | List of the moving bodies. The first line holds the column names `name,x,y,angle,length,width,mass` (name, coordinates of the centre in m, direction of the length in degrees counterclockwise from east, length and width in m, mass in kg). With the extra columns `cd,cm,mu` (drag, inertia and bed friction coefficients) they can differ from body to body |
-| `--fixed` | List of rectangles that do not move (buildings, quays, walls), with the columns `x,y,angle,length,width` |
+| `--fixed` | List of rectangles that do not move (buildings, quays, walls), with the columns `x,y,angle,length,width`. With an extra column `open` set to 1, a rectangle stops the bodies but lets the water through, like a pier on piles |
 | `--reaction` | Returns the drag on the bodies to the flow, as an increment of the roughness of the cells under them (ENC grid only) |
-| `--csv` | Output file (`drift.csv` when omitted): time, name, position, orientation, velocity and spin, velocity and depth of the water under the body, and the share of the weight carried by the bed |
+| `--csv` | Output file (`drift.csv` when omitted): time, name, position, orientation, velocity and spin, velocity and depth of the water under the body, and the share of the weight carried by the bed (the last three are not computed yet at time 0, where they are written as 0, 0 and 1) |
 | `--every` | Output interval (s; 0.5 when omitted) |
 
 The coordinates are those of the BMI grid (origin at the lower-left corner
@@ -385,18 +385,110 @@ program.
   ground level and the edge of the grid do not (a body that leaves the grid
   is no longer computed). For something that also stops the water, such as a
   building, give the same shape through the mask or the ground level too.
+- **Let the rectangles that also stop the water cover the centres of all the
+  dry cells along the wall.** A cell whose centre is outside a rectangle, or
+  exactly on its face, counts as shallow bed. When part of a hull lies over
+  such a cell, the bed is taken to carry part of the weight even of a ship
+  afloat in deep water, and friction may hold the ship at the wall. Move the
+  face of the rectangle slightly towards the water (0.1 mm is enough) and
+  close the gaps at the corners (see `make_init.py` of
+  [examples/drifting_ships](../examples/drifting_ships/en/README.md)).
 - **Choose the coefficients for the objects at hand.** The defaults (drag
   1.5, inertia 1.75, bed friction 0.3) are values from research on tsunami
-  debris. What real ships and vehicles need, such as a drag that depends on
-  the direction, mooring, wind and flooding of the inside, is not included.
+  debris. For ships, use the sample in the next section. What vehicles need,
+  such as the buoyancy until the water enters the cabin and the friction of
+  the tyres, is not included.
 - **The reaction is an approximation.** Only the drag is returned, and the
-  volume occupied by the bodies is not counted. Because it overwrites the
-  roughness, it cannot be combined with features that change the roughness
-  during the run.
+  volume occupied by the bodies is not counted. For a body that is held
+  still against the water (such as a box stopped by a wall), part of the
+  force is counted twice, because the surface slope made by the returned
+  drag also pushes the body. Because the reaction overwrites the roughness,
+  it cannot be combined with features that change the roughness during the
+  run.
 
 The comparison with theory is [test/bmi_drift](../test/bmi_drift/en/README.md),
 and the comparison with the boxes of a wave-basin experiment is in
 [examples/tsunami_debris](../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi).
+
+### Sample for drifting and moored ships
+
+[python/drift_ships.py](python/drift_ships.py) extends the sample above to
+ships (developer.md §261). It adds forces that depend on the heading of the
+ship and on the depth, mooring lines (stretch, tension, parting), and the
+force of the wind. Ships and boxes can be mixed in one run.
+
+```sh
+python3 ../../bmi/python/drift_ships.py param.txt ships.csv --fixed pier.csv --lines lines.csv --csv drift.csv --tension tension.csv
+```
+
+It can also put many trials, with different starting points and
+coefficients, into one run of the flow, and write maps of the share of the
+trials in which a ship passes.
+
+```sh
+python3 ../../bmi/python/drift_ships.py param.txt ships.csv --fixed pier.csv --wind 15,270 --trials 100 --map drift
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `ships.csv` | List of the ships, with the columns `name,x,y,angle,length,width,mass,draft` (angle is the heading of the bow, draft is in m). A row with `box` in the column `kind` is a box of the sample above. For a ship that feels the wind, give `side,front` (areas above the water, seen from the side and from the front, in m²). The other columns, for changing the coefficients and so on, are at the top of the script |
+| `--fixed` | List of rectangles that do not move, with the same columns as in the sample above |
+| `--lines` | List of the mooring lines, with the columns `ship,x,y,bx,by,curve,strength` (name of the ship, coordinates of the bollard in m, fairlead as seen from midship in m, type of the line or a CSV of stretch and tension, strength of one line in N). The columns `number` (number of lines), `t0` (initial tension), `release` (time at which the line is cast off) and `z,bz` (heights of the bollard and of the fairlead) can be added, among others |
+| `--wind` | Wind speed at a height of 10 m (m/s) and the direction it blows from (degrees; north = 0, east = 90), written like `15,270`. For a wind that changes in time, a CSV with the columns `t,speed,from` (t in seconds) |
+| `--trials` | Number of trials. In each trial the values are changed with random numbers within the columns `spread` (radius for the starting point, m), `turn` (range of the heading, ± degrees) and `vary` (relative range of the drag, the added mass, the force of the wind and the bed friction coefficient) of `ships.csv`. The ships are named "name/number of the trial". `--seed` is the seed of the random numbers |
+| `--map` | Share maps `<name>_pass.bil` (share of the trials in which a ship passed over the cell) and `<name>_stop.bil` (share of the trials in which a ship lay aground and at rest there at the end; aground = the bed carries more than 0.1 % of its weight), in the format of the output of ENCflow, with `.hdr` files |
+| `--csv` | Output of the motion of the ships and boxes (`drift.csv` when omitted), with the same columns as in the sample above |
+| `--tension` | Output of the line tensions (`tension.csv` when omitted): time, ship, line, tension of one line (N), and whether it has parted |
+| `--reaction`, `--every` | Same as in the sample above. `--reaction` cannot be used with `--trials` |
+
+The forces of the flow on a ship are the drag, split into the longitudinal
+part (along the heading) and the lateral part, a moment that turns the ship
+broadside to the flow, and the added mass. They follow the formulas in the
+design criteria of the U.S. Department of Defense for moorings and for piers
+(UFC 4-159-03 and UFC 4-152-01), and depend on the length, width, draft and
+displacement of the ship and on the depth. The closer the ratio of draft to
+depth is to 1, the larger the lateral force. The tension of a line follows
+from its stretch curve. A line loaded beyond its strength parts, and a ship
+that has lost its lines drifts with the flow. When the depth becomes smaller
+than the draft, the ship touches the bed and is stopped by the friction.
+The force of the wind follows from the areas above the water, by the
+formulas of the same design criteria.
+
+- **The tensions of the lines are not a conservative estimate.** In a test on
+  a model ship moored to a pier, they were 0.5 to 0.9 times the measured ones
+  when the flow came obliquely or from the side. To study a mooring, also run
+  the case with a larger value in the column `cd` (lateral drag coefficient)
+  of `ships.csv`.
+- **Compute a moored ship without `--reaction`.** With it, part of the force
+  is counted twice. A run without it leaves out the increase of the force by
+  a ship that blocks a narrow channel.
+- **The force formulas have a range of application.** They are for wide
+  water and a flow of 1.5 m/s or less. A tsunami that enters a harbour can be
+  faster than this.
+- **A single run cannot tell where a drifting ship will end up.** A small
+  difference in the initial position or heading changes the destination.
+  Compute many trials with `--trials` and look at the shares. The shares
+  contain only the scatter due to the values that were changed, not the
+  errors of the computed flow or of the force formulas themselves.
+- **Where drifting ships go depends on the size of the grid.** Ships are
+  carried by the eddies near breakwaters and shores and by the flow along the
+  shore, and both come out too weak on a coarse grid. Comparing water levels
+  with measurements does not reveal this. Also run the case with the grid
+  halved, and confirm that the destinations do not change
+  ([example](../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)).
+- **In a run with many trials, ships of different trials do not collide.**
+  Ships of the same trial do. No trial includes the effect of the ships on
+  the flow.
+- **Not computed**: rudder and propeller, capsizing, flooding and sinking,
+  motion by short waves, currents and waves raised by the wind, the reaction
+  of fenders (they are treated as a hard wall), and the weight of the lines.
+
+The comparison with theory and with worked examples of the design criteria
+is [test/bmi_drift](../test/bmi_drift/en/README.md). Two examples compare the
+sample with model tests: a ship moored to a pier
+([examples/moored_ship](../examples/moored_ship/en/README.md)) and a group of
+ships in a bay carried away by a tsunami
+([examples/drifting_ships](../examples/drifting_ships/en/README.md)).
 
 ### Variables and grids of a nested system
 
@@ -488,7 +580,7 @@ mpirun -np 4 ./test_encflow_bmi_mpi param.txt
 | [python/test_vars.py](python/test_vars.py) | Acceptance test of feature-dependent variables (variable lists, values, re-initialize, set of hg / swe (same-value invariance, effect of a different value) and its acceptance rules; run in [test/bmi_vars](../test/bmi_vars/en/README.md). `Run.sh` also runs the static driver and bmi-tester) |
 | [python/test_nest.py](python/test_nest.py) | Acceptance test of multi-grid exposure (grid information, variable lists, 1:1 self-nesting identity, re-initialize, same-value set; run in [test/bmi_nest](../test/bmi_nest/en/README.md). `Run.sh` also runs the static driver and bmi-tester) |
 | [python/test_dam.py](python/test_dam.py) | Acceptance test of the dam quantities and external operation (point grid of the dams, a release given from outside matching a time-series dam on every row, the sample controller, a set for dams not in external operation being ignored, get agreeing with the CSV, volume conservation, re-initialize; run in [test/bmi_dam](../test/bmi_dam/en/README.md). `Run.sh` also runs the sample, the static driver and bmi-tester) |
-| [test/bmi_drift](../test/bmi_drift/en/README.md) | Comparison of the [sample for drifting bodies](#sample-for-drifting-bodies) with theory (lag behind the flow, friction, water pressure, spin, collision, reaction). `Run.sh` runs it all |
+| [test/bmi_drift](../test/bmi_drift/en/README.md) | Comparison of the [sample for drifting bodies](#sample-for-drifting-bodies) and the [sample for ships](#sample-for-drifting-and-moored-ships) with theory (lag behind the flow, friction, water pressure, spin, collision, reaction, forces on a ship, mooring lines). `Run.sh` runs it all |
 | `python/check_bmi.sh` | Runs the official CSDMS conformance test, bmi-tester (list the input files the parameter file refers to after it) |
 
 To reproduce the conformance check:
@@ -512,6 +604,7 @@ cd ../bmi_nest && ./Run.sh          # nested system (acceptance test + bmi-teste
 | `python/live_view.py` | Live visualization sample |
 | `python/dam_control.py` | Sample of the external operation of dams (a controller that keeps the level; [Dams](#dam-reservoir-quantities-and-external-operation)) |
 | `python/drift_bodies.py` | Sample for drifting rectangular bodies ([Sample for drifting bodies](#sample-for-drifting-bodies)) |
+| `python/drift_ships.py` | Sample for drifting and moored ships ([Sample for drifting and moored ships](#sample-for-drifting-and-moored-ships)) |
 | `python/test_set_value.py`, `python/test_nest.py`, `python/test_vars.py`, `python/test_dam.py` | Acceptance tests (above) |
 
 ## Limitations and notes

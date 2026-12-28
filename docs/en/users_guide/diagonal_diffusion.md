@@ -733,6 +733,22 @@ varies across the stream.
   point; just offshore of that point the velocity differs by a factor of 2.
   With half the grid spacing (Δ = 0.125 m) the difference in the maximum
   current with regular waves falls to 3 %.
+- **Circulation that remains after the waves have passed**: in the example of a
+  model bay hit by a tsunami,
+  [drifting_ships](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)
+  (depths of 6–10 cm, velocities of about 0.1 m/s), the circulation that remains
+  after the waves end weakens sooner on a coarser grid. The mean flow that
+  returns seaward along the side wall is +0.4, −0.4, −1.6 and −3.3 cm/s for Δ = 8,
+  4, 2 and 1 cm (positive towards the shore): even its direction changes, and it
+  has not converged at 1 cm. Adding
+  eddy viscosity to the run with Δ = 4 cm brings it closer to the 8 cm result,
+  but the value needed is $`1`$–$`2.4 \times 10^{-3}`$ m²/s (depending on the
+  quantity compared), two to four times the difference between the numerical
+  diffusion of the two grids estimated with the formula of §4.1,
+  $`0.6 \times 10^{-3}`$ m²/s. First-order upwind (scheme 2) does not change the
+  4 cm result either. For eddies that remain in an oscillating flow, the grid can
+  matter more than the estimate of §4.1 suggests. Do not rely on the formula
+  alone; check by changing the grid.
 
 A rule of thumb (an estimate of this page): compare the time
 $`T_d = B^2/D`$ in which a profile of width $`B`$ across the stream is
@@ -1038,7 +1054,7 @@ with a limiter.
 | [test/wfshadow](../../../test/wfshadow/en/README.md) | Shadow of a breakwater | The two-link decomposition gives sharp shadows along the grid directions (§5) |
 | developer.md §68.45 | Derivation of the crosswind numerical diffusion of momentum and the jet measurements | 0°, 22.5°, 45°; Δ = 1 and 0.5 m; schemes 2 and 3 |
 | [test/lava](../../../test/lava/en/README.md) configuration 10, developer.md §97 | Sheet flows at 0° and 45° carrying a boundary of lava temperature | Crosswind first-order upwind is 0 at 0° and $`0.357\,u\Delta`$ at 45° (theory 0.354); MUSCL gives 0.09 times first order |
-| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §254, §255, §261 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
+| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §254, §255, §262 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
 
 ## References
 
