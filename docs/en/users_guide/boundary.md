@@ -537,6 +537,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   Results near the inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow
   segment
   ([segment inflow](#segment-inflow-list_bound_inflow)).
+- **A strong internal source in a single cell sends jets along the grid axes**: the water does not spread in a circle but
+  gathers in the four axis directions. In a trial on a flat bed with a depth of 2 m and n = 0.03, with 50 m³/s put into one
+  cell of 10 m for 10 minutes, the velocity ten cells away from the source was 0.23 m/s along the axes and 0.03 m/s or less
+  in the other directions (0.04 m/s if the water spread in a circle). With the source spread over 3 × 3 cells it was
+  0.03 m/s in every direction. Even with a single cell, the water spread almost in a circle when the discharge was 5 m³/s or
+  the roughness was n = 0.1. Spread a strong source over 3 × 3 cells or more.
 - **In a channel whose banks are walls, the velocity downstream of a segment inflow is uneven across the channel**: the
   inflow faces of the cells at the wall corners close and their share of the water goes to the inner cells. Friction evens
   it out over 1 to 2 times the length $`h^{4/3}/(2 g n^2)`$ ($`h`$ is the depth and $`n`$ Manning's roughness). In a trial

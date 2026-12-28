@@ -11,6 +11,7 @@
   decay.svg    ピークの濃度と通過時間の、距離による変化
   grid.svg     感度: 格子の幅・混合係数・輸送のスキーム・運動量の移流項・岸のセルの粗度によるピークの濃度の違い
   disp.svg     水深方向の流速差による分散の有無: いちばん細かい格子の濃度の時間変化と、3 通りの格子のピークの濃度
+               (破線は、物質を水の計算の流量のまま運んだとき)
   bank.svg     左岸から入ったときの、ピークの濃度の横断の分布
   cloud.webp   上から見た濃度の分布(線で入れたときと、左岸から入ったとき)
 
@@ -23,9 +24,9 @@
   補助の解   streamtube.py。計測の流速の分布を使い、横断の混合 0.24 h u* のまま、水深方向の流速差による分散を
              入れたもの(5.93 h u*)と入れないもの
   格子の計算の実際の混合
-             補助の解を ENCflow の流速の分布で解いたときに、2.7 km 先までの断面のピークの濃度と通過時間が ENCflow の値に
-             最も近くなる、横断の混合係数と流れの方向の分散係数。入力の混合係数に、格子の数値拡散の分が加わる。合わせた後も、
-             ピークか通過時間のどれかが 2 割を超えてずれるケースは、値を載せない(表では -)
+             補助の解を ENCflow の流速の分布と流量で解いたときに、2.7 km 先までの断面のピークの濃度と通過時間が ENCflow の
+             値に最も近くなる、横断の混合係数と流れの方向の分散係数。入力の混合係数に、格子の数値拡散の分が加わる。合わせた
+             後も、ピークか通過時間のどれかが 2 割を超えてずれるケースは、値を載せない(表では -)
   経験式     Jobson (1996) の自然の川の式。単位ピーク濃度 857 T^-0.760 (1/s。T はピークの到達時刻 (h)。流量が年平均のとき)
 終わった計算の結果だけを扱う(H9999 がないものは表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
@@ -89,12 +90,12 @@ CLOUD_MIN = (10, 30, 60, 120)                # 濃度の分布の図の時刻 (�
 HOLDS = (60.0, 300.0, 600.0, 1800.0)         # 流入の長さの表 (s)
 NEAR = [x for x in mi.SECTIONS[8] if x <= 9000]                    # 短い区間の断面 (ft)
 CHANGE = {"t8": "base, to 5.5 km", "flat": "uniform roughness, to 5.5 km", "short": "base, to 2.7 km",
-          "mix0": "no mixing coefficient", "mix06": "mixing coefficient 0.6 h u*", "upwind": "first-order upwind transport",
+          "mix0": "no mixing across", "mix06": "mixing across 0.6 h u*", "upwind": "first-order upwind transport",
           "noadv": "no momentum advection", "dx2": "cells of 2 m along the flow", "dx8": "cells of 8 m along the flow",
           "dy1": "cells of 1 m across", "dy4": "cells of 4 m across", "fine": "cells of 2 m along and 1 m across"}
 # 分散の有無の組: (分散なし, 分散あり, 格子の幅 流れの方向 × 横断)
-PAIRS = (("t8", "t8_disp", "4 × 2 m"), ("dy1", "dy1_disp", "4 × 1 m"), ("fine", "fine_disp", "2 × 1 m"))
-FLUX = (("t8_flux", "t8_disp_flux", "4 × 2 m, f_scalar_flux = 1"),)       # 物質を運ぶ流量を組み替えた組(表 8 だけに載せる)
+PAIRS = (("t8_nodisp", "t8", "4 × 2 m"), ("dy1_nodisp", "dy1", "4 × 1 m"), ("fine_nodisp", "fine", "2 × 1 m"))
+FLUX = ("t8_nodisp_flux0", "t8_flux0", "4 × 2 m, f_scalar_flux = 0")       # 物質を、水の計算の流量のまま運ぶ組
 
 
 def savefig(fig, name):
@@ -192,15 +193,19 @@ def auxiliary(test, shear):
 
 
 def grid_flow(case):
-    """ENCflow の 6 断面の (水深, 流速, 幅)。補助の解に渡す形(流量は試験の値に直す。区間の先の断面は、最後の断面で代える)"""
+    """ENCflow の 6 断面の (水深, 流速, 幅)。補助の解に渡す形(どの断面も、その計算の流量にそろえる。区間の先の断面は、
+    最後の断面で代える)"""
     opt, flow = mi.ALL[case], []
     for n in range(6):
         if mi.survey()[n][0] <= opt["reach"] * mi.FT + 1.0:
             _, h, u = profile(case, n)
             k, w = np.arange(st.NX) * len(h) // st.NX, len(h) * opt["dy"]
-            v = (h[k], u[k] * mi.DISCHARGE[opt["test"]] / (u[k] * h[k]).sum() / (w / st.NX), w)
+            v = (h[k], u[k] * discharge(case) / (u[k] * h[k]).sum() / (w / st.NX), w)
         flow.append(v)
     return flow
+
+
+LEAST = 0.02                           # 横断の混合係数 / (h u*) を探す範囲の下限
 
 
 def grid_mixing(case):
@@ -216,15 +221,22 @@ def grid_mixing(case):
         t, cs = st.curves(opt["test"], np.exp(p[0]), np.exp(p[1]) / hu, xs, flow=flow)
         return logs([(t, unit(t, c, opt["test"])) for c in cs])
 
-    goal, p = logs([computed(case)[x] for x in xs]), np.log([0.5, 0.15])
-    for _ in range(8):                                              # ガウス・ニュートン法(係数の対数について)
-        r = trial(p)
-        jac = np.array([(trial(p + d) - r) / 0.15 for d in np.eye(2) * 0.15]).T
-        dp = np.clip(np.linalg.lstsq(jac, goal - r, rcond=None)[0], -0.8, 0.8)
-        p = np.maximum(p + dp, np.log([0.02, 0.004]))
-        if np.abs(dp).max() < 0.03:
+    goal, best = logs([computed(case)[x] for x in xs]), None
+    given = opt["mix"], (st.ELDER if opt["disp"] else opt["mix"]) * hu
+    for p in np.log([[max(given[0], 0.05), given[1]], [1.0, max(given[1], 0.15)]]):    # 入力の値と、横断の混合が強い値から始める
+        for _ in range(8):                                          # ガウス・ニュートン法(係数の対数について)
+            r = trial(p)
+            jac = np.array([(trial(p + d) - r) / 0.15 for d in np.eye(2) * 0.15]).T
+            dp = np.clip(np.linalg.lstsq(jac, goal - r, rcond=None)[0], -0.8, 0.8)
+            p = np.maximum(p + dp, np.log([LEAST, 0.004]))
+            if np.abs(dp).max() < 0.03:
+                break
+        miss = trial(p) - goal
+        if best is None or np.abs(miss).max() < np.abs(best[1]).max():
+            best = p, miss
+        if np.abs(miss).max() < 0.06:                               # どの値も 6 % 以内に合えば、入力に近いほうの組を採る
             break
-    return float(np.exp(p[0])), float(np.exp(p[1])), np.exp(trial(p) - goal)
+    return float(np.exp(best[0][0])), float(np.exp(best[0][1])), np.exp(best[1])
 
 
 def shown(mix):
@@ -232,7 +244,7 @@ def shown(mix):
     across, along, ratio = mix
     if max(ratio.max(), 1.0 / ratio.min()) > 1.2:
         return ["-", "-"]
-    return [f"{across:.2f}", f"{along:.2f}"]
+    return [f"{across:.2f}" if across > 1.01 * LEAST else f"< {LEAST:.2f}", f"{along:.2f}"]
 
 
 def bank_peaks():
@@ -334,8 +346,8 @@ def tables():
          ["Test", "Distance (km)"] + names, [first(k) + cells(m, "passage", ".1f", 1 / 60) for k, m in val.items()])
     print("\nPeak by the empirical relation of Jobson (1996), ratio to the measurement: " + ", ".join(
         f"test {t} {x / KM:.2f} km {jobson(t, m[0]['t_peak']) / m[0]['peak']:.2f}" for (t, x), m in val.items()))
-    done, mixing = (["t8"] if 8 in q else []) + [k for k in mi.SENS if finished(k) and not (mi.SENS[k]["disp"] or mi.SENS[k]["flux"])], {}
-    pairs = [p for p in PAIRS + FLUX if finished(p[0]) and finished(p[1])]
+    done, mixing = (["t8"] if 8 in q else []) + [k for k in mi.SENS if finished(k) and mi.SENS[k]["disp"] and mi.SENS[k]["flux"]], {}
+    pairs = [p for p in PAIRS + (FLUX,) if finished(p[0]) and finished(p[1])]
     for k in done + [k for p in pairs for k in p[:2] if k not in done]:
         mixing[k] = grid_mixing(k)
         print(f"{k}: the auxiliary solution with the fitted mixing gives {mixing[k][2].min():.2f}-{mixing[k][2].max():.2f} times the "
@@ -370,7 +382,7 @@ def tables():
              "the computation actually has", ["Case", "Change", "Discharge (m3/s)"] + [f"{x / KM:.2f} km" for x in ref]
              + ["Passage, 2.74 km", "Mixing across / (h u*)", "Mixing along (m2/s)"], rows)
         print(f"\nDispersion by the vertical velocity profile, 5.93 h u* = {st.ELDER * hu:.2f} m2/s; "
-              f"input mixing coefficient {mi.MIX * mi.HU:.4f} m2/s")
+              f"mixing across, {mi.MIX} h u* = {mi.MIX * mi.HU:.4f} m2/s")
     if pairs:
         rows, late = [], []
         for off, on, size in pairs:
@@ -379,7 +391,8 @@ def tables():
                 rows.append([k, size, "yes" if k == on else "no"]
                             + [f"{m[x][key] / ref[x][key]:.2f}" if x in m else "-" for key, xs in (("peak", ref), ("passage", NEAR[1:]))
                                for x in xs] + shown(mixing[k]))
-            late += [m[x]["arrival"] / ref[x]["arrival"] for x in NEAR[1:]]
+            if (off, on, size) in PAIRS:
+                late += [m[x]["arrival"] / ref[x]["arrival"] for x in NEAR[1:]]
         show("Table 8  With and without the dispersion by the vertical velocity profile, test 8: peak / measured peak, passage time / "
              "measured passage time, and the mixing that the computation actually has",
              ["Case", "Cells (along × across)", "Dispersion"] + [f"Peak, {x / KM:.2f} km" for x in ref]
@@ -507,6 +520,8 @@ def fig_decay():
                 if key == "peak":
                     t = [metrics(*measured(8)[x])["t_peak"] for x in mi.SECTIONS[8]]
                     ax.plot(xs, [jobson(8, v) for v in t], color=C_NOTE, lw=1.2, ls=(0, (8, 3)))
+            if test == 8 and finished("t8_nodisp"):
+                ax.plot(xs, val(computed("t8_nodisp")), color=C_FINE["coarse"], lw=1.6, marker=mk, ms=3.5)
             if finished(f"t{test}"):
                 ax.plot(xs, val(computed(f"t{test}")), color=C_CALC, lw=2, marker=mk, ms=4.5)
         ax.set_xscale("log")
@@ -520,14 +535,17 @@ def fig_decay():
     axs[1].set_yticks([1, 2, 5, 10, 20, 30], ["1", "2", "5", "10", "20", "30"])
     axs[1].set_ylabel(L("ピークの 1/10 を超える時間 (分)", "time above 1/10 of the peak (min)"))
     hs = [plt.Line2D([], [], ls="none", marker="o", ms=6, mfc="white", mec=C_MEAS, mew=1.2),
-          plt.Line2D([], [], color=C_CALC, lw=2, marker="o", ms=4.5), plt.Line2D([], [], color=C_NOSHEAR, lw=1.6, ls=(0, (1.5, 1.8))),
-          plt.Line2D([], [], color=C_SHEAR, lw=1.6, ls=(0, (5, 2.5))), plt.Line2D([], [], color=C_NOTE, lw=1.2, ls=(0, (8, 3)))]
+          plt.Line2D([], [], color=C_CALC, lw=2, marker="o", ms=4.5),
+          plt.Line2D([], [], color=C_FINE["coarse"], lw=1.6, marker="o", ms=3.5),
+          plt.Line2D([], [], color=C_SHEAR, lw=1.6, ls=(0, (5, 2.5))), plt.Line2D([], [], color=C_NOSHEAR, lw=1.6, ls=(0, (1.5, 1.8))),
+          plt.Line2D([], [], color=C_NOTE, lw=1.2, ls=(0, (8, 3)))]
     fig.legend(hs, [L("計測(○ 試験 8、□ 試験 9。計算の印も同じ)", "measured (circles: test 8, squares: test 9; also for the "
                       "computation)"),
                     L("ENCflow(格子 4 × 2 m)", "ENCflow (4 × 2 m cells)"),
-                    L("補助の解: 水深方向の流速差による分散なし(試験 8)", "auxiliary solution without the vertical-shear dispersion "
-                      "(test 8)"),
+                    L("ENCflow、水深方向の流速差による分散を入れない(試験 8)", "ENCflow without the vertical-shear dispersion (test 8)"),
                     L("補助の解: 水深方向の流速差による分散あり(試験 8)", "auxiliary solution with the vertical-shear dispersion "
+                      "(test 8)"),
+                    L("補助の解: 水深方向の流速差による分散なし(試験 8)", "auxiliary solution without the vertical-shear dispersion "
                       "(test 8)"),
                     L("自然の川の経験式(Jobson 1996。試験 8)", "empirical relation for natural rivers (Jobson 1996; test 8)")],
                loc="outside lower center", ncol=2, frameon=False)
@@ -542,7 +560,7 @@ def fig_grid():
                [("dy4", "4 m", C_FINE["coarse"], "-"), ("short", "2 m", C_FINE["base"], "-"), ("dy1", "1 m", C_FINE["fine"], "-")]),
               (L("両方の向きを細かくする", "finer in both directions"), near,
                [("short", "4 × 2 m", C_FINE["base"], "-"), ("fine", "2 × 1 m", C_FINE["fine"], "-")]),
-              (L("混合係数と輸送のスキーム(格子 4 × 2 m)", "mixing coefficient and transport scheme (4 × 2 m)"), near,
+              (L("横断の混合係数と輸送のスキーム(格子 4 × 2 m)", "mixing across and transport scheme (4 × 2 m)"), near,
                [("mix0", L("混合なし", "no mixing"), C_OTHER, dots), ("short", "0.24 h u*", C_FINE["base"], "-"),
                 ("mix06", "0.6 h u*", C_OTHER, "-"), ("upwind", L("1 次風上", "first-order upwind"), C_NOTE, dash)]),
               (L("運動量の移流項(格子 4 × 2 m)", "momentum advection (4 × 2 m)"), near,
@@ -552,26 +570,26 @@ def fig_grid():
                [("t8", L("斜面の長さで補正", "adjusted by the slope length"), C_FINE["base"], "-"),
                 ("flat", L("一様な粗度", "uniform roughness"), C_OTHER, dash)])]
     fig, axs = plt.subplots(2, 3, figsize=(11.4, 6.6), sharey=True, constrained_layout=True)
-    m, a = measured(8), auxiliary(8, 0.0)
+    m, a = measured(8), auxiliary(8, st.ELDER)
     for ax, (title, xs, items) in zip(axs.flat, groups):
         km = np.array(xs) / KM
         ratio = lambda q: [metrics(*q[x])["peak"] / metrics(*m[x])["peak"] for x in xs]  # noqa: E731, B023
         ax.axhline(1.0, color=C_MEAS, lw=1.0)
-        ax.plot(km, ratio(a), color=C_NOSHEAR, lw=1.6, ls=dots)
+        ax.plot(km, ratio(a), color=C_SHEAR, lw=1.6, ls=dash)
         for case, name, col, ls in items:
             if finished(case):
                 ax.plot(km, ratio(computed(case)), color=col, lw=2, ls=ls, marker="o", ms=4.5, label=name)
         ax.set_title(title, fontsize=9)
-        ax.set_ylim(0, 2.6)
+        ax.set_ylim(0, 1.9)
         ax.legend(loc="lower right" if items[-1][0] == "upwind" else "best", frameon=False, fontsize=8)
         grid(ax)
     for ax in axs[1]:
         ax.set_xlabel(L("投入の線からの距離 (km)", "distance from the release line (km)"))
     for ax in axs[:, 0]:
         ax.set_ylabel(L("ピークの濃度の、計算と計測の比", "peak concentration, computed / measured"))
-    hs = [plt.Line2D([], [], color=C_NOSHEAR, lw=1.6, ls=dots), plt.Line2D([], [], color=C_MEAS, lw=1.0)]
-    fig.legend(hs, [L("補助の解: 計測の流速の分布、水深方向の流速差による分散なし", "auxiliary solution: measured velocity distribution, "
-                      "without the vertical-shear dispersion"), L("計測と同じ", "equal to the measurement")],
+    hs = [plt.Line2D([], [], color=C_SHEAR, lw=1.6, ls=dash), plt.Line2D([], [], color=C_MEAS, lw=1.0)]
+    fig.legend(hs, [L("補助の解: 計測の流速の分布、水深方向の流速差による分散あり", "auxiliary solution: measured velocity distribution, "
+                      "with the vertical-shear dispersion"), L("計測と同じ", "equal to the measurement")],
                loc="outside lower center", ncol=2, frameon=False)
     savefig(fig, "grid.svg")
 
@@ -581,6 +599,7 @@ def fig_disp():
     pairs = [p for p in PAIRS if finished(p[0]) and finished(p[1])]
     if not pairs:
         return
+    old = finished(FLUX[0]) and finished(FLUX[1])
     fig = plt.figure(figsize=(11.4, 6.2), constrained_layout=True)
     gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.15])
     m, (off, on, size) = measured(8), pairs[-1]
@@ -601,8 +620,8 @@ def fig_disp():
         if n == 0:
             ax.set_ylabel(L("1 kg あたりの濃度 (µg/L)", "concentration per kg (µg/L)"))
     first = None
-    for n, title in enumerate((L("分散を入れない: 格子によって散らばる", "without the dispersion: scatter by the cell size"),
-                               L("分散を入れる: 格子による違いが小さい", "with the dispersion: less scatter by the cell size"))):
+    for n, title in enumerate((L("分散を入れない: どの格子でもピークが高い", "without the dispersion: the peak is too high on every grid"),
+                               L("分散を入れる: 格子による違いが小さい", "with the dispersion: little difference between the grids"))):
         ax = first = fig.add_subplot(gs[1, 2 * n:2 * n + 2], sharey=first)
         ax.axhline(1.0, color=C_MEAS, lw=1.0)
         for p, col, mk in zip(pairs, C_FINE.values(), "os^"):
@@ -610,7 +629,11 @@ def fig_disp():
             xs = [x for x in mi.SECTIONS[8] if x in c]
             ax.plot(np.array(xs) / KM, [metrics(*c[x])["peak"] / metrics(*m[x])["peak"] for x in xs], color=col, lw=2, marker=mk,
                     ms=5, label=p[2])
-        ax.set_ylim(0, 2.0)
+        if old:
+            c = computed(FLUX[n])
+            ax.plot(np.array(list(c)) / KM, [metrics(*c[x])["peak"] / metrics(*m[x])["peak"] for x in c], color=C_NOTE, lw=1.4,
+                    ls=(0, (5, 2.5)), marker="o", ms=4, label=L("4 × 2 m、水の流量のまま", "4 × 2 m, flow's own link discharges"))
+        ax.set_ylim(0, 2.4)
         ax.set_title(title, fontsize=9)
         ax.set_xlabel(L("投入の線からの距離 (km)", "distance from the release line (km)"))
         ax.legend(loc="lower right", frameon=False, fontsize=8, title=L("格子(流れの方向 × 横断)", "cells (along × across)"), title_fontsize=8)

@@ -14,7 +14,8 @@ a building porosity or a subgrid channel width (developer.md §146, §148.7–§
 
 The residual of the ledger balance is at most 5.2e-8 of the largest term over all cases and all recorded rows (within the
 8 digits of the CSV). Evaporation, pumps, the transfer inside the domain and the split of infiltration match the analytical
-values to the digits of the CSV, and the salt water from the sea that disappears in the consistency clamp is 0. The
+values to the digits of the CSV, and the salt water from the sea that disappears in the consistency clamp is at most
+6.8e-14 of the inflow (the size of rounding). The
 spreading of the gravity current and the volume pumped by the well are judged by a lower bound and a range, and seepage
 (exout) and the subsurface sea boundary (gwsea) only by the amounts being positive.
 
@@ -305,10 +306,10 @@ spreads to, with its lower bound and the share at rest.
 
 | Case | Quantity judged | Computed | Tolerance | Verdict |
 |---|---|---|---|---|
-| 13 cases | Closure residual ÷ S (surface, subsurface) | Largest 3.1e-8 (surface of sea), 5.2e-8 (subsurface of gwsea); both 0 in 6 cases | ≤ 2e-6 | Pass |
-| sea | Inflow, outflow; removed ÷ inflow | 28858.35, 23140.81 m³; 0 | > 0; ≤ 1e-6 | Pass |
+| 13 cases | Closure residual ÷ S (surface, subsurface) | Largest 2.8e-8 (surface of sea), 5.2e-8 (subsurface of gwsea); both 0 in 6 cases | ≤ 2e-6 | Pass |
+| sea | Inflow, outflow; removed ÷ inflow | 28845.59, 23128.06 m³; 6.2e-14 | > 0; ≤ 1e-6 | Pass |
 | sea | Distribution 1: largest land difference; volume | 0 (largest depth 0.978 m); 15883.81 m³ = ledger | ≤ 1e-6; relative 1e-5 | Pass |
-| sea2d | Inflow, outflow; removed ÷ inflow | 55383.55, 44249.60 m³; 0 | > 0; ≤ 1e-6 | Pass |
+| sea2d | Inflow, outflow; removed ÷ inflow | 55375.46, 44241.51 m³; 6.8e-14 | > 0; ≤ 1e-6 | Pass |
 | sea2d | Distributions 1, 3: largest land difference; volume | 0, 0 (largest depth 1.156, 0.500 m); 32497.06, 11133.95 m³ = ledger | ≤ 1e-6; relative 1e-5 | Pass |
 | evap | $`L_s`$, $`V_s`$ | 1997.2222 m³, 3002.7778 m³ (8 digits equal to the analytical values) | Relative 2e-6 | Pass |
 | pump0 | $`V_s`$, $`O_{st}`$, $`L_s`$ | 640, 0, 320 m³ | 1.92e-3 m³ | Pass |

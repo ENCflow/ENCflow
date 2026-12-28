@@ -11,7 +11,7 @@ concentration matches the value of the equilibrium-concentration formula and tha
 decreases downstream by the ratio of the discrete prediction (configurations 3 and 4). The formulas are in
 [Sediment transport](../../../docs/en/users_guide/sediment.md) §4.
 
-The residual of the total solids is −1.1e-16 m·cell and 0 for the two equilibrium formulas (within rounding). In the
+The residual of the total solids is 0 for both equilibrium formulas. In the
 channel, the equilibrium concentration matches the formula built independently by the check script within 1.4e-6 and
 1.5e-6 (limit 1e-5), and the decay rate of adaptation matches the discrete prediction with ratios 0.999985 and
 0.999997 (1.2 % and 1.0 % faster than the continuous solution).
@@ -231,8 +231,8 @@ that is 0 is placed at the left edge.
 
 | Configuration | (1) total solids | (2) co-update | (3) max $`h_s`$ | (3) max $`\lvert z - z_0 \rvert`$ | Verdict |
 |---|---:|---:|---:|---:|---|
-| 1 linear | −1.1e-16 m·cell | 1.6e-14 m | 0.49 mm | 1.13 mm | pass |
-| 2 Itakura–Kishi | 0.0 | 1.0e-14 m | 1.12 mm | 2.53 mm | pass |
+| 1 linear | 0.0 | 9.9e-15 m | 0.49 mm | 1.13 mm | pass |
+| 2 Itakura–Kishi | 0.0 | 1.4e-14 m | 1.12 mm | 2.53 mm | pass |
 
 - The flow of the collapsing mound (largest velocity 1.32 m/s) scours the bed. Erosion reaches a radius of about
   32 m, is deep in the ring of radius 5–15 m, and peaks at a radius of about 10 m.
@@ -245,7 +245,7 @@ that is 0 is placed at the left edge.
 - With the same flow, the Itakura–Kishi formula gives 2.2 times the erosion depth and 2.4 times the suspended total.
   Both are empirical formulas that need calibration, and the difference between the formulas shows directly in the
   amounts.
-- The minimum of $`h_s`$ is a tiny negative value, −8.0e-56 m and −2.0e-53 m (rounding in advection; a known
+- The minimum of $`h_s`$ is a tiny negative value, −5.4e-55 m and −3.0e-53 m (rounding in advection; a known
   behaviour in developer.md §19.3).
 
 ![Results: adaptation and equilibrium of configurations 3 and 4](figs/result_eq.webp)

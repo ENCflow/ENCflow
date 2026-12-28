@@ -10,7 +10,7 @@ uniform rain, and while the sediment detached by raindrop and sheet erosion is c
 amount, and that erosion is active. The formulas are in [Sediment transport](../../../docs/en/users_guide/sediment.md)
 §5.
 
-The residual of the total solids is 0 (exact in floating point) and the co-update difference is 2.2e-14 m. The
+The residual of the total solids is 0 (exact in floating point) and the co-update difference is 1.9e-14 m. The
 suspended sediment in the far field, where there is no flow, matches the explicit recursion of raindrop erosion and
 settling to machine precision (a comparison that is not part of the judgement).
 
@@ -145,7 +145,7 @@ values. Grey is the pass region; the residual of the total solids is 0 and is pl
 | Check | Value | Limit | Verdict |
 |---|---:|---:|---|
 | (1) total solids $`\lvert \sum h_s + (1-\lambda)\sum(z - z_0) \rvert`$ | 0.0 | < 1e-9 m·cell | pass |
-| (2) co-update $`\max \lvert (s_d - s_{d0}) - (z - z_0) \rvert`$ | 2.2e-14 m | < 1e-10 m | pass |
+| (2) co-update $`\max \lvert (s_d - s_{d0}) - (z - z_0) \rvert`$ | 1.9e-14 m | < 1e-10 m | pass |
 | (3) activity max $`h_s`$ | 2.42 mm | > 1e-7 m | pass |
 | (3) activity max $`\lvert z - z_0 \rvert`$ | 5.59 mm | > 1e-6 m | pass |
 

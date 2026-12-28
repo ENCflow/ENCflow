@@ -13,7 +13,7 @@ shear term, the buildup and the settling back into the pool, are compared with e
 differential equations and with the mass ledger. Save and restart, and the stops for wrong settings, are checked as well.
 
 The amount of the pool agrees with the exact solution to within 10⁻⁷ of the initial amount. One run with two components
-agrees with the sum of the two separate runs to 2.0×10⁻⁸ for the pool and to 1.6×10⁻⁶ for the amount that flowed out. Only
+agrees with the sum of the two separate runs to 2.0×10⁻⁸ for the pool and to 1.5×10⁻⁷ for the amount that flowed out. Only
 the concentration of the water differs, by 0.8 % of its maximum, because the limiter of the advection scheme is not
 proportional to the concentration. As an unfavourable point, washoff stops in cells whose depth is at or below `dd` (1 mm by
 default). In the row at the upstream edge, where the depth falls to 0.5 mm during the weak rain, 8 % of the initial amount
@@ -138,11 +138,11 @@ water first.
 |---|---|---|---|
 | 1 | Pool of rain1 against the theory | 1.7×10⁻⁸ B₀ | 10⁻⁶ |
 | 2 | Pool of rain, and amount of each component, against the theory | 2.4×10⁻⁸ B₀, 3.8×10⁻⁸ | 10⁻⁶ |
-| 3 | One run against the sum of two runs: pool, concentration, amount that flowed out | 2.0×10⁻⁸ B₀, 8.0×10⁻³ of the maximum, 1.6×10⁻⁶ | 10⁻⁶, 0.02, 10⁻⁴ |
+| 3 | One run against the sum of two runs: pool, concentration, amount that flowed out | 2.0×10⁻⁸ B₀, 5.3×10⁻³ of the maximum, 1.5×10⁻⁷ | 10⁻⁶, 0.02, 10⁻⁴ |
 | 4 | τ against uniform flow, pool of the northern channel against the theory, change in the southern channel | 0.020, 6.2×10⁻⁸ B₀, 0 | 0.04, 10⁻⁶, 10⁻⁶ |
 | 5 | Pool of build and buildlin against the theory | 3.8×10⁻⁸ B_max, 0 | 10⁻⁶ |
 | 6 | Water column, fast and slow components against the solution of the ordinary differential equations | 1.6×10⁻⁴, 1.6×10⁻⁵, 1.4×10⁻⁴ | 10⁻³ |
-| 7 | Closure of the ledger, sum of the components | 3.6×10⁻⁸, 4.9×10⁻⁸ | 10⁻⁶ |
+| 7 | Closure of the ledger, sum of the components | 3.8×10⁻⁸, 4.9×10⁻⁸ | 10⁻⁶ |
 
 - The differences of the pool in criteria 1–5 and those of criterion 7 are of the size of the rounding of the output
   (single precision in the fields, 8 digits in the ledger). The difference of criterion 6 comes from computing washoff,

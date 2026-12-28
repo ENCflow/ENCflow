@@ -221,7 +221,7 @@ concentration of spouted water.
 | Regression: `Log.txt` | Byte-identical to the reference | ULP = 0, RTOL = 0 (all columns) | Pass (criterion 1) |
 | Regression: `wq.csv` | Byte-identical to the reference | ULP = 0, RTOL = 0 (all columns) | Pass (criterion 1) |
 | Total water S_total (all 13 rows) | 0.05166388888889 m in the rows at 35–60 minutes | Held cumulative rain (51.66389 mm from 31 minutes) | Pass (criterion 2): only the 20-minute row differs by 1 in the last digit (difference 6.7e−15 m); the other rows agree to all digits |
-| Ledger closure I − R − D − M | +0.51 units at 60 minutes, largest magnitude 0.87 units (51 minutes) | Sum of the print rounding of the 4 columns (at most 1.05 units) | Pass (criterion 3): inside the rounding at all times (at most 0.86 of the sum); the other 22 columns are 0 in every row |
+| Ledger closure I − R − D − M | +0.53 units at 60 minutes, largest magnitude 0.90 units (56 minutes) | Sum of the print rounding of the 4 columns (at most 1.05 units) | Pass (criterion 3): inside the rounding at all times (at most 0.90 of the sum); the other 22 columns are 0 in every row |
 | Die-off D (60 minutes) and ∫kM dt (trapezoidal rule on M every minute) | Ratio 1.000014 | 1 (tolerance 1e−3) | Pass (criterion 4) |
 | Cumulative spouted mass I (30, 40, 60 minutes) | 1.6930e7, 1.9975e7, 2.0008e7 units | — | — |
 | Breakdown at 60 minutes (relative to I) | Surface 94.17 %, die-off 5.59 %, back into the pipes 0.244 % | Sums to 100 % | — |
@@ -240,15 +240,15 @@ concentration of spouted water.
   confined branch of the polyline gives $`h_{gc} - c = s_{slot}(H - z_b - c/s_y)`$, and the products of the pseudo-slot
   storage coefficients (trunk 0.0182, branches 0.0063) and the mean heights of the head above the crown (3.6 m and
   1.3 m), 0.066 m and 0.008 m, match this difference. The head in the trunk is not higher.
-- At 60 minutes the contamination stays in the 7 eastern columns (x ≥ 330 m), at concentrations of 7517–9536 units/m³
+- At 60 minutes the contamination stays in the 7 eastern columns (x ≥ 330 m), at concentrations of 7507–9574 units/m³
   (100 times that in CFU/100 mL). Probes 2 and 3 only had a rain depth of at most 8–9 mm early in the rain (at 8 and 11
   minutes), and their concentration is 0 throughout.
-- The concentration at probe 1 appears at 16 minutes, peaks at 9782 units/m³ at 21 minutes and is 8956 units/m³ at 60
-  minutes. Of the 8.4 % fall from the peak, die-off alone explains 6.0 % ($`e^{-k \times 39\ \mathrm{min}}`$ = 0.940). The
-  cause of the remaining fall of 2.5 % after removing die-off has not been isolated (not judged).
+- The concentration at probe 1 appears at 16 minutes, peaks at 9812 units/m³ at 20 minutes and is 9076 units/m³ at 60
+  minutes. Of the 7.5 % fall from the peak, die-off alone explains 6.2 % ($`e^{-k \times 40\ \mathrm{min}}`$ = 0.938). The
+  cause of the remaining fall of 1.4 % after removing die-off has not been isolated (not judged).
 - The residual of the ledger closure grows to about ±0.9 units from the 25-minute row. The cumulative spouted mass and
   the surface mass exceed 10⁷ in the 24-minute row, so the last of the 8 printed digits becomes 1 unit, and the band of
-  the summed rounding widens in the same way. The residual stays inside this band at all times (at most 0.86 of the
+  the summed rounding widens in the same way. The residual stays inside this band at all times (at most 0.90 of the
   band), so no conservation error is visible within what the print can show (Figure 2 (c)).
 
 ## Limitations

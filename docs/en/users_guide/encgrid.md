@@ -412,7 +412,7 @@ about 2; if the value was meant as $`C_M`$, the pressure force is counted twice)
 only where the flow accelerates strongly. In the tsunami run-up example
 [examples/tsunami_town](../../../examples/tsunami_town/en/README.md) (tsunami +4 m, seawall +2 m),
 `cm` = 1 changes the maximum and mean inundation depths in the town from 4.74 and 3.09 m to 4.26
-and 2.77 m, and the debris carried offshore from 12,384 m³ to 3,751 m³. The difference from the
+and 2.77 m, and the debris carried offshore from 12,661 m³ to 3,889 m³. The difference from the
 measurements in the flood flume computation ([examples/toce_urban](../../../examples/toce_urban/en/README.md),
 35 cm grid) hardly changes (aligned 1.03 → 1.02 cm, staggered 1.58 → 1.56 cm). The default stays
 2.0 until validation data of building clusters in strongly accelerating flows decide it

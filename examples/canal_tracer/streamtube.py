@@ -71,8 +71,9 @@ def curves(test, mix, shear, xout, hold=mi.T_INJECT, across=None, bank=None, flo
     """断面 xout (ft) の濃度の時系列。(時刻 s(投入の始まりから), [濃度 g/m3(1 g あたり), ...]) を返す。
     hold = 投入の長さ (s)。across = 濃度を読む位置(左岸からの距離/幅)の並び(省略すると水路の中央だけ)。
     bank = 投入を左岸からこの幅 (m) だけにする(省略すると、両岸の 1.5 m を除く線)。
-    flow = 6 断面の (水深, 流速, 幅)。sections と同じ形(省略すると計測の分布)"""
-    q, s = mi.DISCHARGE[test], mi.survey()
+    flow = 6 断面の (水深, 流速, 幅)。sections と同じ形で、流量はどの断面も同じ(省略すると計測の分布と試験の流量)"""
+    s = mi.survey()
+    q = mi.DISCHARGE[test] if flow is None else float((flow[0][0] * flow[0][1]).sum() * flow[0][2] / NX)
     xs, slope = np.array([r[0] for r in s]), s[-1][2] / s[-1][0]
     pe = np.linspace(0.0, 1.0, tubes + 1)                     # 流管の境
     pc = (pe[1:] + pe[:-1]) / 2

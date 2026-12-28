@@ -119,6 +119,9 @@ tributary and the failure slope (numbers are slopes).
 - **Village**: on the north bank downstream of x = 2,100 m, 70 houses stand in four rows 25, 55, 85 and 115 m from the bank.
   The details of the low-water channel, the floodplain and the houses are on the
   [page of the second half](breach.md#settings).
+- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
+  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
+  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Output**: maps every 2 minutes (bil; every 10 minutes in the runs of the 3 hours after the breach); probes and discharge
   lines every 10 seconds.
 

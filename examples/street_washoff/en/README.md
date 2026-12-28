@@ -32,14 +32,14 @@ drainage model SWMM.
   and 80 mm/h, the concentration in the first 100 s is less than half the measured one, and in the later part it is
   instead 1.3 to 2.7 times. Splitting the sediment into two components, one washed off quickly and one slowly
   (`wq_pool_frac`), narrows this difference. For the mixed sediment at 50 and 80 mm/h, the concentration at the start is
-  then 0.90 to 1.04 times the measured one. At 30 mm/h, both computations tend to give too high a concentration at the
+  then 0.88 to 1.02 times the measured one. At 30 mm/h, both computations tend to give too high a concentration at the
   start.
 - **The shear washoff gives the right places where sediment remains, but not the difference with the rain intensity.**
   The distribution with sediment remaining away from the curb agrees better than with the raindrop washoff. On the
   other hand, the measured washoff grows from 41 g to 70 g with the rain intensity, while the computed one only grows
   from 50 g to 56 g. The washoff also continues after the rain stops and the concentration rises, unlike the measurements.
 - **The sudden drop of the turbidity after the rain stops does not come out.** Over the 20 to 45 s across the end of
-  the rain, the measured concentration falls to 0.06 to 0.38 times, but the computed one only to 0.29 to 0.70 times.
+  the rain, the measured concentration falls to 0.06 to 0.38 times, but the computed one only to 0.28 to 0.71 times.
   With settling added the concentration drops suddenly, but then too little sediment is left on the street.
 
 **Contents**
@@ -311,21 +311,21 @@ square of the difference of the logarithms.
 
 | Rain (mm/h) | Computation | Ratio at the start | Ratio in the later part | Log error |
 |---|---|---|---|---|
-| 30 | one coefficient | 1.59 / 0.72 | 1.20 / 0.99 | 0.33 / 0.31 |
-| 30 | two components | 2.15 / 0.99 | 1.13 / 1.00 | 0.44 / 0.14 |
-| 30 | shear | 3.94 / 2.12 | 0.73 / 0.83 | 0.81 / 0.50 |
-| 50 | one coefficient | 0.45 / 0.43 | 1.30 / 1.51 | 0.64 / 0.59 |
-| 50 | two components | 0.60 / 0.57 | 1.01 / 1.12 | 0.45 / 0.37 |
-| 50 | shear | 0.74 / 0.54 | 0.73 / 0.88 | 0.43 / 0.45 |
-| 80 | one coefficient | 0.42 / 0.47 | 2.72 / 1.97 | 0.85 / 0.63 |
-| 80 | two components | 0.53 / 0.59 | 1.73 / 1.20 | 0.63 / 0.39 |
-| 80 | shear | 0.45 / 0.44 | 1.47 / 1.09 | 0.76 / 0.58 |
+| 30 | one coefficient | 1.56 / 0.71 | 1.18 / 1.00 | 0.33 / 0.34 |
+| 30 | two components | 2.12 / 0.98 | 1.11 / 1.02 | 0.43 / 0.15 |
+| 30 | shear | 3.97 / 2.12 | 0.71 / 0.87 | 0.81 / 0.49 |
+| 50 | one coefficient | 0.44 / 0.43 | 1.28 / 1.52 | 0.65 / 0.60 |
+| 50 | two components | 0.59 / 0.57 | 1.00 / 1.14 | 0.46 / 0.39 |
+| 50 | shear | 0.73 / 0.52 | 0.72 / 0.90 | 0.44 / 0.47 |
+| 80 | one coefficient | 0.42 / 0.46 | 2.70 / 1.98 | 0.86 / 0.64 |
+| 80 | two components | 0.52 / 0.58 | 1.71 / 1.21 | 0.64 / 0.40 |
+| 80 | shear | 0.44 / 0.43 | 1.47 / 1.10 | 0.77 / 0.59 |
 
 - The measured concentration falls faster in stronger rain. At 80 mm/h, the 4000 to 5600 mg/L at the start become about
   100 mg/L at 270 s.
 - With one coefficient, the computed concentration falls slowly, too low at the start and too high in the later part.
-- With two components, the log error at 50 and 80 mm/h is 30 to 40 % smaller. The concentration at the start is still 0.53
-  to 0.60 times the measured one.
+- With two components, the log error at 50 and 80 mm/h is 30 to 40 % smaller. The concentration at the start is still 0.52
+  to 0.59 times the measured one.
 - At gully pot 1 at 30 mm/h, every computation gives too high a concentration at the start.
 
 ![Suspended solids concentration at the inlets of the gully pots for the mixed sediment D5: measured, and computed with one coefficient, two components and the superposition of D1 to D4](figs/tss_d5.svg)
@@ -334,28 +334,28 @@ Table 5 Ratio of the computed to the measured concentration for sediment D5 (gul
 
 | Rain (mm/h) | Computation | Ratio at the start | Ratio in the later part | Log error |
 |---|---|---|---|---|
-| 30 | one coefficient | 2.16 / 1.26 | 1.54 / 1.36 | 0.56 / 0.75 |
-| 30 | two components | 2.70 / 1.60 | 1.49 / 1.38 | 0.67 / 0.84 |
-| 50 | one coefficient | 0.84 / 0.78 | 1.09 / 1.35 | 0.29 / 0.30 |
-| 50 | two components | 1.04 / 0.96 | 0.96 / 1.17 | 0.25 / 0.20 |
-| 80 | one coefficient | 0.79 / 0.75 | 0.97 / 2.13 | 0.31 / 0.52 |
-| 80 | two components | 0.95 / 0.90 | 0.77 / 1.68 | 0.30 / 0.38 |
+| 30 | one coefficient | 2.12 / 1.25 | 1.52 / 1.37 | 0.54 / 0.76 |
+| 30 | two components | 2.65 / 1.58 | 1.48 / 1.39 | 0.66 / 0.84 |
+| 50 | one coefficient | 0.83 / 0.77 | 1.08 / 1.36 | 0.29 / 0.31 |
+| 50 | two components | 1.02 / 0.94 | 0.95 / 1.18 | 0.25 / 0.22 |
+| 80 | one coefficient | 0.78 / 0.74 | 0.96 / 2.14 | 0.31 / 0.52 |
+| 80 | two components | 0.93 / 0.88 | 0.77 / 1.69 | 0.30 / 0.39 |
 
-For D5, which is closer to real road sediment, the concentration at 50 and 80 mm/h starts at 0.75 to 0.84 times even with
-one coefficient, and within 10 % with two components. At 30 mm/h, the difference in the mass left (4 g) is a large part of
-the washoff, and the concentration is also too high, 1.3 to 2.7 times.
+For D5, which is closer to real road sediment, the concentration at 50 and 80 mm/h starts at 0.74 to 0.83 times even with
+one coefficient, and at 0.88 to 1.02 times with two components. At 30 mm/h, the difference in the mass left (4 g) is a large part of
+the washoff, and the concentration is also too high, 1.2 to 2.7 times.
 
 **Computing the two components in one run gives almost the same result.** With the same fractions (0.12 and 0.88), the one run
 (`d5two`) and the superposition of the two runs, one for each component, agree to rounding (10⁻⁷ of the maximum) in the
 distribution of the sediment left on the street and to within 0.1 % in the mass that entered the 2 gully pots. The
-concentration at the pots differs by at most 0.3 % of the maximum from 100 s until the rain stops. While the flow into the
-pots is very small, the difference grows to 1.0 to 2.5 % just after the runoff starts and to 0.8 to 1.6 % after the rain
+concentration at the pots differs by at most 0.2 % of the maximum from 100 s until the rain stops. While the flow into the
+pots is very small, the difference grows to 1.4 to 3.3 % just after the runoff starts and to 0.8 to 1.7 % after the rain
 stops. The difference appears because the scheme that carries the concentration is not proportional to the
 concentration (see the limitations of [test/wqwash](../../../test/wqwash/en/README.md)).
 
 **The samples of the coarse sediments do not agree with the mass washed off.** Table 6 is the load into the gully pots
 obtained from the concentration of the samples and the discharge, divided by the washoff obtained from the mass left
-(which includes the part that left through the outflow channel). In the computations it is 0.87 to 0.91 in every
+(which includes the part that left through the outflow channel). In the computations it is 0.86 to 0.91 in every
 condition.
 
 Table 6 Load obtained from the samples at the gully pots / washoff obtained from the mass left (measured)
@@ -374,11 +374,11 @@ Table 6 Load obtained from the samples at the gully pots / washoff obtained from
 
 **After the rain stops, the measured concentration falls suddenly.** Over the 20 to 45 s across the end of the rain, it
 falls to 0.06 to 0.13 times for D1 and to 0.10 to 0.38 times for D5. In the computations with one coefficient and
-two components these are 0.29 to 0.59 times and 0.30 to 0.70 times. Without the impact of the raindrops the sediment
+two components these are 0.28 to 0.60 times and 0.30 to 0.71 times. Without the impact of the raindrops the sediment
 settles, but these computations do not include settling ("Sensitivity").
 
-In the computation with the shear washoff (D1), the concentration does not fall over the same time (0.94 to 1.13 times) and
-then rises instead, to 3.5 to 12 times that at the end of the rain by 420 s. The washoff continues while the flow along the
+In the computation with the shear washoff (D1), the concentration hardly falls over the same time (0.91 to 1.07 times) and
+then rises instead, to 3.3 to 14 times that at the end of the rain by 420 s. The washoff continues while the flow along the
 curb exceeds the critical shear stress, whereas the water from the roadway that diluted it runs out first.
 
 ### Share carried by the first flush
@@ -394,12 +394,12 @@ Table 7 Share of the sediment entering the gully pots during the rain that the f
 
 | Sediment | Rain (mm/h) | Runoff during the rain (mm) | Measured | One coefficient | Two components |
 |---|---|---|---|---|---|
-| D1 | 30 | 1.2 | 62, 93 | 52, 83 | 57, 87 |
-| D1 | 50 | 2.3 | 51, 72 | 34, 55 | 42, 63 |
-| D1 | 80 | 3.7 | 49, 68 | 29, 45 | 39, 57 |
-| D5 | 30 | 1.2 | 55, 89 | 49, 82 | 53, 84 |
-| D5 | 50 | 2.3 | 39, 60 | 30, 50 | 35, 55 |
-| D5 | 80 | 3.7 | 32, 47 | 23, 38 | 29, 44 |
+| D1 | 30 | 1.2 | 62, 93 | 51, 83 | 57, 86 |
+| D1 | 50 | 2.3 | 51, 72 | 34, 54 | 42, 63 |
+| D1 | 80 | 3.7 | 49, 68 | 28, 45 | 38, 56 |
+| D5 | 30 | 1.2 | 55, 89 | 48, 82 | 52, 84 |
+| D5 | 50 | 2.3 | 39, 60 | 30, 49 | 35, 55 |
+| D5 | 80 | 3.7 | 32, 47 | 23, 37 | 28, 44 |
 
 - For the mixed sediment D5, the first 1 mm carries 47 to 89 % of the load. 1 mm is 27 to 86 % of the whole runoff.
 - The computations underestimate the share carried by the first runoff. For the 1 mm of D5, they are 7 to 10 percentage
@@ -417,20 +417,20 @@ are gully pot 1 / gully pot 2.
 | Computation | Rise (s) | Mass left (g) | Ratio at the start | Ratio in the later part | Log error | Concentration at 315 s (mg/L) |
 |---|---|---|---|---|---|---|
 | measured | 87 / 87 | 50.5, 40.7 | — | — | — | 20 / 31 |
-| base (one coefficient) | 77 / 85 | 45.4 | 0.45 / 0.43 | 1.30 / 1.51 | 0.64 / 0.59 | 215 / 236 |
-| two components | 77 / 85 | 45.6 | 0.60 / 0.57 | 1.01 / 1.12 | 0.45 / 0.37 | 160 / 156 |
-| 5 cm grid | 77 / 85 | 45.9 | 0.51 / 0.50 | 1.31 / 1.53 | 0.58 / 0.50 | 188 / 236 |
-| 5 cm grid, two components | 77 / 85 | 46.1 | 0.67 / 0.66 | 1.02 / 1.12 | 0.41 / 0.28 | 142 / 156 |
-| n = 0.012 | 71 / 80 | 45.9 | 0.41 / 0.39 | 1.31 / 1.48 | 0.69 / 0.65 | 201 / 221 |
-| n = 0.020 | 86 / 94 | 45.2 | 0.51 / 0.51 | 1.29 / 1.52 | 0.55 / 0.49 | 235 / 252 |
-| initial loss 0 mm | 42 / 51 | 41.0 | 0.27 / 0.26 | 1.15 / 1.36 | 0.95 / 0.93 | 192 / 213 |
-| initial loss 1.5 mm | 143 / 151 | 55.6 | — | 1.67 / 1.89 | 0.37 / 0.63 | 284 / 296 |
-| two components (fast component 250 /m, fraction 0.80) | 77 / 85 | 45.6 | 0.47 / 0.45 | 1.24 / 1.43 | 0.61 / 0.55 | 205 / 219 |
-| two components (fast component 1000 /m, fraction 0.43) | 77 / 85 | 45.6 | 0.86 / 0.82 | 0.67 / 0.71 | 0.37 / 0.24 | 105 / 95 |
-| lifting and settling | 77 / 85 | 6.4 | 1.14 / 1.34 | 1.05 / 0.59 | 0.24 / 0.58 | 0 / 5 |
-| lifting and settling × 0.58 | 77 / 85 | 45.6 | 0.66 / 0.78 | 0.61 / 0.34 | 0.39 / 0.57 | 0 / 3 |
+| base (one coefficient) | 77 / 85 | 45.4 | 0.44 / 0.43 | 1.28 / 1.52 | 0.65 / 0.60 | 213 / 243 |
+| two components | 77 / 85 | 45.6 | 0.59 / 0.57 | 1.00 / 1.14 | 0.46 / 0.39 | 157 / 162 |
+| 5 cm grid | 77 / 85 | 45.9 | 0.51 / 0.50 | 1.34 / 1.54 | 0.58 / 0.50 | 199 / 240 |
+| 5 cm grid, two components | 77 / 85 | 46.1 | 0.67 / 0.67 | 1.04 / 1.14 | 0.41 / 0.27 | 146 / 158 |
+| n = 0.012 | 71 / 80 | 45.9 | 0.41 / 0.39 | 1.30 / 1.49 | 0.70 / 0.67 | 203 / 229 |
+| n = 0.020 | 86 / 94 | 45.2 | 0.50 / 0.50 | 1.28 / 1.54 | 0.56 / 0.50 | 232 / 260 |
+| initial loss 0 mm | 42 / 51 | 41.0 | 0.27 / 0.26 | 1.14 / 1.37 | 0.95 / 0.94 | 190 / 219 |
+| initial loss 1.5 mm | 143 / 151 | 55.6 | — | 1.66 / 1.91 | 0.36 / 0.62 | 280 / 306 |
+| two components (fast component 250 /m, fraction 0.80) | 77 / 85 | 45.6 | 0.46 / 0.45 | 1.23 / 1.45 | 0.62 / 0.56 | 201 / 226 |
+| two components (fast component 1000 /m, fraction 0.43) | 77 / 85 | 45.6 | 0.84 / 0.81 | 0.66 / 0.73 | 0.37 / 0.23 | 101 / 99 |
+| lifting and settling | 77 / 85 | 7.0 | 1.14 / 1.31 | 1.09 / 0.69 | 0.23 / 0.54 | 0 / 7 |
+| lifting and settling × 0.58 | 77 / 85 | 45.6 | 0.66 / 0.77 | 0.63 / 0.40 | 0.39 / 0.50 | 0 / 4 |
 
-- **Grid**: with 5 cm, the discharge and the mass left do not change. The concentration at the start is a little over 10 %
+- **Grid**: with 5 cm, the discharge and the mass left do not change. The concentration at the start is about 15 %
   higher.
 - **Roughness**: the rise moves by 4 to 9 s, but the steady discharge and the mass left are hardly affected.
 - **Initial loss**: it has the strongest effect on the rise. 0.5 mm is the value set from the measured runoff; without it the
@@ -438,15 +438,15 @@ are gully pot 1 / gully pot 2.
   also changes, to 41 to 56 g. With 1.5 mm there is no flow yet at the time of the first sample, and the ratio at the start
   cannot be computed.
 - **Coefficient of the fast component**: with 250 /m the results hardly differ from those with one coefficient. With
-  1000 /m the concentration at the start comes closer, to 0.82 to 0.86 times the measured one, but in the later part it is
+  1000 /m the concentration at the start comes closer, to 0.81 to 0.84 times the measured one, but in the later part it is
   too low, 0.7 times. In both, the fraction is matched again to the mass left at 50 mm/h.
 - **Lifting and settling**: a computation in which raindrops lift the sediment (`wq_wash_kr` = 10000 /m) and it returns to
   the street at the settling velocity of 30 µm grains, 64 m/day (0.74 mm/s) (`wq_vs` and `f_wq_settle = 1`).
   - The turbidity falls at once when the rain stops, and the concentration at the start also comes closer to the
     measurements.
-  - During the rain, almost all the sediment is washed off, and the mass left is 6 g, 1/7 of the measured one. To give the
+  - During the rain, almost all the sediment is washed off, and the mass left is 7 g, 15 % of the measured one. To give the
     measured mass left, only 58 % of the placed sediment would have to be taken as available for washoff ("× 0.58" in the
-    table). The concentration in the later part is then too low, 0.34 to 0.61 times the measured one.
+    table). The concentration in the later part is then too low, 0.40 to 0.63 times the measured one.
 
 ## Guide for use elsewhere
 
@@ -479,7 +479,7 @@ them as a starting point until they are set again from observations.
   and D3 at 30 mm/h).
 - **The raindrop washoff does not give the distribution of the sediment left.** The shear washoff gives the distribution
   but not the difference with the rain intensity. Using the 2 terms together leaves about half of both shortcomings.
-- **The concentration at the start is 0.53 to 0.60 times the measured one for the fine sediment even with two components.**
+- **The concentration at the start is 0.52 to 0.59 times the measured one for the fine sediment even with two components.**
   The two components are a simplification of ENCflow's own, and the 2 coefficients and the fraction have no physical
   basis. A larger coefficient of the fast component brings the concentration at the start closer, but makes the later part
   too low ("Sensitivity").

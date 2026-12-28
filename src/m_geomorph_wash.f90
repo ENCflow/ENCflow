@@ -225,8 +225,12 @@ module subroutine spread_wet(gm, g, s)
         if (i > 1) then
           if (g%x(i-1,j) > 0 .and. g%sw(i-1,j) <= 0) ew = gm%wlw%e(i-1,j)
         end if
-        if (g%x(i,j+1) > 0 .and. g%sw(i,j+1) <= 0) en = gm%wlw%e(i,j+1)
-        if (g%x(i,j-1) > 0 .and. g%sw(i,j-1) <= 0) es = gm%wlw%e(i,j-1)
+        if (j < g%ny) then
+          if (g%x(i,j+1) > 0 .and. g%sw(i,j+1) <= 0) en = gm%wlw%e(i,j+1)
+        end if
+        if (j > 1) then
+          if (g%x(i,j-1) > 0 .and. g%sw(i,j-1) <= 0) es = gm%wlw%e(i,j-1)
+        end if
         gm%wlw%et(i,j) = w0 * ec + wx * (ee + ew) + wy * (en + es)
       end do
     end do

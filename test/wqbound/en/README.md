@@ -296,9 +296,9 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
 | Item | Configuration | Computed | Expected / tolerance | Verdict |
 |---|---|---|---|---|
 | Regression (Log.txt, wq.csv) | param.txt | identical | ULP = 0 | pass |
-| 1. Relative closure residual (max of 13 rows) | param.txt | 2.3e-8 | ≤ 1e-6 | pass |
+| 1. Relative closure residual (max of 13 rows) | param.txt | 2.5e-8 | ≤ 1e-6 | pass |
 | 2. Inputs in_point_g, in_edge_g | param.txt | 360.0, 3600.0 g | > 0 (expected 360, 3600 g) | pass |
-| 2. Outflows out_sea_g, out_edge_g, out_stage_g | param.txt | 765.1, 364.9, 621.7 g | > 0 | pass |
+| 2. Outflows out_sea_g, out_edge_g, out_stage_g | param.txt | 781.1, 366.3, 587.8 g | > 0 | pass |
 | 1. Relative closure residual (max of 25 rows) | param_rev.txt | 2.5e-8 | ≤ 1e-6 | pass |
 | 3. Largest concentration (13 outputs) | param_rev.txt | 1.0000 mg/L | ≤ 1 × (1 + 1e-6) | pass |
 | 4. Final concentration west of the water-level cell | param_rev.txt | 0.5000 mg/L | 0.5 ± 0.001 | pass |
@@ -306,18 +306,18 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
 | 6. Three state files at the end | param.txt, time-series copy (3600 s), param_rev.txt (5400 s) | byte-identical | byte-identical | pass |
 | 7. Inflow mass in_edge_g | param.txt | 3600.0 g (relative difference 0) | 3600 g ± relative 1e-6 | pass |
 | 7. Inflow mass in_edge_g | time-series copy | 3671.75 g (relative difference 0) | 3671.75 g ± relative 1e-6 | pass |
-| 1. Relative closure residual (largest of 13 rows) | param_map.txt | 1.5e-8 | ≤ 1e-6 | pass |
+| 1. Relative closure residual (largest of 13 rows) | param_map.txt | 1.6e-8 | ≤ 1e-6 | pass |
 | 8. Distributed-load mass in_map_g | param_map.txt | 6166.67 g (relative difference 5e-9) | 6166.67 g ± relative 1e-6 | pass |
 
-- At the end of param.txt the budget is: inputs 3960.0 g = outflows 1751.8 g (sea 765.1, north edge 364.9, water-level
-  cell 621.7) + surface 2208.2 g. Outflow through the north edge starts within the first 5 min (1.2 g), into the
+- At the end of param.txt the budget is: inputs 3960.0 g = outflows 1735.2 g (sea 781.1, north edge 366.3, water-level
+  cell 587.8) + surface 2224.8 g. Outflow through the north edge starts within the first 5 min (1.2 g), into the
   water-level cell between 20 and 25 min, and into the sea cells between 30 and 35 min. From 45 min the surface mass stays
-  nearly constant at 2208 to 2222 g.
+  nearly constant at 2225 to 2253 g.
 - The drain of param.txt is always dry, so nothing comes back from it: `in_stage_g` is 0.
 - At the end of param_map.txt the budget is: inputs 10126.7 g (point source 360.0, inflow 3600.0, distributed load
-  6166.7) = outflows 6011.6 g (sea 2899.0, north edge 1877.2, water-level cell 1235.4) + surface 4115.0 g.
+  6166.7) = outflows 6056.3 g (sea 2959.5, north edge 1958.3, water-level cell 1138.5) + surface 4070.4 g.
 - In the time-series copy water keeps entering from the water-level cell at its stage of 0.6 m, so `in_stage_g` is 80906 g
-  and `out_stage_g` is 0. The surface mass at 3600 s is 6760.6 g.
+  and `out_stage_g` is 0. The surface mass at 3600 s is 6747.8 g.
 - In param_rev.txt, the 1850.1 g of `out_stage_g` at 60 min consists of 50 g from the first step, which resets the column
   mass of the water-level cell from the initial 1 mg/L to the boundary 0.5 mg/L (1 m × 100 m² × 0.5 g/m³), and 1800 g of
   original water pushed out by the 1800 m³ of clean source water.

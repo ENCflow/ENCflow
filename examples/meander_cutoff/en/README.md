@@ -112,6 +112,12 @@ brute force).
   morfac = 10, output every 30 min (5 h of landform time). Roughness n = 0.03.
 - **Numerical settings of the flow**: as in meander, advection scheme 3,
   `f_opening_dynamic = 3` (the default), `f_inflow_edge = 2` (see the notes).
+- **Discharge that carries the fines**: the cohesive configuration with fines carries the suspended sediment with the
+  discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`). The default 1 suppresses the numerical
+  mixing of the fines across the flow ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux);
+  for the effect on the deposits near the banks, see
+  "[What this model cannot represent](../../meander/en/README.md#what-this-model-cannot-represent-differences-from-the-real-phenomena)"
+  of meander).
 
 | Case | Parameter file | Inflow | Banks | Landform time | Run time (guide) |
 |---|---|---|---|---|---|

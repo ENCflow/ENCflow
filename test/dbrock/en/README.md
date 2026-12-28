@@ -15,9 +15,9 @@ and the equations and sources in the
 [supplement on sediment transport, hillslope and long-term processes](../../../docs/en/users_guide/sediment.md#bedrock-incision-by-flowing-water-f_rockinc).
 
 The largest relative difference from the analytical self-cover solution is 1.7e-15 (tolerance 1e-9; τ_d = 677.2 Pa), and
-8.9e-16 over ±5 mm two-cell bumps as well. Crest rows erode 8 % more than trough rows, so the bumps of the rock surface
-shrink. In the closed box the residual of all solids is 3.6e-14 m³ and the relative difference between the solids of the
-mobile layer and the ledger is 2.6e-9 (the rounding of the nine digits printed for the ledger).
+1.1e-15 over ±5 mm two-cell bumps as well. Crest rows erode 8 % more than trough rows, so the bumps of the rock surface
+shrink. In the closed box the residual of all solids is 4.1e-14 m³ and the relative difference between the solids of the
+mobile layer and the ledger is 1.1e-9 (the rounding of the nine digits printed for the ledger).
 
 **Contents**
 
@@ -191,7 +191,7 @@ $`\max(\lvert R_i\rvert, \lvert \mathrm{sd} - \mathrm{sd}_0\rvert)`$ = 0 exactly
 \text{(DB2-2)}\ \left\lvert \frac{\sum h_s A + (1-\lambda)\sum (\mathrm{sd} - \mathrm{sd}_0)A}{(1-\lambda)\,V_d} - 1\right\rvert < 10^{-7}
 ```
 
-Both sides of DB2-1 are in m³, and the right-hand side is 9.1e-10 m³ in this configuration (`Check_dbrock.py` also prints the
+Both sides of DB2-1 are in m³, and the right-hand side is 8.6e-10 m³ in this configuration (`Check_dbrock.py` also prints the
 tolerance after the multiplication by $`\max(1, \sum h_s A)`$).
 (DB2-3) $`\max\lvert(\mathrm{sd} - \mathrm{sd}_0) - (z - z_0) - R_i\rvert < 10^{-12}`$ m and $`\lvert\sum R_i A / V_d - 1\rvert < 10^{-7}`$.
 (DB2-4) $`V_d > 10^{-3}`$ m³ and $`\max\lvert z - z_0\rvert > 10^{-3}`$ m (rock erosion and E-D were active).
@@ -240,7 +240,7 @@ message (`grep -F`).
 solution and dots the run; "0" marks rows with multiplier 0. (b) Cumulative incision over the db8 bumps. Crest rows (even)
 erode more than trough rows. (c) Long profiles of the cumulative incision after each stage of db5. (d) Cumulative incision in
 the box of db2 at 20 s (north at the left; the dashed frame is the release zone). (e) Ratio of the judged value to the
-tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 9.1e-10 m³).
+tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 8.6e-10 m³).
 
 | Item | Value | Tolerance |
 |---|---|---|
@@ -249,17 +249,17 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 9.1e-10 m³).
 | DB1-3 multiplier 0 | 0 on 5 rows | 0 |
 | DB1-4 z unchanged | 3.55e-15 m | 1e-12 m |
 | DB3 concentration and velocity gates | Changes of Ri and sd are 0 in both configurations | 0 |
-| DB2-1 all solids | 3.55e-14 m³ | 9.1e-10 m³ |
-| DB2-2 solids of the mobile layer | 0.7468867360 m³ against (1 − λ) × ledger 0.7468867380 m³ (relative 2.6e-9) | 1e-7 |
-| DB2-3 cumulative incision | 1.97e-14 m; ΣRi A / ledger − 1 = −2.62e-9 | 1e-12 m; 1e-7 |
-| DB2-4 activity | Ledger 1.245 m³; largest absolute z − z0 0.475 m | above 1e-3 m³ and 1e-3 m |
+| DB2-1 all solids | 4.09e-14 m³ | 8.6e-10 m³ |
+| DB2-2 solids of the mobile layer | 0.7451829952 m³ against (1 − λ) × ledger 0.7451829960 m³ (relative 1.1e-9) | 1e-7 |
+| DB2-3 cumulative incision | 3.37e-14 m; ΣRi A / ledger − 1 = −1.07e-9 | 1e-12 m; 1e-7 |
+| DB2-4 activity | Ledger 1.242 m³; largest absolute z − z0 0.475 m | above 1e-3 m³ and 1e-3 m |
 | DB5-0 restart | state.dat and geomorph_rockinc.dat both bit-identical | bit identity |
 | DB5-1 incision carries on | 2.82e-9 (ledgers 1.2031, 3.0455, 0.38122 m³); smallest increment 0 | 1e-7; 0 or more |
 | DB5-2 deposition of the residual sediment | Message 4.651346710 m³, Σh_s A 4.651346706 m³ (relative 9e-10) | 1e-7 |
 | DB5-3 h_s = 0 | 0 | 0 |
-| DB5-4 rock surface | 7.05e-14 m | 1e-12 m |
+| DB5-4 rock surface | 7.29e-14 m | 1e-12 m |
 | DB7 input errors | All 5 configurations stop with the expected message | — |
-| DB8-1 analytical solution | 8.88e-16 (τ_d = 648.3–710.5 Pa) | 1e-9 |
+| DB8-1 analytical solution | 1.11e-15 (τ_d = 648.3–710.5 Pa) | 1e-9 |
 | DB8-2 crests erode more | +0.0385 | above 0 |
 
 - **Self-cover (DB1).** The steady mixture has h = 0.155 m and h_s = 0.077 m, and the lowering rate of bare rock with
@@ -270,12 +270,12 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 9.1e-10 m³).
   (outflow) are not judged.
 - **Gates (DB3).** Outside the concentration and velocity gates the changes of Ri and sd are exactly 0.
 - **Closed box (DB2).** In 20 s the released sediment runs down the slope, and the rock erodes in 240 of the 400 cells
-  (derived). The ledger is 1.245 m³ and the largest Ri, 14.5 mm, lies in row 9 (columns 5 and 6), just downstream of the release
+  (derived). The ledger is 1.242 m³ and the largest Ri, 14.5 mm, lies in row 9 (columns 5 and 6), just downstream of the release
   zone (derived). E-D changes the bed by up to 0.47 m. The residual of all solids is at the level of rounding errors, and the
-  relative difference of 2.6e-9 between the solids of the mobile layer and the ledger is at the level of the rounding of the
+  relative difference of 1.1e-9 between the solids of the mobile layer and the ledger is at the level of the rounding of the
   printed ledger (nine digits).
 - **Restart (DB5-0).** The run restarted from the save at 10 s is bit-identical to the straight run, and the ledgers of
-  the two halves (0.963592583 + 0.281218644 m³) add up to the ledger of the straight run, 1.24481123 m³, to the printed digits.
+  the two halves (0.963797985 + 0.278173673 m³) add up to the ledger of the straight run, 1.24197166 m³, to the printed digits.
 - **Alternating runs (DB5).** The ledgers of the stages are 1.203 m³ (flood), 3.045 m³ (debris flow) and 0.381 m³
   (flood), and the largest increments of the cumulative incision are 5.07 cm (row 6), 9.37 cm (row 24) and 2.27 cm (row 6)
   (derived). The save after the debris flow holds 4.651 m³ of solids in the flow; the initialisation of stage 3 deposits
@@ -289,7 +289,7 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 9.1e-10 m³).
   slope in the flow direction as a central difference gives DB8-1 = 0.14 and DB8-2 = −0.0050 (trough rows erode more and
   the bumps grow), and fails both. An executable that takes the effective gravity from the slope in the flow direction as
   g cos²θ_f (g_e 0.8 % smaller on crest rows) gives DB8-1 = 2.0e-2 and fails.
-- **Margins.** The judged values are at most 8 % of their tolerances (the largest is DB5-4, 7.05e-14 m). DB2-2, DB5-1
+- **Margins.** The judged values are at most 8 % of their tolerances (the largest is DB5-4, 7.29e-14 m). DB2-2, DB5-1
   and DB5-2 compare with the ledger printed on the screen (nine digits), so they come out around 1e-9.
 
 ## Limitations

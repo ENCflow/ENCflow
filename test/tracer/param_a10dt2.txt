@@ -32,6 +32,7 @@
 &list_enc
   f_advection_scheme = 1    ! 流れを一様に保つ(ヘッダ参照)
   f_scalar_scheme = 1       ! 1 次風上の数値拡散を計測する(既定は 3 = MUSCL)
+  f_scalar_flux = 0         ! 運ぶ流量は水の計算のまま(既定の組み替えは、測る横断の数値拡散をなくす)
 /
 
 &list_initial

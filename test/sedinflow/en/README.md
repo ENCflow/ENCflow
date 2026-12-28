@@ -8,7 +8,7 @@ When a segment inflow (`&list_bound_inflow`) is given a time series of sediment 
 discharge `inflow_qs`, sediment enters together with the water. This case pours a constant discharge and concentration
 for 8 seconds from the west edge into a dry, closed domain and checks that the total solids in the domain (suspended
 sediment plus bed change) equal the total inflowing sediment, "discharge × concentration × time", to machine precision
-(difference −2.1e-17 m³). The configuration given as sediment discharge is converted to the equivalent concentration and
+(difference −7.6e-17 m³). The configuration given as sediment discharge is converted to the equivalent concentration and
 gives the same result. Its use is described in the user's guide,
 [boundary conditions: segment inflow](../../../docs/en/users_guide/boundary.md#segment-inflow-list_bound_inflow).
 
@@ -105,12 +105,12 @@ the tolerance (grey, < 1e-9 m³). The water ledger is a reference value and is n
 
 | Quantity | Configuration 1 (concentration) | Configuration 2 (sediment discharge) | Expected |
 |---|---:|---:|---:|
-| Total solids $`\sum h_s + (1-\lambda)\sum(z - z_0)`$ | 0.03999999999999998 m³ | 0.03999999999999998 m³ | 0.04 m³ |
-| Difference (`Check_sedinflow.py`) | −2.082e-17 m³ (PASS) | −2.082e-17 m³ (PASS) | < 1e-9 m³ |
+| Total solids $`\sum h_s + (1-\lambda)\sum(z - z_0)`$ | 0.03999999999999992 m³ | 0.03999999999999992 m³ | 0.04 m³ |
+| Difference (`Check_sedinflow.py`) | −7.633e-17 m³ (PASS) | −7.633e-17 m³ (PASS) | < 1e-9 m³ |
 | Suspended $`\sum h_s`$ | 0.4476 m³ | 0.4476 m³ | − |
 | Bed $`(1-\lambda)\sum(z - z_0)`$ | −0.4076 m³ | −0.4076 m³ | − |
 | Water $`\sum h`$ (reference) | 40.0000 m³ | 40.0000 m³ | 40 m³ |
-| Maximum suspended sediment (reference) | 2.675e-3 m | 2.675e-3 m | − |
+| Maximum suspended sediment (reference) | 2.682e-3 m | 2.682e-3 m | − |
 
 - In both configurations the solid ledger closes to machine precision. The `state.dat` files of the two configurations are
   byte-identical, which shows that the sediment discharge is converted to the equivalent concentration 0.001. The water

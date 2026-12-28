@@ -237,8 +237,8 @@
                             !   profile that gives beta (f_suspbeta) and alpha_s (default 0.2)
   !susp_disp_t = 0.24       ! mixing of suspended sediment across the flow (multiple of h u*; 0.15 to
                             !   0.24 in straight channels, 0.6 in gently curving rivers; none if
-                            !   omitted). Combine it with f_scalar_flux = 1 of list_enc (with the
-                            !   default partition the numerical diffusion of the grid hides it)
+                            !   omitted). Use the default of f_scalar_flux in list_enc (with 0 the
+                            !   numerical diffusion of the grid hides it)
   !susp_disp_l = 5.93       ! the same for the dispersion along the flow (omitted = the same as
                             !   susp_disp_t; must not be smaller than susp_disp_t)
   !susp_cmax = 0.1          ! upper limit of the suspended volume fraction hs/(h + hs) (the excess goes

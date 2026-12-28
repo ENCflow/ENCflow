@@ -388,9 +388,10 @@ Handled automatically through the private file `saltwater.dat` (fn_salt must hav
   comes in and goes out again within the same step (net 0). `in_sea_gw_m3` and `out_sea_gw_m3` of the ledger keep
   growing even in the steady state. A freshwater lens also takes longer to settle
   ([the subsurface sea boundary of the explanation](salt_models.md#6-subsurface-sea-boundary)).
-- **Offshore end of an estuary**: sea cells are always entirely salt, so at the edge of a computed sea that carries
-  river water on top, salt water keeps entering under the boundary little by little
-  ([the subsurface sea boundary of the explanation](salt_models.md#6-subsurface-sea-boundary)).
+- **Offshore end of an estuary**: the flow of salt water creeping along the bottom does not act toward the cells of
+  the offshore sea mask. Salt water enters the computed sea only while the depth-averaged flow is landward, so the
+  computed sea is diluted by the river water and the salt wedge comes out on the short side. Check with runs that move
+  the sea mask how far the tip of the wedge moves ([using ENCflow, in the explanation](salt_models.md#11-using-encflow)).
 - **Corners of the domain**: in land cells at corners where the edge of the computational domain meets the sea, the
   conductance of the exchange with the sea is 5/6 (this does not happen on an island surrounded by sea on all sides).
 - **Cells with a cross-section shape σ** ([channel models](channel_models.md) §3): the exchange and the gravity

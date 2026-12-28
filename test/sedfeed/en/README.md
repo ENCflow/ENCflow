@@ -15,7 +15,7 @@ wide stops at start-up. The rules are in [the sediment transport supplement](../
 
 In 30 minutes (morfac = 10), the inlet cells drop by 0.443 m without feed, stay at 0 with the capacity feed (factor 1),
 and drop by 0.392 m with factor 0.5. The ledger of the feed closes within 1.1e-12 (relative) and the open-boundary ledger
-within 4.0e-11 (relative). The suspended-sediment concentration in the inflow column is 1.0011 times the equilibrium
+within 4.0e-11 (relative). The suspended-sediment concentration in the inflow column is 1.0010 times the equilibrium
 concentration as a mean of the 5 rows (1.0009 to 1.0012 times row by row).
 
 **Contents**
@@ -257,7 +257,7 @@ column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium conc
 | 2 | feed1 | $`\max\lvert z - z_0\rvert`$ of the inlet cells = 0, window mean 0.0067 m (nofeed 0.0678 m, feed05 0.0665 m) | pass |
 | 3 | feed05 | $`\overline{\Delta z}_1`$ of the inlet cells = −0.392 m (nofeed −0.443 m) | pass |
 | 4 | qb | $`V_b`$ = 6.000000000 m³, relative difference 1.0e-12 | pass |
-| 5 | cseq | 5-row mean hs/h = 0.00282, $`C_{eq}`$ = 0.00281, ratio 1.0011 | pass |
+| 5 | cseq | 5-row mean hs/h = 0.00282, $`C_{eq}`$ = 0.00281, ratio 1.0010 | pass |
 | 6 | nofeed_creep | largest difference 0 | pass |
 | 7 | nofeed, feed1, feed05 | $`V_{\mathrm{net}}`$ = 51.0149, 16.4191, 49.8647 m³, relative differences 4.0e-11, 2.2e-11, 2.1e-11 | pass |
 | 8 | qbturn | $`V_b`$ = 6.000000000 m³, relative difference 1.1e-12, no line of net outflow at open boundaries | pass |

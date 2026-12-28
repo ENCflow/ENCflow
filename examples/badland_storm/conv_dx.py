@@ -4,7 +4,8 @@
   SET=lw python3 conv_dx.py   → figs/conv_dx_lw.png(結果 5: wet_lw = 2 m。result_storm_wet_lw*)
 result_storm_wet(Δx = 1 m、25 周期)の 5・10 周期目と、result_storm_wet_dx2 /
 _dx05(10 周期。y 方向は半分の 120 m)を比べる。本数は 100 m あたりに換算する。指標は examples/badland/plot_results.py の関数で、
-波長・間隔は地形変化 Δz から取る(prominence ≥ 1 m)。
+波長・間隔は地形変化 Δz から取る(prominence ≥ 1 m)。wet_lw を入れると、Δz の間隔は初期の凹凸がならされた跡を数えるので、
+結果 5 の表には、地形 z で数えた谷の本数と、同じ数え方をした初期の凹凸の間隔を出す。
 """
 import os, sys
 import numpy as np
@@ -41,7 +42,8 @@ for k, (res, dx) in enumerate(cases):
         m = metrics(z, z0, dx, HP)
         S, K = slope_curv(z, dx); land = (z0 > 0) & (z > 0)
         rows.append(dict(res=res, dx=dx, ly=z.shape[0] * dx, tgeo=t[n] * MORFAC, lam=m["lam"], spacing=m["spacing"], nvalleys=m["nvalleys"],
-                         relief=m["relief"], mean_inc=m["mean_inc"], max_inc=m["max_inc"], xhead=m["xhead"],
+                         nz=valley_spacing(z, cliff_cols(z, HP), dx, pmin=1.0)[2],
+                         sp0=valley_spacing(z0, cliff_cols(z, HP), dx, pmin=1.0)[0], relief=m["relief"], mean_inc=m["mean_inc"], max_inc=m["max_inc"], xhead=m["xhead"],
                          s50=float(np.median(S[land])), s99=float(np.percentile(S[land], 99))))
         ny, nx = z.shape
         im = ax[r, k].imshow(z, origin="lower", extent=[0, nx * dx, 0, ny * dx], cmap="terrain", vmin=0, vmax=HP)
@@ -49,9 +51,12 @@ for k, (res, dx) in enumerate(cases):
         ax[r, k].set_title("Δx = %g m, T_geo = %.1e s" % (dx, t[n] * MORFAC), fontsize=9)
 fig.colorbar(im, ax=ax.ravel().tolist(), shrink=0.6, label="z (m)")
 fig.savefig(FIGNAME, dpi=110, bbox_inches="tight")
-print("| Δx (m) | T_geo (s) | Centroid wavelength of Δz (m) | Valley spacing (m) / number (per 100 m) | Spacing / Δx | Relief of the cliff-face zone (m) | Mean lowering / maximum incision (m) | Valley head x (m) | Slope median / 99th percentile |")
+lw = SET == "lw"
+print("| Δx (m) | T_geo (s) | Centroid wavelength of Δz (m) | Valley spacing (m) / number (per 100 m) | " + ("Valleys in z (per 100 m)" if lw else "Spacing / Δx") + " | Relief of the cliff-face zone (m) | Mean lowering / maximum incision (m) | Valley head x (m) | Slope median / 99th percentile |")
 print("|---|---|---|---|---|---|---|---|---|")
 for r in rows:
     print("| %g | %.1e | %.1f | %s / %.1f | %.1f | %.2f | %.1f / %.1f | %.1f | %.2f / %.1f |" % (
-        r["dx"], r["tgeo"], r["lam"], fmt(r["spacing"]), r["nvalleys"] * 100.0 / r["ly"], r["spacing"] / r["dx"], r["relief"], r["mean_inc"], r["max_inc"], r["xhead"], r["s50"], r["s99"]))
+        r["dx"], r["tgeo"], r["lam"], fmt(r["spacing"]), r["nvalleys"] * 100.0 / r["ly"], r["nz"] * 100.0 / r["ly"] if lw else r["spacing"] / r["dx"], r["relief"], r["mean_inc"], r["max_inc"], r["xhead"], r["s50"], r["s99"]))
+if lw:
+    print("spacing of the initial perturbation, counted in the same way (m): " + ", ".join("%s (Δx = %g m)" % (fmt(r["sp0"]), r["dx"]) for r in rows[1::2]))
 print(FIGNAME, "written")

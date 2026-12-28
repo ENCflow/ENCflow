@@ -39,6 +39,8 @@
 /
 
 &list_enc
+  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
+                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
 /
 
 &list_initial

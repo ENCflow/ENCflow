@@ -23,6 +23,8 @@
   f_out_hs = 1
 /
 &list_enc
+  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
+                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
   f_gravity_correction = 2
   f_opening_dynamic = 3     ! 塞がりを局所の平面から測る(急勾配の渓流。developer.md §68.41)
 /

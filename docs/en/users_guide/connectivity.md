@@ -248,7 +248,8 @@ Being connected through the 8-neighbourhood also has a flip side and limits.
   side can carry too much, because they are linked both through sides and through diagonal sides
   ([example coarse_channel](../../../examples/coarse_channel/en/README.md), sections 4 and 5).
 - **The diagonal links smooth the flow across its direction.** This is a kind of numerical diffusion
-  ([Numerical diffusion from diagonal-edge fluxes](diagonal_diffusion.md)).
+  ([Numerical diffusion from diagonal-edge fluxes](diagonal_diffusion.md)). For the substances and the sediment that the water
+  carries, the default computation suppresses it ([the same page, §3.5](diagonal_diffusion.md#scalar-flux)).
 - **On bumpy ground, water passes more easily than in the 4-neighbourhood, and the level comes out lower.** Low cells that
   touch only at a corner are passages too. In a trial with water 4 to 50 cm deep running along the streets of a town, the
   highest levels with 8 neighbours were 0.4 cm lower on average than with 4 neighbours, and 1.6 cm lower at one point;

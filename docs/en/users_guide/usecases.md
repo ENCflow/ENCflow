@@ -448,15 +448,15 @@ in Part I of the user's guide.
 <a id="uc-spill"></a>**Arrival time and concentration of a substance spilled into a river (effect on an intake)**
 - Give the amount and the duration with the point-source time series wq_pt_series and read the probe at the intake. The
   arrival time is the volume of water divided by the discharge, so first fit the roughness n to the discharge and the depth.
-  The substance stays on the side where it entered. Keep the cells within 50 n times the depth (coarser grids remove the
-  difference between the banks; the spill_intake example). Straightening a gently curving river saves cells (the
-  missouri_dye example).
+  The substance stays on the side where it entered. Give the mixing across the river with wq_disp_t and keep the cells within
+  100 n times the depth (the spill_intake example). Straightening a gently curving river saves cells (the missouri_dye
+  example).
 - The concentration is proportional to the amount released. While the amount is unknown, compute 1 kg and multiply later
   (except in runs with the solubility wq_csat). As long as the flow does not change, the results of a release of 1 hour,
   shifted by 1 hour each and added up, give the concentration of a long one.
 - For the peak and the passage time of a substance that entered in a short time, turn on the
-  [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, a fine grid gives too high
-  a peak and too short a passage (the canal_tracer example). In catchment runs that represent the river with one cell across,
+  [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, the peak is too high
+  and the passage too short (the canal_tracer example). In catchment runs that represent the river with one cell across,
   give the values of natural rivers (40–800). The arrival time, the mixing distance and the fall of the peak can also be
   estimated by hand ([primer on advection and dispersion](advection_dispersion.md#peak), section 7).
 

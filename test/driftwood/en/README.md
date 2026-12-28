@@ -20,9 +20,9 @@ jammed at the inlet with the share of the water drawn. Byte comparisons also che
 unchanged, that explicitly written defaults give the same result, and that settings in which the jam does not act on the flow
 give the same flow as a run without driftwood.
 
-The volume residual is 5.3e-13 m³ or less (tolerances 1e-9 m³ and 2e-8 m³), and the net wood moved over the slope break onto
-the flat part is 0.0166 m³ and 0.0135 m³ (threshold 0.001 m³). The ratios of the backwater rise are 1.0047 and
-0.9864 (tolerance 1 ± 0.03), the jammed shares are 1.005–1.013 times the solutions (tolerance ±3 %), the largest differences of
+The volume residual is 5.1e-13 m³ or less (tolerances 1e-9 m³ and 2e-8 m³), and the net wood moved over the slope break onto
+the flat part is 0.0166 m³ and 0.0139 m³ (threshold 0.001 m³). The ratios of the backwater rise are 1.0048 and
+0.9864 (tolerance 1 ± 0.03), the jammed shares are 1.005–1.009 times the solutions (tolerance ±3 %), the largest differences of
 the culvert discharge from the discharge law are 0.038 % and 0.113 % (tolerance 0.5 %), and the jammed share of configuration 6h
 is 0.9983 times the share of the water drawn (tolerance ±1 %). The ledgers of configurations 7 and 7′, whose ground moves by 1 m,
 agree with that of configuration 1 to the recorded digits (tolerance 1e-6 m³).
@@ -403,12 +403,12 @@ the slope break (circles) is the value of check (3), and yellow is the flat part
 | 1 debris flow + erosion entrainment | 0.000e+00 | 5.600 / 5.600 | 0 (not judged) | — | pass |
 | 2 hydraulic recruitment (flood) | 3.233e-13 | 0.1996 / 0.1019 | 1.663e-2 | — | pass |
 | 3 restart | — | — | — | `driftwood.dat` and `state.dat` equal those of configuration 1 | pass |
-| 4 minimal input (defaults) | 1.310e-14 | 0.2254 / 0.005546 | 1.354e-2 | `state.dat` and `driftwood.dat` equal those of 4′ | pass |
+| 4 minimal input (defaults) | 1.310e-14 | 0.2254 / 0.005354 | 1.389e-2 | `state.dat` and `driftwood.dat` equal those of 4′ | pass |
 
 | Config. | (1) largest difference of the ledger (m³) | (2) largest difference of the wood (m³/m²) | (3) largest difference of the ground / depth (m) | Byte comparison | Result |
 |---|---:|---:|---|---|---|
-| 7 subsidence of 1 m | 0 | 3.6e-15 | 5.7e-13 / 4.6e-15 | — | pass |
-| 7′ uplift of 1 m | 0 | 4.8e-15 | 5.6e-13 / 4.2e-15 | — | pass |
+| 7 subsidence of 1 m | 0 | 5.7e-15 | 5.7e-13 / 3.6e-15 | — | pass |
+| 7′ uplift of 1 m | 0 | 2.4e-15 | 5.6e-13 / 3.5e-15 | — | pass |
 | 7a → 7b | — | — | — | `driftwood.dat` and `state.dat` equal those of configuration 7 | pass |
 
 - In configuration 1, between 20 and 25 s the erosion of the debris flow exceeds the root depth of 2 mm, and the whole stock of
@@ -424,17 +424,17 @@ the slope break (circles) is the value of check (3), and yellow is the flat part
   0.0977 is floating and 0.1019 is deposited. The deposit is almost only on the slope (2.3e-11 on the flat part), and the wood on
   the flat part is 0.0211 m·cell of floating wood. Of this, 0.0045 was recruited in the first flat column (column 31), and the
   remaining 0.0166 m·cell (8 % of the recruited volume) is the net volume carried from the slope over the slope break. The wood on
-  the flat part drops sharply: 0.84 mm in column 31, 0.24 mm in column 32 and 0.026 mm in column 33 (maxima per column; below
+  the flat part drops sharply: 0.84 mm in column 31, 0.21 mm in column 32 and 0.013 mm in column 33 (maxima per column; below
   0.001 mm from column 34 on).
 - In configuration 4, the flow of the water body down the slope recruits 0.2254 m·cell (19 % of the stock) from all of columns
-  2–60; at 60 s, 0.2199 is floating. Of the 0.1845 m·cell of wood on the flat part, 0.1710 was recruited on the flat part, and the
-  net volume over the slope break is 0.0135 m·cell. Across the edges at x = 35–56 m (from the boundary between columns 35 and 36
-  to that between columns 56 and 57), the net transport is upstream (the minimum is −0.0156 m·cell, across the boundary between
+  2–60; at 60 s, 0.2201 is floating. Of the 0.1849 m·cell of wood on the flat part, 0.1710 was recruited on the flat part, and the
+  net volume over the slope break is 0.0139 m·cell. Across the edges at x = 35–57 m (from the boundary between columns 35 and 36
+  to that between columns 57 and 58), the net transport is upstream (the minimum is −0.0157 m·cell, across the boundary between
   columns 44 and 45).
 - The amounts depend on choices in the flow computation. With the steep-slope gravity correction set to 1 (a calculation not in
   Run.sh: the param copied with only `f_gravity_correction` changed, run serially), recruited / deposited of configuration 2 is
-  0.1860 / 0.1009 m·cell and its value of check (3) is 0.0212 m·cell, and those of configuration 4 are 0.2303 / 0.005908 m·cell
-  and 0.0139 m·cell (with 2, as in this test, the values of the table above; developer.md §93). All pass checks (1)–(3), and the
+  0.1860 / 0.1009 m·cell and its value of check (3) is 0.0212 m·cell, and those of configuration 4 are 0.2303 / 0.005692 m·cell
+  and 0.0143 m·cell (with 2, as in this test, the values of the table above; developer.md §93). All pass checks (1)–(3), and the
   wood of configuration 1 still does not pass the slope break.
 - In configurations 7 and 7′ the ground is still moving between 20 and 25 s, when the trees are recruited. Even so, the amount, the
   time and the deposition of the recruited wood are those of configuration 1, and the differences are of the size of rounding. The
@@ -455,29 +455,29 @@ tolerance around the solutions.
 
 | Config. | (1) volume residual (m³) | (2) ledger (m³) | (3) depth difference (m) | (4) h_dn / h_up / h_ana (m), ratio of the rise | Result |
 |---|---:|---|---:|---|---|
-| 5 | 4.796e-13 | 20.000000 | 3.00e-4 | 1.9931 / 3.0013 / 2.9966, 1.0047 | pass |
-| 5a | 5.258e-13 | 20.000000 | 1.00e-4 | 1.9927 / 2.4882 / 2.4950, 0.9864 | pass |
+| 5 | 4.832e-13 | 20.000000 | 3.00e-4 | 1.9931 / 3.0014 / 2.9966, 1.0048 | pass |
+| 5a | 5.116e-13 | 20.000000 | 1.00e-4 | 1.9927 / 2.4882 / 2.4950, 0.9864 | pass |
 
 | Config. | Judged values | Result |
 |---|---|---|
 | 5b → 5c | `driftwood.dat` (including the jam), `state.dat` and `swflow_enc.dat` equal those of configuration 5 | pass |
-| 5d | jammed 6.0802 m³ / generated 20.0000 m³ = 0.3040 (E = 0.3) | pass |
+| 5d | jammed 6.0501 m³ / generated 20.0000 m³ = 0.3025 (E = 0.3) | pass |
 | 5e | the 14 files of H, V and `Log.txt` equal those of 5d | pass |
-| 5f | jammed 8.7791 m³ / generated 20 m³ = 0.4390 (solution 0.4345) | pass |
-| 5g | jammed 18.6522 m³ / generated 20 m³ = 0.9326 (solution 0.9280) | pass |
+| 5f | jammed 8.7633 m³ / generated 20 m³ = 0.4382 (solution 0.4345) | pass |
+| 5g | jammed 18.6559 m³ / generated 20 m³ = 0.9328 (solution 0.9280) | pass |
 
 - All the wood is generated by 240 s and reaches the trap cells between 180 and 480 s.
-- The backwater $`h_{up} - h_{dn}`$ of configuration 5 is 1.0082 m (for a normal depth of 2.0 m; analytical 1.0035 m). Upstream of
-  the jam, the computed depth is 4.7–8.7 mm deeper than the solution of the gradually-varied-flow equation continued without a jam
+- The backwater $`h_{up} - h_{dn}`$ of configuration 5 is 1.0083 m (for a normal depth of 2.0 m; analytical 1.0035 m). Upstream of
+  the jam, the computed depth is 4.8–8.7 mm deeper than the solution of the gradually-varied-flow equation continued without a jam
   up to column 1, and differs by −6.9 to +2.1 mm in 5a (dashed lines in Figure 4 (a); a comparison not in Run.sh).
 - In 5a, $`w/h`$ at the edges is 0.040, so the limit $`\varphi`$ = 0.02 is active and the drag is smaller; the backwater is
   0.4955 m (analytical 0.5023 m).
 - The cause of the 0.5–1.4 % difference of the rise from the analytical solution has not been isolated. The analytical solution of
   the check integrates only the jam section $`2\Delta x`$, and $`h_{dn}`$ is the mean of columns 102–105 (the depth of column 101 just
   downstream of the jam is 2.045 m in 5 and 2.016 m in 5a).
-- The jammed shares of all 3 configurations exceed the solutions: by +1.3 % in 5d, +1.0 % in 5f and +0.5 % in 5g. The capture
+- The jammed shares of all 3 configurations exceed the solutions: by +0.8 % in 5d, +0.9 % in 5f and +0.5 % in 5g. The capture
   happens between 180 and 420 s (5d), and the flow starts from rest. With the initial velocity set to the normal-flow 2.366358 m/s
-  in 5d (a calculation not in Run.sh), the share is still 0.3030, so the start-up alone does not explain it. The cause has not been
+  in 5d (a calculation not in Run.sh), the share is still 0.3021, so the start-up alone does not explain it. The cause has not been
   isolated.
 - In 5e, the flow of 5d with `f_dwjam = 0` is byte-identical to the run without driftwood. A setting in which the jam does not act
   on the flow computes only the ledger.
@@ -523,7 +523,7 @@ value, yellow the period of wood generation), and the jammed share at the end (d
   summing gives 20.04 m³, which returns the generated 20 m³ within 0.2 % (a calculation not in Run.sh). The jammed share is 0.17 %
   smaller than the final share because of the wood that arrived while the share of the water drawn was still smaller.
 - The earlier the wood arrives, the larger this difference. With the wood generated in 200 s (`dw_wrec` = 1e-4 m/s; a
-  calculation not in Run.sh), the jam is 2.9892 m³, the share 0.14946 and the ratio 0.9883, outside the ±1 % tolerance. The check
+  calculation not in Run.sh), the jam is 2.9893 m³, the share 0.14947 and the ratio 0.9884, outside the ±1 % tolerance. The check
   holds under the condition that most of the wood arrives after the flow has settled.
 
 ## Limitations

@@ -193,7 +193,7 @@ configuration at 90 min (item 4; the colour range is the tolerance, 100 ± 1e-3 
 | 2 | to_gw − seep − mass_gw | 862.60505 − 252.86693 − 609.73812 = 0 | 8.6e-4 g | pass |
 | 2 | mass_surface + mass_gw | 3390.2619 + 609.73812 = 4000.0000 g (difference 2e-5 g) | 4000 ± 4e-3 g | pass |
 | 2 | to_gw, seep | 862.60505 g, 252.86693 g | positive | pass |
-| 3 | mass_gw − to_gw (R = 1e12) | 862.57474 − 862.57474 = 0 | 8.6e-4 g | pass |
+| 3 | mass_gw − to_gw (R = 1e12) | 862.57527 − 862.57527 = 0 | 8.6e-4 g | pass |
 | 3 | seep (R = 1e12) | 7.17e-11 g (8.3e-14 of to_gw) | 8.6e-4 g | pass |
 | 4 | deviation of the surface concentration from 100 mg/L | 0 (4 maps; 800, 120, 120 and 120 cells deeper than 1 mm) | 1e-3 mg/L | pass |
 
@@ -208,11 +208,11 @@ configuration at 90 min (item 4; the colour range is the tolerance, 100 ± 1e-3 
 - With R = 1e12, the groundwater mass equals the cumulative infiltration in every digit, and the seepage is 8.3e-14 of the
   infiltration (the same order as 1/R = 1e-12 times the seepage of 62.2 g at 30 min with R = 1). The seeping water is clean, so
   the ponded water at 30 min is diluted in the two columns at its west edge. The westernmost column of the ponded water
-  (i = 35, 1.7 cm deep) is at 10.9–11.0 mg/L, the next column (i = 36) at 83.5–89.9 mg/L, and the four columns east of them at
-  99.3–99.99 mg/L (Figure 2 (e)). This is because the groundwater flowing from the slope seeps out at the west edge, where it
+  (i = 35, 1.7 cm deep) is at 10.9–11.0 mg/L, the next column (i = 36) at 76.5–93.6 mg/L, and the four columns east of them at
+  99.0–99.99 mg/L (Figure 2 (e)). This is because the groundwater flowing from the slope seeps out at the west edge, where it
   enters the full soil layer. The water moves in the same way whatever R is (the S columns of `Log.txt` have the same values at
-  15 and 30 min in both configurations), so the cumulative infiltration at 30 min being 0.0097 g smaller than with R = 1
-  (862.5747 g against 862.5845 g) comes from the diluted ponded water infiltrating.
+  15 and 30 min in both configurations), so the cumulative infiltration at 30 min being 0.0092 g smaller than with R = 1
+  (862.5753 g against 862.5845 g) comes from the diluted ponded water infiltrating.
 - The concentration of the surface cells with water is 100.0000 mg/L in every map at 0, 45 and 90 min (item 4). The mean
   groundwater concentration (`mass_gw_g` divided by the water amount of `S_grnd` in `Log.txt`) is 99.9999999, 99.9999994 and
   100.0000001 mg/L at 30, 60 and 90 min, and the surface mean (computed the same way with `S_surf`) is 100.0000000, 99.9999998

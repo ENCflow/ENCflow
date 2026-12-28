@@ -68,11 +68,14 @@ Integrated quantities are unaffected. How this compares with the
 guide values of the horizontal mixing coefficient is shown in
 [Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff).
 
-`f_scalar_flux = 1` in `&list_enc` (default 0) rearranges the discharge that
-carries the substance into the links along the flow and reduces the lateral
-numerical diffusion. In flows along a grid axis or at 45° it becomes zero, and
-the mixing given across the flow (`wq_disp_t`) appears in the result as it is.
-In flows near 45° the longitudinal numerical diffusion increases
+The lateral values up to here are for a substance carried with the discharge of
+the water computation as it is (`f_scalar_flux = 0` in `&list_enc`). The default
+computation rearranges the discharge that carries the substance into the links
+along the flow and reduces the lateral numerical diffusion further. In flows
+along a grid axis or at 45° it becomes zero, and the mixing given across the
+flow (`wq_disp_t`) appears in the result as it is; if none is given, the
+substance hardly spreads sideways. In flows near 45° the longitudinal numerical
+diffusion increases
 ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
 
 ### 1.3 Boundaries with the outside (sea cells, open edges, water-level cells)
@@ -371,7 +374,7 @@ experiment, choose as follows.
   1.7 to 2.4 times that of the experiment.
 - **For the high concentration at the start**, split the pool into a component washed off quickly and one washed off slowly
   (`wq_pool_frac`). For the mixed sediment of the experiment, with 12 % at 500 /m and 88 % at 60 /m, the concentration at
-  the start in the rains of 50 and 80 mm/h was 0.90 to 1.04 times the measured one (0.75 to 0.84 times with one
+  the start in the rains of 50 and 80 mm/h was 0.88 to 1.02 times the measured one (0.74 to 0.83 times with one
   component). To search for the fractions that match observations, run each component once as a single component, then
   multiply by the fractions and add; no further run is needed.
 - **To estimate the volume that stores the first runoff at the outlet of a town**, the change of the concentration at the outlet of a
@@ -387,7 +390,7 @@ experiment, choose as follows.
   formula that computes the limit.
 - **The sudden drop of the turbidity after the rain stops** does not come out with washoff alone. It does when settling is
   added (`wq_vs` and `f_wq_settle = 1`), but in the computation of this experiment the mass left on the street then became
-  1/7 of the measured one.
+  15 % of the measured one.
 - **The immobility of fine sand in weak rain** cannot be represented, because the raindrop term has no threshold of motion.
 
 ## 6. Reservoirs, ponds, sewer surcharge, structures and withdrawals
@@ -575,11 +578,11 @@ the river comes from the computed velocity distribution, provided that the river
 
 The mixing that actually acts in the computation is the given value plus the numerical diffusion of the grid (§1.2). In the canal
 of the example [canal_tracer](../../../examples/canal_tracer/en/README.md) (velocity 0.7 m/s, cells of 4 m along the flow and
-2 m across), a computation with only $`D = 0.24\,h\,u_*`$ = 0.015 m²/s mixed with 0.18 m²/s along the flow and
-$`1.01\,h\,u_*`$ across it. The value along the flow is about half of the dispersion due to the velocity differences over the
-depth, $`5.93\,h\,u_*`$ = 0.37 m²/s. The value across the flow includes the stronger mixing near the banks that comes with the
-[edge depth setting](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope) that reduces the
-extra resistance of the bank slopes ($`0.60\,h\,u_*`$ in a trial run without this setting).
+2 m across), a computation given $`5.93\,h\,u_*`$ = 0.37 m²/s along the flow and $`0.24\,h\,u_*`$ across it mixed with 0.39 m²/s
+along the flow and $`0.19\,h\,u_*`$ across it. These are close to the given values because the default transport removes the
+numerical diffusion across the flow that comes from the water going back and forth through the diagonal links
+([explanation of the numerical diffusion, §3.5](diagonal_diffusion.md#scalar-flux)). When the substance is carried by the discharges
+of the water as they are (`f_scalar_flux = 0`), the mixing is 0.52 m²/s along the flow and $`0.91\,h\,u_*`$ across it.
 
 **The constant mixing** is discretized on the same 8-neighbour links as the advection: the flux of link $`k`$
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is
@@ -656,8 +659,8 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   constant mixing (`wq_diff`) in lakes and the sea, where wind and eddies decide it. The dispersion obtains the mixing from the
   velocity and the roughness, so its coefficients need no change when the discharge varies during the run. In trial runs for the
   river of the example [spill_intake](../../../examples/spill_intake/en/README.md), the discharge was raised from 100 to 200 m³/s.
-  The concentration at the far bank (relative to the one mixed over the whole width) fell from 0.31 to 0.12 with a constant
-  `wq_diff`, but stayed nearly the same with `wq_disp_t` (0.41 and 0.37).
+  The concentration at the far bank (relative to the one mixed over the whole width) fell from 0.30 to 0.05 when the
+  mixing at 100 m³/s was given as a constant `wq_diff`, but stayed at 0.41 with `wq_disp_t`.
 - **Rivers divided into many cells across the width**: guide values are `wq_disp_l` = 5.93 and `wq_disp_t` = 0.15–0.24 in straight
   channels and 0.6 in gently curving rivers (§7.1). When only substances released for longer than $`4\sigma_t`$ matter, leaving out
   `wq_disp_l` changes the peak by little more than 10 %. In that case, give `wq_disp_t` alone, or give $`\alpha_T\,h\,u_*`$ to
@@ -674,84 +677,73 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
 - **Roughness of the bank cells**: the friction of the banks creates the velocity differences across the river. In a
   channel with steep banks, raise the roughness of the bank cells by the length of the slope
   ([terrain chapter](geoinfo.md#roughness-manning-coefficient)). In the example canal_tracer, the peak at 5.5 km was
-  2.48 times the measured value without this and 1.84 times with it.
+  1.60 times the measured value without this and 1.26 times with it.
 - **Lakes and the sea**: choose $`D`$ from the empirical law of §7.1 for the size of the patch you want to see. $`D`$
   is a calibrated quantity that represents the mixing by wind, eddies and secondary flow with one coefficient.
 - **Comparison with the numerical diffusion**: a mixing smaller than the numerical diffusion of the transport (§1.2) has
-  no effect ([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). A guide value for the numerical diffusion across the
-  flow with the default scheme on square cells is 0.02-0.04 times velocity × cell size (trial runs: 0.019 times in the plume
-  of a point source in [test/tracer](../../../test/tracer/en/README.md), 0.03 times with cells of 4 m along the flow × 2 m across
-  in the example canal_tracer, and 0.024, 0.043 and 0.073 times with cells of 4, 8 and 16 m in the river with bends of the example
-  [spill_intake](../../../examples/spill_intake/en/README.md)). In a straight channel where $`u_*`$ is 6 % of the
-  velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a
-  grid that divides the river into only a few cells it is larger still (cells of 4 m in the example canal_tracer, 6 cells
-  for the width). Rearranging the discharge that carries the substance (`f_scalar_flux = 1`, §1.2) lowers it to 0.008 and
-  0.016 times with cells of 8 and 16 m in the river of spill_intake (trial runs).
-- **Upper limit of the cell size**: by the guide value above (0.03 times velocity × cell size), the numerical diffusion equals the mixing
-  of a gently curving river, $`0.6\,h\,u_*`$, when the cells are $`20\,u_*/V`$ times the depth. The Manning formula gives
-  $`u_*/V = \sqrt{g}\,n/h^{1/6}`$, so in a river a few metres deep this is about $`50\,n`$ times the depth (1.5 times for $`n`$ = 0.030
-  and 0.75 times for 0.015). The smaller the roughness of a large river, the finer the cells must be relative to the depth.
-- **Cells that are longer along the flow**: when the flow follows an axis of the grid, the numerical diffusion across the flow becomes
-  smaller the longer the cells are along the flow ([explanation of the diagonal links](diagonal_diffusion.md#scalar-mechanism)). A single
-  river that bends gently can be straightened into coordinates along the river for this. In the river of the example
-  [missouri_dye](../../../examples/missouri_dye/en/README.md) (2.7 m deep, n = 0.015), runs given $`0.6\,h\,u_*`$ actually mixed as
-  follows.
+  no effect ([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). With the default settings, the numerical diffusion across
+  the flow is almost 0 when the flow follows an axis of the grid or a direction of 45°. In other directions a guide value is 0.01–0.02
+  times velocity × cell size (trial runs for a plume a few cells wide; it is smaller for a plume that has spread;
+  [table by direction](diagonal_diffusion.md#scalar-flux)). In a straight channel that runs obliquely across the grid and where $`u_*`$ is
+  6 % of the velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.7–1.4 times the depth. When the
+  substance is carried by the discharges of the water as they are (`f_scalar_flux = 0`, §1.2), it grows to 0.02–0.06 times depending on the
+  direction, and it is not 0 in flows along the axes either.
+- **Upper limit of the cell size**: by the guide value above (0.015 times velocity × cell size), the numerical diffusion equals the mixing
+  of a gently curving river, $`0.6\,h\,u_*`$, when the cells are $`40\,u_*/V`$ times the depth. The Manning formula gives
+  $`u_*/V = \sqrt{g}\,n/h^{1/6}`$, so in a river a few metres deep this is about $`100\,n`$ times the depth (3 times for $`n`$ = 0.030
+  and 1.5 times for 0.015). The smaller the roughness of a large river, the finer the cells must be relative to the depth.
+- **Cells that are longer along the flow**: a single river that bends gently can be straightened into coordinates along the river. The flow
+  then follows an axis of the grid, and the cells can be longer along the flow, so that fine cells across the river do not make the number of
+  cells too large. In the river of the example [missouri_dye](../../../examples/missouri_dye/en/README.md) (2.7 m deep, n = 0.015), runs
+  given $`0.6\,h\,u_*`$ actually mixed as follows.
 
   | Cells (along the flow × across) | 1–4 km downstream | 5–10 km downstream |
   |---|---|---|
-  | 8 m × 8 m (as on the map) | 2.53 $`h\,u_*`$ | 1.70 $`h\,u_*`$ |
-  | 8 m × 8 m (the same, `f_scalar_flux = 1`) | 0.94 $`h\,u_*`$ | 0.74 $`h\,u_*`$ |
-  | 32 m × 8 m (straightened) | 1.35 $`h\,u_*`$ | 0.97 $`h\,u_*`$ |
-  | 16 m × 4 m (straightened) | 0.77 $`h\,u_*`$ | 0.67 $`h\,u_*`$ |
-  | 16 m × 2 m (straightened) | 0.61 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
+  | 8 m × 8 m (as on the map) | 0.94 $`h\,u_*`$ | 0.74 $`h\,u_*`$ |
+  | 8 m × 8 m (the same, `f_scalar_flux = 0`) | 2.53 $`h\,u_*`$ | 1.70 $`h\,u_*`$ |
+  | 32 m × 8 m (straightened) | 0.61 $`h\,u_*`$ | 0.61 $`h\,u_*`$ |
+  | 16 m × 4 m (straightened) | 0.59 $`h\,u_*`$ | 0.59 $`h\,u_*`$ |
+  | 16 m × 2 m (straightened) | 0.59 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
 
-  The square cells of 8 m are 3 times the depth, 4 times the upper limit above. The narrower the plume of the substance, the
-  stronger the numerical diffusion. Rearranging the discharge that carries the substance (`f_scalar_flux = 1`, §1.2) reduces the part
-  of the numerical diffusion to 20 % or less on the same grid. Keep the aspect ratio of the cells within 4
+  The square cells of 8 m are 3 times the depth, twice the upper limit above. Even so, only 0.1–0.3 $`h\,u_*`$ is added, because the
+  numerical diffusion weakens as the plume widens and hardly acts where the flow is close to an axis of the grid or to 45°. The upper
+  limit is a guide on the safe side that also covers narrow plumes. Keep the aspect ratio of the cells within 4
   ([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
-- **Adding only the missing mixing**: choose the mixing across the river so that it gives the guide value together with the
-  numerical diffusion. First release a substance from a bank without any mixing, and work out the strength of the mixing by the
-  numerical diffusion alone from the distribution of the concentration in a section downstream. Give the difference from the
-  guide value to `wq_disp_t` or `wq_diff`. On a grid whose numerical diffusion alone reaches the guide value, the substance spreads to the
-  far bank too fast, so keep the cells within the upper limit above (trial runs: $`0.33\,h\,u_*`$ with cells of 4 m and
-  $`1.2\,h\,u_*`$ with cells of 8 m in a river 3 m deep with n = 0.030; the formula and the procedure are in the example
-  [spill_intake](../../../examples/spill_intake/en/README.md)). When the cells cannot be made that fine, use `f_scalar_flux = 1`:
-  with cells of 8 m in the same river, the mixing by the numerical diffusion alone falls to $`0.22\,h\,u_*`$, and with
-  `wq_disp_t` = 0.6 the total is $`0.74\,h\,u_*`$ ($`0.65\,h\,u_*`$ with cells of 4 m; trial runs).
+- **Checking the part of the numerical diffusion**: give the guide value itself for the mixing across the river. The numerical diffusion of
+  the grid is added to it. How much is added can be worked out from the distribution of the concentration in a section downstream, in a run
+  that releases a substance from a bank without any mixing (the formula and the procedure are in the example
+  [spill_intake](../../../examples/spill_intake/en/README.md)). In this river, 3 m deep with n = 0.030, the mixing by the numerical
+  diffusion alone was 0.06 with cells of 4 m and 0.22 with cells of 8 m. With `wq_disp_t` = 0.6 the total is 0.65 and
+  0.74 (trial runs; all in units of $`h\,u_*`$). With `f_scalar_flux = 0`, the total with cells of 8 m grows to 1.66.
 - **Computing both ends of the range**: the guide value for a river has a range, and the concentration at the far bank changes
-  strongly within it. In trial runs for the river of the same example, a change of the strength of the mixing from $`0.33`$
-  to $`0.94\,h\,u_*`$ made the concentration 2 km downstream 0.6 times at the bank of the release and 10 times at the far bank.
-  When a decision depends on the far bank, compute both ends of the range and show the range of the results.
+  strongly within it. In the river of the same example, a change of `wq_disp_t` from 0.3 to 1.0 made the concentration 2 km
+  downstream 0.51 times at the bank of the release and 9.3 times at the far bank. When a decision depends on the far bank,
+  compute both ends of the range and show the range of the results.
 - **Time that a substance along the bank takes to pass**: the slow flow near the bank decides it, so the cell size also acts through
   the velocity near the bank. In the river of the example [spill_intake](../../../examples/spill_intake/en/README.md) (3 m deep), a
-  change of the cells from 4 m to 2 m made the flow within 8 m of the banks a little more than 10 % slower, and the time above the
-  water quality standard for a release of 1 hour grew from 68 to 75 minutes (trial runs). When the time matters, also run a grid with
+  change of the cells from 4 m to 2 m made the flow within 8 m of the banks 10–12 % slower, and the time above the
+  water quality standard for a release of 1 hour grew from 69 to 77 minutes. When the time matters, also run a grid with
   half the cell size and compare.
 - **Peak of a short release** (an accident or an injection): when the release is shorter than the guide value of §7.1
-  ($`4\sigma_t`$), turn on the dispersion and make the cells across the flow finer than the depth. Without the dispersion, the peak
-  depends strongly on the cell size, because the numerical diffusion of the grid stands in for the missing dispersion. In the example
-  canal_tracer, on cells of 4 m × 2 m, 4 m × 1 m and 2 m × 1 m (along the flow × across), the peaks at 0.9–2.7 km scattered over
-  0.94–1.20, 1.31–1.44 and 1.51–1.75 times the measured values without the dispersion. With it the difference became smaller:
-  0.71–0.97, 0.87–0.95 and 0.90–0.97 times.
-  When the grid cannot be made that fine, turn on the dispersion and also rearrange the discharge that carries the substance
-  (`f_scalar_flux = 1`, §1.2): the same cells of 4 m × 2 m then gave 0.98–1.11 times. Rearranging without the dispersion moves the
-  peaks away from the measurement, to 1.59–1.89 times.
-- **Comparing grids without the dispersion**: the peak does not change in one direction as the grid is refined. In the same canal,
-  the peak at 2.7 km was 1.91, 1.20 and 1.31 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
-  flow). Similar values on two grids do not show that the result is close to the right one.
+  ($`4\sigma_t`$), turn on the dispersion. In the example canal_tracer, on cells of 4 m × 2 m, 4 m × 1 m and 2 m × 1 m (along the flow ×
+  across), the peaks at 0.9–2.7 km were 1.59–1.88, 1.52–1.71 and 1.89–2.25 times the measured values without the dispersion, and
+  0.98–1.11, 0.96–1.06 and 1.01–1.11 times with it. Without the dispersion, a finer grid does not bring the result closer to the
+  measurement. A small difference between two grids is no evidence that no process is missing.
 
 ### 7.4 Limits
 
-- **The peak of a substance that entered a river in a short time depends on the cell size.** The numerical diffusion of the grid
-  is added to the given dispersion and mixing. Without the dispersion, the numerical diffusion stands in for part of the spreading by
-  the velocity differences over the depth, and a fine grid gives too high a peak and too short a passage. When the release
+- **Without the dispersion, the peak of a substance that entered a river in a short time is too high and its passage too short.** At
+  0.9–2.7 km in the example canal_tracer, the peak was 1.6–1.9 times and the time of passage 0.6 times the measured ones. When the release
   lasts longer than $`4\sigma_t`$, the difference is little more than 10 % at most (§7.1).
-- **A value close to the measurement does not mean that the mixing is right.** At 0.9-2.7 km in the example canal_tracer without the
-  dispersion, the missing dispersion along the flow and the excessive mixing across it cancelled out. At 5.5 km they did not, and the
-  peak was 1.8 times the measured one.
+- **The numerical diffusion of the grid is added to the given dispersion and mixing.** The default transport does not reduce the numerical
+  diffusion along the flow, and in some directions increases it ([table by direction](diagonal_diffusion.md#scalar-flux)). Across the flow,
+  a part of it remains in rivers oblique to the grid.
+- **A value close to the measurement does not mean that the mixing is right.** When the example canal_tracer is computed without the
+  dispersion and with `f_scalar_flux = 0`, the peaks at 0.9–2.7 km are 0.94–1.20 times the measured ones. The missing dispersion along the flow
+  and the excessive mixing across it by the numerical diffusion cancel out. At 5.5 km they do not, and the peak was 1.8 times the measured one.
 - **A larger `wq_diff` is no substitute for the dispersion.** It acts with the same size in every direction and also mixes fast across
   the river, which weakens the stretching by the velocity differences across the river. In a trial with
-  $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.68 times the measured value at 0.3 km and 2.0 times at 5.5 km.
+  $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.66 times the measured value at 0.3 km and 2.31 times at 5.5 km.
 - **There is one set of coefficients for the whole domain.** `wq_diff` cannot vary with the place, the depth or the velocity.
   `wq_disp_l` and `wq_disp_t` follow the depth, the velocity and the roughness, but the multiples are the same everywhere, so a river
   one cell wide and the floodplain cannot have different ones.

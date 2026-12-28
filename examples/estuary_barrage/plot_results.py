@@ -89,9 +89,9 @@ def _longitudinal(ax, barrage):
     x = np.linspace(0, 10, 401)
     bed = np.where(x <= xm, -3.0 - x / xm, -5.0)
     ax.fill_between(x, ybot, bed, color=C_AQ)
-    # 帯水層の塩水(海の下は全層、堰なしはくさびの下、堰ありは堰の下流と底の舌)
+    # 帯水層の塩水(海の下は全層、堰なしはくさびの下、堰ありは堰の下流だけ)
     if barrage:
-        top = np.where(x > xb + 0.08, bed, ybot + np.clip((x - 4.6) / (xb - 4.6), 0, 1) ** 3 * 1.6)
+        top = np.where(x > xb + 0.08, bed, ybot + np.clip((x - xb + 0.08) / 0.16, 0, 1) * (bed - ybot))
     else:
         top = np.where(x >= 2.4, bed, ybot + np.clip((x - 1.2) / 1.2, 0, 1) ** 2 * (bed + 10))
     ax.fill_between(x, ybot, np.minimum(top, bed), color=C_AQSALT, alpha=0.75)
@@ -132,9 +132,10 @@ def _longitudinal(ax, barrage):
             _arrow(ax, xi, -3.2 - xi / xm, xi, -5.3 - xi / xm, "#2c7fb8", lw=1.4)
         ax.text(0.3, -7.2, T("河床から淡水が浸透し、地下水位を押し上げる", "fresh water infiltrates and raises the groundwater head"),
                 fontsize=8, color="0.15")
-        _arrow(ax, 6.8, -9.6, 4.9, -9.6, C_AQSALT, lw=1.6)
-        ax.text(3.1, -9.45, T("地下は堰の下でつながっている(底を這う舌)", "the aquifer is continuous under the barrage (tongue)"),
-                fontsize=7.5, color="0.15")
+        _arrow(ax, 4.6, -8.6, 6.0, -8.6, "#2c7fb8", lw=1.4)
+        ax.text(6.0, -9.6, T("地下は堰の下でつながっているが、上流の水位が高いので塩水はくぐらない",
+                             "the aquifer is continuous, but the higher level upstream keeps the salt water out"),
+                fontsize=7.5, color="0.15", ha="right")
     ax.set_xlim(0, 10)
     ax.set_ylim(-10.3, 3.0)
     ax.set_xticks([])

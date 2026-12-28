@@ -65,9 +65,14 @@ the scour at the inflow end, which has no sediment supply, and at the free-outfl
 | susp_on | on + suspended sediment (equilibrium concentration by the linear excess-shear formula; `f_esform = 1`) | 8 |
 | susp_on2 | on + suspended sediment (Itakura–Kishi formula; `f_esform = 2`) | 8 |
 | susp_on3 | on + suspended sediment (pickup function of van Rijn; `f_esform = 3`, default coefficient) | 8 |
-| susp_mix | susp_on + rearranged discharges for the suspended sediment (`f_scalar_flux = 1`) + transverse mixing of natural size, 0.15 h u* (`susp_disp_t = 0.15`) | 11 |
+| susp_mix | susp_on with rearranged discharges for the suspended sediment (`f_scalar_flux = 1`, the default) + transverse mixing of natural size, 0.15 h u* (`susp_disp_t = 0.15`) | 11 |
 | sub | on + prescribed bed motion (`fn_bedmotion`): between 20 and 21 minutes, while the bar is submerged, all cells subside equally by 0.2 m (twice dz_reset) | 10 |
 | rt1 → rt2 | rough split into two runs at 10 minutes; rt2 restarts from the save of rt1 | 1, restart agreement |
+
+susp_off, susp_on, susp_on2 and susp_on3 do not rearrange the discharges that carry the suspended sediment (`f_scalar_flux = 0`).
+In a straight channel, only the numerical error by which the diagonal links mix the sediment with the neighbouring rows brings
+suspended sediment onto the bar. The default rearrangement removes that error, so hardly any sand would arrive (susp_mix), and the
+capture of sand by the fixed bar could not be checked.
 
 ## Theory
 
@@ -320,8 +325,8 @@ reach, and the grey band marks the rows of the bar.
   row 13 gains 37 mm and row 14 gains 6 mm more than in on, which has no suspended sediment (+77.7 mm in row 13, deposited
   from bed load). What carried this sediment is the numerical error by which the diagonal links mix it with the
   neighbouring rows ([effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)).
-  In susp_mix, where the error is removed (`f_scalar_flux = 1`) and transverse mixing of natural size (0.15 h u*) is
-  added, row 13 is almost the same as in on (+76.3 mm) and rows 14 and 15 gain at most 0.2 mm. Even with the stronger
+  In susp_mix, which adds transverse mixing of natural size (0.15 h u*) to the default calculation, where the error is
+  removed (`f_scalar_flux = 1`), row 13 is almost the same as in on (+76.3 mm) and rows 14 and 15 gain at most 0.2 mm. Even with the stronger
   mixing of 0.6 h u*, row 13 gained 82 mm and row 14 0.4 mm (a computation not included in Run.sh). Sand of 0.2 mm
   settles before it is mixed into the interior.
 - In susp_on3 the channel is scoured by 0.95 m in row 12 (6 times susp_on, 4 times susp_on2), and the run warns that the

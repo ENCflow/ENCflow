@@ -343,8 +343,8 @@ by a few cells across.
 - Example of use: the example [spill_intake](../../../examples/spill_intake/en/README.md)
   (a river 64 m wide with bends and pools upstream of a weir, cells of 4 m).
   With the default setting, the velocity within 4 m of the banks was 9 % lower
-  than with this one, and a substance carried along the bank took 10 % longer
-  to pass.
+  than with this one, and a substance carried along the bank took about 10 %
+  longer to pass.
 - Example with a tide: the example [delaware_tide](../../../examples/delaware_tide/en/README.md)
   (a tide travelling 150 km up a river that is only a few cells of 200 m wide
   upstream). Averaged over nine stations, the amplitude of the semidiurnal tide
@@ -376,16 +376,19 @@ by a few cells across.
   15 % larger than the theoretical value where the flow climbs the step and up
   to 30 % smaller where it descends (by 5.1 cm at most). With the defaults it
   is up to 15 % smaller and up to 14 % larger (by 2.6 cm at most).
-- **A substance in a bank cell mixes faster into the next cell.** More water
-  moves back and forth between the two. In a trial with a channel of constant
+- **With the discharge that carries substances left as it is
+  (`f_scalar_flux = 0`), a substance in a bank cell mixes faster into the next
+  cell.** More water moves back and forth between the two. In a trial with a channel of constant
   cross-section (24 m wide, 1.7 m deep in the middle and 1.1 m in the bank
   cells; no mixing coefficient; a substance kept entering the bank cell, and
   the strength of the mixing was found from the amount that crossed into the
   next cell), the mixing by numerical diffusion of the grid rose from 0.63 to
   0.92 $`h\,u_*`$ on cells of 4 m × 2 m and from 1.0 to 1.6 $`h\,u_*`$ on
   square cells of 2 m ($`h\,u_*`$ is the depth times the friction velocity).
-  [Section 7.3 of the water quality explanation](wq_models.md#73-how-to-use-it)
-  describes how to choose the cell size.
+  With the default the water that moves back and forth mixes nothing
+  ([Section 3.5 of the explanation of numerical diffusion through the diagonal
+  edges](diagonal_diffusion.md#scalar-flux)), and in the same channel the bank
+  cell and the next cell do not mix, with or without this setting.
 - **Do not combine it with the values of the advection term of earlier
   versions.** In trials on a steep stepped channel (the terrain and discharge
   of [test/cascade](../../../test/cascade/en/README.md)), the largest excess of

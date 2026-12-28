@@ -15,7 +15,7 @@ with walls on all sides. The formula and the way to prepare the input are in the
 
 The equilibrium concentration agrees with the formula within a relative 2.4e-7 at all 12 points (4 sections × 3 channels), and
 the bed change by bed load agrees within 5.4e-7 of the largest change in all three configurations. The residual of the total
-sand in the pool is 8.9e-16 m·cell. This verifies that the formula is built into the model correctly; it does not compare the
+sand in the pool is 1.1e-14 m·cell. This verifies that the formula is built into the model correctly; it does not compare the
 formula of the coefficient $`c_t`$ itself with experiments (see Limitations).
 
 **Contents**
@@ -166,7 +166,7 @@ value of the formula with the depth and velocity. (d) Judged values and their li
 | 2. budget of bed load, bl | 1.3e-7, 2.0e-7, 1.7e-7 | pass |
 | 2. budget of bed load, mb | 5.4e-7, 2.2e-7, 1.7e-7 | pass |
 | 3. edges in all directions, box (2027 edges with bed load; the cap acts on 43 for the friction and on 38 for the turbulence) | 1.0e-7 | pass |
-| 4. residual of the total sand, difference of the simultaneous update (cons) | −8.9e-16 m·cell, 7.4e-15 m | pass |
+| 4. residual of the total sand, difference of the simultaneous update (cons) | −1.1e-14 m·cell, 6.7e-15 m | pass |
 
 - In ik, where the flow is the same, the stem turbulence raises the dimensionless shear stress from 0.97 to 3.86 (B) and 11.4
   (C) and the concentration from 0.74 % to 2.5 % and 4.9 %. The bed load (bl) becomes 11 and 64 times as large.
