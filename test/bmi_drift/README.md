@@ -375,7 +375,7 @@ python3 Fig.py      # 図 1〜5 を figs/ に描く(英語は python3 Fig.py en 
 - [examples/drifting_ships](../../examples/drifting_ships/README.md)(船の見本で、湾に浮かべた船の群れが津波に流される実験を計算する)
 - [瓦礫モデルの解説](../../docs/users_guide/bldgdebris_models.md#6-瓦礫が運ばれる速さと水からの遅れ)(水からの遅れの式と目安)
 - [test/bmi_vars](../bmi_vars/README.md)(BMI の変数の get・set)、[test/bmi_dam](../bmi_dam/README.md)(もう 1 つの連成の見本)
-- developer.md §258(漂流の見本の設計)、§260(船・係留索・風・多数回の計算)
+- developer.md §258(漂流の見本の設計)、§261(船・係留索・風・多数回の計算)
 
 [^ufc159]: U.S. Department of Defense (2020): *Design: Moorings*. Unified Facilities Criteria UFC 4-159-03, 12 March 2020(後の版で置き換え済み)。<https://www.wbdg.org/FFC/DOD/UFC/ufc_4_159_03_2020.pdf>
 [^ufc152]: U.S. Department of Defense (2017): *Design: Piers and Wharves*. Unified Facilities Criteria UFC 4-152-01, 24 January 2017, Change 1, 28 August 2024(後の版で置き換え済み)。<https://wbdg.org/FFC/DOD/UFC/ufc_4_152_01_2017_c1.pdf>

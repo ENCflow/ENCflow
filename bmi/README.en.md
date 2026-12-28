@@ -413,7 +413,7 @@ and the comparison with the boxes of a wave-basin experiment is in
 ### Sample for drifting and moored ships
 
 [python/drift_ships.py](python/drift_ships.py) extends the sample above to
-ships (developer.md §260). It adds forces that depend on the heading of the
+ships (developer.md §261). It adds forces that depend on the heading of the
 ship and on the depth, mooring lines (stretch, tension, parting), and the
 force of the wind. Ships and boxes can be mixed in one run.
 

@@ -517,7 +517,7 @@ jobs:
           . "$HOME/bmi-venv/bin/activate"
           cd test/bmi_dam
           ./Run.sh
-      # 四角い物体と船の漂流の見本(bmi/python/drift_bodies.py・drift_ships.py)と理論値の比べ(developer.md §258・§260)
+      # 四角い物体と船の漂流の見本(bmi/python/drift_bodies.py・drift_ships.py)と理論値の比べ(developer.md §258・§261)
       - name: BMI sample of drifting bodies vs theory (bmi_drift)
         run: |
           set -e

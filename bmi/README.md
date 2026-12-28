@@ -343,7 +343,7 @@ python3 ../../bmi/python/drift_bodies.py param.txt bodies.csv --fixed fixed.csv 
 
 ### 船の漂流と係留の見本
 
-[python/drift_ships.py](python/drift_ships.py) は、上の見本を船に広げたものです(developer.md §260)。船の向きと水深で変わる力、
+[python/drift_ships.py](python/drift_ships.py) は、上の見本を船に広げたものです(developer.md §261)。船の向きと水深で変わる力、
 係留索(伸び・張力・切断)、風の力を足しています。船と箱を、1 つの計算に混ぜられます。
 
 ```sh

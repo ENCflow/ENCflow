@@ -423,7 +423,7 @@ The CI run on every push (ci.yml) does not include this case; the nightly CI (th
   (formula and rough figures for the lag behind the water)
 - [test/bmi_vars](../../bmi_vars/en/README.md) (get and set of BMI variables),
   [test/bmi_dam](../../bmi_dam/en/README.md) (another sample of coupling)
-- developer.md §258 (design of the drift sample), §260 (ships, mooring lines, wind and many trials)
+- developer.md §258 (design of the drift sample), §261 (ships, mooring lines, wind and many trials)
 
 [^ufc159]: U.S. Department of Defense (2020): *Design: Moorings*. Unified Facilities Criteria UFC 4-159-03, 12 March 2020 (superseded by a later edition). <https://www.wbdg.org/FFC/DOD/UFC/ufc_4_159_03_2020.pdf>
 [^ufc152]: U.S. Department of Defense (2017): *Design: Piers and Wharves*. Unified Facilities Criteria UFC 4-152-01, 24 January 2017, Change 1, 28 August 2024 (superseded by a later edition). <https://wbdg.org/FFC/DOD/UFC/ufc_4_152_01_2017_c1.pdf>

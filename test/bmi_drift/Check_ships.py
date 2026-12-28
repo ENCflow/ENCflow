@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bmi_drift: 船の漂流と係留の見本(bmi/python/drift_ships.py)を、設計基準の計算例・理論値と比べる(developer.md §260)。
+"""bmi_drift: 船の漂流と係留の見本(bmi/python/drift_ships.py)を、設計基準の計算例・理論値と比べる(developer.md §261)。
 
   C. 流れを式で与える(ENCflow は使わない)
      C1 流れの力(設計基準の計算例)            C2 放した船の動き出しと、流れからの遅れ

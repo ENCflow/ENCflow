@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""船の漂流と係留を、BMI で ENCflow につなぐ見本(developer.md §260)。
+"""船の漂流と係留を、BMI で ENCflow につなぐ見本(developer.md §261)。
 
 長方形の剛体の漂流を解く drift_bodies.py を広げ、船の力の式(向きと水深で変わる抗力と付加質量、流れの力の着力点)、係留索
 (伸び・張力・切断)、風の力を足す。船と箱を、1 つの計算に混ぜられる。箱の式・接触・床の摩擦・座礁は drift_bodies.py のまま。

@@ -31,11 +31,11 @@
     {
       "source": "bmi/README.md",
       "target": "bmi/README.en.md",
-      "source_sha256": "45b414a194cdeb2515af9b5b683eeda23f9b14cb19f00f6818444473b0a8c9af",
-      "target_sha256": "b4de90211227ac7c9fa2d07a8c7bd75ebe39ad24db9ae5eb36362ae4159897f8",
+      "source_sha256": "1a600fb445fbfa8c49a9116152ab2dff31cf37b7e386f71f36f31ce10d7c9f55",
+      "target_sha256": "cda48e39c1f8c8dc658ec25f822a35173d7d1d72571f72d55f118b5d8c05d41f",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/ai_guide.md",
@@ -7574,11 +7574,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "6430499fe29e16806f4a2235237376d9ead01af89a6d444937829a053f754597",
-      "target_sha256": "6beb53b9fdbfd75ba5e01640d6d7a81eeb82b0447189dd100fbaf52964f02c33",
-      "reviewer": "Claude (AI assistant; merge of the main branch into the ship drift branch, the changed parts of both sides compared)",
+      "source_sha256": "64769efb3a08f3539612a9066b7525239e090b278c46a8d359655f3f1db91a4f",
+      "target_sha256": "199f26ee655d471682446740e9f193509715d772cb1c46faaad497c06b2fc0b9",
+      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8042,11 +8042,11 @@
     {
       "source": "test/bmi_drift/README.md",
       "target": "test/bmi_drift/en/README.md",
-      "source_sha256": "8c8ed549fd5fd6bfac9dd20789567125a8175bb494b9f58cf173245a254ff1d9",
-      "target_sha256": "bbc404e60b9b6cc2d5ceda4737ac433542923a53baa5713f111bf7e5f52b3d52",
+      "source_sha256": "d3fea8e7ecb7138621a510785c0842e705e6f5b87062fbfa74e60b7062cd6a2c",
+      "target_sha256": "42afad33ab4140cf2f6730816f709546bd567f3e6990dab972e5bd27d2e14ba7",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "test/bmi_drift/figs/result.svg",
