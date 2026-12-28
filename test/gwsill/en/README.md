@@ -255,8 +255,8 @@ make
 python3 Fig.py      # Figures 1 and 2 into figs/ (English version: python3 Fig.py en → en/figs/)
 ```
 
-`Check_gwsill.py` decides pass or fail (no comparison with a reference). The CI runs this case on every push, serially
-and with MPI (np = 2).
+`Check_gwsill.py` decides pass or fail (no comparison with a reference). The nightly CI runs this case serially and with
+MPI (np = 2) (it is not in the CI on every push, because it takes long).
 
 | File | Contents |
 |---|---|
