@@ -755,10 +755,12 @@ entrainment of f_suspend; settling is excluded) is distributed to the neighbouri
 Gaussian kernel of standard deviation ℓ_w before it is subtracted from `z` and `sd` (the total
 solid volume is conserved; the suspended sediment `hs` enters the source cell). Resolving the
 kernel needs Δx ≤ ℓ_w/2. The grid dependence is only partly removed: in result 5 of
-[examples/badland_storm](../../../examples/badland_storm/en/README.md) the spacing of the relief
-approaches 7.9 / 7.0 m at Δx = 1 m and 0.5 m, while the relief, the mean lowering and the maximum
-incision differ by 20-30 % (the concentration into one-cell channels disappears and the dense
-gully network vanishes; equation in the [supplement](sediment.md#5-hillslope-erosion-f_wash),
+[examples/badland_storm](../../../examples/badland_storm/en/README.md) the concentration into
+one-cell channels disappears, the dense gully network vanishes and the difference in mean lowering
+between Δx = 1 m and 0.5 m falls from 31 % to 16 %, but the maximum incision still differs by 30 %. The
+detachment depth is subtracted whatever the height of the receiving cell and even where water has
+ponded, so on a fine grid low cells next to the sea can be cut below the sea level (Δx = 0.5 m in
+the same example; equation in the [supplement](sediment.md#5-hillslope-erosion-f_wash),
 developer.md §84.16). Where the receiving soil
 is insufficient, the shortfall is discarded as bedrock exposure and reported at the end as
 "wet_lw spreading: solid volume lost to bedrock floor" (0 means strict conservation).

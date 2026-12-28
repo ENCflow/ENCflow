@@ -374,8 +374,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "0e9ecf1c58f71c95c62c93a5a19e99d0a9529c587d2e13f2d918fce6b5f05950",
-      "target_sha256": "0422da84c37f919ff96ef89d0bca15cf2db0843eadf59f97a4f758d81042da97",
+      "source_sha256": "27939bad7f04682a1ff23ae41b3ebef439fa41d758a00f3ddac0bf2796879940",
+      "target_sha256": "a4b9c9fe243598fe567677c574e82a005f2c8a2682f68f69561da6a6e716319e",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
@@ -581,11 +581,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "341f72eaa9d4e6c75435f9b8e24f43a01d5c821970802f8c1c8cd4c72ccd7589",
-      "target_sha256": "65cbf6bbd70c46ffd6b325f6a813c1b81df1acd47deb667bf136c487b9112724",
+      "source_sha256": "1de95a1faf326939bc67cabf1b091d6f029a24318854ce71cbf805776740c8f7",
+      "target_sha256": "c610d541f5d1304045fe007be8ae49369687fa0710842ddc4d39c70da2e18a7e",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -1328,29 +1328,29 @@
     {
       "source": "examples/badland_storm/README.md",
       "target": "examples/badland_storm/en/README.md",
-      "source_sha256": "e8c36a3f43c5f3e80fdb4fdb5ad413e1fbbc115ad6824d2cc298ab4b550ab63d",
-      "target_sha256": "244452dec8759cc62d2cf96b9b3a6b320e3278c83885272e2fafff169b5282a0",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f8341a8f58d41823a5fafe09eb548859171632755da9bd67be0fc132c22405d2",
+      "target_sha256": "5e48bd979beec88d6d2e2321bb687e67ac1c753658f67d8892b4e9380bff1264",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/flow.png",
       "target": "examples/badland_storm/en/figs/flow.png",
-      "source_sha256": "26cb80cbdbff679de3568ab4609cf98fe31e52ee70d790d3a1a663589df46849",
-      "target_sha256": "89606520c1e485691122f5dc6dc86251e6a30026d890f8078cf724eee86d8c4d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "4c45065f87ce56026be5f28b6314d3442dfe7a87642c855efc6aa635d9f5adb5",
+      "target_sha256": "bf6c6b90647b61fe87d1b9d5418236575c1c1ab7cb618a6d64d14e6e7e446bcf",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/flow_wet.png",
       "target": "examples/badland_storm/en/figs/flow_wet.png",
-      "source_sha256": "0387f011055fd2bc25a1df88288effe20e2213e37866d9b26e3bf03fcb1ab0ca",
-      "target_sha256": "b6aa1f72fc06383d58115a1a6c48d4b0b629c449bc65e268b2071bf7e90ea05c",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "f7f8de2d52d1b9b85aa5902495936e0a338353855ee44504a2d97a20d6631b65",
+      "target_sha256": "a61f45b5f193b9fd4d5055fb8c7f041b00cd4fe22456a70d3dfd95cc4389837a",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/maps.png",
@@ -1364,20 +1364,20 @@
     {
       "source": "examples/badland_storm/figs/maps_tilt.png",
       "target": "examples/badland_storm/en/figs/maps_tilt.png",
-      "source_sha256": "bf35ec70e1df01d9e2edc223a5a1d71f42f3d71e74ad0770039ff35d6aab8cf4",
-      "target_sha256": "3be8351196f9d71abebe3c16aaa4f88ef26596b4aeb8d3d66b50d270f6e12707",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "f68aa9765e3301a1c0a84fe03758c0867b1afccc143fe96e67d548d6c6cf6481",
+      "target_sha256": "3dd338f4ccb0de9cfdf5886af1ca869e331390e0dc3bbd7a65ecf0d28c0ae41d",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/maps_wet.png",
       "target": "examples/badland_storm/en/figs/maps_wet.png",
-      "source_sha256": "3841f5b1267e5531a8a9f12dea535b3adb936703302758f6a01b32db217c590a",
-      "target_sha256": "34735760818ee7f25292a4f12158c9f0deb98ccedb70ffd225deb788c671d31d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "45c93207cae54f289e96ca665197343fbbcecb11d52e76c990965acd79d0780e",
+      "target_sha256": "355c24642b071ae8b52374634a2eaa28d84e85d31876002cdc9a25e0d1777590",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/mechanism.png",
@@ -1391,29 +1391,29 @@
     {
       "source": "examples/badland_storm/figs/series.png",
       "target": "examples/badland_storm/en/figs/series.png",
-      "source_sha256": "451caa21ce3996f7b36a77e4cad972c8dd70aa7879add1ef70913d1817edd11c",
-      "target_sha256": "bd49b7af0d64405e594ba5270b7e88c1a11542714a2d1345872e0bc03ebf8270",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "09033f4f4d60843baf2ad3d1f7afc6cbcd0b1f70ff57ce2d0bac072b680ca4fb",
+      "target_sha256": "c0fa5582fc4cb77051168a190dfeaef9aa040866776479cf0585deec880fff8b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/series_tilt.png",
       "target": "examples/badland_storm/en/figs/series_tilt.png",
-      "source_sha256": "ca40257c6349aa4518be1b9453c7cebae3be853185bf47221054e47adf6d6472",
-      "target_sha256": "37ab0f19c55ecf8e502771c5ca92e1ebfe5d0fe8b87005859a68fd7f0e53140c",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "916e56a0b2f2b0ce1068801699fa1a4c7702390500bb7aefe1c62f45d610c827",
+      "target_sha256": "1ee703c3badf39fd9b85c77c9c6c4a64a2b35f5431077882ca9997a05f8be1ff",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/series_wet.png",
       "target": "examples/badland_storm/en/figs/series_wet.png",
-      "source_sha256": "dc5c1fc985ee8e26afc82ce4b66b37c53c49224d1b3bb902b3b6217b3b5b5a41",
-      "target_sha256": "f657985fcbfbfecf840ed380b2e1b2bc3249641cce98edb1fb392af0937650ac",
-      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "0da466e22747a5027a57543fea09d00aaf5d50fbe2ea32331fadd3cbf7752ca8",
+      "target_sha256": "297dbcd768d575fe69d9a4733a011248670f5d4e328f4f22349bcd9396d1defe",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-10"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/badland_storm/figs/setup.png",

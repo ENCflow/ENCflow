@@ -1545,7 +1545,10 @@ to the bed ($`\Delta z_i = -\sum_j K_{ij}\,e_j`$; the kernel is symmetric and
 the shares that would fall outside the domain or on sea cells are returned
 to the source cell, so $`\sum_i \Delta z_i = -\sum_j e_j`$). Where the soil layer of a receiving cell is thinner
 than the depth handed to it, the shortfall is not eroded but lost, and its volume is reported at the end (when it
-is 0 the total solid is conserved). The suspended sediment $`h_s`$ enters the source cell $`j`$.
+is 0 the total solid is conserved). The depth is subtracted whatever the height of the receiving cell and even where
+water has ponded and the flow has stopped, so low cells at the foot of a cliff can be cut deeper than their
+surroundings (the pits next to the sea in result 5 of
+[examples/badland_storm](../../../examples/badland_storm/en/README.md)). The suspended sediment $`h_s`$ enters the source cell $`j`$.
 $`\ell_w`$ is the width of the rills (flow paths), approximated as a fixed
 value independent of discharge. The figure of where it acts (sharing with dry-slope erosion and channels), the detachment rate and the shape of
 the kernel is in [hillslope erosion in the chapter](geomorph.md#hillslope-erosion-f_wash).
@@ -2172,7 +2175,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | bmix_hiding | 1 | hiding function (§3) | **literature** modified Egiazaroff[^egiazaroff65] (Ashida and Michiue[^ashida72] eq. (31)) |
 | inflow_csfrac / fn_inflow_csfrac | none (required when sediment enters in the coupled run) | class composition of sediment entering through a boundary when mixed grain sizes and debris flow are combined (§3) | **given data** grain-size distribution of the inflowing sediment (constant or a series) |
 | wash_kr / wash_kf | 0.01 / 1e-5 m/s | raindrop / sheet erosion coefficients (§5; the defaults apply when neither is given) | **empirical** values of [test/wash](../../../test/wash/en/README.md); to be calibrated |
-| wet_lw | 0 m | correlation length $`\ell_w`$ of the lateral spreading of the detachment depth (§5) | **given** 0 = off. A guide is the width of the rills (flow paths); with Δx ≤ ℓ_w/2 the gully spacing approaches a grid-independent value, but the relief and the incision still differ by 20–30 % (result 5 of [examples/badland_storm](../../../examples/badland_storm/en/README.md); [test/wetlw](../../../test/wetlw/en/README.md) uses one grid and checks that grid-scale roughness is smoothed) |
+| wet_lw | 0 m | correlation length $`\ell_w`$ of the lateral spreading of the detachment depth (§5) | **given** 0 = off. A guide is the width of the rills (flow paths); with Δx ≤ ℓ_w/2 the dense gully network disappears, but between grids of 1 m and 0.5 m the mean lowering still differs by 16 % and the maximum incision by 30 % (result 5 of [examples/badland_storm](../../../examples/badland_storm/en/README.md); [test/wetlw](../../../test/wetlw/en/README.md) uses one grid and checks that grid-scale roughness is smoothed) |
 | spl_kr / spl_kt / spl_h | 5e-4 / 0.05 / 1 | dry-erosion coefficients and slope exponent (§6; the kr and kt defaults apply when neither is given) | **empirical** medians of the tests |
 | spl_ca / spl_cb | 0 / 0 m | concavity amplification lengths | **given** 0 = no amplification; a few to tens of metres to grow valleys |
 | spl_dzmax | 0 | erosion limit per update | **numerical** 0 = off; safety valve against runaway |
