@@ -1859,11 +1859,11 @@
     {
       "source": "examples/catchment_metal/README.md",
       "target": "examples/catchment_metal/en/README.md",
-      "source_sha256": "665668fccfbb43c646302f55a204034311cac28745b2975b9dfc403b4439fffd",
-      "target_sha256": "fda480357fbe5b06cbdde4aca39e34cdd361a5048c9d87a827041e536bd6f9c2",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "9e7b44cb9e9b7df8bb9e48423ad658e612d31cf8a7f51b29df0b1ffde8072555",
+      "target_sha256": "084487c5d91b3b2602bc425f0037db337d11fddee527a2e0e2ffc6eae58e167c",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/mechanism.png",
@@ -1886,74 +1886,74 @@
     {
       "source": "examples/catchment_metal/figs/step1.png",
       "target": "examples/catchment_metal/en/figs/step1.png",
-      "source_sha256": "24032290eaa16062f4de6c391483f13bcafb850d13bda18e7be34b72409e7c17",
-      "target_sha256": "e8eca8bb550246fa771fd0abf1b2748f1481ca9a2be779157aaf15d782a35e0f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "456f9f706fdc394b25200f6e6e1ce57a8cdaff08c17b55be31d677cff43333b7",
+      "target_sha256": "123d6ce07636aba87f15a133d973e4ba520867b5d6cdc60dbe27249aa3323754",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/step2.png",
       "target": "examples/catchment_metal/en/figs/step2.png",
-      "source_sha256": "e4fdff5952c37acb3f6e300b005021365a1cc201c361358975fbc1113865c576",
-      "target_sha256": "1218a647724d8222dd087b0b0dec83e1ec0f03fecf7eb4c8a6598a86e64ff43e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "5fa3454de470880548a98184ae4f66f6ce8e8f651e9641eaa9c311da29cf698b",
+      "target_sha256": "d1be6a36ddae8919c5c27496d0201452f6d9815705e2c4f4f6777899237b2bf5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/step3.png",
       "target": "examples/catchment_metal/en/figs/step3.png",
-      "source_sha256": "2892a4211395de32f92f8ed127656caee000c3714f3d79a8696bd1d813930051",
-      "target_sha256": "5e2a4b875fd605e05146395d6636a86aa7114543a88f2ed85ba672343a183204",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ae0618d55dbccfbb7f76b73e8138e28cf11ee6fc6563e58cae95d351b893b65d",
+      "target_sha256": "ac0051888a6d79d2ffc15918975c47e12fbca53708f2b2a4a9bc9877b5c84b0d",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/step4.png",
       "target": "examples/catchment_metal/en/figs/step4.png",
-      "source_sha256": "f99e44c9da465fa4b1ebe57f49bec998280c5a3890aededfd46644eacf5723f2",
-      "target_sha256": "8ede12f659db1e89a3e40e9c6b449bdedfde4dac8fdba96f4b0512928d972b8a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "c211e4a3994f99ea1f5b0a8c7ed1fddcb3d39011e1fc3843b2213097e13b5f54",
+      "target_sha256": "6e48d73c19194dd1d74bf95ee5913dc5ebcb9684a73514a8cd0fc48567c8e864",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/step5.png",
       "target": "examples/catchment_metal/en/figs/step5.png",
-      "source_sha256": "645003340619578ee68c7dbc32fc5a96089b38b52ebbef22f248dbbadeb7d2e9",
-      "target_sha256": "f713629db73bed60fe37b5613947d96549ebe46677dd66b5185b314bed3f647c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "bf13274a2513669b4d358d36487a686701f4af40804861479e80c4a42c316241",
+      "target_sha256": "cbb31603432d32acde4c3eb5c78207f29966bc1b32681b307731e3deaa8a2eaa",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/step6.png",
       "target": "examples/catchment_metal/en/figs/step6.png",
-      "source_sha256": "beacbabd2ad0e60350877678e649b22271719f0decbd279832cf062736f838f0",
-      "target_sha256": "185e386469fb5c85fa8babc64f4199e2f6e4b8ee4c361903affb575af60a95d7",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "afc5678edb8871652bc037cb031dd2e4337c2174b9876e604d80d0fe009500fe",
+      "target_sha256": "86c1244794a3df7d8fcbdba478bc00575c7d5c661cde1eadba1e19d10d407b9c",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/step6b.png",
       "target": "examples/catchment_metal/en/figs/step6b.png",
-      "source_sha256": "a36c7d4b5dfedc95092f51ebf9fee91cf2508abd232f318f5ab2afad8c217c15",
-      "target_sha256": "e1e644b2c3cfbea92ebe742478adba6652dda12dfb92d7c723d490e96df1d14a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "bceceb94e70d28c49b52df5929d152b70180c1c2a8541a4b205d074f0d5b2613",
+      "target_sha256": "7938e234623d58cb9cfcdeb3e284b9a8a5abf5248a2df1dafd607d61d58c174f",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/catchment_metal/figs/summary.png",
       "target": "examples/catchment_metal/en/figs/summary.png",
-      "source_sha256": "e511701c586b7877039a110fcc094cdc79a222b3f94de5b4b8830226387e9bc0",
-      "target_sha256": "881aa39a92a62ea643c7931321fed065cc765510382493d38c599a48880af0a3",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "1a192259ecb453a91422eebf46bea85ec6f3dfd71477da27ce16831be98f7b09",
+      "target_sha256": "28fee623eb3d439a3595b80665ca3ede2ab2bc02eb9f606ceec849f4ed8462fb",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/chichibu_flood/README.md",
