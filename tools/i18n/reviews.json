@@ -1427,65 +1427,65 @@
     {
       "source": "examples/bedrock_cover/README.md",
       "target": "examples/bedrock_cover/en/README.md",
-      "source_sha256": "fdf8dc05e8d064bff6e5bc183b74af094075052c79d6bb87b9c0da6be41882cd",
-      "target_sha256": "c695cd43f462dc4e9e94156fbbb924beb1f2ae4a2fc38e1aee1a10bd14ee7e66",
-      "reviewer": "Claude (Claude Code session; the new note on the bed-slope term compared in both languages)",
+      "source_sha256": "1e532c213f69aad60b60620ed0b397318c777f350f3d1441a5fe41642c77b173",
+      "target_sha256": "d7018c2921e25cdd67953c6f233892a0159d8001c06621de1575e8962efce248",
+      "reviewer": "Claude (Claude Code session; only the names of the figure files changed, the same way in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/bedrock_cover/figs/cover.png",
-      "target": "examples/bedrock_cover/en/figs/cover.png",
-      "source_sha256": "e4b6cb6c2b7b95a254198314542140c02c40ab200cc9400f6b315b6427a8c63e",
-      "target_sha256": "7e535447084da08e093cbd15b8f3788fa825c6d758db5990a9f7bfea68ef9a3e",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-05: both drawn by plot_results.py from the same results, labels compared with the Japanese figure)",
+      "source": "examples/bedrock_cover/figs/cover.svg",
+      "target": "examples/bedrock_cover/en/figs/cover.svg",
+      "source_sha256": "76cc8bc5725ef078dbda426a2987f9ca82ce9a1468d0a1eb6abf029c15767969",
+      "target_sha256": "b6c55a6ed913cfac9d289b38a92184e12ce7fca56a78e5cbdeaaf3049c39f929",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-27; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-05"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/bedrock_cover/figs/knick.png",
-      "target": "examples/bedrock_cover/en/figs/knick.png",
-      "source_sha256": "3f630d90b7903f0c753907d284e57fc18fb114fdeaba4c55c4c1d9d1bff3363a",
-      "target_sha256": "87b275e8c39f9473c394cdd240bd99746c6c39d4f5ce4975ccefdb41c64988d3",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-05: both drawn by plot_results.py from the same results, labels compared with the Japanese figure)",
+      "source": "examples/bedrock_cover/figs/knick.svg",
+      "target": "examples/bedrock_cover/en/figs/knick.svg",
+      "source_sha256": "037ef1ec872fa029258cf5122d5b3c91f03689167236190f49b8e57a7d622702",
+      "target_sha256": "25b71a60c3869fab865398e6132a5de81e2e06bc87b623b9090f68fc60c17e4c",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-27; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-05"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/bedrock_cover/figs/mechanism.png",
-      "target": "examples/bedrock_cover/en/figs/mechanism.png",
-      "source_sha256": "b9a9f1bc82ed80c0f1f4827cd47ea22aa8d9ae7ef5a388448e7ce75a2225b600",
-      "target_sha256": "5120711d137be254f28ee0c53ae50be99a737b4628efdd322ef31c80244b6647",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/bedrock_cover/figs/mechanism.svg",
+      "target": "examples/bedrock_cover/en/figs/mechanism.svg",
+      "source_sha256": "a743070a4c1686a9df13db785ba690e03fc3743e9219150f8947cf5839c55f16",
+      "target_sha256": "673d87de5a81dc12d72d168d22aff6d288d220ecbd3b5efb2d6527079c03dec6",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-27; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/bedrock_cover/figs/pulse.png",
-      "target": "examples/bedrock_cover/en/figs/pulse.png",
-      "source_sha256": "7867cca5b1e20f7623ea4496b9db86b87b1e4e4472927784a33ac19f3048ec09",
-      "target_sha256": "ee23b333c6fedaee883cd710fe42669cddae88252491fbba04cc6109dac181f5",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-05: both drawn by plot_results.py from the same results, labels compared with the Japanese figure)",
+      "source": "examples/bedrock_cover/figs/pulse.svg",
+      "target": "examples/bedrock_cover/en/figs/pulse.svg",
+      "source_sha256": "22ab346ecc6f1a906fbbea4c2e7afd19c307b96952af06572aaa15660e896cfa",
+      "target_sha256": "3f8471ed55c54608eeb2a33d7263eeed7a99c1f96c5a58af478ae43cebe836e0",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-27; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-05"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/bedrock_cover/figs/setup.png",
-      "target": "examples/bedrock_cover/en/figs/setup.png",
-      "source_sha256": "f83024579545cda8a1daa5865750f40524186116359d6348e1760e04e858d81d",
-      "target_sha256": "9fd94741c6750fa114324cae953b9bc867a448ed434acaf9e56b28a2bdfb459b",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/bedrock_cover/figs/setup.webp",
+      "target": "examples/bedrock_cover/en/figs/setup.webp",
+      "source_sha256": "61297120003c5f4bd1538d41ecb904ba66e7200d40af2b05ce704eaf1b42a7a5",
+      "target_sha256": "fa0e8b3652c1060b27bfff5794aec2c608d142d8bf453c540481797cf3fc8776",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-27; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-28"
     },
     {
-      "source": "examples/bedrock_cover/figs/supply.png",
-      "target": "examples/bedrock_cover/en/figs/supply.png",
-      "source_sha256": "1493c84250b70a4d5acd1cf8894c35159fe6d3ff79a261c60846307d0ad4521e",
-      "target_sha256": "52acbe4dce87cd3e05c2d879f0611480ed8d22aba790d034983f0eaff216d252",
-      "reviewer": "Claude (Claude Code session; recomputed 2026-11-05: both drawn by plot_results.py from the same results, labels compared with the Japanese figure)",
+      "source": "examples/bedrock_cover/figs/supply.svg",
+      "target": "examples/bedrock_cover/en/figs/supply.svg",
+      "source_sha256": "c348c443223f571c4be25d62f15f42e307f878b9367f06665fb4a27d83f0afd9",
+      "target_sha256": "8265e389e09a0723cfdcd3f48af7ae0df22e8d68c43cf5216798b7883d9a1c94",
+      "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-12-27; both figures viewed: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-11-05"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/benchmark/README.md",
