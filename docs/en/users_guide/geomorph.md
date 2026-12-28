@@ -1917,8 +1917,9 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   deeper than 5 m is only half as wide and two-thirds as long as surveyed. With the two settings, lowering the angle of repose
   `repose_phi` to 6° (a step of 10.5 m to the neighbouring cell collapses) widened the part deeper than 5 m from 140 to 150 m on average
   and made the deepest point 17 m instead of 25 m, but 6° is far gentler than the angle of repose of sand (about 30°) and has no
-  physical basis. Without the two settings, neither the lower angle nor a width `wet_lw` of 100–200 m for spreading the erosion widened
-  the channel; both only reduced the scoured volume.
+  physical basis. Without the two settings, an angle of 6° or a width `wet_lw` of 100–200 m for spreading the erosion widened the part
+  deeper than 1 m from 100 m to 150–290 m on average, but shortened it from 4.2 km to 0.5–1.8 km and cut the scoured volume to between a
+  third and a sixth.
 - **The scoured volume can depend strongly on the grain size and on small differences of the ground at the start**: in runs of the same
   example without the two settings above, grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 1.1, 4.9 and 11.5 million m³, and
   bumps with a standard deviation of 0.1 m added to the ground cut the volume by about 30%. With the two settings the same grain sizes

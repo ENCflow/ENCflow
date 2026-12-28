@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "b674b3e8d2fd2ea9d3fe77492b2fb240dfc65eaa10515ab6f0c77ae2d06b9a26",
-      "target_sha256": "979895d0596f7d0890fdd2eb0c97077105621dd1fc62bd59480cf2bf94dbb40c",
-      "reviewer": "Claude (Claude Code session; compared the changed values and sentences of the Japanese and English versions, and looked at the redrawn figures)",
+      "source_sha256": "6e6226d76fc05a055856288c0ca362b6fd20525e9359af903004ada2cf60f905",
+      "target_sha256": "c58fea3904bdfe328b7c378980b36d92a076075d67afbd8ff629670b3c58159f",
+      "reviewer": "Claude (Claude Code session; the sentence on the trials without the two settings compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
     },
