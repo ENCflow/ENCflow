@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "ccea261121a888381c2a6405c4fa59ff663bec36f7b91660722a5166ac811951",
-      "target_sha256": "da8374e5aa16e9922e054dbff9872af1030023932969ccb3330968dbde1a0aad",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "e84c70e56518dbda260f529f76cdebc86800fc0f834d3d440dfff0399563c180",
+      "target_sha256": "74116db57526529daff789b4c024db8ca61ff64a9edeb6674379cc960478562e",
+      "reviewer": "Claude (Claude Code session; compared the changed table rows, sentences and links)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
@@ -239,11 +239,11 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "4c7a97d650c63f4a64ad0b7fc8e3e1bd7be4c5cb1a573cace6077e04bb25e9db",
-      "target_sha256": "d13f9afa2f9a3027ac7480e27b7bd0023654b86dbd5f8208e38800784eb30dd6",
-      "reviewer": "Claude (Claude Code session; changed passages for the new fluv_route default compared line by line with the Japanese original)",
+      "source_sha256": "4092b03ef54b82ad2805c0d8b0dbabb9c16bafc0ab060e4d5c2bc6698c5df45b",
+      "target_sha256": "4815abe90834862bf3637b77c47eab45d9e7ad59a866cd6ec734281e885c26d4",
+      "reviewer": "Claude (Claude Code session; compared the changed table rows, sentences and links)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -536,11 +536,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "6ea91b7f399aa7e9d30e39b2950ef15f22d0df8cf113d920add05747bc350f95",
-      "target_sha256": "1a6e86dc830c2ccf49d562637995bbc05a150d1941afbdb321b338cd5ae01ad6",
-      "reviewer": "Claude (Claude Code session; limits at free-outflow faces, bypass-tunnel values and gravel through the gate; the changed paragraphs and table rows compared in both languages)",
+      "source_sha256": "200277a7b88454fecaf136af0a5e4302ef62abe400b55efd8bbae6241df8ae4f",
+      "target_sha256": "1ebdb5de8e8f8803d34a2f8649956eb798ea58378cf125c770bf5336dae8145b",
+      "reviewer": "Claude (Claude Code session; compared the changed table rows, sentences and links)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "docs/users_guide/record.md",
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "7b2293521c263ceaefd3e0bfe659d50052fff352f282a2bcf641a256761b41a0",
-      "target_sha256": "145bc124d0c23d1aeea750576df1468ef7321a90b9635501d8b145df474cb794",
-      "reviewer": "Claude (Claude Code session; merge of main into the work branch: rows and sentences changed on either side compared with the source)",
+      "source_sha256": "033d21ec0fc32947b0ff9e17c8811e36d05078251c076af61694653e62cd1d6c",
+      "target_sha256": "1e4af18611ee6d815fe8d7dd519070ae116a8000a8b789b4f4b027fa61ee3dd4",
+      "reviewer": "Claude (Claude Code session; compared the changed row of breach_flume)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
     },
@@ -1049,11 +1049,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "1254862e5fd69a2a0a93c63962f97d2e088fba7c8bfda604e0208b09c4137956",
-      "target_sha256": "e3653baa2b6d32e2242d8f75b66ad252983ce64cb635a31d9642d0c46e274edc",
-      "reviewer": "Claude (AI assistant; merge of the main branch into the ship drift branch, the changed parts of both sides compared)",
+      "source_sha256": "7c53e8ec1a52ea10b628d3a49a67e4d4247b574b916c933344b2e4bf45d1efc5",
+      "target_sha256": "e96a04bd35f6366c548126edeeaebd29f89a34e02799b0de3294e3699441e14d",
+      "reviewer": "Claude (Claude Code session; compared the changed entry of breach_flume)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -1598,38 +1598,38 @@
     {
       "source": "examples/breach_flume/README.md",
       "target": "examples/breach_flume/en/README.md",
-      "source_sha256": "976906e01abd60d8b5e8f9e81c9ad1bd81d5c47f11f2599d55b6113d1d3003c2",
-      "target_sha256": "c102cf07986f34e75f55c72d13394e39a58f7aea1203b96fb8420dfcb25dc7e2",
-      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "source_sha256": "5903021f65d08831d88ab780e14a417f0f70d22ff9fdee0c3f2c2d6fb2322f5a",
+      "target_sha256": "dc1167f543c0d7a0493cb96370b6ce208c00155e5612166eee8dc3a906163ae0",
+      "reviewer": "Claude (Claude Code session; compared every changed passage, table row and value of the recomputed example with the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_flume/figs/bed.webp",
       "target": "examples/breach_flume/en/figs/bed.webp",
-      "source_sha256": "4161df071c1a7d5f2baacc0ed86bb77dd6c95a8331923f926f0675f15052d3f8",
-      "target_sha256": "12843cce1fbbe8f839aa1ea32b93ba908d03f34aa50c4c4410f4d448b4ffaa3b",
-      "reviewer": "Claude (Claude Code session; viewed both figures side by side)",
+      "source_sha256": "2cca202b945d4261cc0f78d0c7d7bab18e0fddde6661b1576d20dafd0c3eb494",
+      "target_sha256": "992792b1eb747fee7b240bfacf8cfc825c793b4d48d67a9e24392178251de347",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_flume/figs/discharge.svg",
       "target": "examples/breach_flume/en/figs/discharge.svg",
-      "source_sha256": "713972748d28342ece8bee2dc8c521d9ab5f496aa8355a033290887f60bd984c",
-      "target_sha256": "c4a6a60ef554aaca235287d2015539a746136e3577bd416005d958afa3ece44c",
-      "reviewer": "Claude (Claude Code session; viewed both figures side by side)",
+      "source_sha256": "d77e5c2a2c1af510c50a18df63794d22a2eb5f414a88186c74e84720a2ba39b1",
+      "target_sha256": "3b8f9bf79e432617ef6dbe1271bf7cdd39075979fcf8bd5e4c46a436346a35c5",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_flume/figs/erosion.svg",
       "target": "examples/breach_flume/en/figs/erosion.svg",
-      "source_sha256": "29c0c7a93af8434a2e74e3a6474bd7d27978fff10c7714ffb346b0839a1779ad",
-      "target_sha256": "d7b77012932d9fa0f2cafe3d8ae7e67d1dd7642ce33839a92e514a3758b10f87",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "488ebb38e0b590f6f8124585e0d2522ec17e3de6e06ae1f44eb96a48f4d7f6e8",
+      "target_sha256": "8af13e8228b09d53cc159ac9f456836bbd01c1190223eab273b5f8b603a8ea04",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_flume/figs/setup.svg",
@@ -1643,11 +1643,11 @@
     {
       "source": "examples/breach_flume/figs/tests.svg",
       "target": "examples/breach_flume/en/figs/tests.svg",
-      "source_sha256": "86cd51e3f846392cacebae8bb399c6f95c7408dbcfaaeb5a90e9ba60df05f0b6",
-      "target_sha256": "4c2b0b56c895ca49af833bfb169e7454808b1fd532027925a49676d36108316d",
-      "reviewer": "Claude (Claude Code session; viewed both figures side by side)",
+      "source_sha256": "3fd3324fe395f23e5da95af9584e886b5d3d38c90385f24dc21518838941d66f",
+      "target_sha256": "53c8ce9627658d8f3aa13890a4c576bbc3319344a5ddbba802db9c67407555e3",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-28"
     },
     {
       "source": "examples/breach_forest/README.md",
