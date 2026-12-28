@@ -162,8 +162,8 @@ Right: sediment that passed the valley outlet to the fan and sediment trapped be
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Before the eruption | 2,700 m³ (100 % of the rain) | — | — | — | — | 0 | 0 |
 | Ash, clear-water control | 549 m³ (20 %) | — | — | — | — | water 0.26 m³/s | 1,283 m³ |
-| Ash (lahar) | 1,341 m³ (50 %) | 2,089 m³ (27 %) | 1,093 m³ | — | 1,093 m³ / 2.8 m | water 0.30, water + sediment 0.55 m³/s | 473 m³ |
-| Ash + check dam | 1,332 m³ (49 %) | 2,067 m³ (26 %) | 302 m³ | 1,652 m³ | 302 m³ / 0.7 m | (as above) | 482 m³ |
+| Ash (lahar) | 1,341 m³ (50 %) | 2,090 m³ (27 %) | 1,095 m³ | — | 1,093 m³ / 2.8 m | water 0.30, water + sediment 0.55 m³/s | 475 m³ |
+| Ash + check dam | 1,332 m³ (49 %) | 2,068 m³ (26 %) | 310 m³ | 1,648 m³ | 306 m³ / 0.7 m | (as above) | 485 m³ |
 
 The rain totals 2,700 m³ from 10 to 70 minutes. The water into the ground is the sum of the
 rain that soaked in and the water that went into the pores of the deposits.
@@ -174,7 +174,7 @@ rain that soaked in and the water that went into the pores of the deposits.
   capacity of 5 mm/h flows over the slope; in the clear-water control 0.26 m³/s passes the
   valley section and 0.37 m³/s the fan section (both the upstream area × 25 mm/h).
 - **The flow erodes the ash and becomes a lahar**: 27 % of the ash upstream of the valley
-  outlet (2,089 m³) is eroded, and the flow in the valley becomes a lahar with a sediment
+  outlet (2,090 m³) is eroded, and the flow in the valley becomes a lahar with a sediment
   concentration of 0.45 (the upper limit it can carry). Water and sediment together pass the
   valley section at about twice the clear-water control (0.55 m³/s), and the flow arrives
   3.2 minutes earlier (11.8 versus 15.0 minutes). The whole slope is eroded by 4–5 cm, nearly
@@ -185,15 +185,15 @@ rain that soaked in and the water that went into the pores of the deposits.
   concentration of about 0.07 crosses the fan. When a dense lahar deposits, its pores take
   most of the water of the flow (a lahar of 0.45 solids and 0.55 water that deposits with a
   porosity of 0.5 leaves about 80 % of its water in the pores), so the water through the fan
-  section is about 40 % of the clear-water control (473 m³) (the concentration and the pore water are
+  section is about 40 % of the clear-water control (475 m³) (the concentration and the pore water are
   explained in panels (a) and (c) of the figure in "Choosing the settings" below).
-- **The check dam holds back the sediment**: 1,652 m³ is trapped behind the dam, the sediment
-  passing the valley outlet to the fan falls from 1,093 to 302 m³ (a 70 % reduction), and the
-  deposit at the fan apex falls from 2.8 to 0.7 m at most. Until about 42 minutes, while the
+- **The check dam holds back the sediment**: 1,648 m³ is trapped behind the dam, the sediment
+  passing the valley outlet to the fan falls from 1,095 to 310 m³ (a 70 % reduction), and the
+  deposit at the fan apex falls from 2.8 to 0.7 m at most. Until about 39 minutes, while the
   space behind the dam first fills with water, no flow from the valley reaches the fan; once
   the overflow starts, a flow of low concentration comes out. The deposit just upstream of the
   dam reaches the crest level at about 52 minutes (the dam is full), and after that sediment
-  also passes over the dam. Of the 302 m³ that reached the fan, 129 m³ came out before the
+  also passes over the dam. Of the 310 m³ that reached the fan, 124 m³ came out before the
   overflow started; it was carried by water flowing down the valley walls downstream of the
   dam and at both ends of the dam (not through the dam).
 
@@ -232,8 +232,8 @@ Cross-sections of the flow depth averaged over 30–60 minutes. Left: in the val
 | Difference between 0° and 45° in bed change | 8 % | 12 % |
 | Flow on the valley floor (0°; 4 cells across) | nearly uniform (14–15 mm) | split to both edges (20 mm and 6 mm) |
 | Central flow on the fan: peak / half width (0° → 45°) | 12 → 13 mm / 32 → 28 m | 17 → 12 mm / 19 → 30 m |
-| Sediment passing the valley outlet to the fan (0° → 45°) | 1,093 → 1,111 m³ | 1,105 → 1,103 m³ |
-| Deposit at the fan apex (0° → 45°) | 1,093 → 1,100 m³ | 1,099 → 1,090 m³ |
+| Sediment passing the valley outlet to the fan (0° → 45°) | 1,095 → 1,116 m³ | 1,105 → 1,103 m³ |
+| Deposit at the fan apex (0° → 45°) | 1,093 → 1,105 m³ | 1,099 → 1,090 m³ |
 
 - **With 4 neighbours the flow is tied to the grid direction**: water can only move along the
   axes, so at 0°, with the valley along the grid, the water from the valley walls flows along
@@ -346,12 +346,12 @@ pores (`f_dbwet = 2`).
 - `gw_ksv_mmh` (5 → 15 mm/h): the difference from the rain sets how much flows over the
   surface. The closer it is to the rain (30 mm/h), the less surface flow and the smaller the
   lahar (with 15 mm/h, the rain flowing over the surface drops by 40 %, but the sediment passing
-  the valley outlet drops by only about 5 %).
+  the valley outlet drops by only about 6 %).
 - `prval` (rain intensity): the stronger, the deeper the erosion and the wider the area where
-  the ash is stripped (with 50 mm/h, 1.7 times as much ash is eroded and 5 times as many cells
-  are stripped of ash).
+  the ash is stripped (with 50 mm/h, 1.7 times as much ash is eroded and the cells stripped of
+  ash (1 mm or less left) rise from 28 to 184).
 - `DAM_H` (make_init.py; dam height): more empty space and more sediment trapped (with 7 m, the
-  sediment passing the valley outlet falls from 302 to 193 m³).
+  sediment passing the valley outlet falls from 310 to 200 m³).
 - `db_mu` (0.05 → 0.1): the deposit at the fan apex hardly changes, and the concentration of the
   thin flow over the fan is about halved (0.07 → 0.04).
 - `db_deltd` (0.01 → 0.05): the deposit moves closer to the valley outlet (more is deposited just

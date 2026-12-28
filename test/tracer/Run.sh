@@ -3,7 +3,7 @@
 #   ./Run.sh [-u]
 # 回帰(Log.txt + wq.csv)の後、構成 A の dt=2・dx=20 と構成 B、および
 # それぞれの f_scalar_scheme = 3(MUSCL。*_m.txt)、構成 B の MUSCL + 流量の組み替え
-# (f_scalar_flux = 1。param_b_mf.txt)を走らせ、Check_tracer.py で 1 次風上の等価拡散係数を
+# (f_scalar_flux = 1。既定。param_b_mf.txt。ほかは 0)を走らせ、Check_tracer.py で 1 次風上の等価拡散係数を
 # 理論値と比べ、MUSCL の低減率・正値性と、組み替えで横断の拡散がなくなることを検定する
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"

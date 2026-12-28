@@ -423,8 +423,8 @@ What it cannot do and the limits of accuracy:
   two-dimensional models, and many computations are reported to damp the excessive incision by making the slope effect
   stronger than it really is[^baar19].
 - The verification goes through the secondary-flow transport of suspended sediment (the sat configuration of
-  [test/secsusp](../../../test/secsusp/en/README.md): the amount that crossed the judged circles is 1.001–1.039 times
-  the theory with the correction (0.998–1.011 times with half the grid size), and 0.44–0.61 times that of the
+  [test/secsusp](../../../test/secsusp/en/README.md): the amount that crossed the judged circles is 1.002–1.051 times
+  the theory with the correction (1.002–1.004 times with half the grid size), and 0.44–0.63 times that of the
   configuration without it). The bed-load direction uses
   the same $`r`$, and the bed-load test ([test/bendsed](../../../test/bendsed/en/README.md)) has no configuration with the
   correction.
@@ -500,13 +500,14 @@ a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m / T_\mathrm{fix}}
   ($`\tau_{*c,s}(1 + c_\tau a)`$ for the excess-shear form, $`C_{eq}/(1 + c_\tau a)`$ for Itakura–Kishi), and
   settling is unchanged. Fines supplied during floods settle on the fixed bars (the path that raises a bar to
   floodplain level). Where the flow toward the bar is weak, what carries suspended sediment onto the bar is the transverse
-  mixing, and with the default settings most of it is a numerical error
-  ([effects of numerical diffusion](diagonal_diffusion.md#scalar-impact); the 6 mm and 0.6 mm deposited in the two inner rows
-  of the bar of test/fixation become 0.2 mm or less once the error is removed). In the example
-  [meander](../../../examples/meander/en/README.md), where suspended sediment settles near the banks and narrows the channel,
-  removing the error widens the low-flow channel from 13.3 m to 15.1 m and reduces the fixed cells by about 20 %. When the
-  thickness deposited on a bar or the width of the low-flow channel matters, remove the error with `f_scalar_flux = 1` and give
-  the natural mixing with [`susp_disp_t`](#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t).
+  mixing. The default computation contains almost none of it
+  ([rearranged carrying discharge](diagonal_diffusion.md#scalar-flux)), so when the thickness deposited on a bar or the width of
+  the low-flow channel matters, give the natural mixing with
+  [`susp_disp_t`](#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t). Without the rearrangement (`f_scalar_flux = 0`),
+  the mixing by a numerical error carries the sand ([effects of numerical diffusion](diagonal_diffusion.md#scalar-impact)): it
+  deposits 6 mm and 0.6 mm in the two inner rows of the bar of test/fixation, and 0.2 mm or less is left once it is removed. In
+  the example [meander](../../../examples/meander/en/README.md), where suspended sediment settles near the banks and narrows the
+  channel, removing the error widens the low-flow channel from 13.3 m to 15.1 m and reduces the fixed cells by about 20 %.
 - **Roughness** (`fix_cn` > 0): the Manning n of the flow friction becomes $`n(1 + c_n a)`$, which slows the flow and
   traps more fines (the form drag of vegetation; the $`\tau_*`$ of the sediment keeps the original n). Typical Manning
   n of vegetation are 0.03 to 0.035 for grass and 0.05 to 0.15 for floodplains with brush or trees, which corresponds
@@ -994,7 +995,7 @@ panel (b) is the hiding function ("Transport rate" below).
     composition the run agrees with single-size debris flow plus bed load to round-off, and with different classes (of
     the same size) in the exchange layer and the substrate it agrees to round-off with the first-order upwind scheme
     (MUSCL gives a difference of 0.29 % of the bed change). When the run is carried on until the debris flow stops, the
-    flow computation amplifies the round-off differences: the height of the deposit differs by at most 7 µm with the default
+    flow computation amplifies the round-off differences: the height of the deposit differs by at most 40 µm with the default
     routing of the bed load (`fluv_route = 1`) and by 0.1 to 2 cm with `fluv_route = 0` (this does not come from the treatment
     of the size classes). The per-class balances (bed and flow) close, and the per-class
     totals counted from conservation agree with the initial totals (including the configurations with fluidisation by the
@@ -1056,10 +1057,10 @@ still act on the sea side).
 water volume; the water-column advection is done inside the shallow water
 step with the same edge fluxes as the water (the scheme is
 `f_scalar_scheme` of [the advection explanation](advection.md) §7, by default
-the link-wise MUSCL; a uniform concentration stays uniform by construction). With the default partition of the
-discharge, a numerical error that mixes sand with the neighbouring rows scours trenches along the flow more than it
-should. In computations with a moving bed use `f_scalar_flux = 1`, which rearranges the discharge that carries the sand
-([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The exchange with the bed is
+the link-wise MUSCL; a uniform concentration stays uniform by construction). By default the discharge that carries
+the sand is rearranged into the links along the flow (`f_scalar_flux`;
+[§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). Without the rearrangement, a numerical
+error that mixes sand with the neighbouring rows scours trenches along the flow more than it should. The exchange with the bed is
 evaluated per cell at the landform update:
 
 ```math
@@ -1263,11 +1264,11 @@ Usage:
   | 0.25 mm | — | 0.9 to 2.0 | 46 to 71 | 0.72 to 0.98 |
   | 0.2 mm | — | 3.5 to 5.4 | 81 to 109 | 0.86 to 1.2 |
 
-- **In computations with a moving bed, combine it with `f_scalar_flux = 1`**
-  ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). In a trial of 10 days of flow through a
-  breach onto flat sand with both settings, changing the direction of the grid (axis, 45°) and the cell size (100 m, 50 m)
-  changed the scoured volume by only 1 % and the width by 5 %. With the Itakura–Kishi formula and the default partition the
-  volume differed by a factor of 1.4 (developer.md §254).
+- **The scoured volume and width depend less on the choice of the grid.** In a trial of 10 days of flow through a breach onto
+  flat sand with this formula and the default rearrangement of the discharge that carries the sand
+  ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)), changing the direction of the grid (axis,
+  45°) and the cell size (100 m, 50 m) changed the scoured volume by only 1 % and the width by 5 %. With the Itakura–Kishi
+  formula and without the rearrangement (`f_scalar_flux = 0`) the volume differed by a factor of 1.4 (developer.md §254).
 - It needs no roughness. The grain roughness `sed_rn` and the critical value `susp_tausc` are not used in this formula.
 - Fixation (`f_fixation`) multiplies $`C_e`$ by $`1/(1 + c_\tau a)`$, as with the Itakura–Kishi formula. The correction for the
   shear along the slope is applied by converting it to the velocity that gives the same shear. It can also be used with mixed
@@ -1287,8 +1288,8 @@ What it cannot do, and limits of accuracy:
   the dune (1.2 to 2.1 times) and the sand carried inland (1.3 to 2.3 times in six of the nine experiments) were too large.
 - It is not a formula made from measured pickup. The entrainment is worked back from the equilibrium concentration and the
   settling, so where the flow strengthens suddenly, the rate of entrainment depends on the choice of β.
-- In long computations of scour on uneven ground, deep strips one or two cells wide appear within a widely scoured area even
-  with `f_scalar_flux = 1`, because the erosion of underwater slopes from the side is not computed
+- In long computations of scour on uneven ground, deep strips one or two cells wide appear within a widely scoured area,
+  because the erosion of underwater slopes from the side is not computed
   ([example breach_mississippi](../../../examples/breach_mississippi/en/README.md)).
 - The thinner the water, the lower $`U_{cr}`$ is (for sand of 0.25 mm, 0.36 m/s at a depth of 3 m and 0.11 m/s at 3 mm), so
   sand is entrained even at the tip of the water that has just wetted the ground. In cells so shallow that the fraction settled
@@ -1383,9 +1384,10 @@ pass no substance and the treatment of the upper limit set by the time step are 
 
 Usage:
 
-- **Combine it with `f_scalar_flux = 1`** ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
-  With the default partition the numerical diffusion of the grid is far larger, and the value you give does not show in the
-  result (49 times the given value in a test with cells of 10 m).
+- Use it in the default computation (`f_scalar_flux` is 1;
+  [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). With `f_scalar_flux = 0` the numerical
+  diffusion of the grid is far larger, and the value you give does not show in the result (49 times the given value in a test
+  with cells of 10 m).
 - It matters in computations where the mixing reaches farther than a cell. The width reached in a time $`t`$ is
   $`\sqrt{2 D_T t}`$, about 20 m while the water travels 2 km in a river 3 m deep flowing at 2 m/s. It matters for rivers with
   cells of a few metres and for the deposits at the edges of sandbars and vegetation, and can be left out with cells of 100 m.
@@ -1459,16 +1461,16 @@ What it cannot do and the limits of accuracy:
   a wall, a bank or the waterline.
 - Numerical diffusion of the advection acts against the secondary-flow transport. Use the default MUSCL
   (`f_scalar_scheme = 3`). With first-order upwind (`f_scalar_scheme = 1`) the computed amount on the judged circles
-  of the verification below drops to 0.62–0.83 times the theory.
+  of the verification below drops to 0.87–0.91 times the theory.
 - It cannot be combined with mixed grain sizes (`f_bedmix`), wave-field sediment (`f_wfsed`) or nesting (`fn_nest`)
   (the run stops at the start).
 
 Verification: [test/secsusp](../../../test/secsusp/en/README.md) (in a rotating flow in an annular channel, the amount
-that crossed circles of radius 14–15 m, at least 2 m from the walls, inward in 300 s is 0.993–1.000 times the theory
-($`c_k`$ = 0.2) and 0.996–1.025 times ($`c_k`$ = 0.8); without the transport it is at most 0.7 % of the theory, and the
-residual of the total solids is of order 1e-16 m³. On circles near the walls it is smaller than the theory: 0.31 times
-1 m from the inner wall). With the discharges carried by the flow velocity rearranged (`f_scalar_flux = 1`) it stays the
-same, 0.989–0.996 times. The configuration with the saturation correction is described under
+that crossed circles of radius 14–15 m, at least 2 m from the walls, inward in 300 s is 0.989–0.996 times the theory
+($`c_k`$ = 0.2) and 0.993–0.999 times ($`c_k`$ = 0.8); without the transport it is at most 0.2 % of the theory, and the
+residual of the total solids is of order 1e-16 m³. On circles near the walls it is smaller than the theory: 0.43 times
+1 m from the inner wall). Without rearranging the discharges carried by the flow velocity (`f_scalar_flux = 0`) it stays
+the same, 0.993–1.000 times. The configuration with the saturation correction is described under
 [direction of transport](#direction-of-transport-bend-correction) in §3.
 
 ### Dense suspended sediment (susp_cmax)
@@ -1500,7 +1502,7 @@ What it cannot do and the limits of accuracy:
 
 Verification: the cap configuration of [test/secsusp](../../../test/secsusp/en/README.md) (the limit of 0.002 acts only
 in the cells in front of the inner wall, the volume fraction stays at or below the limit in all 31 outputs, and the
-amount that crosses the judged circles agrees with the configuration without the limit to within 0.13 %; the residual of
+amount that crosses the judged circles agrees with the configuration without the limit to within 0.11 %; the residual of
 the total solids is of order 1e-16 m³). The 0.1 warning has no verification case; it is seen to appear in mov_lin_ssec
 of the example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity) (the volume fraction at the
 centre of the eddy rises to 0.96).
@@ -1543,7 +1545,10 @@ to the bed ($`\Delta z_i = -\sum_j K_{ij}\,e_j`$; the kernel is symmetric and
 the shares that would fall outside the domain or on sea cells are returned
 to the source cell, so $`\sum_i \Delta z_i = -\sum_j e_j`$). Where the soil layer of a receiving cell is thinner
 than the depth handed to it, the shortfall is not eroded but lost, and its volume is reported at the end (when it
-is 0 the total solid is conserved). The suspended sediment $`h_s`$ enters the source cell $`j`$.
+is 0 the total solid is conserved). The depth is subtracted whatever the height of the receiving cell and even where
+water has ponded and the flow has stopped, so low cells at the foot of a cliff can be cut deeper than their
+surroundings (the pits next to the sea in result 5 of
+[examples/badland_storm](../../../examples/badland_storm/en/README.md)). The suspended sediment $`h_s`$ enters the source cell $`j`$.
 $`\ell_w`$ is the width of the rills (flow paths), approximated as a fixed
 value independent of discharge. The figure of where it acts (sharing with dry-slope erosion and channels), the detachment rate and the shape of
 the kernel is in [hillslope erosion in the chapter](geomorph.md#hillslope-erosion-f_wash).
@@ -2170,7 +2175,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | bmix_hiding | 1 | hiding function (§3) | **literature** modified Egiazaroff[^egiazaroff65] (Ashida and Michiue[^ashida72] eq. (31)) |
 | inflow_csfrac / fn_inflow_csfrac | none (required when sediment enters in the coupled run) | class composition of sediment entering through a boundary when mixed grain sizes and debris flow are combined (§3) | **given data** grain-size distribution of the inflowing sediment (constant or a series) |
 | wash_kr / wash_kf | 0.01 / 1e-5 m/s | raindrop / sheet erosion coefficients (§5; the defaults apply when neither is given) | **empirical** values of [test/wash](../../../test/wash/en/README.md); to be calibrated |
-| wet_lw | 0 m | correlation length $`\ell_w`$ of the lateral spreading of the detachment depth (§5) | **given** 0 = off. A guide is the width of the rills (flow paths); with Δx ≤ ℓ_w/2 the gully spacing approaches a grid-independent value, but the relief and the incision still differ by 20–30 % (result 5 of [examples/badland_storm](../../../examples/badland_storm/en/README.md); [test/wetlw](../../../test/wetlw/en/README.md) uses one grid and checks that grid-scale roughness is smoothed) |
+| wet_lw | 0 m | correlation length $`\ell_w`$ of the lateral spreading of the detachment depth (§5) | **given** 0 = off. A guide is the width of the rills (flow paths); with Δx ≤ ℓ_w/2 the dense gully network disappears, but between grids of 1 m and 0.5 m the mean lowering still differs by 16 % and the maximum incision by 30 % (result 5 of [examples/badland_storm](../../../examples/badland_storm/en/README.md); [test/wetlw](../../../test/wetlw/en/README.md) uses one grid and checks that grid-scale roughness is smoothed) |
 | spl_kr / spl_kt / spl_h | 5e-4 / 0.05 / 1 | dry-erosion coefficients and slope exponent (§6; the kr and kt defaults apply when neither is given) | **empirical** medians of the tests |
 | spl_ca / spl_cb | 0 / 0 m | concavity amplification lengths | **given** 0 = no amplification; a few to tens of metres to grow valleys |
 | spl_dzmax | 0 | erosion limit per update | **numerical** 0 = off; safety valve against runaway |
@@ -2222,7 +2227,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/fluvial](../../../test/fluvial/en/README.md) | bed change under a collapsing water mound in a closed domain | sediment volume and co-moving update of z and s_d kept to round-off |
 | [test/bankface](../../../test/bankface/en/README.md) | dam-break flow in a straight channel with dry banks (bed-load cut-off at bank faces and the supply limiter) | the bank ground does not move (z − z0 = 0); sediment volume kept to round-off (also with 0.5 mm of soil, where the supply limiter acts) |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | the inflow total and the total solid in the domain agree to round-off |
-| [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.443 m without feed, 0 with the capacity feed at factor 1 and 0.392 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 1.0011 of the equilibrium concentration |
+| [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.443 m without feed, 0 with the capacity feed at factor 1 and 0.392 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 1.0010 of the equilibrium concentration |
 | [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.1 mm (mean bed change 1.2 mm); in a channel whose depth grows from 1.7 m to 5.7 m, the sand that reaches the bed below the step differs by 0.6 % (3 % from the theory based on the uniform-flow transport rate); in a straight channel of parabolic cross-section the sand moved sideways (rms) is 0.0502 m with 0 and 0.0055 m with 1; the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0033 m with 1; volume kept to round-off in a closed box |
 | [test/bendsed](../../../test/bendsed/en/README.md) | bed change in a 90° bend (bend correction) | with the correction the bed change on the outer side is 0.078 m lower than on the inner side (0.006 m higher without it); left-right mirror symmetry; dry banks unchanged |
 | [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.004 times |
@@ -2237,9 +2242,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
 | [test/scalarflux](../../../test/scalarflux/en/README.md) | rearranging the discharge that carries the sand (f_scalar_flux), the dispersion of suspended sediment (susp_disp_t) (§4) | the bed of a trench along the flow stays within 0.03 mm (without the rearrangement it deepens by 0.08 to 0.12 m in 3 minutes); the strength of the mixing across the flow is 0.9995 times the theory |
 | [test/suspbeta](../../../test/suspbeta/en/README.md) | the settling coefficient from the vertical concentration profile (f_suspbeta), the van Rijn pickup function (f_esform = 3), the river transport formula (f_esform = 4) and the grain roughness (sed_rn) (§3, §4) | the equilibrium concentration at 27 points in uniform-flow channels agrees with the formula within 5.1e-6 and the decay rate of the adaptation with the discretised prediction within 3.7e-4; residual of the total solid in a closed box 1.7e-18 m·cell; with a uniform roughness sed_rn and fluv_taufac give the same result within 5.6e-16 m |
-| [test/vegturb](../../../test/vegturb/en/README.md) | the shear that the turbulence in the wakes of stems adds to the sand (fn_vegturb) (§3) | the equilibrium concentration at 12 points in uniform-flow channels agrees with the formula within 2.4e-7 and the bed change by bed load within 5.4e-7; residual of the total sand in a pool 4.3e-15 m·cell |
-| [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory (1.001–1.039 times with the correction), 0.989–0.996 times with the carrying discharges rearranged (1.002–1.051 times with the correction), at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, the amount crossing the circles within 0.13 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
-| [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
+| [test/vegturb](../../../test/vegturb/en/README.md) | the shear that the turbulence in the wakes of stems adds to the sand (fn_vegturb) (§3) | the equilibrium concentration at 12 points in uniform-flow channels agrees with the formula within 2.4e-7 and the bed change by bed load within 5.4e-7; residual of the total sand in a pool 1.1e-14 m·cell |
+| [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.989–0.999 times the theory (1.002–1.051 times with the correction), 0.993–1.000 times without rearranging the carrying discharges (1.001–1.039 times with the correction), at most 0.2 % without the transport, agreement with the reversed rotation to 8e-8, the amount crossing the circles within 0.11 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
+| [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 1.1e-16 m³ and that of the fines 2.6e-13 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 3.2e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
 | [test/wash](../../../test/wash/en/README.md) | hillslope erosion under a water mound collapsing in a closed domain with rain | residual of the total solid 0; co-moving update of z and s_d to round-off |
 | [test/wetlw](../../../test/wetlw/en/README.md) | lateral spreading of the detached depth (wet_lw) | grid-scale roughness of the erosion depth 0.178 times that without wet_lw, total erosion 1.002 times, total solid conserved |

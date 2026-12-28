@@ -198,28 +198,28 @@ the top, the valley at 0°, 22.5° and 45° (drawn back in the coordinates along
   valley floor with its momentum and runs up the opposite (south) slope to 43 m above the
   floor (the extent of a maximum flow depth of 0.1 m or more). About 25,000 m³ (bulk volume) stops
   there and remains at the foot of the slope opposite the scar (up to 36 m above the floor), up to
-  15.9 m thick.
+  16.0 m thick.
 - **Down the valley (20-50 s)**: the rest of the material (45,000 m³ of solid) runs down the
   valley as a dense debris flow. On the valley floor the maximum velocity is 23 m/s and the
   maximum flow depth 9-13 m in the middle of the valley and 5-6 m just above the apex; the front
   reaches the fan apex at 48 s and the edge of the residential area (100 m from the apex) at 61 s.
   While the front passes, it runs down the steep valley on its inertia without depositing. The only
-  deposits in the valley are the one opposite the scar and 2,500 m³ (up to 1.6 m thick) that the
+  deposits in the valley are the one opposite the scar and 2,700 m³ (up to 1.7 m thick) that the
   trailing flow leaves on the valley floor in the last 170 m above the outlet from 1.5 minutes on.
 - **Deposition on the fan (1-10 min)**: it spreads from the apex, slows and leaves a
   tongue-shaped deposit on the fan. The deposit on the fan grows to 13,000 m³ at 2 minutes,
   35,000 m³ at 5 minutes and 45,000 m³ at 10 minutes (bulk volume); at 10 minutes the deposit
-  reaches 263 m from the apex, the area thicker than 0.1 m is 58,000 m² and the greatest
-  thickness is 2.5 m.
+  reaches 275 m from the apex, the area thicker than 0.1 m is 58,000 m² and the greatest
+  thickness is 2.6 m.
 - **Trailing mud**: when a debris flow with a concentration of 0.45 becomes a deposit with a
   porosity of 0.4, water is left over, and it spreads over the fan on top of the deposit as a
   thin mudflow (concentration 0.4 or less). At 10 minutes, 19,000 m³ of material on the fan and
-  8,000 m³ in the valley (bulk volume) are still moving, reaching about 370 m from the apex
+  8,000 m³ in the valley (bulk volume) are still moving, reaching about 390 m from the apex
   (the magenta line in the figure). All comparisons use the values at 10 minutes, and the
   deposit indicators do not include moving material (only the amount of sediment that reached
   the fan counts deposit + moving).
-- **Residential area**: of the 173 houses, 39 are reached by flow with a maximum depth of 1 m
-  or more (89 by 0.5 m or more), 28 are buried 0.5 m or deeper, and the 7 houses nearest the
+- **Residential area**: of the 173 houses, 40 are reached by flow with a maximum depth of 1 m
+  or more (92 by 0.5 m or more), 28 are buried 0.5 m or deeper, and the 7 houses nearest the
   apex receive a maximum force of 10 m³/s² (10 kN/m per unit width) or more.
 
 ### Valley orientation and grid coarseness: ENC eight neighbours and four neighbours
@@ -230,15 +230,15 @@ the top, the valley at 0°, 22.5° and 45° (drawn back in the coordinates along
 
 The 20 m grid (top) and the 40 m grid (bottom), read in the same way as the 5 m figure.
 
-Sediment that reached the fan (deposit + moving; 1,000 m³; reference 64.2 thousand m³):
+Sediment that reached the fan (deposit + moving; 1,000 m³; reference 64.0 thousand m³):
 
 | Grid | Eight neighbours (0° / 22.5° / 45°) | Four neighbours (0° / 22.5° / 45°) |
 |---|---|---|
-| 40 m | 69.0 / 74.5 / 85.9 | 54.1 / **0.3** / **0.7** |
-| 20 m | 70.6 / 72.0 / 71.3 | 52.1 / 44.5 / **15.6** |
-| 10 m | 64.4 / 63.9 / 62.8 | 60.7 / 58.4 / 46.9 |
-| 5 m | 65.4 / 64.0 / 63.7 | 63.7 / 61.8 / 55.9 |
-| 2.5 m | 64.2 (0° only) | 62.6 (0° only) |
+| 40 m | 68.8 / 74.5 / 86.0 | 54.1 / **0.3** / **0.7** |
+| 20 m | 71.0 / 72.5 / 70.8 | 52.1 / 44.5 / **15.6** |
+| 10 m | 65.0 / 63.9 / 62.8 | 60.7 / 58.4 / 46.9 |
+| 5 m | 65.5 / 63.8 / 63.8 | 63.7 / 61.8 / 55.9 |
+| 2.5 m | 64.0 (0° only) | 62.6 (0° only) |
 
 ![Valley floor and grid cells](figs/grid.png)
 
@@ -260,19 +260,19 @@ rows 3.5 m above it. Drawn from the grids of make_init.py.
   with eight neighbours. In both cases the debris flow stops partway and fills the valley. At 40 m
   with 22.5° and 45° almost all of the 100,000 m³ stays in the valley and does not reach the
   fan, and even at 20 m with 45° three quarters of the 100,000 m³ stay in the valley. With the valley along a grid
-  axis (0°), four neighbours also reach the fan (0.84 times the reference at 40 m).
+  axis (0°), four neighbours also reach the fan (0.85 times the reference at 40 m).
 - **With eight neighbours the sediment reaches the fan even on grids coarser than the valley
   floor**: the diagonal edges connect the cells of the valley floor directly, so even at 40 m,
   where the floor is less than one cell, the debris flow reaches the fan in every orientation, and the
-  runout is 0.95-1.04 times the reference. The amount, however, comes out large: 1.07-1.34 times the
-  reference reaches the fan, and the deposit area is 1.04-1.23 times. The cross-section of the valley is
-  not resolved, so the material that stops opposite the scar comes out at only 0.08-0.47 times the
-  reference, and that much more reaches the fan (at 20 m, too, the deposit in the valley is 0.67-0.74
-  times and the sediment reaching the fan 1.10-1.12 times).
+  runout is 0.91-0.97 times the reference. The amount, however, comes out large: 1.08-1.34 times the
+  reference reaches the fan, and the deposit area is 1.04-1.18 times. The cross-section of the valley is
+  not resolved, so the material that stops opposite the scar comes out at only 0.08-0.48 times the
+  reference, and that much more reaches the fan (at 20 m, too, the deposit in the valley is 0.64-0.76
+  times and the sediment reaching the fan 1.11-1.13 times).
 - **At 5 m the two differ little**: at 5 m, where the floor is six cells wide, four neighbours
-  also deliver 0.87-0.99 times the reference to the fan. With four neighbours, however,
+  also deliver 0.87-1.00 times the reference to the fan. With four neighbours, however,
   4,000-5,000 m³ of material remains on the valley floor just above the mouth
-  (s = 600-1,000 m) in every orientation (up to 1.6-1.7 m thick; 400 m³ or less with eight
+  (s = 600-1,000 m) in every orientation (up to 1.6-1.7 m thick; 200-500 m³ with eight
   neighbours), and the deposit on the fan spreads less sideways (the part extending along the
   mountain front toward ±45° from the valley axis is small).
 
@@ -296,7 +296,7 @@ maximum flow depth on the fan, mean of 22.5° and 45°; %):
 
 | | 40 m | 20 m | 10 m | 5 m |
 |---|---:|---:|---:|---:|
-| Eight neighbours | 47 / 40 | 22 / 16 | 14 / 12 | 9 / 6 |
+| Eight neighbours | 48 / 39 | 21 / 17 | 15 / 13 | 9 / 6 |
 | Four neighbours | 100 / 97 | 79 / 47 | 37 / 25 | 22 / 15 |
 
 Range of the main indicators relative to the reference (minimum-maximum over the three
@@ -304,37 +304,37 @@ orientations):
 
 | Indicator | 8 neighbours 40 m | 8 neighbours 20 m | 8 neighbours 10 m | 8 neighbours 5 m | 4 neighbours 40 m | 4 neighbours 20 m | 4 neighbours 10 m | 4 neighbours 5 m |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Sediment reaching the fan | 1.07-1.34 | 1.10-1.12 | 0.98-1.00 | 0.99-1.02 | 0.01-0.84 | 0.24-0.81 | 0.73-0.94 | 0.87-0.99 |
-| Deposit area (≥ 0.1 m) | 1.04-1.23 | 0.97-0.99 | 0.95-0.99 | 1.00-1.02 | 0.00-0.66 | 0.09-0.78 | 0.81-0.87 | 0.93-0.98 |
-| Runout of the deposit | 0.95-1.04 | 0.94-0.99 | 0.92-0.94 | 0.96-0.97 | 0.00-0.87 | 0.49-0.97 | 0.88-0.93 | 0.94-1.01 |
-| Area of maximum flow depth ≥ 1 m | 0.80-1.05 | 1.05-1.24 | 1.09-1.16 | 1.00-1.00 | 0.04-0.65 | 0.68-0.80 | 0.93-0.97 | 0.90-0.95 |
-| Area of maximum force ≥ 10 | 0.65-1.52 | 1.11-1.25 | 0.99-1.08 | 0.97-1.08 | 0.43-0.87 | 0.16-0.81 | 0.55-1.01 | 0.84-1.13 |
-| Houses with flow depth ≥ 1 m | 0.56-0.87 | 1.00-1.21 | 1.08-1.15 | 0.97-0.97 | 0.00-0.67 | 0.54-0.77 | 0.92-0.97 | 0.90-0.95 |
-| Arrival at the apex | 0.96-1.46 | 0.98-1.06 | 1.02-1.06 | 1.01-1.02 | 1.79-2.77 | 0.92-2.15 | 0.92-1.32 | 0.97-1.12 |
-| Lateral spreading of the deposit | 0.94-1.00 | 0.97-1.01 | 1.01-1.06 | 1.01-1.04 | 0.95-1.98 | 0.80-0.97 | 0.93-0.99 | 0.93-0.97 |
+| Sediment reaching the fan | 1.08-1.34 | 1.11-1.13 | 0.98-1.02 | 1.00-1.02 | 0.01-0.85 | 0.24-0.81 | 0.73-0.95 | 0.87-1.00 |
+| Deposit area (≥ 0.1 m) | 1.04-1.18 | 0.98-1.01 | 0.96-0.98 | 1.00-1.02 | 0.00-0.66 | 0.09-0.78 | 0.81-0.87 | 0.93-0.98 |
+| Runout of the deposit | 0.91-0.97 | 0.92-0.94 | 0.90-0.93 | 0.96-0.97 | 0.00-0.83 | 0.47-0.92 | 0.84-0.89 | 0.90-0.97 |
+| Area of maximum flow depth ≥ 1 m | 0.80-1.06 | 1.08-1.22 | 1.09-1.15 | 1.00-1.01 | 0.04-0.66 | 0.68-0.80 | 0.93-0.97 | 0.91-0.95 |
+| Area of maximum force ≥ 10 | 0.64-1.50 | 1.10-1.23 | 1.00-1.08 | 0.95-1.07 | 0.43-0.86 | 0.16-0.80 | 0.54-0.99 | 0.83-1.11 |
+| Houses with flow depth ≥ 1 m | 0.55-0.85 | 0.97-1.15 | 1.02-1.12 | 0.93-0.97 | 0.00-0.65 | 0.53-0.75 | 0.90-0.95 | 0.88-0.93 |
+| Arrival at the apex | 0.96-1.46 | 1.00-1.06 | 1.02-1.06 | 1.01-1.02 | 1.79-2.77 | 0.92-2.15 | 0.92-1.32 | 0.97-1.12 |
+| Lateral spreading of the deposit | 0.93-1.00 | 0.96-1.01 | 0.99-1.05 | 1.00-1.03 | 0.94-1.96 | 0.79-0.96 | 0.92-0.98 | 0.92-0.96 |
 
 (The lateral spreading of the deposit is the standard deviation of the direction of the fan deposit seen from the
 apex. For four neighbours at 40 m with 22.5° and 45° there is almost no deposit on the fan, so this ratio has no
 meaning.)
 
 - **Eight neighbours at 10 m or finer (three or more cells across the floor)**: every indicator,
-  in every orientation, stays within ±16 % of the reference, and within ±8 % at 5 m (the area of a
-  maximum flow depth of 1 m or more at 10 m, 1.09-1.16 times, and the house count, which is discrete,
-  deviate most). The map difference due to the valley orientation is 9 % at 5 m and 14 % at 10 m and
+  in every orientation, stays within ±15 % of the reference, and within ±8 % at 5 m (the area of a
+  maximum flow depth of 1 m or more at 10 m, 1.09-1.15 times, and the house count, which is discrete,
+  deviate most). The map difference due to the valley orientation is 9 % at 5 m and 15 % at 10 m and
   shrinks as the grid is refined (the orientation difference is a discretization error that converges
   with the grid).
 - **Eight neighbours at 20 m (1.5 cells across the floor)**: the extent and runout of the deposit,
-  the arrival time at the apex and the lateral spreading are within ±6 % of the reference, but the
-  sediment reaching the fan is 10 % more (1.10-1.12 times), and the indicators of flow intensity also
-  come out large (area of a maximum flow depth of 1 m or more 1.05-1.24 times, force 1.11-1.25 times,
-  houses 1.00-1.21 times). The deposit opposite the scar (the deposit in the valley) comes out at only
-  0.67-0.74 times the reference because the cross-section of the valley is not resolved, and that
+  the arrival time at the apex and the lateral spreading are within ±8 % of the reference, but the
+  sediment reaching the fan is 10 % more (1.11-1.13 times), and the indicators of flow intensity also
+  come out large (area of a maximum flow depth of 1 m or more 1.08-1.22 times, force 1.10-1.23 times,
+  houses 0.97-1.15 times). The deposit opposite the scar (the deposit in the valley) comes out at only
+  0.64-0.76 times the reference because the cross-section of the valley is not resolved, and that
   material reaches the fan instead.
-- **Eight neighbours at 40 m (0.75 cells across the floor)**: the sediment reaching the fan (1.07-1.34
-  times) and the deposit area (1.04-1.23 times) come out large and change much with the valley
-  orientation (largest at 45°); the runout stays at 0.95-1.04 times. The indicators of flow intensity
-  break down: the area of a maximum flow depth of 1 m or more is 0.80-1.05 times the reference, the
-  force 0.65-1.52 times and the houses reached by flow 1 m deep or more 0.56-0.87 times, all changing
+- **Eight neighbours at 40 m (0.75 cells across the floor)**: the sediment reaching the fan (1.08-1.34
+  times) and the deposit area (1.04-1.18 times) come out large and change much with the valley
+  orientation (largest at 45°); the runout stays at 0.91-0.97 times. The indicators of flow intensity
+  break down: the area of a maximum flow depth of 1 m or more is 0.80-1.06 times the reference, the
+  force 0.64-1.50 times and the houses reached by flow 1 m deep or more 0.55-0.85 times, all changing
   much with the valley orientation (the deep, fast flow is averaged over coarse cells). At 0° the front
   reaches the apex 1.5 times later (the valley floor falls on a cell boundary, so the valley is
   represented by two rows of cells 3.5 m above the floor (80 m wide); the flow spreads to about twice the
@@ -342,7 +342,7 @@ meaning.)
   at 5 m).
 - **Four neighbours**: even at 5 m the map difference due to the valley orientation is more than twice
   that with eight neighbours (22 % and 9 %), and the arrival time at the apex shifts by 7 seconds with
-  the orientation (0.97-1.12 times). At 10 m the sediment reaching the fan is 0.73-0.94 times the
+  the orientation (0.97-1.12 times). At 10 m the sediment reaching the fan is 0.73-0.95 times the
   reference, and at 20 m and coarser the flow stops in oblique valleys, as shown above.
 
 ![Front and deposit distribution](figs/series.png)
@@ -353,9 +353,10 @@ valley, and along arcs centred on the apex on the fan). Right: deposit on the fa
 seen from the apex. Colour = grid spacing, line style = valley orientation.
 
 - With eight neighbours the front positions of the 10 cases other than 40 m nearly coincide on
-  one line and reach the apex at 47-51 seconds. The distribution by direction on the fan (more along
-  the mountain front at ±45° from the valley axis) also agrees except at 40 m with 45°. Of the two
-  peaks of the deposit along the path (opposite the scar and on the fan), the one opposite the scar
+  one line and reach the apex at 48-51 seconds. On the fan, at 10 m and finer there is more
+  deposit along the mountain front, at ±45° from the valley axis, in every orientation of the valley. At
+  20 m the shape changes with the orientation, and at 40 m with 45° the deposit gathers around the valley
+  axis. Of the two peaks of the deposit along the path (opposite the scar and on the fan), the one opposite the scar
   comes out low at 20 m and 40 m (the deposit in the valley above).
 - With four neighbours the front stops partway down oblique valleys on coarse grids, and a peak in
   the valley appears in the distribution of the deposit along the path.
@@ -368,31 +369,33 @@ grid is refined.
 
 | Valley at 0° | 20 m | 10 m | 5 m | 2.5 m |
 |---|---:|---:|---:|---:|
-| Eight neighbours | 34.1° | 35.8° | 35.0° | 33.8° |
+| Eight neighbours | 34.3° | 35.8° | 35.1° | 34.1° |
 | Four neighbours | 26.9° | 31.4° | 31.4° | 32.7° |
 
-- **They agree at 2.5 m**: at 2.5 m the spreading is 33.8° with eight neighbours and 32.7° with four,
-  and the sediment reaching the fan (four neighbours 0.97 times eight), the deposit area (0.98 times) and
-  the material left in the valley (1.06 times) agree as well. The times at which the front reaches the
+- **They agree at 2.5 m**: at 2.5 m the spreading is 34.1° with eight neighbours and 32.7° with four,
+  and the sediment reaching the fan (four neighbours 0.98 times eight), the deposit area (0.98 times) and
+  the material left in the valley (1.05 times) agree as well. The times at which the front reaches the
   apex with the valley at 0° are also close, 44-47 seconds with four neighbours and 48-49 seconds with
   eight over 20-2.5 m.
 - **On coarse grids eight neighbours are a little wider and four neighbours narrower**: with the valley
-  at 0° on 5-20 m, eight neighbours spread 0.3-2.0° wider than at 2.5 m, and four neighbours 1.3-5.8°
+  at 0° on 5-20 m, eight neighbours spread 0.2-1.7° wider than at 2.5 m, and four neighbours 1.3-5.8°
   narrower. The excess with eight neighbours comes from the transfer of the passage width of blocked
   openings (`f_opening_dynamic`, default 3); without the transfer (0) the spreading on 5-20 m is
-  31.8-32.9° (developer.md §130.11). The narrowness with four neighbours we take to be a bias of carrying
+  31.8-32.8° (developer.md §130.11). The narrowness with four neighbours we take to be a bias of carrying
   flow in a diagonal direction split over two axis-direction edges when there are no diagonal edges (the
   yield rest check and the gravity correction on steep slopes are formulated independently of the grid
   orientation; see "Why the dependence is small, and what remains" below; not separated out further).
 - **Not numerical diffusion of the flowing sediment**: the spreading with eight neighbours is not
-  proportional to the grid spacing (narrower at 20 m than at 10 m). The problem that the diagonal edges
-  cause a sideways numerical diffusion in the transport of the flowing sediment (the scalar hs) has had
-  its leading term removed by link-wise MUSCL (`f_scalar_scheme = 3`, the default; developer.md §78), and
-  with first-order upwind (`f_scalar_scheme = 1`, in which the diagonal links produce a cross-flow
-  numerical diffusion Dy ≈ 0.29uΔy) the spreading at 5 m and 0° does not change (by 0.1 % or less; what
-  changes is the sharpness of the concentration, and the greatest deposit thickness drops by 9 %). The
-  advection of momentum is the momentum-conservative MUSCL (the default), and neither uses a diffusion
-  term (eddy viscosity) (`f_diffusion_term = 0`).
+  proportional to the grid spacing (narrower at 20 m than at 10 m). The numerical diffusion by which the
+  diagonal edges spread the flowing sediment (the scalar hs) sideways is kept small by the default settings
+  (link-wise MUSCL, `f_scalar_scheme = 3`, and the rearranged discharge that carries the sediment,
+  `f_scalar_flux`; [explanation](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)), but it
+  remains where the flow spreads radially, as on the fan. In a run in which it is made large on purpose (no
+  rearrangement and first-order upwind, `f_scalar_scheme = 1`, which gives a cross-flow numerical diffusion
+  Dy ≈ 0.29uΔy), the spreading at 5 m and 0° hardly changes (from 35.1° to 35.0°). What changes is the
+  sharpness of the concentration: the greatest deposit thickness drops by 21 %. The advection of momentum
+  is the momentum-conservative MUSCL (the default), and neither uses a diffusion term (eddy viscosity)
+  (`f_diffusion_term = 0`).
 - **The solution of the equations and real debris flows**: the spreading of the solution of this model's
   equations (depth-integrated shallow water + the Takahashi-Nakagawa constitutive law) appears to be about
   33-34°, where the two agree at 2.5 m (not checked on still finer grids). Whether the solution of the
@@ -406,8 +409,8 @@ valleys of other sizes, read the grid spacing as the number of cells across the 
 
 | What you want to know | Eight neighbours (ENC default) | Four neighbours |
 |---|---|---|
-| How far the material reaches and how much it deposits (sediment reaching the fan, deposit extent, runout) | 0.92-1.02 times the reference at 3 cells or more across the floor (10 m and finer). At 1.5 cells (20 m) the sediment reaching the fan is 10 % more, and on a grid coarser than the valley floor (40 m, 0.75 cells across the floor) 0.95-1.34 times (the material that stops in the valley comes out small, and that much more reaches the fan) | in an oblique valley the flow stops in the valley at 1.5 cells or fewer across the floor (20 m and coarser); 0.73-0.94 times at 3 cells (10 m), 0.87-1.01 times at 6 cells (5 m) |
-| Flow intensity (maximum flow depth, force, flow reaching the houses) | 0.97-1.16 times at 3 cells or more across the floor (10 m and finer; 0.97-1.08 times at 5 m). At 1.5 cells (20 m) it comes out large, 1.00-1.25 times | 0.84-1.13 times even at 6 cells across the floor (5 m) |
+| How far the material reaches and how much it deposits (sediment reaching the fan, deposit extent, runout) | 0.90-1.02 times the reference at 3 cells or more across the floor (10 m and finer). At 1.5 cells (20 m) the sediment reaching the fan is 10 % more, and on a grid coarser than the valley floor (40 m, 0.75 cells across the floor) 0.91-1.34 times (the material that stops in the valley comes out small, and that much more reaches the fan) | in an oblique valley the flow stops in the valley at 1.5 cells or fewer across the floor (20 m and coarser); 0.73-0.95 times at 3 cells (10 m), 0.87-1.00 times at 6 cells (5 m) |
+| Flow intensity (maximum flow depth, force, flow reaching the houses) | 0.93-1.15 times at 3 cells or more across the floor (10 m and finer; 0.93-1.07 times at 5 m). At 1.5 cells (20 m) it comes out large, 0.97-1.23 times | 0.83-1.11 times even at 6 cells across the floor (5 m) |
 | Arrival time | ±6 % at 1.5 cells or more across the floor | 0.97-1.12 times even at 6 cells across the floor (5 m) |
 
 Computing time per case (a guide with 4 threads): 0.5 s at 40 m, 2 s at 20 m, 14 s at 10 m, a minute
@@ -416,7 +419,7 @@ to the cube of the grid spacing (the number of cells to the square, the number o
 power). To estimate the runout of debris flows over a wide area on a coarse grid, use eight neighbours
 (the default); for the area where the flow depth and force are used to read damage to houses, recompute on
 a grid that resolves the valley floor with three or more cells, as a guide. On grids with two cells or
-fewer across the floor, the sediment reaching the fan comes out 7-34 % large (the material that stops in
+fewer across the floor, the sediment reaching the fan comes out 8-34 % large (the material that stops in
 the valley is not resolved).
 
 ### Why the dependence is small, and what remains
@@ -441,7 +444,7 @@ the valley is not resolved).
   the fan) and the flow intensity, because the cross-section of the valley is not resolved on coarse
   grids (two cells or fewer across the floor); the shape of the corners of the mountain front at the apex
   (staircases on the grid); the number of houses (a discrete count); and the excess lateral spreading
-  caused by the transfer of blocked openings with eight neighbours (up to 2° on 5-20 m with the valley
+  caused by the transfer of blocked openings with eight neighbours (up to 1.7° on 5-20 m with the valley
   at 0°). All of them shrink as the grid is refined.
 - **Gravity correction on steep slopes**: the effective gravity g cos²θ of the gravity correction for
   steep slopes (`f_gravity_correction`) is taken from the magnitude of the ground slope, not from the
@@ -489,9 +492,9 @@ the valley is not resolved).
   is why "left in the scar" in the tables is negative; on finer grids a little material stays in the
   scar, so the negative value is smaller).
 - **Time step**: dt = 0.01Δx. Halving dt changes the indicators of the ratio-range table by 3 % or less
-  at 10 m and 20 m and by 4 % or less at 40 m with eight neighbours (the deposit in the valley by 4 % at
-  20 m and by 11 % and 6 % at 40 m with 0° and 22.5°; at 40 m with 45° the deposit in the valley is small,
-  2,200 m³, and changes by 40 %), and by 4 % or less at 10 m and 20 m and 5 % or less at 40 m with 0° with
+  at 10 m and 20 m and by 4 % or less at 40 m with eight neighbours (the deposit in the valley by 3 % at
+  20 m and by 11 % and 5 % at 40 m with 0° and 22.5°; at 40 m with 45° the deposit in the valley is small,
+  2,200 m³, and changes by 39 %), and by 4 % or less at 10 m and 20 m and 5 % or less at 40 m with 0° with
   four neighbours (only the runout of the deposit changes by one cell, 14 %), which we confirmed to be well
   below the effect of the grid (the oblique valleys at 40 m with four neighbours are not compared, since
   hardly any material reaches the fan).
@@ -517,12 +520,12 @@ the valley is not resolved).
   near the apex.
 - `db_d50` (`param.txt`; 0.3 m): in the Takahashi-Nakagawa law, the smaller the grain size, the more
   suddenly it deposits at low speed. With 0.1 m most of the material stops in the scar and the valley
-  just below it (at 5 m and 0°, 11,000 m³ in the scar and 70,000 m³ in the valley), and a quarter of the
-  reference (16,000 m³) reaches the fan.
+  just below it (at 5 m and 0°, 11,000 m³ in the scar and 67,000 m³ in the valley), and 30 % of the amount
+  with 0.3 m (20,000 m³) reaches the fan.
 - `f_opening_dynamic` (add it to `&list_enc` in `param.txt`; default 3): the transfer of the passage width
   of blocked openings. Without the transfer (0), the blocked diagonal passage width of the rows next to the
-  valley walls is not given back; the sediment reaching the fan drops by 7-9 % at 5 m, and at 40 m the debris
-  flow cannot run down the valley (only 0.8-8.3 thousand m³ reaches the fan). In this valley, with a flat
+  valley walls is not given back; the sediment reaching the fan drops by 8-11 % at 5 m, and at 40 m the debris
+  flow cannot run down the valley (only 0.8-8.1 thousand m³ reaches the fan). In this valley, with a flat
   floor and steep walls, keep 3 ([Passage-width adjustment](../../../docs/en/users_guide/passage_width.md)
   §7, developer.md §130.11).
 - `V0`, `S_C`, `N_C`, `A_S`, `A_N` (`make_init.py`): volume, location and size of the failure.

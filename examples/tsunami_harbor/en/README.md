@@ -176,7 +176,10 @@ The judgements made in handling the data are as follows.
 | mov_lin | movable bed | Ashida-Michiue | simple law linear in the excess shear stress (coefficient calibrated) | 0 to 240 s |
 
 The grid is 10 cm, the time step 0.016 s and Manning's roughness coefficient 0.012 (the value of the paper). The flow is
-the shallow water computation (hydrostatic) with the default settings of ENCflow. The sediment settings are as follows
+the shallow water computation (hydrostatic) with the default settings of ENCflow. The suspended sediment is carried with the
+discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`; the default 1 suppresses the numerical mixing of
+sediment with the neighbouring rows in flows oblique to the grid,
+[numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)). The sediment settings are as follows
 (`&list_geomorph` of `param.txt`).
 
 | Quantity | Value | Basis |

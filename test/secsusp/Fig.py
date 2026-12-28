@@ -230,8 +230,9 @@ def result():
     F.grid(ap)
 
     # (d) 内向きの流束の比 I_num/I_th
-    F.band(af, 1 - C.TOL_FLUX, 1 + C.TOL_FLUX, label=T('許容 ±%.0f %%' % (100 * C.TOL_FLUX),
-                                                         'tolerance ±%.0f %%' % (100 * C.TOL_FLUX)))
+    F.band(af, 1 - C.TOL_FLUX, 1 + C.TOL_FLUX, label=T('許容 ±%.0f %%(sat は ±%.0f %%)' % (100 * C.TOL_FLUX, 100 * C.TOL_FLUX_SAT),
+                                                         'tolerance ±%.0f %% (sat ±%.0f %%)'
+                                                         % (100 * C.TOL_FLUX, 100 * C.TOL_FLUX_SAT)))
     af.axhline(1.0, color=F.THEORY, lw=0.8)
     for tag in ('on', 'ck', 'sat'):
         rows = C.flux_table(tag)
@@ -249,7 +250,7 @@ def result():
     af.axvspan(min(C.RB_JUDGE) - 0.1, max(C.RB_JUDGE) + 0.1, color=F.WINDOW, lw=0, zorder=0)
     F.note(af, 14.5, 0.86, T('判定する円(黒丸)', 'judged circles (black rings)'), ha='center', va='top')
     af.set_xlim(12.8, 17.2)
-    af.set_ylim(-0.2, 1.12)
+    af.set_ylim(-0.2, 1.2)
     af.set_xlabel(T('円の半径 R_b (m)', 'circle radius R_b (m)'))
     af.set_ylabel('I_num / I_th')
     af.set_title(T('(d) 0〜300 s に円を内向きに横切った量(計算 / 理論)',
@@ -290,7 +291,7 @@ def result():
     for tag in ('on', 'sat', 'cap'):
         ac.plot(ks * C.DTF, [C.max_fraction(tag, k) for k in ks], color=color[tag], lw=1.6, label=names[tag])
     ac.set_xlim(0, C.K2 * C.DTF)
-    ac.set_ylim(0.0, 0.0042)
+    ac.set_ylim(0.0, 0.0046)
     ac.set_xlabel(T('時刻 (s)', 'time (s)'))
     ac.set_ylabel(T('体積濃度 h_s/(h + h_s) の最大', 'maximum volume fraction h_s/(h + h_s)'))
     ac.set_title(T('(f) 浮遊砂の体積濃度の最大(内壁の前のセル)', '(f) Maximum suspended volume fraction (cells at the inner wall)'))

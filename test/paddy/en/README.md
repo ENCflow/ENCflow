@@ -518,13 +518,13 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 8. tank − initial surface concentration in wq_tw | 8.5e-16* (12.5 mg/L) | 1e-6 |
 | 8. wq_vs vs discrete formula (class 1 / 2) | 1.5e-12 / 7.7e-13 | 1e-10 |
 | 8. difference of wq_vs from the continuous solution vs prediction | 2.894e-6, 7.234e-7 (difference from the prediction 6.3e-6*, 3.5e-6*) | 1e-2 |
-| 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
-| 9. conservation of solids in sed_tw | 8.0e-10* (14.400000012 m³) | 1e-6 |
+| 8. balance of wq.csv (largest over all configurations; wq_rain) | 5.4e-8 | 1e-6 |
+| 9. conservation of solids in sed_tw | 4.1e-9* (14.400000060 m³) | 1e-6 |
 | 9. total bed change of the plot in b_sed | 1.9e-11 m (movement inside the plot 1.90e-2 m) | 2.0e-8 m |
 | 9. total bed change of the plot in b_taueff | 5.1e-12 m (movement inside the plot 1.55e-3 m) | 2.6e-9 m |
 | 9. total bed change of the plot in b_bmix | 2.4e-11 m (movement inside the plot 1.40e-2 m) | 1.5e-8 m |
-| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.5e-6 / 3.1e-4 | 1e-4 / 1e-3 |
-| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 2.6e-4, 2.6e-4 (5 intervals) | 1e-3 |
+| 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.5e-6 / 2.9e-4 | 1e-4 / 1e-3 |
+| 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 3.0e-4, 3.0e-4 (5 intervals) | 1e-3 |
 | 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
 | 11. surface water, S / surface water depth of catch | 1.4e-15 m*, 0* / 3.8e-10, 7.6e-10 m* | 1e-12 m / 1e-7 m |
 | 11. mean / depth of each cell in catch_sp, catch_sp_tw | 8.8e-14 / 5.4e-8 | 1e-9 / 2e-7 |
@@ -549,15 +549,15 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 - The differences of the checks that read single-precision binaries (erosion, b_tight, the surface water depth of tw_fill,
   the surface water depth of catch, the depth of each cell of catch_sp, the solids of sed_tw) are all at most the relative
   rounding of single precision, 6×10⁻⁸. The depth of each cell of catch_sp (5.4×10⁻⁸, 27 % of the tolerance) is a check
-  close to the size of that rounding. The difference of the balance of wq.csv (at most 5.5×10⁻⁸) is the size of the 8
+  close to the size of that rounding. The difference of the balance of wq.csv (at most 5.4×10⁻⁸) is the size of the 8
   significant digits of wq.csv.
-- The difference 3.1×10⁻⁴ of the ratio of the tank concentrations in two-phase partitioning (31 % of the tolerance) is at
-  the first record (10 min); from 30 min it is 3.2×10⁻⁵ or less. In the run without `wq_kd` the tank concentration agrees
+- The difference 2.9×10⁻⁴ of the ratio of the tank concentrations in two-phase partitioning (29 % of the tolerance) is at
+  the first record (10 min); from 30 min it is 3.3×10⁻⁵ or less. In the run without `wq_kd` the tank concentration agrees
   with the 2 mg/L of the flood water within relative 10⁻¹² at every record, and the surface concentration is 2.0000 mg/L in
   every cell at 2 h, so the difference lies in the run with `wq_kd`. The comments in `Check_paddy.py` attribute it to the
   suspended sediment concentration on the surface departing slightly from the $`C_s`$ of the flood water from place to
   place, which changes the dissolved fraction. The decrease in depth of B is compared only over the intervals after the
-  plot is full. After the plot is full, the substance per water of the decrease in depth is relative 1.8×10⁻⁴ to 2.6×10⁻⁴
+  plot is full. After the plot is full, the substance per water of the decrease in depth is relative 2.0×10⁻⁴ to 3.0×10⁻⁴
   above $`c_d`$ (in the run without `wq_kd` it is within relative 3×10⁻⁷ of the 2 mg/L of the flood water), which looks like
   the same small shift of the dissolved fraction as in the tanks. Thin water at the wetting front (`dd` or less) holds no
   suspended sediment and its substance leaves as dissolved, so the cumulative ratio is 0.496589, larger than

@@ -8,23 +8,25 @@ In a closed annular channel with an inner radius of 12 m and an outer radius of 
 0.5 m/s and entrains suspended sediment from a flat sand bed. The test compares the amount that the secondary-flow
 transport of suspended sediment (`susp_secflow = 1` in `&list_geomorph`) carries toward the centre with the theoretical
 flux. A configuration with the saturation correction of the secondary flow in sharp bends (`sec_sat = 1`) and one with an
-upper limit on the volume fraction of suspended sediment (`susp_cmax`) are checked the same way. Two more configurations
-rearrange the discharges carried by the flow velocity (`f_scalar_flux = 1` in `&list_enc`) and check that the
-secondary-flow transport works the same way with them. The amount of suspended sediment that crossed a circle of radius $`R_b`$ inward during 300 s is obtained from the
-budget of the bed and the suspended sediment outside the circle (exact, because the transport is conservative), and is
-compared with the time integral of the theoretical flux evaluated with the computed depth, velocity and concentration.
+upper limit on the volume fraction of suspended sediment (`susp_cmax`) are checked the same way. By default the discharges
+that the flow velocity carries are rearranged so that they do not mix across the flow (`f_scalar_flux` in `&list_enc`); two
+more configurations switch this off and check that the secondary-flow transport works the same way without it. The amount
+of suspended sediment that crossed a circle of radius $`R_b`$ inward during 300 s is obtained from the budget of the bed
+and the suspended sediment outside the circle (exact, because the transport is conservative), and is compared with the
+time integral of the theoretical flux evaluated with the computed depth, velocity and concentration.
 The equations are in the [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §4.
 
-On the three judged circles ($`R_b`$ = 14, 14.5 and 15 m), the computed amount is 0.993–1.000 times the theory (with
-the vertical-diffusion coefficient $`c_k`$ = 0.2), 0.996–1.025 times ($`c_k`$ = 0.8) and 1.001–1.039 times (with the
-saturation correction); the control without the secondary-flow transport moves at most 0.7 % of the theoretical amount.
+On the three judged circles ($`R_b`$ = 14, 14.5 and 15 m), the computed amount is 0.989–0.996 times the theory (with
+the vertical-diffusion coefficient $`c_k`$ = 0.2), 0.993–0.999 times ($`c_k`$ = 0.8) and 1.002–1.051 times (with the
+saturation correction); the control without the secondary-flow transport moves at most 0.2 % of the theoretical amount.
+The 5 % deviation with the saturation correction is an error of the grid: it shrinks to 0.4 % when the grid size is halved.
 With a depth-to-radius ratio of 1/15 to 1/14 this channel is a sharp bend, and the saturation correction reduces the
-amount that crosses the judged circles to 0.44–0.61 times. The run rotating the other way agrees to a relative
-difference of 5e-8, and the residual of the total solids is of order 1e-16 m³. The volume-fraction limit of 0.002 acts
+amount that crosses the judged circles to 0.44–0.63 times. The run rotating the other way agrees to a relative
+difference of 8e-8, and the residual of the total solids is of order 1e-16 m³. The volume-fraction limit of 0.002 acts
 only in the cells in front of the inner wall, and the amount that crosses the judged circles agrees with the run without
-the limit to within 0.13 %. With the rearranged discharges the ratio is 0.989–0.996 times the theory, and 1.002–1.051 times
-with the saturation correction as well. The 5 % deviation is an error of the grid: it shrinks to 0.4 % when the grid size is
-halved. On circles near the walls the computed amount is smaller than the theory (see Results and Limitations).
+the limit to within 0.11 %. Without the rearrangement the ratio is 0.993–1.000 times the theory, and 1.001–1.039 times
+with the saturation correction. On circles near the walls the computed amount is smaller than the theory (see Results and
+Limitations).
 
 **Contents**
 
@@ -61,8 +63,8 @@ pale yellow band is $`\beta`$ on the judged circles (with $`\alpha_U`$ = 0; see 
 | Initial state | A rotating flow of uniform speed $`U_0`$ = 0.5 m/s (user routines `vortex_cw`, `vortex_ccw`). The water surface balances the centrifugal force, $`h = 1 + (U_0^2/g)\ln(R/15\ \mathrm{m})`$ (10 mm higher on the outside). No suspended sediment |
 | Suspended sediment | `f_suspend = 1`; equilibrium concentration from the simple formula (`f_esform = 1`, `susp_esa` = 1e-3, $`\tau_{*c}`$ = 0.05); grain size 0.1 mm; settling velocity $`w_f`$ = 5 mm/s (given directly); near-bed concentration coefficient β = 4 |
 | Secondary-flow transport | `susp_secflow = 1`. $`N_*`$ = 7.0 (default of `sec_nstar`), $`c_k`$ = 0.2 (default of `susp_ck`; 0.8 in ck) |
-| Saturation, limit | `sec_sat = 1` in sat and satf, `susp_cmax = 0.002` in cap. The other configurations use the defaults (no saturation correction, no limit) |
-| Discharges carried by the flow velocity | `f_scalar_flux = 1` in onf and satf (rearranged so that they do not mix across the flow). The other configurations use the default (not rearranged) |
+| Saturation, limit | `sec_sat = 1` in sat and sat0, `susp_cmax = 0.002` in cap. The other configurations use the defaults (no saturation correction, no limit) |
+| Discharges carried by the flow velocity | `f_scalar_flux = 0` in on0 and sat0 (carried by the water discharges as they are). The other configurations use the default (rearranged so that they do not mix across the flow) |
 | Time | dt = 0.05 s, 300 s. Exchange with the bed every step |
 | Output | H, Z, u, v, Hs every 10 s to `result_<config>/` (single-precision bil), the final state to `save_<config>/state.dat` |
 
@@ -76,8 +78,8 @@ There are eight configurations with the same terrain and the same initial depth.
 | ck | Clockwise | Yes | 0.8 | None | 1, 4 |
 | sat | Clockwise | Yes | 0.2 | Saturation correction (`sec_sat = 1`) | 1, 4 |
 | cap | Clockwise | Yes | 0.2 | Volume-fraction limit 0.002 (`susp_cmax`) | 4, 5 |
-| onf | Clockwise | Yes | 0.2 | None (on, with the discharges rearranged) | 1, 4 |
-| satf | Clockwise | Yes | 0.2 | Saturation correction (sat, with the discharges rearranged) | 1, 4 |
+| on0 | Clockwise | Yes | 0.2 | None (on, without rearranging the discharges) | 1, 4 |
+| sat0 | Clockwise | Yes | 0.2 | Saturation correction (sat, without rearranging the discharges) | 1, 4 |
 
 ## Theory
 
@@ -149,9 +151,10 @@ stress); it differs from the points by at most 0.020 (3.8 % relative). $`f`$ is 
 ($`f`$ = 1). In this channel $`C_f`$ = 0.0014, and on the judged circles $`\beta`$ = 1.57–1.63 and $`f`$ = 0.22–0.23
 when $`\alpha_U`$ = 0.
 
-**Rearranging the discharges carried by the flow velocity (onf, satf).** `f_scalar_flux = 1` changes only the transport by the
-velocity $`\mathbf u`$. The part carried by the secondary flow ($`\mathbf u_d`$) is not rearranged, so the theoretical flux above
-does not change. What changes is the numerical diffusion across the flow (larger the more oblique the flow is to the grid;
+**Rearranging the discharges carried by the flow velocity (all configurations except on0 and sat0).** The default
+rearrangement (`f_scalar_flux`) changes only the transport by the velocity $`\mathbf u`$. The part carried by the secondary
+flow ($`\mathbf u_d`$) is not rearranged, so the theoretical flux above is the same with and without it. What changes is the
+numerical diffusion across the flow (larger the more oblique the flow is to the grid;
 [test/scalarflux](../../scalarflux/en/README.md)).
 
 **Volume-fraction limit (cap).** `susp_cmax` is an upper limit $`c_{max}`$ on the volume fraction of suspended sediment
@@ -206,7 +209,7 @@ concentration, so the comparison holds even though the flow decays.
 conservation from `save_<config>/state.dat` (double precision). The judged circles are $`R_b`$ = 14, 14.5 and 15 m (at
 least 2 m from both walls).
 
-**1. The inward amount matches the theory** (on, ck, sat, onf and satf; each of the three circles). For sat and satf, $`I_{th}`$ evaluates
+**1. The inward amount matches the theory** (on, ck, sat, on0 and sat0; each of the three circles). For sat and sat0, $`I_{th}`$ evaluates
 $`f(\beta)`$ with the computed depth and velocity at each time ($`\alpha_U`$ comes from central differences of the speed
 between cells, projected on the outward unit vector from the centre).
 
@@ -214,7 +217,7 @@ between cells, projected on the outward unit vector from the centre).
 \left|\frac{I_{num}}{I_{th}} - 1\right| < 0.05
 ```
 
-Only for satf the tolerance is 0.06, because the error of the grid on the 14.0 m circle slightly exceeds 5 % (see Results).
+Only for sat the tolerance is 0.06, because the error of the grid on the 14.0 m circle slightly exceeds 5 % (see Results).
 
 **2. Without the secondary-flow transport nothing is carried to the centre** (off; $`I_{th}`$ is that of on on the same
 circle).
@@ -261,65 +264,65 @@ the maximum lies in a cell within 0.5 m of the inner wall). The dashed line is t
 
 | Circle radius $`R_b`$ (m) | 13.0 | 13.5 | **14.0** | **14.5** | **15.0** | 15.5 | 16.0 | 16.5 | 17.0 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| on $`I_{num}/I_{th}`$ | 0.311 | 0.796 | **1.000** | **0.995** | **0.993** | 0.972 | 0.948 | 0.899 | 0.765 |
-| ck $`I_{num}/I_{th}`$ | 0.471 | 0.798 | **0.996** | **1.025** | **1.006** | 0.969 | 0.929 | 0.860 | 0.693 |
-| sat $`I_{num}/I_{th}`$ | 0.336 | 0.971 | **1.039** | **1.030** | **1.001** | 0.961 | 0.813 | 0.640 | 0.666 |
-| onf $`I_{num}/I_{th}`$ | 0.430 | 0.931 | **0.989** | **0.989** | **0.996** | 0.975 | 0.954 | 0.908 | 0.794 |
-| satf $`I_{num}/I_{th}`$ | 0.384 | 1.132 | **1.051** | **1.002** | **1.007** | 1.001 | 0.895 | 0.742 | 0.759 |
-| off $`I_{num}/I_{th}^{\mathrm{on}}`$ | 0.003 | 0.009 | **0.007** | **0.004** | **0.001** | −0.014 | −0.032 | −0.069 | −0.126 |
-| on $`I_{th}`$ (m³) | 2.186 | 0.861 | 0.633 | 0.578 | 0.508 | 0.433 | 0.347 | 0.260 | 0.188 |
-| sat $`I_{th}`$ (m³) | 0.594 | 0.256 | 0.266 | 0.285 | 0.306 | 0.315 | 0.334 | 0.321 | 0.191 |
-| Ratio of $`I_{num}`$, sat to on | 0.293 | 0.363 | 0.436 | 0.512 | 0.607 | 0.720 | 0.826 | 0.879 | 0.883 |
+| on $`I_{num}/I_{th}`$ | 0.430 | 0.931 | **0.989** | **0.989** | **0.996** | 0.975 | 0.954 | 0.908 | 0.794 |
+| ck $`I_{num}/I_{th}`$ | 0.570 | 0.942 | **0.999** | **0.993** | **0.995** | 0.981 | 0.961 | 0.920 | 0.808 |
+| sat $`I_{num}/I_{th}`$ | 0.384 | 1.132 | **1.051** | **1.002** | **1.007** | 1.001 | 0.895 | 0.742 | 0.759 |
+| on0 $`I_{num}/I_{th}`$ | 0.311 | 0.796 | **1.000** | **0.995** | **0.993** | 0.972 | 0.948 | 0.899 | 0.765 |
+| sat0 $`I_{num}/I_{th}`$ | 0.336 | 0.971 | **1.039** | **1.030** | **1.001** | 0.961 | 0.813 | 0.640 | 0.666 |
+| off $`I_{num}/I_{th}^{\mathrm{on}}`$ | 0.001 | 0.002 | **0.002** | **0.001** | **0.001** | −0.001 | −0.001 | −0.002 | −0.005 |
+| on $`I_{th}`$ (m³) | 1.637 | 0.738 | 0.642 | 0.584 | 0.509 | 0.434 | 0.347 | 0.260 | 0.185 |
+| sat $`I_{th}`$ (m³) | 0.582 | 0.227 | 0.264 | 0.299 | 0.316 | 0.317 | 0.317 | 0.287 | 0.173 |
+| Ratio of $`I_{num}`$, sat to on | 0.318 | 0.374 | 0.436 | 0.520 | 0.628 | 0.749 | 0.857 | 0.902 | 0.899 |
 
 The bold columns are the judged circles, and all of them pass (criteria 1 and 2). The other circles are for reference.
 
 | Item | Result | Verdict |
 |---|---|---|
-| 3. Relative difference of $`I_{num}`$ between ccw and on | −4.6e-8, −5.1e-8, −5.7e-8 | Pass |
-| 4. Residual of the total solids (on, ccw, off, ck, sat, cap, onf, satf) | −2.8e-17, +1.1e-16, +3.3e-17, +9.7e-17, −5.2e-17, −1.5e-16, +8.3e-17, −1.1e-16 m³ (the suspended amount is 0.10–0.11 m³) | Pass |
-| 5. Maximum volume fraction in cap (31 outputs) | 0.0020000; the limit is reached in the 21 outputs from 50 to 250 s | Pass |
-| 5. Relative difference of $`I_{num}`$ between cap and on | −0.0013, −0.0009, −0.0007 | Pass |
+| 3. Relative difference of $`I_{num}`$ between ccw and on | −6.4e-8, −6.8e-8, −7.2e-8 | Pass |
+| 4. Residual of the total solids (on, ccw, off, ck, sat, cap, on0, sat0) | +8.3e-17, +4.2e-17, −1.1e-17, −7.6e-17, −1.1e-16, +8.3e-17, −2.8e-17, −5.2e-17 m³ (the suspended amount is 0.10–0.11 m³) | Pass |
+| 5. Maximum volume fraction in cap (31 outputs) | 0.0020000; the limit is reached in the 22 outputs from 50 to 260 s | Pass |
+| 5. Relative difference of $`I_{num}`$ between cap and on | −0.0010, −0.0008, −0.0006 | Pass |
 
-- In on the suspended sediment gathers at the inner wall: after 300 s the concentration in the inner ring is 6.5 times
-  that of off, and in the outer ring 0.1 times (Figure 2 (c)). The two rings within 1 m of the inner wall gain 17 mm and
-  7 mm, and the rings beyond 13.5 m lose 2–3 mm. In off the bed loses 0.1–0.5 mm except in the outer ring (0.5 mm of
+- In on the suspended sediment gathers at the inner wall: after 300 s the concentration in the inner ring is 7.8 times
+  that of off, and in the outer ring 0.1 times (Figure 2 (c)). The two rings within 1 m of the inner wall gain 19 mm and
+  6 mm, and the rings beyond 13.5 m lose 2–3 mm. In off the bed loses 0.2–0.4 mm except in the outer ring (0.1 mm of
   deposition).
 - After 300 s, $`\alpha_s`$ at $`R`$ = 15 m is 0.63–0.64 in on ($`a \approx 5.3`$) and 0.21–0.22 in ck
   ($`a \approx 1.3`$). As the flow slows, $`u_*`$ drops and $`a`$ grows, so $`\alpha_s`$ increases with time
   (Figure 2 (e)).
 - The closer a circle is to a wall, the further the ratio falls below 1; on the circle 1 m from the inner wall (13.0 m)
-  it is 0.31 in on. The suspended sediment carried to the centre builds a steep concentration gradient in front of the
+  it is 0.43 in on. The suspended sediment carried to the centre builds a steep concentration gradient in front of the
   inner wall, where the face values of the advection (MUSCL, biased upstream) differ from the cell means that the theory
   uses. In cells touching the wall the curvature is not evaluated (it is evaluated only in cells whose four neighbours are
   all wet), so the transport velocity is 0 there as well.
-- off also has a small radial transport, inward on the inner circles and outward on the outer circles (13 % of the
-  theoretical amount of on at 17.0 m). The concentration of off is highest in the middle of the channel, where the flow
+- off also has a slight radial transport, inward on the inner circles and outward on the outer circles (at most 0.5 % of the
+  theoretical amount of on, at 17.0 m). The concentration of off is highest in the middle of the channel, where the flow
   is fastest, and falls toward both walls; the direction matches numerical diffusion of the advection smoothing it toward
-  the walls.
+  the walls. In a run without the rearrangement (not included in Run.sh) it is 10 % on the same circle.
 - The speed drops from 0.5 m/s to 0.31 m/s in 300 s, faster than bottom friction alone would slow it (0.41 m/s; see
   Limitations).
-- On the judged circles of sat after 300 s, $`\alpha_U`$ is −0.31 to 0.71 and $`\beta`$ is 1.42–1.87, so $`f(\beta)`$ is
-  0.17–0.28 ($`\alpha_U`$ and $`\beta`$ are larger on the inner circles). The amount carried to the centre is 0.29–0.88
-  times that of on, smaller on the inner circles. After 300 s the concentration in the inner ring is 0.40 times that of on
-  (2.6 times that of off); the two rings within 1 m of the inner wall gain 3.6 mm and 2.9 mm (17 mm and 7 mm in on), and
-  the rings beyond 15.5 m lose 1.2–2.6 mm (Figure 2 (g)).
-- The ratio of sat is 1.039 and 1.030 at 14.0 and 14.5 m, 3–4 % larger than in on (1.000 and 0.995). The $`r`$ computed
-  with the model's formula and the $`r`$ of the check agree to within 0.5 % at the output times, and integrating over
-  outputs every 1 s changes the ratio by less than 0.2 %, so the excess is not an error in implementing the formula or in
-  the time integration. It is an error of the grid size. In a run with half the grid size and half the time step (0.25 m,
-  0.025 s; not included in Run.sh) the ratios approach 1 (1.011, 0.998 and 0.998), and even on the 13.0 m circle near the wall
-  the ratio rises from 0.34 to 0.95.
-- With the rearranged discharges the ratios of onf are 0.989, 0.989 and 0.996, within 1.1 % of on. The part carried by the
-  secondary flow is not rearranged, so it can be used together with the rearranged transport by the flow velocity. On the
-  14.0 m circle satf is a little larger, 1.051, and this too is an error of the grid (1.004, 1.004 and 1.002 with half the
-  grid size and half the time step). Because the numerical diffusion across the flow is smaller, the ratios also move toward
-  1 on the circles that are not judged (from 0.31 to 0.43 at 13.0 m and from 0.77 to 0.79 at 17.0 m).
-- The maximum volume fraction is 0.0037 in on (at 100 s) and 0.0012 in sat (at 150 s), in each case in a cell within
-  0.5 m of the inner wall. The limit of cap acts only in cells within 0.6 m of the inner wall; 4–76 cells are at the
-  limit in each output (most at 60–90 s). The excess is moved to the bed on the spot, so the deposit in front of the inner
-  wall is more concentrated than in on (19 mm in the inner ring on average and at most 60 mm in a cell, against 17 mm
-  and 22 mm in on). At the end the run prints
-  `WARNING: geomorph: susp_cmax = 0.002 moved the excess suspended sediment to the bed in 176243 cell-updates`.
+- On the judged circles of sat after 300 s, $`\alpha_U`$ is −0.31 to 0.70 and $`\beta`$ is 1.42–1.87, so $`f(\beta)`$ is
+  0.17–0.28 ($`\alpha_U`$ and $`\beta`$ are larger on the inner circles). The amount carried to the centre is 0.32–0.90
+  times that of on, smaller on the inner circles. After 300 s the concentration in the inner ring is 0.39 times that of on
+  (3.1 times that of off); the two rings within 1 m of the inner wall gain 4.3 mm and 3.1 mm (19 mm and 6 mm in on), and
+  the rings beyond 15.5 m lose 1.3–2.7 mm (Figure 2 (g)).
+- The ratio of sat is 1.051 on the 14.0 m circle, 6 % larger than in on (0.989). It is an error of the grid size. In a run
+  with half the grid size and half the time step (0.25 m, 0.025 s; not included in Run.sh) the ratios on the three circles
+  approach 1 (1.004, 1.004 and 1.002). In sat0, without the rearrangement, the ratios are 1.039, 1.030 and 1.001, and 1.011,
+  0.998 and 0.998 with half the grid size. That the excess is not an error in implementing the formula or in the time
+  integration was checked with sat0 (the $`r`$ computed with the model's formula and the $`r`$ of the check agree to within
+  0.5 % at the output times, and integrating over outputs every 1 s changes the ratio by less than 0.2 %).
+- Without the rearrangement the ratios of on0 are 1.000, 0.995 and 0.993, within 1.2 % of on. The part carried by the
+  secondary flow is not rearranged, so rearranging the part carried by the flow velocity does not change the secondary-flow
+  transport. Without the rearrangement, the numerical diffusion across the flow moves the suspended sediment gathered at the
+  centre back outward, so the ratios fall on the circles near the walls (0.31 at 13.0 m and 0.77 at 17.0 m, against 0.43 and
+  0.79 in on).
+- The maximum volume fraction is 0.0042 in on (at 100 s) and 0.0013 in sat (at 130 s), in each case in a cell within
+  0.5 m of the inner wall. The limit of cap acts only in cells within 0.6 m of the inner wall; 4–96 cells are at the
+  limit in each output (most at 60 s). The excess is moved to the bed on the spot, so the deposit in front of the inner
+  wall is more concentrated than in on (21 mm in the inner ring on average and at most 69 mm in a cell, against 19 mm
+  and 26 mm in on). At the end the run prints
+  `WARNING: geomorph: susp_cmax = 0.002 moved the excess suspended sediment to the bed in 240635 cell-updates`.
 
 ## Limitations
 
@@ -341,13 +344,13 @@ The bold columns are the judged circles, and all of them pass (criteria 1 and 2)
   XBeach); it does not represent the slower settling of dense suspensions (the Richardson–Zaki formula[^rz54]) or density
   effects. The limit acts only at the exchange with the bed (every `idt_geomorph` steps), and the volume fraction can
   exceed it during the advection of suspended sediment. In the configurations of this test the volume fraction stays
-  below 0.1 (at most 0.0037), so the 0.1 warning is not checked here. With mixed grain sizes (`f_bedmix`) the limit
+  below 0.1 (at most 0.0042), so the 0.1 warning is not checked here. With mixed grain sizes (`f_bedmix`) the limit
   cannot be used (the run stops at the start) and the warning does not appear.
 - Circles closer than 2 m to a wall are not judged (see the table in Results). Because of the steep concentration
   gradient and the treatment of the curvature at the walls, the transport near the walls is smaller than the theory: 1 m
-  from the inner wall it is 30 %.
+  from the inner wall it is 40 %.
 - The result depends on the advection scheme of suspended sediment. With first-order upwind (`f_scalar_scheme = 1`) the
-  ratio on the judged circles drops to 0.685–0.827 in on and 0.620–0.687 in ck, and criterion 1 fails (a run not
+  ratio on the judged circles drops to 0.885–0.912 in on and 0.871–0.908 in ck, and criterion 1 fails (a run not
   included in Run.sh). Numerical diffusion acts against the secondary-flow transport; use the default MUSCL
   (`f_scalar_scheme = 3`).
 - The rotating flow decays faster than bottom friction would suggest. Even without friction (a run not included in
@@ -358,7 +361,7 @@ The bold columns are the judged circles, and all of them pass (criteria 1 and 2)
   cell, with or without the secondary-flow transport. Criterion 3 therefore compares the amounts that crossed the
   circles.
 - Only one depth, one grain size and one grid on a flat bed. That the result approaches the theory on a finer grid has been
-  checked only for the two configurations with the saturation correction (sat, satf; see Results).
+  checked only for the two configurations with the saturation correction (sat, sat0; see Results).
 - It cannot be combined with mixed grain sizes (`f_bedmix`), wave-field sediment (`f_wfsed`) or nesting (`fn_nest`)
   ([sediment and landform change](../../../docs/en/users_guide/geomorph.md)).
 
@@ -392,7 +395,7 @@ There is no comparison with a reference; `Check_secsusp.py` decides pass or fail
   `sec_sat`, `susp_cmax`
 - developer.md §182 (this feature and this test), §183 (saturation in sharp bends `sec_sat` and the volume-fraction
   limit `susp_cmax`), §84.3 (secondary-flow term of bed load), §90 (correction of the velocity of suspended sediment), §255
-  (rearranging the discharges carried by the flow velocity)
+  and §262 (rearranging the discharges carried by the flow velocity)
 - [test/scalarflux](../../scalarflux/en/README.md) (rearranging the discharges, and the numerical diffusion across the flow)
 - [test/suspend](../../suspend/en/README.md) (conservation and equilibrium of suspended sediment),
   [test/bendsed](../../bendsed/en/README.md) (secondary-flow term of bed load)

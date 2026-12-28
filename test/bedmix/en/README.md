@@ -225,11 +225,11 @@ residuals of the class ledgers of the bed and of the suspended ledger. Dashed li
 | 1b | 6.4e-14 | 1e-12 |
 | 1c, 1e, 1g | 1.031131255, 0.1997635599, 1.028861155 m³, the same as the partner in the 10 printed digits; 0.194 times without effective shear, 0.998 times without partition | relative 1e-8 |
 | 1h, 1i | 0 (change in one step 9.2e-6 m), D84 = 3.8193664156 mm; at 100 s 4.2e-5 m, outflow 0.5900056 < 0.5900560 m³ | 1e-10 m, 1e-6 m |
-| 7a, 7b, 7c | 8.9e-15 m (change 0.112 m), 2.3e-17 m (largest $`h_s`$ 1.4e-3 m), 0 | 1e-10 m, 1e-12 |
-| 8a–8d | 3.6e-14 m³ (0.5163 m³ to the suspended load), 2.8e-15 m³ (outflow 0.4470 m³), the two sides of the exchange agree in the 10 printed digits, 2.2e-16 | 1e-10 m³ |
-| 8e | 1.7e-7 mm (change of Dm 0.764 mm) | 1e-5 mm |
-| 8f | 7.1e-14, 4.3e-15 m³, the exchange 0.4689734023 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
-| 8g | $`\Delta F_1`$ 0.0073, $`\Delta z`$ 1.05e-4 m, suspended inflow 0.4310 m³, residuals 4.7e-13, −1.1e-15 m³ | 0.02, 1e-3 m |
+| 7a, 7b, 7c | 8.9e-15 m (change 0.112 m), 2.6e-17 m (largest $`h_s`$ 1.4e-3 m), 0 | 1e-10 m, 1e-12 |
+| 8a–8d | 6.3e-14 m³ (0.5166 m³ to the suspended load), −8.0e-16 m³ (outflow 0.4474 m³), the two sides of the exchange agree in the 10 printed digits, 2.2e-16 | 1e-10 m³ |
+| 8e | 4.4e-6 mm (change of Dm 0.762 mm) | 1e-5 mm |
+| 8f | 8.5e-14, −3.0e-15 m³, the exchange 0.4687317281 m³ agrees on both sides to the 10 printed digits, stock 49.572 < 54.000 m³ | 1e-10 m³ |
+| 8g | $`\Delta F_1`$ 0.0073, $`\Delta z`$ 1.05e-4 m, suspended inflow 0.4310 m³, residuals 4.8e-13, 2.1e-15 m³ | 0.02, 1e-3 m |
 | 9a, 9c, 9e | 8.9e-14, 1.4e-14, 1.4e-14 m (change 4.56, 4.56, 6.00 m) | 1e-10 m |
 | 9b, 9d, 9f | residuals 3.6e-12, 8.7e-13, 2.6e-13 m³; 8 mm fraction of the talus 0.599, generation 145.328723 m³ = bedrock lowering (ratio error 7.7e-11), into the sea cells 8.610, 20.933, 69.807 m³ | 1e-10 m³ |
 | 10, 11 | 3.6e-15, 5.3e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 4.4e-11 m³, limiter does not act | 1e-10 m |
@@ -256,7 +256,7 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
   checked in shallow flow, where the factor departs from 1 (the partition itself in shallow flow is checked in
   [test/taupart](../../taupart/en/README.md)).
 - **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (3.6e-12 to 4.4e-11 m³) are larger
-  than on the channel (3.6e-14 to 1.0e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
+  than on the channel (4.3e-14 to 1.0e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
   the channel (66 to 121 m³); relative to the stock they are 3.0e-16 to 8.5e-15 in every configuration (values from the
   results).
 - **The class supply limiter acts often**: the mixed-size configurations on the types with 4 soil-free columns at the

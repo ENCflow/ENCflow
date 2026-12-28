@@ -15,6 +15,7 @@
   dt_file = 10              ! 分布の出力は 10 秒おき(港の流れ・濃度・地形の変化の図)
   dt_recrd = 0.1            ! プローブの出力は 0.1 秒おき(計測と同じ)
   fn_geoinfo = 'input_dx10/geoinfo_mov.txt'   ! 格子・地盤高・防波堤のマスク・粗度・移動床の土層厚(make_init.py)
+  fn_enc = '-'              ! ENC の設定(下の &list_enc)
   fn_initial = '-'          ! 初期条件(下の &list_initial。静水)
   fn_boundary = 'input_dx10/boundary_mov.txt' ! 西の枠の列に沖の計測点 H2 の水位(移動床実験)を与える
   fn_record = 'input_dx10/record.txt'         ! 水位計の位置のプローブ(probes.csv で重みをつけて平均)
@@ -27,6 +28,11 @@
   f_out_v = 1               ! 流速 v(南向きが正)
   f_out_z = 1               ! 地盤高 Z(地形変化 = Z − Z0000)
   f_out_hs = 1              ! 浮遊砂の柱状量 Hs(体積濃度 = Hs / (H + Hs))
+/
+
+&list_enc
+  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
+                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
 /
 
 &list_initial

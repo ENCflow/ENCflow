@@ -162,13 +162,13 @@ cliff-face zones. (f) Relief ratios. Grey is the pass range; open markers are vi
 
 | Quantity | Configuration c (consolidated) | Configuration l (unconsolidated) | Check |
 |---|---:|---:|---|
-| (1)(2) ratio of the relief index (columns 11–13 of the initial cliff-face zone) | 1.243 | 0.980 | pass (≥ 1.15, ≤ 1.05) |
+| (1)(2) ratio of the relief index (columns 11–13 of the initial cliff-face zone) | 1.243 | 0.985 | pass (≥ 1.15, ≤ 1.05) |
 | (3) $`\max\lvert\Delta z\rvert`$ in the plateau interior | 0.0000 m | 0.0000 m | pass |
 | (4) minimum of $`z - (z_0 - 1.3\ \mathrm{m})`$ | 0.0000 m | −0.0001 m | pass (≥ −0.0001 m) |
-| ratio on the zone columns of each time (final columns: c 11–13, l 10–12) | 1.243 | 0.774 | none |
+| ratio on the zone columns of each time (final columns: c 11–13, l 10–12) | 1.243 | 0.775 | none |
 | ratio of the spread of the edge position (elevations 2.0, 4.5, 7.0 m) | 1.38, 1.33, 1.13 | 0.99, 1.00, 1.05 | none |
-| sediment exported from the system (f_splash, solid) | 97.73 m³ | 8.11 m³ | none |
-| sediment left as mixture below the cliff (solid) | 0 | 342.54 m³ | none |
+| sediment exported from the system (f_splash, solid) | 97.73 m³ | 8.18 m³ | none |
+| sediment left as mixture below the cliff (solid) | 0 | 411.12 m³ | none |
 
 The ratios are computed by `Fig.py` with the same formula as `Check_contrast.py` (Check prints them with 2 digits,
 ×1.24 and ×0.98). The rows not in the checks are computed by `Fig.py` from the same output and `state.dat`; the
@@ -184,25 +184,25 @@ exported sediment is the report printed to standard error at the end of the run 
   thickness × specific yield is 0), so it flows to the cells just below them and water appears on the surface (2–4.7 mm
   at the end; h_max in Log.txt peaks at 6.6 mm at 10 min, and S_surf prints as 0.0000).
 - **Configuration l.** The soil layer of the 56° cliff is steeper than $`\phi_s`$ = 35° and fails (the minimum safety
-  factor over the run in the report at the end of the run is 0.17); column 12 in all rows but one, and columns 10, 11
-  and 13 in some rows, go down by 1.3 m to the bedrock (the other rows of column 11 and the one row of column 12 carry
-  up to 15 mm of failed sediment). The bedrock surface is parallel to the initial ground, so the standard deviation of
-  columns 11 and 12 stays almost at the initial value, at 1.008 and 1.007 m, and since f_splash does not erode bedrock,
+  factor over the run in the report at the end of the run is 0.17); column 12 in all rows, and columns 10, 11
+  and 13 in some rows, go down by 1.3 m to the bedrock (the other rows of column 11 carry
+  up to 6 mm of failed sediment). The bedrock surface is parallel to the initial ground, so the standard deviation of
+  columns 11 and 12 stays at the initial value of 1.007 m, and since f_splash does not erode bedrock,
   no valleys grow. Most of the soil layer of the cliff fails at the first terrain update (1 s), so hardly any soil is
   left for f_splash to erode, and the export from the system is less than a tenth of that of configuration c.
-- The index of configuration l on the columns of the initial cliff-face zone is 0.980 times: the relief does not grow
-  (the decrease is that of column 13, 0.930 → 0.869 m). The spread of the position of the cliff edge is also 0.99–1.05
+- The index of configuration l on the columns of the initial cliff-face zone is 0.985 times: the relief does not grow
+  (the decrease is that of column 13, 0.930 → 0.884 m). The spread of the position of the cliff edge is also 0.99–1.05
   times the initial one: the cliff does not become flat but retreats with the shape of the initial perturbation. The
   contrast "no valleys grow" holds, but "the relief decreases" cannot be claimed.
-- On the zone columns of each time, the ratio of configuration l falls to 0.774. The soil layer fails and lowers the
+- On the zone columns of each time, the ratio of configuration l falls to 0.775. The soil layer fails and lowers the
   mean elevation of the columns by 1.2–1.3 m, which shifts the cliff-face zone by one column from 11–13 to 10–12 (column 13
   drops out when its mean falls below 0.5 m, and column 10 at the edge of the plateau comes in when its mean falls
   below 8.5 m); the relief does not decrease. The checks avoid this shift by taking the columns of the initial
   cliff-face zone.
 - Most of the sediment that failed in configuration l is still left below the cliff as mixture at the end (cell centres
-  x = 25–31 m; sediment in the flow $`h_s`$ up to 2.08 m). The deposition returned to the bed is 4.6 m³ (including
-  pores) at x = 27–31 m. On the flat below the cliff, 3 cells have also lost their soil layer down to the bedrock (lowest
-  elevation −1.30 m). The solid budget closes as bed loss 350.65 m³ = mixture 342.54 m³ + exported 8.11 m³
+  x = 25–31 m; sediment in the flow $`h_s`$ up to 2.21 m). The deposition returned to the bed is 11.4 m³ (including
+  pores) at x = 27–31 m. On the flat below the cliff, 4 cells have also lost their soil layer down to the bedrock (lowest
+  elevation −1.30 m). The solid budget closes as bed loss 419.30 m³ = mixture 411.12 m³ + exported 8.18 m³
   (configuration c: bed loss 97.73 m³ = exported).
 - In both configurations, no cell of the final state has a negative soil thickness or groundwater storage, and the
   bedrock surface z − s_d is unchanged (within 1e-12 m). In a cell whose soil layer a slope failure fluidized in the same
@@ -236,8 +236,8 @@ exported sediment is the report printed to standard error at the end of the run 
   cells changed (developer.md §93). That comparison was made with the code before developer.md §101 changed the
   treatment of 2, and it has not been confirmed with the current code.
 - The collapse and flow of configuration l are sensitive to rounding. With an `-Ofast` build (`OPT = fast` in
-  `make.inc`), the sediment left as mixture below the cliff is 316.84 m³ (342.54 m³ with the default build), the sediment
-  exported from the system 8.22 m³ (8.11 m³) and the deposition returned to the bed 16.6 m³ (4.6 m³). The criteria pass
+  `make.inc`), the sediment left as mixture below the cliff is 405.06 m³ (411.12 m³ with the default build), the sediment
+  exported from the system 8.17 m³ (8.18 m³) and the deposition returned to the bed 8.2 m³ (11.4 m³). The criteria pass
   with both builds, and the values of configuration c in the table do not change.
 
 ## How to run

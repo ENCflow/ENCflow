@@ -353,9 +353,9 @@ snow is fixed into the terrain by f_dbstop. Panel (b) summarizes the setup below
   11 % too small for a flow 8 cells wide, with a spread of 3 % over the flow directions (it approaches the exact
   solution as the grid is refined). In valleys with a flat floor and steep walls, and in valleys where the flow
   is a few cells wide or less, keep the default 3 (with 0 the passage width of the rows touching the valley walls
-  is not handed back; in the debris-flow example debris_fan the sediment reaching the fan decreases by 7 to 9 %
-  on the 5 m grid and by more on coarser grids, and on a grid coarser than the valley floor the flow cannot run
-  down the valley).
+  is not handed back; in the debris-flow example debris_fan the sediment reaching the fan decreases by 8 to 11 %
+  on the 5 m grid and by 30 % on the 20 m grid, where the floor is 1.5 cells wide, and on a grid coarser than the
+  valley floor the flow cannot run down the valley).
 - **What it cannot do (honest limits)**: (1) powder-snow
   avalanches are out of scope (an air suspension - outside the
   shallow-water approximation), (2) release is not predicted (the
@@ -381,7 +381,7 @@ snow is fixed into the terrain by f_dbstop. Panel (b) summarizes the setup below
   (6) are in the example
   [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md).
 - A verified example is [test/avalanche](../../../test/avalanche/en/README.md)
-  (release → entrained solids grow to 1.97 times the released solids → stopping on the flat;
+  (release → entrained solids grow to 1.99 times the released solids → stopping on the flat;
   solid ledger at machine precision; for a sheet released at once on a uniform slope, the velocity and flow
   depth with the velocity-proportional law, Hungr's law, the minimum flow depth, and with and without the
   momentum switch are within 0.5 % of the solutions of the ordinary differential equations). The Voellmy steady uniform-flow

@@ -300,7 +300,7 @@ to saturate are not drawn; open markers are outside the judged range, and ▲▼
 - The deviations of the cells not judged are large.
   - Cells near the top of the saturated zone are reached first by the change spreading from the divide and saturate later
     than $`T_v`$ (+34 % at cell 14 of case 1, +26 % at cell 25 of case 4, +18 % at cell 32 of case 3).
-  - Cell 39 next to the stream deviates by −3.7 to −4.6 % (cases 1, 3, 4), and cell 40 by +11 to +12 % (cases 3 and 4).
+  - Cell 39 next to the stream deviates by −3.7 to −4.6 % (cases 1, 3, 4), and cell 40 by +3.1 % (case 1) and +11 to +12 % (cases 3 and 4).
 - The deviation of the steady water table decreases from −9.9e-4 at the divide cell as $`1/i`$ downslope (Figure 2 (d)). This
   is the output-timing difference of the theory: the output storage in cells 1–9 agrees with $`s_y g i \Delta - r\Delta t`$
   within a relative 1e-6 (within 5e-8 except in case 1, the level of float32 rounding). With K halved (case 4) it is −4.9e-4.

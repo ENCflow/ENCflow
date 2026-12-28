@@ -146,10 +146,10 @@ Right: where the timber is after 4 hours (1000 m³).
 
 | Case | Timber floats away | Timber starts entering the town | Maximum timber in the town | Reach (share of the town / farthest point) | Left in the town after 4 hours | Left in the yard area and harbour | Carried offshore |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Ise Bay typhoon type | 65-105 min | 70 min | 44,139 m³ | 94 % / x 1,165 m | 44,139 m³ | 14,477 m³ | 0 |
-| Release delayed | 115-160 min | 120 min | 13,690 m³ | 37 % / x 685 m | 13,690 m³ | 44,058 m³ | 0 |
-| Timber yard moved away | 65-125 min | 130 min | 11,094 m³ | 30 % / x 635 m | 11,094 m³ | 46,714 m³ | 388 m³ |
-| Seawall +4 m, gate left open | 65-105 min | 70 min | 34,158 m³ | 95 % / x 1,165 m | 34,151 m³ | 25,845 m³ | 0 |
+| Ise Bay typhoon type | 65-105 min | 70 min | 44,245 m³ | 93 % / x 1,165 m | 44,245 m³ | 14,420 m³ | 0 |
+| Release delayed | 115-160 min | 120 min | 13,690 m³ | 37 % / x 675 m | 13,690 m³ | 44,056 m³ | 0 |
+| Timber yard moved away | 65-125 min | 130 min | 11,121 m³ | 30 % / x 625 m | 11,121 m³ | 47,046 m³ | 1 m³ |
+| Seawall +4 m, gate left open | 65-105 min | 70 min | 34,244 m³ | 95 % / x 1,165 m | 34,235 m³ | 25,760 m³ | 0 |
 
 There is 60,000 m³ of timber in total. The rest is on the seawall (4-2,300 m³).
 
@@ -158,7 +158,7 @@ There is 60,000 m³ of timber in total. The rest is on the seawall (4-2,300 m³)
   Water flows into the town through the opening while the surge rises, and over the whole length
   of the seawall from 78 minutes; timber enters the town from 70 minutes. At the surge peak
   (+3.5 m) the town fills and the flow stops, and the timber stops there. 44,000 m³ (74 %) stays
-  in the town, and the timber reaches 94 % of the town, as far as x = 1,165 m near the east end.
+  in the town, and the timber reaches 93 % of the town, as far as x = 1,165 m near the east end.
 - **Delaying the release cuts the timber entering the town to a third**: if the timber is held
   until the water exceeds +2.5 m, it floats away at 115-160 minutes. By then the town is already
   deep under water and little water flows in, so only 14,000 m³ of timber enters the town and it
@@ -168,7 +168,7 @@ There is 60,000 m³ of timber in total. The rest is on the seawall (4-2,300 m³)
   type with the same setting.
 - **Moving the timber yard away also cuts the timber entering the town to a quarter**: timber
   starts to float away at the same 65 minutes, but it takes time to cross the harbour and reach
-  the seawall, and it starts entering the town only at 130 minutes. 11,000 m³ (18 %) enters the
+  the seawall, and it starts entering the town only at 130 minutes. 11,000 m³ (19 %) enters the
   town, and most of the timber stops in the water in front of the seawall.
 - **Raising the seawall does not keep the timber out if the gate is left open**: the surge does
   not overtop the +4 m seawall, but the town floods through the 120 m opening (maximum depth
@@ -250,9 +250,9 @@ the town, and "afloat seaward" is the timber afloat seaward of the town.
 
 | Case | Maximum timber in the town | Reach (share of the town) | Left in the town after 4 hours (stopped + floating) | Afloat in the harbour and yard area | Carried offshore |
 |---|---:|---:|---:|---:|---:|
-| Main (Ise Bay type) | 44,139 m³ | 94 % | 44,139 m³ | 0 | 0 |
-| Does not stop in slow flow | 56,315 m³ | 97 % | 3,304 m³ | 45,926 m³ | 1,720 m³ |
-| Stopped timber floats off again | 59,139 m³ | 95 % | 3,495 m³ | 38,950 m³ | 1,589 m³ |
+| Main (Ise Bay type) | 44,245 m³ | 93 % | 44,245 m³ | 0 | 0 |
+| Does not stop in slow flow | 56,367 m³ | 97 % | 3,275 m³ | 46,129 m³ | 1,570 m³ |
+| Stopped timber floats off again | 59,156 m³ | 94 % | 3,459 m³ | 39,388 m³ | 1,453 m³ |
 
 - **The reach does not depend on the stopping rules**: in every case, 44,000-59,000 m³ is in the
   town at some point, and the timber reaches more than 90 % of the town.

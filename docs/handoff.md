@@ -100,6 +100,7 @@
 - [00an](handoff/00an.md) 例題 examples/coarse_channel(2026-11-26 作成。粗い格子で川を表す表し方と通水の精度の系統的な確かめ)の残り
 - [00ap](handoff/00ap.md) 塩分を水質の物質として追う追加(水平の混合・析出と溶解・海から入る水の濃度・蒸発散の時系列入力)と、時間の圧縮(2026-11-28。developer.md §145)の残り
 - [00aq](handoff/00aq.md) 淡塩2層の塩水の台帳 salt.csv・構造物による塩水層の転送 f_salt_struct・底層重力流の受け側の上限(2026-11-28。developer.md §146)の残り
+- [00ed](handoff/00ed.md) 沖の海域マスクとの間に、底を這う塩水の流れ(重力流)を立てるか(2026-12-28。利用者の判断待ち。developer.md §262.6)
 - [00as](handoff/00as.md) 例題 examples/toce_urban(2026-11-28 作成。Toce 川模型の市街地の洪水実験と格子の大きさ・向きへの依存)の残り
 - [00at](handoff/00at.md) 家屋の空隙率の連続式(2026-11-28 に辺の流量へ辺の通過率を掛ける修正をした。developer.md §148)の残り
 - [00au](handoff/00au.md) 淡水レンズの検定・例題(2026-11-30 作成。developer.md §149)の残り
@@ -144,8 +145,8 @@
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §248.7)
 - [00du](handoff/00du.md) 移流項: 斜めのエッジの側方面の新しい数え方(f_advection_diagonal = 1)に残っている弱点と、既定にするときに要る作業(2026-12-26。選択肢としては実装済み。既定は 0 のままと決めた = §259.11。developer.md §251・§252・§259)
+- [00ea](handoff/00ea.md) 既定を変える前の設定(`f_scalar_flux = 0`)で計算した例題 7 件の計算し直し(2026-12-27。developer.md §262.6)
 - [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
-- [00dv](handoff/00dv.md) 物質を運ぶ流量の組み替え(f_scalar_flux = 1)を既定にするか(2026-12-26。利用者の判断待ち。developer.md §255.7)
 - [00eb](handoff/00eb.md) 自由流出の辺の面に、掃流砂の河床勾配の項を入れるか(2026-12-27。利用者の判断待ち。developer.md §152.12)
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…

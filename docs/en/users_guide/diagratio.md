@@ -168,9 +168,11 @@ $`D_\perp = [(1 - d)F(\varphi) + d\sqrt2\,F(\varphi - 45°)]\,u\Delta`$
 ($`F`$ is the coefficient of four-neighbour first-order upwind and $`\varphi`$ the flow
 direction), which reproduces the table measured at $`d = 0.586`$. The largest and smallest
 values over the flow directions are 0.146–0.312 (a factor of 2.1) at 0.586, 0.167–0.269
-(1.6) at 1/3 and 0.207–0.271 (1.3) at 0.414 (panel (d)). With the default for surface
-scalars (link-wise MUSCL) this leading term vanishes, so the effect on the results of the
-shallow water flow is small.
+(1.6) at 1/3 and 0.207–0.271 (1.3) at 0.414 (panel (d)). All of them hold when the quantity is
+carried by the discharges of the water as they are. With the default for surface scalars, the
+link-wise MUSCL removes this leading term and the rearranged carrying discharge
+([the same page, §3.5](diagonal_diffusion.md#scalar-flux)) reduces the part across the flow
+further, so the effect on the results of the shallow water flow is small.
 
 <a id="processes"></a>
 

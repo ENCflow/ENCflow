@@ -735,7 +735,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_advection_diagonal | 0 | how the water passing the lateral faces of diagonal edges is counted (§8.1). 0: the mean of the diagonal links that cross the face; 1: split over the control volumes of the parallel edges. 1 can be used only with `f_advection_scheme` 2 or 3 and `f_govequation = 0` | **method** 1 greatly reduces the lag of strong bores oblique to the grid and the spurious flow along their front ([test/obliquebore](../../../test/obliquebore/en/README.md)). The default is 0 because 1 changes the results of almost every computation and makes some of them worse (§8.1). ENCflow's own |
 | f_inflow_edge | 0 | treatment of the edges touching the outer cells of an inflow section (0: the advection terms of all touching edges are zero; 1 and 2 in §8.1) | **method** the discharge of the outer cells is not consistent as a face flux of the control volume (§4.4.1; [test/inflowadv](../../../test/inflowadv/en/README.md)) |
 | limiter $`\psi`$ (fixed) | van Leer | flux limiter of scheme 3 | **literature value** van Leer[^vanleer79]; inside Sweby's TVD region (§4.3)[^sweby84] |
-| f_scalar_flux | 0 | share of the discharge that carries the scalars (0: the water discharge as it is, 1: rearranged into the links along the flow) | **method** the distribution is that of the N scheme of numerical analysis, the procedure ENCflow's own ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The lateral numerical diffusion agrees with the theory in [test/scalarflux](../../../test/scalarflux/en/README.md) |
+| f_scalar_flux | -1 (auto) | share of the discharge that carries the scalars (0: the water discharge as it is, 1: rearranged into the links along the flow, -1: 1 on grids with diagonal links and 0 on four-neighbour grids) | **method** the distribution is that of the N scheme of numerical analysis, the procedure ENCflow's own ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The lateral numerical diffusion agrees with the theory in [test/scalarflux](../../../test/scalarflux/en/README.md) |
 | f_scalar_scheme | 3 | face value of the scalar transport (suspended sediment, water quality, saline layer, driftwood, building debris) (1: first-order upwind, 3: link-wise MUSCL) | **verification case** measured numerical diffusion in [test/tracer](../../../test/tracer/en/README.md) (longitudinal D 1/5–1/14, lateral Dy 1/14; §7). First order is not the default because its numerical diffusion is proportional to the grid spacing |
 
 ## 6. Verification cases
@@ -802,16 +802,19 @@ concentration-dependent rheology of debris flows, water-quality peaks)
 give higher peaks than with first-order upwind. When using calibrated values
 fitted with the smeared first-order concentration field, see §8.2.
 
-Besides the face value, the share of the discharge can be chosen. `f_scalar_flux = 1`
-(default 0) rearranges the discharge that carries the scalars into the links
-along the flow without changing the water budget. Where the concentration has a
-step across the flow (the edges of a trench, for example), lateral numerical
-diffusion remains even with MUSCL; with the rearrangement it is zero in flows
-along an axis and at 45°. Use it in computations where suspended sediment moves
-the bed ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
+The runs of the table above carry the scalars with the discharge of the water
+computation as it is (`f_scalar_flux = 0`), in order to show the effect of the face
+value alone. The default computation rearranges the discharge that carries the
+scalars into the links along the flow without changing the water budget
+(`f_scalar_flux = 1`). Where the concentration has a step across the flow (the
+edges of a trench or a plume), lateral numerical diffusion remains even with
+MUSCL; with the rearrangement it is zero in flows along an axis and at 45°. If a
+computation needs the natural mixing across the flow, give it with the
+dispersion coefficients
+([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
 
 Neither setting acts on the transport with the groundwater (it stays first-order
-upwind; design and verification in developer.md §78 and §255).
+upwind; design and verification in developer.md §78, §255 and §262).
 
 ## 8. Values other than the defaults
 
@@ -973,6 +976,7 @@ adjustment (`f_opening_dynamic`) is in §7 of [The cap on the edge depth toward 
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-28 | by default, the discharge that carries the scalars is rearranged into the links along the flow (`f_scalar_flux` 0 → -1; §7) | suspended sediment, water quality, the salt layer, driftwood, debris and the sediment of debris flows. The extra mixing across the flow decreases: plumes become narrower, peaks higher, and the deep strips one cell wide along the flow disappear from beds that move with suspended sediment ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). Less salt water enters from the offshore sea mask as well (the tip of the salt wedge in the example [estuary_barrage](../../../examples/estuary_barrage/en/README.md) moves from 2.3–2.7 to 1.0–1.8 km from the mouth). The gullies cut by hillslope erosion are spaced 20–30 % wider (result 4 of the example [badland_storm](../../../examples/badland_storm/en/README.md)). The flow of the water changes only through the moved bed, the deposits and the weight of the salt water. Runs without surface scalars do not change. Dispersion and sediment transport coefficients fitted to measurements need a new calibration | `f_scalar_flux = 0` | §262 |
 | 2026-12-27 | the weights of `f_advection_diagonal = 1` for water that only passes through ($`\chi_p`$ and $`\chi_e`$ of §8.1) were corrected. Before, only the side of the partner edge had a weight, the ratio without the fourth power. The side of this edge now has one too, and both are also applied on lateral Neumann boundary faces | only runs that specify `f_advection_diagonal = 1` (results of the default 0 do not change). The extra backwater by corner cells at bends and by pools beside one-cell-wide channels shrinks (in the configuration of [test/stairbank](../../../test/stairbank/en/README.md), the largest excess over the depth of the channel between walls goes from 6.5 to 5.2 m). The errors of bores and hydraulic jumps oblique to the grid change by 0.4 % or less. On a dry bed with little friction, a front advances 1 to 2 % less far | | §259 |
 | 2026-12-27 | on cells that are not square (Δx ≠ Δy), the rules that compare the discharges and widths of links (θ_l of §4.4.2, the degree of pulling f and c_l of §4.4.3, and ω_o of §4.4.4) remove the differences between directions, such as that of the passage width | runs with Δx ≠ Δy in which water flows obliquely to the long side (results on square cells do not change). The extra resistance disappears: before, a uniform flow over a flat bed without friction (depth 1 m, velocity 1 m/s, cells with a long side of 10 m) slowed down within 50 s by up to 5 % (aspect ratio 2) and 6 % (aspect ratio 4). The largest lag of the bore of a circular dam break on cells with an aspect ratio of 4 falls from 6.0 % to 3.2 % ([test/rectcell](../../../test/rectcell/en/README.md)). Runs whose roughness was fitted to a water level or a discharge need to be fitted again | | §257 |
 | 2026-12-25 | on cells that are not square (Δx ≠ Δy), the flux across the lateral faces of diagonal edges and the weights of the two parallel links follow the aspect ratio of the cells (§4.2; `f_advection_scheme` 2 and 3) | runs with Δx ≠ Δy in which the velocity varies from place to place (results on square cells do not change). On cells long along the flow, bores no longer lag (for an aspect ratio of 4, the error of the distance travelled in 20 s goes from −13 % to −1 %; [test/rectcell](../../../test/rectcell/en/README.md)). In a river whose bed slopes gently across the channel, the extra resistance shrinks and the water level falls. In a channel with steep sloping banks, the part that used to cancel the extra resistance of the banks (§4.4.5) is gone and the discharge falls. Runs whose roughness was fitted to a water level or a discharge need to be fitted again | | §246 |

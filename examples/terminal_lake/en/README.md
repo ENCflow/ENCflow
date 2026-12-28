@@ -127,7 +127,7 @@ of 7.3 m and 57 km² by year 24 (the same in every case).
 
 | Mean concentration of the lake water (g/L) | Year 4 | Year 8 | Year 12 | Year 13 | Year 16 | Year 24 |
 |---|---:|---:|---:|---:|---:|---:|
-| No mixing | 26 | 18 | 1.6 | 35 | 20 | 14 |
+| No mixing | 26 | 19 | 1.6 | 35 | 20 | 14 |
 | Mixing | 35 | 620 | 1070 | 57 | 22 | 14 |
 | Mixing + solubility | 35 | 359 | 117 | 57 | 22 | 14 |
 | Mixing + solubility + slowly dissolving precipitate | 35 | 359 | 117 | 18 | 18 | 14 |
@@ -159,7 +159,7 @@ of 7.3 m and 57 km² by year 24 (the same in every case).
   capped near saturation at 2.3 g/L, and the precipitate takes 9-10 years to dissolve (the
   dissolved share is 27 % in year 13, 70 % in year 16 and 96 % in year 20).
 - The mass balance (lake water + precipitate = initial amount + load of the inflow) closes within
-  a relative 1e-8 in every case.
+  a relative 2e-8 in every case.
 
 ### Check of the compression factor
 

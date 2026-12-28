@@ -646,25 +646,15 @@ with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). 
 correction `sec_sat = 1` ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)) weakens r. It is
 verified by [test/secsusp](../../../test/secsusp/en/README.md).
 
-**In computations where suspended sediment moves the bed, use `f_scalar_flux = 1` in `&list_enc`** (the default is 0). By default
-the transport mixes the sediment with the neighbouring rows, so where the depth has a step across the flow, such as at the edge of a
-trench or a channel, strips one cell wide along the flow are scoured deeper than they should be, with rows of deposits on both sides.
-A finer grid does not remove them ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). `f_scalar_flux = 1`
-gathers only the discharge that carries the sand into the links along the flow and suppresses this mixing. The water computation does
-not change. Usage and limits are in [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux).
-
-```
-&list_sysparam
-  fn_enc = '-'                  ! read &list_enc in this input file
-/
-&list_enc
-  f_scalar_flux = 1
-/
-```
-
-With this setting almost no mixing across the flow is left in the computation. Where the mixing by the turbulence of a river matters
-(rivers with cells of a few metres, the edges of sandbars and vegetation), give it with `susp_disp_t`
-([explanation](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)).
+**If a computation needs the mixing of the suspended sediment across the flow, give it with `susp_disp_t`**
+([explanation](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)). The default computation rearranges the discharge
+that carries the sand into the links along the flow (`f_scalar_flux` in `&list_enc`;
+[§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)) and contains almost no mixing across it. Where the mixing
+by the turbulence of a river matters (rivers with cells of a few metres, the edges of sandbars and vegetation), the sand does not spread
+sideways unless you give it. Without the rearrangement (`f_scalar_flux = 0`), an error of the grid mixes the sand with the neighbouring
+rows: where the depth has a step across the flow, such as at the edge of a trench or a channel, strips one cell wide along the flow are
+scoured deeper than they should be, and a finer grid does not remove them
+([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)).
 
 The model assumes a dilute concentration of suspended sediment; the slower settling and the density effects of dense
 suspensions are not included. If the volume fraction hs/(h + hs) before the exchange with the bed exceeds 0.1 in any cell
@@ -765,10 +755,12 @@ entrainment of f_suspend; settling is excluded) is distributed to the neighbouri
 Gaussian kernel of standard deviation ℓ_w before it is subtracted from `z` and `sd` (the total
 solid volume is conserved; the suspended sediment `hs` enters the source cell). Resolving the
 kernel needs Δx ≤ ℓ_w/2. The grid dependence is only partly removed: in result 5 of
-[examples/badland_storm](../../../examples/badland_storm/en/README.md) the spacing of the relief
-approaches 7.9 / 7.0 m at Δx = 1 m and 0.5 m, while the relief, the mean lowering and the maximum
-incision differ by 20-30 % (the concentration into one-cell channels disappears and the dense
-gully network vanishes; equation in the [supplement](sediment.md#5-hillslope-erosion-f_wash),
+[examples/badland_storm](../../../examples/badland_storm/en/README.md) the concentration into
+one-cell channels disappears, the dense gully network vanishes and the difference in mean lowering
+between Δx = 1 m and 0.5 m falls from 31 % to 16 %, but the maximum incision still differs by 30 %. The
+detachment depth is subtracted whatever the height of the receiving cell and even where water has
+ponded, so on a fine grid low cells next to the sea can be cut below the sea level (Δx = 0.5 m in
+the same example; equation in the [supplement](sediment.md#5-hillslope-erosion-f_wash),
 developer.md §84.16). Where the receiving soil
 is insufficient, the shortfall is discarded as bedrock exposure and reported at the end as
 "wet_lw spreading: solid volume lost to bedrock floor" (0 means strict conservation).
@@ -1892,7 +1884,7 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   ([Limestone dissolution](#limestone-dissolution-f_dissol)), and the uphill-step cap `fluv_stepcap` treats a diagonal
   edge as a step at 1/√2 of the slope of an axis edge ([explanation §3](sediment.md#bed-update-exner-equation)). For the
   runout and deposits of debris flows, with 8 neighbours the differences among grids of 10 to 2.5 m and three valley
-  orientations stay within ±8 % of the reference, and with 4 neighbours the difference due to the valley orientation is
+  orientations stay within ±10 % of the reference, and with 4 neighbours the difference due to the valley orientation is
   more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
@@ -1902,13 +1894,13 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   edges of a channel); its bias is about 2 times that of the default in an oblique river and about 10 times in a river along
   the grid ([Bedload](#bedload-f_fluvial), "Distribution of the bed load over the 8 directions").
 - **An underwater channel that gathers the flow is dug narrower and deeper than in reality**: a cell that has been dug deeper
-  draws more flow and is dug faster. There are three reasons why the channel does not widen, and settings remove two of them. The first
-  is an error of the computation: the transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the
-  edge of the channel are dug too deep (removed by `f_scalar_flux = 1`;
-  [effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The second is that the entrainment of the Itakura-Kishi
-  formula (`f_esform = 2`) becomes zero below a certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of
-  0.25 mm and the roughness of the grains): once the flow gathers in the channel, the cells beside it are no longer eroded (removed by
-  `f_esform = 4`). The third is that the lateral erosion of underwater slopes is not solved, and there is no setting for it. The slope
+  draws more flow and is dug faster. There are three reasons why the channel does not widen: two depend on the settings and one is a
+  process that is not solved. The first is that the entrainment of the Itakura-Kishi formula (`f_esform = 2`) becomes zero below a
+  certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of 0.25 mm and the roughness of the grains): once the
+  flow gathers in the channel, the cells beside it are no longer eroded (removed by `f_esform = 4`). The second is that, in computations
+  with `f_scalar_flux = 0`, an error that mixes the sand with the neighbouring rows digs the rows at the edge of the channel too deep
+  (suppressed in the default computation; [effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The third is that
+  the lateral erosion of underwater slopes is not solved, and there is no setting for it. The slope
   correction `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
   ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
   the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In

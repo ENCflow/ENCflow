@@ -75,7 +75,7 @@ The mechanisms at work in this example and the settings that carry them:
 | Salt water seeps through the bed, groundwater seeps out | Infiltration through the bed (Green-Ampt) takes the bottom salt water touching the bed first. Water overflowing the aquifer leaves from the upper fresh water first. Infiltration when the river level is above the bank groundwater at high tide, seepage when below at low tide | `f_salt_exch = 1` (default), `f_gwvertical = 2` |
 | Infiltrated salt water spreads in the ground | Salt water in the aquifer is at the bottom (denser, it sinks) and flows sideways driven by the density difference and the groundwater gradient | `f_salt_gw = 1`, `f_gwlateral = 1` |
 | Seawater intrudes underground from the coast | The aquifer under the sea is filled with salt water and flows landward from below the sea floor | `fn_salt_hgs0` |
-| Subsurface salt water passes under the barrage | The aquifer is continuous at the barrage too (no special setting needed) | — |
+| The aquifer is continuous under the barrage | The aquifer is continuous at the barrage too (no special setting needed). Whether salt water passes under the barrage depends on the difference in groundwater head between its two sides | — |
 | Clogging of the river bed (comparison cases) | River-bed exchange capacity: the infiltration capacity of river cells is replaced by k_bed, and the aquifer flow between the river and the banks is throttled by the same cap (salt water too) | `f_gwbed = 1`, `fn_rw` (river mask) |
 
 Turning off the exchange between the bed and the ground (row 4;
@@ -169,7 +169,9 @@ layer in the river, light blue = fresh water in the river.
 
 Cross-section across the river after 20 days (no barrage, 1.5 km from the
 mouth). With an open bed the salt water spreads along the bottom of the bank
-aquifer; with a clogged bed it stays right below the river.
+aquifer; with a clogged bed it stays right below the river. At this time the tip of
+the wedge is 1.2 km from the mouth, and the river water in the section is all fresh
+(the tip moves back and forth between 1.0 and 1.8 km with the tide).
 
 ![Time series](figs/series.png)
 
@@ -182,61 +184,71 @@ phase. Grey = the preliminary flood-and-rain stage.
 
 | Case | Salt in the aquifer (10³ m³) | Distance of the salt front below the bed (fraction 0.5) from the mouth (km) | Salt fraction below the bed upstream of the barrage site | Salt fraction within 80 m of the banks in the same reach | Wedge tip (last 2 days, km from mouth) | Bottom salt in the river (mean over the last 2 days, 10³ m³) |
 |---|---:|---:|---:|---:|---:|---:|
-| No barrage, no exchange | 82 | — (coast only) | 0.002 | 0.001 | 2.40–2.76 | 500 |
-| No barrage | 1,332 | 2.88 | 0.960 | 0.470 | 2.28–2.68 | 479 |
-| No barrage, seepage by mixing ratio | 1,302 | 2.92 | 0.940 | 0.458 | 2.32–2.72 | 487 |
-| Barrage, no exchange | 88 | — (coast only) | 0.002 | 0.001 | 0.48 (barrage) | 145 |
-| Barrage | 313 | 0.48 (barrage) | 0.031 | 0.015 | 0.48 (barrage) | 144 |
-| Barrage, seepage by mixing ratio | 274 | 0.48 (barrage) | 0.017 | 0.008 | 0.48 (barrage) | 146 |
-| No barrage, clogged river bed | 457 | 2.64 | 0.841 | 0.000 | 2.32–2.72 | 491 |
-| Barrage, clogged river bed | 130 | 0.48 (barrage) | 0.012 | 0.000 | 0.48 (barrage) | 148 |
+| No barrage, no exchange | 67 | — (coast only) | 0.000 | 0.000 | 0.88–1.72 | 169 |
+| No barrage | 834 | 1.68 | 0.480 | 0.202 | 1.00–1.76 | 187 |
+| No barrage, seepage by mixing ratio | 560 | 1.40 | 0.286 | 0.121 | 0.88–1.64 | 154 |
+| Barrage, no exchange | 59 | — (coast only) | 0.000 | 0.000 | 0.48 (barrage) | 80 |
+| Barrage | 252 | 0.48 (barrage) | 0.000 | 0.000 | 0.48 (barrage) | 74 |
+| Barrage, seepage by mixing ratio | 178 | 0.44 | 0.000 | 0.000 | 0.48 (barrage) | 71 |
+| No barrage, clogged river bed | 360 | 1.48 | 0.371 | 0.000 | 0.92–1.72 | 172 |
+| Barrage, clogged river bed | 220 | 0.48 (barrage) | 0.019 | 0.000 | 0.48 (barrage) | 76 |
 
 (The table is printed by `python3 plot_results.py`.)
 
-- **Salt wedge**: without a barrage the wedge travels 2.3–2.7 km from the
-  mouth (80–90 % of the 3 km river) and moves back and forth
+- **Salt wedge**: without a barrage the wedge travels 1.0–1.8 km from the
+  mouth (30–60 % of the 3 km river) and moves back and forth
   with the tide. With the barrage it stops just downstream of the barrage
   (overflow goes downstream only, and the bottom salt water does not reach the
   crest).
 - **Salinization not via the river**: with the exchange of salt water between
   the bed / ground surface and the aquifer turned off (no exchange), the salt in
   the aquifer is only what intrudes underground from the coast, and it hardly
-  changes with the barrage (82 / 88 ×10³ m³).
-- **Salinization via the river**: with the exchange, 1,332 ×10³ m³ without the
-  barrage and 313 ×10³ m³ with it (still increasing on day 20). Without the
+  changes with the barrage (67 / 59 ×10³ m³).
+- **Salinization via the river**: with the exchange, 834 ×10³ m³ without the
+  barrage and 252 ×10³ m³ with it. Over the last 5 days it grows by 31 ×10³ m³
+  a day without the barrage and by 3 ×10³ m³ a day with it. Without the
   barrage the aquifer below the bed covered by the wedge becomes entirely salt
-  up to 2.7 km from the mouth, and half of the aquifer within 80 m of the banks
-  becomes salt (the salt spreads about 200 m into the banks). This is because at
-  every high tide the bottom salt water seeps through the bed and, being
-  denser, sinks to the bottom of the aquifer and spreads sideways. With the
-  barrage salinization stays within the 500 m downstream of it, and upstream the
-  groundwater head rises with the fresh infiltration. A thin tongue of salt
-  water still passes under the barrage along the aquifer bottom and reaches
-  about 0.7 km upstream (where it is at least 10 cm thick; salt fraction below
-  the bed upstream of the barrage 3.1 %); the subsurface path is not stopped by
-  the barrage.
+  up to 1.5 km from the mouth, and in that reach nearly half of the aquifer within
+  80 m of the banks becomes salt (the salt spreads 120–220 m into the banks).
+  This is because at every high tide the bottom salt water seeps through the
+  bed and, being denser, sinks to the bottom of the aquifer and spreads
+  sideways.
+- **Upstream of the barrage**: with the barrage salinization stays within the
+  500 m downstream of it, and upstream the groundwater head rises with the fresh
+  infiltration. The aquifer is continuous under the barrage, but the salt water
+  does not pass upstream: the difference in water level across the barrage
+  (about 1 m on average) is much larger than the head added by the weight of the
+  salt water in the ground (0.15 m for a thickness of 6 m), so the groundwater
+  under the barrage flows downstream. Where this difference is small, the salt
+  water does pass under the barrage (see "Clogged river bed" below).
 - **Range of the estimate**: the model treats salt water seeping through the
   bed as sinking to the bottom of the aquifer at once (default). Salt water that
   enters at high tide therefore does not return at low tide, and salinization
   right below the bed comes out on the high side (upper bound). Computing the
   opposite extreme, where seeping water leaves mixed in the aquifer's salt
-  fraction (f_salt_exch = 2), gives 1,302 ×10³ m³ without the barrage and
-  274 ×10³ m³ with it, 2–12 % lower. Only salt water seeps through a bed covered
-  by the wedge in the first place, so the result hardly depends on this
-  treatment. The effect of the barrage (a quarter to a fifth of the no-barrage
-  case) is the same at both ends of the range.
+  fraction (f_salt_exch = 2), gives 560 ×10³ m³ without the barrage and
+  178 ×10³ m³ with it, 29–33 % lower.
+  This is because more of the salt water that enters at high tide returns to the
+  river at low tide. The effect of the barrage (about 30 % of the value without it)
+  is the same at both ends of the range.
 - **Clogged river bed**: with the river-bed exchange capacity two orders below
   the surrounding infiltration capacity (1e-6 m/s), the salt in the aquifer
-  falls from 1,332 to 457 ×10³ m³ without the barrage and from 313 to
-  130 ×10³ m³ with it. Salt water still enters the aquifer right below the river
-  (salt fraction below the bed upstream of the barrage site 0.84) but hardly
-  spreads into the bank aquifer (0.001 or less within 80 m of the banks). Both the
-  infiltration through the bed and the flow from below the river into the banks
-  are throttled by the same cap, so within 20 days the ground along the river
-  stays fresh. The salt wedge itself is not much affected by the clogging
-  (2.3–2.7 km, close to the open bed). The effect of the
-  barrage points the same way with a clogged bed (457 → 130 ×10³ m³), and the
-  tongue under the barrage shortens to 0.2 km.
+  falls from 834 to 360 ×10³ m³ without the barrage and from 252 to
+  220 ×10³ m³ with it. The salt water does enter the aquifer
+  right below the river (salt fraction below the bed upstream of the barrage
+  site 0.37) but hardly spreads into the bank aquifer (below 0.001 within 80 m
+  of the banks). Both the seepage through the bed and the flow from below the
+  river to the banks are limited by the same capacity, so after 20 days the
+  ground along the river is still fresh. The salt wedge itself is little
+  affected by the clogging (0.9–1.7 km, about the same as with the open bed).
+  With the barrage, the impounded water hardly recharges the groundwater, and
+  the water table in the banks upstream of the barrage stays at about +0.2 m
+  (+0.7 to +1.0 m with the open bed). The head that pushes downstream becomes
+  about as small as the head added by the weight of the salt water (0.15 m), and
+  the salt water passes under the barrage along the bottom of the aquifer and
+  reaches about 0.3 km upstream (where it is at least 10 cm thick; salt fraction
+  below the bed upstream of the barrage 0.02). Depending on the state of the
+  bed, a barrage alone does not stop the underground path.
 - The salt in the aquifer during the first 2 days (flood and heavy rain) comes
   from the aquifer under the sea and near the mouth (the cases with the exchange
   have more, by the salt water that stays near the mouth during the flood and
@@ -257,15 +269,21 @@ phase. Grey = the preliminary flood-and-rain stage.
   water sinks in fingers (fingering). Here the salt water moves to the bottom of
   the aquifer at once and there is no transition zone. Where there is no net
   infiltration, salt water on the river bed does not enter the aquifer.
-- **Sea cells are entirely salt**: the cells of the offshore sea mask are given
+- **Offshore boundary**: the cells of the offshore sea mask are given
   a water column at the tide level that is all salt water, without the upper
-  layer of fresh river water spreading offshore. At the offshore edge of the
-  computed sea (with about 1.5 m of river water on top), the salt-water head on
-  the sea side is therefore slightly higher at the same water level, and salt
-  water keeps entering the aquifer through the subsurface sea boundary
-  (62,000–69,000 m³ in 20 days). It seeps back out into the computed sea, and in
-  the cases without exchange about 12,000 m³ of it is counted as fresh water
-  and lost. Its effect on the landward aquifer values is small.
+  layer of fresh river water spreading offshore. The gravity current along the
+  bottom does not act between the mask cells and the computed sea, so salt water
+  enters the computed sea only while the depth-averaged flow is landward. The
+  computed sea is therefore diluted by the river water (50–60 % of it is salt
+  water over the last 2 days without the barrage, under about 2.3 m of fresh
+  water), and the wedge comes out on the short side.
+  In a trial with the gravity current also acting toward the sea mask (a modified
+  program), the wedge reaches the upstream end of the 3 km river and the salt in
+  the aquifer grows to 1,488 ×10³ m³. With the sea mask placed directly outside the
+  mouth instead, the wedge shrinks to 0–1.2 km and the salt in the aquifer to
+  605 ×10³ m³ (both without the barrage). Read the example for the direction of the
+  differences between the cases; the absolute length of the wedge and amount of
+  salt depend strongly on how the offshore boundary is given.
 - **Compressed time**: the lateral hydraulic conductivity of 1e-2 m/s is a value
   for seeing the change within 20 days. In typical aquifers (1e-4 to
   1e-3 m/s) the same spreading takes years.

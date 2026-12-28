@@ -16,7 +16,7 @@ settings in "Moving bed layer / landslide tsunami" of [sediment and landform cha
 The speed of the interior cells matches the analytic 7.746 m/s to the printed digits on the grid-aligned slope and within
 −0.14 % at 45°. The speed from the volume past a section is −2.9 % on the grid-aligned slope (the same as the −2.93 %
 expected from the deficit of the wall rows) and −7.4 % at 45° (tolerance 10 %). From the slope into the lake, the layer
-deposits 5.19 m on the flat lake bed, and the ledger sums close to 8.9e−12 m·cell or less. With the hand-over, 90.7 % of the
+deposits 5.19 m on the flat lake bed, and the ledger sums close to 8.9e−12 m·cell or less. With the hand-over, 90.5 % of the
 19,110 m³ released becomes the bed layer and deposits 5.07 m on the lake bed; without it (mixture only), the mass stays
 within 30 m of the shoreline at 60 s.
 
@@ -261,13 +261,13 @@ wet from the start.
 
 Running configuration 4 and the control with only the output interval changed to 5 s as well (a computation not in Run.sh:
 `dt_file` set to 5 in param_plunge.txt and param_mix.txt; the computation does not change and the 60 s values are the same as
-in Run.sh), the maximum over the period of the quantity of check (4) is 2.8–4.2 times the 60 s value.
+in Run.sh), the maximum over the period of the quantity of check (4) is 2.8–4.0 times the 60 s value.
 
 | Maximum water level (outputs every 5 s) | Configuration 3 | Configuration 4 | Control |
 |---|---|---|---|
-| Flat lake bed, maximum over the 13 outputs (the quantity of check (4)) | 1.934 m (30 s, far wall x = 597.5 m) | 1.695 m (40 s) | 0.883 m (40 s) |
-| Flat lake bed, 60 s | 0.561 m | 0.404 m | 0.311 m |
-| First wave in the two centre rows, x = 250–350 m | 1.56 m (10 s) | 1.20 m (20 s) | 1.14 m (20 s) |
+| Flat lake bed, maximum over the 13 outputs (the quantity of check (4)) | 1.934 m (30 s, far wall x = 597.5 m) | 1.681 m (40 s) | 0.874 m (40 s) |
+| Flat lake bed, 60 s | 0.561 m | 0.420 m | 0.314 m |
+| First wave in the two centre rows, x = 250–350 m | 1.56 m (10 s) | 1.16 m (20 s) | 1.13 m (20 s) |
 
 ![Results: comparison of the deposits of configurations 3 and 4 and the control](figs/plunge.webp)
 
@@ -278,19 +278,19 @@ Distributions for configuration 4 and the control.
 
 | Check (`plunge`) | Configuration 4 | Control | Tolerance |
 |---|---|---|---|
-| (1) Solid ledger, max Δ(z − sd) | −3.38e−12, 1.08e−12 | −5.12e−13, 5.76e−13 | 1e−9 |
+| (1) Solid ledger, max Δ(z − sd) | 6.37e−12, 7.46e−13 | −1.71e−13, 5.68e−13 | 1e−9 |
 | (2) Water ledger | 1.85e−12 m·cell | 1.85e−12 m·cell | 1e−6 |
-| (3) Hand-over volume | 17,333 m³ (90.7 % of the released bulk 19,110 m³) | — | > 0, ≤ 1.001 V_D |
-| (3) and (4) max(z − z0) on the flat lake bed | 5.065 m | 0.000 m | > 0.05 m / < 0.05 m |
+| (3) Hand-over volume | 17,289 m³ (90.5 % of the released bulk 19,110 m³) | — | > 0, ≤ 1.001 V_D |
+| (3) and (4) max(z − z0) on the flat lake bed | 5.074 m | 0.000 m | > 0.05 m / < 0.05 m |
 
-- At the hand-over the volume-weighted mean speed of the mixture is 2.85 m/s and that of the bed layer it becomes is
-  7.27 m/s (`Screen_plunge.log`). With `f_bsvplunge = 1` the mixture is handed over only after it has become slower than the
+- At the hand-over the volume-weighted mean speed of the mixture is 2.80 m/s and that of the bed layer it becomes is
+  7.31 m/s (`Screen_plunge.log`). With `f_bsvplunge = 1` the mixture is handed over only after it has become slower than the
   terminal speed of the layer, so the hand-over never slows it down (developer.md §61.8).
 - In configuration 4 at 60 s, 1,566 m³ (bulk) of solid is still mixture at the shoreline (x ≤ 202.5 m) and 161 m³ is
   deposited on land. In the control, 15,989 m³ (bulk) is still mixture at 60 s within 30 m of the shoreline
   (x ≤ 227.5 m), and the deposit front is also at x = 227.5 m (computed from $`h_s`$ of save_plunge and save_mix and from Z in
   result). The control is judged at 60 s.
-- The sub-cycles of the bed layer number 2,653, 4,697, 16,322 and 21,155 for configurations 1–4 ("bedslide subcycles total" on the screen; developer.md §61.10).
+- The sub-cycles of the bed layer number 2,653, 4,697, 16,322 and 21,130 for configurations 1–4 ("bedslide subcycles total" on the screen; developer.md §61.10).
 
 ## Limitations
 
