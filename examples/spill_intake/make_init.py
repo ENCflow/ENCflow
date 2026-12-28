@@ -57,11 +57,11 @@ BASE = {"dx": 4.0, "dt": 0.4, "q": 100.0, "spin": 2400.0, "dur": 3600.0, "after"
         "release": False, "intake": False, "edge": True, "flux": True}        # flux = False は f_scalar_flux = 0
 RUNS = {"normal": BASE, "low": dict(BASE, q=50.0, spin=6000.0, after=3.9), "high": dict(BASE, q=200.0, after=2.3, dt=0.35),
         "release": dict(BASE, after=2.6, release=True, dt=0.35), "leak": dict(BASE, dur=10800.0, after=4.6, release=True, dt=0.35),
-        "wando": dict(BASE, wando=True, after=8.5)}
+        "wando": dict(BASE, wando=True, after=10.5)}
 SHORT = dict(BASE, dur=600.0, after=1.5)
 SENS = {"short": SHORT, "mix03": dict(SHORT, mix=0.3), "mix10": dict(SHORT, mix=1.0), "mix0": dict(SHORT, mix=0.0), "disp": dict(SHORT, disp=5.93),
         "rough": dict(SHORT, rn=0.035), "dthalf": dict(SHORT, dt=0.2), "left": dict(SHORT, side="L"), "intake": dict(SHORT, intake=True),
-        "edge0": dict(SHORT, edge=False), "coarse8": dict(SHORT, dx=8.0, dt=0.8), "coarse16": dict(SHORT, dx=16.0, dt=1.6),
+        "edge0": dict(SHORT, edge=False, after=2.0), "coarse8": dict(SHORT, dx=8.0, dt=0.8), "coarse16": dict(SHORT, dx=16.0, dt=1.6),
         "coarse8_flux0": dict(SHORT, dx=8.0, dt=0.8, flux=False)}
 FINE = {"fine": dict(SHORT, dx=2.0, dt=0.2, after=2.0)}
 ALL = {**RUNS, **SENS, **FINE}
