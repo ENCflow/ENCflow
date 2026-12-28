@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """debris_fan_flume の図と数表(事前に make run で全ケースを計算しておく)。
 
-  figs/setup.png     水路と氾濫台の縦断・平面、材料の粒度(入力だけ。計算結果を使わない)
-  figs/outlet.png    水路の出口の流量と土砂濃度の時間変化(形成の段)と、論文の図 1・2 の読み取り
-  figs/fan.png       形成の段の終わりの堆積厚(混合粒径・単一粒径・格子 2.5 cm)と、論文の図 8 の読み取り
-  figs/erosion.png   侵食の段(清水 300 cc/s)の 0・2・10 分の堆積厚(掃流砂だけの混合粒径・単一粒径、
+  figs/setup.webp    水路と氾濫台の縦断・平面、材料の粒度(入力だけ。計算結果を使わない)
+  figs/outlet.svg    水路の出口の流量と土砂濃度の時間変化(形成の段)と、論文の図 1・2 の読み取り
+  figs/fan.webp      形成の段の終わりの堆積厚(混合粒径・単一粒径・格子 2.5 cm)と、論文の図 8 の読み取り
+  figs/erosion.webp  侵食の段(清水 300 cc/s)の 0・2・10 分の堆積厚(掃流砂だけの混合粒径・単一粒径、
                      土石流の式を有効にしたままの混合粒径)
-  figs/armour.png    侵食の段の時間変化(氾濫台の侵食量・基盤の露出・表層の平均粒径)と 10 分後の表層の平均粒径
-  figs/select.png    土石流の式の侵食を動ける粒径階に限る f_dbsel の侵食の段(10 分後の堆積厚と表層の平均粒径)と、
+  figs/armour.webp   侵食の段の時間変化(氾濫台の侵食量・基盤の露出・表層の平均粒径)と 10 分後の表層の平均粒径
+  figs/select.webp   土石流の式の侵食を動ける粒径階に限る f_dbsel の侵食の段(10 分後の堆積厚と表層の平均粒径)と、
                      論文の図 10 の読み取り(厚さの等値線の中の面積、厚さ 2 cm より上の体積)との比較
 数表(標準出力): 形成と侵食の指標。
-引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。計算結果がなければ setup.png だけを描く。
+引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。計算結果がなければ setup.webp だけを描く。
 
 論文(高橋・中川・山敷 1991)の実験と計算の値は、公開版の図(スキャン)からの読み取りで、概略。数表はない。
 """
@@ -33,6 +33,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=130):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi, bbox_inches="tight")
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 CSTAR = 1.0 - M.LAMBDA
 TH_EDGE = 0.005                  # 堆積の縁とみなす厚さ (m)(論文の図の「0」の線に当てる)
@@ -174,7 +204,7 @@ def fig_setup():
     ax.set_aspect("equal")
     ax.axvline(M.XO, color="#999999", lw=0.8, ls=":")
     ax.text(M.XO - 0.95, -0.12, T("水路(幅 2 セル)", "flume (2 cells wide)"), fontsize=8)
-    ax.text(M.XO + 0.3, -0.55, T("氾濫台(三方が自由流出)", "board (free outflow on three sides)"), fontsize=8)
+    ax.text(M.XO + 0.15, -0.64, T("氾濫台(三方が自由流出)", "board (free outflow\non three sides)"), fontsize=8, va="top")
     ax.set_xlabel("x (m)")
     ax.set_ylabel("y (m)")
     ax.set_title(T("(b) 平面(格子 5 cm。水路の出口のまわり)", "(b) Plan (5 cm grid, around the flume outlet)"), fontsize=10)
@@ -200,8 +230,7 @@ def fig_setup():
     ax.legend(fontsize=8, loc="upper left")
     ax.grid(alpha=0.3, which="both")
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 def fig_outlet(cases):
@@ -243,8 +272,7 @@ def fig_outlet(cases):
     ax.legend(fontsize=8, loc="lower right")
     ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/outlet.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "outlet.svg")
 
 
 LEVELS = (0.005, 0.02, 0.04, 0.06, 0.08, 0.10)
@@ -293,8 +321,7 @@ def fig_fan(cases):
     ax.grid(alpha=0.3)
     fig.suptitle(T("形成の段の終わり(40 s)の堆積厚。青い線は実験の縁と半幅(論文の図 8 の読み取り)",
                    "Deposit thickness at the end of the formation stage (40 s). Blue: edge and half-width of the experiment (read from Fig. 8)"), fontsize=10)
-    fig.savefig(f"{FIGDIR}/fan.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "fan.webp")
 
 
 def fig_erosion(cases, times=(0.0, 120.0, 600.0)):
@@ -311,8 +338,7 @@ def fig_erosion(cases, times=(0.0, 120.0, 600.0)):
                 ax.set_ylabel("y (cm)")
     fig.colorbar(im, ax=axs, shrink=0.6, label=T("堆積厚 (cm)。等値線 0.5・2・4・6・8・10 cm", "deposit thickness (cm); contours 0.5, 2, 4, 6, 8, 10 cm"))
     fig.suptitle(T("侵食の段(清水 300 cc/s)の堆積厚", "Deposit thickness in the erosion stage (clear water, 300 cc/s)"), fontsize=10)
-    fig.savefig(f"{FIGDIR}/erosion.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "erosion.webp")
 
 
 def ero_series(c):
@@ -365,7 +391,7 @@ def fig_armour(cases):
     axs[2].plot([], [], color="k", lw=1.2, ls="--", label=T("扇状地の外に新しく積もった所", "new deposit outside the fan"))
     h, lb = axs[2].get_legend_handles_labels()
     axs[2].legend(h[-2:], lb[-2:], fontsize=7.5, loc="lower left")
-    axs[2].set_ylim(0.8, 5.4)
+    axs[2].set_ylim(0.8, 6.2)
     ax = axs[3]
     c = next((x for x in cases if x.name == "ero"), None)
     if c is not None:
@@ -381,8 +407,7 @@ def fig_armour(cases):
         ax.set_xlabel(T("出口からの距離 (cm)", "distance from the outlet (cm)"))
         ax.set_title(T("(d) 10 分後の表層の平均粒径\n(混合粒径、掃流砂だけ)", "(d) Surface mean grain size after 10 min\n(mixed sizes, bed load only)"), fontsize=10)
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/armour.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "armour.webp")
 
 
 def contour_areas(c, th):
@@ -458,8 +483,7 @@ def fig_select(cases):
     fig.suptitle(T("侵食の段(土石流の式を有効にしたまま): 侵食を動ける粒径階に限る f_dbsel。上段は堆積厚",
                    "Erosion stage with the debris-flow laws on: erosion limited to the movable classes (f_dbsel). Top: deposit thickness"),
                  fontsize=10, y=0.90)
-    fig.savefig(f"{FIGDIR}/select.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "select.webp")
 
 
 # ---------------------------------------------------------------- 数表
@@ -520,7 +544,7 @@ def main():
     fig_setup()
     cases = {n: Case(n) for n in M.CASES}
     done = {n: c for n, c in cases.items() if c.ok}
-    print("computed:", " ".join(done) if done else "none (only setup.png was drawn)")
+    print("computed:", " ".join(done) if done else "none (only setup.webp was drawn)")
     form = [done[n] for n in ("form", "form_single", "form_dx25") if n in done]
     if form:
         fig_outlet(form)
