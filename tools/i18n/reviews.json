@@ -4712,56 +4712,56 @@
     {
       "source": "examples/meander_cutoff/README.md",
       "target": "examples/meander_cutoff/en/README.md",
-      "source_sha256": "ca6e24dd5b725d4b520e4d90a546fbafe55b95429520ff8fac42e4b76f8772e0",
-      "target_sha256": "5c9441c74803db3e9c369b982619fe8ece04c0b28304e4353000eef8ae764cda",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "ace8fd01279b7404faa773195bf83c7160c4dd67b1b8d06ded82a02e52feccbd",
+      "target_sha256": "7bebd3120f4f1af2f78fe523889d788afb127274d3a94b791b41f2a64565a216",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-29"
     },
     {
-      "source": "examples/meander_cutoff/figs/final_slump_fines.png",
-      "target": "examples/meander_cutoff/en/figs/final_slump_fines.png",
-      "source_sha256": "7ff6722ae4fb710f9712ff32ea6c2c3e4fd1bba1ff99d4f551981f3e6ebc71d4",
-      "target_sha256": "f26a6528d3e97a99aa2063e6a6af550e162ced4fa65fcb698019448a59265c3b",
-      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/meander_cutoff/figs/final_slump_fines.webp",
+      "target": "examples/meander_cutoff/en/figs/final_slump_fines.webp",
+      "source_sha256": "554ae3d371b4ecbd5623aff16510b5421c1100e5ab0e66ec60f348073b28527e",
+      "target_sha256": "67afa64afb6237e76d64b156cb5b87b8ebb7071d11d8d2d44f6b358213798d89",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-29"
     },
     {
-      "source": "examples/meander_cutoff/figs/mechanism.png",
-      "target": "examples/meander_cutoff/en/figs/mechanism.png",
-      "source_sha256": "d18d6a9336a12b19634711706191ff1ff40823340a15d68ccccfa8e50e2c1214",
-      "target_sha256": "ffc0d41f11fb26f84aa91f4d84e2bf207bac75fc2c35f831349caf1f0a5822bc",
-      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "source": "examples/meander_cutoff/figs/mechanism.svg",
+      "target": "examples/meander_cutoff/en/figs/mechanism.svg",
+      "source_sha256": "5f816e733236bbef4ab6faca3fa11169cbf1c2021807227fe3b1e3feac822c2a",
+      "target_sha256": "a0e63d282ce6f07eb7bdaa3734bfebfbf224a9150f5a4ad4cac62148f264a32b",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-02"
+      "reviewed_on": "2026-12-29"
     },
     {
-      "source": "examples/meander_cutoff/figs/sequence.png",
-      "target": "examples/meander_cutoff/en/figs/sequence.png",
-      "source_sha256": "d98100508b2416104233060d6a4c878d38a563381fc0db58f0f572edf9c0d069",
-      "target_sha256": "9e8ce56b620a8948aab388dc48ca6e031a069f8876de53f7b094135013afa7fe",
-      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/meander_cutoff/figs/sequence.webp",
+      "target": "examples/meander_cutoff/en/figs/sequence.webp",
+      "source_sha256": "04218d0fc70a76e2ecae6a4ad912e0f98c95e64855c503b3e02e5794234f3cf4",
+      "target_sha256": "2689633848e59180690a135fc72db7bf77470fc32a6d2aa6c3755bebe0b53c15",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-29"
     },
     {
-      "source": "examples/meander_cutoff/figs/setup.png",
-      "target": "examples/meander_cutoff/en/figs/setup.png",
-      "source_sha256": "23018c631ddcb92efa096ec33acf075a2ac5a8890123b4893d8edf6ea6ffd055",
-      "target_sha256": "1ca2d124f2a94986b79500fdd76f47a5b2033c5809c45c499f9175219fd2c420",
-      "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
+      "source": "examples/meander_cutoff/figs/setup.webp",
+      "target": "examples/meander_cutoff/en/figs/setup.webp",
+      "source_sha256": "93ac0cb3636e026c974c7dd32bdb9b490d93143f2bcc8880f6d6aadaa10a2e31",
+      "target_sha256": "edca720400955e5c7bd3371a6480f1a80206cbe8121e300cbf22d07b6bbb7c17",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-08"
+      "reviewed_on": "2026-12-29"
     },
     {
-      "source": "examples/meander_cutoff/figs/states.png",
-      "target": "examples/meander_cutoff/en/figs/states.png",
-      "source_sha256": "cdbe21aafe6f00456e034dbb1c35361efe5f10b8ad3868b9eff49f9902593995",
-      "target_sha256": "fad0b90be58e8c6c3811b6baf8b3513f44c72ac2a6256c1f350b9124985dd1b2",
-      "reviewer": "Claude (AI assistant; Japanese and English figures drawn by the same plot_results.py (en switch) from the same default-build results; compared side by side: same plotted data and layout, labels translated)",
+      "source": "examples/meander_cutoff/figs/states.webp",
+      "target": "examples/meander_cutoff/en/figs/states.webp",
+      "source_sha256": "67844e45027b465ddb09ca57323f10ff8b6d5a9e708c365112bf7c4b7f42d0bf",
+      "target_sha256": "695e9158ccba128d5210a6e1906558f0b73ce5ab3e1d3239b6e4c5bdf356e96f",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/mesa/README.md",
