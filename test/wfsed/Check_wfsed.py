@@ -9,7 +9,7 @@ Python 標準ライブラリのみ。使い方:
   python3 Check_wfsed.py asym   result                  # 岸向きの輸送速度 u_a(段 W5)
   python3 Check_wfsed.py shore  result_storm result_calm # 高波浪の侵食と低波浪の回復(段 W5)
   python3 Check_wfsed.py turb   result_turb result      # 砕波の乱れによる攪拌(f_wfsed_turb)
-  python3 Check_wfsed.py bluff  save_bluff              # 崩れる砂の崖: 浮遊砂の持ち出しの制限(§262)
+  python3 Check_wfsed.py bluff  save_bluff              # 崩れる砂の崖: 浮遊砂の持ち出しの制限(§265)
   python3 Check_wfsed.py bluffn save_bluffn             # 同じく、崖が南北の辺の外まで続くとき(側方 Neumann)
 
 分布は bil(単精度)の最終出力(9998)、保存則は save の state.dat(倍精度)で読む。y の成分
@@ -367,7 +367,7 @@ def check_closed(savedir):
 
 
 def check_bluff(savedir, tag="bluff"):
-    """崩れる砂の崖: 崩れた砂で浅くなったセルから、そこにある以上の浮遊砂が出ない(§262)。
+    """崩れる砂の崖: 崩れた砂で浅くなったセルから、そこにある以上の浮遊砂が出ない(§265)。
     bluff は閉じた海(流れの四辺は壁)。地形だけを morfac 倍に速めるので、固体の総量は M Σ hs + (1 − λ) Σ (z − z0) が
     保存する。bluffn は、崖が南北の辺の外まで続く(側方 Neumann)。砂が辺から出入りするので、総量は判定しない"""
     sides = tag == "bluffn"

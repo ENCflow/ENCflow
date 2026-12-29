@@ -443,7 +443,7 @@ Pass or fail is decided by `Check_wave_shore.py` (criteria 1–3, 5 and 6) and t
 - [Wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) — procedure, parameters, limitations
 - [Wave-driven longshore transport, explanation](../../../docs/en/users_guide/sediment.md#wave-driven-longshore-transport-fn_wave) — why to use `wave_lsm` and `f_wave_shadow`
 - [Coastal wave field](../../../docs/en/users_guide/wavefield.md#wave-field-or-wave-driven-longshore-transport-fn_wave) — choosing between this and the longshore transport that solves waves
-- developer.md §84.15 (design and verification of the longshore transport, the smoothing length and partial shadowing; the σ and β table) and §261 (the local slope term and the direction of the drift)
+- developer.md §84.15 (design and verification of the longshore transport, the smoothing length and partial shadowing; the σ and β table) and §264 (the local slope term and the direction of the drift)
 - [test/wave_river](../../wave_river/en/README.md), [examples/delta](../../../examples/delta/en/README.md)
 
 ## References

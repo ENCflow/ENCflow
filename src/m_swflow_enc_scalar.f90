@@ -103,7 +103,7 @@ end subroutine
 !       f_exflux_reduction=1 でセルの水量を超えない(辺ごとの抑制とセルの合計の
 !       抑制。§94)が、c1 の非負は保証しない(MUSCL の面の濃度は供給元のセルの
 !       平均を超えうる)。強い乾燥化では c1 が僅かに負になり得る。水と違う流束で運ぶ eul・secd は、
-!       下の制限(§262)で、持ち出しでは負にならない
+!       下の制限(§265)で、持ち出しでは負にならない
 !     - eul = 真(波浪場の浮遊砂。§90)は面流束から h (r u^S − u_a ê_θ) を引く。このときは
 !       一様濃度でもその発散の分だけ濃度が変わる(水と違う速度で動く)
 !     - secd = 真(浮遊砂の二次流の輸送。§182)は面流束に h α_s r (−v, u)(sx%sqx・sqy。両セルの
@@ -116,7 +116,7 @@ end subroutine
 !       走査し直す(なければ結果は変わらない)。分散(disp)が出す分は c から先に差し引く。合計が sed_trace に満たない
 !       セルは縮めない。そこで生じるごくわずかな負の量も、同じ制限(出るのはセルにある分まで)で育たない。
 !       側方 Neumann の辺の外のセル(辺に沿ったセルの写し)は計算しないので、出る量の合計がない。もとのセルの率を
-!       掛けたうえで、面ごとに、もとのセルにある量までにする(移動限界 dd 未満なら、内部と同じく出さない)(§262)
+!       掛けたうえで、面ごとに、もとのセルにある量までにする(移動限界 dd 未満なら、内部と同じく出さない)(§265)
 !     - csea(任意。水質の海の濃度。§145)が正なら、海域マスクの海セルを供給元とする面の濃度を
 !       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
 !       列 7 に積む。0・省略の呼び出しはビット不変
@@ -174,12 +174,12 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
   logical :: use_disp, use_mix           ! 分散を足す(disp の w がある)、勾配に比例する流束を足す(dcoef か disp)
   logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§255)
-  logical :: lim                         ! 2 回目の走査(送り手のセルの率 sx%srt を掛ける。§262)
-  real :: rt, outs, avl                  ! 送り手のセルの率、セルから出る量の合計と、出せる量(柱状量。§262)
-  real :: amt, avn                       ! 側方 Neumann の辺の外から面を通って入る量と、もとのセルにある量(§262)
-  integer :: nlim, nsd                   ! 出る流束を縮める自帯のセルの数、側方 Neumann の辺の外から入る量を抑えた面の数(§262)
-  real, parameter :: sed_trace = 1.0e-15    ! 縮める判定で見ない、ごくわずかな量(固体の厚さ m。§262)
-  real(real64), allocatable :: xrow0(:,:)   ! 走査し直すときに戻す台帳(§262)
+  logical :: lim                         ! 2 回目の走査(送り手のセルの率 sx%srt を掛ける。§265)
+  real :: rt, outs, avl                  ! 送り手のセルの率、セルから出る量の合計と、出せる量(柱状量。§265)
+  real :: amt, avn                       ! 側方 Neumann の辺の外から面を通って入る量と、もとのセルにある量(§265)
+  integer :: nlim, nsd                   ! 出る流束を縮める自帯のセルの数、側方 Neumann の辺の外から入る量を抑えた面の数(§265)
+  real, parameter :: sed_trace = 1.0e-15    ! 縮める判定で見ない、ごくわずかな量(固体の厚さ m。§265)
+  real(real64), allocatable :: xrow0(:,:)   ! 走査し直すときに戻す台帳(§265)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
 
@@ -211,7 +211,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   if (use_drift .and. has_x) allocate(xrow0, source = xrow)
 
   ! 水と違う流束で運ぶとき(use_drift)は、1 回目の走査でセルから出る率 sx%srt も求め、縮めるセルがあれば、率を掛けて
-  ! もう 1 回走査する(§262)。ほかの呼び出しは 1 回だけ
+  ! もう 1 回走査する(§265)。ほかの呼び出しは 1 回だけ
   lim = .false.
   sweep: do
   nlim = 0
@@ -346,9 +346,9 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
           else if (g%x(in,jn) > 0) then
             if (s%h(in,jn) < p%dd) cycle
           else if (nmn) then
-            if (s%h(im,jm) < p%dd) cycle        ! 側方 Neumann の辺の外は、もとのセルの水深で判定する(§262)
+            if (s%h(im,jm) < p%dd) cycle        ! 側方 Neumann の辺の外は、もとのセルの水深で判定する(§265)
           end if
-          ! 送り手のセルの率(2 回目の走査。§262)。側方 Neumann の辺の外は鏡像のセル
+          ! 送り手のセルの率(2 回目の走査。§265)。側方 Neumann の辺の外は鏡像のセル
           if (lim) then
             if (mne > 0.0) then
               rt = sx%srt(i,j)
@@ -468,7 +468,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         fw = 1.0
         if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
         if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
-        ! 側方 Neumann の辺の外のセルから入る量を、もとのセル (im,jm) にある量までにする(§262)
+        ! 側方 Neumann の辺の外のセルから入る量を、もとのセル (im,jm) にある量までにする(§265)
         if (use_drift .and. mne < 0.0 .and. g%x(in,jn) <= 0) then
           call bc_neumann_cell(in, jn, nmn, im, jm)
           if (nmn) then
@@ -510,7 +510,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         c1(i,j) = c1(i,j) - mne * cdon * sh * geo%mn2dh(k) * fw * winv / s%gv(i,j)
         if (use_drift .and. mne > 0.0) outs = outs + mne * cdon * sh * geo%mn2dh(k) * fw * winv / s%gv(i,j)
       end do
-      ! セルから出る量の合計が、セルにある量(分散が出す分を引いた残り)を超えれば、縮める率を置く(§262。16ε は、丸めで
+      ! セルから出る量の合計が、セルにある量(分散が出す分を引いた残り)を超えれば、縮める率を置く(§265。16ε は、丸めで
       ! 負にしないための余裕)。負の量は、符号を替えて同じに扱う
       if (use_drift .and. .not. lim) then
         sx%srt(i,j) = 1.0

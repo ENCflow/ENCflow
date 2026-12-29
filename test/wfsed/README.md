@@ -394,7 +394,7 @@ stir・bed・closed・turb・bluff・bluffn の分布(Z・H・u・Hs の `*9998.
 - [土砂の解説](../../docs/users_guide/sediment.md#4-浮遊砂f_suspend) §4 — 浮遊砂の交換と平衡濃度・沈降速度
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 側方 Neumann の境界面と移流項の既定
 - developer.md §90.9(側方 Neumann の辺の土砂)・§90.10・§90.11(段 W4・W5 の実装と検証)・§90.14(砕波の乱れによる攪拌)・
-  §90.23(Ruessink ら 2012 の照合)・§262(浮遊砂の持ち出しの制限)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
+  §90.23(Ruessink ら 2012 の照合)・§265(浮遊砂の持ち出しの制限)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
 - [test/wfcurrent](../wfcurrent/README.md)(同じ海浜の沿岸流)・[test/wfswash](../wfswash/README.md)(遡上域の輸送)・
   [test/suspend](../suspend/README.md)(浮遊砂の平衡濃度と保存)
 

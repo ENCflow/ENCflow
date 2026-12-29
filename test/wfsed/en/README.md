@@ -447,7 +447,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 - [Explanation of sediment](../../../docs/en/users_guide/sediment.md#4-suspended-sediment-f_suspend) §4 — exchange and equilibrium concentration of suspended load, settling velocity
 - [Advection scheme](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the defaults of the advection term
 - developer.md §90.9 (sediment at lateral Neumann sides), §90.10 and §90.11 (implementation and verification of stages W4 and W5), §90.14
-  (stirring by breaking turbulence), §90.23 (check against Ruessink et al. 2012), §262 (limit on the outgoing suspended load), §68.41 (`f_opening_dynamic = 3` and the longshore
+  (stirring by breaking turbulence), §90.23 (check against Ruessink et al. 2012), §265 (limit on the outgoing suspended load), §68.41 (`f_opening_dynamic = 3` and the longshore
   current on a beach) (Japanese)
 - [test/wfcurrent](../../wfcurrent/en/README.md) (longshore current on the same beach), [test/wfswash](../../wfswash/en/README.md) (swash
   transport), [test/suspend](../../suspend/en/README.md) (equilibrium concentration and conservation of suspended load)

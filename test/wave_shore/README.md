@@ -393,7 +393,7 @@ python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py 
 - [波浪による沿岸漂砂](../../docs/users_guide/geomorph.md#波浪による沿岸漂砂fn_wave) — 手順・パラメータ・限界
 - [波浪による沿岸漂砂の解説](../../docs/users_guide/sediment.md#波浪による沿岸漂砂fn_wave) — `wave_lsm` と `f_wave_shadow` を使う理由
 - [沿岸の波浪場](../../docs/users_guide/wavefield.md#波浪による沿岸漂砂fn_waveとの使い分け) — 波を解く沿岸漂砂との使い分け
-- developer.md §84.15(沿岸漂砂・平滑化長・部分遮蔽の設計と検証、σ と β の表)・§261(局所勾配項と漂砂の向き)
+- developer.md §84.15(沿岸漂砂・平滑化長・部分遮蔽の設計と検証、σ と β の表)・§264(局所勾配項と漂砂の向き)
 - [test/wave_river](../wave_river/README.md)・[examples/delta](../../examples/delta/README.md)
 
 ## 参考文献

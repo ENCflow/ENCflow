@@ -635,11 +635,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "23b62bd27513ec6afe3cf5f1d27da1c78d80a72c2aa529eb6cd0777b5ea64ede",
-      "target_sha256": "9a89818337bec2a73c07f16358bafba626a2cec557b418564514bfe7a2558794",
-      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
+      "source_sha256": "1478f76abbd9bbb2e66625d2d2b82eadc697784a665c3fc6e9d1374d58014123",
+      "target_sha256": "d34adcd3fd2e9ff03afdb617f1ff152e474156983a1fb03cb7ec111041a919d3",
+      "reviewer": "Claude (Claude Code session; only the section numbers of the developer record changed; checked by script that nothing else differs and that both languages cite the same numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -779,11 +779,11 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "fc9fd10228b949988cdd9894b2375dd7e3bfc99990ffdb5bafbb224ff450ae6e",
-      "target_sha256": "50a9d34d3597b0dba11a800e25a64836db8ce4d537f4b07a25112a60210c0935",
-      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
+      "source_sha256": "cda2a4cb0897aa2291f35fa6753090ebaf0ab4da8575467def2f0e4e7d944754",
+      "target_sha256": "d3e0aec0e0c76d8dfa390d3585cc677b97449cb5e5684966ee1acefa2bd57368",
+      "reviewer": "Claude (Claude Code session; only the section numbers of the developer record changed; checked by script that nothing else differs and that both languages cite the same numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -12245,11 +12245,11 @@
     {
       "source": "test/wave_shore/README.md",
       "target": "test/wave_shore/en/README.md",
-      "source_sha256": "dabb339af24d05ce1e259f41b7fb647cd62a1f6fb871eb5eb6921fd8ca147d18",
-      "target_sha256": "af88ad65025725e6b8f20f9c99e31d2767e3d054603925a489812d993c705fa5",
-      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
+      "source_sha256": "02f740f8030a0c774810c8ca57b47cf99b7e94d5cd87733a2c0e2a74132fa998",
+      "target_sha256": "83051480246e359ab683387ed1dc4afa7aba8bc252dc13a7497c4bcd89c8c077",
+      "reviewer": "Claude (Claude Code session; only the section numbers of the developer record changed; checked by script that nothing else differs and that both languages cite the same numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "test/wave_shore/figs/result.webp",
@@ -12506,11 +12506,11 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "4343ac392e51fadd251a3ce1f14d72aa824539c8637126d7d9f232eac583417f",
-      "target_sha256": "5614dc15c5c4f1de1d139844104d5e232fdf6a372a85a458419b6c5da5614140",
-      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
+      "source_sha256": "80e505e23d4dfc73489cf805c24cface0047f6f804f657581e3a578ebcdd5528",
+      "target_sha256": "bf3558d509a8a5db2593a4dbb524c3e8e566ad10dd40c8c253deba1a1ceba191",
+      "reviewer": "Claude (Claude Code session; only the section numbers of the developer record changed; checked by script that nothing else differs and that both languages cite the same numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "test/wfsed/figs/result_beach.webp",

@@ -586,7 +586,7 @@ module m_swflow_enc
                                      ! 保存しない。opt%sedsec のときだけ確保。§182)
     real, allocatable :: srt(:,:)    ! 水と違う流束で運ぶ浮遊砂(波浪場・二次流)の、セルから出る流束の縮め率(1 = 縮め
                                      ! ない)。advect_scalar が求めて使う作業配列で保存しない(波浪場の土砂への作用か
-                                     ! 二次流の輸送があるときだけ確保。§262)
+                                     ! 二次流の輸送があるときだけ確保。§265)
     integer :: nsrt = 0              ! その率が 1 未満だった自帯のセルとステップの延べ数(この実行の中。警告用。側方 Neumann の
                                      ! 辺の外から入る量を抑えた面の数も足す)
     type(t_disp) :: dsq              ! 水質の分散(s%cq_dl > 0 のときだけ w を確保。§243)
@@ -2344,7 +2344,7 @@ subroutine m_swflow_enc_dispose(p)
     ! 分散を抑えたステップのまとめ(§243)
     call disp_report(sx_mod%dsq)
     call disp_report(sx_mod%dss)
-    ! 浮遊砂の持ち出しをセルの持ち分までに縮めた数(§262。帯ごとに違うので、あった全ランクが書く)
+    ! 浮遊砂の持ち出しをセルの持ち分までに縮めた数(§265。帯ごとに違うので、あった全ランクが書く)
     if (sx_mod%nsrt > 0) then
       call par_warn("swflow_enc: the suspended sediment leaving a cell with the wave-induced or secondary-flow " &
                     // "transport was limited to what the cell holds in " // itoa(sx_mod%nsrt) // " cell-steps")
@@ -2519,7 +2519,7 @@ subroutine init_enc_status(p, g, s, sx)
     allocate(sx%sqx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(sx%sqy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
-  ! 水と違う流束で運ぶ浮遊砂の、セルから出る流束の縮め率(s%wv_sed は m_geomorph_init が設定済み。§262)
+  ! 水と違う流束で運ぶ浮遊砂の、セルから出る流束の縮め率(s%wv_sed は m_geomorph_init が設定済み。§265)
   if (s%sed_active .and. (s%wv_sed .or. opt%sedsec)) then
     allocate(sx%srt(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
   end if

@@ -5,7 +5,7 @@
 # 比較(Log.txt・Z9998.txt・Hs9998.txt・wavefield.csv、ULP=0)と Check_wfsed.py beach・asym。
 # param_stir(攪拌と平衡濃度)・param_bed(一様な流れの掃流砂)・param_closed(閉じた海盆の
 # 土砂の保存)・param_storm と param_calm(高波浪の侵食と低波浪の回復)・param_turb(砕波の乱れに
-# よる攪拌)・param_bluff と param_bluffn(崩れる砂の崖で、浮遊砂の持ち出しの制限が働く。§262。
+# よる攪拌)・param_bluff と param_bluffn(崩れる砂の崖で、浮遊砂の持ち出しの制限が働く。§265。
 # bluffn は南北の辺が側方 Neumann)は Check_wfsed.py の検定のみ(reference 非依存)。param_rt1 → param_rt2 の
 # 再開の継続が通し計算(param.txt)と state.dat・swflow_enc.dat・wavefield.dat・最終分布で
 # バイト一致すること、param_bad1〜7(不正な設定)が停止することを確かめる
