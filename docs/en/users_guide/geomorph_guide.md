@@ -234,6 +234,7 @@ For the change of a gravel bed, the following input is all you need.
 &list_geomorph
   f_fluvial = 1         ! compute bed load
   fluv_d50 = 0.01       ! grain size of the bed (m)
+  fluv_slope = 1        ! gravity pulls the grains down where the bed is inclined
 /
 ```
 
@@ -256,7 +257,9 @@ To narrow down which `f_…` to choose, first settle the following three points 
 The next tables are the starting points for each phenomenon. Run the computation with only the features in the column
 "Start with", look at the result, and then add the features of the column "Consider adding" one at a time. The names
 of the features link to how to write their settings. The features that do not start until you write certain values are
-collected in the [table of section 5](#required).
+collected in the [table of section 5](#required). When the flow of water carries the bed load `f_fluvial`, write
+`fluv_slope = 1` as well, as in the input above. Without it, a front of sand advancing into deeper water advances
+unevenly from row to row (a straight channel one cell wide does not need it; [bedload](geomorph.md#bedload-f_fluvial)).
 
 <a id="select-river"></a>
 
@@ -268,7 +271,7 @@ The modes of transport, the threshold of motion and the reason why the bed rises
 | Phenomenon | Start with | Consider adding | Examples, verification cases |
 |---|---|---|---|
 | Rise and fall of a bed of gravel or coarse sand | [bed load](geomorph.md#bedload-f_fluvial) `f_fluvial` | sediment feed at the inlet `fluv_bcfeed`, mixed grain sizes `f_bedmix` | [joganji_flume](../../../examples/joganji_flume/en/README.md) |
-| Change of a bed of fine sand | `f_fluvial` + [suspended load](geomorph.md#suspended-sediment-f_suspend) `f_suspend` | a transport formula for rivers `f_esform = 4`, less smearing of the concentration by numerical error `f_scalar_flux = 1` (in `&list_enc`; write `fn_enc = '-'` in `&list_sysparam` too) | [breach_mississippi](../../../examples/breach_mississippi/en/README.md) |
+| Change of a bed of fine sand | `f_fluvial` + [suspended load](geomorph.md#suspended-sediment-f_suspend) `f_suspend` | a transport formula for rivers `f_esform = 4` | [breach_mississippi](../../../examples/breach_mississippi/en/README.md) |
 | Passage and deposition of mud (wash load) | `f_suspend` (give the settling velocity of the mud, `susp_wf`, and the concentration that flows in, `inflow_cs`) + [ledger of the fines](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines) `f_bedfines` (counts the mud settled on the bed separately from the original sand and gravel) | `f_fluvial` if the sand and gravel of the bed move as well | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) |
 | Sedimentation and flushing of reservoirs | `f_fluvial` + `f_suspend` + `f_bedfines` | acceleration `morfac`, opening and closing of gates [`fn_bedmotion`](bedmotion.md) | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)<br>[sediment_bypass](../../../examples/sediment_bypass/en/README.md) |
 | The surface of the bed becomes coarse (armouring) | `f_fluvial` + [mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix) `f_bedmix` | — | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[test/bedmix](../../../test/bedmix/en/README.md) |
@@ -286,7 +289,7 @@ breach are explained in the [primer](river_banks.md).
 | Retreat of cohesive banks | `f_fluvial` + [bank erosion](geomorph.md#bank-retreat-and-collapse) `f_berode` | `f_repose`; for banks that fall in blocks, [`f_rockfall`](geomorph.md#rockfall-and-talus-f_rockfall) (`rf_bank = 1`) | [meander](../../../examples/meander/en/README.md)<br>[test/berode](../../../test/berode/en/README.md) |
 | Growth and cutoff of meanders | `f_fluvial` + `f_repose` + [secondary flow in bends](geomorph.md#cross-sectional-bed-shape-in-bends) `f_secflow` and `fluv_slope` (used as a pair) | [fixation of bars](geomorph.md#fixation-of-inner-bank-bars) `f_fixation`, `f_suspend` and `f_bedfines` | [meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md) |
 | Failure of a levee (breach) and the flooding | [breach](channel.md#breach-list_channel_breach) `&list_channel_breach`, or [`fn_bedmotion`](bedmotion.md#5-application-c-breaching-a-resolved-levee), which lowers the ground of the levee | [destruction of houses](bldgdebris.md) `fn_bldgdebris` | [levee_breach](../../../examples/levee_breach/en/README.md) |
-| Erosion and deposition around a levee breach | the row above + `f_fluvial` + `f_suspend` | the transport formula for rivers `f_esform = 4`, and `f_scalar_flux = 1` in `&list_enc` (write `fn_enc = '-'` too) | [breach_mississippi](../../../examples/breach_mississippi/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md) |
+| Erosion and deposition around a levee breach | the row above + `f_fluvial` + `f_suspend` | the transport formula for rivers `f_esform = 4` | [breach_mississippi](../../../examples/breach_mississippi/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md) |
 
 <a id="select-debris"></a>
 

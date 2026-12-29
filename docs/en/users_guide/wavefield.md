@@ -442,14 +442,22 @@ Sediment is treated the same way: suspended load (and other scalars such as wate
 salt water) and bed load have zero gradient at the side (a coast that is uniform alongshore
 stays uniform as the bed changes; test/wfsed).
 
-Even when the flow near a side is non-uniform alongshore (near a river mouth, a delta or a
-structure, with the change of waves by currents `f_wf_current = 1`, or with bed changes),
-advection does not accelerate the flow entering through the side. The outside is still treated
-as the same coast and topography continuing, however, so place the sides on a stretch where the
-flow, the topography and the waves are as uniform alongshore as possible, and keep the area of
-interest well away from the sides. param_wfsed.txt of examples/delta makes the north and south
-sides walls for the flow, like the wave case it is compared with (the flow along the shore turns
-offshore at the walls).
+The outside is treated as the same coast and topography continuing, so place the sides on a
+stretch where the flow, the topography and the waves are as uniform alongshore as possible, and
+keep the area of interest well away from the sides. When the flow near a side is non-uniform
+alongshore (near a river mouth, a delta or a structure, with the change of waves by currents
+`f_wf_current = 1`, or with bed changes), a flow that has started to enter through the side is not
+pushed back; it can keep entering and raise the water level ([limits in the boundary-condition
+chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). param_wfsed.txt of
+examples/delta makes the north and south sides walls for the flow, like the wave case it is
+compared with (the flow along the shore turns offshore at the walls).
+
+For a strip a few cells wide with waves nearly normal to the shore, make the lateral sides of the
+flow walls (`f_bc_*` = 0, the default). The lateral sides of the waves can stay lateral Neumann
+(`wf_bc_side` = 2). With long-wave radiation (`f_bc_*` = 2) the level does not rise, but the water
+that the waves have piled up near the shore escapes sideways and carries sand away. In a trial of a
+storm with 2 m waves on a strip 4 cells wide, the sand lost in 7 hours was 18 m³/m with walls
+(17 m³/m on a strip one cell wide) and 118 m³/m with long-wave radiation.
 
 ## Change of waves by currents (f_wf_current)
 
@@ -849,11 +857,12 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   bed slopes milder than 1/30, and its use on steeper beds is not advised. It may underestimate the
   skewness for swell that is narrow in direction.
 - **When only a cross-shore profile is computed, make it one cell wide.** With a width of several
-  cells along the shore, small differences between neighbouring cells grow along the shore even with
-  side Neumann edges. When the bed and the flow differ between the rows, water can keep entering
-  through the side Neumann edges, raise the level and stop the run (in a trial calculation with a
-  width of 4 cells, waves 2 m high and the swash-zone transport, the level rose by about 10 m and the
-  run stopped after a little over 9 hours; [primer](coastal_sediment.md#encflow)).
+  cells along the shore, small differences between neighbouring cells grow along the shore. If the
+  lateral sides of the flow are lateral Neumann, water can keep entering through them once the bed and
+  the flow differ between the rows, raise the level and stop the run (in a trial calculation with a
+  width of 4 cells and a storm with waves 2 m high, the level rose by about 10 m and the run stopped
+  after 6 and a half hours; [primer](coastal_sediment.md#encflow)). When the strip has to be wider,
+  make the lateral sides of the flow walls ([lateral boundaries](#lateral-boundaries-f_bc--3)).
 - **The suspended sediment leaving a very shallow cell is limited to what the cell holds.** Suspended
   sediment is carried by the Eulerian mean velocity, so where a shallow cell touches a deep one,
   sediment can leave the shallow cell against the direction of the water, and in one step more than

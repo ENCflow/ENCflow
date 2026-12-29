@@ -489,12 +489,12 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 
 | Situation | Settings | Reason |
 |---|---|---|
-| amount of sand that piles up around a groin or a breakwater | A. `f_fluvial = 1`, `fn_wave`, `wave_lsm`, `f_repose = 1` | fast, because the waves are not solved. For amounts over months to years |
+| amount of sand that piles up around a groin or a breakwater | A. `f_fluvial = 1`, `fluv_slope = 1`, `fn_wave`, `wave_lsm`, `f_repose = 1` | fast, because the waves are not solved. For amounts over months to years |
 | profile of a beach cut by a storm | B. `fn_wavefield`, `wf_flow = 2`, `f_wfsed = 1`, `f_fluvial = 1`, `f_suspend = 1`. A strip one cell wide, perpendicular to the shore | solves the return flow offshore. If the coast is uniform, the profile alone is enough |
 | waves, currents and sand around a breakwater | the same B, used in plan | solves the shadow of the waves and the currents in the shadow. The bending of the waves into the shadow (diffraction) is not included |
 | land that forms at a river mouth | C. `f_fluvial = 1`, `fluv_bcfeed = 1`, `f_suspend = 1`, `f_bedfines = 1` (write `fines_la` too), `fluv_slope = 1`, `f_repose = 1`, `morfac`. Give the mud of the river with its concentration `inflow_cs` and its settling velocity `susp_wf` | the sand rolls and the mud is suspended. Sand that comes from upstream is needed, too. The pattern is in the [applications](geomorph_applications.md#2-river-mouth-deltas) |
 | river mouth with waves | add A to C (`wave_vmax` is needed). Instead of `fluv_bcfeed = 1`, fix the amount of river sand (`fluv_bcfeed = 0` and `inflow_qb`), and keep the river bed on the land from being eroded with a soil thickness of 0. To see the shadow of the waves and the stirring of mud by waves as well, add B instead of A | if as much sand as the flow can carry is fed in, more sand comes from the river the more the waves carry away from its mouth. A is light, but it carries mud in the same way as sand |
-| sand carried by a tsunami or a storm surge | C. `f_fluvial = 1`, `f_suspend = 1`, `sed_rn`, `f_esform = 3` with `f_suspbeta = 1` (compute with `f_esform = 4` as well). `morfac` stays at 1 | the flow changes fast, so the landform alone is not sped up |
+| sand carried by a tsunami or a storm surge | C. `f_fluvial = 1`, `fluv_slope = 1`, `f_suspend = 1`, `sed_rn`, `f_esform = 3` with `f_suspbeta = 1` (compute with `f_esform = 4` as well). `morfac` stays at 1 | the flow changes fast, so the landform alone is not sped up |
 
 For **the surroundings of a groin** (A), start from the following settings. The land is in the north and the sea in
 the south, and the offshore edge is the southern side. The groin is represented by high cells with a soil thickness of
@@ -521,6 +521,7 @@ the south, and the offshore edge is the southern side. The groin is represented 
   morfac      = 40         ! speeds up the change of the landform 40 times
   f_fluvial   = 1          ! the longshore drift is added on top of this computation
   fluv_d50    = 0.0002     ! grain size of the sand (m)
+  fluv_slope  = 1          ! gravity pulls the sand down the slope of the bed
   f_repose    = 1          ! collapses slopes that have become too steep
 /
 &list_wave
@@ -539,7 +540,7 @@ exposed to the same waves for 2 days (trial calculation). The 2 days are time of
 |---|---|---|---|
 | 0.5 days | 3,400 m³ | 3,300 m³ | 3,800 m³ |
 | 1 day | 6,700 m³ | 6,600 m³ | 7,600 m³ |
-| 2 days | 13,100 m³ | 12,900 m³ | 15,200 m³ |
+| 2 days | 13,300 m³ | 12,900 m³ | 15,200 m³ |
 
 - **The amount of sand comes to about 90 % of the formula.** The change in the height of the sea bed is also close to
   the theory of section 4: after 1 day, 100 m from the groin, the water has become 0.35 m shallower, against 0.39 m in
@@ -630,11 +631,14 @@ sand lost from the part shallower than 3 m (including the dry beach), per metre 
   high 10 days later. Above sea level only 1 m³/m of sand is lost. On a real beach the step would collapse, and the
   waves running up would cut the beach above it, too. The loss of beaches and dunes and the retreat of the shoreline
   (7 m in this trial calculation) are therefore underestimated.
-- **Make the strip one cell wide.** With a width of 4 cells, even with the lateral sides set to "the same coast
-  continues" (`f_bc_n = 3`, `f_bc_s = 3`), small differences between neighbouring cells grow along the shore and change
-  the amount of sand lost (from 17 to 28 m³ per metre of shore in 7 hours of a storm with a wave height of 2 m). Once the
-  differences have grown, water can keep entering through the lateral sides, raise the level by several metres and stop
-  the run.
+- **Make the strip one cell wide.** With a width of 4 cells, small differences between neighbouring cells grow along the
+  shore. If the lateral sides are set to "the same coast continues" (`f_bc_n = 3`, `f_bc_s = 3`), they do not push back
+  water that has started to come in, so water can keep entering through them, raise the level by several metres and stop
+  the run. In a trial calculation of a storm with a wave height of 2 m, the level had risen by 0.8 m after 5 hours, when
+  the sand lost was 16 m³ per metre of shore (13 m³ with a width of one cell), and the run stopped after 6 and a half
+  hours. When the strip has to be wider, make the lateral sides walls (`f_bc_n = 0`, `f_bc_s = 0`; they are also walls when
+  these lines are left out). The run of the same storm then went on to its end (14 hours), and the sand lost was 1.05 times
+  that of a strip one cell wide.
 - **With the angle-of-repose avalanching (`f_repose = 1`), the step collapses.** It collapses until the slope to the
   next cell is 30°, and the sand above it is lost, too. With the coefficient 0.1, the amount of sand lost after the
   storm does not change, and 10 days later it only rises from 138 to 144 m³/m, but 32 m³/m of sand above sea level is

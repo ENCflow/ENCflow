@@ -926,6 +926,8 @@ in Part I of the user's guide.
 - To the wf_flow = 2 set-up add bedload, suspended sediment and f_wfsed = 1. Side edges are lateral Neumann (zero gradient for
   sediment too). The longshore transport is the cross-shore integral of Qby and Qsy (f_wf_outdiag = 1). Build-up above the
   shoreline by the swash transport f_wfswash = 1 (equilibrium slope wfswash_tanbe). How it works: [primer](coastal_sediment.md).
+- For a cross-shore profile alone, use a strip one cell wide. On a strip a few cells wide, make the side edges of the flow
+  walls ([lateral boundaries](wavefield.md#lateral-boundaries-f_bc--3)).
 - Stirring is by orbital velocity only by default (breaking turbulence by f_wfsed_turb). The balance of erosion and recovery is
   sensitive to wfsed_facsk and wfsed_facas (calibration). Exclusive with the longshore transport of fn_wave.
 

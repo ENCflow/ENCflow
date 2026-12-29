@@ -470,9 +470,13 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   cell is closed (like an interior face towards a cell that is not computed).
 - **Advection term**: the control volume of the boundary face is computed with the same formula as an
   interior face, reading positions outside the grid from the mirror cells. The inflow face of a flow
-  entering from outside contributes 0, so advection does not accelerate the flow entering through the
-  side. In an alongshore-uniform field it is identical in form to the control volume of the face one
-  cell inward shifted alongshore.
+  entering from outside contributes 0, so momentum carried in from outside does not accelerate the flow
+  entering through the side. In an alongshore-uniform field it is identical in form to the control volume
+  of the face one cell inward shifted alongshore.
+- **Surface slope**: the mirror cell has the same water level as the cell at the side, so the surface
+  slope across the side is 0. Nothing pushes back a flow that has started to enter through the side, and
+  in a flow that is non-uniform alongshore, water can keep entering and the inflow can grow ([limits in the
+  boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **Diffusion term**: the diffusion of cells touching the side is computed with the neighbours outside
   replaced by mirror cells, and the boundary face adds the mean of the diffusion of its own cell and of
   the mirror cell.
@@ -1068,7 +1072,7 @@ sediment, with zero overhead when disabled.
 | Corners of boundaries, absorbing cells (§4.4) | virtual senders at corners take incident > lateral Neumann > absorbing; building-porosity and sub-grid channel cells are absorbing cells (the number of each is printed at the start); sea cells are outside the domain | keeps the uniformity of a straight coast; makes unsupported combinations explicit as absorbing cells | test/wfshoal (alongshore uniformity) |
 | Reflecting sides (§4.4) | the sender outside the side replaced by the value of the mirrored bin of the image cell folded back across the side and the rate of the mirrored link (the method of images applied to the two-link decomposition); folding at corners, images for the gradients, the ledger column reflected | full reflection of waves at side walls and lines of symmetry without loss of energy; a symmetric domain can be halved for the wave field | test/wfreflect (sweep solution, analytical solution of a vertical wall, closure of the ledger, agreement of half of a symmetric bathymetry with the whole, agreement with a grid rotated by 90°) |
 | Projection of the force onto faces (§6.1) | the cell-centre force averaged over the two cells, projected onto the face and divided by the mean depth of the two cells | axis and diagonal faces obey the same balance and no false circulation arises; the force does not switch with the sign of the velocity | test/wfcurrent (per-face discrete balance, agreement with a grid rotated by 90°) |
-| Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and inflow is not accelerated | test/wfcurrent, test/wfsed (alongshore uniformity) |
+| Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and an inflow that has started is not pushed back | test/wfcurrent, test/wfsed (alongshore uniformity) |
 | Combination of the eddy viscosity (§6.4) | the sum with the background viscosity | how XBeach combines them is unchecked; the same treatment as the existing breaking eddy viscosity | mix of test/wfcurrent |
 | Dispersion relation per bin (§7.1) | ω fixed, the dispersion relation on a current solved directly for each directional bin (the change of ω on a current varying in time is not included = our own simplification) | consistent with a wave action balance with one representative period; no wavenumber field is needed | test/wfdoppler (independently solved dispersion relation, position of blocking) |
 | Handling of the grid-scale stripes (§7.3) | identifying the grid-scale positive feedback between flow → waves and waves → flow, and handling it with background viscosity | stops a grid-scale response outside the WKB premise | the isolation of the cause in examples/delta (developer.md §90.20) |

@@ -272,7 +272,7 @@ inflow volume is not preserved in that cell's budget.
   straight run (for the difference from earlier versions see the
   [supplement](hydraulics.md) §8).
 - **Bed load does not leave through stage cells.** It deposits on the bed of the stage cells, which become shallower
-  and collect still more (1 m per hour in a trial calculation of the outlet of a river). At a downstream end through
+  and collect still more (1.3 m per hour in a trial calculation of the outlet of a river). At a downstream end through
   which sand should leave, use the long-wave radiation of an [edge boundary](#edge-boundaries-list_bound_edge)
   (`f_bc_* = 2`, with the outside water level in `bc_eta_*`; [primer](river_sediment.md#encflow)).
 - **Stage cells cannot be placed on sea-mask (fn_sw) cells** (the same
@@ -501,12 +501,16 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   sides near the inflow end. In a trial of a section (three cells wide) where the front of a tsunami ran up along the edges,
   the water volume grew by 0.7 %. When you compute a laterally uniform flow on one to a few cells, use walls (type 0) on the
   sides (wall friction is not counted).
-- **When the bed along a lateral Neumann (type 3) edge moves and departs from that of the rows further inside, water can keep
-  entering through the edge**: there is no surface slope across the edge, so probably nothing pushes back an inflow once it has
-  started (this has not been examined in detail). In trials of a coast whose bed is moved by waves (4 to 8 cells wide), the
-  level rose by about 10 m after differences in the bed between the rows had grown, and the run stopped with a Courant number
-  above 1. Keep the reach where the bed changes much away from the edge. Also check that the water level (E) and S(m) on the
-  screen (the domain-mean storage depth) do not grow with water that the input does not supply.
+- **A lateral Neumann (type 3) edge does not push back an inflow that has started**: the same water level is taken to continue
+  outside, so there is no surface slope across the edge, and a flow that has started to enter keeps entering and weakens only
+  slowly. In a trial on a calm, flat sea (4 m deep) with type 3 on one side, a wall on the opposite side 20 m away
+  and an initial inflow of 0.1 m/s, water was still entering after 30 minutes and the level stayed 0.5–0.7 m high (with
+  long-wave radiation in place of type 3, the flow stops within a minute). On a coast whose bed is moved by waves, the inflow
+  can grow when both lateral edges are type 3. In the trials, 4 and 8 cells wide, the level rose by about 10 m and the runs
+  stopped with a Courant number above 1. With a width of 4 cells, the level began to rise while the bed still differed between
+  the rows by only 1 to 2 cm. Keep the reach where the bed changes much away from the edge. For a narrow cross-shore strip, make
+  the lateral edges walls (type 0; [coastal wave field chapter](wavefield.md#lateral-boundaries-f_bc--3)). Also check that the
+  water level (E) and S(m) on the screen (the domain-mean storage depth) do not grow with water that the input does not supply.
 - **Where a levee or seawall meets a lateral Neumann (type 3) edge obliquely, the overflow in the row at the edge differs from
   that further inside**: outside the edge the wall is taken to continue normal to the edge. In a trial with a levee at 45°, the
   overflow in the rows at the two opposite edges was 1.21 and 0.50 times that of the inner rows (while the level is below the

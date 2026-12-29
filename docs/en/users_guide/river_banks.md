@@ -170,9 +170,10 @@ shape of the bed settles at the slope where the flow that carries the sand inwar
 outwards balance.
 
 When the flood of the example river runs through a bend with a radius of 200 m for 20 hours (sand of 1 mm, trial
-calculation), the bed of the inner half of the river becomes about 1 m higher than that of the outer half (after 20
+calculation), the bed of the inner half of the river becomes about 1.3 m higher than that of the outer half (after 20
 hours the tilt is still growing). Without these two effects, when the sand is carried only in the direction of the
-depth-averaged flow, the difference is 0.1 to 0.45 m. The settings are in section 9.
+depth-averaged flow, the difference is at most 0.1 m in the middle of the bend and 0.4 m at its end. The settings are in
+section 9.
 
 Two points need care.
 
@@ -499,7 +500,7 @@ load from the next update on.
 | Retreat of a bank of cohesive soil | Add `f_berode = 1` to the above | For a bank that falls in blocks, also `f_rockfall = 1` and `rf_bank = 1`. If `rf_hc` is too large, `f_repose` brings the slope down first and no block falls (table above) |
 | Meandering over many years | Add a discharge that alternates between floods and low water, `f_fixation = 1` and `morfac` to the above | Under a constant discharge the bars do not become land, and the river only widens |
 | Flooding from a levee breach | `&list_channel`, `&list_channel_breach` (write `fn_channel = '-'` in `&list_sysparam` too) | Keep the ground fixed at first, and compare several widths and times |
-| Scour and deposition around a breach | Add `f_fluvial = 1`, `f_suspend = 1`, `f_esform = 4` and, in `&list_enc`, `f_scalar_flux = 1` (write `fn_enc = '-'` too) to the above | Most of the soil that is dug away is sand carried in suspension. The formula and the way the sand is carried change the shape of the channel |
+| Scour and deposition around a breach | Add `f_fluvial = 1`, `fluv_slope = 1`, `f_suspend = 1` and `f_esform = 4` to the above | Most of the soil that is dug away is sand carried in suspension. The entrainment formula changes the shape of the channel |
 
 For **one flood in a winding river**, start from the following settings.
 
@@ -532,27 +533,25 @@ When the flood of the example river runs for 20 hours with these settings throug
 m, the following can be seen (trial calculation; 5 m cells, that is, 6 cells across the bed of 30 m, coarser than the
 guide of section 8).
 
-- **The bed on the inside of the bend becomes about 1 m higher than on the outside.** Without `fluv_slope` and
-  `f_secflow` the difference is 0.1 to 0.45 m. These are the values after 20 hours; the difference is still growing.
-- **The width of the water surface grows from 40 m (the bed of 30 m and the slopes of the two banks) to 48 or 49 m.**
-  Without the two it is 40 to 43 m. The width grows because the outer toe is scoured and the bank collapses.
+- **The bed on the inside of the bend becomes about 1.3 m higher than on the outside** (0.9 to 1.5 m, depending on the
+  place). Without `fluv_slope` and `f_secflow` the difference is at most 0.1 m in the middle of the bend and 0.4 m at its
+  end. These are the values after 20 hours; the difference is still growing.
+- **The width of the water surface in the bend grows from 40 m (the bed of 30 m and the slopes of the two banks) to 45 to
+  47 m.** Without the two it is 40 to 41 m. The width grows because the outer toe is scoured and the bank collapses. The
+  width of the straight reach upstream does not change.
 - **If the initial bank is steep, it collapses as soon as the run starts.** When a bank 4.6 m high was raised within
-  one cell (5 m), its slope was 43°, above the angle of repose of 30°, and 7,000 m³ collapsed at once. The bed rose by
-  1 to 2 m, and the result is of no use. With steps of 2.3 m per cell (25°) this did not happen.
+  one cell (5 m), its slope was 43°, above the angle of repose of 30°, and 8,000 m³ collapsed in the first hour. The
+  collapse went on, the bed had risen by 1.2 m on average after 20 hours, and the result is of no use. With steps of 2.3 m
+  per cell (25°) the banks lost only 1,100 m³ in the first hour, and the bed rose by 3 cm on average.
 
 For **a levee breach**, start from the following settings.
 
 ```
 &list_sysparam
-  fn_enc      = '-'     ! reads &list_enc below; without it f_scalar_flux has no effect
   fn_boundary = '-'     ! reads &list_bound_inflow below
   fn_channel  = '-'     ! reads &list_channel and &list_channel_breach below
   fn_geomorph = '-'     ! reads &list_geomorph below
   f_out_z     = 1       ! writes the height of the ground
-  …
-/
-&list_enc
-  f_scalar_flux = 1     ! keeps numerical error from smearing the suspended load sideways
   …
 /
 &list_geoinfo
@@ -579,6 +578,7 @@ For **a levee breach**, start from the following settings.
   f_fluvial   = 1
   fluv_d50    = 0.00025 ! sand of the river and of the land side, 0.25 mm
   fluv_bcfeed = 1
+  fluv_slope  = 1       ! gravity pulls the sand down the slope
   f_suspend   = 1
   susp_d50    = 0.00025
   f_esform    = 4       ! formula for the transport rate in rivers
@@ -594,7 +594,7 @@ middle break in the first 10 minutes and the remaining 30 m in the next 50 minut
   the range (the example of the Mississippi River below).
 - **Give the sand from upstream with the concentration before the breach.** `inflow_cs_eq = 1`, which brings in the
   concentration that suits the flow at the inlet, brings in too much sand, because the flow at the inlet, too, becomes
-  faster when the breach lowers the water surface. In a trial calculation the bed near the inlet rose by 1.4 m. The
+  faster when the breach lowers the water surface. In a trial calculation the bed near the inlet rose by up to 1.6 m. The
   outflow was almost the same.
 
 ### Seeing it in examples
@@ -621,15 +621,15 @@ suspension. The river is 20 m wide at the start, and the cells are 2 m.*
 
 *The breach on the Mississippi River in 1993
 ([examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md#shape-of-the-scour)). (a) is the
-survey, (b) and (c) are the computation with `f_scalar_flux = 1` and `f_esform = 4`, and (d) is a computation with
+survey, (b) and (c) are the computation with the transport formula for rivers (`f_esform = 4`), and (d) is a computation with
 another way of carrying the suspended load and another formula. The volume and the area of the scour are close to the
 survey, but the deep channel comes out narrower and shorter than surveyed.*
 
 | How the ground is given for the Mississippi River in 1993 | Discharge through the breach (ratio to the measurement) |
 |---|---|
 | Ground that cannot be eroded | 0.48 times |
-| Ground moved by sediment transport (`f_scalar_flux = 1`, `f_esform = 4`; the river bed does not move, and no sand comes from upstream) | 0.71 times |
-| Same moving ground, with `f_scalar_flux = 0` (default) and `f_esform = 2` (Itakura–Kishi formula) | 0.54 times |
+| Ground moved by sediment transport (`f_esform = 4`; the river bed does not move, and no sand comes from upstream) | 0.71 times |
+| Same moving ground, with `f_esform = 2` (Itakura–Kishi formula) and without the suppression of the sideways smearing of the suspended load (`f_scalar_flux = 0`) | 0.54 times |
 | Scour measured after the flood, given from the start | 1.07 times |
 
 In this river, whose bed is lower than the land side, the discharge fell short of the measurement even with moving

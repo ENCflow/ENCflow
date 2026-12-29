@@ -196,6 +196,7 @@
 &list_geomorph
   f_fluvial = 1         ! 掃流砂を計算する
   fluv_d50 = 0.01       ! 川底の粒の大きさ (m)
+  fluv_slope = 1        ! 川底が傾いた所で、重力が粒を低いほうへ引く
 /
 ```
 
@@ -215,7 +216,8 @@
 | | 何年〜何百年 | 地形変化を速める(`morfac` を 1 より大きくする) |
 
 次の表は、現象ごとの出発点です。「まず使う機能」だけで動かし、結果を見てから、「足すことを考える機能」を 1 つずつ足します。機能の名前から、
-設定の書き方へ行けます。値を書かないと計算が始まらない機能は、[5 節の表](#required)にまとめました。
+設定の書き方へ行けます。値を書かないと計算が始まらない機能は、[5 節の表](#required)にまとめました。水の流れで掃流砂 `f_fluvial` を運ぶ計算では、
+上の入力のように `fluv_slope = 1` も書きます。ないと、深い所へ進む砂の前面が、列ごとにばらばらに進みます(まっすぐな幅 1 セルの水路では要りません。[掃流砂](geomorph.md#掃流砂f_fluvial))。
 
 <a id="select-river"></a>
 
@@ -226,7 +228,7 @@
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
 | 礫や粗い砂の川底の上昇・低下 | [掃流砂](geomorph.md#掃流砂f_fluvial) `f_fluvial` | 入口からの給砂 `fluv_bcfeed`、混合粒径 `f_bedmix` | [joganji_flume](../../examples/joganji_flume/README.md) |
-| 細かい砂の川底の変化 | `f_fluvial` + [浮遊砂](geomorph.md#浮遊砂f_suspend) `f_suspend` | 川の流砂量の式 `f_esform = 4`、濃さが計算の誤差でにじむのを抑える `f_scalar_flux = 1`(`&list_enc`。`&list_sysparam` に `fn_enc = '-'` も書く) | [breach_mississippi](../../examples/breach_mississippi/README.md) |
+| 細かい砂の川底の変化 | `f_fluvial` + [浮遊砂](geomorph.md#浮遊砂f_suspend) `f_suspend` | 川の流砂量の式 `f_esform = 4` | [breach_mississippi](../../examples/breach_mississippi/README.md) |
 | 泥(ウォッシュロード)の通過と堆積 | `f_suspend`(泥の沈む速さ `susp_wf` と、流れ込む濃さ `inflow_cs` を与える)+ [細粒分の帳簿](geomorph.md#河床の細粒分の帳簿f_bedfines) `f_bedfines`(川底にたまった泥の量を、もとの砂礫と分けて数える) | 川底の砂礫も動かすなら `f_fluvial` | [reservoir_sediment](../../examples/reservoir_sediment/README.md) |
 | 貯水池の堆砂と排砂 | `f_fluvial` + `f_suspend` + `f_bedfines` | 加速 `morfac`、ゲートの開閉 [`fn_bedmotion`](bedmotion.md) | [reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[sediment_bypass](../../examples/sediment_bypass/README.md) |
 | 川底の表面が粗くなる(アーマー化) | `f_fluvial` + [混合粒径](geomorph.md#混合粒径f_bedmix) `f_bedmix` | — | [joganji_flume](../../examples/joganji_flume/README.md)<br>[test/bedmix](../../test/bedmix/README.md) |
@@ -243,7 +245,7 @@
 | 粘る土の河岸の後退 | `f_fluvial` + [側岸侵食](geomorph.md#河岸の後退と崩落) `f_berode` | `f_repose`、塊で落ちる岸なら [`f_rockfall`](geomorph.md#崩落と崖錐f_rockfall)(`rf_bank = 1`) | [meander](../../examples/meander/README.md)<br>[test/berode](../../test/berode/README.md) |
 | 蛇行の発達と短絡 | `f_fluvial` + `f_repose` + [湾曲の二次流](geomorph.md#湾曲部の横断形状) `f_secflow` と `fluv_slope`(2 つは組で使う) | [砂州の定着](geomorph.md#内岸砂州の定着) `f_fixation`、`f_suspend` と `f_bedfines` | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md) |
 | 堤防の決壊(破堤)と氾濫 | [破堤](channel.md#破堤list_channel_breach) `&list_channel_breach` か、堤防の地盤を下げる [`fn_bedmotion`](bedmotion.md#5-応用-c-解像堤防の破堤) | [家屋の破壊](bldgdebris.md) `fn_bldgdebris` | [levee_breach](../../examples/levee_breach/README.md) |
-| 破堤した所のまわりの侵食と堆積 | 上の行 + `f_fluvial` + `f_suspend` | 川の流砂量の式 `f_esform = 4`、`&list_enc` の `f_scalar_flux = 1`(`fn_enc = '-'` も書く) | [breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_flume](../../examples/breach_flume/README.md) |
+| 破堤した所のまわりの侵食と堆積 | 上の行 + `f_fluvial` + `f_suspend` | 川の流砂量の式 `f_esform = 4` | [breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_flume](../../examples/breach_flume/README.md) |
 
 <a id="select-debris"></a>
 

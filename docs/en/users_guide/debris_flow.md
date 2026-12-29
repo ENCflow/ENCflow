@@ -314,7 +314,7 @@ Japanese law sets the following ranges for sediment disaster alert areas.[^keika
 
 When you try to find by computation how far a debris flow comes, the answer changes greatly with the choice of the
 volume, the grain size, the water and the resistance formula. Even when the same amount of soil runs down the same
-valley, the choice of the formulas and their coefficients alone changed the reach from 132 m to 573 m (trial
+valley, the choice of the formulas and their coefficients alone changed the reach from 126 m to 585 m (trial
 calculation of [section 9](#encflow)). **The line given by a computation must not be used without comparing it with
 how far past flows have reached.**
 
@@ -542,15 +542,15 @@ as the initial depth of water at the place of the failure (`fn_hinit`).
 
 | What is changed | Front of the deposit 10 cm or more thick (distance from the valley mouth) | Houses reached by a flow 1 m or more deep (out of 173) |
 |---|---|---|
-| The settings above as they are | 241 m | 44 |
-| Half the failed volume | 199 m | 13 |
+| The settings above as they are | 248 m | 44 |
+| Half the failed volume | 205 m | 13 |
 | The failed soil holds only the water in its pores (without the added water) | 135 m | 4 |
-| Friction angle `db_phi` of 30 degrees | 249 m | 53 |
-| Size of the stones `db_d50` of 0.05 m | 135 m | 22 |
-| Default pair of laws (1 and 1), with the default coefficients | 170 m | 0 |
-| Pair of Egashira (2 and 2) | 132 m | 25 |
-| `f_dbres = 4` and `f_dbed = 0` (`db_mu = 0.2`, `db_xi = 1000`) | 253 m | 48 |
-| The same laws with `db_mu = 0.1` and `db_xi = 500` | 573 m | 102 |
+| Friction angle `db_phi` of 30 degrees | 249 m | 52 |
+| Size of the stones `db_d50` of 0.05 m | 165 m | 20 |
+| Default pair of laws (1 and 1), with the default coefficients | 163 m | 0 |
+| Pair of Egashira (2 and 2) | 126 m | 23 |
+| `f_dbres = 4` and `f_dbed = 0` (`db_mu = 0.2`, `db_xi = 1000`) | 282 m | 52 |
+| The same laws with `db_mu = 0.1` and `db_xi = 500` | 585 m | 102 |
 
 - **The choice of the laws and coefficients changes the answer as much as the failed volume does, or more.** Some of
   the differences between the laws are larger than the difference made by halving the volume.
@@ -572,8 +572,8 @@ ponds upstream (100 to 200 minutes). The terrain is schematic; the example does 
 |---|---|---|
 | Height of a landslide dam ([debris_dam](../../../examples/debris_dam/en/formation.md)) | **A case with a difference.** When the treatment of the water in the pores of the soil is changed, the dam of 13.4 m becomes 8.6–9.2 m high. On a 5 m grid, no setting gives a dam as high as that on the 10 m grid | both the water that the failed soil carries out and the water that enters the pores where the soil stops change the place and the shape of the deposit. A finer grid does not necessarily give a more correct result |
 | Breach of a landslide dam ([debris_dam](../../../examples/debris_dam/en/breach.md)) | **A case with a difference.** With different amounts of ponded water, the peak outflow is 289–748 m³/s. When the grain size is raised from 3 cm to 10 cm, it falls from 476 to 298 m³/s | the amount of water and the grain size matter |
-| Orientation of the valley and the grid ([debris_fan](../../../examples/debris_fan/en/README.md#valley-orientation-and-grid-coarseness-enc-eight-neighbours-and-four-neighbours)) | **A case with no difference.** When the flow can also move diagonally (the default of ENCflow), the sediment that reaches the fan on a 10 m grid is 0.98–1.00 times that on a 2.5 m grid, whatever the orientation of the valley | with 3 cells across a valley floor 30 m wide, the amount that arrives does not change. When the flow can move only along the rows and columns, it drops to 0.73–0.94 times |
-| Mudflow of volcanic ash and a sabo dam ([ashfall_lahar](../../../examples/ashfall_lahar/en/README.md)) | **A case with a difference.** A dam 5 m high just upstream of the valley mouth reduces the sediment deposited on the fan from 1,093 m³ to 302 m³ | the reduction (791 m³) is about half of what the dam holds back upstream (1,652 m³), because about 1,000 m³ stays in the valley even without the dam. The space upstream fills with sediment up to the crest 42 minutes after the rain begins (52 minutes after the start of the run), and after that sediment passes over the dam as well. Unless the deposit is removed, less can be held back in the next rain |
+| Orientation of the valley and the grid ([debris_fan](../../../examples/debris_fan/en/README.md#valley-orientation-and-grid-coarseness-enc-eight-neighbours-and-four-neighbours)) | **A case with no difference.** When the flow can also move diagonally (the default of ENCflow), the sediment that reaches the fan on a 10 m grid is 0.98–1.02 times that on a 2.5 m grid, whatever the orientation of the valley | with 3 cells across a valley floor 30 m wide, the amount that arrives does not change. When the flow can move only along the rows and columns, it drops to 0.73–0.95 times |
+| Mudflow of volcanic ash and a sabo dam ([ashfall_lahar](../../../examples/ashfall_lahar/en/README.md)) | **A case with a difference.** A dam 5 m high just upstream of the valley mouth reduces the sediment deposited on the fan from 1,093 m³ to 306 m³ | the reduction (787 m³) is about half of what the dam holds back upstream (1,648 m³), because about 1,000 m³ stays in the valley even without the dam. The space upstream fills with sediment up to the crest 42 minutes after the rain begins (52 minutes after the start of the run), and after that sediment passes over the dam as well. Unless the deposit is removed, less can be held back in the next rain |
 | Fan of a flume experiment ([debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)) | a case compared with an experiment. The amount and the concentration of the flow and the length of the fan (85 cm) agree. The width is 1.3–1.5 times that of the experiment, and the greatest thickness 1.4–1.7 times | even when the reach agrees, the spreading and the thickness do not necessarily agree |
 
 ### Limits that remain with this computation

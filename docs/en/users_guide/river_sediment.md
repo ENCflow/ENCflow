@@ -488,9 +488,9 @@ at every time step of the flow computation.
 | 2, resistance that moves the grains | by default the whole resistance acts on the grains (which gives too much transport). To use only the part acting on the grains, choose from the grain roughness `sed_rn`, `f_taupart = 2`, which removes the resistance of dunes, and `f_taupart = 1` for shallow gravel-bed rivers | [Effective shear and resistance partition](geomorph.md#effective-shear-and-resistance-partition) |
 | 3, inlet and outlet | at the inlet, `fluv_bcfeed = 1` supplies as much sand as the flow there can carry and so keeps the height of the bed at the inlet. If there are measurements, give the amounts with `inflow_qb` and `inflow_cs`. At the outlet, the bed load also leaves if the edge is an [edge boundary](boundary.md#edge-boundaries-list_bound_edge) (free outflow, or long-wave radiation, which lets waves pass out without reflecting them) | [Segment inflow](boundary.md#segment-inflow-list_bound_inflow) |
 | 4, length of time | acceleration factor `morfac`, one value shared by all sediment processes | [Run control](geomorph.md#run-control-common-to-all-processes) |
-| 5, wavy bed | the amount by which the transport in one direction moves the bed in one update is kept to `fluv_dzmax` (default 5 cm), and the number of times this limit acted is printed at the end. If a steep river becomes wavy in a checkerboard pattern, `fluv_route = 1` | [Bed update](sediment.md#bed-update-exner-equation) |
+| 5, wavy bed | the amount by which the transport in one direction moves the bed in one update is kept to `fluv_dzmax` (default 5 cm), and the number of times this limit acted is printed at the end. The bed load is distributed over the 8 directions along the discharge of the water (default), so a checkerboard pattern hardly grows even in a steep river | [Bed update](sediment.md#bed-update-exner-equation) |
 | 6, places that cannot be eroded | erosion goes no further than the thickness of the erodible soil. Where that is not enough, the outgoing transport is reduced, so that the total amount is kept | same as above |
-| 7, narrow channels | `f_scalar_flux = 1`, which reduces the smearing of the suspended load, and the river transport formula `f_esform = 4`. The collapse of side slopes is covered by `f_repose = 1`, but only for the part steeper than the angle of repose (the steepest angle at which heaped sand stays up) | [Limits given in the chapter](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy) |
+| 7, narrow channels | numerical errors could smear the suspended load sideways and dig extra sand from the edges of a channel; this is suppressed by default (`f_scalar_flux`). For the entrainment, choose the river transport formula `f_esform = 4`. The collapse of side slopes is covered by `f_repose = 1`, but only for the part steeper than the angle of repose (the steepest angle at which heaped sand stays up) | [Limits given in the chapter](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy) |
 
 ### Representing the wash load
 
@@ -512,24 +512,23 @@ mud](geomorph.md#suspended-sediment-f_suspend)).
 |---|---|---|
 | Bed change of a gravel-bed river | `f_fluvial = 1`, `fluv_d50` of 0.02 to 0.1, `fluv_bcfeed = 1` | bed load plays the main part. Keeps the bed at the inlet |
 | Steep torrent shallower than 10 times the size of the gravel | `f_taupart = 1` in addition to the above | if the resistance of boulders and steps is not removed, the transport can come out 2 to 3 orders of magnitude too large[^nitsche11] |
-| Flood in a sand-bed river | `f_fluvial = 1`, `f_suspend = 1`, `f_esform = 4`, `f_scalar_flux = 1` of `&list_enc` (write `fn_enc = '-'` in `&list_sysparam` too) | much of the sand is suspended. Uses a formula fitted to river measurements and reduces the smearing of the computation |
+| Flood in a sand-bed river | `f_fluvial = 1`, `f_suspend = 1`, `f_esform = 4` | much of the sand is suspended. Uses a formula fitted to river measurements |
 | Sedimentation of a reservoir | `f_fluvial = 1`, `f_suspend = 1` (mud; write `susp_wf`), `f_bedfines = 1` (write `fines_la`), `morfac` of about 100 | treats gravel and mud as different grains. The change takes years, so it is accelerated |
 | Downstream of a dam | `f_fluvial = 1`, `f_bedmix = 1` (write the grain sizes `bmix_d` and their shares `bmix_frac0`; supply no sediment) | to see how the surface becomes coarser and the bed stops falling |
+
+In every situation, add `fluv_slope = 1` to the bed load (`f_fluvial = 1`). It is the effect of gravity pulling the
+sand down where the bed is inclined. Without it, a front of sand advancing into deeper water advances unevenly from
+row to row ([bedload](geomorph.md#bedload-f_fluvial)).
 
 For one flood in a sand-bed river, start from the following settings. The discharge is assumed to be given by the
 first [segment inflow](boundary.md#segment-inflow-list_bound_inflow).
 
 ```
 &list_sysparam
-  fn_enc      = '-'     ! reads &list_enc below; without it f_scalar_flux has no effect
   fn_boundary = '-'     ! reads &list_bound_inflow below
   fn_geomorph = '-'     ! reads &list_geomorph below
   f_out_z     = 1       ! writes the height of the bed
   f_out_hs    = 1       ! writes the amount of sediment in the water
-  …
-/
-&list_enc
-  f_scalar_flux = 1     ! keeps numerical errors from smearing the suspended load sideways
   …
 /
 &list_geoinfo
@@ -544,6 +543,7 @@ first [segment inflow](boundary.md#segment-inflow-list_bound_inflow).
   f_fluvial   = 1       ! bed load
   fluv_d50    = 0.0005  ! sand of the bed, 0.5 mm
   fluv_bcfeed = 1       ! supplies just enough bed load to keep the bed at the inlet
+  fluv_slope  = 1       ! gravity pulls the sand down the slope of the bed
   f_suspend   = 1       ! suspended load
   susp_d50    = 0.0002  ! suspended sand, 0.2 mm
   f_esform    = 4       ! river transport formula
@@ -561,7 +561,7 @@ following (trial calculation).
   the inlet and raised the bed by 0.2 m per hour, and it took about 1 km for the concentration to approach the value
   halfway along.
 - **With [prescribed water-level cells](boundary.md#prescribed-water-level-cells-list_bound_stage) at the outlet, sand
-  deposits at 1 m per hour.** The suspended sand leaves, but the bed load stops in those cells. When the outlet edge
+  deposits at 1.3 m per hour.** The suspended sand leaves, but the bed load stops in those cells. When the outlet edge
   was set to long-wave radiation (`f_bc_e = 2`) and the water level given with `bc_eta_e`, the bed load left as well
   and the bed hardly moved. At this boundary the water level becomes higher than the given value by "discharge per
   metre of river width ÷ √(acceleration of gravity × depth)" (about 1 m here), so subtract this amount from the value
@@ -583,8 +583,8 @@ concentration changes.*
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| Twenty years of a reservoir ([reservoir_sediment](../../../examples/reservoir_sediment/en/sedimentation.md#loss-of-capacity-and-the-effect-of-the-operating-level-and-of-fines)) | **A case with a difference.** With the same amount of sediment but a larger share of mud, the remaining capacity falls from 40 % to 33 % | gravel also deposits above the water level of the pool, whereas mud deposits in the deep part that stores the water. Not only the amount but also the shares of the grain sizes matter |
-| Cell size for the same reservoir ([same example](../../../examples/reservoir_sediment/en/sedimentation.md#check-of-the-grid-spacing)) | **A case with no difference.** Between 20 m and 10 m, the amount deposited after 5 years differs by 0.3 % and the position of the shoulder of the delta (the edge between its flat top and its steep front) by 28 m | amounts that follow from the account of what enters and leaves do not depend on the grid. The slope of the front of the delta is set by the grid and by how the front collapses |
+| Twenty years of a reservoir ([reservoir_sediment](../../../examples/reservoir_sediment/en/sedimentation.md#loss-of-capacity-and-the-effect-of-the-operating-level-and-of-fines)) | **A case with a difference.** With the same amount of sediment but a larger share of mud, the remaining capacity falls from 39 % to 33 % | gravel also deposits above the water level of the pool, whereas mud deposits in the deep part that stores the water. Not only the amount but also the shares of the grain sizes matter |
+| Cell size for the same reservoir ([same example](../../../examples/reservoir_sediment/en/sedimentation.md#check-of-the-grid-spacing)) | **A case with no difference.** Between 20 m and 10 m, the amount deposited after 5 years differs by 0.4 % and the position of the shoulder of the delta (the edge between its flat top and its steep front) by 6 m | amounts that follow from the account of what enters and leaves do not depend on the grid. The slope of the front of the delta is set by the grid and by how the front collapses |
 | A 1/100 model of a river ([joganji_flume](../../../examples/joganji_flume/en/README.md#bed-change)) | **A case with a difference.** With a single grain size, 57 % of the area changes by more than 5 mm. With three sizes it is 40 %, close to the measured 41 % | the change is held down because coarse grains are hard to move |
 | Where the same model changes (same as above) | **A case with no difference.** The correlation with the measurement is 0.2 with three grain sizes, no better than with a single size (0.25) | dividing the grain sizes does not tell where the bed is eroded, because the computed gathering of the flow does not match |
 | Resistance acting on the grains in the same model ([same example](../../../examples/joganji_flume/en/README.md#settings)) | **A case with a difference.** If the part acting on the grains is set to 30 % or 50 %, the estimated transport becomes 1/20 to 1/5 and falls short of the measured outflow of sediment | whether to divide the resistance is decided by comparison with measurements. Dividing it is not always right |
