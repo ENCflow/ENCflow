@@ -24,9 +24,9 @@ van Rijn pickup function for fast flows (`f_esform = 3`) in place of the pickup 
   front arrives up to 1.7 s earlier than measured, and the maximum velocity around the dune is 0.9 to 1.6 times the
   measured one.
 - **The total sand carried inland is 0.6 to 1.1 times the measured one with the default setting, but it settles too far
-  inland.** The centroid of the deposit on land lies 5.5 m farther inland on average over the nine experiments (15 m at
+  inland.** The centroid of the deposit on land lies 5.4 m farther inland on average over the nine experiments (15 m at
   most), and the sand overflowing the end of the channel is 2 to 9 times the measured one. At x = 50 to 60 m, where the
-  measured deposit is thickest, the computed peaked waves deposit only 2 to 14 % of the measurement.
+  measured deposit is thickest, the computed peaked waves deposit only 2 to 15 % of the measurement.
 - **With the settling coefficient from the vertical profile, the place gets closer and the amount falls to 30 to 60 % of
   the measurement.** The error of the centroid is 2.9 m on average and the overflowing sand 0.8 to 3.8 times the measured
   one. For the small bores C1 and C2 almost no sand remains inland (0.03 to 0.05 times the measurement).
@@ -220,13 +220,13 @@ below the panels). The loss of the dune and the thin deposit beyond it agree wit
 - **Scour behind the dune**: the measurement scours the landward foot of the dune (x = 41.2 to 43 m) by 4 to 9 cm, and
   the computations with the Itakura-Kishi law hardly at all. The erosion at the time of the deepest scour during the
   experiment is given in the paper as 250, 280 and 350 kg/m for the peaked waves C3, C8 and C13. The computation gives 53,
-  52 and 69 kg/m (default) and 27, 31 and 45 kg/m (`_beta`), 20 % or less. A 5 cm grid does not change this (54, 54 and
-  66 kg/m). The van Rijn pickup function scours 199, 256 and 309 kg/m, 80 to 90 % of the measurement. The scoured stretch is
+  52 and 69 kg/m (default) and 27, 31 and 45 kg/m (`_beta`), 20 % or less. A 5 cm grid does not change this (54, 53 and
+  66 kg/m). The van Rijn pickup function scours 199, 256 and 308 kg/m, 80 to 90 % of the measurement. The scoured stretch is
   longer than measured, and the scour shallower.
 - **Offshore deposit**: at x = 20 to 40 m the measurement deposits 93, 66, 37 and 44 L/m in C2, C3, C7 and C8. The
   default computation gives 25, 25, 12 and 4 L/m, 40 % or less. The van Rijn pickup function gives 37, 14, −4 and −23 L/m:
   in C7 and C8 it erodes the stretch where sand should settle. On the land with the slope 0 (C12 and C13) the measurement
-  also erodes this stretch (15 and 39 L/m), but the computation erodes 155 and 145 L/m.
+  also erodes this stretch (15 and 39 L/m), but the computation erodes 156 and 145 L/m.
 
 ### The sand deposited on land
 
@@ -238,13 +238,13 @@ Mass of the sand deposited on the land without sand, x > 50 m (logarithmic verti
   With the slope 0.01 it continues almost to the limit of the run-up, and in C12 and C13 with the slope 0 to the end of
   the channel.
 - **The default setting** passes through the measured points farther inland (x > 60 m) but gives too little at x = 50 to
-  60 m, where the peaked waves C3, C8 and C13 reach 14 %, 2 % and 11 % of the measurement. The sand does not settle while
+  60 m, where the peaked waves C3, C8 and C13 reach 15 %, 2 % and 11 % of the measurement. The sand does not settle while
   the flow is strong and settles farther inland where the flow weakens.
 - **`_beta`** brings the decrease inland closer to the measurement and deposits more sand at x = 50 to 60 m in C3 and C8
   (31 % and 13 % of the measurement), but the whole deposit gets smaller.
 - **`_vr`** brings the amount at x = 50 to 60 m closer to the measurement (132 %, 44 % and 44 % in C3, C8 and C13), but with
   the peaked waves it passes above the measured points farther inland: too much sand.
-- For means over 5 m, the geometric mean of the ratio computed / measured is 0.58 (default), 0.33 (`_beta`) and 1.72
+- For means over 5 m, the geometric mean of the ratio computed / measured is 0.58 (default), 0.32 (`_beta`) and 1.72
   (`_vr`), and the rms of its common logarithm 0.71, 0.66 and 0.49. The amount in a 5 m stretch differs by a factor of
   about 5 on average (about 3 with `_vr`).
 
@@ -257,15 +257,15 @@ the sand that overflowed the end of the channel.
 
 | Experiment | Dune erosion (L/m) | Sand carried inland (kg/m) | Overflowing sand (kg/m) | Centroid of the deposit on land x (m) |
 |---|---|---|---|---|
-| C1 | — | 7.2 / 4.6 / 0.2 / 1.6 | — / 0 / 0 / 0 | 52.0 / 52.9 / 53.8 / 51.3 |
-| C2 | 117 / 80 / 80 / 125 | 8.5 / 9.4 / 0.4 / 6.2 | — / 0 / 0 / 0 | 52.0 / 52.4 / 52.1 / 51.1 |
-| C3 | 110 / 89 / 88 / 125 | 114 / 98 / 67 / 294 | 24.4 / 65.6 / 29.6 / 122.6 | 56.7 / 61.3 / 59.2 / 59.6 |
-| C6 | — | 46 / 41 / 19 / 104 | — / 0 / 0 / 0 | 58.3 / 64.8 / 58.8 / 60.7 |
-| C7 | 102 / 84 / 82 / 115 | 85 / 55 / 26 / 131 | — / 0 / 0 / 0 | 55.9 / 61.5 / 57.3 / 58.5 |
-| C8 | 103 / 81 / 79 / 113 | 181 / 108 / 82 / 351 | 1.0 / 8.8 / 3.8 / 13.0 | 60.9 / 76.2 / 69.1 / 69.6 |
-| C11 | 43 / 36 / 36 / 54 | 14.9 / 8.9 / 4.9 / 15.0 | — / 0 / 0 / 0 | 53.7 / 55.6 / 56.9 / 56.2 |
-| C12 | 70 / 57 / 56 / 98 | 158 / 134 / 80 / 360 | 9.4 / 32.3 / 15.6 / 90.8 | 64.5 / 67.7 / 62.9 / 64.5 |
-| C13 | 45 / 52 / 51 / 86 | 261 / 190 / 140 / 568 | 48.0 / 88.3 / 38.0 / 182.2 | 65.7 / 76.2 / 71.9 / 72.6 |
+| C1 | — | 7.2 / 4.6 / 0.2 / 1.6 | — / 0 / 0 / 0 | 52.0 / 52.9 / 53.8 / 51.4 |
+| C2 | 117 / 80 / 80 / 125 | 8.5 / 9.4 / 0.4 / 6.3 | — / 0 / 0 / 0 | 52.0 / 52.4 / 52.2 / 51.1 |
+| C3 | 110 / 89 / 88 / 125 | 114 / 98 / 67 / 294 | 24.4 / 65.6 / 29.5 / 122.6 | 56.7 / 61.3 / 59.2 / 59.6 |
+| C6 | — | 46 / 40 / 19 / 104 | — / 0 / 0 / 0 | 58.3 / 64.8 / 58.8 / 60.7 |
+| C7 | 102 / 84 / 82 / 115 | 85 / 55 / 26 / 131 | — / 0 / 0 / 0 | 55.9 / 61.4 / 57.2 / 58.4 |
+| C8 | 103 / 81 / 79 / 113 | 181 / 108 / 81 / 352 | 1.0 / 8.8 / 3.8 / 13.0 | 60.9 / 76.2 / 69.1 / 69.6 |
+| C11 | 43 / 36 / 36 / 54 | 14.9 / 8.9 / 4.9 / 14.9 | — / 0 / 0 / 0 | 53.7 / 55.5 / 56.9 / 56.2 |
+| C12 | 70 / 57 / 56 / 98 | 158 / 133 / 80 / 359 | 9.4 / 32.1 / 15.5 / 90.6 | 64.5 / 67.7 / 62.9 / 64.5 |
+| C13 | 46 / 51 / 51 / 86 | 261 / 190 / 139 / 567 | 48.0 / 88.0 / 38.0 / 181.9 | 65.7 / 76.2 / 72.0 / 72.6 |
 
 - **The order of the experiments is right.** Every setting reproduces that more sand is carried inland on gentler land
   slopes and by larger waves (default: C2 < C7 < C12, C3 < C8 < C13).
@@ -302,20 +302,20 @@ five experiments, or ratios computed / measured in the order C2 / C3 / C7 / C8 /
 
 | Setting | Ratio of the dune erosion (mean) | Ratio of the sand carried inland | Mean error of the centroid (m) |
 |---|---:|---|---:|
-| default | 0.85 | 1.11 / 0.87 / 0.65 / 0.60 / 0.73 | 7.3 |
-| `_beta` (settling coefficient from the vertical profile) | 0.83 | 0.05 / 0.59 / 0.30 / 0.45 / 0.54 | 3.7 |
-| `_vr` (the same with the van Rijn pickup function) | 1.26 | 0.73 / 2.59 / 1.54 / 1.94 / 2.18 | 4.4 |
-| `_vrh` (`_vr` with half the coefficient) | 1.03 | 0.29 / 1.44 / 0.84 / 1.07 / 1.25 | 4.4 |
-| `_b3` (Itakura-Kishi law with the constant settling coefficient 3) | 0.83 | 0.06 / 0.57 / 0.32 / 0.42 / 0.53 | 3.8 |
-| `_rn` (shear stress on the sand from the grain roughness 0.0101) | 0.58 | 0.87 / 0.62 / 0.58 / 0.50 / 0.49 | 6.2 |
-| `_dx5` (5 cm grid) | 0.89 | 1.31 / 0.93 / 0.69 / 0.62 / 0.74 | 7.5 |
+| default | 0.85 | 1.11 / 0.86 / 0.65 / 0.60 / 0.73 | 7.3 |
+| `_beta` (settling coefficient from the vertical profile) | 0.83 | 0.05 / 0.59 / 0.30 / 0.45 / 0.53 | 3.7 |
+| `_vr` (the same with the van Rijn pickup function) | 1.26 | 0.74 / 2.59 / 1.54 / 1.94 / 2.18 | 4.4 |
+| `_vrh` (`_vr` with half the coefficient) | 1.03 | 0.30 / 1.44 / 0.83 / 1.07 / 1.24 | 4.4 |
+| `_b3` (Itakura-Kishi law with the constant settling coefficient 3) | 0.83 | 0.06 / 0.56 / 0.32 / 0.42 / 0.52 | 3.8 |
+| `_rn` (shear stress on the sand from the grain roughness 0.0101) | 0.58 | 0.86 / 0.62 / 0.58 / 0.50 / 0.49 | 6.2 |
+| `_dx5` (5 cm grid) | 0.89 | 1.31 / 0.93 / 0.69 / 0.62 / 0.74 | 7.6 |
 
 - **Settling coefficient**: the constant value 3 gives almost the same result as `_beta`, because the coefficient from the
   vertical profile has a median of 2.9 to 4.1 on land, weighted by the suspended sand. Instead of searching for a constant
   value, the setting that derives it from the flow can be used.
 - **Coefficient of the van Rijn pickup function**: with half the value (0.000165) the dune erosion and the amount of sand
   carried inland agree with the measurement, but the concentration at x = 44 m falls to 50 % and the scour behind the dune
-  to 40 % of the measured ones (92, 120 and 152 kg/m in C3, C8 and C13). The range of the coefficient given in the paper is
+  to 40 % of the measured ones (92, 120 and 151 kg/m in C3, C8 and C13). The range of the coefficient given in the paper is
   ±30 %, and half the value lies outside it. It is a value fitted to these measurements, and there is no basis for using it
   elsewhere.
 - **Grain roughness** (`sed_rn`): the bed of the flume is smooth and the roughness of the flow, 0.012, is close to that of

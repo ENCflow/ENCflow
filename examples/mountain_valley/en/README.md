@@ -64,7 +64,7 @@ The balance of uplift and erosion, the movement of soil on slopes, and how river
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.svg)
 
 Schematic. (a) Valley cross-section: the uplifted bedrock weathers into soil, which creeps down to
 the stream by depth-dependent creep. In the stream, the flood plucks the rock, the gravel abrades
@@ -115,7 +115,7 @@ flood) is replaced by simultaneous progress.
 
 ## Geometry and settings
 
-![Setup](figs/setup.png)
+![Setup](figs/setup.webp)
 
 Left: initial terrain (bare-rock V). Upper middle: cross-section (initial, and the parabola of the
 steady prediction). Lower middle: profile. Middle right: multiplier maps (no uplift, weathering or
@@ -139,7 +139,7 @@ of 0.04 and a hillslope gradient of 0.25.
   H_c = 0.3 m). The input values are the calendar values divided by i_f: `uplift0` = 10519.2 mm/yr,
   `wthr_p0` = 3.15576×10⁷ mm/kyr, `creep_d` = 3.3333×10⁻⁵ m²/s.
 - **Time**: dt = 0.5 s, landform update every step × morfac 100 (dts = 50 s; "max thin-layer
-  drainage rate x dts" at the end is 0.20). 200,000 calendar years (flood time 6×10⁷ s, flow time
+  drainage rate x dts" at the end is 0.11 to 0.18). 200,000 calendar years (flood time 6×10⁷ s, flow time
   6×10⁵ s), output every 10,000 years.
 
 | Configuration | Parameter file | Contents |
@@ -159,8 +159,8 @@ make                     # links and inputs (make_init.py writes the terrain, in
 make run                 # V_a, V_b and V_c in turn (V_c restarts from the save of V_b; about 60 minutes in total)
 make run-2m              # V_b2 (Δx = 2 m; mpirun -np 4; about 80 minutes as one process with 4 OpenMP threads)
 make run-supp            # the supplements V_a_tp (about 20 minutes) and P_p, P_a (about 6 minutes each)
-python3 plot_setup.py    # figs/mechanism.png and setup.png (no results needed)
-python3 plot_results.py  # figs/*.png and the tables (argument en for the English figures in en/figs/)
+python3 plot_setup.py    # figs/mechanism.svg and setup.webp (no results needed)
+python3 plot_results.py  # the other figures and the tables (argument en for the English figures in en/figs/)
 ```
 
 The other figures and tables can be drawn without V_b2 and the supplements. With the argument
@@ -171,7 +171,7 @@ The other figures and tables can be drawn without V_b2 and the supplements. With
 
 ### Hillslopes: steady soil and a parabolic form
 
-![Cross-slope profile and soil depth of the hillslopes](figs/valley.png)
+![Cross-slope profile and soil depth of the hillslopes](figs/valley.svg)
 
 C2 in the legend is the steady-state prediction for the hillslopes (the hillslope equations under
 "Steady-state predictions" above: the parabolic cross-slope form on the left, the soil depth H_ss
@@ -187,7 +187,7 @@ on the right).
 
 ### Stream: the supply from the hillslopes changes the slope and what does the incision
 
-![Slope and cover thickness of the stream](figs/channel.png)
+![Slope and cover thickness of the stream](figs/channel.svg)
 
 C1 in the legend is the steady-state prediction for the stream (the stream equation under
 "Steady-state predictions" above solved from the head with uniform-flow hydraulics, giving the
@@ -225,7 +225,7 @@ stream cells at the end).
 
 ### Base-level fall: the stream responds quickly, the hillslopes slowly
 
-![Response to the base-level fall](figs/drop.png)
+![Response to the base-level fall](figs/drop.svg)
 
 - When the outlet row starts to be lowered at the uplift rate (a base-level fall of 2U seen from
   the stream), the fall travels up the stream: at 42 m from the head the bed starts to fall after
@@ -261,24 +261,25 @@ valley floor is set to 0.15, close to the prediction of the steady-state equatio
 
 | Configuration | Stream slope (excluding the head row) | Prediction | Cover | Plucking (200 kyr) | Bedload at the outlet |
 |---|---|---|---|---|---|
-| V_a_tp with partitioning, initial slope 0.15 | 0.11 to 0.16 (mean 0.13) | 0.134 to 0.178 | 0.7 to 3.1 m | 10,000 m³ (63 % of V_a) | 5,006 m³ (53 % of V_a) |
+| V_a_tp with partitioning, initial slope 0.15 | 0.12 to 0.16 (mean 0.13) | 0.134 to 0.178 | 0.7 to 5.7 m | 10,500 m³ (66 % of V_a) | 5,032 m³ (53 % of V_a) |
 
 - With the partitioning, the τ* with the factor stays just above the threshold (0.054 against
   0.05) at a slope of 0.15 and hardly grows with the slope (in uniform flow τ* ∝ S^0.7, but the
   factor falls as the flow gets shallower, and for h < D84, φ τ* ∝ S^0.33). The stream takes a
   slope 4–5 times that with the total resistance (0.029) and barely carries its plucked rock under
   a thick cover. The slope and the cover swing with periods of tens of thousands of years (mean
-  slope 0.13–0.17, mean cover 0.3–1.1 m) and are not steady after 200,000 years. The slope is near
-  the steady root of the equation (the prediction in the table, without the factor of the
-  slope-parallel sediment shear).
+  slope 0.13–0.17, mean cover 0.4–1.6 m) and are not steady after 200,000 years. Between 40,000 and
+  70,000 years, gravel piles up about 4 m thick next to the outlet, and water 2–3 m deep is held
+  upstream of it. The slope is near the steady root of the equation (the prediction in the table,
+  without the factor of the slope-parallel sediment shear).
 - Because the balance is just above the threshold, a few percent of τ* changes the behaviour.
   With the steep-slope gravity correction set to 1 (friction and sediment shear evaluated in
   horizontal coordinates; at this slope τ* is 2–3 % smaller than with the default 2), the cover
-  grows thicker than 1 m and plucking stops (cover 1.1–1.8 m, plucking 1,849 m³, bedload at the
+  grows thicker than 1 m and plucking stops (cover 1.2–1.8 m, plucking 1,848 m³, bedload at the
   outlet 9 m³), and a step (slope 2.7) forms between the valley floor lifted by the uplift and the
   fixed outlet row (there is no way back from a thick cover). With the default 2, starting from
-  the terrain of V_a (slope 0.04), a steep reach (slope 0.12–0.14) climbs upstream from the outlet
-  and nearly reaches the valley head by 200,000 years (plucking 6,705 m³; upstream of the steep
+  the terrain of V_a (slope 0.04), a steep reach (slope 0.13–0.21) climbs upstream from the outlet
+  and nearly reaches the valley head by 200,000 years (plucking 5,950 m³; upstream of the steep
   reach the slope stays 0.04 under a cover about 1 m thick).
 - So the steady slope of 0.029 and the result "incision is mostly plucking" of this example rest
   on evaluating the transport with the total-resistance τ*. With the partitioning, the combination
@@ -301,12 +302,12 @@ is compared in channels one cell wide, without hillslopes, with the supply given
 | Supply | Mean supply ratio 0.4 (q_m = 0.4 × 1.81×10⁻³ m²/s). Per channel: constant, and pulses supplying 0.8 half of the time (periods 600 s and 12000 s; morphological time). The pulses are the time-series files `p_qb_short.txt` and `p_qb_long.txt` (`fn_inflow_qb`). The total over the same time is the same |
 | Time | dt = 0.1 s, morfac 10 (dts = 1 s). Morphological time 3×10⁵ s, output every 3000 s. Statistics over the last 32 intervals (8 periods of the long pulses) |
 
-![Slope under constant and pulsed supply](figs/pulse.png)
+![Slope under constant and pulsed supply](figs/pulse.svg)
 
 | Model | Constant | Pulses, period 600 s | Pulses, period 12000 s (range) | Prediction |
 |---|---|---|---|---|
 | Plucking only | 0.01071 | 0.01065 | 0.01075 (0.01014 to 0.01135) | 0.01080 (constant and quasi-steady pulses alike) |
-| Abrasion only | 0.00716 | 0.00744 | 0.01000 (0.00945 to 0.01028) | constant 0.00716, quasi-steady pulses 0.01055 |
+| Abrasion only | 0.00716 | 0.00744 | 0.01000 (0.00946 to 0.01028) | constant 0.00716, quasi-steady pulses 0.01055 |
 
 - **Plucking only**: the timing of supply hardly changes the mean slope (within 1 %). The exposed
   fraction 1 − q/q_c is linear in the transport rate q, so in the quasi-steady limit the time-mean
@@ -353,16 +354,22 @@ is compared in channels one cell wide, without hillslopes, with the supply given
 
 - **Update interval**: the morphological time of one landform update, dts = dt × morfac, should
   satisfy the guide for the drainage of a thin cover ("max thin-layer drainage rate x dts" at the
-  end of the run well below 0.5; 0.20 with dts = 50 s in the main case). Running the channels of
-  the timing-of-supply supplement with dts = 5 s (morfac 50) raises this value to 1.8 in the
-  abrasion-only channels, and the slope under the short pulses comes out gentler than under
-  constant supply (0.00689). The slopes for dts = 1 s and 0.5 s differ by 0.7 % or less.
+  end of the run well below 0.5; 0.11 to 0.18 with dts = 50 s in V_a, V_b and V_c). Running the
+  channels of the timing-of-supply supplement with dts = 5 s (morfac 50) raises this value to 1.8 in
+  the abrasion-only channels, and the slope under the short pulses comes out gentler than under
+  constant supply (0.00689). The slopes for dts = 1 s and 0.5 s differ by 0.7 % or less. In the
+  supplement with the resistance partitioning (V_a_tp) the value reaches 17, above the guide, so the
+  fine motion of the cover also depends on the update interval.
 - **Restart for the base-level fall**: V_c restarts from the save of V_b (`cp -r save_V_b
   save_V_c`; with `f_state_restore = 1`, t0 is the same 0 as the saved run and tt is the end time
   of the whole run). make run includes this step.
 - **Bed shear stress on steep slopes**: the stream one cell wide with Δx = 4 m agrees with uniform
   flow (V/V_Manning is 1 ± 0.001 from just below the head), but in wide flows on steep slopes the
   bed shear stress comes out larger depending on the grid (developer.md §89.4, in Japanese).
+- **No bed-slope term**: the example does not use the bed-slope term of the bed-load direction, `fluv_slope`. The
+  stream is a straight channel one cell wide in which no gravel moves sideways, so the term is not needed, and the
+  capacity q_c of the prediction does not contain it either
+  ([notes of bedrock_cover](../../bedrock_cover/en/README.md#notes)).
 - The checks are in [test/hillsoil](../../../test/hillsoil/en/README.md) (the hillslopes alone in
   the steady state) and [test/rockinc](../../../test/rockinc/en/README.md) (the steady slope of a
   stream under a supply at the head). The design record is docs/mountain_stream_plan.md (in

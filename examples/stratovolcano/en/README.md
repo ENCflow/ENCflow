@@ -47,7 +47,7 @@ not a reproduction of a particular volcano.
 
 ## Mechanisms needed for reproduction
 
-![Schematic of the mechanism](figs/mechanism.png)
+![Schematic of the mechanism](figs/mechanism.svg)
 
 Schematic (not computed results). One cycle consists of three stages and is repeated 10 times.
 
@@ -66,7 +66,7 @@ Schematic (not computed results). One cycle consists of three stages and is repe
 
 ## Geometry and settings
 
-![Settings](figs/setup.png)
+![Settings](figs/setup.svg)
 
 (a) Vent positions (▲ summit, ● flank; numbers = order of eruption). (b) Ash thickness of one
 eruption. (c) Lava and ash volume per cycle (4–6 are flank eruptions).
@@ -92,8 +92,8 @@ south-southeast and 710 m southwest of the summit).
   "Notes" of [shield_volcano](../../shield_volcano/en/README.md)). The effusion rate is 20 m³/s.
 - The lava stage is computed until 10⁷ s (about 116 days) after the end of the effusion. Lava still
   flowing at that time (the fronts of thick lobes keep advancing slowly) is taken as solidified in
-  place, added to the bed elevation, and buries the ash beneath. Its amount is 3.0% of all the lava
-  in P, 3.2% in L and 4.3% in P0 (`molten_frozen_m3` of the ledger ledger.csv).
+  place, added to the bed elevation, and buries the ash beneath. Its amount is 4.5% of all the lava
+  in P, 2.5% in L and 4.3% in P0 (`molten_frozen_m3` of the ledger ledger.csv).
 - The erosion stage is computed for 2 hours with dt = 1 s (10 minutes without rain, 60 minutes of
   rain, 50 minutes of recession). To resolve the thin flows on the slopes, the minimum moving water
   depth is 0.2 mm (as in [ashfall_lahar](../../ashfall_lahar/en/README.md)). The steep-slope gravity
@@ -124,7 +124,7 @@ Both checks pass in all 10 cycles of the three cases.
 
 ## Results
 
-![Stratovolcano results](figs/volcano.png)
+![Stratovolcano results](figs/volcano.webp)
 
 (a)–(c) Topography after 10 cycles (shading and contours). (d) Azimuthal-mean profiles. (e) Their
 slopes.
@@ -133,39 +133,39 @@ slopes.
 |---|---:|---:|---:|
 | Height (highest point) | 125 m | 127 m | 145 m |
 | Distance at which the profile falls to 10% of the height | 1.02 km | 0.88 km | 0.93 km |
-| Mean slope (0.1–0.5 km from the summit) | 8.1° | 8.7° | 10.7° |
-| Mean slope (0.5–1.0 km) | 4.2° | 4.7° | 4.8° |
-| Mean slope (1.0–1.5 km) | 1.1° | 0.5° | 0.9° |
+| Mean slope (0.1–0.5 km from the summit) | 8.4° | 8.8° | 10.7° |
+| Mean slope (0.5–1.0 km) | 4.0° | 4.6° | 4.8° |
+| Mean slope (1.0–1.5 km) | 1.1° | 0.6° | 0.9° |
 | Erupted lava / fallen ash | 4.1 / 10.8 ×10⁷ m³ | 8.2 / 2.0 ×10⁷ m³ | 4.1 / 10.8 ×10⁷ m³ |
-| Ash buried by lava | 4.0×10⁷ m³ | 0.8×10⁷ m³ | 4.6×10⁷ m³ |
-| Ash moved by storms (fraction of the fallen ash) | 1.8×10⁷ m³ (16%) | 1.2×10⁷ m³ (58%) | — |
+| Ash buried by lava | 3.9×10⁷ m³ | 0.8×10⁷ m³ | 4.6×10⁷ m³ |
+| Ash moved by storms (fraction of the fallen ash) | 1.7×10⁷ m³ (16%) | 1.2×10⁷ m³ (58%) | — |
 | Of which left the domain | 0.5% | 0.03% | — |
 
 - **A volcano of stacked lava and ash layers forms**: in every case the edifice is concave, steep near
   the summit and gentler toward the foot (slopes of 8–11° at 0.1–0.5 km from the summit and
-  0.5–1.1° at 1.0–1.5 km). As in the section figure below, lava and ash alternate inside.
+  0.6–1.1° at 1.0–1.5 km). As in the section figure below, lava and ash alternate inside.
 - **The concave shape comes mainly from the ashfall pattern**: P0, without erosion, is also concave.
   Ash that thins exponentially from the vent piles up into an edifice that is steeper toward the
   summit.
-- **Erosion lowers the summit and moves ash to the foot**: with the same eruptions, P is 20 m lower
-  at the summit than P0, and the slope near the summit eases from 10.7° to 8.1°. The moved ash (16%
+- **Erosion lowers the summit and moves ash to the foot**: with the same eruptions, P is 19 m lower
+  at the summit than P0, and the slope near the summit eases from 10.7° to 8.4°. The moved ash (16%
   of the fallen ash) is deposited at 0.7–1.5 km where the slope eases, and the slope at 1.0–1.5 km
   increases from 0.9° to 1.1° (erosion figure below).
 - **The style of eruption changes the interior**: in P, lenses of lava are interbedded in ash; in L,
   thin ash is interbedded in thick lava. In L the ash lies only thinly on the lava, so 58% of the
-  fallen ash is moved by the storms. The mounds of the flank eruptions stand 17–23 m above their
-  surroundings at the same distance from the summit in L and 8–13 m in P (13–18 m in P0 without
+  fallen ash is moved by the storms. The mounds of the flank eruptions stand 18–23 m above their
+  surroundings at the same distance from the summit in L and 10–13 m in P (13–18 m in P0 without
   erosion; table of `plot_results.py`).
 - The azimuthal-mean profiles of P and L are much alike; the difference shows mainly in the internal
   layering and the plan shape.
 
-![Section through the summit](figs/section.png)
+![Section through the summit](figs/section.webp)
 
 East–west section through the summit. Red is lava, yellow is fallen ash, and brown is ash carried and
 redeposited by storms (shades alternate by cycle). The lines are the surface at the end of each cycle;
 where ash above a line has been removed, the line is an erosion surface.
 
-![Erosion and deposition](figs/erosion.png)
+![Erosion and deposition](figs/erosion.webp)
 
 Left and centre: cumulative change of the bed elevation in the storm stages (red erosion, blue
 deposition). The summit area and the ash cones of the flank eruptions are eroded, and the material
@@ -175,7 +175,7 @@ also moves, so the fraction exceeds 100%).
 
 ## Final stage: one lava flow with temperature (run_flow.py)
 
-![One lava flow with temperature](figs/flow.png)
+![One lava flow with temperature](figs/flow.webp)
 
 The lava stages of the 10 cycles use the isothermal model: the viscosity is a value that compresses
 time, and the shape at rest is set by the yield stress. In the final stage, a lava flow with temperature
@@ -210,31 +210,31 @@ runs pass them.
 
 | | S (summit) | E (300 m east of the summit) | S4 (summit, 4 times the rate) |
 |---|---:|---:|---:|
-| Reach (from the vent, to cells 5 cm thick or more) | 0.75 km | 0.60 km | 0.77 km |
-| Area | 0.20 km² | 0.17 km² | 0.36 km² |
-| Maximum thickness | 16 m | 17 m | 12 m |
-| Time when all lava has solidified | 11 h | 11 h | 6 h |
-| Heat lost by radiation and convection (relative to the erupted heat) | 10.1%, 5.5% | 9.8%, 5.0% | 9.5%, 4.7% |
+| Reach (from the vent, to cells 5 cm thick or more) | 0.74 km | 0.68 km | 0.84 km |
+| Area | 0.18 km² | 0.16 km² | 0.32 km² |
+| Maximum thickness | 15 m | 15 m | 9 m |
+| Time when all lava has solidified | 10 h | 11 h | 5 h |
+| Heat lost by radiation and convection (relative to the erupted heat) | 10.2%, 5.5% | 10.0%, 5.2% | 9.5%, 4.6% |
 
 - **The path is set by the unevenness of the terrain**: the lava from the summit vent (a) flows along the
-  northern valley. Moving the vent 300 m east (b) gives a single flow along the
-  eastern valley. The rises and valleys made by the lava flows, ashfall and erosion of the 10 cycles
+  northern valley, which is lower than the ground around it. Moving the vent 300 m east (b) gives a single
+  flow down the eastern slope. The rises and valleys made by the lava flows, ashfall and erosion of the 10 cycles
   decide where the lava goes.
 - **It stops as it cools**: in every run the front advances while the effusion continues and stops
   within an hour after the effusion ends ((e) in the figure below). The lava stops by cooling from its
-  front, and lava piles up behind it and thickens (17 m near the front of E).
-- **A higher effusion rate flows wider**: erupting the same volume at 4 times the rate (c) splits the flow
-  to the north and the southeast, the area becomes 1.8 times and the maximum thickness 70%. The reach
-  hardly grows (0.75 km to 0.77 km).
+  front, and lava piles up behind it and thickens (15 m near the fronts of S and E).
+- **A higher effusion rate flows wider**: with the same volume erupted at 4 times the rate (c), the flow runs
+  down to the north over a greater width, and part of it branches off to the southeast. The area becomes
+  1.7 times and the maximum thickness 60%, and the reach grows by a little over 10% (0.74 km to 0.84 km).
   The difference is likely smaller than in the check on a uniform slope (test/lava configuration 9; the
-  reach 2.07 times) because on the volcano the flow splits into valleys and spreads sideways.
+  reach 2.07 times) because on the volcano the flow splits and spreads sideways.
 - **Thin, wide flows solidify early**: the amount of molten lava is largest around the end of the
-  effusion (54% of the erupted volume in S, 82% in S4) and then decreases as the lava cools. S4 spreads
-  thinly and has all solidified in 6 hours; S and E take 11 hours.
+  effusion (50% of the erupted volume in S, 59% in E and 81% in S4) and then decreases as the lava cools. S4
+  spreads thinly and has all solidified in 5 hours; S takes 10 hours and E 11 hours.
 - The solidified lava becomes ground still holding about 85% of the erupted heat (it solidifies once it
   has cooled to the solidification temperature 950 °C, and its cooling afterwards is not computed).
 
-![Lava temperature and time series of the flows](figs/flow_temp.png)
+![Lava temperature and time series of the flows](figs/flow_temp.webp)
 
 (a)–(d) Temperature of the molten lava of the flow from the summit vent (S) (grey = solidified lava).
 Near the vent it is close to the eruption temperature, and the lava cools and solidifies from the front
@@ -257,7 +257,7 @@ and the margins. (e) Distance from the vent to the flow front. (f) Amount of lav
 - **Erosion, weathering and collapse of lava**: lava is treated as non-erodible bedrock. Flank
   collapse, calderas and summit craters do not form.
 - **One soil layer**: ash buried under lava is treated as bedrock even if later erosion exposes it.
-- **Remaining lava**: lava still flowing at the end of a lava stage (3–4% of the total) is taken as
+- **Remaining lava**: lava still flowing at the end of a lava stage (2.5–4.5% of the total) is taken as
   solidified in place.
 - **Size**: 10 eruptions make a small young volcano 120–150 m high. Real stratovolcanoes are built by
   far more eruptions. On the 50 m grid, the width of valleys is set by the cell size.
@@ -267,8 +267,11 @@ and the margins. (e) Distance from the vent to the flow front. (f) Amount of lav
   by one effective emissivity, so thick lava ponds cool faster than in reality and the time of
   solidification is not reliable (limits of the temperature mode in the users guide). The emissivity,
   convective coefficient and specific heat have no defaults yet, and the example values have not been
-  checked against original sources. On the 50 m grid one flow is 2–4 cells wide, and the reach has a
-  resolution of 50 m. The lava flow of the final stage is run only once and is not fed back into the
+  checked against original sources. On the 50 m grid one flow is 3–9 cells wide, and the reach has a
+  resolution of 50 m. The flow is sensitive to the terrain below it: in a trial with two terrains from
+  slightly different computations of the storm stages (the same summit height, mean slopes near the summit
+  0.3° apart), the reach and the area differed by about 10% and the maximum thickness by a little over
+  20%. The lava flow of the final stage is run only once and is not fed back into the
   building of the terrain by the 10 cycles. It differs from the lava flows of the isothermal stages in
   the treatment of the viscosity (a time-compressing value or a real one) and in the way of solidifying
   (a speed threshold or temperature), so the two are not compared under the same conditions.

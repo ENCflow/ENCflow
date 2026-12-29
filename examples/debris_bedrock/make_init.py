@@ -66,7 +66,7 @@ def geomorph(model, taucd):
     if model == "W":
         return ("  dt_geomorph = 0.0\n  morfac = 1.0\n"
                 "  f_fluvial = 1             ! 清水の出水(裸岩なので掃流砂は動かない)\n"
-                "  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した\n"
+                "  fluv_slope = 1            ! 河床勾配の項(掃流砂を斜面の下手へ向ける)。水の流量に沿わせる既定の配り方と一緒に使う\n"
                 "  fluv_d50 = 0.1\n  fluv_porosity = 0.4\n" + rock +
                 "  rock_kp = %.3e          ! 土石流の項と同じ係数・閾値を流水の剥離則に当てる\n"
                 "  rock_tauc = %.1f\n  rock_m = %.1f\n" % (KD, taucd, MD))
@@ -95,9 +95,7 @@ def param(name):
                "  dir_save = 'save_%s'\n  f_state_save = 1\n  f_check_cfl = 1\n"
                "  f_output_mode = 2         ! bil(単精度)\n  f_out_z = 1\n  f_out_vv = 1\n%s/\n"
                % (DT, TT, DTF, TT, name, name, "" if model == "W" else "  f_out_hs = 1\n"))
-    out.append("&list_enc\n  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した\n"
-               "                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)\n"
-               "  f_gravity_correction = 2\n"
+    out.append("&list_enc\n  f_gravity_correction = 2\n"
                "  f_opening_dynamic = 3     ! 塞がりを局所の平面から測る(急勾配の渓流。developer.md §68.41)\n/\n")
     out.append("&list_initial\n  f_htype = 0\n  h0 = 0.0\n/\n")
     out.append("&list_geoinfo\n  lx = %.1f\n  ly = %.1f\n  nx = %d\n  ny = %d\n  f_ztype = 1\n"

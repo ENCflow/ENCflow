@@ -299,20 +299,30 @@ other side. The boundary faces are treated as follows (panel (c)).
 - **Free-outflow and radiation open boundaries**: the outflow is at capacity, from the hydraulics of the inner cell.
   The inflow is 0 by default (no feed) and at capacity with `fluv_bcfeed = 1` (the supply through the inflow face
   equals the net outflow of the inflow cell times `fluv_bcfeed_fac`; factor 1 fixes the bed of the inlet).
-  The outflow faces do not include the [corrections of the direction](#direction-of-transport-bend-correction) (the bed-slope
-  term `fluv_slope` and the secondary flow `f_secflow`). In a run with the bed-slope term, in uniform flow on a slope $`S`$, less
-  sand passes the outlet than the edges inside, by the fraction $`\gamma S`$. In a steep river whose sand is close to the
-  capacity, this difference can start a deposit at the outlet that keeps spreading upstream. It happens where the flow at the
-  outlet is faster than the speed of the free overfall (a Froude number above 0.54). In a trial with gravel rivers (10 mm,
-  equilibrium feed, dimensionless shear stress 0.18), the downstream end rose in a little over 8 days (morphological time) by
-  0.7 m on a slope of 1/140, 1.6 m on 1/100 and 2.7 m on 1/50, while it did not change without the term. On 1/200
-  and gentler slopes, the difference with and without the term was 2 to 4 cm. When you use the term, check that no deposit keeps growing at
-  the downstream end.
+  The outflow faces include the [corrections of the direction](#direction-of-transport-bend-correction) (the bed-slope
+  term `fluv_slope` and the secondary flow `f_secflow`) in the same form as the edges inside. There is no cell outside, so the bed
+  slope is taken between the last cell and the cell one inside in the direction normal to the boundary (the bed is assumed to
+  continue outside with the same slope; specific to ENCflow; 0 if that cell holds no water). In a steep river of uniform slope that
+  crosses the edge at a right angle, the bed does not move up to the outlet (check 6 of
+  [test/fluvroute](../../../test/fluvroute/en/README.md)).
+- **The bed near a free-outflow edge**: do not read it. A free-outflow edge does not fix the height of the bed. In a gentle river
+  with a Froude number below 0.54, the water leaves at the speed of a free overfall, so the flow speeds up before the edge and the
+  bed there is scoured and falls. In a trial with gravel rivers (10 mm, equilibrium feed, dimensionless shear stress 0.18, 1 km
+  long), the bed at the downstream end fell in a little over 8 days (morphological time) by 0.5 m on a slope of 1/200, 2.4 m on
+  1/500 and 2.6 m on 1/1000. In a steep river, a velocity at the outlet that differs only slightly from that upstream is enough
+  for sand to keep piling up, or for the bed to keep eroding. In a trial where a river narrower than a cell (`fn_width`) leaves
+  obliquely, the velocity in the last cell is 2 % lower than upstream (it can carry 8 % less sand), and without the direction
+  corrections 0.7 m (slope 1/100) and 1.0 m (1/50) of sand settled in 20 hours of bed time. Choose the domain so that the river
+  crosses the edge at a right angle, and in a river whose downstream water level is known, prescribe that level
+  ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **Faces of an inflow segment** (the normal faces of the inflow cells and, on a wall edge, the diagonal faces opened
   for the segment): they let no water out, so no bed load flows out through them either (developer.md §19.12).
   Besides the capacity feed above, an inflow segment can be fed with a bed-load discharge series `inflow_qb` (a source
   to the bed of the inflow cells) and the equilibrium-concentration feed `inflow_cs_eq` of the suspended sediment
-  ([boundary conditions](boundary.md)).
+  ([boundary conditions](boundary.md)). In a river narrower than a cell (`fn_width`), the inflow face opens over the full cell
+  width, so the velocity in the inflow cell is lower than downstream, and the bed just below it is scoured. In a trial with a 4 m
+  wide river on 10 m cells, the scour reached 0.45 m in 20 hours of bed time and fell to 1 cm 50 cells downstream
+  ([test/fluvroute](../../../test/fluvroute/en/README.md)). Do not read the bed near the inflow either.
 - **Side-Neumann edges**: the bed load also has a zero gradient; the face takes the flux of the edge one cell inward
   along the edge normal (no feed; [boundary conditions](boundary.md#edge-boundaries-list_bound_edge)). It is 0 on the
   faces crossed by a levee or seawall. A grid with only one cell in the normal direction has no such edge, so the run stops
@@ -989,7 +999,7 @@ panel (b) is the hiding function ("Transport rate" below).
   - Flume experiment: in the comparison with the NILIM 1/100 movable-bed model of the Joganji River (case 2-1;
     [examples/joganji_flume](../../../examples/joganji_flume/en/README.md)), the area where the change exceeds 5 mm and
     the eroded volume are close to the measurements (a single size gives too much), while the location of the change
-    (point-wise correlation 0.1 to 0.25) and the distribution of the surface grain size do not match: the computed surface
+    (point-wise correlation 0.1 to 0.2) and the distribution of the surface grain size do not match: the computed surface
     loses its fines and becomes too coarse.
   - With debris flow ([test/dbmix](../../../test/dbmix/en/README.md)): with all classes of the same size and a uniform
     composition the run agrees with single-size debris flow plus bed load to round-off, and with different classes (of
@@ -1293,8 +1303,8 @@ What it cannot do, and limits of accuracy:
   its accuracy is still about an order of magnitude.
 - An example outside the range: in a trial without fitting in the flume experiment of a tsunami (example
   [tsunami_dune](../../../examples/tsunami_dune/en/README.md); depths of 0.1 to 0.5 m, velocities of 2 to 4 m/s), the
-  concentration was 0.65 to 0.92 times and the scour behind the dune 1.0 to 1.1 times the measurements, while the erosion of
-  the dune (1.2 to 2.1 times) and the sand carried inland (1.3 to 2.3 times in six of the nine experiments) were too large.
+  concentration was 0.63 to 0.91 times and the scour behind the dune 0.98 to 1.05 times the measurements, while the erosion of
+  the dune (1.2 to 2.2 times) and the sand carried inland (1.3 to 2.3 times in six of the nine experiments) were too large.
 - It is not a formula made from measured pickup. The entrainment is worked back from the equilibrium concentration and the
   settling, so where the flow strengthens suddenly, the rate of entrainment depends on the choice of β.
 - In long computations of scour on uneven ground, deep strips one or two cells wide appear within a widely scoured area,
@@ -2239,7 +2249,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/bankface](../../../test/bankface/en/README.md) | dam-break flow in a straight channel with dry banks (bed-load cut-off at bank faces and the supply limiter) | the bank ground does not move (z − z0 = 0); sediment volume kept to round-off (also with 0.5 mm of soil, where the supply limiter acts) |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | the inflow total and the total solid in the domain agree to round-off |
 | [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.443 m without feed, 0 with the capacity feed at factor 1 and 0.392 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 1.0010 of the equilibrium concentration |
-| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.1 mm (mean bed change 1.2 mm); in a channel whose depth grows from 1.7 m to 5.7 m, the sand that reaches the bed below the step differs by 0.6 % (3 % from the theory based on the uniform-flow transport rate); in a straight channel of parabolic cross-section the sand moved sideways (rms) is 0.0502 m with 0 and 0.0055 m with 1; the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0033 m with 1; volume kept to round-off in a closed box |
+| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.1 mm (mean bed change 1.2 mm); in a channel whose depth grows from 1.7 m to 5.7 m, the sand that reaches the bed below the step differs by 0.6 % (3 % from the theory based on the uniform-flow transport rate); in a straight channel of parabolic cross-section the sand moved sideways (rms) is 0.0502 m with 0 and 0.0055 m with 1; the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0033 m with 1; the bed of steep straight channels moves by 1.1 cm or less (4.4 cm or less with 0) up to the free-outflow edge in 20 hours of bed time (in a river narrower than a cell, the downstream half); volume kept to round-off in a closed box |
 | [test/bendsed](../../../test/bendsed/en/README.md) | bed change in a 90° bend (bend correction) | with the correction the bed change on the outer side is 0.078 m lower than on the inner side (0.006 m higher without it); left-right mirror symmetry; dry banks unchanged |
 | [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.004 times |
 | [test/repose](../../../test/repose/en/README.md) | angle-of-repose collapse of a sand pile | a 45° pile relaxes to the repose angle of 30° with the volume conserved |
@@ -2247,7 +2257,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/taupart](../../../test/taupart/en/README.md) | effective shear stress and resistance partition in uniform flow in a steep channel (f_taupart) | the steady transport through the open boundary within ±0.5 % of the capacity by the formula (h/D84 = 8.6, 4.3, 1.0; Ashida-Michiue and MPM), 0 below the threshold (h/D84 = 0.25) |
 | [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit (to round-off), lowering by static armouring and decay rate of the fines (0.16 %), outflow by eqs. (31) and (32) (within 0.03 %), balance of each class (1e-15 to 1e-14 of the stock) |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit (to round-off), balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment agrees with the formula and the given data to round-off, totals conserved in alternating runs |
-| [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.25, the surface coarsens too much |
+| [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.2, the surface coarsens too much |
 | [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.80 of the linear theory (0.56 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.23 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0097 m (0.004 of the 2.17 m difference without the rule); waves still act on the sea side (13.0 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
@@ -2287,7 +2297,9 @@ the secondary-flow transport (`susp_secflow`), are in the table of the [wave fie
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-29 | With `fluv_route = 0`, the sand that leaves through free-outflow and radiation edges is also reduced by the factor of the river width, as on the edges inside (§3) | Runs with `fluv_route = 0` (also when it is chosen automatically for the wave-driven bed load `f_wfsed = 1`) in which a river narrower than a cell (`fn_width`) leaves through these edges. Until then the sand left over the full width of the cell, and the outlet kept eroding (in the channel 4 m wide of test/fluvroute, down to the bottom of the soil layer at 5 m in 20 hours of bed time; now 4.4 cm). Runs with the default, 1, do not change | | §152.15 |
 | 2026-12-28 | The local slope term (`wave_bslp`) of the wave-driven longshore transport (`fn_wave`) smooths irregularities smaller than the smoothing length whichever way the sand moves (§3) | Runs with `wave_lsm` > 0 and `wave_bslp` > 0 (the default) that have places where the sand moves to the left as seen facing the sea. Until then the term made irregularities grow there (in a trial calculation of a straight beach under offshore waves 1 m high for half a day, the bed, which should hardly change, changed by up to 2.3 m; now by 0.33 m, close to the 0.36 m when the sand moves to the right). In stage 4 of the example delta, the front of the sand platform became straight (until about 1200 h), a spit grew from its northern end, and the area of the land at 1500 h changed from 31.2 to 20.6×10³ m². Runs with `wave_lsm = 0` do not change | | §264 |
+| 2026-12-27 | The sand that leaves through free-outflow and radiation edges also includes the corrections of the direction of the bed load (the bed-slope term `fluv_slope` and the secondary flow `f_secflow`) (§3) | Runs that use one of the corrections and lose sand through these edges. Until then less sand passed the outlet than the edges inside, and in a steep river (a Froude number above 0.54) whose sand is close to the capacity a deposit kept growing at the downstream end (in the four steep channels of test/fluvroute 0.13–0.61 m in 20 hours of bed time; now 1.1 cm or less). Runs without the corrections do not change | | §152.14 |
 | 2026-12-27 | The default distribution of the bed load over the 8 directions follows the water discharge (default of `fluv_route` 0 → −1 = automatic, which is 1, and 0 only with the wave-driven bed load `f_wfsed = 1`; §3) | Runs with bed load (`f_fluvial = 1`) except those with `f_wfsed = 1`. Until then sand drifted toward the deep side where the depth varies across the flow (in the straight channel of test/fluvroute the rms of the lateral redistribution in 1 hour was 0.0502 m; now 0.0055 m), and a checkerboard oscillation could grow in steep rivers. In runs without the bed-slope term it is better to add `fluv_slope = 1` as well | `fluv_route = 0` | §152.10 |
 | 2026-12-27 | With `fluv_route = 1`, which distributes the bed load along the water flux, the discharge per unit width q_w that divides the sand of an edge is the mean of the sizes of the discharge per unit width of the cells on the two sides (§3) | Runs with `fluv_route = 1`. Until then the divisor was the mean depth of the two sides × their mean velocity, which carried less sand where the depth increases along the flow and made the bed upstream of a step wavy with a two-cell period (in the channel with a step of test/fluvroute, the sand that reached the bed below the step was 0.935 times that with `fluv_route = 0`; it is 0.994 times now). No change in a flow of uniform depth and velocity | | §152.9 |
 | 2026-12-24 | The fixation surface of inner bars (`f_fixation`) moves with the displacement of the prescribed bed motion (`fn_bedmotion`) (§3) | Runs that combine the fixation with a prescribed bed motion in which submerged cells subside by more than `fix_dzreset` (default 0.1 m). Until then the subsidence was counted as erosion, and the fixation degree of submerged fixed cells returned to 0 although nothing had been eroded (in configuration sub of test/fixation the fixation degree of the submerged bar was 0; now its mean is 0.838, as in the run without the subsidence). Dry cells and uplifts do not change | | §219 |

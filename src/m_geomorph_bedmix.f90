@@ -1172,11 +1172,25 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                 tsc = gm%tausc * bmix_xi(gm%bmx%hiding, gm%bmx%d(kc) / dme)
                 if (taus <= tsc) cycle
                 qbs = bmix_qbs(gm%f_qbform, taus, tsc)
+                dirp = 0.0
+                if (gm%flv%f_dir) then           ! 向きの補正(calc_fluvial の流出の面と同じ。§152.14)
+                  gam = gm%flv%gcoef * sqrt(tsc / taus)
+                  dirp = outface_dir(gm%flv, p, g, s, i, j, in, jn, k, s%u(i,j) / vve, s%v(i,j) / vve, gam)
+                end if
                 if (gm%flv%route) then
                   ! 面の水の流量は空隙率を含む。割る流量は自セルの値
                   gq = qbs * gm%bmx%qc(kc) / route_q(gm%flv%qc(i,j), gm%flv%qc(i,j), qwf, gm%flv%rq(k)) * qwf * s%bmf(i,j,kc)
+                  if (gm%flv%f_dir) then
+                    dirp = qbs * gm%bmx%qc(kc) * dirp * gm%flv%wl(k) * s%bmf(i,j,kc)
+                    if (chn%have_frw) dirp = dirp * chn%frw(ke(k), i+die(k), j+dje(k))
+                    if (chn%have_fwd) dirp = dirp * chn%fwd(ke(k), i+die(k), j+dje(k))
+                    if (chn%have_gvw) dirp = dirp * s%gv(i,j)
+                    gq = max(gq + dirp, 0.0)
+                  end if
                 else
-                  gq = qbs * gm%bmx%qc(kc) * (ue / vve) * gm%flv%wl(k) * s%bmf(i,j,kc)
+                  gq = qbs * gm%bmx%qc(kc) * max(ue / vve + dirp, 0.0) * gm%flv%wl(k) * s%bmf(i,j,kc)
+                  if (chn%have_frw) gq = gq * chn%frw(ke(k), i+die(k), j+dje(k))
+                  if (chn%have_fwd) gq = gq * chn%fwd(ke(k), i+die(k), j+dje(k))
                 end if
                 if (gm%flv%taueff) gq = gq * fte                 ! 有効掃流力(§121)
                 if (gm%f_fixation > 0 .and. gq > 0.0) then

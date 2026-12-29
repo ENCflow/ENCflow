@@ -15,7 +15,7 @@ The values are chosen to make the process visible; they do not reproduce a parti
    5.9 m and a floor of bare sand, 40 % of the trees stand after 10 minutes and none after 15 minutes. On a floor protected by
    undergrowth and roots, which is not scoured, 99.9 % stand after 20 minutes.
 2. **The loss spreads within minutes.** The flow gathers where trees have fallen, and the standing trees decrease from 92 % after
-   8 minutes to 8 % after 12 minutes. Meanwhile the flow behind the forest is locally faster than without a forest (a maximum
+   8 minutes to 7 % after 12 minutes. Meanwhile the flow behind the forest is locally faster than without a forest (a maximum
    speed of 4.1 m/s against 3.5 m/s).
 3. **A slightly higher wave topples the trees even without scour.** On the protected floor the remaining trees drop from
    99.9 % to 32 % when the wave rises from 5.9 m to 6.1 m. On the floor of bare sand the trees
@@ -126,11 +126,7 @@ The grid is 5 m (300 × 60 cells), the time step 0.15 s and the computed time 20
 sea and 0.030 on land. The settings of the sand are those of the base run of tsunami_deposit (grain size 0.2 mm, the
 Itakura-Kishi formula, grain roughness 0.012), with the shear that the
 [turbulence in the wakes of stems](../../../docs/en/users_guide/sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb) adds to
-the sand. Without it the floor would hardly be scoured, because the flow inside the forest is slow. The suspended sand is carried
-with the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`). The default 1 suppresses the numerical mixing of
-sediment with the neighbouring rows in flows oblique to the grid ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
-The wave and the coast of this example are uniform along the shore except for the small undulations of the forest floor, and with 1
-the fraction and the time of the broken trees and the inundation depth of `loss` are the same.
+the sand. Without it the floor would hardly be scoured, because the flow inside the forest is slow.
 
 | Quantity | Value | Basis |
 |---|---|---|
@@ -174,7 +170,7 @@ the 22 m²/s that topple a tree. With the protected floor (`loss_floor`) 99.9 % 
 1 mm per second, on average 0.22 m after 5 minutes and 0.39 m after 8 minutes. Once the support of the roots has dropped to about
 half, a flow of the same strength topples the trees. Where they have fallen the flow gathers, the unit discharge
 rises to 18 to 19 m²/s (22 m²/s in places), and the trees that follow fall one after another. The standing trees decrease
-from 92 % after 8 minutes to 40 % after 10 and 8 % after 12 minutes, and after 15 minutes none is left. The trees fell at
+from 92 % after 8 minutes to 40 % after 10 and 7 % after 12 minutes, and after 15 minutes none is left. The trees fell at
 a scour of 0.35 to 0.55 m and a unit discharge of 16 to 20 m²/s (both are the 10 to 90 % range of the cells that lost
 their trees).
 
@@ -273,13 +269,13 @@ The effect on the strips of the protected floor is described [above](#strips-tha
 | `loss_nt` | No stem-wake turbulence | 100 / 100 / 100 / 100 | — |
 | `loss_t3` | One third of the coefficient of the stem-wake turbulence | 98 / 98 / 96 / 11 | 17.5 min |
 | `loss_d05` | Mean root depth 0.5 m | 4 / 0 / 0 / 0 | 3.0 min |
-| `loss_d15` | Mean root depth 1.5 m | 98 / 95 / 35 / 0 | 14.4 min |
+| `loss_d15` | Mean root depth 1.5 m | 98 / 95 / 34 / 0 | 14.4 min |
 | `loss_m10_h90` | Root strength from the lower-bound formula (9.8 kN·m), incoming wave 5.1 m | 0 / 0 / 0 / 0 | 2.1 min |
-| `loss_m10_h80` | The same root strength, incoming wave 4.5 m | 50 / 36 / 18 / 1 | 5.1 min |
+| `loss_m10_h80` | The same root strength, incoming wave 4.5 m | 51 / 38 / 16 / 2 | 6.1 min |
 | `loss_b10` | Residual drag 1 (the flow does not change when a tree falls) | 98 / 84 / 4 / 0 | 11.6 min |
-| `loss_s2`, `loss_s3` | Random numbers of the undulation of the floor | 92, 94 / 30, 29 / 0 / 0 | 9.2 min, 9.2 min |
-| `loss_dx10` | Grid of 10 m | 96 / 34 / 0 / 0 | 9.4 min |
-| `loss_dx25` | Grid of 2.5 m | 88 / 51 / 1 / 0 | 10.1 min |
+| `loss_s2`, `loss_s3` | Random numbers of the undulation of the floor | 91, 94 / 29, 29 / 0 / 0 | 9.2 min, 9.2 min |
+| `loss_dx10` | Grid of 10 m | 96 / 35 / 0 / 0 | 9.5 min |
+| `loss_dx25` | Grid of 2.5 m | 87 / 49 / 1 / 0 | 10.0 min |
 
 - **The way the floor is scoured matters most.** Without the stem-wake turbulence the mean scour after 20 minutes is only
   0.14 m and almost all the trees stay. With one third of the coefficient, the time when half of the trees are lost rises from
@@ -287,13 +283,13 @@ The effect on the strips of the protected floor is described [above](#strips-tha
   forest floor.
 - **The depth and the strength of the roots matter as much.** With a mean root depth of 0.5 m half of the trees are lost in
   3 minutes, with 1.5 m in 14 minutes. With the lower-bound formula for the root strength, half or more of the trees fall within
-  about 5 minutes even in the low waves of 4.5 m and 5.1 m, in which the mean formula leaves 86 % or more standing after 15 minutes.
+  about 6 minutes even in the low waves of 4.5 m and 5.1 m, in which the mean formula leaves 86 % or more standing after 15 minutes.
 - **The gathering of the flow where trees have fallen speeds up the loss by about 2 minutes.** In the hypothetical case in which
   the flow does not change (residual drag 1) half of the trees are lost at 11.6 minutes. The floor of bare sand is scoured
   everywhere, so the trees are lost even if the flow does not gather.
 - **The random numbers of the undulation and the grid matter less.** With all three sets of random numbers and
   on grids of 10, 5 and 2.5 m, half of the trees are lost at 9 to 10 minutes. On the 2.5 m grid, however, more trees fall early
-  at the seaward edge (88 % stand after 5 minutes, against 96 % on the 5 m grid).
+  at the seaward edge (87 % stand after 5 minutes, against 96 % on the 5 m grid).
 
 ## Using it with other conditions
 

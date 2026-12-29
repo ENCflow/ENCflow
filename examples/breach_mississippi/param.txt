@@ -55,7 +55,7 @@
 
 &list_geomorph
   f_fluvial = 1             ! 掃流砂による河床の変動
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
+  fluv_slope = 1            ! 河床勾配の項(掃流砂を斜面の下手へ向ける)。水の流量に沿わせる既定の配り方と一緒に使う
   f_qbform = 1              ! 芦田・道上の式
   fluv_d50 = 0.00025        ! 粒径 (m)。氾濫原の堆積物は「fine to medium sand」(報告書)
   fluv_tausc = 0.05         ! 無次元限界掃流力

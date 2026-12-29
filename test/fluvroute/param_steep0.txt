@@ -1,0 +1,56 @@
+!======================================================================
+! test/fluvroute — 構成 steep0: steep1 の掃流砂を、幾何の通過幅で配る方法(fluv_route = 0)に替えた構成(ほかは steep1 と同じ)。
+!   検定: 川幅がセルより狭い水路でも、出口の面を通る砂の量が川幅で決まり、出口の河床が掘れ続けない(Check_fluvroute.py の
+!   (6)。developer.md §152.15)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 0.25                 ! 時間刻み (s)
+  t0 = 0
+  tt = 3600
+  dt_disp = 1800
+  dt_file = 1800
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_geomorph = '-'
+  fn_boundary = 'bc_steep.txt'  ! make_init.py bc steep(水路ごとの区間流入と、東の辺の自由流出)
+  fn_channel = '-'
+  dir_result = 'result_steep0'
+  f_state_save = 1          ! 終了時の状態(判定と、MPI との比較に使う)
+  dir_save = 'save_steep0'
+  f_out_z = 1               ! 地盤高 Z
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_steep.txt'  ! 等流の水深(make_init.py h steep)
+/
+&list_geoinfo
+  lx = 1000.0
+  ly = 90.0
+  nx = 100
+  ny = 9
+  f_masktype = 1
+  fn_mask = 'mask_steep.txt' ! 行 2・4・6・8 の水路だけを計算する(make_init.py mask steep)
+  fn_rw = 'rw_steep.txt'    ! 川のセル(行 8 の細い水路だけ。make_init.py rw steep)
+  f_ztype = 1
+  fn_z = 'z_steep.txt'      ! make_init.py z steep
+  f_rntype = 0
+  rn0 = 0.04                ! マニング粗度
+  f_sdtype = 1
+  fn_sd = 'sd_steep.txt'    ! 土層厚 5 m(make_init.py sd steep)
+  sy0 = 0.2
+/
+&list_channel
+  fn_width = 'width_steep.txt' ! 行 8 の川幅 4 m(セルより狭い。make_init.py width steep)
+/
+&list_geomorph
+  dt_geomorph = 0.0         ! 毎ステップ更新
+  morfac = 20               ! 水理 1 時間 = 地形 20 時間
+  f_fluvial = 1
+  f_qbform = 1              ! 芦田・道上の式
+  fluv_d50 = 0.01
+  fluv_tausc = 0.05
+  fluv_slope = 1            ! 河床勾配による流砂方向補正
+  fluv_bcfeed = 1           ! 平衡給砂(入口の河床を固定)
+  fluv_route = 0            ! 掃流砂の 8 方向の配分(幾何の通過幅)
+/

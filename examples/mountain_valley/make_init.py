@@ -166,7 +166,6 @@ def write_param(name):
   dt_geomorph = 0.0         ! 毎ステップ更新
   morfac = {mf}            ! dts = {dts:g} s(出水の時間)
   f_fluvial = 1
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   f_qbform = 1
   fluv_d50 = {d50}
   fluv_tausc = 0.05
@@ -332,7 +331,6 @@ def write_param_p(name):
   dt_geomorph = 0.0         ! 毎ステップ更新
   morfac = {mf}             ! dts = {dts:g} s
   f_fluvial = 1
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   f_qbform = 1
   fluv_d50 = {d50}
   fluv_tausc = 0.05

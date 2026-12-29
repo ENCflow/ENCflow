@@ -61,7 +61,7 @@ How a river wears down rock with its gravel is explained from the beginning in t
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.svg)
 
 Schematic. (a) Bedrock channel in profile: the flow pries the exposed rock (plucking), the
 transported gravel hammers and wears the rock (abrasion), and the gravel that stays on the bed
@@ -100,7 +100,7 @@ uniform-flow hydraulics.
 
 ## Geometry and settings
 
-![Setup](figs/setup.png)
+![Setup](figs/setup.webp)
 
 Left: channel layout (configuration A; green-to-blue stripes are channels, brown stripes banks).
 Upper middle: channel profile (uniform channel and the step). Lower middle: supply series of
@@ -139,8 +139,8 @@ channels are separated by the banks and do not affect each other).
 cd examples/bedrock_cover
 make                     # links and inputs (make_init.py writes the terrain, initial depth, soil depth and param_*.txt)
 make run                 # the 7 configurations in turn (about 5 minutes in total)
-python3 plot_setup.py    # figs/mechanism.png and setup.png (no results needed)
-python3 plot_results.py  # figs/*.png and the tables (argument en for the English figures in en/figs/)
+python3 plot_setup.py    # figs/mechanism.svg and setup.webp (no results needed)
+python3 plot_results.py  # the other figures and the tables (argument en for the English figures in en/figs/)
 ```
 
 With the argument `en`, the figures are drawn with English labels into en/figs/
@@ -151,7 +151,7 @@ matplotlib.
 
 ### Amount of supply: tools and cover
 
-![Supply ratio, incision rate and cover thickness](figs/supply.png)
+![Supply ratio, incision rate and cover thickness](figs/supply.svg)
 
 - **Plucking only**: slower in proportion to the cover (1 − r). Even without supply, the plucked
   gravel forms a thin cover (0.5 mm).
@@ -165,7 +165,7 @@ matplotlib.
 
 ### Timing of supply: constant supply versus pulses with the same total
 
-![Cumulative incision with constant and pulsed supply](figs/pulse.png)
+![Cumulative incision with constant and pulsed supply](figs/pulse.svg)
 
 | Model | Constant | Pulses, period 600 s | Pulses, period 12000 s | Quasi-steady estimate (pulses/constant) |
 |---|---|---|---|---|
@@ -185,7 +185,7 @@ matplotlib.
 
 ### Initial cover
 
-![Incision and cover for each initial soil depth](figs/cover.png)
+![Incision and cover for each initial soil depth](figs/cover.svg)
 
 - A thin cover of 0.5 cm gives the same result as bare rock (the cover soon reaches its
   equilibrium of 0.56 cm).
@@ -196,7 +196,7 @@ matplotlib.
 
 ### Retreat of a step (knickpoint)
 
-![Retreat of the step](figs/knick.png)
+![Retreat of the step](figs/knick.svg)
 
 | Supply ratio | Position of the step (the mid-height point of the drop; from the inflow end) | Incision of the upstream reach (40 m from the inflow end) | Incision of the downstream reach (90 m) |
 |---|---|---|---|
@@ -246,6 +246,11 @@ matplotlib.
 - **Bed shear stress on steep slopes**: on steep slopes the bed shear stress comes out larger
   depending on the grid (developer.md §89.4, in Japanese; about 1 % at the slope 0.01 of this
   example).
+- **No bed-slope term**: the example does not use the bed-slope term of the bed-load direction, `fluv_slope`. No gravel moves
+  sideways in a straight channel one cell wide, so the term is not needed, and the capacity q_c of the theory does not contain it
+  either. With the term, 0.8 % less gravel leaves through the free-outflow southern end than passes the edges inside the channel,
+  and at the supply ratio 0.8 gravel keeps piling up from the southern end instead of settling at the steady state of the theory
+  (cover 1.6 cm; [details §3](../../../docs/en/users_guide/sediment.md#bed-update-exner-equation)).
 - **Reference of the supply ratio**: the q_c used as the reference of the supply ratio r is an
   estimate (1.81×10⁻³ m²/s) and differs by 1 % from the capacity of the computed uniform flow
   (1.83×10⁻³ m²/s). The theory lines in the figures use the values from the computed hydraulics.

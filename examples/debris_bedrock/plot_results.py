@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # examples/debris_bedrock の図と数表(make_init.py と定数を対で保守)
-#   python3 plot_results.py      figs/*.png(日本語)と数表(標準出力)
-#   python3 plot_results.py en   en/figs/*.png(英語)
+#   python3 plot_results.py      figs/ の erosion.svg・threshold.svg・cover.svg(日本語)と数表(標準出力)
+#   python3 plot_results.py en   en/figs/ に同じ名前の図(英語)と数表
 # 最終時刻の分布出力(bil = 単精度)の Ri・Sd・Z と、Screen_<構成>.log の終了時の台帳を読む。
-import sys, struct, re
+import os, sys, struct, re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -12,6 +12,37 @@ from make_init import DX, NX, NY, BREAKS, CASES, TT, DTF, CMIX, QPEAK, TEND, SDC
 EN = len(sys.argv) > 1 and sys.argv[1] == "en"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 OUT = "en/figs/" if EN else "figs/"
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=150):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(OUT, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
+
 LAM = 0.4
 KEND = int(round(TT / DTF))
 INK, MUTED, GRID = "#1f1e1c", "#52514e", "#e4e2dc"
@@ -98,14 +129,13 @@ def fig_erosion(ri, sd):
     for c, col, ls in (("T_b", BLUE, "-"), ("T_c", BLUE, "--"), ("C_b", ORANGE, "-"), ("C_c", ORANGE, "--")):
         ax.plot(SPOS, [100 * v for v in sd[c]], color=col, lw=2, ls=ls)
     ax.axhline(100 * SDCOV, color=MUTED, lw=0.8, ls=":")
-    ax.text(395, 100 * SDCOV + 3, T("初期の堆積層", "initial deposit"), ha="right", va="bottom",
+    ax.text(5, 100 * SDCOV + 3, T("初期の堆積層", "initial deposit"), ha="left", va="bottom",
             color=MUTED, fontsize=8)
     ax.set_ylabel(T("終了時の可動層 (cm)", "mobile layer at the end (cm)"))
     ax.set_xlabel(T("谷頭からの距離 (m)", "distance from the head (m)"))
     style(ax)
     fig.tight_layout()
-    fig.savefig(OUT + "erosion.png", dpi=150)
-    plt.close(fig)
+    save(fig, "erosion.svg")
 
 
 def fig_threshold(ri):
@@ -120,8 +150,7 @@ def fig_threshold(ri):
     ax.legend(loc="upper right", frameon=False, fontsize=8)
     style(ax)
     fig.tight_layout()
-    fig.savefig(OUT + "threshold.png", dpi=150)
-    plt.close(fig)
+    save(fig, "threshold.svg")
 
 
 def fig_cover():
@@ -149,8 +178,7 @@ def fig_cover():
     axs[1][0].set_ylabel(T("岩盤侵食 (cm)", "rock erosion (cm)"))
     axs[0][1].legend(loc="upper right", frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(OUT + "cover.png", dpi=150)
-    plt.close(fig)
+    save(fig, "cover.svg")
 
 
 def main():
