@@ -23,7 +23,10 @@
 #   (6) 急なまっすぐな水路の自由流出の端(steep1 = 単一粒径、steepm1 = 混合粒径。河床勾配の項を使う): 流れも砂も一様なので、
 #       河床は端のセルまで動かないはず。4 本の水路(勾配 1/50・1/100・1/143 と、川幅 4 m の 1/100)の河床の変化の最大が
 #       TOL_STEEP 未満。流出の面に河床勾配の項が入らないと、端のセルから上流へ積もる(§152.14)。川幅 4 m の水路は、流入の
-#       流速がセルの幅で決まるので、流入口の下流が掘れる。そこを除いて、列 STEEP_I1 から下流を見る
+#       流速がセルの幅で決まるので、流入口の下流が掘れる。そこを除いて、列 STEEP_I1 から下流を見る。
+#       幾何の通過幅で配る steep0・steepm0(fluv_route = 0)では、流れが静止から加速する計算の始めに出口が下がって、その大半が
+#       残るので(川幅 4 m の水路で 4 cm ほど)、TOL_STEEP0 未満とする。出口の面を通る砂の量に川幅の係数が掛からないと、狭い
+#       水路の出口が土層の底まで掘れる(§152.15)
 import math, sys, os, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import (NX_U, NY_U, NX_C, NY_C, W_CROSS, NX_B, NY_B, Z_B, NX_S, NY_S, DX_S, X_STEP, Q_S, N_S, H0_S, D50_S,
@@ -38,7 +41,7 @@ TOL_STEP, TOL_QB = 0.02, 0.10
 T_STEP = 7200.0 * 20.0           # 地形の時間 (s)(tt × morfac)
 PARA_X1, PARA_X2, PARA_DX = 150.0, 450.0, 10.0     # 断面の平均をとる区間 (m) と区切り
 TOL_PARA, PARA_GEOM = 1.0e-2, 3.0e-2
-TOL_STEEP, STEEP_I1 = 2.0e-2, 51
+TOL_STEEP, TOL_STEEP0, STEEP_I1 = 2.0e-2, 1.0e-1, 51
 
 
 def read_rec(f):
@@ -159,15 +162,15 @@ print("(5) para: rms of the lateral redistribution in a straight channel after 1
 ok = ok and g
 
 # ---- (6) 急なまっすぐな水路の自由流出の端
-for c in ("steep1", "steepm1"):
+for c, tol in (("steep1", TOL_STEEP), ("steepm1", TOL_STEEP), ("steep0", TOL_STEEP0), ("steepm0", TOL_STEEP0)):
     z = load_state_z(c, NX_T, NY_T)
     top = []
     for j in range(2, NY_T, 2):
         i1 = STEEP_I1 if width_of("steep", 1, j) > 0.0 else 1
         top.append(max(abs(z[j - 1][i - 1] - z_of("steep", i, j)) for i in range(i1, NX_T + 1)))
-    g = max(top) < TOL_STEEP
+    g = max(top) < tol
     print("(6) %s: largest bed change in the 4 uniform steep channels with a free outflow %s m (< %.2f): %s"
-          % (c, " / ".join("%.4f" % v for v in top), TOL_STEEP, "PASS" if g else "FAIL"))
+          % (c, " / ".join("%.4f" % v for v in top), tol, "PASS" if g else "FAIL"))
     ok = ok and g
 
 print("=== fluvroute check %s ===" % ("PASS" if ok else "FAIL"))

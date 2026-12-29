@@ -21,7 +21,7 @@ python3 "$sdir/make_init.py" z box > z_box.txt
 python3 "$sdir/make_init.py" sd box > sd_box.txt
 python3 "$sdir/make_init.py" h box > h_box.txt
 
-CASES="uni0 uni1 cross0 cross1 box1 step0 step1 para0 para1 steep1 steepm1"
+CASES="uni0 uni1 cross0 cross1 box1 step0 step1 para0 para1 steep1 steepm1 steep0 steepm0"
 set -o pipefail
 for c in $CASES; do
     ./encflow param_$c.txt 2>&1 | tee Screen_$c.log | tee -a Screen.log || exit 1

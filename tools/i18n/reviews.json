@@ -581,8 +581,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "d7c079a22adbacc20e7379ce709830c2835c2d68ef2221d690ab6db54b82549e",
-      "target_sha256": "0af82977357fd9617fe80420c62c5db03c6bd0f35755e9193045e447cf49a89f",
+      "source_sha256": "0a27dd51bb50b6da02595de5c1ea2b12c8bf8dfb296ab383d30aa4613aed2314",
+      "target_sha256": "3669bd4438cd39c397475828e84464703882052eb53a6f775febc32d8a851038",
       "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "e6c39be11e864903f1ed2516d9bd2d3494df572474e7dc39143a849ee28571a8",
-      "target_sha256": "158061ec73ba3dc5d5430539828567b8d9cb8668edf9036047b3ca4c642a4539",
+      "source_sha256": "78506f401b54bb7da61e913fc29e24190620cb1cd83d3cadb88c1ad37d1dd638",
+      "target_sha256": "5c05b8d234da57ee001aeda2e90481c9e5183be51807c34887a8f566d1a47da7",
       "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
@@ -9365,11 +9365,11 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "180ce29e369daca962686bf9e716176cc5e17478bde10be49d868e4a066405c6",
-      "target_sha256": "b7adca53c17f6560eb0ba7e89650d475b1acca142e6144186df03974cddcd01b",
-      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and number with the Japanese text and the computed values)",
+      "source_sha256": "ab5f9457c1f2e11fd1d5dea11a73d5b0073cfaf32b59136f8da8a6b533673e29",
+      "target_sha256": "ead50ac519979fe3d25677d1e860bb7aad16f92a7a2b8b35ec7ab8e9b06a8fe3",
+      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "test/fluvroute/figs/result_cross.webp",

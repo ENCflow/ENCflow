@@ -23,8 +23,8 @@ rms of the 2nd difference of the valley floor after 2 hours, in the stretch with
 0.0422 m with the geometric way and 0.0033 m when the water flux is followed. Near the two ends, the per-column rms reaches
 0.14 m on the inlet side and 0.036 m on the downstream side even when the water flux is followed. The closed box conserves
 the sediment volume to a relative 2.0e-13. The beds of four steep channels (slopes 1/50 to 1/143) move by less than 11 mm, up to
-the outlet, during 20 hours of feeding the bed-load rate of uniform flow (for the one channel narrower than a cell, the value of
-its downstream half).
+the outlet, during 20 hours of feeding the bed-load rate of uniform flow when the water flux is followed (for the one channel
+narrower than a cell, the value of its downstream half). With the geometric way the outlet falls by 44 mm at most.
 
 **Contents**
 
@@ -56,7 +56,7 @@ deepened before the downstream end to hold the sand that leaves.
 
 ![Setup: plan of the four steep straight channels](figs/setup_steep.svg)
 
-**Figure 3** Plan of the steep channels (steep1 and steepm1). Four straight channels lie side by side: three are one cell
+**Figure 3** Plan of the steep channels (steep0, steep1, steepm0 and steepm1). Four straight channels lie side by side: three are one cell
 (10 m) wide and differ only in slope, and one is a river 4 m wide, narrower than a cell (`fn_width`). The depth is that of uniform
 flow with the same bed shear stress in every channel. All four flows are fast enough to pass the free-outflow edge at their own
 speed (see Theory).
@@ -84,7 +84,7 @@ speed (see Theory).
 | Bed load | MPM, d50 = 2 mm, τ*c = 0.05, capacity feed, bed-slope direction correction (`fluv_slope = 1`) | MPM, d50 = 2 mm, τ*c = 0.05, capacity feed; no direction correction |
 | Time | Δt = 0.4 s, morphology updated every 2 s, 2 hours (40 hours of bed time with `morfac = 20`) | Δt = 0.25 s, morphology updated every 0.5 s, 1 hour (`morfac = 1`) |
 
-| Item | steep1, steepm1 |
+| Item | steep0, steep1, steepm0, steepm1 |
 |---|---|
 | Domain | 1000 m × 90 m (100 × 9 cells, Δx = 10 m); only the four channels in rows 2, 4, 6 and 8 are computed |
 | Terrain | channels of slope 1/50, 1/100, 1/143 and 1/100; the fourth is 4 m wide (the others 10 m) |
@@ -92,10 +92,10 @@ speed (see Theory).
 | Soil thickness | 5 m |
 | Boundaries | Q = 1.5, 3.4, 5.1 and 1.3 m³/s from the west end of each channel, free outflow on the east edge |
 | Initial state | uniform-flow depths 0.15, 0.30, 0.43 and 0.30 m |
-| Bed load | Ashida–Michiue, τ*c = 0.05, equilibrium feed, bed-slope direction correction (`fluv_slope = 1`); grain size 10 mm in steep1, and an equal mixture of 5 mm and 20 mm in steepm1 (mixed sizes, `f_bedmix = 1`) |
+| Bed load | Ashida–Michiue, τ*c = 0.05, equilibrium feed, bed-slope direction correction (`fluv_slope = 1`); grain size 10 mm in steep0 and steep1, and an equal mixture of 5 mm and 20 mm in steepm0 and steepm1 (mixed sizes, `f_bedmix = 1`) |
 | Time | Δt = 0.25 s, morphology updated every step, 1 hour (20 hours of bed time with `morfac = 20`) |
 
-There are 11 configurations. The digit is the value of `fluv_route`; `cross0` refers to `param_cross0.txt` and
+There are 13 configurations. The digit is the value of `fluv_route`; `cross0` refers to `param_cross0.txt` and
 `result_cross0/`.
 
 | Configuration | `fluv_route` | Check |
@@ -105,7 +105,8 @@ There are 11 configurations. The digit is the value of `fluv_route`; `cross0` re
 | box1 | not written (the default, which becomes 1) | 3 |
 | step0, step1 | 0, 1 | 4 |
 | para0, para1 | 0, 1 | 5 |
-| steep1, steepm1 | 1 | 6 |
+| steep0, steep1 | 0, 1 | 6 |
+| steepm0, steepm1 (mixed sizes) | 0, 1 | 6 |
 
 ## Theory
 
@@ -285,12 +286,15 @@ s^{(1)} < 0.01\ \mathrm{m},
 s^{(0)} > 0.03\ \mathrm{m}
 ```
 
-**6. In steep straight channels the bed does not move up to the free-outflow edge** (steep1, steepm1). The bed change of the four
-channels must be small. In the channel 4 m wide, the bed near the inlet is scoured (see Results), so only its downstream half
-(columns 51–100) is checked.
+**6. In steep straight channels the bed does not move up to the free-outflow edge** (steep0, steep1, steepm0, steepm1). The bed
+change of the four channels must be small. In the channel 4 m wide, the bed near the inlet is scoured (see Results), so only its
+downstream half (columns 51–100) is checked. With the geometric way (0) the outlet falls a little at the start of the run,
+while the flow accelerates from rest (see Results), so the tolerance is wider.
 
 ```math
-\max \left|z - z_0\right| < 0.02\ \mathrm{m}
+\max \left|z^{(1)} - z_0\right| < 0.02\ \mathrm{m},
+\qquad
+\max \left|z^{(0)} - z_0\right| < 0.10\ \mathrm{m}
 ```
 
 ## Results
@@ -317,7 +321,7 @@ sand up around the middle.
 
 ![Results: bed change of the four steep channels](figs/result_steep.svg)
 
-**Figure 7** Bed change of the steep channels after 20 hours of bed time. (a) steep1 (10 mm). (b) steepm1 (mixed sizes). The grey
+**Figure 7** Bed change of the steep channels after 20 hours of bed time, with the bed load following the water flux. (a) steep1 (10 mm). (b) steepm1 (mixed sizes). The grey
 band is the check-6 tolerance. The dotted part of the channel 4 m wide is its upstream half, which is not checked (the values near
 the inlet lie outside the frame).
 
@@ -330,6 +334,8 @@ the inlet lie outside the frame).
 | 5 | para0, para1 | rms of the lateral redistribution 0.0502 m (0) and 0.0055 m (1) | pass |
 | 6 | steep1 | largest bed change 0.0038, 0.0029 and 0.0010 m (slopes 1/50, 1/100 and 1/143), 0.0093 m (1/100, 4 m wide) | pass |
 | 6 | steepm1 | 0.0024, 0.0009 and 0.0024 m, and 0.0102 m, in the same order | pass |
+| 6 | steep0 | 0.0035, 0.0126 and 0.0198 m, and 0.0444 m, in the same order | pass |
+| 6 | steepm0 | 0.0028, 0.0102 and 0.0160 m, and 0.0351 m, in the same order | pass |
 
 - Near the inlet of uni (columns 2–5), the difference between the two ways reaches 1.2e-2 m (Figure 5 (b)). At the
   downstream end (column 60) it is 1.0e-4 m. Near the inlet there is the transient of the capacity feed; the bed rises by up
@@ -365,6 +371,14 @@ the inlet lie outside the frame).
   inflow segment opens over the full width of the cell, not over the river width, so the velocity in the inflow cell (0.67
   m/s) is lower than that of uniform flow (1.12 m/s), and too little sand passes from it to the next cell. The scour
   spreads slowly downstream; after 20 hours it is 1.0 cm in column 50, half-way along the channel (0.6 cm in steepm1).
+- With the geometric way (steep0 and steepm0) the last cell falls by 0.3 to 4.4 cm. It falls at the start of the run. The depth starts
+  from its uniform-flow value and the velocity from 0, so during the 1 to 3 minutes in which the flow accelerates, the last cell is
+  shallower and faster than uniform flow and too much sand leaves. A free-outflow edge does not fix the bed level, so about three
+  quarters of the fall remain after the flow has settled (2.0 of 2.6 cm in the channel with slope 1/143). In trial runs that start from
+  the settled flow, the three channels one cell wide do not move by even 0.1 mm, and the outlet of the channel 4 m wide falls by 1.2 mm
+  (developer.md §152.15).
+- Without the factor of the river width on the sand that passes the outlet, the geometric way digs the outlet of the channel 4 m wide
+  down to the bottom of the soil layer (5 m; same section).
 - The depth in the uni window is 0.506 m (0) and 0.505 m (1), 5 % shallower than the Manning uniform depth of 0.53 m.
   This case looks only at the difference between the two ways, so this is not checked (the uniform-flow depth is
   checked by [test/uniflow](../../uniflow/en/README.md)).
@@ -391,8 +405,8 @@ the inlet lie outside the frame).
   a Froude number below 0.544, the water leaves over a drop, so the flow speeds up before the outlet and the bed is
   scoured and falls (by 0.5 to 2.6 m in 8 days in trials with the same gravel and slopes of 1/200 to 1/1000; developer.md
   §152.12). Do not read the bed near the outlet.
-- MPI: `./Run_MPI.sh 2` compares the state.dat of the 11 configurations with the serial run byte by byte. On 1 and 4 ranks the
-  11 configurations also agree with the serial run (developer.md §152.14; not included in `Run.sh`). When ranks × threads exceeds
+- MPI: `./Run_MPI.sh 2` compares the state.dat of the 13 configurations with the serial run byte by byte. On 1 and 4 ranks the
+  13 configurations also agree with the serial run (developer.md §152.15; not included in `Run.sh`). When ranks × threads exceeds
   the number of cores, the run becomes so slow that it seems to hang (see
   [Troubleshooting in the installation guide](../../../docs/en/install.md#7-troubleshooting)).
 - box1 uses only the way that follows the water flux. Volume conservation of the geometric way is checked by fluv of
@@ -402,7 +416,7 @@ the inlet lie outside the frame).
 
 ```
 make
-./Run.sh            # serial (11 runs; about 6 minutes on 1 thread)
+./Run.sh            # serial (13 runs; about 6 minutes on 1 thread)
 ./Run_MPI.sh 2      # MPI (the same checks and bit-identity with the serial save; keep ranks x OMP_NUM_THREADS <= cores)
 python3 Fig.py      # draws Figures 1–7 into figs/ (python3 Fig.py en draws the English version into en/figs/)
 ```
@@ -415,8 +429,8 @@ has no serial saves, so it looks only at the checks.
 | File | Contents |
 |---|---|
 | `make_init.py` | generates the terrain, soil thickness, initial depth, computed cells, inflow cells and boundary conditions; shares its constants with `Check_fluvroute.py` and `Fig.py` |
-| `param_<configuration>.txt` | parameters of each configuration (11) |
-| `Run.sh`, `Run_MPI.sh` | input generation, the 11 runs, checks |
+| `param_<configuration>.txt` | parameters of each configuration (13) |
+| `Run.sh`, `Run_MPI.sh` | input generation, the 13 runs, checks |
 | `Check_fluvroute.py` | checks 1–6 |
 | `Fig.py` | Figures 1–7 |
 | `Screen_<configuration>.log` | screen output of each configuration (the lines of the capacity feed and of the net outflow through the open boundaries) |

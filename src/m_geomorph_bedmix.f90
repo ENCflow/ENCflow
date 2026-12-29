@@ -1189,6 +1189,8 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                   end if
                 else
                   gq = qbs * gm%bmx%qc(kc) * max(ue / vve + dirp, 0.0) * gm%flv%wl(k) * s%bmf(i,j,kc)
+                  if (chn%have_frw) gq = gq * chn%frw(ke(k), i+die(k), j+dje(k))
+                  if (chn%have_fwd) gq = gq * chn%fwd(ke(k), i+die(k), j+dje(k))
                 end if
                 if (gm%flv%taueff) gq = gq * fte                 ! 有効掃流力(§121)
                 if (gm%f_fixation > 0 .and. gq > 0.0) then
