@@ -214,8 +214,7 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 13 ケースの直近の 2 回が 32〜35 分。gwsill・wqsalt・wqdisp を足した 16 ケースでは、遅いランナーで約 39 分の見込み
-    # (2026-12-27。developer.md §10.1)
+    # 16 ケースの 4 回(Nightly #121〜#124)が 29〜32 分。遅いランナーでは約 39 分の見込み(2026-12-29。developer.md §10.1)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -239,8 +238,8 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 11 ケースの直近の 2 回が 20〜21 分。gwsill・wqsalt・wqdisp を足した 14 ケースでは、遅いランナーで約 30 分の見込み
-    # (2026-12-27。developer.md §10.1)。制限は 60 分(2026-12-26 に 30 分から。developer.md §10)
+    # 14 ケースの 4 回(Nightly #121〜#124)が 23〜39 分(2026-12-29。developer.md §10.1)。制限は 60 分(2026-12-26 に
+    # 30 分から。developer.md §10)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -265,9 +264,9 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。ランナーでは逐次と np=2 で約 53 分
-    # (Nightly #100)。制限はその約 2 倍(developer.md §10)
-    timeout-minutes: 120
+    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。ランナーでは逐次と np=2 で 57〜106 分
+    # (Nightly #105〜#124 で合格した 17 回。中央値 73 分)。制限は 180 分(2026-12-29 に 120 分から。developer.md §10.1)
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
@@ -454,7 +453,8 @@ jobs:
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
     # ほかのジョブと同じ環境で回す(このジョブは reference と照合しないので、固定の理由は当たらない)
     runs-on: ubuntu-24.04
-    # 49 ケースの直近の 15 回が 13〜27 分(中央値 19 分)。制限は 45 分(2026-12-27 に 30 分から。developer.md §10.1)
+    # 50 ケースの 4 回(Nightly #121〜#124)が 15〜22 分、その前の 49 ケースの 15 回が 13〜27 分(中央値 19 分)。制限は 45 分
+    # (2026-12-27 に 30 分から。developer.md §10.1)
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
