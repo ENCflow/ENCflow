@@ -635,13 +635,8 @@ subroutine surf_gravity_current(sl, g, s, dts)
   real :: hmax(2), sum_fac, dcoef, dt_lim, dtsub
   real :: pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, dhg
   real :: zsill, zbup, qin, gup, grc, dhin
-  logical :: have_bank, have_swall, scaled, gva
+  logical :: scaled, gva
   character(len=256) :: msg
-
-  ! 仮想壁の天端(堤防: 河道セル持ちの g%zbank、海岸堤防: 陸側セル持ちの
-  ! g%zswall。どちらも帯+ハロ。§47.8)。確保されていなければ壁なし
-  have_bank = allocated(g%zbank)
-  have_swall = allocated(g%zswall)
 
   ! --- 分割数(全ランク同一。hss=0 なら何もしない) ---
   !     hmax(2) は家屋の空隙率・河道幅のときの安定条件の係数(辺の倍率 ÷ セルの平面の率
@@ -702,7 +697,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
     !$omp parallel do schedule(static) &
     !$omp   private(i, j, k, in, jn, pc, pn, zc, zn, hup, hse, dp, gq, dh_up, dh_rcv, cap_rcv, &
     !$omp           zsill, zbup, gup, grc) &
-    !$omp   default(none) shared(jlo, jhi, g, s, sl, have_bank, have_swall, gva, dtsub)
+    !$omp   default(none) shared(jlo, jhi, g, s, sl, gva, dtsub)
     do j = jlo, jhi
       do i = g%wx(1,j), g%wx(2,j)
         if (g%x(i,j) <= 0) cycle
@@ -725,26 +720,10 @@ subroutine surf_gravity_current(sl, g, s, dts)
                     hup = s%hss(in,jn)
                     zbup = s%z(in,jn)
                   end if
-                  ! エッジの敷居 = 両セルの高い方の河床。河道と堤内地の境は堤防の
-                  ! 天端、海側と陸の境は海岸堤防の天端でも上げる(浅水流の壁と同じ
-                  ! セル対の取り方)。越えられるのは上流側の塩水層のうち敷居より
-                  ! 上の部分だけ(§47.8)。敷居が上流側の河床より高いときだけ
-                  ! 削るので、平坦・下り勾配のエッジは従来と同値
-                  zsill = max(s%z(i,j), s%z(in,jn))
-                  if (have_bank) then
-                    if (g%rw(i,j) > 0 .and. g%rw(in,jn) <= 0) then
-                      if (g%zbank(i,j) > zbank_min) zsill = max(zsill, g%zbank(i,j))
-                    else if (g%rw(in,jn) > 0 .and. g%rw(i,j) <= 0) then
-                      if (g%zbank(in,jn) > zbank_min) zsill = max(zsill, g%zbank(in,jn))
-                    end if
-                  end if
-                  if (have_swall) then
-                    if (g%ssw(i,j) > 0 .and. g%ssw(in,jn) <= 0) then
-                      if (g%zswall(in,jn) > zbank_min) zsill = max(zsill, g%zswall(in,jn))
-                    else if (g%ssw(in,jn) > 0 .and. g%ssw(i,j) <= 0) then
-                      if (g%zswall(i,j) > zbank_min) zsill = max(zsill, g%zswall(i,j))
-                    end if
-                  end if
+                  ! 越えられるのは上流側の塩水層のうち敷居(edge_sill)より上の部分だけ
+                  ! (§47.8)。敷居が上流側の河床より高いときだけ削るので、平坦・下り勾配の
+                  ! エッジは従来と同値
+                  zsill = edge_sill(g, s%z(i,j), s%z(in,jn), i, j, in, jn)
                   if (zsill > zbup) hup = max(hup - (zsill - zbup), 0.0)
                   if (wall_closed(i, j, in, jn)) hup = 0.0        ! 浅水流が閉じる辺は重力流も通さない(§203)
                   if (hup > sl%sw%eps) then
@@ -890,6 +869,33 @@ subroutine surf_gravity_current(sl, g, s, dts)
     !$omp end parallel do
   end do
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 辺 (i,j)-(in,jn) の敷居の標高 (m): 両セルの地盤 zc・zn の高い方。河道と堤内地の境は堤防の天端(河道のセルが持つ
+! g%zbank)、海側と陸の境は海岸堤防の天端(陸のセルが持つ g%zswall)でも上げる(浅水流の壁と同じセル対の取り方。§47.8)。
+! 河道のセルと海域マスクのセルの間(河口)には堤防がない。確保されていなければ壁なし。破堤で下がった天端は見ない
+!----------------------------------------------------------------------
+pure real function edge_sill(g, zc, zn, i, j, in, jn) result(zsill)
+  type(t_geoinfo), intent(in) :: g
+  real, intent(in) :: zc, zn
+  integer, intent(in) :: i, j, in, jn
+  zsill = max(zc, zn)
+  if (allocated(g%zbank) .and. g%sw(i,j) <= 0 .and. g%sw(in,jn) <= 0) then
+    if (g%rw(i,j) > 0 .and. g%rw(in,jn) <= 0) then
+      if (g%zbank(i,j) > zbank_min) zsill = max(zsill, g%zbank(i,j))
+    else if (g%rw(in,jn) > 0 .and. g%rw(i,j) <= 0) then
+      if (g%zbank(in,jn) > zbank_min) zsill = max(zsill, g%zbank(in,jn))
+    end if
+  end if
+  if (allocated(g%zswall)) then
+    if (g%ssw(i,j) > 0 .and. g%ssw(in,jn) <= 0) then
+      if (g%zswall(in,jn) > zbank_min) zsill = max(zsill, g%zswall(in,jn))
+    else if (g%ssw(in,jn) > 0 .and. g%ssw(i,j) <= 0) then
+      if (g%zswall(i,j) > zbank_min) zsill = max(zsill, g%zswall(i,j))
+    end if
+  end if
+end function
 
 
 !----------------------------------------------------------------------
