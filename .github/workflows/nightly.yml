@@ -213,7 +213,7 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 16 ケースの 3 回(Nightly #121〜#123)が 29〜32 分。遅いランナーでは約 39 分の見込み(2026-12-28。developer.md §10.1)
+    # 16 ケースの 4 回(Nightly #121〜#124)が 29〜32 分。遅いランナーでは約 39 分の見込み(2026-12-29。developer.md §10.1)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -237,7 +237,7 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 14 ケースの 3 回(Nightly #121〜#123)が 30〜39 分(2026-12-28。developer.md §10.1)。制限は 60 分(2026-12-26 に
+    # 14 ケースの 4 回(Nightly #121〜#124)が 23〜39 分(2026-12-29。developer.md §10.1)。制限は 60 分(2026-12-26 に
     # 30 分から。developer.md §10)
     timeout-minutes: 60
     steps:
@@ -452,7 +452,7 @@ jobs:
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
     # ほかのジョブと同じ環境で回す(このジョブは reference と照合しないので、固定の理由は当たらない)
     runs-on: ubuntu-24.04
-    # 50 ケースの 3 回(Nightly #121〜#123)が 15〜22 分、その前の 49 ケースの 15 回が 13〜27 分(中央値 19 分)。制限は 45 分
+    # 50 ケースの 4 回(Nightly #121〜#124)が 15〜22 分、その前の 49 ケースの 15 回が 13〜27 分(中央値 19 分)。制限は 45 分
     # (2026-12-27 に 30 分から。developer.md §10.1)
     timeout-minutes: 45
     steps:
