@@ -15,7 +15,6 @@
   dt_file = 10              ! 分布の出力は 10 秒おき(港の流れ・濃度・地形の変化の図)
   dt_recrd = 0.1            ! プローブの出力は 0.1 秒おき(計測と同じ)
   fn_geoinfo = 'input_dx10/geoinfo_mov.txt'   ! 格子・地盤高・防波堤のマスク・粗度・移動床の土層厚(make_init.py)
-  fn_enc = '-'              ! ENC の設定(下の &list_enc)
   fn_initial = '-'          ! 初期条件(下の &list_initial。静水)
   fn_boundary = 'input_dx10/boundary_mov.txt' ! 西の枠の列に沖の計測点 H2 の水位(移動床実験)を与える
   fn_record = 'input_dx10/record.txt'         ! 水位計の位置のプローブ(probes.csv で重みをつけて平均)
@@ -30,11 +29,6 @@
   f_out_hs = 1              ! 浮遊砂の柱状量 Hs(体積濃度 = Hs / (H + Hs))
 /
 
-&list_enc
-  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
-                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
-/
-
 &list_initial
   f_htype = 2               ! 初期水位を一様に与える
   e0 = 0.0                  ! 静水面(標高 0)
@@ -42,11 +36,11 @@
 
 &list_geomorph
   f_fluvial = 1             ! 掃流砂
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   f_qbform = 1              ! 芦田・道上の式(論文の地形変化モデルと同じ)
   fluv_d50 = 0.00008        ! 中央粒径 0.08 mm(論文)
   fluv_tausc = 0.12         ! 限界無次元掃流力。岩垣の式で d = 0.08 mm → 0.12
   fluv_porosity = 0.4       ! 砂の空隙率(論文に書かれていないので既定の値)
+  fluv_slope = 1            ! 河床勾配の項(掃流砂を斜面の下手へ向ける)。水の流量に沿わせる既定の配り方と一緒に使う
   f_suspend = 1             ! 浮遊砂(濃度の移流と、巻き上げ・沈降による河床との交換)
   f_esform = 2              ! 平衡濃度(巻き上げ量)の式: 板倉・岸。係数を校正しない
   susp_d50 = 0.00008        ! 浮遊砂の粒径(掃流砂と同じ砂)。沈降速度は Rubey の式で 5.5 mm/s

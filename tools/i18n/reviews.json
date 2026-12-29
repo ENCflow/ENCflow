@@ -581,8 +581,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "0a27dd51bb50b6da02595de5c1ea2b12c8bf8dfb296ab383d30aa4613aed2314",
-      "target_sha256": "3669bd4438cd39c397475828e84464703882052eb53a6f775febc32d8a851038",
+      "source_sha256": "6f0e97326e3d2487764571578fa8479b543dd2810a2febd9ca42bcd8c0c0f9f2",
+      "target_sha256": "84d0a5bde8bbf0949635f12db091543975b534c267b321592bf29a2cdaafa463",
       "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "78506f401b54bb7da61e913fc29e24190620cb1cd83d3cadb88c1ad37d1dd638",
-      "target_sha256": "5c05b8d234da57ee001aeda2e90481c9e5183be51807c34887a8f566d1a47da7",
+      "source_sha256": "76e56387353d05cad865e2e5fa78f7bcef722aee4719198cd886936845dc7be3",
+      "target_sha256": "2158c3d4a8aa29d2436467116b2e29bb281f6daebc99215f2890fae946148434",
       "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
@@ -7259,65 +7259,65 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "0098d0626731d1952402f93e0aeb01013315f69fd937a2c3f675f6d239d14303",
-      "target_sha256": "5830e0d68b9084f0586e592e13fe00b9b0729d658fbc04dc7f083c17d8b76ae8",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "fb0504568dc005e1836350b51abbd68a2e76b95728aca510b343214c174f15c2",
+      "target_sha256": "1ab7877bd0c2ca3142510372ec84f14d618fe16bd07db33a83d06f1cfd371f38",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange.webp",
-      "source_sha256": "bf9c7ecabb9932e00e7b3b541d3e041f8da9ef2c53364b3f2c262fe96b5002cc",
-      "target_sha256": "63c1ca5d1d7ac1c29a4954143e8d54f97212306669b604320aaee62d4630b71b",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "source_sha256": "34132c9a67f0c17a35e4353e6120ff5142b3b531f5742985fa5d05e5931f0b76",
+      "target_sha256": "018eef97ab999babe80a787147d67aa9481168f89f6cdda360b3b910685e2fde",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange_beta.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange_beta.webp",
-      "source_sha256": "adcde2f05699487ad599ceff33a78565ea4102a9703870cca75b68848fac6d3a",
-      "target_sha256": "21bde91f72e5988a43f2ca7206e9f9e336abb5a51eeb195300710b618a11b9fc",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "b41a4d9c5bbdcc0508230d581c09cb92ba1fcb170d45a34f190dcc84944f3efd",
+      "target_sha256": "8f23d213030bcb3bff92e03473722f7a524aa526840888223d062c371911e2a9",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange_sec.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange_sec.webp",
-      "source_sha256": "5874c7a053683b20482bd3db279a37c6f301457bb62768cbdf01da74264d7eb2",
-      "target_sha256": "f89ef14672a5ea6a8eba59214a5515bf1da211c98f69712844f907b7833a4d32",
-      "reviewer": "Claude (Claude Code session; both versions redrawn by plot_results.py from the same results; every label of the rendered images compared, including the new panel)",
+      "source_sha256": "6e9d9d30bcc7f322bb10b665bf0f80e076f9e680e7d7128f2c027df324a017e1",
+      "target_sha256": "adc8463bdcd55477b7648d25f1851a183a22b3331c31e610ffd5ab648b2e26f4",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange_sens.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange_sens.webp",
-      "source_sha256": "00f3f3e0d04f444ebcbf5d37f0380b1866c2f6e6ec6d3517f808ba4f9fa60f76",
-      "target_sha256": "98ee93bb751f2893f31f8018925cca0413e21fb5cabf5fa431a88e579a911d78",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same six cases including the 5 cm grid panel, the same data, scales and colours; titles, labels and colour bar translated)",
+      "source_sha256": "34eafc283b9fd2ec6e87a2765b5d6074dd3bfbd9d675e66649de9c9f59026ad4",
+      "target_sha256": "5448f074d39c4b9f2459dbe2bb9b6e83941ecb7a62de2d74c45a9d8b9ae89f15",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange_wide.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange_wide.webp",
-      "source_sha256": "bff07ca17e61eb547c86e9c00e1f327cafd973e6f68bd335ce46167546227296",
-      "target_sha256": "26c5baadf5277253e6a4091330e6e22e0dbab9943f90c45a599b1c7d9a6526cd",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "source_sha256": "80cad2abf45a079e30e2daf7b201e48c976d64792b59eeedf16ca1df5c17e625",
+      "target_sha256": "795079046f9b882c353908e4782a0bdc2896ecc0b1d936fd8dc3d1af41543a08",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/concentration.webp",
       "target": "examples/tsunami_harbor/en/figs/concentration.webp",
-      "source_sha256": "fcb731fe8e96b7928090ad2eb1ff94a95819d9f1a761ddf97a9b3ccda5266270",
-      "target_sha256": "5d540020c32e70c69d171437231ed0a4d8b09af978b49c7e26a50c929453c314",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "source_sha256": "65da7c7342298ab49b163486921b743b58d22971807b3665b982321642bca4bb",
+      "target_sha256": "a17734457821bbca82ce43157c9a19512c95a4650dfbe696235a3d0e0ca30c68",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/flow.webp",
@@ -7349,11 +7349,11 @@
     {
       "source": "examples/tsunami_harbor/figs/offshore.webp",
       "target": "examples/tsunami_harbor/en/figs/offshore.webp",
-      "source_sha256": "ef6f256b8c488d16af1e7f5dc8ec3e4d369af0bfd7bf9b56adce42c77bcf47b2",
-      "target_sha256": "86770c63ab11a69f5a48ccd36701b4edf0b89ee07b97395e1171a46af4bde9a4",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
+      "source_sha256": "651b6b75b8ee045be5915c74bfe9bdbb0dad1eb81cbc0f9e75c50a05237c8dcf",
+      "target_sha256": "b0ec441345654721b6d937eb27801919a8e747d8a9509fbcd8f0a0ebd5ea3113",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_harbor/figs/setup.svg",
@@ -7367,11 +7367,11 @@
     {
       "source": "examples/tsunami_harbor/figs/volumes.svg",
       "target": "examples/tsunami_harbor/en/figs/volumes.svg",
-      "source_sha256": "a1c8f4c86d97fdb3804e9f1512f8b77e3f635331c177060764f9489401d2b9ef",
-      "target_sha256": "fa261b0f92e701fae5bb4e45dcd4b7fb824ac6002c7ad3cd43594e7b099b2a51",
-      "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same bars, lines, scales and colours; titles, labels and legends translated, the legend label \"bedload only\" matching the Japanese)",
+      "source_sha256": "4c922835a3db1e12fafc83b4d1fd09e2bf4f876b0b27a1e7a4fcb0b59c7d4c98",
+      "target_sha256": "129c4d0d514fab99d8bd2e99c9e7d2efd270695b10ad1dd93d2bbae3599ed449",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/tsunami_mangrove/README.md",

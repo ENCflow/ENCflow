@@ -1463,8 +1463,8 @@ What it cannot do and the limits of accuracy:
   sensitivity case of the example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity)), the volume
   concentration rose to 0.96 in a few cells at the centre of the eddy and settled at once, and the bed rose above the
   water surface (the measurement shows a deposit of about 1 cm). With the saturation correction added, the volume
-  concentration stayed below 0.1 (at most 0.06 in the 10 s outputs), and the deposition in the middle of the harbor
-  became 0.81 cm (measured 0.73 cm). The coefficients stay at their defaults and are not fitted to this experiment.
+  concentration stayed below 0.1 (at most 0.07 in the 10 s outputs), and the deposition in the middle of the harbor
+  became 0.85 cm (measured 0.73 cm). The coefficients stay at their defaults and are not fitted to this experiment.
 - The straight vertical profile of the secondary flow is a simplification, and the values of $`\alpha_s`$ have not been
   compared with experiments or observations.
 - The curvature is evaluated only in cells whose four neighbours are all wet, so $`\mathbf u_d = 0`$ in cells touching

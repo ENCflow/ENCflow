@@ -12,7 +12,7 @@
   flow.webp          固定床の港のまわりの流速の分布(30・40・50 秒。fix)
   bedchange.webp     移動床の地形変化(計測 2 回と mov_ik・mov_lin。終わりに浮遊していた砂はその場に沈めて足す)
   bedchange_sens.webp  感度のケースの地形変化(掃流砂だけ・浮遊砂だけ・係数 1/2・2 倍・底面濃度係数 2・格子 5 cm)
-  bedchange_sec.webp   二次流の項の感度の地形変化(計測の 2 回の平均、mov_lin、掃流砂の向きの補正 mov_lin_sec、浮遊砂の
+  bedchange_sec.webp   二次流の項の感度の地形変化(計測の 2 回の平均、mov_lin、掃流砂の二次流の項 mov_lin_sec、浮遊砂の
                        二次流の輸送 mov_lin_ssec、それに飽和の補正を足した mov_lin_ssec_sat。破線の枠は港の中ほどの
                        集計の 12 点)
   bedchange_beta.webp  沈降の底面濃度係数を濃度の鉛直分布から求めた計算の地形変化(計測の 2 回の平均、mov_ik、mov_ik_beta、
@@ -101,7 +101,7 @@ NAME = {"fix": L("固定床(10 cm)", "fixed bed (10 cm)"),
         "mov_lin_dbl": L("線形・係数 2 倍", "linear, coefficient x2"),
         "mov_lin_b2": L("線形・底面濃度係数 2", "linear, bottom concentration factor 2"),
         "mov_lin_dx5": L("線形・格子 5 cm", "linear, 5 cm grid"),
-        "mov_lin_sec": L("線形・掃流砂の向きの補正", "linear, bedload direction"),
+        "mov_lin_sec": L("線形・掃流砂の二次流の項", "linear, bedload secondary flow"),
         "mov_lin_ssec": L("線形・浮遊砂の二次流の輸送", "linear, suspension secondary flow"),
         "mov_lin_ssec_sat": L("線形・浮遊砂の二次流の輸送・飽和の補正", "linear, suspension secondary flow, saturation")}
 GAUGES9 = ["A04", "A07", "A12", "A15", "D04", "D07", "D12", "D15", "H07"]
