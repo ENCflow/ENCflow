@@ -135,6 +135,14 @@ default 9-point stencil (`creep_diagratio = 1/3`) and
 (`creep_diagratio = 0`); a setting beyond the limit stops at start-up, and the limit is printed as
 "creep stability dt limit".
 
+**The landform also advances `morfac` times faster while the flow is still settling at the start of a run.** When the velocity
+starts from 0, flows that are faster or shallower than the real ones move the bed while the flow accelerates, and the change may
+stay to the end. In trial runs of a steep straight channel (slope 1/143, `morfac = 20`), the bed at the free-outflow edge fell by
+1 mm (2 cm with `fluv_route = 0`) in about the first 5 minutes and stayed there after 20 hours of landform time. When the run
+started from the settled flow, the bed did not move ([test/fluvroute](../../../test/fluvroute/en/README.md)). If this matters, let the
+flow settle with the same settings and a tiny `morfac` (such as 1e-9), save the final state (`f_state_save = 1`), and start from it
+with `f_state_restore = 2` ([interruption and restart](restart.md#using-as-an-initial-condition-f_state_restore--2)).
+
 Event processes and coupled modules have the following restrictions.
 
 - Debris flow `f_debris` and the moving bed layer `f_bedslide` require `morfac = 1`.
@@ -286,9 +294,8 @@ the edges in the 8 directions. The default (−1 = automatic) is 1, which follow
     sand front that advances into deep water (such as the brink of a delta) advances unevenly from row to row. In the channel
     with the step (90 m wide, 5 m grid), the position of the front differed between the rows by 47 m without the term (4 m with
     0), and by 4 m or less for both with the term. A straight channel one cell wide, where no sand moves sideways, does not need it.
-  - The sand that leaves through a free-outflow edge does not include the bed-slope term. In a steep river (a Froude number
-    above 0.54 at the outlet) whose sand is close to the capacity, a run with the term can keep building a deposit at the
-    downstream end ([details §3](sediment.md#bed-update-exner-equation)).
+  - The bed near a free-outflow edge is scoured and falls in a gentle river, and rises where a steep river leaves obliquely.
+    Keep the reach of interest away from the edge ([details §3](sediment.md#bed-update-exner-equation)).
   - In a river oblique to the grid, sand is redistributed sideways in the rows at the staircase banks. In a trial with the
     straight river below placed obliquely to the grid, the redistribution was 1–3 cm in 1 hour (50–60 % of that with 0).
   - When `fluv_route = 1` is written in a run with `f_wfsed = 1`, the run stops at the start.
@@ -1905,17 +1912,18 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
   the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In
   [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md), which compares the scour at the levee breach of a
-  large river with a survey, removing the first two by the settings widened the area scoured deeper than 1 m from 100 m (one cell) to
-  310 m on average (430 m in the survey) and raised the scoured volume from 0.55 to 0.96 times the surveyed one. Even so, the part
+  large river with a survey, removing the first two by the settings widened the area scoured deeper than 1 m from 93 m (one cell) to
+  310 m on average (430 m in the survey) and raised the scoured volume from 0.72 to 0.96 times the surveyed one. Even so, the part
   deeper than 5 m is only half as wide and two-thirds as long as surveyed. With the two settings, lowering the angle of repose
-  `repose_phi` to 6° (a step of 10.5 m to the neighbouring cell collapses) widened the part deeper than 5 m from 140 to 170 m on average
+  `repose_phi` to 6° (a step of 10.5 m to the neighbouring cell collapses) widened the part deeper than 5 m from 140 to 150 m on average
   and made the deepest point 17 m instead of 25 m, but 6° is far gentler than the angle of repose of sand (about 30°) and has no
-  physical basis. Without the two settings, neither the lower angle nor a width `wet_lw` of 100–200 m for spreading the erosion widened
-  the channel; both only reduced the scoured volume.
+  physical basis. Without the two settings, an angle of 6° or a width `wet_lw` of 100–200 m for spreading the erosion widened the part
+  deeper than 1 m from 100 m to 150–290 m on average, but shortened it from 4.2 km to 0.5–1.8 km and cut the scoured volume to between a
+  third and a sixth.
 - **The scoured volume can depend strongly on the grain size and on small differences of the ground at the start**: in runs of the same
-  example without the two settings above, grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and
-  bumps with a standard deviation of 0.1 m added to the ground cut the volume by about half. With the two settings the same grain sizes
-  gave 4.1, 4.5 and 5.0 million m³ and the bumps 4.7 million m³, a change of only about a tenth. Do not take the channel of a single run
+  example without the two settings above, grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 1.1, 4.9 and 11.5 million m³, and
+  bumps with a standard deviation of 0.1 m added to the ground cut the volume by about 30%. With the two settings the same grain sizes
+  gave 4.2, 4.5 and 5.0 million m³ and the bumps 4.6–4.7 million m³, a change of only about a tenth. Do not take the channel of a single run
   as the result; compare several runs with slightly different grain sizes and ground, and look at the spread.
 - **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
   boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
@@ -1938,7 +1946,7 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   [§7 of the debris-flow explanation](massflow.md#7-verification-cases)). Three examples compare with measurements from
   flume experiments. In [joganji_flume](../../../examples/joganji_flume/en/README.md) (the NILIM 1/100 movable-bed model
   of the Joganji River), with mixed grain sizes the area of bed change and the eroded volume are close to the
-  measurements, while the correlation of where the bed changes is 0.1 to 0.25, and the flow does not gather into a
+  measurements, while the correlation of where the bed changes is 0.1 to 0.2, and the flow does not gather into a
   thread and incise it. In [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (Takahashi, Nakagawa and
   Yamashiki 1991), the length of the fan is within the experimental range, and its width and the thickness at the apex
   are too large. [breach_flume](../../../examples/breach_flume/en/README.md) (Rifai et al. 2019) compares the level of

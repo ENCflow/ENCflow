@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # examples/bedrock_cover の図化と数表(make_init.py と定数を対で保守)
-#   python3 plot_results.py       figs/*.png(日本語)と数表(標準出力)
-#   python3 plot_results.py en    en/figs/*.png(英語)
+#   python3 plot_results.py       figs/*.svg(日本語)と数表(標準出力)
+#   python3 plot_results.py en    en/figs/*.svg(英語)
 # 分布出力(bil = 単精度)の Ri(累積下刻)・Sd(土層厚)・Z・H・V を、区間 J1〜J2 の平均で読む。
 # 理論線は、等流の水理(H・V)から求めた剥離の速度 E_p0 と掃流砂の容量 q_c を使う:
 #   被覆率 F_s = q/q_c、露出率 1 − q/q_c、下刻速度 E = (1 − q/q_c)(E_p0 + β q)
@@ -20,6 +20,35 @@ matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "D
 matplotlib.rcParams["axes.unicode_minus"] = False
 FIGDIR = "en/figs" if EN else "figs"
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=130)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=130)
+    plt.close(fig)
+    print("wrote", path)
 
 
 def T(ja, en):
@@ -145,8 +174,7 @@ ax[1].set_ylim(0, 4.5)
 ax[1].set_xlim(-0.03, 1.03)
 ax[1].legend(fontsize=8, loc="upper left")
 fig.tight_layout()
-fig.savefig(FIGDIR + "/supply.png", dpi=130)
-plt.close(fig)
+save(fig, "supply.svg")
 
 # --- 図 2: 一定給砂とパルス給砂(B) ---
 print("\n[B] same mean supply ratio %.2f: constant supply and pulses of %.2f for half of the time "
@@ -180,8 +208,7 @@ for a_i, model in enumerate(("p", "a")):
     ax[a_i].legend(fontsize=8, loc="upper left")
 ax[0].set_ylabel(T("累積の下刻量(区間平均、cm)", "cumulative incision (reach mean, cm)"))
 fig.tight_layout()
-fig.savefig(FIGDIR + "/pulse.png", dpi=130)
-plt.close(fig)
+save(fig, "pulse.svg")
 
 # --- 図 3: 初期の被覆(C) ---
 print("\n[C] supply ratio %.2f, plucking + abrasion. Cumulative incision for each initial soil depth (reach mean)"
@@ -209,8 +236,7 @@ ax[1].set_ylim(0, 10.5)
 ax[1].legend(fontsize=8)
 ax[1].set_title(T("(b) 被覆の厚さ", "(b) cover thickness"), fontsize=10, loc="left")
 fig.tight_layout()
-fig.savefig(FIGDIR + "/cover.png", dpi=130)
-plt.close(fig)
+save(fig, "cover.svg")
 
 # --- 図 4: 遷急点(D) ---
 print("\n[D] retreat of the step (j > %d lowered by %.2f m), plucking only. Step position = the point half "
@@ -249,6 +275,4 @@ for c, r in enumerate(R_KNICK):
 ax[0].set_ylabel(T("初期の一様勾配の面からの高さ (m)\n実線 = 河床 z、点線 = 岩盤面 z − sd",
                    "height above the initial uniform slope (m)\nsolid = bed z, dotted = bedrock z − sd"))
 fig.tight_layout()
-fig.savefig(FIGDIR + "/knick.png", dpi=130)
-plt.close(fig)
-print("\nfigures: %s/supply.png, pulse.png, cover.png, knick.png" % FIGDIR)
+save(fig, "knick.svg")

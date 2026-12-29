@@ -197,7 +197,7 @@ inner and outer means used by the criteria.
 
 | Configuration | Outer mean Δz (m) | Inner mean Δz (m) | Difference C (m) | Mirror difference (m) | Largest on dry banks (m) | Result |
 |---|---:|---:|---:|---:|---:|---|
-| left_on, right_on | −0.0542 | +0.0238 | −0.0780 | 7.1e-15 | 0 | pass (criteria 1, 3, 4) |
+| left_on, right_on | −0.0543 | +0.0238 | −0.0781 | 7.1e-15 | 0 | pass (criteria 1, 3, 4) |
 | left_off, right_off | −0.0130 | −0.0192 | +0.0062 | 8.9e-15 | 0 | pass (criteria 2, 3, 4) |
 
 - With the correction, the bin next to the inner bank ($`n`$ = 4–5 m) rises by +0.099 m and the bin next to the outer
@@ -208,7 +208,7 @@ inner and outer means used by the criteria.
   uncorrected profile could flip its sign.
 - Criterion 1 has a margin of 0.028 m (about 60 % of the 0.05 m boundary).
 - The mean bed change over the arc is −0.019 m with the correction and −0.016 m without. There is no sediment feed
-  upstream, so the whole channel degrades slightly. The net bed load leaving through the exit is 11.24 m³ with the
+  upstream, so the whole channel degrades slightly. The net bed load leaving through the exit is 11.34 m³ with the
   correction and 10.62 m³ without (the `net bed load out` line of the screen output).
 - The inflow cells (the west column) receive no feed and are scoured by −0.33 to −0.34 m with the correction and
   −0.35 to −0.36 m without. They lie outside the averaging section.

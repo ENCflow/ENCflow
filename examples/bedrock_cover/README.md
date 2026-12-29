@@ -47,7 +47,7 @@
 
 ## 再現に必要な機構
 
-![機構の模式図](figs/mechanism.png)
+![機構の模式図](figs/mechanism.svg)
 
 模式図。(a) 岩盤河道の縦断: 露出した岩盤を流水が剥がし(剥離)、運ばれる礫が岩盤を叩いて
 削り(研磨)、河床に留まる礫(可動層 H)が岩盤を覆って守る。剥がれた岩は可動層に加わって
@@ -81,7 +81,7 @@ q(x) = q_c − (q_c − q_in) exp(−(1 − λ) E_p0 x / q_c) です(自己供�
 
 ## 幾何と設定
 
-![設定](figs/setup.png)
+![設定](figs/setup.webp)
 
 左: 水路の配置(構成 A。緑〜青の縞が水路、茶色の縞が岸)。中上: 水路の縦断(一様な水路と段差)。
 中下: 構成 B の給砂の時系列(一定とパルス)。右: 共通の設定。
@@ -116,8 +116,8 @@ q(x) = q_c − (q_c − q_in) exp(−(1 − λ) E_p0 x / q_c) です(自己供�
 cd examples/bedrock_cover
 make                     # リンクと入力(make_init.py が地形・初期水深・土層厚と param_*.txt を作る)
 make run                 # 7 構成を順に計算(合わせて約 5 分)
-python3 plot_setup.py    # figs/mechanism.png・setup.png(計算結果は使わない)
-python3 plot_results.py  # figs/*.png と数表(引数 en で英語版を en/figs/ に)
+python3 plot_setup.py    # figs/mechanism.svg・setup.webp(計算結果は使わない)
+python3 plot_results.py  # 残りの図と数表(引数 en で英語版を en/figs/ に)
 ```
 
 引数 `en` を付けると英語ラベルの図を en/figs/ に描きます(`python3 plot_setup.py en`、
@@ -127,7 +127,7 @@ python3 plot_results.py  # figs/*.png と数表(引数 en で英語版を en/fig
 
 ### 給砂の量: 道具と被覆
 
-![給砂比と下刻速度・被覆の厚さ](figs/supply.png)
+![給砂比と下刻速度・被覆の厚さ](figs/supply.svg)
 
 - **剥離だけ**: 被覆の分だけ直線的に遅くなります(1 − r)。給砂がなくても、剥離した礫が
   薄い被覆(0.5 mm)を作ります。
@@ -140,7 +140,7 @@ python3 plot_results.py  # figs/*.png と数表(引数 en で英語版を en/fig
 
 ### 給砂の時期: 同じ総量の一定給砂とパルス
 
-![一定給砂とパルス給砂の累積下刻](figs/pulse.png)
+![一定給砂とパルス給砂の累積下刻](figs/pulse.svg)
 
 | モデル | 一定給砂 | パルス 周期 600 s | パルス 周期 12000 s | 準定常の予想(パルス/一定) |
 |---|---|---|---|---|
@@ -157,7 +157,7 @@ python3 plot_results.py  # figs/*.png と数表(引数 en で英語版を en/fig
 
 ### 初期の被覆
 
-![初期の土層厚ごとの下刻と被覆](figs/cover.png)
+![初期の土層厚ごとの下刻と被覆](figs/cover.svg)
 
 - 0.5 cm の薄い被覆は裸岩と同じ結果になります(被覆はすぐに平衡の 0.56 cm になる)。
 - 10 cm の厚い被覆は、容量と給砂の差で上流から剥がされるまで(約 1.5×10⁴ s)下刻を抑え、
@@ -166,7 +166,7 @@ python3 plot_results.py  # figs/*.png と数表(引数 en で英語版を en/fig
 
 ### 段差(遷急点)の後退
 
-![段差の後退](figs/knick.png)
+![段差の後退](figs/knick.svg)
 
 | 給砂比 | 段差の位置(落差の中間の点。流入端から) | 上流の区間(流入端から 40 m)の下刻 | 下流の区間(90 m)の下刻 |
 |---|---|---|---|
@@ -207,6 +207,10 @@ python3 plot_results.py  # figs/*.png と数表(引数 en で英語版を en/fig
   dts = 1 s)。
 - **急勾配の底面せん断**: 急勾配の流れでは底面せん断が格子に依存して大きめに出ます
   (developer.md §89.4。勾配 0.01 のこの例題では 1 % 程度)。
+- **河床勾配の項は入れない**: 掃流砂の向きの河床勾配の項 `fluv_slope` は使いません。幅 1 セルのまっすぐな水路では礫が横へ
+  配られないので要らず、比べる理論の容量 q_c も項を含みません。入れると、自由流出の南端を出る礫が水路の中の辺より 0.8 %
+  少なくなり、給砂比 0.8 では、理論の定常(被覆 1.6 cm)に落ち着かずに南端から礫が積もり続けます
+  ([解説 §3](../../docs/users_guide/sediment.md#河床の更新exner-式))。
 - **給砂比の基準**: 給砂比 r の基準にした q_c は概算(1.81×10⁻³ m²/s)で、計算の等流の容量
   (1.83×10⁻³ m²/s)と 1 % 違います。図の理論線は計算の水理から求めた値を使います。
 - 検証は [test/rockinc](../../test/rockinc/README.md)(解析解・保存則・リスタート・MPI)。

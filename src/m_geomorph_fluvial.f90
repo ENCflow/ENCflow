@@ -568,7 +568,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
       ! 供給はループ 1 の後の feed_pass が「流入セルの正味流出 × 倍率」で
       ! 書く(§84.9。2026-10-18 までの「流入セル自身の τ* による容量供給」は
       ! 河床上昇 → 流速増 → 供給増の正帰還で発散した実検出)。境界面の
-      ! 通過幅補正 frw は未適用(§18 制約(5) の辺開口と同じ扱い)。
+      ! 通過幅補正 frw・fwd は、fluv_route = 1 では面の水の流量に入っていて、向きの
+      ! 補正の分にも掛ける(§152.14)。0 では面の流砂量に掛ける(§152.15)。
       ! 家屋の空隙率は自セルの値を掛ける(水の自由流出・放射の面と同じ。§148.4)。
       ! 区間流入が作った面(bc_inflow_nooutflow: 流入区間の法線面と、壁の辺で
       ! 流入区間のために開いた斜め面)からは流出させない。水はそこから出ていけない
@@ -593,10 +594,13 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
           hhe = s%h(i,j)
           if (vve > 0.0 .and. hhe > p%dd) then
             if (wfon) then
-              ue = usc * gm%flv%ex(k) + vsc * gm%flv%ey(k)   ! 正 = 域外へ
+              ubar = usc
+              vbar = vsc
             else
-              ue = s%u(i,j) * gm%flv%ex(k) + s%v(i,j) * gm%flv%ey(k)
+              ubar = s%u(i,j)
+              vbar = s%v(i,j)
             end if
+            ue = ubar * gm%flv%ex(k) + vbar * gm%flv%ey(k)   ! 正 = 域外へ
             ! 辺の水の流量に沿う配分(§152.3)では、面の水の流量が外向きのときだけ流出させる
             okout = (ue > 0.0)
             if (gm%flv%route) then
@@ -628,11 +632,27 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                 end if
                 qb = qbs * gm%flv%qbcoef
                 if (wfon) qb = qb * fadv
+                dirp = ue / vve
+                gqx = 0.0
+                if (gm%flv%f_dir) then           ! 向きの補正(内部の辺と同じ。外向きの流出だけ。§152.14)
+                  gam = gm%flv%gcoef * sqrt(gm%tausc / taus)
+                  gqx = outface_dir(gm%flv, p, g, s, i, j, in, jn, k, ubar / vve, vbar / vve, gam)
+                  dirp = max(dirp + gqx, 0.0)
+                end if
                 if (gm%flv%route) then
                   ! 面の水の流量は家屋の空隙率を含む。割る流量は自セルの値
                   gq = qb / route_q(gm%flv%qc(i,j), gm%flv%qc(i,j), qwf, gm%flv%rq(k)) * qwf
+                  if (gm%flv%f_dir) then
+                    gqx = qb * gqx * gm%flv%wl(k)
+                    if (chn%have_frw) gqx = gqx * chn%frw(ke(k), i+die(k), j+dje(k))
+                    if (chn%have_fwd) gqx = gqx * chn%fwd(ke(k), i+die(k), j+dje(k))
+                    if (chn%have_gvw) gqx = gqx * s%gv(i,j)
+                    gq = max(gq + gqx, 0.0)
+                  end if
                 else
-                  gq = qb * (ue / vve) * gm%flv%wl(k)
+                  gq = qb * dirp * gm%flv%wl(k)
+                  if (chn%have_frw) gq = gq * chn%frw(ke(k), i+die(k), j+dje(k))
+                  if (chn%have_fwd) gq = gq * chn%fwd(ke(k), i+die(k), j+dje(k))
                 end if
                 if (gm%flv%taueff) gq = gq * taueff_fac(p%gg, rne, hhe, taus, gm%d50)   ! 有効掃流力(§121)
                 ! 定着(§84.6): 域外への流出は自セルが供給側(流入の給砂は不変)

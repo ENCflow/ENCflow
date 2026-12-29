@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """examples/bedrock_cover の機構の模式図と設定の図(計算結果は使わない)。
 
-  python3 plot_setup.py        # figs/mechanism.png, figs/setup.png
+  python3 plot_setup.py        # figs/mechanism.svg, figs/setup.webp
   python3 plot_setup.py en     # 英語ラベル版を en/figs/ に描く
 
-  figs/mechanism.png  (a) 岩盤河道の縦断の模式図(剥離・研磨・被覆・薄層の輸送)、
+  figs/mechanism.svg  (a) 岩盤河道の縦断の模式図(剥離・研磨・被覆・薄層の輸送)、
                       (b) 定常の下刻速度と給砂比(道具と被覆)、(c) 定常の被覆の厚さと露出率
-  figs/setup.png      水路の配置(平面)、縦断(一様な水路と段差)、給砂の時系列(一定とパルス)、
+  figs/setup.webp      水路の配置(平面)、縦断(一様な水路と段差)、給砂の時系列(一定とパルス)、
                       設定の要約
 
 入力は make_init.py が書く zinit_6.txt・zinit_2_step.txt(make で作る)。定数は make_init.py から読む。
@@ -36,6 +36,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=110, bbox_inches="tight")
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=110, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", path)
+
 
 C_ROCK, C_GRAVEL, C_WATER, C_FLOW = "#9a9a9a", "#d2b074", "#bcd8ee", "#2c7fb8"
 C_PLUCK, C_TOOL, C_COVER = "#c0392b", "#8c510a", "#52744b"
@@ -167,8 +197,7 @@ def mechanism():
     _profile(fig.add_subplot(gs[0, :]))
     _hump(fig.add_subplot(gs[1, 0]))
     _cover(fig.add_subplot(gs[1, 1]))
-    fig.savefig(f"{FIGDIR}/mechanism.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 def setup():
@@ -252,11 +281,9 @@ def setup():
         ax.text(0.27, yv, v, fontsize=8.5, va="top")
         yv -= 0.065 + 0.05 * v.count("\n")
     ax.set_title(T("共通の設定", "Common settings"), fontsize=9, loc="left")
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 if __name__ == "__main__":
     mechanism()
     setup()
-    print(f"{FIGDIR}/mechanism.png, {FIGDIR}/setup.png written")

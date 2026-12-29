@@ -17,11 +17,12 @@ for k in step para; do
     python3 "$sdir/make_init.py" bc $k > bc_$k.txt
 done
 python3 "$sdir/make_init.py" mask para > mask_para.txt
+for w in z sd h mask rw width bc; do python3 "$sdir/make_init.py" $w steep > ${w}_steep.txt; done
 python3 "$sdir/make_init.py" z box > z_box.txt
 python3 "$sdir/make_init.py" sd box > sd_box.txt
 python3 "$sdir/make_init.py" h box > h_box.txt
 
-CASES="uni0 uni1 cross0 cross1 box1 step0 step1 para0 para1"
+CASES="uni0 uni1 cross0 cross1 box1 step0 step1 para0 para1 steep1 steepm1 steep0 steepm0"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
 for c in $CASES; do

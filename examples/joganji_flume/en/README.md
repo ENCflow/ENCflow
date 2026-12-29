@@ -20,7 +20,7 @@ classes and hold the bed composition in one exchange layer and one substrate.
 - **Water levels**: the median RMSE at 20 gauges is about 12 mm (the depths are 2 to 5 cm).
 - **Magnitude of the bed change**: with mixed sizes, the area changed by more than 5 mm and the eroded volume come
   close to the measurement. The single-size run changes too much.
-- **Locations of the bed change**: they do not match the measurement (point-by-point correlation 0.1 to 0.25). The
+- **Locations of the bed change**: they do not match the measurement (point-by-point correlation 0.1 to 0.2). The
   incisions along narrow threads and the degradation of the middle reach and the downstream end do not appear.
 - **Flow**: in the model the flow spreads over the width of the low-water channel instead of gathering into one
   thread as in the measurement.
@@ -51,7 +51,7 @@ limits of accuracy".
 - [Source of the data and terms of use](#source-of-the-data-and-terms-of-use)
 - [Related documents](#related-documents)
 
-![Initial bed relief, movable-layer thickness and surface fraction of the fine group](figs/setup.png)
+![Initial bed relief, movable-layer thickness and surface fraction of the fine group](figs/setup.webp)
 
 ## Experiment and data
 
@@ -128,7 +128,7 @@ original file, the index cell of the rows I = 999 reads "固定床" (fixed bed);
 | Shear stress | the given roughness as it is (`fluv_taufac = 1`) | "Shear stress" below |
 | Transport direction | bed-slope term and equilibrium secondary-flow term | default coefficients |
 | Banks | repose collapse (32°) | non-cohesive sand and gravel |
-| Time step | dt = 0.04 s, bed update every 0.24 s, `morfac = 1` | Courant number 0.66 at the peak discharge |
+| Time step | dt = 0.04 s, bed update every 0.24 s, `morfac = 1` | Courant number 0.72 at the peak discharge |
 
 **Shear stress**: the Manning n of 0.035 in the low-water channel is 2 to 2.5 times the grain roughness and includes
 form drag. How the shear stress acting on the transport is taken changes the transport by more than an order of
@@ -177,29 +177,29 @@ The numbers are copied from the tables printed by `python3 plot_results.py` (tab
 
 ### Water levels
 
-![Upstream discharge and water levels at four gauges](figs/waterlevel.png)
+![Upstream discharge and water levels at four gauges](figs/waterlevel.svg)
 
 The modelled water level is the mean over the wet cells among the 3 × 3 cells centred on a gauge. Only 8.4k, on the
 downstream end section, is compared over three cells, leaving out the cells on the extension that the scale model
 does not have. The comparison uses 5-min means over the time with a discharge of 5 L/s or more (148 min in total).
 
-The median RMSE over 20 gauges is 11.6 mm with mixed sizes and 13.0 mm with a single size. 17.7k is left out because
+The median RMSE over 20 gauges is 11.6 mm with mixed sizes and 14.4 mm with a single size. 17.7k is left out because
 the cells around the gauge do not get wet. With depths of 2 to 5 cm this is not small, but it is of the same order as
 the difference between the mean bed of a 10 cm cell and the bed at the measurement point (a few cm).
 
 The largest error is at 14.2k (+38 mm), where the model's 3 × 3 cells lie higher than the measurement point. The
-treatment of grain sizes changes the water levels little; the water levels are set by the grid and the roughness
-rather than by the bed change.
+treatment of grain sizes changes the mean error at a gauge by 8 mm at most; the water levels are set mainly by the grid
+and the roughness rather than by the bed change.
 
 ### Bed change
 
-![Bed change after 240 min (measured, mixed sizes, single size)](figs/bedchange.png)
+![Bed change after 240 min (measured, mixed sizes, single size)](figs/bedchange.webp)
 
 | | area changed by more than 5 mm | erosion / deposition (m³, bulk) | standard deviation | correlation (downstream of 17.1k) | RMSE (same) |
 |---|---|---|---|---|---|
 | measured | 41 % | 1.52 / 0.64 | 8.9 mm | — | — |
-| mixed sizes | 40 % | 1.19 / 1.17 | 11.9 mm | 0.20 | 12.7 mm |
-| single size | 57 % | 2.07 / 2.03 | 18.3 mm | 0.25 | 16.7 mm |
+| mixed sizes | 40 % | 1.19 / 1.17 | 11.9 mm | 0.19 | 12.8 mm |
+| single size | 56 % | 2.06 / 2.02 | 18.2 mm | 0.21 | 17.0 mm |
 
 - **Magnitude of change**: with mixed sizes, the area changed by more than 5 mm and the eroded volume are close to
   the measurement; with a single size the change is too large.
@@ -207,7 +207,7 @@ rather than by the bed change.
     change at the measured magnitude.
 - **Location of change**: the model's changes also follow threads and bars, but not in the measured places.
   - The measurement is marked by incisions of 3 to 7 cm along narrow threads and deposition beside them.
-  - The point-by-point correlation is 0.12 over the whole bed and 0.2 downstream of 17.1k. The improvement of the
+  - The point-by-point correlation is 0.12 over the whole bed and 0.19 downstream of 17.1k. The improvement of the
     error over no change (BSS) is negative.
   - The velocities at 93 min show the same: in the measurement the flow gathers into one thread a few tens of
     centimetres wide, while in the model it spreads over the width of the low-water channel. The force that would
@@ -215,7 +215,7 @@ rather than by the bed change.
 - **Reach budgets**: the measurement lost sediment in the middle reach and the reach at the downstream end, while the
   mixed-size run hardly changes the middle reach, cuts the upstream reach and deposits in the reach at the
   downstream end. The values per reach are in the table under "Sensitivity".
-  - The model's sediment outflow over 240 min is 6.8 L (solid), far from the measured net loss.
+  - The model's sediment outflow over 240 min is 5.9 L (solid), far from the measured net loss.
   - The downstream extension is a fixed bed at the initial bed level, so it acts as a weir that stops degradation
     from the downstream end ("Sensitivity").
 - **Upstream reach**: in the measurement, the bed elevation of about half of the movable cells upstream of 17.1k is
@@ -226,14 +226,14 @@ rather than by the bed change.
   - The model scours down to the fixed bed at the start of the movable bed, and the most upstream bin of the profile
     figure falls outside the frame.
 
-![Profiles of the bed change of the low-water channel and of the surface fractions](figs/profile.png)
+![Profiles of the bed change of the low-water channel and of the surface fractions](figs/profile.svg)
 
 ### Surface composition
 
-![Surface fraction of the fine group after 240 min](figs/surface.png)
+![Surface fraction of the fine group after 240 min](figs/surface.webp)
 
 The mean surface fraction of the fine group (group 1) on the movable bed hardly changes in the measurement
-(58.4 → 58.6 %). The mixed-size run drops to 45.1 %, and the surface coarsens too much. The point-by-point
+(58.4 → 58.6 %). The mixed-size run drops to 45.2 %, and the surface coarsens too much. The point-by-point
 correlation with the measurement is 0.20.
 
 The surface of the model coarsens for two reasons.
@@ -247,15 +247,15 @@ figure). The model's exchange-layer composition changes less and in other places
 
 ### Velocity (93 min)
 
-![Speed at 93 min](figs/velocity.png)
+![Speed at 93 min](figs/velocity.webp)
 
 The measured velocity is the surface velocity obtained by PIV analysis of the images from the cameras on the ceiling.
 "Outside the analysis range" in the original data marks places where no water flows, and those points are left out
 of the comparison.
 
-Over the 25 000 points where the measurement exceeds 0.05 m/s (table 5), the mean speed is the same: 0.29 m/s with
-mixed sizes, 0.27 m/s with a single size and 0.27 m/s measured. The point-by-point correlation, however, stays at
-0.30 and 0.22. In the measurement the fast flow gathers into one thread; in the model it spreads over the width of
+Over the 25 000 points where the measurement exceeds 0.05 m/s (table 5), the mean speed is nearly the same: 0.29 m/s
+with mixed sizes, 0.28 m/s with a single size and 0.27 m/s measured. The point-by-point correlation, however, stays at
+0.32 and 0.21. In the measurement the fast flow gathers into one thread; in the model it spreads over the width of
 the low-water channel.
 
 - **Spread**: the coefficient of variation of the measured speed is 0.78, nearly three times the model's 0.28.
@@ -284,17 +284,15 @@ the low-water channel.
 
 ### Ledgers
 
-The per-class balance of the mixed-size run closes to a residual of 1e-13 m³ over 240 min. The exchange-layer supply
-limiter acted in 1.3 % of the class × cell updates.
+The per-class balance of the mixed-size run closes to a residual of at most 2e-13 m³ over 240 min. The exchange-layer
+supply limiter acted in about 1 % of the class × cell updates.
 
-Repose collapse moved 25.4 m³ with mixed sizes and 17.2 m³ with a single size (bulk, summed over edge updates). This
-is an order of magnitude more than the bed change, as small collapses of about 5 cm³ each on average go on all the
-time.
+Repose collapse moved 0.26 m³ with mixed sizes and 0.66 m³ with a single size (bulk, summed over edge updates). This is
+20 to 30 % of the eroded volume; small collapses of 0.04 to 0.06 cm³ each on average go on all the time.
 
-This volume, however, does not measure the bed change. Collapse acts only on edges steeper than 32° to the
-neighbouring cell. Such edges are a few dozen of the about 70 000 edges of the movable bed, most of them within 26 m
-of the upstream end of the movable bed. At the same places the transport cuts them and they collapse, over and over
-("Sensitivity").
+Collapse acts only on edges steeper than 32° to the neighbouring cell. With mixed sizes such edges are 20 to 50 of the
+about 70 000 edges of the movable bed, most of them within 26 m of the upstream end of the movable bed. At the same
+places the transport cuts them and they collapse, over and over ("Sensitivity").
 
 ## Sensitivity
 
@@ -306,10 +304,10 @@ The cost is the same as the base configuration. The numbers are copied from tabl
 | | I 1 to 500 | 501 to 1000 | 1001 to 1500 | 1501 to 2000 | 2001 to 2362 | surface fraction of fines | correlation (whole / downstream of 17.1k) | RMSE (whole) |
 |---|---|---|---|---|---|---|---|---|
 | measured | +22 | −510 | −209 | +64 | −243 | 58.6 % | — | — |
-| base configuration | −132 | −55 | +11 | +26 | +128 | 45.1 % | 0.12 / 0.20 | 14.2 mm |
-| substrate = surface (`param_sub.txt`) | −445 | −421 | +353 | −46 | +440 | 61.0 % | 0.15 / 0.27 | 20.9 mm |
-| outlet at the fixed bed (`param_outlet.txt`) | −132 | −55 | +11 | +26 | −525 | 44.4 % | 0.18 / 0.25 | 15.6 mm |
-| outlet sill and drop (`param_sill.txt`) | −132 | −55 | +13 | +24 | +85 | 44.9 % | 0.12 / 0.20 | 14.2 mm |
+| base configuration | −134 | −60 | +22 | +22 | +126 | 45.2 % | 0.12 / 0.19 | 14.2 mm |
+| substrate = surface (`param_sub.txt`) | −475 | −349 | +335 | −30 | +397 | 61.3 % | 0.12 / 0.26 | 21.5 mm |
+| outlet at the fixed bed (`param_outlet.txt`) | −137 | −60 | +22 | +22 | −494 | 44.5 % | 0.18 / 0.25 | 15.4 mm |
+| outlet sill and drop (`param_sill.txt`) | −137 | −59 | +23 | +22 | +83 | 45.0 % | 0.12 / 0.20 | 14.3 mm |
 
 The reach columns are the net volume change of the movable bed over 240 min (L, bulk). The surface fraction of fines
 is the mean over the movable bed.
@@ -319,26 +317,26 @@ The bed change after 240 min, averaged over 2 m bins from the downstream end (mm
 | | 0 to 2 m | 2 to 4 m | 4 to 6 m | 6 to 8 m | 8 to 10 m |
 |---|---|---|---|---|---|
 | measured | −14 | −10 | −7 | −6 | −2 |
-| base configuration | 0 | +3 | +3 | +1 | +5 |
-| outlet at the fixed bed | −31 | −25 | −18 | −9 | −2 |
-| outlet sill and drop | −5 | +2 | +3 | +1 | +5 |
+| base configuration | 0 | +3 | +3 | +1 | +4 |
+| outlet at the fixed bed | −34 | −21 | −15 | −8 | −1 |
+| outlet sill and drop | −5 | +2 | +3 | +1 | +4 |
 
 - **Downstream extension at the fixed bed** (`param_outlet.txt`): the floor of the extension is lowered to the base
   of the movable layer, 9 cm lower on average across the low-water channel.
   - The bed lowers within 8–10 m of the downstream end, in the same shape as measured, but about twice as deep.
   - The water level at gauge 9.1k, 7 m upstream from the downstream end, falls as the lowering moves upstream, and in
-    the last hour it is 25 mm below the measurement. The measured water level shows no such fall.
-  - The four upstream reaches are the same as in the base configuration. The correlation over the whole bed rises,
-    but the RMSE grows because the lowering is too deep.
+    the last hour it is 21 mm below the measurement. The measured water level shows no such fall.
+  - The four upstream reaches are nearly the same as in the base configuration (within 3 L). The correlation over the
+    whole bed rises, but the RMSE grows because the lowering is too deep.
 - **Outlet sill and drop** (`param_sill.txt`): a configuration after the shape of the scale model's downstream end.
   - The downstream end of the scale model is a section with little bed change made a fixed bed, from which the water
     falls freely over a drop into the settling basin (Kobashi et al. 2026).
   - In the base configuration the lip lies beyond the extension, so the acceleration towards the lip does not reach
     the end of the movable bed. This configuration keeps the one cell of the extension next to the end of the movable
     bed as a sill and lowers the cells beyond it by 10 cm. The lip height is the same as in the base configuration.
-  - The scour is local to the end of the movable bed, −18 mm on average within 0.3 m of the end. The measured
+  - The scour is local to the end of the movable bed, −17 mm on average within 0.3 m of the end. The measured
     lowering over 8–10 m does not appear.
-  - The sediment outflow becomes about 4.6 times that of the base configuration (table 4), and the increase comes
+  - The sediment outflow becomes about 5 times that of the base configuration (table 4), and the increase comes
     from the scour at the end.
   - The water level at 9.1k is the same as in the base configuration. At 8.4k on the end section the water surface
     falls towards the drop, so the level is a little below the measurement.
@@ -354,9 +352,10 @@ The bed change after 240 min, averaged over 2 m bins from the downstream end (mm
     lowering.
 - **Substrate composition** (`param_sub.txt`): the substrate is set to the initial surface composition of each cell
   instead of the assumed blend of the laid sand.
-  - The mean surface fraction of fines after 240 min is 61.0 %, closer to the measurement than the base
-    configuration, and the point-by-point correlation rises a little. The surface of the base configuration coarsens
-    mainly because the substrate that erosion brings into the exchange layer is assumed to be the coarser blend.
+  - The mean surface fraction of fines after 240 min is 61.3 %, closer to the measurement than the base
+    configuration, and the point-by-point correlation rises a little downstream of 17.1k. The surface of the base
+    configuration coarsens mainly because the substrate that erosion brings into the exchange layer is assumed to be
+    the coarser blend.
   - In exchange the bed moves more easily and changes too much. The erosion of the middle reach (I 501 to 1000)
     approaches the measurement, but the reach below it, I 1001 to 1500, gains sediment, opposite to the measurement.
   - The substrate composition of the model was not measured, so which configuration is closer to the model cannot be
@@ -373,9 +372,9 @@ is for comparing the configurations with each other.
 | | std of the bed change | thread depth | correlation (whole / downstream of 17.1k) | flow concentration (93 min) | velocity correlation / CV (93 min) |
 |---|---|---|---|---|---|
 | measured (240 min) | 8.9 mm | −31.2 mm | — | — | — / 0.778 |
-| base configuration | 11.1 mm | −32.3 mm | 0.132 / 0.207 | 0.529 | 0.303 / 0.278 |
-| no repose collapse (`f_repose = 0`) | 11.0 mm | −32.7 mm | 0.135 / 0.205 | 0.530 | 0.290 / 0.280 |
-| `fluv_muk = 0.7` | 11.2 mm | −33.0 mm | 0.125 / 0.197 | 0.535 | 0.309 / 0.281 |
+| base configuration | 11.1 mm | −32.8 mm | 0.127 / 0.199 | 0.543 | 0.316 / 0.277 |
+| no repose collapse (`f_repose = 0`) | 10.8 mm | −33.4 mm | 0.131 / 0.198 | 0.545 | 0.308 / 0.280 |
+| `fluv_muk = 0.7` | 11.4 mm | −33.7 mm | 0.118 / 0.194 | 0.550 | 0.318 / 0.280 |
 
 The values in the table mean the following.
 
@@ -387,28 +386,30 @@ The values in the table mean the following.
   largest unit discharge.
 - The velocity columns are from table 5.
 
-The water levels (0 to 124 min) of the three configurations agree within 0.4 mm at the 20 gauges that can be
-compared.
+At each of the 20 gauges that can be compared, the RMSE and the mean of the water level (0 to 124 min) differ by
+less than 1 mm between the three configurations.
 
 - **No repose collapse**: the bed of the low-water channel hardly changes.
   - Collapse acts only on edges steeper than 32° to the neighbouring cell. On the 10 cm grid this is a height
     difference of 62.5 mm between neighbours.
   - The incision of the threads is 1 to 3 cm, so it makes no edges that steep on this grid. On the modelled bed and
     on the measured bed alike, 99 % of the edges are below 20°.
-  - Differences appear near the upstream end of the movable bed (within 26 m of it), where steep edges exist from
-    the start, and in the scour hole just below Kamidaki grade-control sill 1.
+  - Differences appear near the upstream end of the movable bed (within 11 m of it), where steep edges exist from
+    the start, and in the scour hole just below Kamidaki grade-control sill 1 (21 to 23 m from the upstream end). Of
+    the 160 cells whose beds differ by more than 2 cm, 151 are in these two places.
   - At the upstream end, the first cells of the movable bed lie up to 16 cm above the level floor that replaces the
     inlet ("How the inputs are made"). With collapse they fall and are scoured down to the fixed bed; without it they
     stay dry.
-  - The hole below the sill becomes deeper without collapse and reaches the bottom of the movable layer (−205 mm) by
-    124 min. The base configuration also scours down to −155 mm there, but the measured bed has no such hole.
+  - The hole below the sill moves across the channel without collapse, but its depth stays about the same (deepest
+    cell at 124 min −118 mm, against −114 mm in the base configuration). The measured bed has no such hole.
 - **`fluv_muk = 0.7`**: a configuration that weakens the term turning the transport by the transverse bed slope to
   0.8 times.
   - The kinetic friction coefficient is raised from the default 0.45 (Asahi et al. 2013) to 0.7, the value Hasegawa
     (1989) uses for an estimate. The term is explained under
     [bedload](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial) in the user's guide.
   - Apart from slightly deeper threads and a slightly higher concentration, the results are nearly the same as the
-    base configuration.
+    base configuration. The scour hole just below Kamidaki grade-control sill 1 is 2 cm deeper (deepest cell at
+    124 min −134 mm).
 - Neither configuration changes the flow concentration or the velocity distribution much, so they are not computed
   to 240 min.
 - To compute them, in a copy of `param.txt` set `f_repose = 1` to 0 or add `fluv_muk = 0.7`, and set `tt = 7440` and

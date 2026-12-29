@@ -75,7 +75,7 @@ def common(z, dt, tt, restore):
             "  dt_recrd = %.1f\n  fn_geoinfo = '-'\n  fn_initial = '-'\n  fn_enc = '-'\n"
             "  fn_geomorph = '-'\n  fn_boundary = '-'\n  dir_result = 'result'\n  dir_save = 'save_chain'\n"
             "  f_state_save = 1\n%s  f_check_cfl = 1\n  f_output_mode = 2\n/\n"
-            "&list_enc\n  f_scalar_flux = 0\n  f_gravity_correction = 2\n  f_opening_dynamic = 3\n/\n&list_initial\n  f_htype = 0\n  h0 = 0.0\n/\n"
+            "&list_enc\n  f_gravity_correction = 2\n  f_opening_dynamic = 3\n/\n&list_initial\n  f_htype = 0\n  h0 = 0.0\n/\n"
             "&list_geoinfo\n  lx = %.1f\n  ly = %.1f\n  nx = %d\n  ny = %d\n  f_ztype = 1\n  fn_z = '../%s'\n"
             "  f_rntype = 0\n  rn0 = 0.05\n  f_sdtype = 1\n  fn_sd = '../sd0.txt'\n  sy0 = 0.2\n/\n"
             % (dt, tt, tt, tt, tt, "  f_state_restore = 2       ! 前の段の save を初期条件にする\n" if restore else "",
@@ -85,7 +85,7 @@ def common(z, dt, tt, restore):
 def flood(z, d50, tr, restore, rockmap, upmap=None):
     """出水の計算 1 回 = T_r 年(地形の時間 T_r × F、流れの時間 T_r × F / morfac)"""
     s = common(z, DT_F, tr * F / MORFAC, restore)
-    s += ("&list_geomorph\n  dt_geomorph = 0.0\n  morfac = %.1f\n  f_fluvial = 1\n  fluv_route = 0\n  fluv_d50 = %.2f\n"
+    s += ("&list_geomorph\n  dt_geomorph = 0.0\n  morfac = %.1f\n  f_fluvial = 1\n  fluv_slope = 1\n  fluv_d50 = %.2f\n"
           "  fluv_porosity = 0.4\n  f_rockinc = 1\n  rock_kp = %.3e\n  rock_tauc = %.1f\n  rock_m = %.1f\n"
           "  rock_hstar = %.2f\n  fn_rock = '../%s'\n" % (MORFAC, d50, KP, TAUC, MP, HSTAR, rockmap))
     if upmap:

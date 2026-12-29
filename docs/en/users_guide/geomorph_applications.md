@@ -88,12 +88,12 @@ at field scale.
 [tsunami_dune](../../../examples/tsunami_dune/en/README.md) computes, without calibration, a large-flume experiment in
 which a sandy seabed and a dune are eroded and the sand is deposited on land. With the default settling coefficient and the
 Itakura-Kishi formula the total amount of sand carried inland is 0.6 to 1.1 times the measured one and the centroid of the
-deposit lies 5.5 m too far inland on average. With `f_suspbeta = 1` the error of the centroid falls to 2.9 m and the amount
+deposit lies 5.4 m too far inland on average. With `f_suspbeta = 1` the error of the centroid falls to 2.9 m and the amount
 to 30 to 60 % of the measurement. With either setting the suspended concentration after the front has passed is at most
 40 % of the measured one: the pickup in strong flow is too weak. With `f_esform = 3` in addition, the concentration becomes
 0.9 to 1.0 times the measured one and the scour behind the dune 80 to 90 %, but the sand carried inland is 1.5 to 2.6 times
 the measured one in six of the nine experiments: too much. In a trial that replaced only the pickup formula by the river
-transport formula (`f_esform = 4`), the concentration was 0.65 to 0.92 times, the scour behind the dune 1.0 to 1.1 times and the
+transport formula (`f_esform = 4`), the concentration was 0.63 to 0.91 times, the scour behind the dune 0.98 to 1.05 times and the
 sand carried inland 1.3 to 2.3 times the measured one (developer.md §254).
 
 [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) is an idealized section in which a tsunami about 7 m high

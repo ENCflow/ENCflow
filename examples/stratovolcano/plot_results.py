@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""examples/stratovolcano の図を figs/*.png に描き、形の数値を表示する(事前に make run)。
+"""examples/stratovolcano の図を figs/ に描き、形の数値を表示する(事前に make run)。
 
   python3 plot_results.py        # 引数 en で英語版を en/figs/ に
 
-- figs/mechanism.png : 1 サイクルの 3 段の模式図(計算結果ではない)
-- figs/setup.png     : 火口の位置、1 回の噴火の降灰の厚さ、噴火の列
-- figs/volcano.png   : 3 ケースの最終の地形(陰影)と、方位平均の断面・勾配
-- figs/section.png   : 山頂を通る東西断面の層序(溶岩・灰・再堆積、侵食面)
-- figs/erosion.png   : 侵食と堆積の累計(P・L)と、サイクルごとの体積
+- figs/mechanism.svg : 1 サイクルの 3 段の模式図(計算結果ではない)
+- figs/setup.svg     : 火口の位置、1 回の噴火の降灰の厚さ、噴火の列
+- figs/volcano.webp  : 3 ケースの最終の地形(陰影)と、方位平均の断面・勾配
+- figs/section.webp  : 山頂を通る東西断面の層序(溶岩・灰・再堆積、侵食面)
+- figs/erosion.webp  : 侵食と堆積の累計(P・L)と、サイクルごとの体積
 """
 import csv
 import math
@@ -32,6 +32,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=110)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=110)
+    plt.close(fig)
+    print("wrote", path)
+
 
 # run_cycles.py と対で保守する定数
 NX = NY = 100
@@ -87,7 +117,7 @@ def vexag(ax):
 
 data = {c: load(c) for c in CASES}
 
-# ---------------------------------------------------------------- mechanism.png(模式図)
+# ---------------------------------------------------------------- mechanism.svg(模式図)
 fig, axes = plt.subplots(1, 3, figsize=(15, 3.9))
 xs = np.linspace(-1, 1, 400)
 cone = 0.55 * np.exp(-np.abs(xs) / 0.35) - 0.05
@@ -119,14 +149,13 @@ for xx in np.linspace(-0.7, 0.7, 8):
     ax.plot([xx, xx - 0.03], [0.70, 0.62], color="steelblue", lw=1)
 ax.annotate("", xy=(0.66, 0.08), xytext=(0.30, 0.25), arrowprops=dict(arrowstyle="->", color="saddlebrown"))
 ax.text(0.0, 0.78, T("(3) 豪雨: しみ込めない雨が灰を運ぶ", "(3) storms: rain that cannot infiltrate carries ash"), ha="center", fontsize=10)
-ax.text(-0.95, 0.30, T("山腹を削り(谷)\n勾配の緩む麓に積もる", "erodes the flanks (gullies)\nand deposits where the slope eases"), fontsize=9)
+ax.text(-0.95, 0.30, T("山腹を削り(谷)\n勾配の緩む麓に積もる", "erodes the flanks (gullies)\nand deposits where\nthe slope eases"), fontsize=9)
 fig.suptitle(T("1 サイクルの 3 段(模式図。計算結果ではない)。これを 10 回繰り返す",
                "The three stages of one cycle (schematic, not computed results), repeated 10 times"), fontsize=11)
 fig.tight_layout()
-fig.savefig(f"{FIGDIR}/mechanism.png", dpi=110)
-plt.close(fig)
+save(fig, "mechanism.svg")
 
-# ---------------------------------------------------------------- setup.png
+# ---------------------------------------------------------------- setup.svg
 if data["P"] is not None:
     s, n, led = data["P"]
     fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.4), gridspec_kw={"width_ratios": [1, 1.1, 1.2]})
@@ -170,10 +199,9 @@ if data["P"] is not None:
     ax.set_ylim(0, 19)                      # 凡例が棒に重ならないよう上に余白
     ax.legend(fontsize=7.5, ncol=4, loc="upper center"); ax.grid(alpha=0.3, axis="y")
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=110)
-    plt.close(fig)
+    save(fig, "setup.svg")
 
-# ---------------------------------------------------------------- volcano.png
+# ---------------------------------------------------------------- volcano.webp
 avail = [c for c in CASES if data[c] is not None]
 if avail:
     fig = plt.figure(figsize=(15, 9))
@@ -226,10 +254,9 @@ if avail:
     ax2.set_title(T("(e) 方位平均の断面の勾配", "(e) slope of the azimuthal-mean profile"), fontsize=10)
     ax2.set_xlim(0, 2.5); ax2.grid(alpha=0.3); ax2.legend(fontsize=9)
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/volcano.png", dpi=110)
-    plt.close(fig)
+    save(fig, "volcano.webp")
 
-# ---------------------------------------------------------------- section.png(層序)
+# ---------------------------------------------------------------- section.webp(層序)
 sec = [c for c in ("P", "L") if data[c] is not None]
 if sec:
     fig, axes = plt.subplots(len(sec), 1, figsize=(13, 3.6 * len(sec)), squeeze=False)
@@ -267,10 +294,9 @@ if sec:
                                Patch(color="peru", label=T("豪雨で運ばれて積もった灰", "ash redeposited by storms"))],
                       fontsize=8.5, loc="upper right")
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/section.png", dpi=110)
-    plt.close(fig)
+    save(fig, "section.webp")
 
-# ---------------------------------------------------------------- erosion.png
+# ---------------------------------------------------------------- erosion.webp
 ero = [c for c in ("P", "L") if data[c] is not None]
 if ero:
     fig, axes = plt.subplots(1, len(ero) + 1, figsize=(5.2 * (len(ero) + 1), 4.4))
@@ -295,8 +321,7 @@ if ero:
                    "ash moved in each storm stage (4–6 are flank eruptions\nwith little ash, so the ratio is large)"), fontsize=9)
     ax.grid(alpha=0.3); ax.legend(fontsize=8.5)
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/erosion.png", dpi=110)
-    plt.close(fig)
+    save(fig, "erosion.webp")
 
 # ---------------------------------------------------------------- 台帳の要約
 for c in avail:

@@ -154,7 +154,6 @@ def write_param(name, model, series, tt, dtfile, nx, fn_z, fn_h, fn_sd):
   dt_geomorph = 0.0         ! 毎ステップ更新
   morfac = {morfac}             ! dts = 1 s
   f_fluvial = 1
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   f_qbform = 1
   fluv_d50 = {d50}           ! 礫径 (m)。等流で τ* ≈ 0.18(動く)
   fluv_tausc = 0.05

@@ -3,9 +3,9 @@
 
   python3 plot_flow.py        # 引数 en で英語版を en/figs/ に
 
-- figs/flow.png      : 3 本(山頂・山頂から東へ 300 m・山頂で 4 倍の噴出率)の固まった溶岩の厚さ
-- figs/flow_temp.png : 山頂の火口の 1 本の溶岩の温度の時間変化と、3 本の先端の距離・
-                       溶けている溶岩の量の時間変化
+- figs/flow.webp      : 3 本(山頂・山頂から東へ 300 m・山頂で 4 倍の噴出率)の固まった溶岩の厚さ
+- figs/flow_temp.webp : 山頂の火口の 1 本の溶岩の温度の時間変化と、3 本の先端の距離・
+                        溶けている溶岩の量の時間変化
 """
 import csv
 import os
@@ -28,6 +28,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=110)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=110)
+    plt.close(fig)
+    print("wrote", path)
+
 
 # run_flow.py と対で保守する定数
 CASE = "P"
@@ -90,7 +120,7 @@ def ycoord(j):
     return (NY - j + 0.5) * DX / 1000
 
 
-# ---------------------------------------------------------------- flow.png
+# ---------------------------------------------------------------- flow.webp
 fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), constrained_layout=True)
 print("One lava flow with temperature (reach, area, maximum thickness, time when all has solidified)")
 for m, r in enumerate(RUNS):
@@ -115,10 +145,9 @@ fig.colorbar(im, ax=axes, shrink=0.8, pad=0.02, label=T("固まった溶岩の�
 fig.suptitle(T("主ケース P の最終地形(等高線 10 m)に、温度を考慮した 1 回の溶岩流(体積 108 万 m³。▲ 火口)",
                "One lava flow with temperature on the final terrain of case P (contours 10 m; volume 1.08 million m³; ▲ vent)"),
              fontsize=11)
-fig.savefig(f"{FIGDIR}/flow.png", dpi=110)
-plt.close(fig)
+save(fig, "flow.webp")
 
-# ---------------------------------------------------------------- flow_temp.png
+# ---------------------------------------------------------------- flow_temp.webp
 fr = {r: frames(r) for r in RUNS}
 fig = plt.figure(figsize=(15, 9.0), constrained_layout=True)
 gs = fig.add_gridspec(2, 4, height_ratios=[1.0, 0.85])
@@ -171,6 +200,4 @@ fig.suptitle(T("(a)〜(d) 山頂の火口(50 m³/s × 6 時間)の溶けてい�
                  "(e)(f) 3 本の時間変化",
                  "(a)-(d) temperature of the molten lava from the vent at the summit (50 m³/s × 6 h; grey = solidified, "
                  "▲ vent), (e)(f) time series of the three flows"), fontsize=11)
-fig.savefig(f"{FIGDIR}/flow_temp.png", dpi=110)
-plt.close(fig)
-print(f"figures written to {FIGDIR}/flow.png and flow_temp.png")
+save(fig, "flow_temp.webp")

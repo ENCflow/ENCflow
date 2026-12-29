@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """examples/joganji_flume の結果と計測の比較の図と数表。
 
-  python3 plot_results.py      # figs/*.png(日本語ラベル)と数表
-  python3 plot_results.py en   # en/figs/*.png(英語ラベル)と数表
+  python3 plot_results.py      # figs/(日本語ラベルの図)と数表
+  python3 plot_results.py en   # en/figs/(英語ラベルの図)と数表
 
-  figs/setup.png       初期の河床高・移動層・表層の細粒の割合と、水位計・区間流入の位置
-  figs/waterlevel.png  上流端の流量と、水位計 4 か所の水位の時系列(計測と計算)
-  figs/bedchange.png   240 分の河床変化 z − z0 の平面分布(計測と各構成)
-  figs/profile.png     低水路の河床変化の縦断(計測と全構成)と、表層の粒径集団の割合の縦断(計測と混合粒径・下層 = 表層)
-  figs/surface.png     240 分の表層の細粒(粒径集団 1)の割合の平面分布(計測と混合粒径の構成)
-  figs/velocity.png    93 分の流速の大きさ(計測の点と各構成)
+  figs/setup.webp      初期の河床高・移動層・表層の細粒の割合と、水位計・区間流入の位置
+  figs/waterlevel.svg  上流端の流量と、水位計 4 か所の水位の時系列(計測と計算)
+  figs/bedchange.webp  240 分の河床変化 z − z0 の平面分布(計測と各構成)
+  figs/profile.svg     低水路の河床変化の縦断(計測と全構成)と、表層の粒径集団の割合の縦断(計測と混合粒径・下層 = 表層)
+  figs/surface.webp    240 分の表層の細粒(粒径集団 1)の割合の平面分布(計測と混合粒径の構成)
+  figs/velocity.webp   93 分の流速の大きさ(計測の点と各構成)
 
 数表(標準出力。README の表はこれを写したもの):
   表 1  水位計 21 か所の水位の誤差(計算 − 計測。5 分平均で比べた RMSE と平均)
@@ -39,6 +39,37 @@ import make_init as mi  # noqa: E402
 
 EN = len(sys.argv) > 1 and sys.argv[1] == "en"
 FIGS = os.path.join(HERE, "en", "figs") if EN else os.path.join(HERE, "figs")
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGS, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=150)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=150)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
+
 plt.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
@@ -316,8 +347,7 @@ def fig_setup(g, ext, dist, si, sdist, sname):
         map_axes(ax, ext)
         ax.set_ylabel("y (m)", fontsize=8)
     axs[2].set_xlabel("x (m)", fontsize=8)
-    fig.savefig(os.path.join(FIGS, "setup.png"), dpi=150)
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 def fig_waterlevel(wl, wl_model, runs):
@@ -346,8 +376,7 @@ def fig_waterlevel(wl, wl_model, runs):
         ax.grid(color="#e6e5e1", lw=0.6)
         ax.tick_params(labelsize=8)
         ax.set_xlim(0, 240)
-    fig.savefig(os.path.join(FIGS, "waterlevel.png"), dpi=150)
-    plt.close(fig)
+    save(fig, "waterlevel.svg")
 
 
 def fig_bedchange(dz_meas, dz_model, runs, mov, mask, ext):
@@ -366,8 +395,7 @@ def fig_bedchange(dz_meas, dz_model, runs, mov, mask, ext):
     axs[-1].set_xlabel("x (m)", fontsize=8)
     fig.colorbar(im, ax=axs, shrink=0.6, label=L("河床変化 z − z0 (m)(赤 = 侵食、青 = 堆積)",
                                                  "bed change z − z0 (m) (red = erosion, blue = deposition)"))
-    fig.savefig(os.path.join(FIGS, "bedchange.png"), dpi=150)
-    plt.close(fig)
+    save(fig, "bedchange.webp")
 
 
 def binned(dist, val, sel, edges):
@@ -405,7 +433,7 @@ def fig_profile(dz_meas, dz_model, f_meas0, f_meas, fa_model, runs, mov, dist, g
                     axs[0].annotate("%.0f" % yy, (xx, ylo), xytext=(0, 4), textcoords="offset points", ha="center",
                                     fontsize=7, color=line.get_color())
     axs[0].set_title(L("(a) 低水路の移動床の河床変化(縦断 2 m ごとの平均)", "(a) bed change of the movable low-water channel (2 m bins)"), fontsize=10, loc="left")
-    axs[0].legend(fontsize=8, frameon=False, ncol=3)
+    axs[0].legend(fontsize=8, frameon=False, ncol=3, loc="lower center")
     for ax, k, name in ((axs[1], 0, L("細粒(粒径集団 1)", "fine (group 1)")), (axs[2], 2, L("粗粒(粒径集団 3)", "coarse (group 3)"))):
         ax.plot(xc, 100 * binned(dist, f_meas0[k], sel, edges), lw=1.0, ls="--", color=MUTED, label=L("計測 0 分", "measured 0 min"))
         ax.plot(xc, 100 * binned(dist, f_meas[k], sel, edges), lw=1.8, color=INK, label=L("計測 240 分", "measured 240 min"))
@@ -426,8 +454,7 @@ def fig_profile(dz_meas, dz_model, f_meas0, f_meas, fa_model, runs, mov, dist, g
         ax.axvline(d171, color=MUTED, lw=0.8, ls=":")
     axs[0].annotate(L("17.1k(上流は計測の変化が 0 の点が多い)", "17.1k (upstream: many points with zero measured change)"),
                     (d171, axs[0].get_ylim()[1]), xytext=(4, -12), textcoords="offset points", fontsize=8, color=INK)
-    fig.savefig(os.path.join(FIGS, "profile.png"), dpi=150)
-    plt.close(fig)
+    save(fig, "profile.svg")
 
 
 def outlet_profile(dz_meas, dz_model, runs, mov, dist, nbin=10, w=2.0):
@@ -494,7 +521,7 @@ def piv_edge_distance(valid):
 
 
 def velocity(ras, mask, runs, ext):
-    """表 5・5b と figs/velocity.png: 93 分(フレーム 0003)の流速の大きさを計測の点と比べる。計測は天井のカメラの画像の
+    """表 5・5b と figs/velocity.webp: 93 分(フレーム 0003)の流速の大きさを計測の点と比べる。計測は天井のカメラの画像の
     PIV 解析から求めた水面の流速(元のシートの注記)"""
     vel = mi.read_csv("vel_2-1.csv.gz")
     sm = np.hypot(vel["u"], vel["v"])
@@ -569,8 +596,7 @@ def velocity(ras, mask, runs, ext):
         ax.set_ylabel("y (m)", fontsize=8)
     axs[-1].set_xlabel("x (m)", fontsize=8)
     fig.colorbar(im, ax=axs, shrink=0.6, label=L("流速の大きさ (m/s)", "speed (m/s)"))
-    fig.savefig(os.path.join(FIGS, "velocity.png"), dpi=150)
-    plt.close(fig)
+    save(fig, "velocity.webp")
 
 
 def fig_surface(f_meas0, f_meas, fa_model, runs, mov, mask, ext):
@@ -588,8 +614,7 @@ def fig_surface(f_meas0, f_meas, fa_model, runs, mov, mask, ext):
         ax.set_ylabel("y (m)", fontsize=8)
     axs[-1].set_xlabel("x (m)", fontsize=8)
     fig.colorbar(im, ax=axs, shrink=0.6, label=L("表層の細粒(粒径集団 1)の割合", "surface fraction of the fine group (group 1)"))
-    fig.savefig(os.path.join(FIGS, "surface.png"), dpi=150)
-    plt.close(fig)
+    save(fig, "surface.webp")
 
 
 if __name__ == "__main__":

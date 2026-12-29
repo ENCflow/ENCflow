@@ -20,9 +20,9 @@ the computed width agrees.
 
 **Summary of the results**:
 
-- **Once the breach has widened, the discharge agrees with the measurements to about 10 %.** With only the measured width given, the
-  discharge over 200–600 s is 0.99–1.04 times the measured one with the virtual wall and 1.02–1.13 times with the levee as terrain (six
-  tests; the measurements are accurate to 6–7 %). The channel level is 1.3–4.2 cm lower (the measured depth is 10–15 cm).
+- **Once the breach has widened, the discharge is 0–15 % larger than measured.** With only the measured width given, the
+  discharge over 200–600 s is 1.00–1.07 times the measured one with the virtual wall and 1.02–1.15 times with the levee as terrain (six
+  tests; the measurements are accurate to 6–7 %). The channel level is 1.3–4.7 cm lower (the measured depth is 10–15 cm).
 - **With the measured terrain, the difference shrinks to 3 %.** The volume released in 0–600 s is 0.98–0.99 times the measured one, the
   discharge over 200–600 s 0.97 times, and the channel level is within 1 cm (tests 38 and 53). Most of the difference of the
   runs given only the width comes from how the shape of the breach is prescribed, not from the flow computation.
@@ -31,15 +31,15 @@ the computed width agrees.
   50 s after the opening, whereas the computation lowers it to the base at once. Even with the measured terrain the ratio over
   60–100 s is 1.2, and the cause is not known.
 - **In the tests with a sand bottom, the floor of the breach is scoured deeper than measured.** The mean floor level in test 53 is
-  6–8 cm lower than measured at 240 s and 3–4 cm lower at 600 s, because the computation does not count the sand of the
+  6–8 cm lower than measured at 240 s and 3–5 cm lower at 600 s, because the computation does not count the sand of the
   collapsing levee that falls into the breach.
 - **A treatment that uses only a weir formula in the breach (`f_br_flow = 0`) comes slightly closer to the released volume and the
   channel level of this experiment.** In the three tests with a sand bottom, the volume is 1.01–1.02 times the measured one (default
-  `= 1`: 1.07–1.09 times). The discharge over 200–600 s is within the accuracy of the measurements with both. The reason is that the
+  `= 1`: 1.08–1.12 times). The discharge over 200–600 s is within the accuracy of the measurements with both. The reason is that the
   sand of the collapsing levee keeps the floor of the breach, on average, at the level of the initial ground in this experiment. In
-  the conditions of a large river whose sediment flows into the breach, the discharge with `= 0` drops to 0.6 times the measured one
+  the conditions of a large river whose sediment flows into the breach, the discharge with `= 0` drops to 0.7 times the observed one
   ([channel models page](../../../docs/en/users_guide/channel_models.md#4-breach)).
-- **When the flow also erodes the levee, the width after 10 min is 0.9–1.2 times the measured one.** The width, however, depends strongly
+- **When the flow also erodes the levee, the width after 10 min is 1.1 times the measured one.** The width, however, depends strongly
   on the angle of collapse (33°), and the breach widens in another direction than measured, so the agreement is not predictive skill
   ("[When the flow also erodes the levee](#when-the-flow-also-erodes-the-levee)").
 
@@ -138,7 +138,7 @@ shape inside the breach is unknown.
 | Time step | 0.04 s (0.02 s in ero) |
 | Roughness | 0.013 on the fixed bottom, 0.015 on sand |
 | Treatment of the breach | default (`f_br_flow = 1`: fully breached edges are solved by the shallow-water equations, limited to the discharge of a free overflow, and let sediment pass). `f_br_flow = 0` only in the `_f0` cases |
-| Bed load | Ashida–Michiue formula; grain size, submerged specific gravity and porosity of the sand of the experiment; critical Shields number 0.05 |
+| Bed load | Ashida–Michiue formula; grain size, submerged specific gravity and porosity of the sand of the experiment; critical Shields number 0.05. The default routing along the water discharge is combined with the bed-slope term (`fluv_slope = 1`) |
 | Collapse in ero | slopes steeper than 33° collapse (close to the angle of repose of dry sand) |
 
 ## How to run
@@ -173,20 +173,20 @@ Ratios to the measurements. "Volume" is the water released in 0–600 s, the oth
 | Test 38, levee as terrain (terr) | 1.09 | 1.89 | 1.17 | 1.03 | −1.7 | 106 (74) |
 | Test 38, virtual wall (wall) | 1.11 | 1.89 | 1.19 | 1.04 | −2.0 | 103 (74) |
 | Test 53, measured terrain (dem) | 0.98 | 1.20 | 0.94 | 0.97 | +0.4 | 81 (82) |
-| Test 53, levee as terrain (terr) | 1.15 | 2.30 | 1.14 | 1.07 | −3.7 | 155 (82) |
-| Test 53, virtual wall (wall) | 1.07 | 1.89 | 1.13 | 1.01 | −1.7 | 124 (82) |
+| Test 53, levee as terrain (terr) | 1.16 | 2.26 | 1.15 | 1.09 | −4.2 | 152 (82) |
+| Test 53, virtual wall (wall) | 1.10 | 1.93 | 1.16 | 1.03 | −2.3 | 127 (82) |
 
 - **With the measured terrain, the discharge after 100 s is 0.94–0.97 times the measured one.** This is about the error of the
   measurements (6–7 %), and the channel level agrees within 1 cm.
 - **With only the width given, the discharge is larger and the channel level lower.** The floor of the breach goes down to the base of
   the levee at once, so the breach passes water more easily than in the experiment. In the measured levee, the lowest part of the
   ridge in the breach stands 7–8 cm above the base at 100 s and 2–4 cm at 200 s. The difference in discharge concentrates in the first
-  100 s and is 1–7 % after 200 s.
-- **With only the width given, the peak discharge is 1.4–1.9 times the measured one.** It occurs just after the breach opens, when the
+  100 s and is 3–9 % after 200 s.
+- **With only the width given, the peak discharge is 1.4–1.8 times the measured one.** It occurs just after the breach opens, when the
   water stored in the channel leaves at once. The experiment has no such peak because the floor goes down gradually. When the peak
   discharge of a breach scenario matters, lower the crest over a period of time.
 - **The virtual wall and the levee as terrain differ by no more than 2 % in test 38 with a fixed bottom.** In test 53 with a sand bottom,
-  the terrain levee is scoured sooner and deeper ("Floor of the breach" below), so the discharge is 6 % larger and the level 2 cm lower.
+  the terrain levee is scoured sooner and deeper ("Floor of the breach" below), so the discharge is 5 % larger and the level 2 cm lower.
 
 ### The six tests
 
@@ -201,14 +201,14 @@ water level over 200–600 s. Each cell lists the levee as terrain (terr) / the 
 | 36 | fixed | 1.09 / 1.09 / 1.08 | 1.02 / 1.03 / 1.02 | −2.7 / −2.6 / −2.2 |
 | 38 | fixed | 1.09 / 1.11 / 1.09 | 1.03 / 1.04 / 1.03 | −1.7 / −2.0 / −1.5 |
 | 39 | fixed | 1.08 / 1.10 / 1.08 | 1.02 / 1.04 / 1.03 | −1.3 / −2.1 / −1.7 |
-| 52 | sand | 1.13 / 1.07 / 1.01 | 1.02 / 0.99 / 0.95 | −3.9 / −2.0 / 0.0 |
-| 53 | sand | 1.15 / 1.07 / 1.01 | 1.07 / 1.01 / 0.96 | −3.7 / −1.7 / +0.1 |
-| 54 | sand | 1.19 / 1.09 / 1.02 | 1.13 / 1.04 / 0.99 | −4.2 / −1.7 / 0.0 |
+| 52 | sand | 1.13 / 1.08 / 1.01 | 1.03 / 1.00 / 0.95 | −4.2 / −2.6 / 0.0 |
+| 53 | sand | 1.16 / 1.10 / 1.01 | 1.09 / 1.03 / 0.96 | −4.2 / −2.3 / +0.1 |
+| 54 | sand | 1.20 / 1.12 / 1.02 | 1.15 / 1.07 / 0.99 | −4.7 / −2.4 / −0.1 |
 
 - **In the three tests with a fixed bottom, the three runs differ by about 2 %.** The volume is 1.08–1.11 times and the discharge over
   200–600 s 1.02–1.04 times the measured one.
-- **In the three tests with a sand bottom, the levee as terrain passes the most water.** The discharge over 200–600 s is 1.02–1.13 times
-  the measured one and the channel level about 4 cm lower, because the breach that was lowered to the base is scoured soon and deeply
+- **In the three tests with a sand bottom, the levee as terrain passes the most water.** The discharge over 200–600 s is 1.03–1.15 times
+  the measured one and the channel level 4–5 cm lower, because the breach that was lowered to the base is scoured soon and deeply
   (next section).
 - For the comparison with `f_br_flow = 0` see "[Treatment of the breach](#treatment-of-the-breach-f_br_flow)".
 
@@ -222,15 +222,16 @@ floodplain is 0).
 | | Mean at 240 s | Lowest at 240 s | Mean at 600 s | Lowest at 600 s |
 |---|---:|---:|---:|---:|
 | Measured | +1.6 | −3.1 | −0.2 | −6.9 |
-| Levee as terrain (terr) | −6.1 | −10.0 | −4.0 | −10.0 |
-| Virtual wall (wall) | −4.6 | −10.0 | −3.7 | −10.0 |
+| Levee as terrain (terr) | −6.0 | −9.6 | −5.0 | −9.6 |
+| Virtual wall (wall) | −4.8 | −10.0 | −3.3 | −7.7 |
 
 - **The computed floor is 3–8 cm lower than measured.** In the experiment, the sides of the widening breach keep collapsing and
   their sand settles on the floor. The computations remove the levee over the measured width and do not leave the collapsed sand in the
-  breach (a virtual wall has no levee volume, and prescribed bed motion removes the soil by which it lowers the bed). The lowest value of
-  −10 cm is the bottom of the movable sand.
+  breach (a virtual wall has no levee volume, and prescribed bed motion removes the soil by which it lowers the bed). At 240 s the
+  lowest cells are scoured nearly to the bottom of the movable sand (−10 cm).
 - **The place of the scour also differs.** The experiment is scoured most on the downstream side (x = 3.7–4.1 m), and 2–5 cm of sand
-  remain on the upstream side at x = 2.7–3.1 m. Both computations scour the upstream side too, most of all at x = 2.5–2.9 m.
+  remain on the upstream side at x = 2.7–3.1 m. Both computations scour the upstream side too, most of all near the
+  upstream edge at x = 2.6–2.8 m.
 - Panel (d) shows the run in which the levee is eroded as well. Its breach lies at another place than measured, so it is not in the
   table.
 
@@ -241,13 +242,13 @@ are the second and third entries in the cells of the table in "[The six tests](#
 
 - **In the tests with a fixed bottom, the two are nearly the same.** The volume with `= 0` is only 1–2 % smaller than with `= 1`.
 - **In the tests with a sand bottom, `f_br_flow = 0` comes closer to the measured volume and channel level.** The volume is 1.01–1.02
-  times the measured one (`= 1`: 1.07–1.09 times), and the level is within 0.1 cm (`= 1`: −1.7 to −2.0 cm). The discharge over 200–600 s is
-  0.95–0.99 times (`= 0`) and 0.99–1.04 times (`= 1`) the measured one, both within the accuracy of the measurements (6–7 %). With `= 1`
+  times the measured one (`= 1`: 1.08–1.12 times), and the level is within 0.1 cm (`= 1`: −2.3 to −2.6 cm). The discharge over 200–600 s is
+  0.95–0.99 times (`= 0`) and 1.00–1.07 times (`= 1`) the measured one, both within the accuracy of the measurements (6–7 %). With `= 1`
   more water passes because the floor is scoured deeper than measured. `= 0` keeps the floor at the level of the initial ground, which
   happens to be close to the breach of this experiment, where the sand of the collapsing levee refills the floor (its mean level after
   10 min is about that of the initial ground).
 - **In the conditions of a large river whose sediment flows into the breach, the opposite holds.** In those of a full-scale experiment,
-  `f_br_flow = 0` lets the sediment pile up in front of the breach and the discharge falls to 0.55 times the observation within an hour,
+  `f_br_flow = 0` lets the sediment pile up in front of the breach and the discharge falls to 0.67 times the observation within an hour,
   while `= 1` agrees with it ([channel models page, section 4](../../../docs/en/users_guide/channel_models.md#4-breach)). Submerged
   breaches and breaches with a low river bed are checked in the
   [verification case breachflow](../../../test/breachflow/en/README.md).
@@ -261,16 +262,20 @@ other columns are ratios to the measurements.
 
 | Test | Width at 120 s (m) | Width at 300 s (m) | Width at 600 s (m) | Volume | 60–100 s | 100–200 s | 200–600 s | Peak discharge (L/s) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 38 | 0.7 (0.8) | 1.4 (1.2) | 1.8 (1.5) | 1.03 | 0.43 | 1.16 | 1.06 | 84 (74) |
-| 53 | 1.1 (1.0) | 1.5 (1.4) | 1.7 (1.9) | 1.02 | 0.77 | 1.21 | 1.02 | 106 (82) |
+| 38 | 0.6 (0.8) | 1.3 (1.2) | 1.7 (1.5) | 1.00 | 0.42 | 1.05 | 1.05 | 80 (74) |
+| 53 | 1.0 (1.0) | 1.7 (1.4) | 2.2 (1.9) | 1.09 | 0.71 | 1.20 | 1.12 | 104 (82) |
 
-- **The width is 0.9–1.2 times and the released volume 1.02–1.03 times the measured one.** Nothing was tuned to the discharge or the width.
-- **The breach starts late and then releases the water at once.** The discharge is 0.4–0.8 times the measured one over 60–100 s and
-  1.2 times over 100–200 s, and the peak is 1.1–1.3 times the measured one.
+- **The width after 10 min is 1.1 times and the released volume 1.00–1.09 times the measured one.** Nothing was tuned to the discharge or the width.
+- **The breach starts late and then releases the water at once.** The discharge is 0.4–0.7 times the measured one over 60–100 s and
+  1.05–1.2 times over 100–200 s, and the peak is 1.1–1.3 times the measured one.
 - **The breach widens in another direction.** In test 53 the measured breach reaches from x = 2.5 to 4.4 m at 600 s: it widened downstream
-  from the notch (2.55 m). The computed breach reaches from 1.9 to 3.6 m, so it widens upstream as well.
-- **The effect of the sand bottom does not appear.** With nearly the same inflow, the breach of test 53 with a sand bottom became 0.4 m
-  wider than that of test 38. The computed widths are almost the same (1.7 m and 1.8 m).
+  from the notch (2.55 m). The computed breach reaches from 1.7 to 3.9 m, so it widens upstream as well.
+- **With a sand bottom, the computed breach also becomes wider.** With nearly the same inflow, the breach of test 53 with a sand bottom
+  became 0.4 m wider than that of test 38; the computed difference is 0.5 m (2.2 m and 1.7 m). In test 53, however, the computed breach
+  passes water too easily: the channel level is 5 cm lower than measured and the discharge over 200–600 s is 1.12 times the measured one.
+  The floor is scoured too deeply as well: on the floodplain side of the breach, 70 % of the cells lie below −9 cm at 600 s, close to the
+  bottom of the movable sand (−10 cm), whereas the measured mean on that side is +1 cm (panel (d) of the figure in
+  "[Floor of the breach](#floor-of-the-breach-test-53)").
 - **The angle of collapse sets the width.** In a trial with an angle of 60°, the width after 10 min stopped at 0.3–0.5 times the measured
   one. The sides of the breach in the experiment stand at 41–59° above the water (apparent cohesion of moist sand) and collapse in blocks
   when the flow undercuts them. The computation has no such process, and the gentle angle of 33° stands in for it. That 33° works holds

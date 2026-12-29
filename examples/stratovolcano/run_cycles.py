@@ -215,7 +215,6 @@ def ero_param(case, k, morfac, data, res):
   dt_geomorph = 0.0
   morfac = {morfac:.1f}            ! この豪雨 {morfac:.0f} 回分の侵食・堆積とみなす
   f_fluvial = 1             ! 表面流による灰の掃流砂
-  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   fluv_d50 = 0.001          ! 灰の代表粒径 (m)
   fluv_porosity = 0.5       ! 灰の層の空隙率
   fluv_dzmax = 0.05

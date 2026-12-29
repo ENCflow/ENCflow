@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # examples/debris_bedrock 後半(長期)の図と数表(make_long.py と定数を対で保守)
-#   python3 plot_long.py      figs/long_*.png(日本語)と数表(標準出力)
-#   python3 plot_long.py en   en/figs/long_*.png(英語)
+#   python3 plot_long.py      figs/long_*.svg(日本語)と数表(標準出力)
+#   python3 plot_long.py en   en/figs/long_*.svg(英語)
 # long/<構成>/track.csv(Run_chain.sh が各段の後に書く。台帳の表示とセルごとの z・Ri・sd)を読む。
+import os
 import sys
 import numpy as np
 import matplotlib
@@ -14,6 +15,37 @@ from make_long import (NX, NY, NYR, DY, SLOPES, TRS, D50S, TR_INF, NSKIP, U, UPL
 EN = len(sys.argv) > 1 and sys.argv[1] == "en"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 OUT = "en/figs/" if EN else "figs/"
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=150):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(OUT, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
+
 INK, MUTED, GRID = "#1f1e1c", "#52514e", "#e4e2dc"
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 RAMP = ("#86b6ef", "#2a78d6", "#104281")          # T_r = 100・30・10 年(頻度が上がるほど濃い)
@@ -151,8 +183,8 @@ def main():
     fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.8), sharey=True)
     for ax, d50 in zip(axs, D50S):
         ax.axhline(U, color=MUTED, lw=0.8, ls=":")
-        ax.text(SLOPES[-1], U - 0.12, T("隆起 1 mm/年", "uplift 1 mm/yr"), color=MUTED, fontsize=8, va="top",
-                ha="right")
+        ax.text(SLOPES[0] - 0.011, U + 0.08, T("隆起\n1 mm/年", "1 mm/yr\nof uplift"), color=MUTED, fontsize=8, va="bottom",
+                ha="left")
         ax.set_ylim(*YLIM)
         ax.plot(SLOPES, [res[(d50, None, s)]["e"] for s in SLOPES], color=MUTED, lw=2, marker="o", ms=3,
                 label=T("出水だけ", "floods only"))
@@ -175,8 +207,7 @@ def main():
     fig.text(0.01, 0.045, T("破線: 出水と土石流を別々に計算した足し合わせ", "dashed: sum of floods and debris flows computed separately"),
              ha="left", va="bottom", fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
-    fig.savefig(OUT + "long_rate.png", dpi=150)
-    plt.close(fig)
+    save(fig, "long_rate.svg")
 
     # --- 図 2: 定常勾配と土石流の頻度 ---
     fig, ax = plt.subplots(figsize=(6.2, 3.6))
@@ -199,8 +230,7 @@ def main():
     ax.legend(loc="lower left", frameon=False, fontsize=8)
     style(ax)
     fig.tight_layout()
-    fig.savefig(OUT + "long_slope.png", dpi=150)
-    plt.close(fig)
+    save(fig, "long_slope.svg")
 
     # --- 図 3: 粒径 0.4 m の堆積の推移 ---
     fig, ax = plt.subplots(figsize=(6.2, 3.4))
@@ -216,8 +246,7 @@ def main():
     ax.legend(loc="upper left", frameon=False, fontsize=7, ncol=3)
     style(ax)
     fig.tight_layout()
-    fig.savefig(OUT + "long_cover.png", dpi=150)
-    plt.close(fig)
+    save(fig, "long_cover.svg")
 
     # --- 図 4: 隆起ありの確認と 1 次元の予測 ---
     es = [res[(D50_U, TR_U, s)]["e"] for s in SLOPES]
@@ -266,8 +295,7 @@ def main():
     for ax in axs:
         style(ax)
     fig.tight_layout()
-    fig.savefig(OUT + "long_uplift.png", dpi=150)
-    plt.close(fig)
+    save(fig, "long_uplift.svg")
 
     if EN:
         return

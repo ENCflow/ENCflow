@@ -60,7 +60,7 @@ reproduction of any particular stream.
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.svg)
 
 Schematic. (a) Stream profile: the mixture released from the head erodes the rock only on the
 steep reaches where the driving stress exceeds the threshold, deposits where the slope eases, and
@@ -87,7 +87,7 @@ uniform flow and does not depend on the choice of law
 
 ## Geometry and settings
 
-![Setup](figs/setup.png)
+![Setup](figs/setup.svg)
 
 Left: profile of the stream of the first part (five reach slopes). Upper middle: uniform channels
 with the outfall of the supplement (long term). Lower middle: configurations of the first part.
@@ -104,9 +104,6 @@ with free outflow at the south end and roughness n = 0.05.
   d_L = 0.1 m, δe = 10⁻⁴, δd = 0.5) and Coulomb + Manning (`f_dbres = 1`, `f_dbed = 1`;
   δe = 7×10⁻⁴, δd = 0.05). Common: φ = 35°, λ = 0.4, low-velocity settling `f_dbstop = 1`
   (`db_vstop` = `db_wstop` = 0.05 m/s), slope correction `f_gravity_correction = 2` (default).
-- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
-  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
-  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Bed**: bare rock (sd = 0) and a deposit 0.3 m thick.
 - **Rock erosion**: k_d = 1.8×10⁻⁴ m/s, τ_cd = 1 kPa, m_d = 1, H* = 0.05 m. k_d is chosen so
   that the mean over the stream (0–360 m) for Takahashi–Nakagawa on bare rock is about 1 cm per
@@ -121,7 +118,7 @@ with free outflow at the south end and roughness n = 0.05.
 | C_b | param_C_b.txt | Coulomb + Manning, bare rock |
 | C_c | param_C_c.txt | Coulomb + Manning, 0.3 m deposit |
 | T_b05, T_b20 | param_T_b05.txt, param_T_b20.txt | T_b with the threshold τ_cd at 0.5 kPa and 2 kPa |
-| W | param_W.txt | A clear-water flood with the same discharge (bare rock; the 40 m³/s of the mixture as clear water). Bedload `f_fluvial` and fluvial plucking (`rock_kp`) with the same coefficient, threshold and exponent |
+| W | param_W.txt | A clear-water flood with the same discharge (bare rock; the 40 m³/s of the mixture as clear water). Bedload `f_fluvial` (with the bed-slope term `fluv_slope = 1`) and fluvial plucking (`rock_kp`) with the same coefficient, threshold and exponent |
 
 ## How to run
 
@@ -130,9 +127,9 @@ cd examples/debris_bedrock
 make                     # links and inputs (make_init.py writes the terrain, soil depth and param_*.txt)
 make run                 # the 7 configurations of the first part in turn (about 20 s each)
 make long                # the long-term chain of the supplement (Run_long.sh runs the 50 configurations of make_long.py, 4 in parallel; about 7 minutes)
-python3 plot_setup.py    # figs/mechanism.png and setup.png (no results needed)
-python3 plot_results.py  # figs/*.png and the tables of the first part (argument en for the English figures in en/figs/)
-python3 plot_long.py     # figs/long_*.png and the tables of the supplement (argument en for the English figures)
+python3 plot_setup.py    # figs/mechanism.svg and setup.svg (no results needed)
+python3 plot_results.py  # the figures (figs/) and the tables of the first part (argument en for the English figures in en/figs/)
+python3 plot_long.py     # figs/long_*.svg and the tables of the supplement (argument en for the English figures)
 ```
 
 With the argument `en`, the figures are drawn with English labels into en/figs/. Plotting needs
@@ -142,7 +139,7 @@ Python 3, NumPy and matplotlib.
 
 ### Rock erosion by one debris flow
 
-![Longitudinal distribution of rock erosion and the mobile layer at the end](figs/erosion.png)
+![Longitudinal distribution of rock erosion and the mobile layer at the end](figs/erosion.svg)
 
 Rock erosion per event in each reach (cm; mean of the cells of the reach) and the bulk volume of
 eroded rock (the end-of-run line "rock erosion by debris flows: eroded"; for W, "rock incision:
@@ -151,12 +148,12 @@ plucked").
 | Configuration | Slope 0.35 | 0.20 | 0.10 | 0.04 | 0.01 | Ledger (m³) |
 |---|---|---|---|---|---|---|
 | T_b Takahashi–Nakagawa, bare rock | 2.48 | 1.22 | 0.008 | 0 | 0 | 42.1 |
-| C_b Coulomb + Manning, bare rock | 2.90 | 0.76 | 0 | 0 | 0 | 42.4 |
+| C_b Coulomb + Manning, bare rock | 2.91 | 0.75 | 0 | 0 | 0 | 42.4 |
 | T_c Takahashi–Nakagawa, deposit | 0.65 | 0.005 | 0 | 0 | 0 | 7.8 |
-| C_c Coulomb + Manning, deposit | 0.86 | 0.0005 | 0 | 0 | 0 | 10.4 |
-| T_b05 threshold 0.5 kPa | 7.30 | 3.47 | 0.32 | 0 | 0 | 124.9 |
+| C_c Coulomb + Manning, deposit | 0.85 | 0.0007 | 0 | 0 | 0 | 10.2 |
+| T_b05 threshold 0.5 kPa | 7.30 | 3.47 | 0.32 | 0 | 0 | 124.8 |
 | T_b20 threshold 2 kPa | 0.59 | 0.15 | 0 | 0 | 0 | 8.6 |
-| W clear water, same discharge (fluvial plucking) | 0.28 | 0.022 | 0 | 0 | 0 | 3.5 |
+| W clear water, same discharge (fluvial plucking) | 0.27 | 0.021 | 0 | 0 | 0 | 3.5 |
 
 - **The erosion is concentrated in the steep reaches.** The driving stress
   τ_d = ρ(1 + sC) g_e h_t tanθ exceeds the threshold of 1 kPa only in the thick flow of the
@@ -167,7 +164,7 @@ plucked").
   passed (30 s) 0.68, 0.71 and 0.74 m against 0.75, 0.76 and 0.78 m at 21, 41 and 61 m from the
   head), so τ_d, which is proportional to the depth, is smaller. It also recedes faster and erodes
   for a shorter time (the time integral of the flow depth at the same three points is a little over
-  0.6 times). The means over the reach (2.90 cm and 2.48 cm) include the peak upstream of the slope break described next.
+  0.6 times). The means over the reach (2.91 cm and 2.48 cm) include the peak upstream of the slope break described next.
 - **Peak upstream of a slope break**: with Coulomb + Manning, a deposit 0.9 m thick forms at the
   slope break 120 m from the head (0.35 → 0.20), and the mixture ponds upstream of it. In the cell
   111 m from the head, h_t becomes 1.4 to 1.8 m from 60 s on; after |V| has dropped from 1.5 m/s to
@@ -181,16 +178,16 @@ plucked").
   by observations.
 - **Mobile layer at the end**: the steep reach is almost swept clean (0 for T_b), and the sediment
   deposits at the slope breaks (1.4 m for T_b at the slope break at 220 m; 0.91 m for C_b at the
-  slope break at 120 m and 0.49 m at 220 m). The eroded rock enters the mobile layer 1:1, and the
+  slope break at 120 m and 0.50 m at 220 m). The eroded rock enters the mobile layer 1:1, and the
   erosion–deposition equation decides whether the flow takes it up or leaves it as cover.
 - **Rock-derived sediment**: the solids of the eroded rock are 25.2 m³ for T_b (5.2 % of the
-  490 m³ of solids that entered), 5.2 % for C_b, 1.0 % for T_c and 1.3 % for C_c. Almost all of the
+  490 m³ of solids that entered), 5.2 % for C_b, 1.0 % for T_c and 1.2 % for C_c. Almost all of the
   sediment of one debris flow comes from the head.
 
 ### Comparison with a clear-water flood
 
-The clear-water flood with the same discharge (W) eroded 0.28 cm in the reach with slope 0.35 and
-0.022 cm in the reach with slope 0.20 (11 % and 1.8 % of T_b; 8 % in the ledgers). The stress of W
+The clear-water flood with the same discharge (W) eroded 0.27 cm in the reach with slope 0.35 and
+0.021 cm in the reach with slope 0.20 (11 % and 1.7 % of T_b; 8 % in the ledgers). The stress of W
 is that of the fluvial plucking law, the Manning closure of the cell velocity evaluated with the
 speed along the slope |V_s| and the depth normal to the ground h cosθ,
 τ_b = ρ g n² |V_s|²/(h cosθ)^{1/3} (the default f_gravity_correction = 2; the same bed shear as the
@@ -199,35 +196,35 @@ stress of the debris-flow term, ρ g_e h tanθ (which includes the slope correct
 is 0.89 times ρ g h tanθ at slope 0.35): in steady uniform flow with the same width and grid as the
 reach with slope 0.35 of this stream and a discharge of 40 m³/s (the peak of W), the ratio is 1.000
 in the central column. Evaluated with the quasi-static stress, the same flow erodes 0.28 cm and
-0.019 cm, nearly the same (post-processing of the output every 1 s). The debris flow erodes more
+0.016 cm, nearly the same in the reach with slope 0.35 (post-processing of the output every 1 s). The debris flow erodes more
 (12 times in the ledgers, and 12 times as the mean over the stream between quasi-static stresses).
 With f_gravity_correction = 1 the Manning closure agrees with ρ g h tanθ (ratio 1.000 in the same
 uniform flow), 1/cos²θ times the quasi-static stress, so W erodes 0.32 cm, 1.5 times the
-evaluation with the quasi-static stress (0.22 cm).
+evaluation with the quasi-static stress (0.21 cm).
 
 ### Effect of the cover
 
-![Mobile layer and rock erosion over time with the deposit](figs/cover.png)
+![Mobile layer and rock erosion over time with the deposit](figs/cover.svg)
 
 - With a deposit 0.3 m thick, the erosion in the reach with slope 0.35 drops to 26 %
-  (Takahashi–Nakagawa) and 30 % (Coulomb + Manning) of that on bare rock, and is almost 0 at
+  (Takahashi–Nakagawa) and 29 % (Coulomb + Manning) of that on bare rock, and is almost 0 at
   slopes of 0.20 or less.
 - The rock starts to erode only after the flow has stripped the deposit down to a few cm (a few
   times H*). At 21 m from the head with Takahashi–Nakagawa, the deposit is stripped completely from
   40 to 50 s, and 1.04 cm of rock is eroded (2.46 cm on bare rock). At 101 m the deposit only
-  thins to 2.5 cm, and the erosion is 0.27 cm. In the reach with slope 0.20 the deposit is not
+  thins to 2.6 cm, and the erosion is 0.27 cm. In the reach with slope 0.20 the deposit is not
   stripped; it remains or thickens.
 - With Coulomb + Manning and the deposit (C_c), the slow and thick flow upstream of the slope break
   lasts long, so the rock keeps eroding without the mobile layer being stripped completely. At 101 m
-  from the head, the mobile layer never becomes thinner than 13.6 cm (16.2 cm at the end; exposure
-  exp(−sd/H*) 7 % or less) and 1.46 cm is eroded by 300 s. Upstream at 83 m the layer is stripped
-  completely and 3.4 cm is eroded, the largest in the reach.
+  from the head, the mobile layer never becomes thinner than 13.5 cm (15.9 cm at the end; exposure
+  exp(−sd/H*) 7 % or less) and 1.44 cm is eroded by 300 s. Upstream at 83 m the layer is stripped
+  completely and 3.3 cm is eroded, the largest in the reach.
 - The H* = 0.05 m of the exposure exp(−sd/H*) follows the observation that a deposit about 5 cm
   thick protects the bed from impacts (McCoy et al. 2013).
 
 ### Effect of the threshold
 
-![Rock erosion with different thresholds](figs/threshold.png)
+![Rock erosion with different thresholds](figs/threshold.svg)
 
 - Halving the threshold (0.5 kPa) makes the erosion in the reach with slope 0.35 2.9 times larger
   (7.30 cm), and the erosion extends into the reach with slope 0.10. Doubling it (2 kPa) gives
@@ -266,11 +263,11 @@ interval between debris flows (once in how many years) is chosen by the user.
 | `make_long.py` | Writes the 50 configurations (`long/<configuration>/`) and their inputs. `track` writes the ledger lines and the per-cell z, Ri and sd of the save as one line |
 | `Run_chain.sh configuration cycles` | The chain of one configuration (first flood → debris flow → flood → …). Appends one line to `long/<configuration>/track.csv` after each stage |
 | `Run_long.sh [processes]` | Runs all configurations in parallel (called by `make long`) |
-| `plot_long.py` | Figures `figs/long_*.png` (`en` for `en/figs/`) and tables (lowering rates, sums, steady slopes, ledger, check with uplift) |
+| `plot_long.py` | Figures `figs/long_*.svg` (`en` for `en/figs/`) and tables (lowering rates, sums, steady slopes, ledger, check with uplift) |
 
 ### Long-term lowering and the sum of separate runs
 
-![Long-term lowering at fixed slopes](figs/long_rate.png)
+![Long-term lowering at fixed slopes](figs/long_rate.svg)
 
 - **Sediment size 0.1 m**: at every slope and frequency the lowering rate is the same in every
   cycle (the difference between the smallest and largest of cycles 3–10 is at most 0.004 mm/yr).
@@ -280,21 +277,21 @@ interval between debris flows (once in how many years) is chosen by the user.
 - At slope 0.25 the debris flows make up 27 % of the lowering rate at once in 100 years, 56 % at
   once in 30 years and 80 % at once in 10 years.
 - **Sediment size 0.4 m (boulders)**: from slope 0.30 up the rates are nearly those of 0.1 m. At
-  slope 0.25 and below they fall short of the sum (0.92 times at slope 0.25, once in 10 years). At
+  slope 0.25 and below they fall short of the sum (0.94 times at slope 0.25, once in 10 years). At
   slope 0.20 once in 30 or 10 years, and at slope 0.15, deposits remain and the surface rises
   ("Boulder deposits" below).
 - In each stage the increment of cumulative incision ΣΔRi·A agrees with the end-of-run lines
-  (plucking and debris-flow erosion) within a relative 2.3×10⁻⁸.
+  (plucking and debris-flow erosion) within a relative 3.3×10⁻⁸.
 
 ### Steady slope and debris-flow frequency
 
-![Steady slope and debris-flow frequency](figs/long_slope.png)
+![Steady slope and debris-flow frequency](figs/long_slope.svg)
 
 | Steady slope (uplift 1 mm/yr) | Floods only | Once in 100 yr | Once in 30 yr | Once in 10 yr |
 |---|---|---|---|---|
 | Chained runs, size 0.1 m | 0.379 | 0.321 | 0.253 | 0.174 |
 | Sum of separate runs, size 0.1 m | 0.382 | 0.322 | 0.254 | 0.174 |
-| Chained runs, size 0.4 m | 0.380 | 0.323 | 0.260 | 0.246 |
+| Chained runs, size 0.4 m | 0.380 | 0.323 | 0.258 | 0.245 |
 
 - The more frequent the debris flows, the gentler the slope that balances the uplift. With size
   0.1 m the steady slopes of the chained runs and of the sum differ by at most 0.003.
@@ -302,25 +299,24 @@ interval between debris flows (once in how many years) is chosen by the user.
   where the Takahashi–Nakagawa equilibrium concentration equals the inflow concentration 0.35). The
   debris flows deposit on every passage, but the floods carry deposits of 0.1 m away, so the rock
   keeps eroding.
-- **With size 0.4 m the steady slope stays near the debris-flow equilibrium slope (0.246 at once in
+- **With size 0.4 m the steady slope stays near the debris-flow equilibrium slope (0.245 at once in
   10 years).** On gentler slopes the floods cannot move the boulders left by the debris flows, the
   rock is covered and stops eroding. More frequent debris flows do not lower the slope further.
 
 ### Boulder deposits (size 0.4 m)
 
-![Mobile layer with size 0.4 m](figs/long_cover.png)
+![Mobile layer with size 0.4 m](figs/long_cover.svg)
 
 - At slope 0.15 the debris-flow deposits keep growing by about 29 cm per cycle whatever the
   frequency (the floods cannot move the boulders).
-- At slope 0.20, once in 30 years, the growth slows and reaches 49 cm after 10 cycles (approaching
+- At slope 0.20, once in 30 years, the growth slows and reaches 38 cm after 10 cycles (approaching
   the thickness where what the floods carry balances what the debris flows leave). Once in 10 years
-  the deposit grows to 91 cm and is still growing. Once in 100 years it levels off just under 5 cm
-  and then thins slightly (3.7 cm at the end).
+  the deposit grows to 83 cm and is still growing. Once in 100 years it levels off at about 1 cm.
 - From slope 0.25 up no deposit remains (0.1 cm).
 
 ### Check with uplift
 
-![Check with uplift and the 1-D prediction](figs/long_uplift.png)
+![Check with uplift and the 1-D prediction](figs/long_uplift.svg)
 
 - The steep channel (0.28) becomes gentler and the gentle one (0.22) steeper; both head for the
   steady slope 0.253 found at fixed slopes. The adjustment travels upstream from the base level.
@@ -331,7 +327,7 @@ interval between debris flows (once in how many years) is chosen by the user.
 - The adjustment is slow: in 4530 years it reaches only about 40 m above the base level (front
   speed dE/dS ≈ 9 mm/yr).
 - Where the adjustment has not arrived, the middle reach moves at U − E(S0): +0.22 mm/yr for 0.22
-  (predicted +0.22) and −0.27 mm/yr for 0.28 (predicted −0.23, because E(S) is interpolated
+  (predicted +0.21) and −0.27 mm/yr for 0.28 (predicted −0.23, because E(S) is interpolated
   linearly between slopes 0.25 and 0.30; the debris-flow equilibrium slope 0.256 lies in between
   and E(S) bends there).
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # examples/mountain_valley の図化と数表(make_init.py と定数を対で保守)
-#   python3 plot_results.py       figs/*.png(日本語)と数表(標準出力)
-#   python3 plot_results.py en    en/figs/*.png(英語)
+#   python3 plot_results.py       figs/*.svg(日本語)と数表(標準出力)
+#   python3 plot_results.py en    en/figs/*.svg(英語)
 # 分布出力(bil = 単精度)の Z・Sd・H・V を読み、台帳(Screen_*.log の dispose の表示)と合わせる。
 # 予測(docs/mountain_stream_plan.md §11.3):
 #   C2 斜面: 定常では土層厚 H_ss = sd* ln(W0/U)、横断の曲率 −U/D_eff(D_eff = D (1 − e^{−H_ss/H_c}))、
@@ -24,6 +24,35 @@ matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "D
 matplotlib.rcParams["axes.unicode_minus"] = False
 FIGDIR = "en/figs" if EN else "figs"
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=110)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=110)
+    plt.close(fig)
+    print("wrote", path)
 
 
 def T(ja, en):
@@ -173,8 +202,7 @@ def fig_valley():
         a.grid(alpha=0.3)
         a.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, "valley.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "valley.svg")
 
 
 # ---------------------------------------------------------------- C3 渓流
@@ -223,8 +251,7 @@ def fig_channel():
         a.grid(alpha=0.3)
         a.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, "channel.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "channel.svg")
 
 
 # ---------------------------------------------------------------- C3 基準面の低下
@@ -263,8 +290,7 @@ def fig_drop():
         a.grid(alpha=0.3)
         a.legend(fontsize=8, loc=loc)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, "drop.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "drop.svg")
     return hss2, pred2[-1]
 
 
@@ -379,8 +405,7 @@ def fig_pulse():
         else:
             a.legend(fontsize=8, loc="center right")
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGDIR, "pulse.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "pulse.svg")
 
 
 # ---------------------------------------------------------------- 数表
