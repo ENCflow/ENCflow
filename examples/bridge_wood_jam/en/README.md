@@ -131,7 +131,7 @@ python3 plot_results.py table   # the tables below
   - While the peak discharge lasts, 60 m³/s of the 137 m³/s goes around over the floodplain and
     74 m³/s passes under the bridge. The two add up to a little less than 137 m³/s because some
     water passes over the bank at the joint of the two transects.
-  - The jam at the bridge is 138 m³, less than in `ledger`, because the wood that goes around over
+  - The jam at the bridge is 139 m³, less than in `ledger`, because the wood that goes around over
     the floodplain does not pass the bridge.
 - **After the flood has receded**: at 150 min, when the discharge is back to the base flow of
   30 m³/s, the depth upstream of the bridge is still 2.78 m (1.01 m without driftwood). The jam
@@ -154,19 +154,19 @@ python3 plot_results.py table   # the tables below
     0.77 m/s; 200 m downstream of the bridge (probe 5) it is 0.32 m.
   - The water that has left the channel flows east over the floodplain and leaves through the east
     edge while returning to the channel downstream of the bridge.
-- **(c) Where the wood went**: of the 180 m³ of driftwood, 138 m³ jams at the bridge; the rest is
+- **(c) Where the wood went**: of the 180 m³ of driftwood, 139 m³ jams at the bridge; the rest is
   deposited in the shallow parts of the floodplain or leaves the domain. The table below gives the
   breakdown for each case.
 
 | Case | Recruited (m³) | Jammed at the bridge (m³) | Deposited on the floodplain (m³) | Left the domain (m³) |
 |---|---:|---:|---:|---:|
 | ledger only (`ledger`) | 180 | 174 | 0 | 6 |
-| with the drag of the jam (base) (`jam`) | 180 | 138 | 24 | 18 |
-| all at 10 layers (`slow`) | 180 | 100 | 16 | 65 |
-| capture ratio stays 0.3 (`e03`) | 180 | 53 | 8 | 119 |
+| with the drag of the jam (base) (`jam`) | 180 | 139 | 23 | 19 |
+| all at 10 layers (`slow`) | 180 | 100 | 14 | 66 |
+| capture ratio stays 0.3 (`e03`) | 180 | 53 | 7 | 119 |
 | capture ratio stays 0.1 (`e01`) | 180 | 18 | 0 | 162 |
-| loose jam (φ = 0.2) (`loose`) | 180 | 149 | 21 | 10 |
-| dense jam (φ = 0.4) (`dense`) | 180 | 125 | 30 | 26 |
+| loose jam (φ = 0.2) (`loose`) | 180 | 150 | 20 | 10 |
+| dense jam (φ = 0.4) (`dense`) | 180 | 125 | 28 | 27 |
 
 ### Jam volume and backwater
 
@@ -179,7 +179,7 @@ integrated over the jam section, and use no simulation results. The dots are the
 - The case with a capture ratio of 0.1 (jam of 18 m³) hardly overflows, so the formula and the
   simulation agree at 1.10 m. Even 18 m³ brings the level up to the floodplain level.
 - With more wood, the simulated backwater levels off at 1.5–1.7 m, because the water that leaves
-  the channel escapes over the floodplain and the discharge under the bridge falls. The 138 m³ of
+  the channel escapes over the floodplain and the discharge under the bridge falls. The 139 m³ of
   the base case would correspond to a backwater of 3.0 m (a depth of 5.5 m) without overflow.
 - The difference of the levels across the bridge roughly agrees with the formula when the discharge
   and the downstream depth of the simulation are used (base case at 90 min: simulation 1.75 m,
@@ -193,11 +193,11 @@ integrated over the jam section, and use no simulation results. The dots are the
 |---|---:|---:|---:|---:|---:|---:|
 | no driftwood (`nowood`) | — | 2.50 | — | 0 | 0.0 | 0.00 |
 | ledger only (`ledger`) | 174 | 2.50 | — | 0 | 0.0 | 0.00 |
-| with the drag of the jam (base) (`jam`) | 138 | 4.20 | 43 min | 60 | 16.7 | 0.66 |
+| with the drag of the jam (base) (`jam`) | 139 | 4.20 | 43 min | 60 | 16.7 | 0.66 |
 | all at 10 layers (`slow`) | 100 | 4.14 | 46 min | 50 | 16.0 | 0.61 |
 | capture ratio stays 0.3 (`e03`) | 53 | 4.00 | 47 min | 29 | 14.1 | 0.48 |
 | capture ratio stays 0.1 (`e01`) | 18 | 3.60 | 66 min | 2 | 0.2 | 0.16 |
-| loose jam (φ = 0.2) (`loose`) | 149 | 4.12 | 44 min | 47 | 15.8 | 0.59 |
+| loose jam (φ = 0.2) (`loose`) | 150 | 4.12 | 44 min | 47 | 15.8 | 0.59 |
 | dense jam (φ = 0.4) (`dense`) | 125 | 4.25 | 42 min | 71 | 17.4 | 0.71 |
 
 - **The capture assumption changes the results greatly.** In the base case the capture ratio rises

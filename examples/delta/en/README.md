@@ -804,11 +804,11 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   In stage 7, where the river is cut to 1/10, a channel of the same form grows straight at first even with 2 (230 m
   offshore in smallq; between 3000 and 4500 h of landform time the banks break near the mouth and the deposit becomes a
   fan). It also appears when the grid spacing is halved (up to 3000 h; the banks break a little earlier), so this one is
-  not an artefact of the coarse grid but a form given by the default distribution of the bedload (`fluv_route = 0`). The
-  default distribution makes sand drift toward the deep side where the depth varies across the flow ("Distribution of the
+  not an artefact of the coarse grid but a form given by the distribution of the bedload used in this example
+  (`fluv_route = 0`), which makes sand drift toward the deep side where the depth varies across the flow ("Distribution of the
   bed load over the 8 directions" in the user's guide, [bedload](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial)),
   so sand spreads less to the two sides of the flow. In a trial that aligned the direction of the sand with the discharge,
-  and also with `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, the straight channel
+  and also with the default `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, the straight channel
   does not last and the deposit becomes a fan early. The shape and size of the deposit at the mouth in stage 7 are affected
   by this bias. It has not been compared with a real river.
 - **The shape differs between realizations**: no random numbers are used and the computation is
@@ -837,12 +837,12 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   directions.
 - **Lateral mixing of the mud**: the mud carried by the flow also mixes with the neighbouring columns through
   a numerical error (user's guide, [effects of numerical
-  diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). This example keeps the default
-  distribution of the discharge that carries the mud (`f_scalar_flux = 0` in `&list_enc`). In a run of base
-  with `f_scalar_flux = 1`, which suppresses this mixing, the deposit (154×10³ m³) and the emerged land
+  diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). This example carries the mud with
+  the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`). In a run of base with the
+  default setting (1), which suppresses this mixing, the deposit (154×10³ m³) and the emerged land
   (10.7×10³ m²) at 1200 h hardly change, but the flow leans to one side later. Of the flow that splits to
   the north and south at the mouth, the larger share is 50 % at 600 h (65–80 % in base and the 6
-  realizations with the default setting) and 57 % at 1200 h (61–91 %). This is a comparison with a single
+  realizations with the setting of this example) and 57 % at 1200 h (61–91 %). This is a comparison with a single
   run; it has not been checked with perturbations of the ground elevation.
 - **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not reach
   the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and ±1300 m

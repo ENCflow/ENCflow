@@ -167,10 +167,10 @@ coefficients.
 
 | Check | Quantity | Value | Tolerance |
 |---|---|---|---|
-| 1 | Difference of K from the theory in u00, u22, u45, iso | 2.6×10⁻⁶, 4.8×10⁻⁷, 1.4×10⁻⁷, 4.2×10⁻⁷ D_L | 10⁻⁴ |
+| 1 | Difference of K from the theory in u00, u22, u45, iso | 1.7×10⁻⁶, 5.0×10⁻⁷, 1.3×10⁻⁷, 4.2×10⁻⁷ D_L | 10⁻⁴ |
 | 2 | Difference of K from the theory in over (N_d = 1.372; D_L goes from 83.7 to 30.5 m²/s) | 1.6×10⁻⁷ D_L | 10⁻⁴ |
-| 3 | Range of the concentration of sharp, K_L/D_L, K_T/D_T | 0–100 mg/L, 1.001, 1.35 | 0–100, 1 ± 0.03, 1–1.5 |
-| 4 | Difference of the profiles of the rows and columns of edge; difference of K of the fronts from the theory | 1.5×10⁻⁵ mg/L; 7.1×10⁻⁶ | 10⁻³ mg/L; 10⁻⁴ |
+| 3 | Range of the concentration of sharp, K_L/D_L, K_T/D_T | 0–100 mg/L, 1.002, 1.26 | 0–100, 1 ± 0.03, 1–1.5 |
+| 4 | Difference of the profiles of the rows and columns of edge; difference of K of the fronts from the theory | 1.5×10⁻⁵ mg/L; 7.7×10⁻⁶ | 10⁻³ mg/L; 10⁻⁴ |
 | | Amounts that leave and enter through the edges by dispersion (theory 133 695 g) | 133 695 g, 133 696 g | 1 ± 10⁻⁴ |
 | 5 | Ratio of K to D_L in river: 3 straight rivers and the diagonal one; the river that bends | 0.9999; 1.005–1.012 | 1 ± 0.001; 1 ± 0.03 |
 | | The same ratio in rivergv (porosity 0.5) | 1.0000; 1.004–1.008 | as above |
@@ -181,12 +181,12 @@ coefficients.
 | 8 | Closure of the ledger | 2.8×10⁻⁸ | 10⁻⁶ |
 
 - The differences of checks 1 and 2 have the size of the rounding of the output (single precision) and of the tail of the cloud that
-  reaches the edges. The numerical diffusion of the runs without the dispersion (first-order upwind) is 4.4–5.2 m²/s along the flow and
-  1.5–2.9 m²/s across it in the three directions. This is close to the given D_T (3.3 m²/s), but it cancels in the difference.
+  reaches the edges. The numerical diffusion of the runs without the dispersion (first-order upwind) is 4.6–6.7 m²/s along the flow and
+  0–0.6 m²/s across it in the three directions. The value along the flow exceeds the given D_T (3.3 m²/s), but it cancels in the difference.
 - The 0.9999 times of river come from the initial velocity, one value for all 5 rivers: in the first few steps, the velocity differs
   slightly from that of the uniform flow. The value does not change with a river as wide as the cell or half as wide, or with levees on
   both sides.
-- K_T/D_T of sharp decreases every 20 seconds: 2.53, 1.68, 1.47, 1.35. The narrower the cloud (standard deviation of 1–3 cells), the
+- K_T/D_T of sharp decreases every 20 seconds: 2.35, 1.57, 1.37, 1.26. The narrower the cloud (standard deviation of 1–3 cells), the
   stronger the limiting acts. K_L/D_L is 1.02–1.00.
 - The restart (check 10) and the wrong settings (check 11) are all as expected. In parallel (check 12), the results with 1, 2 and 4 ranks
   are byte-identical to the serial run.

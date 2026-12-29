@@ -281,14 +281,17 @@ the strength of the flow, is also available (when both are given, they are added
 **Figure 2:** Guide values of the mixing coefficient D (transverse mixing in rivers, horizontal
 mixing in lakes and the sea) compared with the numerical diffusion of the transport (first-order
 upwind and the default MUSCL, along and across the flow), plotted against velocity × grid spacing
-uΔx. A D smaller than the numerical diffusion barely changes the concentration field. For a river
-on a 10 m grid, the transverse numerical diffusion of MUSCL is 4–14 times the transverse mixing of
-the river, so adding wq_diff changes the transverse spread little. With cells of up to 50 n times
-the depth (n is the Manning roughness; 1.5 times for n = 0.03 and 0.75 times for 0.015), the
-numerical diffusion is smaller than the mixing of a gently curving river, and
-wq_diff can add the missing part (example spill_intake). In a lake, mixing at 1–10 km
-scales exceeds the numerical diffusion and wq_diff works. The MUSCL lines extend ratios measured in
-one channel of test/tracer as a guide.
+uΔx. A D smaller than the numerical diffusion barely changes the concentration field. The lines for
+the direction across the flow give the largest value, reached where the flow is oblique to the grid. Where the flow
+follows an axis of the grid or a direction of 45°, the numerical diffusion across it is almost 0
+and the given mixing appears in the result as it is. For a river on a 10 m grid, where the flow is
+oblique, the transverse numerical diffusion of MUSCL is 3–11 times the transverse mixing of the
+river, so a given mixing changes the transverse spread little. With cells of up to 100 n times the
+depth (n is the Manning roughness; 3 times for n = 0.03 and 1.5 times for 0.015), the numerical
+diffusion is smaller than the mixing of a gently curving river even there. In a lake, mixing at
+1–10 km scales exceeds the numerical diffusion and wq_diff works. The MUSCL values were measured
+with a cloud of 2 cells (standard deviation) in uniform flow and are a guide
+([supplement](diagonal_diffusion.md#scalar-flux) §3.5).
 
 **What it cannot do, and limits of accuracy**
 
@@ -314,10 +317,8 @@ Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a su
 water grows as 2·D·t; virtual walls pass no mixing),
 [examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the salinity distribution
 of a lake with and without mixing),
-[examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (comparison with a tracer
-experiment in a canal, including runs with other values of D),
-[examples/spill_intake](../../../examples/spill_intake/en/README.md) (a spill into a river; how to
-choose D so that, together with the numerical diffusion, the mixing has the guide value).
+[examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a
+canal, compared also with runs that use only D in place of the river dispersion).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The adopted D and the stability
 number (1 or less) are printed at the start of the run.
@@ -341,7 +342,7 @@ length that serves as a guide is in the [supplement](wq_models.md#7-horizontal-m
 
 | How the river is represented | wq_disp_l (along the flow) | wq_disp_t (across the flow) |
 |---|---|---|
-| Many cells across the width (cells of up to 50 n times the depth; n is the roughness) | 5.93 (the part due to the velocity differences over the depth) | 0.15–0.24 in straight channels, 0.6 in gently curving rivers, more in rivers with sharp bends ([supplement](wq_models.md#7-horizontal-mixing) §7.1) |
+| Many cells across the width (cells of up to 100 n times the depth; n is the roughness) | 5.93 (the part due to the velocity differences over the depth) | 0.15–0.24 in straight channels, 0.6 in gently curving rivers, more in rivers with sharp bends ([supplement](wq_models.md#7-horizontal-mixing) §7.1) |
 | One cell across (catchment runs, for example) | 40–800 in natural rivers (includes the part due to the velocity differences across the river). A formula for an estimate from the width, depth and velocity is in the [supplement](wq_models.md#7-horizontal-mixing) §7.3 | Leave out |
 
 ```
@@ -393,20 +394,17 @@ peak is about 3 times as high.
 - There is one pair of values for the whole domain. A large `wq_disp_l` chosen for a river one cell wide
   also acts on the floodplain, and on rivers with many cells across, in the same run.
 - The numerical diffusion of the grid is added to the given values
-  ([supplement](wq_models.md#12-numerical-diffusion) §1.2). When the cells are larger than the depth, the
-  substance spreads faster than the given values both along and across the flow. In the canal of the example
-  canal_tracer (1.6 m deep), a run given 5.93 and 0.24 on cells of 4 m along the flow × 2 m across actually
-  mixed 1.4 times as strongly along the flow and 3.8 times as strongly across it. On cells of 4 m × 1 m, the
-  factors were 1.1 and 1.3. The values across the flow include the stronger mixing near the banks that comes with the
-  [edge depth setting](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)
-  that reduces the extra resistance of the bank slopes. In a river about 200 m wide (example missouri_dye;
-  2.7 m deep, n = 0.015), a run given `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as
-  strongly as 0.77 at 1–4 km downstream and 0.67 at 5–10 km. `f_scalar_flux = 1` in `&list_enc` (default 0)
-  reduces the numerical diffusion across the flow (zero in flows along a grid axis or at 45°;
-  [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The values up to here are
-  without it. With 1, the factors of 1.4 and 3.8 above, on cells of 4 m × 2 m in canal_tracer, become 1.1
-  and 0.8. When the river of the example missouri_dye is computed on square cells of 8 m without being
-  straightened, the mixing at work is 2.53 and 1.70, and with 1 it falls to 0.94 and 0.74.
+  ([supplement](wq_models.md#12-numerical-diffusion) §1.2). The part along the flow becomes noticeable when the cells are
+  larger than the depth. The part across the flow is almost 0 when the flow follows an axis of the grid or a direction of
+  45°, and some of it remains in rivers that run obliquely
+  ([rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux)). In the canal of the example canal_tracer
+  (1.6 m deep, along an axis of the grid), a run given 5.93 and 0.24 on cells of 4 m along the flow × 2 m across actually
+  mixed 1.1 times as strongly along the flow and 0.8 times as strongly across it. In a gently curving river about 200 m wide
+  (example missouri_dye; 2.7 m deep, n = 0.015), a run given `wq_disp_t` = 0.6 on square cells of 8 m mixed as strongly as
+  0.94 at 1–4 km downstream and 0.74 at 5–10 km.
+- When the substance is carried by the discharges of the water as they are (`f_scalar_flux = 0` in `&list_enc`), the numerical
+  diffusion across the flow becomes larger. On the same grids, the mixing at work was 1.4 times along the flow and 3.8 times
+  across it in canal_tracer, and 2.53 and 1.70 in missouri_dye.
 - Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
   In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
   northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was
@@ -426,7 +424,9 @@ with the one-dimensional analytical solution),
 [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a canal; with and
 without the dispersion, and different cell sizes),
 [examples/missouri_dye](../../../examples/missouri_dye/en/README.md) (a dye test in a large, gently curving river;
-the spreading across the river).
+the spreading across the river),
+[examples/spill_intake](../../../examples/spill_intake/en/README.md) (a spill into a winding river; different
+mixing across the river and cell sizes).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The two adopted values are printed at the
 start of the run.
@@ -1161,10 +1161,13 @@ water-quality column (the storage column S of the water budget is unchanged).
   L is the water flux of the transect cells × the concentration of that
   cell (not the upwind concentration that the transport uses at faces), and
   Lcum is an approximation that adds up L at each recording interval, so it
-  does not match the ledger. Runs with `f_scalar_flux = 1` also use the water
-  flux before the rearrangement. In a run with cells of 8 m where the substance
-  flows along a bank, the sum of L through a section was 0.97–1.03 times the
-  released mass (0.99–1.01 times without the rearrangement; trial runs).
+  does not match the ledger. By default the transport carries substances
+  with discharges rearranged so that they do not mix with the neighbouring
+  columns ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)),
+  while L is computed from the water discharges before the rearrangement. In a
+  run with cells of 8 m where the substance flows along a bank, the sum of L
+  through a section was 0.97–1.03 times the released mass (0.99–1.01 times with
+  `f_scalar_flux = 0`, without the rearrangement; trial runs).
 
 ### Restart
 
@@ -1287,9 +1290,9 @@ are the following.
   and lakes, and of rivers with sharp bends or many pools, has not been compared with measurements. For the first flush of a whole town (the
   [example first_flush](../../../examples/first_flush/en/README.md)), the only thing checked is that the runoff fraction,
   the mean concentration and the load to the river fall within measured ranges. For a spill into a river with bends (the
-  [example spill_intake](../../../examples/spill_intake/en/README.md)), the mixing across the river was set to the guide value
-  in the literature, and the only things checked are that the substance spreads nearly as the theory with this mixing says
-  (0.7 to 1.2 times the concentration at the far bank) and that the median strength of the exchange with the dead water falls
+  [example spill_intake](../../../examples/spill_intake/en/README.md)), the guide value of the literature is given for the mixing
+  across the river, and the only things checked are that the substance spreads nearly as the theory with this mixing says
+  (0.8–1.3 times the concentration at the far bank) and that the median strength of the exchange with the dead water falls
   within the range of experiments.
 
 ## References

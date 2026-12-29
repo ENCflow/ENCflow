@@ -13,9 +13,9 @@ decreases infiltration (monotonicity). A point source at the centre and a consta
 of a water mound that entrains suspended sediment (the same as [test/suspend](../../suspend/en/README.md)). The equations are
 in §3 of [water-quality models](../../../docs/en/users_guide/wq_models.md#3-settling).
 
-After 8 s with Kd = 200 L/kg, 399.28 g of the 400 g remains at the surface, 0.671 g has settled and 0.0445 g has infiltrated.
-With Kd = 2e5 L/kg, settling increases to 36.0 g (54 times) and infiltration decreases to 0.0282 g (0.63 times). In both cases
-the sum of the three is 400 g within the printed digits of `wq.csv` (8 significant digits; relative 1.8e-8 or less). The
+After 8 s with Kd = 200 L/kg, 399.34 g of the 400 g remains at the surface, 0.613 g has settled and 0.0446 g has infiltrated.
+With Kd = 2e5 L/kg, settling increases to 36.5 g (60 times) and infiltration decreases to 0.0280 g (0.63 times). In both cases
+the sum of the three is 400 g within the printed digits of `wq.csv` (8 significant digits; relative 2.7e-8 or less). The
 judgement looks only at the direction of the changes; the amounts of settling and infiltration themselves are not compared with
 an analytical solution.
 
@@ -164,25 +164,25 @@ white cells are 0 and + is the point source.
 | Item | Quantity | Kd = 200 L/kg | Kd = 2e5 L/kg | Tolerance | Result |
 |---|---|---|---|---|---|
 | 1 | `Log.txt`, `wq.csv` | identical to the reference | (not compared) | ULP = 0 | pass |
-| 2 | mass_surface + mass_gw + mass_pool | 399.28443 + 0.044533896 + 0.67103342 (difference from in_point 2.7e-6 g) | 363.97873 + 0.028202510 + 35.993068 (difference 5.1e-7 g) | 400 ± 4e-4 g | pass |
-| 2 | settle, to_gw, mass_pool | 0.67103342, 0.044533896, 0.67103342 g | 35.993068, 0.028202510, 35.993068 g | positive | pass |
-| 3 | settle | 0.67103342 g | 35.993068 g (54 times) | increases | pass |
-| 3 | to_gw | 0.044533896 g | 0.028202510 g (0.63 times) | decreases | pass |
+| 2 | mass_surface + mass_gw + mass_pool | 399.34285 + 0.044573537 + 0.61257526 (difference from in_point 1.2e-6 g) | 363.43713 + 0.027956131 + 36.534915 (difference 1.1e-6 g) | 400 ± 4e-4 g | pass |
+| 2 | settle, to_gw, mass_pool | 0.61257526, 0.044573537, 0.61257526 g | 36.534915, 0.027956131, 36.534915 g | positive | pass |
+| 3 | settle | 0.61257526 g | 36.534915 g (60 times) | increases | pass |
+| 3 | to_gw | 0.044573537 g | 0.027956131 g (0.63 times) | decreases | pass |
 
-- At 8 s the substance stays within ±6 cells of the point source (C > 0 in 149 cells and 145 cells), and the concentration in
+- At 8 s the substance stays within ±7 cells of the point source (C > 0 in 141 cells and 125 cells), and the concentration in
   the source cell is 890 mg/L. The source cell holds 59 % of the surface mass with Kd = 200 L/kg and 65 % with 2e5 L/kg.
-- The closure residual is relative 1.8e-8 or less at every output, the size of the rounding of the printed digits of `wq.csv`.
+- The closure residual is relative 2.7e-8 or less at every output, the size of the rounding of the printed digits of `wq.csv`.
   In every row, `mass_gw_g = to_gw_g` and `mass_pool_g = settle_g` agree in all digits, and `wash_g` is 0. The sum of the pool
-  map B (× 0.1 g/m² × 1 m²) matches `mass_pool_g` (0.6711 g and 0.6710 g, 35.9931 g and 35.9931 g).
-- Increasing Kd 1000-fold changes settling only 54 times and infiltration only 0.63 times. In a run that outputs the map of
+  map B (× 0.1 g/m² × 1 m²) matches `mass_pool_g` (0.6127 g and 0.6126 g, 36.5347 g and 36.5349 g).
+- Increasing Kd 1000-fold changes settling only 60 times and infiltration only 0.63 times. In a run that outputs the map of
   suspended sediment `Hs` (a computation not in Run.sh: `f_out_hs = 1` and `f_output_mode = 3` are added to `param.txt`, the
   case is run serially, and $`C_{ss} = \rho_s h_s/h`$ is obtained from the float32 `Hs` and `H`), $`C_{ss}`$ in the source cell
-  is nearly 0 at 6e-6 kg/m³, and the suspended sediment is dense in a ring 10–20 m from the point source (around 2.4 kg/m³, at
-  most 2.6 kg/m³). Within the reach of the substance (cells with C > 0), $`C_{ss}`$ is 0–1.2 kg/m³, and $`f_d`$ weighted by the
+  is nearly 0 at 9e-6 kg/m³, and the suspended sediment is dense in a ring 10–20 m from the point source (around 2.4 kg/m³, at
+  most 2.6 kg/m³). Within the reach of the substance (cells with C > 0), $`C_{ss}`$ is 0–1.5 kg/m³, and $`f_d`$ weighted by the
   surface mass is 0.995 with Kd = 200 L/kg and 0.71 with Kd = 2e5 L/kg. With Kd = 200 L/kg, $`f_d`$ = 0.5 needs
   $`C_{ss}`$ = 5 kg/m³, and $`f_d`$ in this run is 0.65 or more in every cell.
-- With either Kd, the pool B is smaller in the source cell than around it (Figure 2 (e)(f); the source cell has 0.0000 and
-  0.0341 kg/ha, the 8 neighbouring cells 0.059–0.337 and 19.1–38.6 kg/ha). This agrees with $`C_{ss}`$ at 8 s being nearly 0 in
+- With either Kd, the pool B is smaller in the source cell than around it (Figure 2 (e)(f); the source cell has 0.0001 and
+  0.0520 kg/ha, the 8 neighbouring cells 0.031–0.467 and 10.5–56.0 kg/ha). This agrees with $`C_{ss}`$ at 8 s being nearly 0 in
   the source cell (the separate run above), so that hardly any particulate phase forms there.
 
 ## Limitations
@@ -190,9 +190,18 @@ white cells are 0 and + is the point source.
 - Items 2 and 3 look only at the closure and the direction of the changes. The amounts of settling and infiltration are not
   compared with an analytical solution; they are only fixed by item 1 (the reference with Kd = 200 L/kg). The results with
   Kd = 2e5 L/kg are not compared with a reference.
+- The 0.613 g that settle cannot be read as a physical amount. Most of it is the substance that the numerical diffusion of the
+  grid spreads to where there is suspended sediment. With one third of the cell size and of the time step it becomes 0.058 g,
+  with one fifth 0.025 g (calculations not in Run.sh, with the point source on the same square of 1 m).
 - The Run.sh runs do not output the map of suspended sediment, so the dissolved fraction $`f_d`$ cannot be checked from the
   result files (the values above come from a separate run). At 8 s the substance does not reach the ring of dense suspended
   sediment, and a state in which the partitioning acts strongly (most of the surface mass particulate) is not tested.
+- The shape of the spreading is not checked. The point source is one cell and the substance spreads over only a few cells, so
+  the eight arms in Figure 2 (c)–(f) are a bias of the grid directions (the limits in
+  [numerical diffusion of diagonal links §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)). At 8 s there is 5.9 g in each
+  neighbour of the point source to the north, south, east and west and 24 g in each diagonal neighbour. In transport without
+  mixing, with particles moved by the same velocities, there is 30 g and 10 g (a computation not in Run.sh, without
+  infiltration and settling).
 - Washoff (`wq_wash_kf`) is not used, so the resuspension cycle of `f_wq_settle = 1` is not checked. There is no lateral
   groundwater flow either, and the substance in the groundwater does not move.
 - The partitioning is not strictly coupled with the erosion and deposition fluxes of the suspended sediment (the metal-to-sand

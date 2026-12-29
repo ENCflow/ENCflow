@@ -562,7 +562,7 @@ edge, and $`z_b`$ and $`z_l`$ are the present grounds on the two sides. $`\mu`$ 
   ([overflow and drops](overflow.md#33-f_overfall--1) §3.3; ratio 1) is used whatever the setting of `f_overfall`, and the passage
   width that the levee had reassigned to the direction of the river (the opening correction of §1) is given back for the part
   that is open. In a run in which a levee across a river is breached along its whole length, the bed is the same as in a run
-  without a levee within 3 mm (the bed moves by up to 0.81 m;
+  without a levee within 0.2 mm (the bed moves by up to 0.82 m;
   [test/breachflow](../../../test/breachflow/en/README.md)).
 - **Advection and horizontal mixing pass too.** The advection term, the diffusion term of the momentum and the horizontal mixing of
   water quality do not count fully breached edges as walls (§1). For the mixing, the diagonal end edges of `f_br_diag = 1` count as
@@ -593,8 +593,8 @@ The discharge divided by that of the counterpart:
 | The same river with the landside lowered by 2.5 m and enclosed | fixed | largest discharge of the run with a resolved levee | 0.86 | 0.83 |
 | A real breach of a river whose bed is up to 17 m below the landside (Mississippi River, 1993; breach 470–625 m wide)[^jacobson97] | fixed | total of the discharges measured on 15 days | 0.48 | 0.46 |
 | The same, with the scour surveyed after the flood given from the start | fixed | the same | 1.07 | 0.78 |
-| The same, without the surveyed scour (`f_scalar_flux = 1`, `f_esform = 4`) | moved by bed load and suspended load | the same | 0.71 | 0.47 |
-| The same, without the surveyed scour (default transport, Itakura–Kishi formula) | the same | the same | 0.54 | 0.37 |
+| The same, without the surveyed scour (river transport formula `f_esform = 4`) | moved by bed load and suspended load | the same | 0.71 | 0.47 |
+| The same, without the surveyed scour (discharge of the suspended sediment not rearranged, `f_scalar_flux = 0`; Itakura–Kishi formula) | the same | the same | 0.54 | 0.37 |
 
 The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md), and
 those of the Mississippi River the runs of the example [breach_mississippi](../../../examples/breach_mississippi/en/README.md); both
@@ -626,9 +626,9 @@ compared with the runs of a resolved levee, not with measurements.
   the increase.** For the breach on the Mississippi River in the table above, the run with a fixed bed gave 0.48 times the measured
   discharge, and the scour surveyed after the flood, given as the ground, 1.07 times. Moving the bed by sediment transport gave 0.71
   times: the scoured volume comes close to the survey, but the channel deeper than 5 m is only half as wide and two-thirds as long as
-  surveyed. This run uses settings for the transport and the formula of the suspended load that are not the defaults
-  (`f_scalar_flux = 1` and `f_esform = 4`); with the default transport and the Itakura–Kishi formula the channel stayed one cell wide
-  and the discharge was 0.54 times. The scoured volume also depends on the formula of the suspended load and on the assumed grain size
+  surveyed. This run uses the river transport formula (`f_esform = 4`) for the suspended load; with the Itakura–Kishi formula and
+  without rearranging the discharge that carries the sand (`f_scalar_flux = 0`), the channel stayed one cell wide and the discharge
+  was 0.54 times. The scoured volume also depends on the formula of the suspended load and on the assumed grain size
   ([limits of sediment and landform change](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). In the trial with a bed 3 m lower,
   too, moving the bed made the total discharge 1.8–1.9 times as large, and runs with a fixed bed do not include this increase in
   either representation.
@@ -677,7 +677,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_channel_advection | 1 | advection term on edges involving channel cells (0 only in runs with a levee; without a levee it stops) | **method** normal by default; 0 is for stabilisation under strong width heterogeneity |
 | f_wall_length (`&list_enc`) | 1 | width that multiplies the discharge over a wall | **method** the length of the wall carried by the edge. The overflow of a straight wall stays within 1.00–1.08 times the value of the formula per unit length of the wall. With 0 (the full passage width) it is 1.17–1.31 times; for reproducing earlier results; the passage width of rows next to a wall also returns to the earlier treatment (§1) |
 | f_br_diag | 1 | coupling of the diagonal edges of a breach | **method** makes the opened length equal to the breach width (normal 0.414 + diagonals 2 × 0.293 per cell); with 0 only 0.4 times the discharge of a resolved levee's breach passes (§4) |
-| f_br_flow | 1 | flow and sediment at fully breached edges | **verification case** the bed of a channel crossed by a fully breached levee agrees within 3 mm with that of a channel without a levee ([test/breachflow](../../../test/breachflow/en/README.md)). With a moving bed under the conditions of the full-scale breach experiment, the discharge is 1.01 times the observation (0.63 times with 0). 0 is for reproducing earlier results (§4) |
+| f_br_flow | 1 | flow and sediment at fully breached edges | **verification case** the bed of a channel crossed by a fully breached levee agrees within 0.2 mm with that of a channel without a levee ([test/breachflow](../../../test/breachflow/en/README.md)). With a moving bed under the conditions of the full-scale breach experiment, the discharge is 1.01 times the observation (0.63 times with 0). 0 is for reproducing earlier results (§4) |
 | rn0_rw | — | channel roughness | **customary value** Manning n (concrete 0.015–0.02, sand bed 0.025–0.035, gravel bed 0.035–0.05, vegetated floodplain 0.05–0.1; Chow's tables[^chow59]) |
 
 **Where to look when revising the defaults**

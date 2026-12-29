@@ -437,7 +437,7 @@ def draw_spread(number=9998):
     savefig(fig, "spread.svg")
 
 
-GRIDS = {"coarse": "32 m × 8 m", "plan8": "8 m × 8 m", "long": "32 m × 4 m", "sec1": "16 m × 4 m", "fine": "16 m × 2 m"}     # 流れの方向 × 横断
+GRIDS = {"coarse": "32 m × 8 m", "plan8": "8 m × 8 m", "plan8_flux0": "8 m × 8 m", "long": "32 m × 4 m", "sec1": "16 m × 4 m", "fine": "16 m × 2 m"}     # 流れの方向 × 横断
 
 
 def draw_grid():
@@ -445,10 +445,11 @@ def draw_grid():
     show = [c for c in GRIDS if finished(c)]
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 3.7), width_ratios=[1.25, 1])
     km, ax = mi.XS / 1000, axes[0]
-    color = {"coarse": "#84b9f3", "sec1": "#257de0", "fine": "#0e3d7e", "plan8": "#f47230"}        # まっすぐに伸ばした格子は濃さで幅を表す
-    name = {c: (GRIDS[c] if c != "plan8" else L("8 m × 8 m(地図の上の形)", "8 m × 8 m (on the map)")) for c in show}
+    color = {"coarse": "#84b9f3", "sec1": "#257de0", "fine": "#0e3d7e", "plan8": "#f47230", "plan8_flux0": "#f47230"}   # まっすぐに伸ばした格子は濃さで幅を表す
+    more = {"plan8": L("(地図の上の形)", " (on the map)"), "plan8_flux0": L("(同じ形。水の流量のまま)", " (same; water's own discharge)")}
+    name = {c: GRIDS[c] + more.get(c, "") for c in show}
     for c in [c for c in color if c in show]:
-        ax.plot(km, [compare(c, k)[1]["sigma"] for k in range(1, 11)], color=color[c], lw=1.8, label=name[c])
+        ax.plot(km, [compare(c, k)[1]["sigma"] for k in range(1, 11)], color=color[c], lw=1.8, ls=(0, (5, 2.5)) if c == "plan8_flux0" else "-", label=name[c])
     t = tube("sec1", mi.MIX)
     ax.plot(km[1:], [stats(*t[k], mi.WS[k])["sigma"] for k in range(1, 10)], "--", color=C_NOTE, lw=1.5,
             label=L("数値拡散のない補助の解", "Auxiliary solution, no numerical diffusion"))

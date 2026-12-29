@@ -201,11 +201,11 @@ which check (3) fails (thinner than the line in configuration 5), and the diamon
 
 | Configuration | (1) volume residual (m³) | (2) destroyed / deposited (m³) | (3) largest absolute Nₑ (m³) | (4)(5) | Result |
 |---|---:|---|---|---|---|
-| 1 depth criterion | 2.3e-14 | 0.0209 / 0.00628 | 4.89e-3 (x = 31 m, eastward) | — | pass |
+| 1 depth criterion | 2.3e-14 | 0.0209 / 0.00628 | 4.91e-3 (x = 31 m, eastward) | — | pass |
 | 2 driftwood + debris (load criterion) | 3.6e-15 | 0.0507 / 0.0186 | 4.96e-3 (x = 28 m, eastward) | `state.dat`, `driftwood.dat` identical to 2′ | pass |
 | 3 restart | — | — | — | `bldgdebris.dat`, `state.dat` identical to configuration 1 | pass |
-| 4 void-ratio feedback | 5.0e-14 | 0.0751 / 0.0444 | 9.68e-3 (x = 32 m, eastward) | S(t) identical to 4′ | pass |
-| 5 defaults | −1.1e-11 | 15.99 / 4.43 | 1.22 (x = 29 m, westward) | `state.dat`, `bldgdebris.dat` identical to 5′ | pass |
+| 4 void-ratio feedback | 5.0e-14 | 0.0751 / 0.0444 | 9.72e-3 (x = 32 m, eastward) | S(t) identical to 4′ | pass |
+| 5 defaults | −1.1e-11 | 15.99 / 4.37 | 1.21 (x = 29 m, westward) | `state.dat`, `bldgdebris.dat` identical to 5′ | pass |
 
 - The volume residuals are at most 6e-14 times the initial stock (12 m³ in configurations 1–4, 186 m³ in configuration 5);
   the largest, configuration 5, is 1/90 of the tolerance.
@@ -221,15 +221,15 @@ which check (3) fails (thinner than the line in configuration 5), and the diamon
   times and differs from P t by 4.4e-15 m or less. The destroyed volume is 0.8 % smaller than in 4′ (0.0757 m³) (a
   comparison not in Run.sh).
 - In configurations 4 and 5, which have gv < 1, the destroyed volumes 0.0751 m³ and 15.99 m³ split into 0.0444 m³ and
-  4.43 m³ deposited and 0.0307 m³ and 11.56 m³ floating (both as volumes multiplied by gv; the breakdown of check (1)).
+  4.37 m³ deposited and 0.0307 m³ and 11.62 m³ floating (both as volumes multiplied by gv; the breakdown of check (1)).
 - In configurations 1 and 4, Nₑ of check (3) (Figure 2 (h)–(k)) is a peak of debris destroyed on the flat part and carried
   east, largest at the edges x = 31 m and 32 m. In configuration 2, debris destroyed on the slope is carried east, and
   4.86e-3 m³ also crosses the edge at the slope break x = 30 m. The margin over the threshold 1e-3 m³ is 4.9 times in
   configuration 1, the smallest.
 - In configuration 5, 8.6 % of the stock (16.0 m³) is destroyed and gv rises to 0.632–0.635. Debris is also carried west to
-  the middle of the slope (i = 16), where nothing is destroyed (1.22 m³ westward across the edge x = 29 m; the value of
-  check (3)), and the deposits gather near the east wall (maximum 61 mm; Figure 3).
-- In configurations 2 and 5, negative hbd of magnitude 1.4e-75 or less remains in the cells at the front of the floating
+  the middle of the slope (i = 16), where nothing is destroyed (1.21 m³ westward across the edge x = 29 m; the value of
+  check (3)), and the deposits gather near the east wall (maximum 54 mm; Figure 3).
+- In configuration 5, negative hbd of magnitude 3.7e-74 or less remains in the cells at the front of the floating
   debris (too small to affect the ledger sums or the figures).
 - With `Run_MPI.sh` at N = 2 and 4, `state.dat` and `bldgdebris.dat` of configurations 1, 2 and 4 are byte-identical to
   1 rank (check (6)), and checks (1)–(3) also pass. In the default build they are also byte-identical to the results of
@@ -239,10 +239,10 @@ which check (3) fails (thinner than the line in configuration 5), and the diamon
   with the steep-slope gravity correction set to 1 (0.0507 / 0.0186 with the 2 of this test; developer.md §93), and
   0.0482 / 0.0177 and 0.0873 / 0.0426 m³ with the dynamic reassignment of blocked openings set to 1 and 2 (default 3;
   developer.md §68.38, §68.41). With the gravity correction set to 1, configuration 1 gives 0.0232 / 0.00699 m³ and
-  configuration 4 gives 0.0776 / 0.0741 m³. The largest debris column in configuration 5 (hbd + wbd, near the east wall)
-  is 0.0811 m with `f_advection_lateral = 1`, and 0.102 m with the four advection values set to `f_advection_donor = 3`,
-  `f_advection_bend = 1`, `f_advection_lateral = 1` and `f_dry_head_cap = 3` (0.0612 m with the defaults; developer.md
-  §114). All of them pass checks (1)–(3), with values of check (3) of 4.61e-3 to 1.24 m³.
+  configuration 4 gives 0.0776 / 0.0450 m³. The largest debris column in configuration 5 (hbd + wbd, near the east wall)
+  is 0.0609 m with `f_advection_lateral = 1`, and 0.0826 m with the four advection values set to `f_advection_donor = 3`,
+  `f_advection_bend = 1`, `f_advection_lateral = 1` and `f_dry_head_cap = 3` (0.0543 m with the defaults; developer.md
+  §114). All of them pass checks (1)–(3), with values of check (3) of 4.63e-3 to 1.23 m³.
 
 ![Results: plan distribution of debris](figs/bldgdebris.webp)
 

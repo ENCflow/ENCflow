@@ -14,7 +14,7 @@ virtual walls D1 and D2 (`Check_wall.py`). The equilibrium of seawater intrusion
 
 The final states of C1, D1 and D2 agree with the analytical values to double-precision rounding (relative 8.3e-16 or
 less), and in C2 and C3 at least 99.98 % of the water that seeps into the hollow is salt water. The salt-water volume of the
-closed domain is kept to within relative 3.2e-14 in C4 and decreases by only 2.7e-6 and 2.3e-5 in C2 and C3 (the surface
+closed domain is kept to within relative 4.4e-16 in C4 and decreases by only 3.0e-6 and 2.4e-5 in C2 and C3 (the surface
 consistency clamp). The salt layer of A becomes uniform at the analytical value 10/21 m in 600 s, but Log.txt, which the
 regression compares, has no salt-water column, so the final state of the salt layer is not judged automatically.
 
@@ -247,9 +247,9 @@ D1 and D2 (dots) and the tolerances (grey bands; the vertical line is the limit)
 
 **Figure 3** (a) Section of C2 at 7200 s. The aquifer stays entirely salt, and the 0.2549 m of water collected in the hollow
 is almost entirely salt as well. C3 is the same within 0.1 mm. (b) Sections of C4a and C4b. The water surface rises to
-0.366 m and floods the lower slope too. The top of the salt water in the hollow (dashed) is higher in C4b. (c) Salt
-fraction of the water in the hollow: C2, C3 and the tolerance at the top, C4a and C4b at the bottom. (d) Volume of the
-surface salt layer (salt.csv).
+0.344 m and floods the lower slope too. The top of the salt water in the hollow (dashed) is within 1 mm of the bottom in
+both. (c) Salt fraction of the water in the hollow: C2, C3 and the tolerance at the top, C4a and C4b at the bottom. (d) Volume
+of the surface salt layer (salt.csv); C4a and C4b, orders of magnitude smaller, are in the small panel inside.
 
 | Configuration | Checked quantity | Computed | Tolerance | Result |
 |---|---|---|---|---|
@@ -257,11 +257,11 @@ surface salt layer (salt.csv).
 | A | Hss at 600 s (not judged) | 0.4762 m in every cell (analytical 0.476190) | — | — |
 | C1 | Relative errors of H, Hss, Hg, Hgs, Hss + Hgs | 0, 8.3e-16, 1.9e-16, 1.9e-16, 1.4e-16 | < 1e-12 | pass |
 | C2 | Hss/H of the hollow | 0.99998 (H 0.2549 m) | ≥ 0.99 | pass |
-| C2 | Salt-volume ratio − 1 | −2.7e-6 (34.56 → 34.559906 m) | absolute value < 1e-3 | pass |
+| C2 | Salt-volume ratio − 1 | −3.0e-6 (34.56 → 34.559897 m) | absolute value < 1e-3 | pass |
 | C3 | Hss/H of the hollow | 0.99987 (H 0.2550 m) | ≥ 0.99 | pass |
-| C3 | Salt-volume ratio − 1 | −2.3e-5 (34.56 → 34.559201 m) | absolute value < 1e-3 | pass |
-| C4a | Salt-volume ratio − 1, Hss/H of the hollow | absolute value 3.2e-14, 0.0248 | < 1e-9 | pass |
-| C4b | Same | absolute value 2.3e-14, 0.1143 | < 1e-9, C4b > C4a | pass |
+| C3 | Salt-volume ratio − 1 | −2.4e-5 (34.56 → 34.559187 m) | absolute value < 1e-3 | pass |
+| C4a | Salt-volume ratio − 1, Hss/H of the hollow | absolute value 4.4e-16, 0 | < 1e-9 | pass |
+| C4b | Same | absolute value 4.4e-16, 0.0010 | < 1e-9, C4b > C4a | pass |
 | D1, D2 | Hss on the land, Hss on the other side, H | 0, 0, 0 | < 1e-12 | pass |
 
 - A: the salt water has almost finished spreading by 300 s, and Hss at 600 s agrees with the analytical value in every cell
@@ -270,33 +270,31 @@ surface salt layer (salt.csv).
   automatic judgement (criterion 1). The speed of spreading is not compared with a theory.
 - C1 is the analytical final state within double-precision rounding. The 0.3 m that infiltrated enters from the bottom salt
   water first, and Hgs equals Hg.
-- C2 and C3 lose a little salt-water volume. The lost volume (C2 3.7e-4 m³, C3 3.2e-3 m³, out of an initial 138.24 m³) equals
-  `lost_surf_m3` of the ledger (the surface consistency clamp), and 80 % of it in C2 and 96 % in C3 occurs in the first 300 s,
+- C2 and C3 lose a little salt-water volume. The lost volume (C2 4.1e-4 m³, C3 3.3e-3 m³, out of an initial 138.24 m³) equals
+  `lost_surf_m3` of the ledger (the surface consistency clamp), and 81 % of it in C2 and 96 % in C3 occurs in the first 300 s,
   when seepage starts into the dry hollow. This configuration has no evapotranspiration or abstraction, and the process that
-  triggers the clamp has not been isolated. C3, which updates the groundwater once every 4 steps, loses 8.5 times as much as
+  triggers the clamp has not been isolated. C3, which updates the groundwater once every 4 steps, loses 7.9 times as much as
   C2.
 - C4: the hollow of the criteria is only the 3 columns at z = −0.5 m, while the lower 6 columns of the slope (x = 22–34 m)
-  are flooded too (Hss of the flooded slope is 3e-5 m or less in C4a and 1.4 mm or less in C4b). Hss of the hollow is
-  0.0214 m in C4a and 0.0989 m in C4b. By 7200 s, 19.1 m³ of salt water seeps out in C4a and 69.6 m³ in C4b, and 17.0 and
-  60.1 m³ infiltrate back from the bottom (`seep_m3` and `infil_m3` of the ledger). The surface salt volume is still
-  growing at 7200 s (Figure 3 (d)); it is not a steady state.
+  are flooded too. In C4a, the fresh water in the upper part of the aquifer supplies all of the seepage, and no salt water
+  reaches the surface. In C4b, 0.39 m³ of salt water seeps out by 7200 s and 0.31 m³ infiltrates back from the bottom
+  (`seep_m3` and `infil_m3` of the ledger). Hss is 0.8 mm in the hollow (0.844 m deep) and less than 1e-3 mm on the flooded
+  slope. The surface salt volume is still growing at 7200 s (Figure 3 (d)); it is not a steady state.
 - D1 and D2 stay at the initial state to all digits (land Hss 1.2 m, other side 0, H 1.2 and 4.2 m).
 
-**Calculations not in Run.sh.** The following values have not been recomputed (they are the values of the cited records).
+**Calculations not in Run.sh.**
 
 - B (`Run_sea.sh`): Hg = Hgs = 0.5000 m in every land cell at 40,000 s (developer.md §47.7 and §16.6, in Japanese).
 - Without the transfer of blocked diagonal shares of the lateral groundwater flow (`f_gw_opening = 0`; the default is 1):
-  Hss/H 0.999 and a 0.02 % decrease of the salt-water volume in C2, the same digits in C3, and Hss/H 0.051 and 0.075 in C4
-  (developer.md §16.6; computed with a version older than the current code). The conductance of the aquifer along the walls
-  changes, and so does the composition of the water seeping into the hollow.
-- Values of the surface-flow rules (developer.md §114.4; with the version before the weight of the ponded salt layer entered
-  the groundwater head, when Hss/H of C4 with the defaults was 0.028 and 0.113): setting `f_advection_donor`,
-  `f_advection_bend`, `f_advection_lateral` and `f_dry_head_cap` to 3, 1, 1, 3 gives 0.026 and 0.081; changing only one
-  gives 0.023 and 0.084 with `f_advection_donor = 3`, 0.027 and 0.082 with `f_advection_lateral = 1`, 0.060 and 0.111 with
-  `f_advection_bend = 1`, 0.059 and 0.112 with `f_dry_head_cap = 3`, and the pair `f_dry_head_cap = 2`,
-  `f_advection_lateral = 0` gives 0.025 and 0.108. The salt fraction of the hollow in C4 changes much with the surface-flow
-  rules. The criteria look only at conservation and the order.
-- MPI: for C1–C4, Log.txt and the saved states at np = 1, 2, 4 are byte-identical to the serial run (developer.md §151.4),
+  the loss of the salt-water volume grows to 3.2e-5 (relative) in C2 and 4.5e-5 in C3. Hss/H of the hollow is 0.9998 in C2,
+  0.9997 in C3, 0 in C4a and 0.0009 in C4b. The conductance of the aquifer along the walls changes, and so does the depth of
+  the water in the hollow, from 0.2549 m to 0.2495 m (C2).
+- Values of the surface-flow rules: Hss/H of the hollow in C4a is 0 with every value tried. In C4b (0.0010 with the defaults)
+  it is 0.0003 with `f_scalar_flux = 0`, 0.0009 with `f_advection_donor = 3`, 0.0004 with `f_advection_lateral = 1`, 0.0010
+  with `f_advection_bend = 1` and with `f_dry_head_cap = 3`, 0.0003 with these four flow rules together, and 0.0003 with the pair
+  `f_dry_head_cap = 2`, `f_advection_lateral = 0`. The rules change this quantity by a factor of about 4, so the criteria look
+  only at conservation and the order.
+- MPI (values of the cited records): for C1–C4, Log.txt and the saved states at np = 1, 2, 4 are byte-identical to the serial run (developer.md §151.4),
   and the same holds for D1 and D2 (§47.8). For A, the restart round trip through saltwater.dat is bit-identical to an
   uninterrupted run (§47.3).
 

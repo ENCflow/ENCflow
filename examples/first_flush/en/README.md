@@ -213,10 +213,10 @@ Table 2 Share of the load caught (%, shower), and the volume needed to catch 40 
 | Place | Town | 1 mm | 2.5 mm | 5 mm | 10 mm | Volume for 40 % |
 |---|---|---:|---:|---:|---:|---:|
 | Simple formula | even | 19 | 37 | 59 | 87 | 2.8 mm |
-| Outlet | even | 15 | 32 | 55 | 86 | 3.2 mm |
-| Outlet | up | 9 | 20 | 43 | 80 | 4.7 mm |
+| Outlet | even | 15 | 32 | 55 | 86 | 3.3 mm |
+| Outlet | up | 9 | 20 | 42 | 79 | 4.7 mm |
 | Outlet | down | 25 | 43 | 64 | 90 | 2.2 mm |
-| All streets | up | 18 | 35 | 56 | 81 | 3.0 mm |
+| All streets | up | 17 | 35 | 56 | 81 | 3.0 mm |
 | Dirty streets | up | 28 | 44 | 44 | 44 | 1.9 mm |
 
 - **The simple formula is 1 to 5 percentage points higher than the outlet of the even town.** At the outlet, water from near that has become
@@ -232,9 +232,9 @@ Table 3 Runs with tanks of 2.5 mm (shower, town "up")
 
 | Place | Load to the river (kg) | Share caught (%) | Mean concentration (mg/L) | Highest concentration (mg/L) | Highest load to the river (g/s) |
 |---|---:|---:|---:|---:|---:|
-| None | 356 | — | 44 | 73 | 217 |
-| Town outlet | 284 | 20 | 42 | 56 | 215 |
-| All streets | 229 | 36 | 34 | 48 | 136 |
+| None | 356 | — | 44 | 73 | 218 |
+| Town outlet | 284 | 20 | 42 | 55 | 215 |
+| All streets | 230 | 35 | 35 | 47 | 136 |
 | Dirty streets | 201 | 44 | 30 | 73 | 114 |
 
 - **Tanks in the dirty blocks catch twice as much as a tank at the outlet**, because the weaker water of the other blocks does not enter them.
@@ -242,8 +242,8 @@ Table 3 Runs with tanks of 2.5 mm (shower, town "up")
   hold all of it, and larger ones do not go beyond 44 %.
 - **Above a volume of 3.4 mm, tanks spread over all streets catch more.** With 5 mm the shares are 56 % and 44 %.
 
-To one decimal place, the shares in the table are 20.4, 35.7 and 43.7 %. The values [read](#how-to-read-the-answer-from-the-runs) from the run
-without a tank and from the runs with tanks that never fill are 20.4, 35.4 and 43.6 %.
+To one decimal place, the shares in the table are 20.3, 35.5 and 43.7 %. The values [read](#how-to-read-the-answer-from-the-runs) from the run
+without a tank and from the runs with tanks that never fill are 20.3, 35.2 and 43.6 %.
 
 ![Concentration of the water to the river, and load per second over time](figs/river.svg)
 
@@ -251,7 +251,7 @@ without a tank and from the runs with tanks that never fill are 20.4, 35.4 and 4
   which reaches the river without passing a tank.
 - **The tank at the outlet does not lower the highest load per second**, because after it is full the dirty water from upstream flows straight
   into the river.
-- Tanks spread over all streets lower the highest concentration to 48 mg/L and the highest load per second to 136 g/s.
+- Tanks spread over all streets lower the highest concentration to 47 mg/L and the highest load per second to 136 g/s.
 
 ### The best place changes with the unevenness of the load
 
@@ -260,7 +260,7 @@ without a tank and from the runs with tanks that never fill are 20.4, 35.4 and 4
 The figure shows what happens when the load per area of the dirty blocks is changed relative to the other blocks (town "up", shower). The dotted
 lines are the ratios of the mean concentration between NILIM's areas A and C: 1.6 for SS and 4.1 for zinc.
 
-- **The dividing line is a factor of 2.7 for tanks of 2.5 mm and 1.9 for tanks of 1 mm.** Above it, tanks only in the dirty blocks catch more.
+- **The dividing line is a factor of 2.7 for tanks of 2.5 mm and 1.8 for tanks of 1 mm.** Above it, tanks only in the dirty blocks catch more.
   Below it, tanks spread over all streets catch more.
 - **The best place depends on the substance to be reduced.** With 2.5 mm, spreading over all streets is better for the factor of 1.6 of SS (35 %
   against 25 %), and the dirty blocks are better for the factor of 4.1 of zinc (35 % against 44 %).
@@ -273,7 +273,7 @@ Table 4 All rain on the roofs soaks into the ground (shower, town "up", tank of 
 | Roof water | Runoff (mm) | Peak discharge (m³/s) | Load to the river without a tank (kg) | Share caught (%) | Load to the river with the tank (kg) |
 |---|---:|---:|---:|---:|---:|
 | Drained to the ditches | 13.5 | 3.9 | 356 | 20 | 284 |
-| Soaks in | 7.8 | 2.2 | 304 | 34 | 201 |
+| Soaks in | 7.8 | 2.2 | 304 | 34 | 202 |
 
 - **The roofs cover 30 % of the town but hold only 14 % of the load.** When this weak water stays out of the ditches, more concentrated water
   enters the same tank.
@@ -289,7 +289,7 @@ Table 5 Share of the load caught by tanks of 2.5 mm (%, town "up")
 | Run | Outlet | Dirty streets | Simple formula (even town) |
 |---|---:|---:|---:|
 | Shower, 20 mm in 1 h (base) | 20 | 44 | 37 |
-| Small, 10 mm in 1 h | 37 | 45 | 55 |
+| Small, 10 mm in 1 h | 36 | 45 | 55 |
 | Gentle, 20 mm in 3 h | 29 | 44 | 37 |
 | Large, 50 mm in 3 h | 19 | 33 | 28 |
 | Washoff coefficient 200 /m | 27 | 43 | 52 |
@@ -297,7 +297,7 @@ Table 5 Share of the load caught by tanks of 2.5 mm (%, town "up")
 | Half the time step | 20 | 44 | 37 |
 | Grid of 3.33 m | 22 | 43 | 37 |
 
-- **The tanks in the dirty blocks catch 33 to 45 % for all storms and coefficients.** The tank at the outlet varies between 15 and 37 %.
+- **The tanks in the dirty blocks catch 33 to 45 % for all storms and coefficients.** The tank at the outlet varies between 15 and 36 %.
 - **The smaller the storm, the larger the share caught**, because the volume of the tank is a larger part of the runoff.
 - **For the same 20 mm, the tank at the outlet catches more of the gentle storm.** In the gentle storm the tank is full only after 83 minutes, and
   the water of the dirty blocks arrives more than 10 minutes before that.
@@ -305,7 +305,7 @@ Table 5 Share of the load caught by tanks of 2.5 mm (%, town "up")
   street_washoff example). 37 /m is the rate at which the SS concentration falls in the observations at 56 sites in the City of Austin
   (Richter 2014).
 - **Halving the time step changes the values by 0.2 percentage points at most.** On the grid of 3.33 m, the value for the dirty streets
-  also changes by 0.2 at most, but the tank at the outlet catches 1.4 percentage points more (2.6 for a volume of 5 mm).
+  also changes by 0.2 at most, but the tank at the outlet catches 1.5 percentage points more (2.8 for a volume of 5 mm).
 
 ## Guide for use in other towns
 

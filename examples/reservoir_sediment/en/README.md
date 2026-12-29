@@ -22,8 +22,8 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
 |---|---|---|
 | Phenomena | Advance of the gravel delta, deposition of silt, loss of capacity | Drawdown of the water level, the channel cut into the deposits, the sediment released downstream |
 | Period computed | 20 years (10 days of floods a year) | One flush (48 hours), and flushing every year (5 years) |
-| Base result | The capacity falls from 7.5 to 3.0 million m³ (40 %). The delta shoulder advances 85 m a year on average | With the gate fully open, 40 hours remove 0.58 million m³ of deposits and recover 0.36 million m³ of capacity |
-| Under other conditions | With an inflow rich in fines, the same amount of sediment reduces the capacity to 33 % | With only partial drawdown, the capacity falls by a further 0.064 million m³. With flushing every year, it exceeds the capacity without flushing from year 4 |
+| Base result | The capacity falls from 7.5 to 2.9 million m³ (39 %). The delta shoulder advances 86 m a year on average | With the gate fully open, 40 hours remove 0.53 million m³ of deposits and recover 0.31 million m³ of capacity |
+| Under other conditions | With an inflow rich in fines, the same amount of sediment reduces the capacity to 33 % | With only partial drawdown, the capacity falls by a further 0.040 million m³. With flushing every year, it exceeds the capacity without flushing from year 4 |
 | Against observations and theory | The slope of the delta top lies in the observed range and agrees with the theoretical value. The front is several times steeper than observed | The volume removed is about that of a real flushing. The channel is 0.44 times as wide as an empirical formula gives |
 
 **Contents**
@@ -45,18 +45,18 @@ Top: longitudinal profiles of the mean elevation of the valley floor after 1, 5,
 after 20 years with the observed ranges (bands) and the theoretical equilibrium slope (dashed).
 
 - **A gravel delta advances and the capacity shrinks**: the gravel builds a delta at the upstream end of the reservoir, and
-  its shoulder (the edge between the top and the front) advances from 2,540 m from the dam after 1 year to 930 m after 20
-  years. The capacity to store water falls from 7.5 to 3.0 million m³ (40 %).
+  its shoulder (the edge between the top and the front) advances from 2,540 m from the dam after 1 year to 905 m after 20
+  years. The capacity to store water falls from 7.5 to 2.9 million m³ (39 %).
 - **The finer the sediment, the more it fills the space that stores water**: with the same solids but more silt, 33 % of the
   capacity is left after 20 years. Part of the gravel deposits above the normal water level, while the silt deposits in the
   deep part of the reservoir.
 - **The river bed upstream of the reservoir rises too**: the delta top extends into the river outside the reservoir, and the
-  bed 1 km upstream of the reservoir end rises by about 0.7 m. This often-overlooked effect raises the flood levels upstream.
-- **What agrees with observations and theory, and what does not**: the slope of the delta top is 0.30 times that of the
+  bed 1 km upstream of the reservoir end rises by about 0.4 m. This often-overlooked effect raises the flood levels upstream.
+- **What agrees with observations and theory, and what does not**: the slope of the delta top is 0.29 times that of the
   original river bed. It lies in the range observed at Japanese dams (1/4-2/3 times) and nearly equals the theoretical slope
-  at which the flood just carries the incoming gravel (the equilibrium slope). The slope of the front is about 1/3, several
+  at which the flood just carries the incoming gravel (the equilibrium slope). The slope of the front is about 1/4, several
   times steeper than the observed range (1/10-1/40). The fraction of the turbidity that stays in the reservoir (trap
-  efficiency) is 0.76-0.85 times that of settling theory.
+  efficiency) is 0.71-0.80 times that of settling theory.
 
 Details: [sedimentation.md](sedimentation.md), which also covers a reservoir operated at a lower water level, the trap
 efficiency of the turbidity and a check of the grid spacing.
@@ -69,18 +69,18 @@ From the top: water level just upstream of the dam, discharge just below the dam
 (difference from the start of flushing). The dotted vertical lines mark 12 h (gate fully open) and 40 h and 46 h (gate
 starts and finishes closing).
 
-- **Full drawdown removes 0.58 million m³**: when the gate is opened down to the original river bed during a flood of 200
-  m³/s, the water level falls by 30 m, the reservoir turns back into a river, and in 40 hours the deposit decreases by 0.58
-  million m³ and 0.36 million m³ of capacity (7.9 % of that lost in 20 years) is recovered. This is about the volume of the
+- **Full drawdown removes 0.53 million m³**: when the gate is opened down to the original river bed during a flood of 200
+  m³/s, the water level falls by 30 m, the reservoir turns back into a river, and in 40 hours the deposit decreases by 0.53
+  million m³ and 0.31 million m³ of capacity (6.7 % of that lost in 20 years) is recovered. This is about the volume of the
   coordinated flushing of Dashidaira Dam on the Kurobe River in 2001 (0.59 million m³ in 39 hours).
 - **With too little drawdown, the capacity falls instead**: with the gate only partly open, the gravel eroded from the delta
-  does not pass the dam but moves into the deeper part of the reservoir. The capacity falls by 0.064 million m³, more than
+  does not pass the dam but moves into the deeper part of the reservoir. The capacity falls by 0.040 million m³, more than
   with the gate closed (0.034 million m³).
 - **The benefit of flushing every year shows in the capacity from year 4**: with one day of flushing at the start of each
-  year's floods from year 2, the capacity stays below that without flushing until year 3 and exceeds it from year 4. Even so,
-  the loss of capacity over 5 years is only about 7 % smaller than without flushing, and to stop it each flush would have to
-  remove more than three times as much. On the other hand, the bed 500 m upstream of the reservoir end no longer rises
-  (without flushing it rises by 0.73 m in 5 years).
+  year's floods from year 2, the capacity is below that without flushing in year 2, level with it in year 3 and above it from
+  year 4. Even so, the loss of capacity over 5 years is only 14 % smaller than without flushing, and to stop it each flush
+  would have to remove about three times as much. On the other hand, the bed 500 m upstream of the reservoir end no longer
+  rises (without flushing it rises by 0.50 m in 5 years).
 - **The channel is narrower than the empirical formula**: the channel that flushing cuts into the deposits is 80 m wide, 0.44
   times the 181 m of the empirical formula (Atkinson 1996). The banks in the computation collapse only when they exceed the
   angle of repose, and the valley floor (140 m wide) is itself narrower than the width of the formula.
@@ -172,9 +172,9 @@ guide from the computer this example was made on).
   predicting the front slope.
 - **The dam and the gate are terrain**: the release does not match the discharge formula of a real gate. The constraints of
   operation, such as limits on the rate of drawdown and on the discharge downstream, are not included either.
-- **The amount of gravel released downstream is only indicative**: details of the computation, such as how thin deposits are
-  treated, change the gravel that passes the dam in full-drawdown flushing between 0.11 and 0.14 million m³, and the deposit
-  below the dam between 610 and 11,100 m³. The capacity recovered by flushing comes out on the small side because of how the
+- **The deposit below the dam is only indicative**: when only the setting of the silt transport (`f_scalar_flux`) is changed,
+  the gravel that passes the dam in full-drawdown flushing (0.15 million m³) changes by only 6 %, but the deposit below the
+  dam (11,000 m³) changes by 40 %. The capacity recovered by flushing comes out on the small side because of how the
   banks of the channel collapse.
 
 The reasons and consequences are given in the [limits of part 1](sedimentation.md#what-it-cannot-do-and-the-limits-of-accuracy)
@@ -195,7 +195,7 @@ and the [limits of part 2](flushing.md#what-it-cannot-do-and-the-limits-of-accur
 
 ## References
 
-- Suetsugu, T. (2022): Current state and future issues of dam sedimentation, Suiri Kagaku (Water Science), No. 388,
+- Suetsugi, T. (2022): Current state and future issues of dam sedimentation, Suiri Kagaku (Water Science), No. 388,
   pp. 23–56 (in Japanese; the observed ranges of the delta shape, and the flushing of Dashidaira Dam).
 - Atkinson, E. (1996): The feasibility of flushing sediment from reservoirs. Report OD 137, HR Wallingford, UK (the
   empirical formula for the width of the flushing channel).

@@ -164,9 +164,9 @@ roughness ratio of the erosion depth with the kernel applied afterwards.
 | Quantity | Configuration 0 (no `wet_lw`) | Configuration l ($`\ell_w`$ = 3 m) | Ratio l / 0 | Check |
 |---|---:|---:|---:|---|
 | (1) total solids | 0.0 | −8.9e-16 m·cell | | pass |
-| (2) co-moving update | 2.2e-14 m | 1.5e-14 m | | pass |
+| (2) co-moving update | 1.9e-14 m | 2.2e-14 m | | pass |
 | (3) max $`h_s`$ | 2.42 mm | 2.42 mm | | pass |
-| grid-scale roughness $`R`$ | 4.20e-5 m² | 7.46e-6 m² | 0.178 | pass (< 0.5) |
+| grid-scale roughness $`R`$ | 4.20e-5 m² | 7.47e-6 m² | 0.178 | pass (< 0.5) |
 | largest erosion depth | 5.59 mm | 4.61 mm | 0.825 | pass (< 1) |
 | total erosion $`\sum\delta`$ | | | 1.002 | pass (0.5–2) |
 
@@ -174,7 +174,7 @@ roughness ratio of the erosion depth with the kernel applied afterwards.
   configuration l, so the crest is lower and the flanks are wider. The hole at the centre, which hardly erodes
   (1.6e-3 mm in configuration 0), is filled by the distribution from the surroundings and erodes by 1.85 mm.
 - Applying the kernel afterwards to the erosion depth of configuration 0 reproduces the erosion depth of configuration l
-  with a difference of at most 8.2e-5 m (1.8 % of the largest erosion depth of configuration l), and gives a roughness
+  with a difference of at most 8.5e-5 m (1.8 % of the largest erosion depth of configuration l), and gives a roughness
   ratio of 0.183 (Figure 2 (c), (d); a comparison drawn by Fig.py, not part of the checks).
   - The agreement is not exact because the flow changes slightly with the different erosion (the water depth differs by
     up to 4 mm), and because settling is not distributed by the kernel.

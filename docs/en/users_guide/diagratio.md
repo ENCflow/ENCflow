@@ -168,9 +168,11 @@ $`D_\perp = [(1 - d)F(\varphi) + d\sqrt2\,F(\varphi - 45°)]\,u\Delta`$
 ($`F`$ is the coefficient of four-neighbour first-order upwind and $`\varphi`$ the flow
 direction), which reproduces the table measured at $`d = 0.586`$. The largest and smallest
 values over the flow directions are 0.146–0.312 (a factor of 2.1) at 0.586, 0.167–0.269
-(1.6) at 1/3 and 0.207–0.271 (1.3) at 0.414 (panel (d)). With the default for surface
-scalars (link-wise MUSCL) this leading term vanishes, so the effect on the results of the
-shallow water flow is small.
+(1.6) at 1/3 and 0.207–0.271 (1.3) at 0.414 (panel (d)). All of them hold when the quantity is
+carried by the discharges of the water as they are. With the default for surface scalars, the
+link-wise MUSCL removes this leading term and the rearranged carrying discharge
+([the same page, §3.5](diagonal_diffusion.md#scalar-flux)) reduces the part across the flow
+further, so the effect on the results of the shallow water flow is small.
 
 <a id="processes"></a>
 
@@ -179,7 +181,7 @@ shallow water flow is small.
 | Process | Parameter | Default | Recommended | Reason |
 |---|---|---|---|---|
 | Shallow water flow | `p_diagratio` | 0.586 | 0.586 (no need to change) | In the range of the largest gravity-wave time step. The reassignment rules and the verification of all tests and examples use this value. The advantage of 1/3 (isotropy of short waves) is smaller than the phase error itself. For the comparison with 0.5, see §3.1 |
-| Distribution of bedload | `fluv_diagratio` | 0.586 | same as `p_diagratio` | Uses the reassignment table of the water as it is (a different value gives 2.41 times the bedload capacity in a one-cell-wide channel; [passage-width adjustment](passage_width.md) §7) |
+| Distribution of bedload | `fluv_diagratio` | 0.586 | same as `p_diagratio` | Used for the distribution with `fluv_route = 0` and for the direction corrections of the default 1. It uses the reassignment table of the water as it is, so a value different from `p_diagratio` makes the splits disagree (with `fluv_route = 0`, the value 0 gives 2.41 times the bedload capacity in a one-cell-wide channel; [passage-width adjustment](passage_width.md) §7) |
 | Bed sliding | `bs_diagratio` | 0.5858 | same as `p_diagratio` | The same "projected velocity × passage width" distribution as the ENC core. 0 is for comparison with analytical solutions |
 | Hillslope creep | `creep_diagratio` | 1/3 | 1/3 | A pure diffusion process, so isotropy is the criterion. With reassignment next to walls. The earlier default is 0 (four-neighbour 5-point) |
 | Curvature of dry hillslope erosion | `spl_diagratio` | 1/3 | 1/3 | The curvature is the local value of a Laplacian, so isotropy is the criterion. The earlier default is 0 (5-point) |

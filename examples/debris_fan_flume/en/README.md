@@ -101,6 +101,11 @@ material (the five classes of the runs and the mean grain size used in the singl
 - **Mixed grain sizes**: five classes of 0.17, 0.55, 1.4, 4.5 and 8.0 mm (fractions 0.18, 0.17, 0.22, 0.25,
   0.18; mean 3.0 mm), exchange-layer thickness 8 mm. Bed load uses the Ashida–Michiue formula with the
   modified Egiazaroff hiding function.
+- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
+  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
+  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)). With the
+  default 1, the largest discharge at the outlet of `form` goes from 3.22 to 2.93 L/s and the deposit on the board
+  from 21.1 to 20.4 L; the length and the half-width of the fan do not change (85 and 50 cm).
 - **Erosion stage**: the state at the end of the formation stage is the initial condition
   (`f_state_restore = 2`). The bed-load-only cases restore it into a configuration without debris flow; the
   solids left in the flow are then deposited on the bed in place with their composition.

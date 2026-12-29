@@ -280,6 +280,11 @@ inflow volume is not preserved in that cell's budget.
   initialisation with an error). The level of a sea cell is forced by the
   tide ([tide](tide.md)), so place stage cells on the "solved" cells on
   the land side.
+- **In runs with a moving bed (`f_fluvial = 1`), do not place the stage cells next to a free-outflow
+  [edge boundary](#edge-boundaries-list_bound_edge).** The water added to keep the level leaves across the edge all the time and takes
+  sediment with it, so the bed of the stage cells is scoured deeply, and the water level upstream can fall as well (the breach along a
+  river in the test case [breachflow](../../../test/breachflow/en/README.md#limits)). Keep the stage cells away from the edge, or
+  set the thickness of their mobile layer (`sd0`, `fn_sd`) to 0.
 - A large level difference between prescribed cells and their
   surroundings produces a local dam-break flow. If the initial Cn_max
   is large, review dt.
@@ -546,6 +551,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   Results near the inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow
   segment
   ([segment inflow](#segment-inflow-list_bound_inflow)).
+- **A strong internal source in a single cell sends jets along the grid axes**: the water does not spread in a circle but
+  gathers in the four axis directions. In a trial on a flat bed with a depth of 2 m and n = 0.03, with 50 m³/s put into one
+  cell of 10 m for 10 minutes, the velocity ten cells away from the source was 0.23 m/s along the axes and 0.03 m/s or less
+  in the other directions (0.04 m/s if the water spread in a circle). With the source spread over 3 × 3 cells it was
+  0.03 m/s in every direction. Even with a single cell, the water spread almost in a circle when the discharge was 5 m³/s or
+  the roughness was n = 0.1. Spread a strong source over 3 × 3 cells or more.
 - **In a channel whose banks are walls, the velocity downstream of a segment inflow is uneven across the channel**: the
   inflow faces of the cells at the wall corners close and their share of the water goes to the inner cells. Friction evens
   it out over 1 to 2 times the length $`h^{4/3}/(2 g n^2)`$ ($`h`$ is the depth and $`n`$ Manning's roughness). In a trial

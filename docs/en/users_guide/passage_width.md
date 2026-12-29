@@ -745,23 +745,26 @@ conveyance.
   [debris_fan](../../../examples/debris_fan/en/README.md) (valley floor 30 m
   wide, wall slope 0.7) is computed with 0, the sediment reaching the fan is
   smaller than in the computation with 3 by 4 % on the 2.5 m grid (floor
-  12 cells wide), 7 to 9 % at 5 m (6 cells), 10 to 11 % at 10 m (3 cells) and
-  30 % at 20 m (1.5 cells), the arrival at the fan apex is later by 0.4 s,
-  0.4 to 2.5 s, 2 to 8 s and 12 to 28 s, and at 40 m (a grid coarser than the
+  12 cells wide), 8 to 11 % at 5 m (6 cells), 9 to 11 % at 10 m (3 cells) and
+  30 % at 20 m (1.5 cells), the arrival at the fan apex is later by 0.5 s,
+  0.4 to 2.5 s, 3 to 8 s and 12 to 28 s, and at 40 m (a grid coarser than the
   valley floor) the debris flow cannot run down the valley. With 3, the
   sediment reaching the fan is within ±3 % of the 2.5 m value on grids of 10 m
   and finer. At 2.5 m the computations with 3, with 0 and with 4 neighbours
-  agree within 3.6 % (developer.md §130.11). 3 also depends on the direction
+  agree within 4 % (developer.md §130.11). 3 also depends on the direction
   of the valley: with the valley along a grid axis, the maximum flow depth and
   the maximum speed at the valley mouth come out larger than with the valley
   along the diagonal, by 10 % on the 5 m grid and by 20 to 30 % on the 10 m
   grid (3 % in the sediment reaching the fan, and within 2 s in the arrival
   at the apex).
-- **Split of bedload**: bedload uses the reassignment table of the water as
-  it is. If `fluv_diagratio` differs from `p_diagratio`, the splits disagree
-  and the bedload capacity of a one-cell-wide channel becomes 2.41 times as
-  large. Keep `fluv_diagratio` at its default (the same value as
-  `p_diagratio`) (developer.md §89.4).
+- **Split of bedload**: by default (`fluv_route = 1`) bedload follows the water
+  discharge, so the reassignment of the water acts on the sand as well. The
+  distribution on the geometric passage widths (`fluv_route = 0`) and the
+  direction corrections of 1 use the reassignment table of the water as it is.
+  If `fluv_diagratio` differs from `p_diagratio`, these splits disagree; with
+  `fluv_route = 0` and `fluv_diagratio = 0`, the bedload capacity of a
+  one-cell-wide channel becomes 2.41 times as large. Keep `fluv_diagratio` at
+  its default (the same value as `p_diagratio`) (developer.md §89.4 and §152.10).
 - **Carrying over calibrated values**: changing the reassignment setting
   changes velocities, bed shear stress and sediment run-out. Roughness and
   sediment coefficients calibrated with another setting cannot be used as
@@ -802,9 +805,9 @@ conveyance.
   narrow opening) and look at the differences in the quantities of interest (peak discharge, arrival
   time, maximum velocity, sediment run-out). If the differences are small
   for your purpose, the defaults are fine.
-- **Computations with sediment**: the reassignment also applies to the
-  passage widths of bedload. Calibrate the bed shear stress and sediment
-  transport with the setting you will use.
+- **Computations with sediment**: changing the reassignment setting also
+  changes the distribution of bedload (§7). Calibrate the bed shear stress and
+  sediment transport with the setting you will use.
 
 ### 8.3 What 4 changes in the examples
 
@@ -825,9 +828,9 @@ method.
 | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md) | maximum force on a box in the rows of buildings (no forest, 4 rows, 8 rows) | 113 → 131, 81 → 91, 56 → 61 N | larger (measured 100, 60, 46 N) |
 | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) | maximum level, mean of the 9 points in the harbor | 7.9 → 7.3 cm | larger (measured 9.0 cm) |
 | [levee_breach](../../../examples/levee_breach/en/README.md) | peak discharge through the main breach (15 cells wide) and water into the landside; discharge through the breaches 5 cells and 1 cell wide of the supplement | 630 → 606 m³/s, 4.79 → 4.65 million m³, 138 → 127 m³/s, 34 → 26 m³/s | nothing to compare with |
-| [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | discharge into the one-cell-wide tunnel in the big flood, deposit in the reservoir and its capacity after 5 years | about 270 → about 260 m³/s, 0.28 → 0.32 million m³, 90 → 89 % | nothing to compare with |
-| [timberyard](../../../examples/timberyard/en/README.md) | largest volume of timber in the town behind a tide wall with open gates | 34,158 → 32,041 m³ | nothing to compare with |
-| [tsunami_town](../../../examples/tsunami_town/en/README.md) | debris deposited in the town behind a seawall with openings | 41,566 → 40,449 m³ | nothing to compare with |
+| [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | discharge into the one-cell-wide tunnel in the big flood, deposit in the reservoir and its capacity after 5 years | about 275 → about 260 m³/s, 0.27 → 0.31 million m³, 90 → 89 % | nothing to compare with |
+| [timberyard](../../../examples/timberyard/en/README.md) | largest volume of timber in the town behind a tide wall with open gates | 34,244 → 32,137 m³ | nothing to compare with |
+| [tsunami_town](../../../examples/tsunami_town/en/README.md) | debris deposited in the town behind a seawall with openings | 41,140 → 40,031 m³ | nothing to compare with |
 | the terrain of [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | level just upstream of the dam when 200 m³/s passes through the fully open gate, 2 cells wide (steady trial with water only) | 102.00 → 102.20 m | nothing to compare with |
 
 - **For steady openings and right-angled junctions**, 4 comes closer to the solution on a fine grid or of another method. Use 4

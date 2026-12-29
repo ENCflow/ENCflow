@@ -452,15 +452,15 @@ in Part I of the user's guide.
 <a id="uc-spill"></a>**Arrival time and concentration of a substance spilled into a river (effect on an intake)**
 - Give the amount and the duration with the point-source time series wq_pt_series and read the probe at the intake. The
   arrival time is the volume of water divided by the discharge, so first fit the roughness n to the discharge and the depth.
-  The substance stays on the side where it entered. Keep the cells within 50 n times the depth (coarser grids remove the
-  difference between the banks; the spill_intake example). Straightening a gently curving river saves cells (the
-  missouri_dye example).
+  The substance stays on the side where it entered. Give the mixing across the river with wq_disp_t and keep the cells within
+  100 n times the depth (the spill_intake example). Straightening a gently curving river saves cells (the missouri_dye
+  example).
 - The concentration is proportional to the amount released. While the amount is unknown, compute 1 kg and multiply later
   (except in runs with the solubility wq_csat). As long as the flow does not change, the results of a release of 1 hour,
   shifted by 1 hour each and added up, give the concentration of a long one.
 - For the peak and the passage time of a substance that entered in a short time, turn on the
-  [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, a fine grid gives too high
-  a peak and too short a passage (the canal_tracer example). In catchment runs that represent the river with one cell across,
+  [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, the peak is too high
+  and the passage too short (the canal_tracer example). In catchment runs that represent the river with one cell across,
   give the values of natural rivers (40–800). The arrival time, the mixing distance and the fall of the peak can also be
   estimated by hand ([primer on advection and dispersion](advection_dispersion.md#peak), section 7).
 
@@ -590,8 +590,8 @@ in Part I of the user's guide.
   agree with the solution of Jacob and Ferris, and the effective coast lies at the centre of the sea cell.
 - Groundwater is a single unconfined layer, so the far-reaching response through the elastic storage of confined aquifers
   and the rise of the mean water table due to a sloping beach are not represented.
-- Instead of the tide of the sea, groundwater levels observed in a well can be given to stage cells, and only the landward side
-  of them computed (the fresh and salt water layers are not needed; example subsurface_dam).
+- If salt water is not separated, the sea level, or the groundwater level observed in a well, can be given to stage cells instead
+  (the fresh and salt water layers are not needed; example subsurface_dam). In a thick aquifer the lag can come out too long.
 
 <a id="uc-subsurface-dam"></a>**Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)**
 - A wall that lets no water through can be represented by setting the soil depth fn_sd of the wall column to "ground − crest".
@@ -674,7 +674,7 @@ in Part I of the user's guide.
   the ground of its cells with prescribed bed motion (fn_bedmotion), continuing from the saved sedimentation state with
   f_state_restore = 2. Make the spillway crest two cells or more (with one cell the overflow is too large; if two cells are
   not possible, f_overfall = 1; [Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)). How it works: [primer](river_sediment.md).
-- Gravel as bed load f_fluvial (fluv_route = 1, fluv_stepcap = 1), silt as suspended load f_suspend with f_bedfines,
+- Gravel as bed load f_fluvial (fluv_slope = 1, fluv_stepcap = 1), silt as suspended load f_suspend with f_bedfines,
   decades with morfac.
 - The delta front is set by the angle of repose and is steeper than observed. Plunging turbid water (density currents)
   and stratification are not represented ([plunging turbid water in reservoirs](#uc-density-current)). Sorting by grain
@@ -708,9 +708,10 @@ in Part I of the user's guide.
 | [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | [test/driftwood](../../../test/driftwood/en/README.md) |
 | [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
-| [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
+| [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Drift of boxes, containers etc. (one by one)](#uc-drifting-boxes) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-bodies) | [tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
-| [Drift and impact of ships and vehicles (individual objects)](#uc-floating-objects) | Not supported | — |
+| [Drifting and moored ships (one by one)](#uc-ships) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) | [moored_ship](../../../examples/moored_ship/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
+| [Drift of vehicles, and impact forces of drifting objects](#uc-floating-objects) | Not supported | — |
 
 **Key points**
 
@@ -772,9 +773,22 @@ in Part I of the user's guide.
 - Compared with a wave-basin experiment of boxes, the motion towards the shore agrees; the return with the backwash and the width of the
   sideways spreading do not ([example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
 
-<a id="uc-floating-objects"></a>**Drift and impact of ships, vehicles and other objects (individual objects)**
-- Planned (through BMI): the sample for rectangular bodies ([boxes and containers](#uc-drifting-boxes)) still needs direction-dependent
-  drag, the failure of moorings and wind for ships, and the onset of floating and the flooding of the cabin for vehicles.
+<a id="uc-ships"></a>**Drifting and moored ships (one by one)**
+- `drift_ships.py`, which extends the sample for boxes to ships, is coupled with the flow through BMI. It solves the drag and added mass,
+  which depend on the heading and the depth, the tension and parting of mooring lines, the force of the wind, and grounding. Capsizing
+  and flooding, and the reaction of fenders are not included.
+- Compute a moored ship without `--reaction` (with it, part of the force is counted twice). The tensions of the lines are not a
+  conservative estimate (0.5 to 0.9 times the measured ones in a model test;
+  [example](../../../examples/moored_ship/en/README.md#why-the-tensions-are-too-small)).
+- The destination of a drifting ship changes with a small difference in its initial position and heading. Compute many trials with
+  different starting points and coefficients (`--trials`), and map the share of the trials in which a ship passes or runs aground (`--map`).
+  On a coarse grid, the eddies and the flow along the shore come out too weak, and ships go to the wrong places (water levels do not
+  reveal this). Confirm that halving the grid does not change where they go
+  ([example](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)).
+
+<a id="uc-floating-objects"></a>**Drift of vehicles, and impact forces of drifting objects**
+- Planned (through BMI): for vehicles, the onset of floating and the buoyancy until the water enters the cabin have to be added to the
+  sample for rectangular bodies ([boxes and containers](#uc-drifting-boxes)).
 - What can be done now: arrival and deposition maps and fluid forces of driftwood and debris ([floods and debris flows with
   driftwood](#uc-driftwood), [destruction of houses and debris](#uc-building-debris)). Impact forces in post-processing.
 
@@ -783,8 +797,9 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
-| [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md) |
+| [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md) |
 | [Boxes and containers carried by a tsunami (one by one)](#uc-drifting-boxes) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-bodies) | [tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
+| [Ships moved by a tsunami and the tension of their mooring lines (one by one)](#uc-ships) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) | [moored_ship](../../../examples/moored_ship/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
 | [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Coastal-forest trees washed away by tsunamis](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |

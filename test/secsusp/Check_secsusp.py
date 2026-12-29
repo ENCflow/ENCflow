@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # secsusp 検定(developer.md §182・§183・§255)
-#   8 構成(on・ccw・off・ck・sat・cap・onf・satf)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)と、急な湾曲での
+#   8 構成(on・ccw・off・ck・sat・cap・on0・sat0)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)と、急な湾曲での
 #   二次流の飽和(sec_sat。§183)・浮遊砂の体積濃度の上限(susp_cmax。§183)を判定する。
-#     (1) 内向きの流束(on・ck・sat・onf・satf): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)
+#     (1) 内向きの流束(on・ck・sat・on0・sat0): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)
 #         (外側の領域の河床変化と浮遊砂の量の収支。輸送が保存形なので厳密)を、理論の流束
 #         Q = 2π R_b h C α_s r U(r = N* h/R_b、α_s は濃度分布の係数。sat は r に飽和の補正 f(β) を掛ける。
 #         β の α_U は計算した流速の大きさの半径方向の勾配から)の時間積分 I_th と比べ、
-#         |I_num/I_th − 1| < TOL_FLUX(R_b = 14.0・14.5・15.0 m。satf は TOL_FLUX_SATF)
-#         onf・satf は、流速が運ぶ分の流量を組み替える(f_scalar_flux = 1)ほかは on・sat と同じ
+#         |I_num/I_th − 1| < TOL_FLUX(R_b = 14.0・14.5・15.0 m。sat は TOL_FLUX_SAT)
+#         on0・sat0 は、流速が運ぶ分の流量を組み替えない(f_scalar_flux = 0)ほかは on・sat と同じ
 #     (2) 対照(off): 二次流の輸送なしの |I_num| が、on の I_th の TOL_OFF 倍未満(同じ R_b)
 #     (3) 回る向き(ccw): 逆回りの ccw の I_num が on と一致する(相対 TOL_MIRROR。同じ R_b)。セルごとの
 #         鏡像の一致は見ない(流れの計算自体が、この回る流れで鏡像を相対 1e-5 程度でしか保たない)
@@ -29,12 +29,12 @@ import make_init as mi  # noqa: E402
 
 TOL_FLUX, TOL_OFF, TOL_MIRROR, TOL_MASS = 0.05, 0.03, 1.0e-5, 1.0e-10
 TOL_CAP, TOL_CAPLOC = 1.0e-6, 0.01                     # 出力は単精度(相対 6e-8 の丸め)
-TOL_FLUX_SATF = 0.06                                   # satf の許容(14.0 m の円の格子の誤差が大きい。Δx = 0.25 m では 0.4 %)
+TOL_FLUX_SAT = 0.06                                    # sat の許容(14.0 m の円の格子の誤差が大きい。Δx = 0.25 m では 0.4 %)
 RB_JUDGE = (14.0, 14.5, 15.0)                          # 判定する円の半径 (m)
 RB_ALL = tuple(13.0 + 0.5 * k for k in range(9))      # 表と図に載せる半径 13.0〜17.0 m
 K1, K2, DTF = 0, 30, 10.0                              # 積分の区間: 出力番号 0〜30(0〜300 s。10 s ごと)
-TAGS = ("on", "ccw", "off", "ck", "sat", "cap", "onf", "satf")
-SAT_TAGS = ("sat", "satf")                                    # 二次流の飽和 f(β) を使う構成
+TAGS = ("on", "ccw", "off", "ck", "sat", "cap", "on0", "sat0")
+SAT_TAGS = ("sat", "sat0")                                    # 二次流の飽和 f(β) を使う構成
 
 _jj, _ii = np.mgrid[1:mi.NY + 1, 1:mi.NX + 1]
 R = np.hypot((_ii - 0.5) * mi.DX - mi.XC, (_jj - 0.5) * mi.DX - mi.YC)
@@ -176,8 +176,8 @@ def ring_profile(tag, k=K2):
 def main():
     ok = True
     tables = {tag: dict((rb, (inum, ith)) for rb, inum, ith in flux_table(tag)) for tag in TAGS}
-    for tag in ("on", "ck", "sat", "onf", "satf"):
-        tol = TOL_FLUX_SATF if tag == "satf" else TOL_FLUX
+    for tag in ("on", "ck", "sat", "on0", "sat0"):
+        tol = TOL_FLUX_SAT if tag == "sat" else TOL_FLUX
         _, al, fs = theory_flux(tag, K2, 15.0)
         print("    %-4s α_s (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, al.min(), al.max()))
         if tag in SAT_TAGS:

@@ -13,11 +13,11 @@ The mechanisms are in "Action on sediment" of the [coastal wave field](../../../
 chapter and in §8 of the [explanation](../../../docs/en/users_guide/wavefield_models.md#8-action-on-sediment-f_wfsed).
 
 The relative differences from the assembled formulas are 4.9e-7 for the equilibrium concentration, 1.3e-7 for the bed load,
-4.9e-7 for the onshore velocity and 1.0e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
+5.7e-7 for the onshore velocity and 1.2e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
 single-precision output. The longshore transport on the 1:80 beach is 4.31e-2 m³/s (northward; 96 % is suspended load), 1.56 times
 CERC (Komar & Inman 1970). Under high waves the cross-shore transport is offshore, under low waves it is onshore offshore of the
-surf zone, and the total sediment in a closed basin is conserved to 8.3e-14 of the total. In the two
-configurations with a collapsing sand bluff the limit on the outgoing suspended load acts 368 and 218 times in all, and the suspended
+surf zone, and the total sediment in a closed basin is conserved to 5.6e-13 of the total. In the two
+configurations with a collapsing sand bluff the limit on the outgoing suspended load acts 459 and 222 times in all, and the suspended
 load does not become negative.
 
 **Contents**
@@ -324,31 +324,31 @@ in 30 min (not checked).
 
 **Figure 5** Collapsing sand bluff (bluff). (a) Initial bed level, (b) after 300 s; the dashed line is the position of the section in
 (c). (c) Section along the row j = 5. After 100 s the sand fallen from the bluff has raised the bed to near the water surface, and a cell
-4 cm deep lies next to a cell 4.0 m deep. The limit acts in such cells.
+6 cm deep lies next to a cell 4.0 m deep. The limit acts in such cells.
 
 | Configuration | Quantity | Value | Tolerance |
 |---|---|---|---|
 | base | comparison with the reference (4 files) | all digits identical | zero difference (ULP = 0, RTOL = 0) |
 | stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / model C (middle cell) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
-| stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.1e-12 | 1e-5 / 1e-10 |
+| stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.2e-12 | 1e-5 / 1e-10 |
 | bed | U / h / mean wave direction / $`q_b`$ (middle cell) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
 | bed | relative difference of the rate / direction difference / increase by the waves | 1.3e-7 / 0 rad / at least 2.24 times | 1e-5 / 1e-5 rad / > 1.5 times |
-| base | total longshore transport (bed load + suspended) | −1.5563e-3 + −4.1558e-2 = −4.3114e-2 m³/s | all rows < 0 |
+| base | total longshore transport (bed load + suspended) | −1.5563e-3 + −4.1559e-2 = −4.3115e-2 m³/s | all rows < 0 |
 | base | surf zone / maximum of $`D_b`$ / peak | i = 87–110 / i = 98 / i = 96 | peak in the surf zone |
 | base | maximum offshore (i < 82) ÷ peak | 2.66e-6 ÷ 3.75e-4 m²/s (0.71 %) | 5 % |
-| base | difference of the row totals / row difference of the bed change | 6.5e-6 / 3.5e-6 m | 1e-4 / 1e-5 m |
+| base | difference of the row totals / row difference of the bed change | 6.0e-6 / 3.7e-6 m | 1e-4 / 1e-5 m |
 | base | $`H_{rms}`$ / h / $`\alpha_b`$ at the breaker i = 90 → $`Q_{CERC}`$ / ratio | 0.835 m / 2.549 m / 8.56° → 2.7614e-2 m³/s / 1.56 | 0.2–5 |
 | base | sum of the cross-shore transport in the surf zone / max deposition and erosion | −1.26e-3 m²/s / +0.0015 m (i = 92), −0.0058 m (i = 103) | < 0 / deposition offshore |
-| closed | max bed change / conservation of the total | 0.0060 m / 8.3e-14 | > 1e-3 m / 1e-10 |
-| asym | max relative difference (872 cells) / max $`u_a`$ | 4.9e-7 / 0.0609 m/s (i = 97, h = 1.690 m) | 2e-4 / — |
+| closed | max bed change / conservation of the total | 0.0060 m / 5.6e-13 | > 1e-3 m / 1e-10 |
+| asym | max relative difference (872 cells) / max $`u_a`$ | 5.7e-7 / 0.0609 m/s (i = 97, h = 1.690 m) | 2e-4 / — |
 | storm | max $`q_x`$ in i = 21–111 | −4.12e-6 m²/s | < 0 |
 | calm | min $`q_x`$ in i = 47–90 (44 cells) (surf zone from i = 95) | 8.38e-8 m²/s | > 0 |
-| turb | difference of Wkb / of Wu (relative to the maximum) | 1.0e-5 / 1.2e-6 | 1e-4 / 1e-4 |
-| turb | max $`k_b`$ / its position / max $`D_b`$ | 1.9156e-2 m²/s² / i = 109 (h = 0.30 m) / i = 98 | shoreward |
-| turb | longshore transport / ratio to the base / row difference | −4.3937e-2 m³/s / 1.019 / 6.6e-6 | 1–1.5 / 1e-4 |
-| bluff | min $`h_s`$ / bed change / conservation of the total | 0 m / −6.42 to +4.18 m / 3.7e-15 | −1e-12 m / 10 m / 1e-10 |
-| bluff | number of times the limit acted (cells × steps) | 368 | at least 1 |
-| bluffn | min $`h_s`$ / bed change / number of times the limit acted | 0 m / −4.77 to +5.24 m / 218 | −1e-12 m / 10 m / at least 1 |
+| turb | difference of Wkb / of Wu (relative to the maximum) | 1.2e-5 / 1.4e-6 | 1e-4 / 1e-4 |
+| turb | max $`k_b`$ / its position / max $`D_b`$ | 1.9157e-2 m²/s² / i = 109 (h = 0.30 m) / i = 98 | shoreward |
+| turb | longshore transport / ratio to the base / row difference | −4.3937e-2 m³/s / 1.019 / 6.7e-6 | 1–1.5 / 1e-4 |
+| bluff | min $`h_s`$ / bed change / conservation of the total | 0 m / −6.42 to +4.29 m / 2.2e-15 | −1e-12 m / 10 m / 1e-10 |
+| bluff | number of times the limit acted (cells × steps) | 459 | at least 1 |
+| bluffn | min $`h_s`$ / bed change / number of times the limit acted | 0 m / −4.77 to +5.24 m / 222 | −1e-12 m / 10 m / at least 1 |
 
 - The 4 regression files agree with the reference in all digits, the 7 restart files are byte-identical, and the 7 invalid settings
   stop.
@@ -372,15 +372,15 @@ in 30 min (not checked).
 - The breaking turbulence raises the stirring speed by a factor of 1.100 in the cell of maximum $`k_b`$ (i = 109), 1.145 in the last
   wave cell (i = 110, h = 0.20 m) and 1.008 in the cell of maximum $`D_b`$, and increases the longshore transport by 1.9 %. The margin
   above the lower bound 1 of the ratio is small, reflecting the small effect of the turbulence.
-- In bluff without the limit, the 5 min run reaches its end, but the minimum of $`h_s`$ is −7.1e3 m and the largest bed change
-  1.4e6 m, and it fails the checks. The total is conserved to 5.8e-15 even then, so the check of conservation alone does not find this
-  breakdown. With the limit, the volume concentration still rises to 0.79 in cells whose depth falls quickly because of the fallen sand,
-  and the run ends with the warning on the number of cell updates above a volume concentration of 0.1 (194 in all).
-- bluffn without the limit stops at 94 s with a Courant number above 1. If the limit is applied only to the cells inside the grid and not
+- bluff without the limit stops at 111 s with a Courant number above 1. At that moment the minimum of $`h_s`$ is −1.1e4 m and the largest
+  bed change 3.5e5 m. The total is conserved to 7.8e-15 even then, so the check of conservation alone does not find this
+  breakdown. With the limit, the volume concentration still rises to 0.75 in cells whose depth falls quickly because of the fallen sand,
+  and the run ends with the warning on the number of cell updates above a volume concentration of 0.1 (187 in all).
+- bluffn without the limit stops at 89 s with a Courant number above 1. If the limit is applied only to the cells inside the grid and not
   to the copies beyond the sides, 2e16 m of sand enters at 120 s from the copy of a side cell that the fallen sand has left almost dry
-  (3e-37 m deep, $`h_s`$ = 0.015 m), and the largest bed change becomes 3.4e17 m. With the limit on the copies as well, $`h_s`$ is
-  at most 0.011 m (after 300 s).
-- The smallest margin to a tolerance is the row difference of the bed change (0.35 of the tolerance). The row differences are taken
+  (2e-37 m deep, $`h_s`$ = 0.015 m), and the largest bed change becomes 2.9e17 m. With the limit on the copies as well, $`h_s`$ is
+  at most 0.013 m (after 300 s).
+- The smallest margin to a tolerance is the row difference of the bed change (0.37 of the tolerance). The row differences are taken
   to come from the lateral Neumann boundary faces of the Limitations section (developer.md §90.9 records that the row differences left
   after the fix of the sediment boundary are at the level of a computation on a fixed bed; this run does not isolate the cause).
 
@@ -409,7 +409,7 @@ in 30 min (not checked).
   longshore transport on the beach is about 3 % less than with 2 (developer.md §68.41; the cause of the bias and a remedy are
   unresolved). This case runs with the default.
 - On lateral Neumann boundary faces the default combination of values of the advection term does not apply, so quantities that
-  should be uniform alongshore show tiny row differences (6.5e-6 in the row totals of longshore transport, 3.5e-6 m in the bed
+  should be uniform alongshore show tiny row differences (6.0e-6 in the row totals of longshore transport, 3.7e-6 m in the bed
   change; [advection scheme](../../../docs/en/users_guide/advection.md) §4.4).
 - The checks of this test do not use `wavefield.csv`, so the correctness of its contents (the wave ledger) is not checked (the
   comparison with the reference only checks that the values do not change).
@@ -427,8 +427,8 @@ Pass or fail is decided by the comparison with the reference (item 1), `Check_wf
 `Run.sh` (items 9 and 10). `Run_MPI.sh` compares the base with the serial reference under the same rule, runs stir, bed, closed, storm,
 calm, turb, bluff, bluffn and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed, turb,
 bluff and bluffn (Z, H, u, Hs `*9998.bil`) byte for byte with a 1-rank run of the same binary. The reference is regenerated with `./Run.sh -u` only after a human
-has checked the results (absolute rule 1 of CLAUDE.md). CI runs it on every push serially and with MPI (np = 2), and nightly
-serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
+has checked the results (absolute rule 1 of CLAUDE.md). The nightly CI runs it serially, with MPI (np = 1, 2, 4) and with a
+`-fcheck=all` build (it is not in the CI on every push, because it takes long).
 
 | File | Content |
 |---|---|

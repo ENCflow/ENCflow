@@ -68,9 +68,9 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [underground_mall/](underground_mall/) | 地上の氾濫が階段と斜路から地下街・駅・駐車場の各階へ広がる順序と、止水板の効果を見る | 内部水理構造物(カルバート・堰の係数 culv_cw・開度ルール culv_gate_rule・流量の台帳)、展開配置の領域マスク、区間流入 |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・プールの成分 wq_pool_frac・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
-| [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、運ぶ流量の組み替え f_scalar_flux、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
+| [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・川の分散 wq_disp_l・wq_disp_t)、輸送のスキーム f_scalar_scheme、運ぶ流量の組み替え f_scalar_flux、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [missouri_dye/](missouri_dye/) | 緩く曲がる川の染料の試験(ミズーリ川、1967 年)で、川幅の方向への広がりを 10 km 先まで計測と比べる | 水質 fn_wq(点源 wq_pt_cell・川の分散 wq_disp_t)、運ぶ流量の組み替え f_scalar_flux、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、川に沿ってまっすぐに伸ばした長方形の格子 |
-| [spill_intake/](spill_intake/) | 川の水質事故で、汚染が取水口に届く時刻・濃さと取水を止める時間を、岸・流量・ダムの放流を変えて比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff)、区間流入 &list_bound_inflow(流量とダムの放流)、水位規定セル &list_bound_stage(取水堰)、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
+| [spill_intake/](spill_intake/) | 川の水質事故で、汚染が取水口に届く時刻・濃さと取水を止める時間を、岸・流量・ダムの放流を変えて比べる | 水質 fn_wq(点源の時系列 wq_pt_series・川の分散 wq_disp_t)、区間流入 &list_bound_inflow(流量とダムの放流)、水位規定セル &list_bound_stage(取水堰)、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [first_flush/](first_flush/) | 市街地の初期雨水をためる量と、貯留槽の置き場所で、川へ出る汚れがどれだけ減るかを比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr の洗い出し・プールの成分 wq_pool_frac)、ため池 fn_rscap(貯留槽)、サブグリッド河道幅 fn_width(側溝と水路)、初期損失 f_icmodel = 2、測線 |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
 | [irrigation_salt/](irrigation_salt/) | 灌漑水の塩が 30 年かけて農地の土にたまる過程と、排水路・多めの灌漑の効果を、時間の圧縮で見る | 水質 fn_wq(降雨中濃度 wq_rain_conc・浸透同伴)、蒸発散 fn_evap(evap_hglim)、Green-Ampt、地下水の側方流、水位規定セル、時間の圧縮 |
@@ -80,7 +80,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [freshlens_lab/](freshlens_lab/) | 淡水レンズを作る室内実験(石田ら 2016)の界面の降下を計算と比べ、仮定した値の影響を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界)、地下水の側方流、Green-Ampt |
 | [freshlens_island/](freshlens_island/) | 多良間島に似せた島の淡水レンズを観測の塩淡境界と比べ、海面上昇の影響を 3 通りの島で試す | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・塩水の台帳 salt.csv)、潮位 fn_tide、地下水の側方流、Green-Ampt、再開による分岐 f_state_restore |
 | [tidal_aquifer/](tidal_aquifer/) | 沿岸帯水層に潮汐が伝わる様子と潮汐法、地下ダムの止水壁を挟む潮汐応答と内陸側に残る塩水を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・止水壁の敷居 f_salt_sill)、潮位 fn_tide、地下水の側方流、止水壁(土層厚 fn_sd)、井戸揚水 f_gwpump、再開による分岐 f_state_restore |
-| [subsurface_dam/](subsurface_dam/) | 沖縄の地下ダムの観測と比べて、止水壁を挟む潮汐の伝わり方から、壁の漏れをどこまで読めるかを調べる | 地下水の薄い止水壁 f_gwwall(漏水係数・天端)、地下水の側方流 f_gwlateral、水位規定セル &list_bound_stage(観測の水位)、初期の飽和度 gw_sat0 |
+| [subsurface_dam/](subsurface_dam/) | 沖縄の地下ダムで、海から止水壁の内陸側へ伝わる潮汐を観測と比べ、壁の漏れをどこまで読めるかを調べる | 地下水の薄い止水壁 f_gwwall(漏水係数・天端)、地下水の側方流 f_gwlateral、水位規定セル &list_bound_stage(海の潮位・観測の水位)、初期の飽和度 gw_sat0 |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
 | [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
 | [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成と湛水(前半)、越流・決壊・下流の洪水(後半)を、保存と再開で続けてつなぐ | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート、保存と再開 f_state_restore = 2 |
@@ -91,6 +91,8 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [timberyard/](timberyard/) | 高潮で貯木場の材木が流れ出し、防潮壁を越えて市街地へ入る過程(伊勢湾台風型)と、流出対策の効果を見る | 流木 fn_driftwood(水理的流失・堆積・再流動)、建物空隙率 fn_gv、潮位 fn_tide |
 | [tsunami_town/](tsunami_town/) | 津波で木造家屋が壊れ、瓦礫が内陸へ運ばれて積もり、引き波で海へ出る過程と、防潮堤かさ上げの効果を見る | 家屋破壊・瓦礫 fn_bldgdebris(浸水深判定・空隙率への帰還)、建物空隙率 fn_gv、潮位 fn_tide、流木 fn_driftwood(補足) |
 | [tsunami_debris/](tsunami_debris/) | 津波に流される箱の群れの水槽実験(Rueben ら 2014)を計算し、瓦礫と、1 個ずつ動かした箱の位置を計測と比べる | 家屋破壊・瓦礫 fn_bldgdebris(水深の判定 f_bdcrit = 1、停止 bd_wstop と再流動 bd_wfloat)、水位規定セル &list_bound_stage、砕石の空隙率 fn_gv と抵抗 fn_vegdrag1、領域マスク(固定の箱)、段波の先端 f_front_velocity の感度、プローブ、BMI で箱を 1 個ずつ動かす見本 drift_bodies.py |
+| [moored_ship/](moored_ship/) | 桟橋に係留した船の模型に津波の往復流を当てる実験(米山ら 2010)で、船の動きと綱の張力を計測と比べる | BMI で船を 1 隻ずつ動かす見本 drift_ships.py(向きと水深で変わる力・係留索・杭の桟橋・綱の切断)、両端の列の湧き出し・吸い込み &list_bound_source で作る往復流、傾けた初期水位 fn_hinit |
+| [drifting_ships/](drifting_ships/) | 湾に浮かべた船の模型の群れに津波を当てる実験(許ら 2015)で、船の行き先の割合を実験と比べる | BMI で船を 1 隻ずつ動かす見本 drift_ships.py(1 回の流れに多数の船を載せる group、多数回の計算 --trials、割合の地図 --map)、瓦礫 fn_bldgdebris、造波板の流量 &list_bound_source、側壁のマスク |
 | [tsunami_fault/](tsunami_fault/) | 断層パラメータから海底変位を作って津波を起こし、静水圧・瞬時変位・非静水圧の違いと座標指定を比べる | 規定底面運動 fn_bedmotion、utils/fault2disp |
 | [tsunami_coast/](tsunami_coast/) | 断層運動による沿岸の沈降・隆起と沖からの津波の到達の時間差が、沈降した湾奥平野の浸水をどう変えるかを見る | 規定底面運動 fn_bedmotion |
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
@@ -108,7 +110,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [meander/](meander/) | 氾濫原の正弦波状の河道が蛇行を発達させる過程。外岸の後退、内岸砂州の成長・定着と氾濫原化を見る | 掃流砂の方向補正 fluv_slope・f_secflow、側岸侵食 f_berode、安息角崩落 f_repose、定着 f_fixation、給砂 |
 | [meander_cutoff/](meander_cutoff/) | 蛇行ループが出水で陸を越える流れや河岸の後退だけで短絡し、旧河道が滞水域になって埋まり始める過程を見る | 同上 + 崩落土塊 f_rockfall、区間流入の時系列 |
 | [delta/](delta/) | 給砂河川が海盆に作る河口デルタ。砂泥比・出水と植生・波・潮汐を一つずつ加え、型ごとに要る機構と形の違いを見る | 容量給砂 fluv_bcfeed、浮遊泥 f_bedfines、定着 f_fixation、沿岸漂砂 fn_wave、波浪場 fn_wavefield、潮位 fn_tide |
-| [reservoir_sediment/](reservoir_sediment/) | ダム貯水池の 20 年の堆砂(デルタの前進・容量の減り方)と、ゲートを開けた排砂・毎年の排砂で保てる容量を見る | 掃流砂 f_fluvial(fluv_route・fluv_stepcap)+ 浮遊土砂 f_suspend・f_bedfines、安息角崩落 f_repose、地形の時間の倍率 morfac、規定底面運動のゲート fn_bedmotion、保存と再開 f_state_restore = 2 |
+| [reservoir_sediment/](reservoir_sediment/) | ダム貯水池の 20 年の堆砂(デルタの前進・容量の減り方)と、ゲートを開けた排砂・毎年の排砂で保てる容量を見る | 掃流砂 f_fluvial(fluv_slope・fluv_stepcap)+ 浮遊土砂 f_suspend・f_bedfines、安息角崩落 f_repose、地形の時間の倍率 morfac、規定底面運動のゲート fn_bedmotion、保存と再開 f_state_restore = 2 |
 | [sediment_bypass/](sediment_bypass/) | 土砂バイパストンネルで池の堆砂がどれだけ減るかを、トンネルの容量を超える大出水の有無で比べる | 掃流砂 f_fluvial + 浮遊土砂 f_suspend・f_bedfines、分派堰とトンネル(地形の溝)、地形の時間の倍率 morfac、流量と給砂の時系列 fn_inflow_val・fn_inflow_qb |
 | [badland/](badland/) | 台地と急崖への降雨で谷が刻まれるバッドランドの形成。谷の自己形成と谷間隔の選択則、鋭い稜線の発達を見る | 乾式斜面侵食 f_splash(spl_lc・spl_zbase) |
 | [badland_storm/](badland_storm/) | 浸透能が低く豪雨時だけ表面流が現れる崖で、乾式侵食が止まるか、ガリー網に変わるかを見る(badland の対照) | f_splash + f_wash・f_suspend、Green-Ampt、降雨時系列 |
@@ -160,6 +162,8 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波 → 幹のまわりの乱れによる林床の侵食 → 根の支えの減少 → 倒木 → 抵抗の減った所への流れの集中 → 倒木の広がりと流木(波の高さと、林床が掘れるかどうかで変わる): [tsunami_treeloss/](tsunami_treeloss/)。
 - 津波の段波 → 斜面の上端の樹林(根と幹の抗力)→ 林の中で遅くなる流れと林の前への反射 → 林の背後の建物に届く水深と力(水理実験の計測との比較。樹林なしでは建物の前面の噴き上がりを表せず、林の背後の水深を 2 倍以上に見積もる): [tsunami_mangrove/](tsunami_mangrove/)。
 - 津波の段波 → 平らな面に並んだ箱が浮いて流される → 奥の砕石の手前で止まる → 引き波で沖へ戻る(水槽実験の計測との比較。計算の瓦礫は水と同じ速さで動くので、岸へ向かう間は箱より早く着き、戻る間の速さは合う。BMI で箱を 1 個ずつ動かすと、岸へ向かう動きが合う): [tsunami_debris/](tsunami_debris/)。
+- 津波の引き波 → 係留された船が桟橋から離れ、綱が張る → 押し波で桟橋へ戻る(模型実験の計測との比較。綱が破断荷重を超えるかどうかはほぼ合い、張力は小さく出る。弱い綱なら切れて流される): [moored_ship/](moored_ship/)。
+- 津波 → 湾を出入りする流れ → 係留されていない船の漂流 → 沖への流出・浅い所への座礁(模型実験の計測との比較。船が座礁する浅い条件では行き先の傾向が合い、座礁しない深い条件では沖へ出る船が大きく不足する): [drifting_ships/](drifting_ships/)。
 - 波の砕波 → 岸沿いの平均水位の上がり方の違い → 溝・湾入部へ集まる沿岸方向の流れ → 離岸流 → 流れに逆らう波の高まりと砕波が離岸流を押し戻す(波と流れの結合の選び方で離岸流の速さが大きく違う。水槽実験の計測との比較): [rip_current/](rip_current/)、[rip_current_lab/](rip_current_lab/)。
 - 斜めに寄せる波の砕波 → 岸に沿う力 → 沿岸流 → 底面の摩擦との釣り合い(大型水槽の実験の計測との比較。どこまでも続く海浜として計算すると沖へ広がりすぎ、水槽の両端とポンプごと計算すると計測に近づく): [longshore_lab/](longshore_lab/)。
 - ダムの決壊 → 峡谷を抜ける急な出水 → 平野への広がり → 川に沿って下るうちに小さくなる洪水(現地の到達時刻・水位・浸水範囲の記録との比較): [teton_dam/](teton_dam/)。
@@ -190,9 +194,9 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 井戸の揚水 → 井戸のまわりの地下水位の低下が時間とともに外へ広がる → 揚水を止めると戻る(現地の揚水試験の計測との比較。試験から求めた透水係数なら、揚水の終わり(2〜18 日後)の低下は合い、汲み始めの 1〜数日は小さく、戻りは遅く出る): [pumping_test/](pumping_test/)。
 - 雨 → 浸透 → 土層の側方流 → 谷の飽和域の発達・縮小 → 湧出 → 河道 → 出口の流量(等価粗度の地表流と比べる): [source_area/](source_area/)。
 - 雨 → 路面の土砂の洗い出し → 縁石沿いの流れ → 雨水桝へ入る初めの濃い濁り(実物大の街路の実験の計測との比較。係数 1 つでは総量は合うが初めの濃さが足りず、プールを 2 成分に分けると近づく。弱い雨で細砂が動きにくいことは表せない): [street_washoff/](street_washoff/)。
-- 川への物質の流入(事故・投入)→ 流れに運ばれながら広がる → 下流の到達時刻・ピークの濃度・通過時間(運河の実験の計測との比較。短い時間の流入では、川の分散を入れないとピークが格子の幅で変わる。岸から入ると同じ岸の下流で濃い): [canal_tracer/](canal_tracer/)。
+- 川への物質の流入(事故・投入)→ 流れに運ばれながら広がる → 下流の到達時刻・ピークの濃度・通過時間(運河の実験の計測との比較。短い時間の流入では、川の分散を入れないとピークが高く出すぎる。岸から入ると同じ岸の下流で濃い): [canal_tracer/](canal_tracer/)。
 - 川の 1 点に入れ続けた染料 → 流れに運ばれながら川幅の方向へ広がる → 10 km 先でも、両岸の濃度は 5 倍違う: [missouri_dye/](missouri_dye/)。
-- 工場から川への有害な物質の流れ込み → 岸に沿って流れ下る → 下流の取水口に届く(届く時刻は区間の水の量 ÷ 流量で決まり、濃さは同じ岸と対岸で 6 倍違う)→ 取水の停止と再開(止める時間は、流れ込みの長さと川岸のよどみで決まる。ダムの放流は、流れ込んでいる間は薄め、終わった後は速く流し去って、止める時間を縮める): [spill_intake/](spill_intake/)。
+- 工場から川への有害な物質の流れ込み → 岸に沿って流れ下る → 下流の取水口に届く(届く時刻は区間の水の量 ÷ 流量で決まり、濃さは同じ岸と対岸で 4 倍違う)→ 取水の停止と再開(止める時間は、流れ込みの長さと川岸のよどみで決まる。ダムの放流は、流れ込んでいる間は薄め、終わった後は速く流し去って、止める時間を縮める): [spill_intake/](spill_intake/)。
 - 夕立 → 屋根・舗装・道路の汚れの洗い出し → 側溝 → 幹線の水路 → 川へ出る初めの濃い流出 → 貯留槽(汚れの多い街区から出口までの遠さと、貯留槽の置き場所で、止まる割合が 2 倍変わる): [first_flush/](first_flush/)。
 - 雨 → 地表流と浸透 → 地下水の流れ → 湧出(基底流)→ 川の重金属の濃度(吸着の遅れ・ため池・粒子態の沈降・蒸発散で変わる): [catchment_metal/](catchment_metal/)。
 - 洪水の水位 → 川の水が河岸の帯水層へ入る → 地下水位の上昇が谷へ広がる(川の水そのものは河岸の近くだけ)→ 水位が下がると川へゆっくり戻る → 河岸の井戸が戻る水と川から引き込む水を汲む(洪水の長さ・地盤・目詰まり・谷の幅で変わる): [river_bank_storage/](river_bank_storage/)。
@@ -203,7 +207,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波の越流 → 低地の浸水 → 排水機場による排水と、地下への浸透 → 帯水層の底にたまる塩水 → 雨の涵養と海への流出による回復(排水が遅いほど多くしみ込み、井戸の揚水は塩水を井戸へ引き寄せる): [coastal_salinity_recovery/](coastal_salinity_recovery/)。
 - 雨の涵養 → 海水の上に浮かぶ淡水レンズ → 海への流出と釣り合う定常 → 海面の上昇でレンズが変わる(海岸線の後退と帯水層の底の深さで違う): [freshlens_island/](freshlens_island/)。
 - 潮汐 → 帯水層の地下水位の振動(内陸ほど振幅が減り位相が遅れる)→ 潮汐法 → 地下ダムの止水壁での反射と遮断 → 乾季の揚水で越流が止まると内陸の応答が消える(壁の欠けた所の近くでは残る)→ 塩水化した帯水層に壁を造ると天端より下の塩水が残る: [tidal_aquifer/](tidal_aquifer/)。
-- 海側の地下水位の潮汐 → 止水壁の漏れ(全体に一様・1 か所だけ)→ 内陸側の小さな振動(振幅の比は漏れの大きさ、遅れは漏れ方で変わる。沖縄の地下ダムの観測との比較。通常の壁は設計の値で観測と食い違わず、孔のある壁は一様な漏れとみなすと遅れが合わない): [subsurface_dam/](subsurface_dam/)。
+- 海の潮位 → 帯水層を伝わる潮汐(進むほど小さく、遅くなる)→ 止水壁の漏れ(全体に一様・1 か所だけ)→ 内陸側の小さな振動(沖縄の地下ダムの観測との比較。壁までの振幅は合い、遅れは合わない。通常の壁は設計の値で観測と食い違わず、穴あき管の貫く壁は、潮汐だけでは漏れの量が分からない): [subsurface_dam/](subsurface_dam/)。
 - 理論解のある降雨流出の基準問題と、格子に対する谷の向き・近傍の数の確認: [benchmark/](benchmark/)。
 - 2 次元の洪水モデルの標準のベンチマーク(窪地・障害・平らな氾濫原・谷・ダム破壊・川と氾濫原・市街地の雨と下水の溢水)を、参加モデルの結果の幅・独立に解いた解・模型実験の計測と比べる: [ea_2d_benchmark/](ea_2d_benchmark/)。
 - 斜面崩壊 → 土石流 → 扇状地の住宅地(格子の大きさ・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。

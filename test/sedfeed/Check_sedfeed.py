@@ -57,12 +57,16 @@ def read_rle_array(f, ntot):
     return out
 
 
-def load_state_z(tag):
+def load_state(tag, n):
+    """save_<構成>/state.dat の n 番目の配列(並びは h, z, hrs, hg, sd, hs。丸めのない値)"""
     with open("save_%s/state.dat" % tag, "rb") as f:
-        ntot = NX * NY
-        read_rle_array(f, ntot)
-        z = read_rle_array(f, ntot)
-    return [[z[(j - 1) * NX + (i - 1)] for i in range(1, NX + 1)] for j in range(1, NY + 1)]
+        for _ in range(n):
+            a = read_rle_array(f, NX * NY)
+    return [[a[(j - 1) * NX + (i - 1)] for i in range(1, NX + 1)] for j in range(1, NY + 1)]
+
+
+def load_state_z(tag):
+    return load_state(tag, 2)
 
 
 def load_txt(tag, name, k):
@@ -106,7 +110,8 @@ print("(4) inflow_qb ledger: (1−λ)Σ(z−z0)A = %.9f m3, ∫Qb dt × morfac =
       % (vol, fed, abs(vol / fed - 1.0), TOL_LEDGER, "PASS" if g4 else "FAIL"))
 ok = ok and g4
 
-h = load_txt("cseq", "H", 1); hs = load_txt("cseq", "Hs", 1); v = load_txt("cseq", "V", 1)
+# 水深と浮遊土砂は保存ファイルの値で比べる(Hs の出力は小数 4 桁で、0.002 m の値では丸めだけで ±2.5 % 変わる)
+h = load_state("cseq", 1); hs = load_state("cseq", 6); v = load_txt("cseq", "V", 9998)
 cc = []; ce = []
 for j in range(J1, J2 + 1):
     hh = max(h[j - 1][0], 1.0e-3)

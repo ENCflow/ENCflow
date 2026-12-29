@@ -76,6 +76,8 @@ DZMAX = float(nml('param.txt', 'fluv_dzmax'))
 DD = dd_default()
 SD_THICK = float(nml('param.txt', 'sd0'))
 SD_THIN = float(nml('param_thin.txt', 'sd0'))
+ROUTE_THICK = int(nml('param.txt', 'fluv_route'))        # 幾何の通過幅の配り方(厚い土層)
+SLOPE_THIN = int(nml('param_thin.txt', 'fluv_slope'))    # 河床勾配の補正(薄い土層。配り方は既定)
 XS = (np.arange(NX) + 0.5) * DX                      # セル中心の x
 YN = LY - (np.arange(NY) + 0.5) * DX                 # 行 j = 1..NY のセル中心の y(行 1 が北端)
 Y_S, Y_N = LY - J2 * DX, LY - (J1 - 1) * DX          # 水路の南端・北端の y
@@ -181,7 +183,7 @@ def setup():
                 ha='center', va='center', fontsize=7.5)
     F.dim(a, (0, -2.2), (LX, -2.2), T('%g m(%d セル、Δx = %g m)' % (LX, NX, DX), '%g m (%d cells, Δx = %g m)' % (LX, NX, DX)))
     F.dim(a, (LX + 2.2, Y_S), (LX + 2.2, Y_N),
-          T('水路 %g m\n(行 %d〜%d)' % (Y_N - Y_S, J1, J2), 'channel %g m\n(rows %d–%d)' % (Y_N - Y_S, J1, J2)),
+          T('水路 %g m\n(行 %d〜%d)' % (Y_N - Y_S, J1, J2), 'channel\n%g m\n(rows\n%d–%d)' % (Y_N - Y_S, J1, J2)),
           offset=(4.6, 0), fontsize=7.5)
     F.dim(a, (LX + 2.2, 0), (LX + 2.2, Y_S), '%g m' % Y_S, offset=(2.4, 0), fontsize=7.5)
     F.dim(a, (LX + 2.2, Y_N), (LX + 2.2, LY), '%g m' % (LY - Y_N), offset=(2.4, 0), fontsize=7.5)
@@ -254,21 +256,22 @@ def setup():
     d.set_xlim(0, 1)
     d.set_ylim(0, 1)
     d.set_title(T('(d) 構成', '(d) Configurations'))
-    cols = [0.0, 0.33, 0.83]
-    head = [T('ファイル', 'file'), T('土層の厚さ sd₀', 'soil depth sd₀'), T('判定の項目', 'criteria')]
-    rows = [('param.txt', T('%s(制限が働かない)' % sdname(SD_THICK), '%s (limiter never acts)' % sdname(SD_THICK)),
-             T('1〜5', '1–5')),
-            ('param_thin.txt', T('%s(制限が働く)' % sdname(SD_THIN), '%s (limiter acts)' % sdname(SD_THIN)),
-             T('1〜5', '1–5'))]
-    y = 0.88
+    cols = [0.0, 0.28, 0.57]
+    head = [T('ファイル', 'file'), T('土層の厚さ sd₀', 'soil depth sd₀'), T('掃流砂の配り方', 'distribution of the bed load')]
+    rows = [('param.txt', T('%s\n(制限が働かない)' % sdname(SD_THICK), '%s\n(limiter inactive)' % sdname(SD_THICK)),
+             T('幾何の通過幅\n(fluv_route = %d)' % ROUTE_THICK, 'geometric pass widths\n(fluv_route = %d)' % ROUTE_THICK)),
+            ('param_thin.txt', T('%s\n(制限が働く)' % sdname(SD_THIN), '%s\n(limiter active)' % sdname(SD_THIN)),
+             T('水の流量に沿う(既定)\n+ 勾配の補正(fluv_slope = %d)' % SLOPE_THIN,
+               'water discharge (default)\n+ slope term (fluv_slope = %d)' % SLOPE_THIN))]
+    y = 0.90
     for x, s in zip(cols, head):
         d.text(x, y, s, fontsize=8.5, color=F.TEXT2, va='center')
     d.plot([0, 1], [y - 0.07, y - 0.07], color=F.TEXT2, lw=0.6)
     for r in rows:
-        y -= 0.16
+        y -= 0.185
         for x, s in zip(cols, r):
             d.text(x, y, s, fontsize=8.5, color=F.TEXT, va='center')
-    F.note(d, 0, y - 0.14,
+    F.note(d, 0, y - 0.13,
            T('共通: 芦田・道上の式(d50 = %g mm、τ*c = %g、\nλ = %g、s = %g)、n = %g、fluv_dzmax = %g m。\n'
              'Δt = %g s で %g s(毎ステップの地形更新、morfac 1)。\n'
              '乾いたセルの判定水深 dd = %g m(既定)。'

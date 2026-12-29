@@ -249,17 +249,17 @@ r L from the rain in T10 (a derived quantity not printed by the check).
 | T2/T7 update interval 600 s, morfac = 2 | 1.59e-10, 1.59e-10 | 1e-9 |
 | T3 quasi-steady cover | 3.97e-4 (cover fraction at the outlet 0.1474) | 5e-3 (outlet cover fraction above 0.1) |
 | T7 pluck_mf5, pluck_mf20 | 5.60e-4, 1.11e-3 | 2e-3, 4e-3 |
-| Hump of abrasion r = 0.2, 0.5, 0.8 | incision rate 4.45e-6, 5.48e-7, 1.29e-4; cover fraction 5.69e-6, 2.36e-5, 4.56e-5 | 5e-3 |
+| Hump of abrasion r = 0.2, 0.5, 0.8 | incision rate 4.37e-6, 5.50e-7, 1.28e-4; cover fraction 5.69e-6, 2.36e-5, 4.54e-5 | 5e-3 |
 | Hump of abrasion r = 1.2 (full cover) | incision rate 0.013 times the top of the hump | below 0.05 times |
 | T8 steadiness, local balance, trend | 4.35e-3, 2.54e-3, 1.62e-3 | 0.02 |
 | T8 slope | 2.17e-2 (S = 0.00768–0.00861, quasi-analytical 0.00785–0.00879) | 0.05 |
 | T11 steadiness (r02, r05, r08, r05a) | 3.18e-6, 2.23e-5, 3.18e-5, 3.18e-6 | 0.02 |
 | T11 slope | 1.45e-2, 8.15e-3, 5.27e-3, 7.69e-3 | 0.05 |
-| T11 sediment budget | 1.1e-10, 4.5e-10, 6.8e-11, 2.7e-11 | 1e-8 |
-| T4-1 all solids | Σ(z − z0)A = −0.2360669359 m³, ledger abraded volume 0.2360669360 m³ (relative 3.0e-10) | 1e-7 |
-| T4-2, T4-3 mobile layer, cumulative incision | Σ(sd − sd0)A = 0.6935254863 m³ vs plucked 0.6935254860 m³ (4.0e-10); ΣRi A = 0.9295924222 m³ vs plucked + abraded 0.9295924220 m³ (2.2e-10) | 1e-7 |
-| T4-4 activity | plucked 0.694 m³, abraded 0.236 m³, largest absolute z − z0 5.19 mm | above 1e-3 m³ and 0.1 mm |
-| T4-5 rows with multiplier 0 | Ri = 0 (including the band interface j = 51; the largest Ri is 1.78 mm with multiplier 1 and 0.89 mm with 0.5) | 0 |
+| T11 sediment budget | 1.1e-10, 2.4e-10, 3.2e-10, 4.7e-10 | 1e-8 |
+| T4-1 all solids | Σ(z − z0)A = −0.2358348112 m³, ledger abraded volume 0.2358348110 m³ (relative 7.0e-10) | 1e-7 |
+| T4-2, T4-3 mobile layer, cumulative incision | Σ(sd − sd0)A = 0.6926243416 m³ vs plucked 0.6926243420 m³ (6.1e-10); ΣRi A = 0.9284591527 m³ vs plucked + abraded 0.9284591530 m³ (2.7e-10) | 1e-7 |
+| T4-4 activity | plucked 0.693 m³, abraded 0.236 m³, largest absolute z − z0 5.21 mm | above 1e-3 m³ and 0.1 mm |
+| T4-5 rows with multiplier 0 | Ri = 0 (including the band interface j = 51; the largest Ri is 1.78 mm with multiplier 1 and 0.90 mm with 0.5) | 0 |
 | T5 restart, zero-soil save | byte-identical for pluck and cover; cover_rt2 accepts, cover_rt2_off prints the stop message | byte identity, messages |
 | T9 od3 | middle 1.0000–1.0001, column at the wall 0.9999 | 1 ± 0.005 |
 
@@ -274,16 +274,16 @@ r L from the rain in T10 (a derived quantity not printed by the check).
   proportional to the landform time of one update (first order). In pluck_mf20 the thin-layer drainage rate × dts is 0.61, above
   the guideline 0.5 of the user's guide (on screen), but the difference is 28 % of the tolerance.
 - **Hump of abrasion.** At supply ratios f = 0.198, 0.496 and 0.792, the incision rate / β q_c is 0.159, 0.250 and 0.165 (in
-  agreement with the theory f(1 − f)). r = 1.2 gives f = 1.04 and full cover, with an incision rate of 2.96 × 10⁻⁸ m/s. The
+  agreement with the theory f(1 − f)). r = 1.2 gives f = 1.04 and full cover, with an incision rate of 2.97 × 10⁻⁸ m/s. The
   cover is thinner only in the inflow cell: for r = 0.8 it is 14.1 mm in the inflow cell and uniform at 15.7 mm from row 2
-  (derived). The cover of r = 1.2 does not become steady and keeps thickening from the inflow side: 94.8 mm in the inflow cell,
-  51.6–74.9 mm in the judged rows and 44.8 mm at the outlet (derived).
+  (derived). The cover of r = 1.2 does not become steady and keeps thickening from the inflow side: 94.7 mm in the inflow cell,
+  51.5–74.8 mm in the judged rows and 44.7 mm at the outlet (derived).
 - **Under uplift (T8, T11).** The steady slopes (rows 15–58) are 0.00902–0.00990, 0.01088–0.01169 and 0.01261–0.01338 for
   r = 0.2, 0.5 and 0.8, and 0.00998–0.01055 for r = 0.5 with abrasion. They are gentler everywhere, T8 included, than the
   quasi-analytical solutions (0.00915–0.01003, 0.01097–0.01179, 0.01267–0.01345, 0.01005–0.01063 in the same order), with the
   largest differences 2.2 %, 1.5 %, 0.82 %, 0.53 % and 0.77 % in order from T8. A larger supply steepens the slope through cover,
   and adding abrasion makes it gentler for the same supply. The profile is smooth right from below the inflow cell, with second
-  differences of at most 0.23 mm in rows 2–58 (derived). In t11_r08 the thin-layer drainage rate × dts is 0.52, slightly above the guideline 0.5 (on screen; it passes).
+  differences of at most 0.23 mm in rows 2–58 (derived). In t11_r08 the thin-layer drainage rate × dts is 0.51, slightly above the guideline 0.5 (on screen; it passes).
 - **Steep uniform flow (T9).** With the default 3 the middle V / V_eq is also 1.0000 at slopes 0.01–0.2. With 2 the ratios grow
   with the slope: 1.0136, 1.0697, 1.1406 and 1.2832 in the middle and 1.0056, 1.0293, 1.0594 and 1.1202 in the column at the wall.
   Without the dynamic reassignment, od0 (slope 0.2) gives 1.0293 in the middle, but the column at the wall drops to 0.6610 (loss
@@ -295,15 +295,17 @@ r L from the rain in T10 (a derived quantity not printed by the check).
 - **Computations outside Run.sh (records in developer.md §89.4, §89.6, §89.10).** Computing T8 with half the landform time step
   (morfac 50 → 25) changes the slope by only 1e-4, and with Δx = 0.5 m the difference from the quasi-analytical solution stays at
   2.14 %. With a T3 channel five cells wide, bed differences grow across the channel and the velocity keeps rising from 1.19 to
-  1.26 m/s without reaching a quasi-steady state. With `fluv_diagratio = 0` in the one-cell pluck the axial capacity becomes 2.41
-  times larger, and a recurrence with 2.414 times the capacity agrees to 1.1e-3 (59 % off without the factor).
+  1.26 m/s without reaching a quasi-steady state. With `fluv_route = 0`, which distributes the bedload on the geometric
+  passage widths, `fluv_diagratio = 0` in the one-cell pluck makes the axial capacity 2.41 times larger, and a recurrence with 2.414
+  times the capacity agrees to 8.6e-4 (59 % off without the factor). With the default (`fluv_route = 1`), which follows the water
+  discharge, `fluv_diagratio = 0` does not change the results (developer.md §152.10).
 
 ## Limitations
 
 - The quasi-analytical solution applies uniform-flow hydraulics to each row. In the gradually varied flow whose slope grows
   downstream the depth is shallower and the velocity faster than in uniform flow, so the steady slope is up to 2.2 % gentler than the quasi-analytical one, and the difference does not shrink with the time step or the grid spacing (developer.md §89.6, §89.10). The 5 % tolerance includes this difference.
 - The quasi-steady cover and the long profiles are checked only in the one-dimensional chain of a channel one cell wide. Bed
-  differences growing across wider channels are not tested. The combination with `fluv_diagratio` different from the water's `p_diagratio` (capacity 2.41 times larger) is not judged either.
+  differences growing across wider channels are not tested. The combination with `fluv_diagratio` different from the water's `p_diagratio` (capacity 2.41 times larger with `fluv_route = 0`) is not judged either.
 - τ_b is the Manning closure with the cell velocity. With `f_opening_dynamic = 2` set explicitly it comes out large on steep
   slopes (28 % at slope 0.2), and in sheet flow it also depends on the grid orientation (why the unit discharge at 45° is 7–9 %
   below r L is not known). Calibrate k_p and τ_c on the target grid and orientation.

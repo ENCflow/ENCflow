@@ -681,14 +681,14 @@ only of the part due to the velocity differences solved by the computation and t
 | $`S`$, losses | `wq_k20`, `wq_thalf` (decay), `wq_vs` (settling) | [Substance properties](wq.md#substance-properties) |
 | $`S`$, additions | point sources, area sources, rain, segment inflows and others | [How loads are given](wq.md#how-loads-are-given-superposable) |
 | scheme of the advection | `f_scalar_scheme` (`&list_enc`) | 1: first-order upwind, 3 (default): second order with a limiter |
-| sharing of the discharge that carries the substance | `f_scalar_flux` (`&list_enc`) | 0 (default): the discharge of the water computation, 1: rearranged onto the links along the flow, which reduces the smearing sideways |
+| sharing of the discharge that carries the substance | `f_scalar_flux` (`&list_enc`) | default: rearranged onto the links along the flow (1), which reduces the smearing sideways, 0: the discharge of the water computation |
 
 ### How the difficulties are dealt with
 
 | Difficulty of section 8 | What ENCflow does | Explanation |
 |---|---|---|
 | 1 and 2, numerical diffusion and ripples | second order with a limiter (MUSCL on each link; the limiter is van Leer's). It falls back to first-order upwind at the top of a peak, next to dry cells and at the faces of segment inflows | [Advection schemes](advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) §7 |
-| 3, oblique flow | carries the substance along links in 8 directions, the four sides and the four diagonals, and sets the face concentration along each of them. In the verification with a flow along an axis, the numerical diffusion across the flow is 0.07 times that of first-order upwind ([test/tracer](../../../test/tracer/en/README.md)). With `f_scalar_flux = 1` (default 0) it is 0 for flow along an axis and at 45° | [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md#scalar-mechanism), [Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux) |
+| 3, oblique flow | carries the substance along links in 8 directions, the four sides and the four diagonals, and sets the face concentration along each of them. The discharge that carries the substance is rearranged onto the links along the flow, so the numerical diffusion across the flow is 0 for flow along an axis and at 45° ([test/tracer](../../../test/tracer/en/README.md), [test/scalarflux](../../../test/scalarflux/en/README.md)); between these directions part of it remains | [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md#scalar-mechanism), [Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux) |
 | 4, mixing whose strength depends on the direction | represents it with weights on the 8 links and, where a negative weight is needed, limits the flux with the neighbouring differences of the concentration. No negative concentrations arise, but in places the spreading across the flow becomes larger than the given value | [Water-quality models](wq_models.md#72-what-encflow-computes) §7.2 |
 | 5, restriction of the time step | uses the same time step as the water. If `wq_diff` exceeds the stability limit, the run stops at initialization. In cells where the dispersion exceeds the limit, it is reduced to the limit with a warning | same as above |
 | 6, accounts of the water and the substance | multiplies the flow on the same links that update the depth by the face concentration. A uniform concentration stays uniform, and the mass is conserved to rounding | [Advection schemes](advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) §7 |
@@ -751,18 +751,19 @@ in the file given by `fn_wq`.
 
 The cell size is decided by the following two points.
 
-- **When the mixing across the river matters**: with the default scheme, too, a numerical diffusion across the flow of
-  about 0.02 to 0.04 times velocity × cell size remains on a square grid. It equals the mixing of a gently curving
-  river when the cell size is about $`50\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
-  [Water-quality models](wq_models.md#73-how-to-use-it) §7.3). In the example river ($`n`$ = 0.029) this is about 3 m,
-  which makes the river 10 cells wide. When the grid cannot be made that fine, `f_scalar_flux = 1` in `&list_enc`
-  reduces this numerical diffusion ([Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux)).
+- **When the mixing across the river matters**: in a river that follows neither an axis of the grid nor 45°, a numerical
+  diffusion across the flow of about 0.01 to 0.02 times velocity × cell size remains. It equals the mixing of a gently
+  curving river when the cell size is about $`100\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
+  [Water-quality models](wq_models.md#73-how-to-use-it) §7.3). In the example river ($`n`$ = 0.029) this is about 6 m.
+  The river would then be only 5 cells wide, however, and the difference between the velocities at the banks and in the
+  middle would become too small. Also divide the width into 10 cells or more (our own guide). In the example river this
+  gives 3 m.
 - **When the height of the peak of a short inflow matters**: make the duration of the inflow × the velocity at least
   10 cells (our own guide, chosen from the table of section 8). A substance that enters the example river for 10
   minutes is 600 m long, so use cells finer than 60 m.
 
 When both matter, use the finer of the two. Then, with the dispersion turned on, compare with a run of half the cell
-size to check the result. Without the dispersion, the height of the peak may not approach a definite value even when
+size to check the result. Without the dispersion, the height of the peak does not come closer to the measurement when
 the grid is refined ([Water-quality models](wq_models.md#73-how-to-use-it) §7.3).
 
 ### Seeing it in examples
@@ -775,11 +776,11 @@ forms a plume along the right bank and is not mixed over the full width even 2 k
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| Time of arrival 2 km downstream of a spill into a river ([examples/spill_intake](../../../examples/spill_intake/en/README.md#sensitivity)) | **A case with no difference.** When the mixing across the river is raised from $`0.33\,h\,u_*`$ to $`0.94\,h\,u_*`$, the mean time of arrival of the substance is 67 and 66 minutes | the time of arrival is set by the advection |
-| Concentrations at the two banks of the same river (same example) | **A case with a difference.** The same change makes the concentration at the far bank 10 times as high and lowers that at the bank of the spill to 0.6 times | how much reaches the far bank is set by the mixing across the river alone |
-| Tracer released for 1 minute into a canal ([examples/canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-the-dispersion)) | **A case with a difference.** Without the dispersion, the peaks at 0.9 to 2.7 km scatter over 0.94 to 1.75 times the measured ones, depending on the cell size. With it they lie at 0.71 to 0.97 times | the peak of a short inflow is set by the dispersion along the flow. Without it, the numerical diffusion of the grid stands in for it |
+| Time of arrival 2 km downstream of a spill into a river ([examples/spill_intake](../../../examples/spill_intake/en/README.md#sensitivity)) | **A case with no difference.** When the coefficient of the mixing across the river is raised from 0.3 to 1.0, the mean time of arrival of the substance is 68 and 66 minutes | the time of arrival is set by the advection |
+| Concentrations at the two banks of the same river (same example) | **A case with a difference.** The same change makes the concentration at the far bank 9.3 times as high and lowers that at the bank of the spill to 0.51 times | how much reaches the far bank is set by the mixing across the river alone |
+| Tracer released for 1 minute into a canal ([examples/canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-other-dispersion-and-transport)) | **A case with a difference.** Without the dispersion, the peaks at 0.9 to 2.7 km are 1.52–2.25 times the measured ones on every grid. With it they lie at 0.96–1.11 times | the peak of a short inflow is set by the dispersion along the flow. Refining the grid does not make up for leaving it out |
 | Release lasting 30 minutes in the same canal (trial calculation in [Water-quality models](wq_models.md#71-how-a-substance-spreads-in-rivers-and-lakes) §7.1) | **A case with no difference.** Leaving out the dispersion does not change the peak (1.00 times) | when the inflow is long, dispersion does not affect the height of the peak |
-| Dye in a large, gently curving river ([examples/missouri_dye](../../../examples/missouri_dye/en/README.md)) | **A case with a difference.** With $`0.15\,h\,u_*`$, the guide value for straight channels, as the mixing across the river, the width of the plume is only 0.64 times the measured one. With $`0.6\,h\,u_*`$, the guide value for gently curving rivers, it is 0.97 times | choose the coefficient by the shape of the river. The guide value of 0.6 is itself based partly on this test, however, so this is not an independent prediction |
+| Dye in a large, gently curving river ([examples/missouri_dye](../../../examples/missouri_dye/en/README.md)) | **A case with a difference.** With $`0.15\,h\,u_*`$, the guide value for straight channels, as the mixing across the river, the width of the plume is only 0.47 times the measured one. With $`0.6\,h\,u_*`$, the guide value for gently curving rivers, it is 0.89 times | choose the coefficient by the shape of the river. The guide value of 0.6 is itself based partly on this test, however, so this is not an independent prediction |
 | Shrinking salt lake ([examples/terminal_lake](../../../examples/terminal_lake/en/README.md)) | **A case with a difference.** Without the mixing, 97 % of the salt is left behind on the lake bed that has become land in year 8. With it, 1 % | in a lake with weak flow, the horizontal mixing plays the leading part |
 | Scheme of the advection ([test/tracer](../../../test/tracer/en/README.md)) | **A case with a difference.** With first-order upwind, the width of the plume 3 km downstream (standard deviation) grows from 38 m to 128 m | even without any physical mixing, the scheme alone changes the spreading |
 
@@ -787,20 +788,19 @@ forms a plume along the right bank and is not mixed over the full width even 2 k
 
 *Measurements (circles) and computations of the tracer experiment in the canal. The upper row shows the concentration
 over time, and the lower row the peaks for each cell size as ratios to the measured ones. The computation does not
-match the measurements exactly even with the dispersion; at 5.5 km the ratio is 1.47. The reasons are given in the
+match the measurements exactly even with the dispersion; at 5.5 km the ratio is 1.26. The reasons are given in the
 README of the example.*
 
 ### Limits that remain with the dispersion
 
 - **The substance is always taken to be fully mixed over the depth.** The first 100 depths or so from the point of
   entry (stage 1 of section 5) cannot be represented.
-- **The numerical diffusion does not disappear.** On the ENC grid, a substance smears sideways by the part that passes
-  through the diagonal links even when the flow follows an axis of the grid ($`0.29\,u\,\Delta y`$ with first-order
-  upwind, $`0.02`$ to $`0.04\,u\,\Delta y`$ with the default scheme;
-  [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md#scalar-mechanism)). It is also large where a
-  river one cell wide bends on the grid: in one case the peak 10 km downstream fell to 0.82 times the analytical
-  solution ([test/wqdisp](../../../test/wqdisp/en/README.md)). `f_scalar_flux = 1` reduces only the smearing sideways, not
-  the numerical diffusion along the flow (which increases in flow near 45°).
+- **The numerical diffusion does not disappear.** The numerical diffusion along the flow remains (in flow near 45° the
+  rearrangement that reduces the smearing sideways increases it). Part of the smearing sideways also remains in flow that
+  follows neither an axis of the grid nor 45°, at the water's edge and around structures
+  ([Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux)). It is large where a river one cell wide bends
+  on the grid: in one case the peak 10 km downstream fell to 0.82 times the analytical solution
+  ([test/wqdisp](../../../test/wqdisp/en/README.md)).
 - **The guide values have a range, and there is one set of values for the whole domain.** The 0.6 for gently curving
   rivers has a range of ±50 %, and the concentration at the far bank changes strongly within it. Compute both ends of
   the range and show the range of the results. A river represented by one cell across its width and its floodplain

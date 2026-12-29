@@ -7,16 +7,21 @@ sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
 . ../Scripts/mpi_env.sh "$NP"
 
-for k in uni cross; do
+for k in uni cross step para; do
     python3 "$sdir/make_init.py" z $k > z_$k.txt
     python3 "$sdir/make_init.py" sd $k > sd_$k.txt
     python3 "$sdir/make_init.py" inflow $k > inflow_$k.txt
 done
+for k in step para; do
+    python3 "$sdir/make_init.py" h $k > h_$k.txt
+    python3 "$sdir/make_init.py" bc $k > bc_$k.txt
+done
+python3 "$sdir/make_init.py" mask para > mask_para.txt
 python3 "$sdir/make_init.py" z box > z_box.txt
 python3 "$sdir/make_init.py" sd box > sd_box.txt
 python3 "$sdir/make_init.py" h box > h_box.txt
 
-CASES="uni0 uni1 cross0 cross1 box1"
+CASES="uni0 uni1 cross0 cross1 box1 step0 step1 para0 para1"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
 for c in $CASES; do

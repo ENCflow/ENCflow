@@ -277,7 +277,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - The tide travelling up a river (amplification, lag, and the shorter-period parts that grow in shallow water) compared with field stations: [examples/delaware_tide](../../../examples/delaware_tide/en/README.md).
 - Coupling tide with a conduit outfall and pumping station: [test/coastal_drain](../../../test/coastal_drain/en/README.md).
 - The tide passed into the groundwater of an aquifer (requires the sea boundary of the fresh/salt two-layer model): [test/gwtide](../../../test/gwtide/en/README.md) (comparison with the solution of Jacob and Ferris), [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (the tidal method and the tidal response across the cutoff wall of a subsurface dam).
-  The tide across a cutoff wall that leaks is computed by giving observed groundwater levels to stage cells in
+  The tide across a cutoff wall that leaks is computed by giving the sea level or observed groundwater levels to stage cells in
   [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md).
 - A town that floods because the outfall is closed and stormwater cannot leave, although the surge does not overtop the seawall: [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md).
 - Storm-surge timber transport and deposition setup: [examples/timberyard](../../../examples/timberyard/en/README.md).

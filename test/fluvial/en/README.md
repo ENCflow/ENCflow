@@ -7,7 +7,7 @@
 This case checks that the bed moves under bed load in the landform-change module (`f_fluvial = 1` in `&list_geomorph`; transport
 formula of Ashida and Michiue) and that the sediment volume is conserved to rounding in a closed domain. Under the ring wave
 spreading from a collapsing water mound placed on still water, the bed moves by up to 1.9 mm, the volume sum $`\sum(z - z_0)`$ is
-−4.0e-18 m·cell (tolerance 1e-9) and the difference in the co-moving update of bed and soil is 1.1e-14 m (tolerance 1e-10). The
+5.5e-18 m·cell (tolerance 1e-9) and the difference in the co-moving update of bed and soil is 1.1e-14 m (tolerance 1e-10). The
 same conservation is checked with hillslope creep and depth-dependent creep added. The model is described in the chapter
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial) and in §1 and §3 of the
 [notes on sediment transport](../../../docs/en/users_guide/sediment.md).
@@ -67,8 +67,9 @@ q_{b*} = 17\,\tau_*^{3/2}\left(1 - \frac{\tau_{*c}}{\tau_*}\right)\left(1 - \sqr
 q_b = q_{b*}\sqrt{s\,g\,d_{50}^3}
 ```
 
-It is 0 for $`\tau_* \le \tau_{*c}`$. The transport through edge k is $`Q_k = q_b\,(u_e/\lvert\mathbf{V}\rvert_e)\,L_k`$, the rate times
-the projection of the flow direction on the edge normal $`u_e/\lvert\mathbf{V}\rvert_e`$ and the passage width $`L_k`$.
+It is 0 for $`\tau_* \le \tau_{*c}`$. The transport through edge k is distributed along the water discharge of the edge
+$`Q_{w,k}`$ of the shallow-water solver, $`Q_k = (q_b/q_{w,e})\,Q_{w,k}`$ ($`q_{w,e}`$ is the mean of the sizes of the discharge per
+unit width of the cells on the two sides; the default of `fluv_route`).
 
 **Exner equation and volume conservation.** The bed moves with the sediment budget[^exner25].
 
@@ -110,7 +111,7 @@ about 0.39 times that of linear creep (Figure 2 (e); not judged).
 | s | Submerged specific gravity of the sediment (`fluv_sgrav`) | − |
 | $`d_{50}`$ | Representative grain size (`fluv_d50`) | m |
 | $`q_{b*}`$, $`q_b`$ | Dimensionless transport rate and transport per unit width (solid volume) | −, m²/s |
-| $`Q_k`$, $`L_k`$, $`u_e`$ | Transport through edge k, passage width, velocity component normal to the edge | m³/s, m, m/s |
+| $`Q_k`$, $`Q_{w,k}`$, $`q_{w,e}`$ | Transport and water discharge through edge k, mean of the sizes of the discharge per unit width of the cells on the two sides | m³/s, m³/s, m²/s |
 | λ | Porosity of the bed (`fluv_porosity`) | − |
 | $`\Delta t_s`$ | Landform time step (here Δt × morfac = 0.1 s) | s |
 | D, $`H_c`$ | Creep diffusivity (`creep_d`) and decay depth of depth-dependent creep (`creep_hstar`) | m²/s, m |
@@ -150,23 +151,23 @@ dashed line is 0.39 times the difference with linear creep.
 
 | Configuration | (1) volume sum (m·cell) | (2) co-update difference (m) | (3) largest change (m) |
 |---|---|---|---|
-| Bed load only | −3.987e-18 | 1.084e-14 | 1.865e-3 |
-| + creep | 7.582e-18 | n/a | 1.846e-3 |
-| + depth-dependent creep | 1.101e-17 | 1.616e-14 | 1.858e-3 |
+| Bed load only | 5.525e-18 | 1.063e-14 | 1.881e-3 |
+| + creep | 4.175e-17 | n/a | 1.862e-3 |
+| + depth-dependent creep | −1.208e-17 | 1.675e-14 | 1.874e-3 |
 | Threshold | < 1e-9 | < 1e-10 | > 1e-4 |
 
-- The volume sum is at the level of 1e-17 of the moved volume (0.408 m³ each of scour and deposition); only rounding remains.
-- The centre cell and its 4 axial neighbours do not move. Cells at r = 1.4 to 10.8 m are scoured; the deepest is 1.865 mm in the
-  diagonal cell at r = 7.07 m (the value of criterion 3), and 1.805 mm in the cell at r = 7 m on the central row (Figure 2 (b)).
+- The volume sum is at the level of 1e-17 of the moved volume (0.412 m³ each of scour and deposition); only rounding remains.
+- The centre cell and its 4 axial neighbours do not move. Cells at r = 1.4 to 10.8 m are scoured; the deepest is 1.881 mm in the
+  diagonal cell at r = 7.07 m (the value of criterion 3), and 1.825 mm in the cell at r = 7 m on the central row (Figure 2 (b)).
   Outside, at r = 11 to 33 m, sediment is deposited, at most 0.40 mm at r = 12.7 m. There is also a small deposition hump of
   0.2 mm under the wave front at t = 8 s (r ≈ 31 m, water level 0.73 m), and the bed beyond r > 33 m has not moved.
-- The pattern has fourfold symmetry; it differs from its 90° rotation and transpose by at most 4e-18 m. It deviates slightly from
-  circular symmetry: the bottom of the trough is 3 % deeper in the diagonal direction than along the axes (1.865 mm and
-  1.805 mm; a grid-orientation difference, not isolated between the discretization of the flow and that of the transport).
+- The pattern has fourfold symmetry; it differs from its 90° rotation and transpose by at most 5e-18 m. It deviates slightly from
+  circular symmetry: the bottom of the trough is 3 % deeper in the diagonal direction than along the axes (1.881 mm and
+  1.825 mm; a grid-orientation difference, not isolated between the discretization of the flow and that of the transport).
 - The bed change is below 1 % of the water depth (0.27 to 0.73 m), and the water volume (S in `result/Log.txt`) stays at
   0.5206 m to the 4 printed digits.
 - The `fluv_dzmax` cap, the supply limiter and the floor cut do not act (no warnings at the end).
-- Linear creep changes the bed by up to 2.1e-5 m (1.1 % of the largest change), depth-dependent creep by 8.4e-6 m. The ratio
+- Linear creep changes the bed by up to 2.1e-5 m (1.1 % of the largest change), depth-dependent creep by 8.5e-6 m. The ratio
   0.396 is close to the availability $`1 - e^{-10/20}`$ = 0.393 (Figure 2 (e); not judged).
 - Computation not in Run.sh (record in developer.md §19.2): a restart round trip (save → restore → save) from a state with a
   changed soil depth gives a byte-identical state.dat.

@@ -9,7 +9,7 @@
 #         テキスト出力で印字精度 1e-4)
 #     (2) 常に湿潤な河道セルの a は厳密に 0(全出力)
 #     (3) 効果: on(c_τ = 100)の砂州は出水で全セル Δz >= 0(定着セルからの
-#         流出はゼロ)、off の砂州は NMIN セル以上が Δz < −DZ_ERO
+#         流出はゼロ)、off の砂州は NMIN セル以上(72 セルの半分)が Δz < −DZ_ERO
 #     (4) リセット: weak(c_τ = 0.5, dz_reset = 0.002)の砂州で a = 0 に
 #         戻ったセルが 1 以上あり、終了時の全セルで zref − z <= dz_reset
 #         (リセットの不変条件)
@@ -17,10 +17,11 @@
 #     (6) 無効時の痕跡なし: result_off に Fx 出力がない(配列未確保)
 #     (7) 粗度(rough: c_n = 2): 出水時(1800 s)の定着砂州上の流速が on の
 #         RATIO_V 倍未満、断面流量 Σ V h dy は両構成とも Q_in に ±TOL_QSEC(セル中心の
-#         V・h による近似。既定の壁際の行の通水能補正 f_opening_dynamic = 3 で on +3.4 %)
+#         V・h による近似。既定の壁際の行の通水能補正 f_opening_dynamic = 3 で on +2.7 %)
 #     (8) 浮遊砂(susp_off / susp_on / susp_on2 / susp_on3: 出水時に濃度 0.002 で給砂):
 #         定着ありの砂州は出水で全セル正味堆積(Δz > 0)、平均 Δz が定着なしより
-#         DZ_SUSP 以上大きい(f_esform = 1・2・3 のどれも)
+#         DZ_SUSP 以上大きい(f_esform = 1・2・3 のどれも)。砂を砂州へ運ぶのは、斜めのエッジの数値の混合なので、
+#         この 4 構成は、運ぶ流量の組み替えをしないで(f_scalar_flux = 0)回す
 #     (9) 冠水減衰(decay: on + T_dec = 0.1 h = 360 s。§84.13): 出水で水没した砂州の
 #         a(1800) = a_on·exp(−(1800 − t_w)/T_dec)。a_on は on の保存値(水没時刻 t_w で
 #         凍結した値)で t_w = −T_fix ln(1 − a_on)。保存値どうしで相対 1e-3(乾湿の
@@ -29,8 +30,8 @@
 #     (10) 沈下(sub: on + 20〜21 分に全セルを同じだけ D_SUB 動かす規定底面運動。§219): 変位は定着面からの
 #         侵食ではないので、終了時の a が on と TOL_A 以内、地盤高が on + D_SUB と TOL_A 以内(全セル)。
 #         定着面が一緒に動かないと、変位が dz_reset を超えた時に、水没した砂州の a が 0 に戻って削られる
-#     (11) 横の混合の出どころ(susp_mix: susp_on + 運ぶ流量の組み替え f_scalar_flux = 1 + 自然の大きさの横の混合
-#         susp_disp_t = 0.15。§255): 砂州は削られず(Δz >= 0)、平均 Δz は定着なしより DZ_SUSP 以上大きいが、
+#     (11) 横の混合の出どころ(susp_mix: susp_on を、運ぶ流量の組み替えあり(既定)にして、自然の大きさの横の混合
+#         susp_disp_t = 0.15 を足す。§255): 砂州は削られず(Δz >= 0)、平均 Δz は定着なしより DZ_SUSP 以上大きいが、
 #         奥の 2 行には DZ_IN を超えて積もらない(susp_on の奥の堆積は、斜めのエッジの数値の混合が運んだもの)
 #   リスタート往復(rough と同じ設定の rt1 → rt2)と MPI の一致は Run.sh /
 #   Run_MPI.sh が cmp で見る
@@ -40,8 +41,8 @@ from make_init import NX, NY, J1, J2, JB1, JB2, I_RAMP, I_END, D_SUB
 
 T1, TFIX = 600.0, 0.1 * 3600.0
 DZRESET_WEAK = 0.002
-TOL_A, TOL_TXT, DZ_ERO, NMIN = 1.0e-9, 1.0e-4, 0.005, 10
-RATIO_V, TOL_QSEC, DZ_SUSP, DZ_IN, Q_IN = 0.7, 0.05, 0.02, 0.001, 1.7   # Σ V h dy はセル中心値の近似。既定の f_opening_dynamic = 3 で壁際の行の V が Manning に揃い on +3.4 %
+TOL_A, TOL_TXT, DZ_ERO, NMIN = 1.0e-9, 1.0e-4, 0.001, 36
+RATIO_V, TOL_QSEC, DZ_SUSP, DZ_IN, Q_IN = 0.7, 0.05, 0.02, 0.001, 1.7   # Σ V h dy はセル中心値の近似。既定の f_opening_dynamic = 3 で壁際の行の V が Manning に揃い on +2.7 %
 
 
 def read_rec(f):

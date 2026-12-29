@@ -1,6 +1,6 @@
 # ENCflow Nightly: フル回帰+MPI np=1,2,4+debug(-fcheck=all)+BMI 適合性+毎 push から移した実行時間の長い検定
 #                  +別の版の gfortran+OPT = fast のビルド+ほかのジョブが回さない残りの検証ケース
-#   毎 push の CI(ci.yml: 50 ケース×逐次、うち 49 ケース×np=2)を補う夜間の全数検査。ci.yml とこのワークフローで、
+#   毎 push の CI(ci.yml: 46 ケース×逐次、うち 45 ケース×np=2)を補う夜間の全数検査。ci.yml とこのワークフローで、
 #   Run.sh を持つ検証ケースのすべてを回す(tools/consistency/check.py の cicases が調べる。developer.md §10)。
 #   reference との照合は、どのジョブも完全一致(許容なし・全列)。reference は既定のビルド(make.inc の OPT = strict)の
 #   逐次の結果で、MPI・debug・別の版の gfortran の結果も、同じ reference と比べる(developer.md §9・§169)。
@@ -17,17 +17,18 @@
 #                   +漂流する物体の見本(bmi_drift)と理論値の比べ
 #     gfortran-14 : gfortran 14 の既定のビルドの逐次で reference 全 28 ケースを照合(結果が gfortran の版に
 #                   よらないことの検査。developer.md §169)
-#     fast        : OPT = fast(-Ofast)のビルドの逐次で、ci.yml の MPI のジョブと同じ 49 ケース(FAST_CASES)を回す。
+#     fast        : OPT = fast(-Ofast)のビルドの逐次で、50 ケース(FAST_CASES。ci.yml の MPI のジョブと同じ 45 ケースと、
+#                   ci.yml から夜間だけに移した wfcurrent・wfsed・gwsill・wqsalt・wqdisp)を回す。
 #                   reference との照合は Compare_ref.sh が飛ばすので、判定は Check_*.py の検定と、同じ実行ファイルの
 #                   計算どうしのバイト比較(速さを優先するビルドが検定を通り続けることの検査。developer.md §169)
 #     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
 #                   freshlens(2026-11-30)・fluvroute(2026-12-01)・bldgdebris(2026-12-05)・breachflow・gateflow
-#                   (2026-12-24)・gwwall・rectcell(2026-12-25)・obliquebore(2026-12-26)を足した 13 ケース(VERIFY_CASES)を
-#                   release 逐次で回す。Run.sh の終了コードで判定(2026-11-27。ci.yml の逐次のジョブが 30 分の制限で打ち切られていたため。
-#                   developer.md §10)
-#     verify-mpi  : そのうち 11 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
+#                   (2026-12-24)・gwwall・rectcell(2026-12-25)・obliquebore(2026-12-26)と、ci.yml から移した gwsill・wqsalt・
+#                   wqdisp(2026-12-27)を足した 16 ケース(VERIFY_CASES)を release 逐次で回す。Run.sh の終了コードで判定
+#                   (2026-11-27。ci.yml の逐次のジョブが 30 分の制限で打ち切られていたため。developer.md §10)
+#     verify-mpi  : そのうち 14 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
 #                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris・breachflow・gateflow・gwwall・rectcell・
-#                   obliquebore を足したもの)を release MPI np=2 で(ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
+#                   obliquebore・gwsill・wqsalt・wqdisp を足したもの)を release MPI np=2 で(ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
 #     rest-ref    : ほかのジョブが回さない、reference を持つ 20 ケース(REST_REF_CASES)を、既定のビルドの逐次で回して
 #                   reference と照合し、続けて MPI np=2 でも照合する(2026-12-19。developer.md §10)
 #     rest-serial : ほかのジョブが回さない検定型の 60 ケース(REST_CASES_1〜3。実行時間がそろうように
@@ -35,7 +36,7 @@
 #                   developer.md §10)
 #                   rest-ref と rest-serial のジョブにだけ numpy を入れる(判定のスクリプトに numpy を使うケースが
 #                   ある)。1 つのケースが落ちても残りのケースを回し、最後に落ちたケースを並べて不合格にする
-#   VERIFY_CASES の 13 ケース:
+#   VERIFY_CASES の 16 ケース:
 #     tjunction は、1 セル幅の T 字の合流(格子の軸に沿う合流と 45° 回した合流)の上流の水深を運動量の理論と比べる
 #     検定(定常・質量の収支・エネルギーが増えないことを判定する。合流の堰上げが岸の濡れによらないこと・理論の中での
 #     位置・格子の向きによらないことは、側方面の扱い f_advection_lateral = 1(古い値の組み合わせ)と、深くて遅い隣の
@@ -64,8 +65,9 @@
 #     厳密解と比べ、Strack のポテンシャルの傾き・一次の収束・再開の往復を判定する検定(逐次 1 スレッドで 5 分ほど。
 #     developer.md §149.3)。逐次と MPI の両方で回す(np = 2 では島が帯の境をまたぐ。Run_MPI.sh は楕円の島と再開の
 #     構成を np = 1 と分布出力・Log でバイト比較する)
-#     fluvroute は、掃流砂を浅水流の辺の水の流量に沿って配る fluv_route = 1 の検定(横断に一様な流れで従来の配分と
-#     一致・急勾配の谷で 2 セル周期の市松状の河床の振動が育たない・閉じた箱で土砂の体積の保存。developer.md §151.3)。
+#     fluvroute は、掃流砂を浅水流の辺の水の流量に沿って配る fluv_route = 1 の検定(横断に一様な流れと段のある水路で、
+#     幾何の通過幅で配る 0 と同じ量を運ぶ・まっすぐな水路の断面を保つ・急勾配の谷で 2 セル周期の市松状の河床の振動が
+#     育たない・閉じた箱で土砂の体積の保存・設定に書かなければ 1 を選ぶこと。developer.md §152.3・§152.9・§152.10)。
 #     逐次と MPI の両方で回す(np = 2 の合否は Check_fluvroute.py の判定で、逐次の state.dat とのバイト比較は同じ場所で
 #     Run.sh を先に回したときだけ)
 #     bldgdebris は、家屋の破壊と瓦礫の検定(材積の保存・破壊と堆積・列の境を越えた瓦礫の運搬と、流木との片方向の
@@ -93,6 +95,18 @@
 #     比べる検定(29 構成。逐次 1 スレッドで 5 分ほど。developer.md §252)。移流項の選択肢 f_advection_diagonal = 1 の
 #     15 構成を判定し、既定の 0 は誤差を表示する。逐次と MPI の両方で回す(MPI は判定する 15 構成だけ。np = 2 では前線が
 #     帯の境を斜めに横切り、東西に長いセルでは、辺から 3 行先のエッジまで読む所を通る。5 構成を np = 1 とバイト比較する)
+#     gwsill は、止水壁の天端より下の塩水が壁を越えないこと(淡塩2層の f_salt_sill = 1)と、既定の 0 との違いの検定
+#     (2 構成。developer.md §154)。逐次と MPI の両方で回す(np = 2 では帯の境が止水壁の前後を横切る。Run_MPI.sh は
+#     f_salt_sill = 1 の構成を np = 1 と Hg・Hgs の分布・Log でバイト比較する)
+#     wqsalt は、蒸発で濃くなる物質(塩分など)のための水質の追加(水平の混合 wq_diff・溶解度による析出と析出物の溶解
+#     wq_csat / wq_kdis・海から入る水の濃度 wq_sea_conc・初期濃度の分布 fn_wq_c0)と、可能蒸発散の時系列入力
+#     (f_evmodel = 5)を、解析解と保存則で判定する検定(16 構成。仮想壁面が混合を通さない 3 構成を含む。
+#     developer.md §145・§187)。逐次と MPI の両方で回す(Run_MPI.sh は、帯の境をまたぐ輸送のある 11 構成を np = 1 と
+#     Log.txt・wq.csv・濃度の分布でバイト比較する)
+#     wqdisp は、水質の川の分散(流れの方向 wq_disp_l・横断の方向 wq_disp_t)の検定。3 つの向きの一様流・側方 Neumann の
+#     辺・1 セル幅の川の広がりを理論と、10 km 流れ下った濃度の山を 1 次元の移流分散の解析解と比べ、濃度の範囲・台帳・
+#     大きすぎる分散の抑え・再開・誤った設定で止まることも判定する(17 の計算。developer.md §243)。逐次と MPI の両方で
+#     回す(np = 2 では帯の境が雲と川を横切る。Run_MPI.sh は全部を np = 1 とバイト比較する)
 #   手動実行は workflow_dispatch から。
 name: Nightly
 
@@ -112,13 +126,14 @@ env:
   # 毎 push の ci.yml から移した、実行時間の長い検定型のケース(reference を持たない。Run.sh・Run_MPI.sh の終了コードで
   # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel、
   # 淡水レンズの freshlens、掃流砂の配分の fluvroute、家屋破壊・瓦礫の bldgdebris、全壊した破堤口の breachflow、壁の口の
-  # gateflow、薄い止水壁の gwwall、正方形でないセルの rectcell、格子に斜めの段波の obliquebore)
-  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore
-  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore
-  # OPT = fast のビルドで回すケース(ci.yml の MPI のジョブの一覧と同じ 49 ケース。reference との照合は飛ばされ、
-  # Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、
-  # ここにも足す)
-  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqsalt wqwash wqdisp scalarflux saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo
+  # gateflow、薄い止水壁の gwwall、正方形でないセルの rectcell、格子に斜めの段波の obliquebore、ci.yml から移した
+  # 止水壁と塩水の gwsill・水質の wqsalt と wqdisp)
+  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore gwsill wqsalt wqdisp
+  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore gwsill wqsalt wqdisp
+  # OPT = fast のビルドで回す 50 ケース(ci.yml の MPI のジョブと同じ 45 ケースと、ci.yml から夜間だけに移した wfcurrent・
+  # wfsed・gwsill・wqsalt・wqdisp。reference との照合は飛ばされ、Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが
+  # 判定になる。ci.yml に検定型のケースを足したら、ここにも足す)
+  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqsalt wqwash wqdisp scalarflux saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo
   # ほかのジョブが回さない残りのケース(2026-12-19。developer.md §10)。Run.sh を持つケースがどれもいずれかのジョブで
   # 回ることは tools/consistency/check.py の cicases が調べる(新しいケースは、ほかの一覧に入れないならここに足す)。
   # REST_REF_CASES は reference を持つケースで、逐次と MPI np=2 で照合する。REST_CASES_<n> は検定型のケースで、
@@ -198,7 +213,7 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 5 ケースは普通のランナーで約 17 分、速いランナーで約 12 分(developer.md §10)
+    # 16 ケースの 4 回(Nightly #121〜#124)が 29〜32 分。遅いランナーでは約 39 分の見込み(2026-12-29。developer.md §10.1)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -222,8 +237,8 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # rectcell と obliquebore を足す前の 9 ケースで、直近の 3 回が 15〜21 分。11 ケースでは、遅いランナーで 30 分に近づくので、
-    # 制限を 60 分にした(2026-12-26。developer.md §10)
+    # 14 ケースの 4 回(Nightly #121〜#124)が 23〜39 分(2026-12-29。developer.md §10.1)。制限は 60 分(2026-12-26 に
+    # 30 分から。developer.md §10)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -248,9 +263,9 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。ランナーでは逐次と np=2 で約 53 分
-    # (Nightly #100)。制限はその約 2 倍(developer.md §10)
-    timeout-minutes: 120
+    # 手元(作業環境の 4 コア)の逐次で約 25 分のケースに MPI np=2 を足す。ランナーでは逐次と np=2 で 57〜106 分
+    # (Nightly #105〜#124 で合格した 17 回。中央値 73 分)。制限は 180 分(2026-12-29 に 120 分から。developer.md §10.1)
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
@@ -437,8 +452,9 @@ jobs:
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
     # ほかのジョブと同じ環境で回す(このジョブは reference と照合しないので、固定の理由は当たらない)
     runs-on: ubuntu-24.04
-    # ci.yml の逐次のジョブと同じ規模(普通のランナーで回帰が約 13 分。developer.md §10)
-    timeout-minutes: 30
+    # 50 ケースの 4 回(Nightly #121〜#124)が 15〜22 分、その前の 49 ケースの 15 回が 13〜27 分(中央値 19 分)。制限は 45 分
+    # (2026-12-27 に 30 分から。developer.md §10.1)
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
@@ -516,7 +532,7 @@ jobs:
           . "$HOME/bmi-venv/bin/activate"
           cd test/bmi_dam
           ./Run.sh
-      # 四角い物体の漂流の見本(bmi/python/drift_bodies.py)と理論値の比べ(developer.md §258)
+      # 四角い物体と船の漂流の見本(bmi/python/drift_bodies.py・drift_ships.py)と理論値の比べ(developer.md §258・§261)
       - name: BMI sample of drifting bodies vs theory (bmi_drift)
         run: |
           set -e

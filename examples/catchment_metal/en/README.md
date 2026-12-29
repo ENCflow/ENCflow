@@ -223,10 +223,10 @@ first, followed by the results of each step.
   analyses and bracket the result with its upper and lower values.
 - **Tanks depend on the form of the substance**:
   - Dissolved: neither the export of the whole catchment nor the amount of
-    the load of the tributary with tanks changes much (10 % less at the
+    the load of the tributary with tanks changes much (7 % less at the
     tributary outlet). The tanks store the load of floods and release it
     little by little once full, so the load is delayed and smoothed in time.
-  - Particulate: the tanks trap 97 % of the load at the tributary outlet
+  - Particulate: the tanks trap 96 % of the load at the tributary outlet
     and reduce the export of the whole catchment by a fifth. When looking
     at metals that are mainly particulate (such as lead) or at loads that
     move with sediment, tanks cannot be ignored. This result holds when the
@@ -238,7 +238,7 @@ first, followed by the results of each step.
   evapotranspiration, three quarters of the rain return to the atmosphere, the
   dry-season baseflow disappears and the main river dries up (step 6). 98 %
   of the substance stays in the ground and the export to the sea falls from
-  313 kg to 8.5 kg. With the reduction by the dryness of the soil (step 6b,
+  313 kg to 8.6 kg. With the reduction by the dryness of the soil (step 6b,
   evap_hglim 0.05 m) the drying up comes only a week later and the export to
   the sea is 40 kg. To see the amount and quality of river water in the dry
   season, evapotranspiration and the amount of soil water that limits it
@@ -255,14 +255,14 @@ farm tributary G3 and amount exported to the sea (logarithmic scale).
 
 | Step | Exported to the sea (kg; share of input) | In the ground (kg) | Surface deposits (kg; of which in tanks) | Passed G3 (kg) | Dry-season concentration near the mouth (µg/L) |
 |---|---:|---:|---:|---:|---:|
-| 1 surface water | 9.5 (1.6 %) | 594.7 | 0 | 0.8 | — (the river dries up) |
-| 2 + groundwater flow | 502.0 (82.8 %) | 102.9 | 0 | 108.0 | 10.1 |
-| 3 + sorption delay | 313.2 (51.7 %) | 292.0 | 0 | 1.0 | 7.2 |
-| 4 + tanks | 313.0 (51.6 %) | 291.9 | 0 | 0.9 | 7.3 |
-| 5 particulate + tanks | 342.5 (56.5 %) | 0 | 262.8 (98.0) | 3.0 | 5.3 |
-| 5' particulate, no tanks | 428.7 (70.7 %) | 0 | 176.6 (—) | 89.2 | 5.3 |
-| 6 + evapotranspiration (dissolved, tanks) | 8.5 (1.4 %) | 596.9 | 0 | 0.01 | — (the river dries up) |
-| 6b + reduction by dry soil | 40.0 (6.6 %) | 565.3 | 0 | 0.01 | — (dry for most of the dry season) |
+| 1 surface water | 9.6 (1.6 %) | 594.6 | 0 | 0.8 | — (the river dries up) |
+| 2 + groundwater flow | 502.0 (82.8 %) | 102.9 | 0 | 108.1 | 10.2 |
+| 3 + sorption delay | 313.2 (51.7 %) | 291.9 | 0 | 1.0 | 7.2 |
+| 4 + tanks | 313.1 (51.6 %) | 291.9 | 0 | 0.9 | 7.3 |
+| 5 particulate + tanks | 346.8 (57.2 %) | 0 | 258.6 (98.2) | 3.4 | 5.5 |
+| 5' particulate, no tanks | 432.7 (71.4 %) | 0 | 172.6 (—) | 90.7 | 5.4 |
+| 6 + evapotranspiration (dissolved, tanks) | 8.6 (1.4 %) | 596.8 | 0 | 0.01 | — (the river dries up) |
+| 6b + reduction by dry soil | 40.2 (6.6 %) | 565.2 | 0 | 0.01 | — (dry for most of the dry season) |
 
 The input is 606 kg in all eight cases (mine 389 kg, farmland 217 kg). On
 day 180, 0.9–2.1 kg is in the surface water. The table is printed by
@@ -281,7 +281,7 @@ lines are the case being compared.
 
 ![Step 1](figs/step1.png)
 
-- **98 % goes underground**: of the 606 kg put in over 180 days, 9.5 kg
+- **98 % goes underground**: of the 606 kg put in over 180 days, 9.6 kg
   (1.6 %) leaves to the sea and 595 kg (98 %) enters the ground with the
   infiltrating water and stays there. The substance from the farmland lies
   on the dry surface, dissolves in the first water of the next rain, and
@@ -308,7 +308,7 @@ lines are the case being compared.
   and 2.6 m³/s on day 180).
 - **The subsurface substance returns to the river**: of the 323 kg that
   entered the ground, 221 kg returns to the rivers with the seepage, and
-  the export to the sea rises from 9.5 kg to 502 kg (83 % of the input).
+  the export to the sea rises from 9.6 kg to 502 kg (83 % of the input).
   In the dry season the concentration near the mouth averages 10 µg/L and
   that at the outlet of the farm tributary (G3) 22 µg/L: the dry-season
   river quality is set by loads coming through the groundwater.
@@ -341,11 +341,11 @@ lines are the case being compared.
 The dashed lines are G3 of step 3 (no tanks).
 
 - **Little change for the whole catchment**: the export to the sea goes
-  from 313.2 kg to 313.0 kg, because in step 3 the substance of the
+  from 313.2 kg to 313.1 kg, because in step 3 the substance of the
   farmland stays in the soil, so little passes through the tanks in the
   first place.
 - **The load of the tributary comes later**: the amount passing the outlet
-  of the farm tributary (G3) goes from 1.01 kg to 0.94 kg, less than 10 %
+  of the farm tributary (G3) goes from 1.02 kg to 0.95 kg, less than 10 %
   lower. What changes is when it passes. Without tanks it is carried by the
   floods up to day 60, while the farmland receives the load (0.93 kg by day
   65). With tanks only 0.01 kg passes by day 65, and the rest comes out
@@ -369,20 +369,21 @@ The dashed lines are the case without tanks (step5_notank).
 
 - **The particulate form does not enter the ground**: the substance stays
   at the surface, is carried by floods and settles where the flow is slow.
-  The surface deposits on day 180 are 263 kg (177 kg without tanks).
+  The surface deposits on day 180 are 259 kg (173 kg without tanks).
 - **The tanks trap it**: the amount passing the outlet of the farm
-  tributary (G3) is 3.0 kg with the tanks against 89 kg without (97 % less),
+  tributary (G3) is 3.4 kg with the tanks against 91 kg without (96 % less),
   and 98 kg is deposited on the tank beds. The concentration peaks at G3
-  during floods drop from 20–60 µg/L to 2–10 µg/L, and the export of the
-  whole catchment to the sea falls by a fifth, from 429 kg to 342 kg.
+  during floods (from the second storm on) drop from 19–62 µg/L to
+  3–13 µg/L, and the export of the whole catchment to the sea falls by a
+  fifth, from 433 kg to 347 kg.
 - **The first floods below the mine**: in the reach where the effluent
   seeped into the bed on dry days, particulate substance remains on the
   surface and is washed out by the first three floods (concentration peaks
-  at G1 of 390–1,250 µg/L, against 100–330 µg/L for the dissolved form in
+  at G1 of 370–1,200 µg/L, against 100–320 µg/L for the dissolved form in
   step 3). Once the river flows continuously, the peaks are similar to
   those of the dissolved form (40–75 µg/L).
-- On the farmland, 105 kg stays deposited on slopes where the flood flow is
-  weak (with or without tanks).
+- On the farmland, 105 kg (107 kg without tanks) stays deposited on slopes
+  where the flood flow is weak.
 
 ### Steps 6 and 6b: + evapotranspiration — the river dries up in the dry season and the substance stays in the ground
 
@@ -421,7 +422,7 @@ of rain and 3.6 mm of mine effluent).
   only the mine effluent flows; about 2 km down T1 it has seeped into the
   bed or evaporated. At G1, 1.5 km below the mine, the discharge is
   0.014 m³/s (about 30 % of the effluent; 0.018 m³/s in 6b) and the
-  concentration is about 434 µg/L (about 431 µg/L in 6b), 13–14 % below the
+  concentration is about 429 µg/L (about 427 µg/L in 6b), 14–15 % below the
   effluent of 500 µg/L (in step 4 the baseflow dilutes it to 81 µg/L). The
   soil under the bed is full, and the river water seeps into the bed and
   seeps out again further down. The substance in the water that seeps in
@@ -430,14 +431,15 @@ of rain and 3.6 mm of mine effluent).
   slightly concentrated by evaporation).
 - **Water stays in the tanks**: the level of the three tanks falls by about
   0.4 m in the dry season, but the concentration of the substance in their
-  water is kept and rises by 15–20 % (step 6; evaporation removes only water).
-  In step 4 groundwater from upstream keeps flowing in and replacing the
-  water in the dry season, and the concentration falls by a factor of
-  1.4–3. The lowest tank never fills and does not spill, so only 0.01 kg
-  passes the outlet of the farm tributary (G3) (steps 6 and 6b; 0.94 kg in
+  water is kept and rises by 11–16 % from day 100 to day 180 (step 6;
+  evaporation removes only water). In step 4 groundwater from upstream keeps
+  flowing in and replacing the water in the dry season, and the
+  concentration falls by a factor of 2.7–3.8 over the same days. The lowest
+  tank never fills and does not spill, so only 0.01 kg passes the outlet of
+  the farm tributary (G3) (steps 6 and 6b; 0.95 kg in
   step 4).
 - **The substance stays in the ground**: the export to the sea in step 6 is
-  8.5 kg (1.4 % of the input; 313 kg in step 4) and 597 kg (98 %) remains
+  8.6 kg (1.4 % of the input; 313 kg in step 4) and 597 kg (98 %) remains
   in the ground. The infiltrated water leaves as evapotranspiration before
   groundwater flow brings it to the valleys, and only the substance stays in
   the soil. In step 6b, because the baseflow continues from the end of the

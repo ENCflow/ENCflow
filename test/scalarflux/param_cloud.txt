@@ -24,7 +24,7 @@
   f_out_h = 1
 /
 &list_enc
-  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え(0 = なし。既定)
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え(0 = なし)
   f_scalar_scheme = 1        ! 1 次風上(線形なので、広がりを理論と比べられる。既定は 3 = MUSCL)
 /
 &list_initial

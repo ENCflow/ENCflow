@@ -233,7 +233,7 @@ $`i`$ is the column number, and the cell centre is at x = i − 0.5 m. Lengths a
 
 Check (3) requires both of the following. Configurations 2–4 (eg, wet) replace the second with the downstream arrival
 $`\max_{i \ge 30} h_s > 10^{-4}`$. Configuration 5 (fluv) takes rows 1–40 as the slope and rows 41–60 as downstream, and
-lowers the second threshold to $`0.5\times10^{-3}`$ (the mobile layer is only 2 mm thick).
+lowers the second threshold to $`0.2\times10^{-3}`$ (the mobile layer is only 2 mm thick).
 
 ```math
 \min_{i \le 29}\,(z - z_0) < -10^{-3}, \qquad \max_{i \ge 30}\,(z - z_0) > 10^{-3}
@@ -298,51 +298,51 @@ regimes must be cap and stony with `f_dbimm = 0`, and with 1 channels 4–6 must
 **Figure 2** Long sections of the final states of configurations 1–4 and 8 (mean of the 20 rows; configurations 5 and
 6 are in the results table). (a) Bed change. The slope is eroded uniformly and thinly (mean over columns 1–25:
 configuration 1 −2.5 mm, 2 −1.8 mm, 3 −12.2 mm, 4 −11.2 mm, 8 −4.8 mm), and sediment deposits in column 30
-(configuration 1 +1.95 mm, 4 +2.86 mm, 8 +5.36 mm; configuration 2 −0.43 mm). Configuration 3 has a deposit of
-+21.4 mm in column 31, the first column of the flat. The grey band is the activity threshold ±1 mm. (b) Sediment in the
+(configuration 1 +1.97 mm, 4 +2.86 mm, 8 +5.38 mm; configuration 2 −0.43 mm). Configuration 3 has a deposit of
++21.5 mm in column 31, the first column of the flat. The grey band is the activity threshold ±1 mm. (b) Sediment in the
 flow. It is carried in a nearly constant amount on the slope and drops sharply past the slope break. Grey is below
 0.1 mm, the arrival threshold of configurations 2–4.
 
 ![Results: maps of bed change and mixture depth for configuration 1](figs/map.webp)
 
-**Figure 3** Configuration 1 at 30 s. (a) Bed change (red is deposition, blue is erosion). It is nearly uniform across
-the slope (the difference between rows in the same column is at most 0.19 mm), and deposition is confined to columns 30
+**Figure 3** Configuration 1 at 30 s. (a) Bed change (red is deposition, blue is erosion). It is uniform across
+the slope (the difference between rows in the same column is at most 0.005 mm), and deposition is confined to columns 30
 and 31. (b) Mixture depth h + hs. The water depth on the flat is at most 4.1 mm.
 
 ![Results: checked values of configurations 1–6, 8 relative to tolerances and thresholds](figs/ledger.webp)
 
 **Figure 4** Checked values of configurations 1–6 and 8. (a) Conservation ledgers divided by the tolerance (below 1 in
-grey passes). All are at most 4e-3. (b) Activity values divided by the threshold (above 1 in grey passes). The hollow
+grey passes). All are at most 5e-3. (b) Activity values divided by the threshold (above 1 in grey passes). The hollow
 squares are the same quantities taken on the flat alone (columns 31 and beyond); they are not judged. Configurations 1,
 2, 4 and 6 fall below 1 (configuration 5 is not drawn because its checked region is already the flat).
 
 | Configuration | (1) total solids (m·cell) | (2) co-moving update (m) | (3) min dz on the slope (m) | (3) downstream value (m) | value on the flat alone (m; not judged) | (4)–(6) |
 |---|---|---|---|---|---|---|
-| 1 | 8.837e-14 | 4.441e-14 | −2.808e-3 | max dz 1.972e-3 (column 30) | max dz 6.213e-4 | — |
-| 2 | −4.220e-13 | 3.997e-14 | −1.890e-3 | max hs 2.596e-4 (column 30) | max hs 1.291e-10 | — |
-| 3 | −8.797e-13 | 1.235e-13 | −1.414e-2 | max hs 1.162e-2 (column 30) | max hs 9.754e-4 | — |
-| 4 | 2.069e-13 | 7.727e-14 | −1.575e-2 | max hs 5.262e-4 (column 30) | max hs 5.703e-6 | (4) 8.615e-14 |
-| 5 | −1.041e-12 | 9.304e-14 | −2.000e-3 | max dz 6.443e-4 (row 41) | same (rows 41–60 are the flat) | — |
-| 6 | 1.648e-13 | 3.730e-14 | −2.747e-3 | max dz 2.123e-3 (column 30) | max dz 5.739e-4 | (4) −5.773e-14, (5) 1.355e-20 m, Σhg 1.669e-3 |
-| 8 | −8.571e-14 | 3.642e-14 | −5.106e-3 | max dz 5.386e-3 (column 30) | max dz 1.277e-3 | (4) −4.036e-12, (5) 2.711e-20 m, Σhg 4.167e-3, (6) 0.5351 |
+| 1 | −3.864e-14 | 3.730e-14 | −2.809e-3 | max dz 1.975e-3 (column 30) | max dz 4.349e-4 | — |
+| 2 | −7.303e-13 | 5.063e-14 | −1.890e-3 | max hs 2.595e-4 (column 30) | max hs 8.546e-11 | — |
+| 3 | 4.441e-16 | 1.350e-13 | −1.413e-2 | max hs 1.162e-2 (column 30) | max hs 9.616e-4 | — |
+| 4 | 9.726e-14 | 7.994e-14 | −1.575e-2 | max hs 5.288e-4 (column 30) | max hs 4.852e-6 | (4) 1.243e-14 |
+| 5 | 9.347e-13 | 7.527e-14 | −2.000e-3 | max dz 4.686e-4 (row 41) | same (rows 41–60 are the flat) | — |
+| 6 | −6.495e-14 | 4.530e-14 | −2.748e-3 | max dz 2.126e-3 (column 30) | max dz 4.015e-4 | (4) −5.795e-14, (5) 1.355e-20 m, Σhg 1.600e-3 |
+| 8 | −2.491e-13 | 4.174e-14 | −5.100e-3 | max dz 5.395e-3 (column 30) | max dz 1.023e-3 | (4) −4.093e-12, (5) 2.711e-20 m, Σhg 4.056e-3, (6) 0.5351 |
 
-- The ledgers close within round-off in all seven configurations (solids at most 1.05e-12 m·cell, the co-moving update
-  at most 1.24e-13 m, water at most 4.04e-12 m·cell). The water ledger of configuration 8 closes only with the
+- The ledgers close within round-off in all seven configurations (solids at most 9.4e-13 m·cell, the co-moving update
+  at most 1.35e-13 m, water at most 4.10e-12 m·cell). The water ledger of configuration 8 closes only with the
   retained-water term w_r Σdz = −0.535 m·cell (the initial groundwater storage is 300 m·cell and the shortfall of
   retained water is 0).
 - The downstream value of the activity check is the value of column 30 in all of configurations 1–4, 6 and 8. Column 30
   is a slope cell with an initial elevation of 0.2 m; against the flat cell downstream its steepest slope is 0.2, and C∞
   drops to 0.24. The concentration of configuration 1 is 0.49 in columns 27–29 (below C∞ = 0.54, so erosion
   continues), 0.27 in column 30 and 0.01 in column 31 (derived values). Measured on the flat alone, configurations 1, 2,
-  4 and 6 do not reach the thresholds. Configuration 5 checks the flat alone and reaches 0.644 mm against the threshold
-  0.5 mm (the last slope row 40 has a deposit of 1.767 mm).
+  4 and 6 do not reach the thresholds. Configuration 5 checks the flat alone and reaches 0.469 mm against the threshold
+  0.2 mm (the last slope row 40 has a deposit of 1.770 mm).
 - The flow is a thin sheet flow. In the screen output of configuration 1 the maximum speed is 0 up to 15 s and
   0.18 m/s at 20 s, and the maximum depth at 30 s is 4.1 mm. The flow does not move until 18 s, when the depth of the
   200 mm/h rain reaches the threshold depth of movement dd = 1 mm (default), so in the 30-s configurations the flow moves only in the
   last 12 s or so.
 - In configuration 2 the sediment has not crossed the slope break at 30 s (column 30 is net erosion, and hs on the flat
-  is 1.3e-10 m).
-- Configuration 3 (120 s) forms a deposit of at most 22.0 mm (row mean 21.4 mm) in column 31, the first column of the
+  is 8.5e-11 m).
+- Configuration 3 (120 s) forms a deposit of at most 22.1 mm (row mean 21.5 mm) in column 31, the first column of the
   flat, and hs reaches column 34 (the range above 1e-6 m). Stopped at 60 s (a computation not in Run.sh), the maximum hs
   from column 30 on is 0.005 mm, short of the 0.1-mm threshold of check (3). According to developer.md §89.28, between
   30 and 100 s the low-speed stopping acts in the cell just above the slope break and dams the sediment.
@@ -352,9 +352,9 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
   much. The only difference between the two is `f_dbwet = 1`.
 - The min dz −2.000e-3 m of configuration 5 is exactly the thickness of the mobile layer, which is used up in 740 of the
   800 slope cells (derived value). The screen output warns that the bed-load supply limiter (mobile-layer thickness)
-  fired in 11 cell updates.
+  fired in 2 cell updates.
 - On the flat of configuration 6, hg = sy0 sd holds to 1.4e-20 m. With `f_dbwet = 0` (a computation not in Run.sh) it
-  becomes 1.24e-4 m and check (5) fails, while the other checks still pass.
+  becomes 8.7e-5 m and check (5) fails, while the other checks still pass.
 - The surface water of configuration 8, Σh = 3.070 m·cell, is larger than the 1.984 m·cell of configuration 6, and the
   erosion and deposition are larger too (min dz −5.1 mm against −2.7 mm, max dz +5.4 mm against +2.1 mm). In the
   ledger, the decrease of the groundwater storage 0.535 and the retained water 0.535 add to the rain 2.0 (eroding the
@@ -366,7 +366,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
 `f_dbed = 1` with φ = 30°; dashed and dotted: `f_dbed = 3` with `f_dbimm = 0` and 1) and the mean concentration over
 100–220 m. The grey dash-dotted line is the formula with the boundary fixed at 0.138 for φ = 30° (between 0.114 and 0.138 the
 immature formula exceeds the stony type). tanθ = 0.02 of configurations 7 and 11 has C∞ = 0, and its concentration is
-at most 8e-174 (triangle at the bottom). (b) |C/C∞ − 1| along channels 1–5 of configuration 7. From
+at most 1.2e-178 (triangle at the bottom). (b) |C/C∞ − 1| along channels 1–5 of configuration 7. From
 the inflow at 0.90–0.97 C∞ it falls below 1e-9 within 20–73 m and grows again from 10–42 m before the outlet. Grey is
 the accepted range. (c) Checked values (maximum over 100–220 m).
 
@@ -377,7 +377,7 @@ the accepted range. (c) Checked values (maximum over 100–220 m).
 | 3 | 0.15 | stony | 0.165227 | 4.4e-13 | 1.5e-5 | −5.0e-5 | −0.016494 |
 | 4 | 0.10 | immature | 0.068313 | 9.2e-13 | 5.9e-5 | −4.9e-5 | −0.006110 |
 | 5 | 0.05 | immature | 0.014553 | 1.0e-12 | 1.8e-4 | −2.4e-5 | −0.001231 |
-| 6 | 0.02 | C∞ = 0 | 0 | C = 7.7e-174 | C = 1.8e-233 | 0 | 0 |
+| 6 | 0.02 | C∞ = 0 | 0 | C = 1.2e-178 | C = 8.6e-243 | 0 | 0 |
 
 | Channel of configuration 11 | tanθ | Regime | C∞ | $`\lvert C/C_\infty - 1 \rvert`$ (100–220 m) | same (221–300 m) | outlet-row bed change − mean (m) | mean bed change over 100–220 m (m) |
 |---|---|---|---|---|---|---|---|
@@ -386,7 +386,7 @@ the accepted range. (c) Checked values (maximum over 100–220 m).
 | 3 | 0.13 | stony | 0.176121 | 9.0e-13 | 2.2e-5 | −7.8e-5 | −0.017814 |
 | 4 | 0.12 | stony | 0.159019 | 5.3e-13 | 2.9e-5 | −8.4e-5 | −0.015757 |
 | 5 | 0.10 | immature | 0.108002 | 1.0e-12 | 5.3e-5 | −8.3e-5 | −0.010090 |
-| 6 | 0.02 | C∞ = 0 | 0 | C = 7.7e-174 | C = 1.8e-233 | 0 | 0 |
+| 6 | 0.02 | C∞ = 0 | 0 | C = 1.2e-178 | C = 8.6e-243 | 0 | 0 |
 
 | Channel of configuration 10 | tanθ | C∞ with `f_dbimm = 0` (regime) | $`\lvert C/C_\infty - 1 \rvert`$ | C∞ with `f_dbimm = 1` (regime) | $`\lvert C/C_\infty - 1 \rvert`$ |
 |---|---|---|---|---|---|
@@ -395,7 +395,7 @@ the accepted range. (c) Checked values (maximum over 100–220 m).
 | 3 | 0.15 | 0.165227 (stony) | 2.1e-13 | 0.165227 (stony) | 7.9e-14 |
 | 4 | 0.10 | 0.100975 (stony) | 2.9e-13 | 0.068313 (bedload-like collective flow) | 2.3e-13 |
 | 5 | 0.05 | 0.046605 (stony) | 5.3e-13 | 0.014553 (bedload-like collective flow) | 1.0e-12 |
-| 6 | 0.02 | 0.017820 (stony) | 5.5e-13 | 0.002128 (bedload-like collective flow) | 7.9e-13 |
+| 6 | 0.02 | 0.017820 (stony) | 5.3e-13 | 0.002128 (bedload-like collective flow) | 7.9e-13 |
 
 - The concentration of configuration 7 over 100–220 m agrees with the equilibrium-concentration formula built by the
   check script within 1.8e-11. The largest value, in channel 2, is the remainder of the relaxation from the inflow at

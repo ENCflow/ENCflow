@@ -29,6 +29,7 @@
 /
 
 &list_enc
+  f_scalar_flux = 0         ! 運ぶ流量は水の計算のまま(既定の組み替えをすると、浮遊砂が砂州へほとんど届かない。構成 susp_mix)
 /
 
 &list_initial

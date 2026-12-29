@@ -146,7 +146,9 @@ floodplain (bed + 1 m). The inputs are made by `make_init.py` (`make`).
 - **Numerical settings of the flow**: the advection is the default momentum-conservative form
   (scheme 3), dynamic reassignment of blocked openings at its default `f_opening_dynamic = 3`,
   and `f_inflow_edge = 2` for the edges touching the outer cells of the segment inflow (see the
-  notes).
+  notes). The two
+  configurations with suspended fines carry them with the discharges of the water computation
+  (`f_scalar_flux = 0` in `&list_enc`; the default is 1; see "What this model cannot represent").
 
 | Case | Parameter file | Inflow | Banks, fixation, feed | Run time (guide) |
 |---|---|---|---|---|
@@ -393,15 +395,17 @@ reads them from the ledgers in the screen output.)
   the streamline curvature, without the lag with which it develops after entering a bend (the
   non-equilibrium adaptation length; in the form of Struiksma et al. 1985, about 10–20 times the
   depth for a Chézy coefficient C = 50 m^1/2/s).
-- **Part of the mixing that carries fines to the banks is a numerical error**: with the default
-  settings, the error of transporting matter on the grid acts as mixing across the flow
+- **Part of the mixing that carries fines to the banks is a numerical error**: the configurations
+  with suspended fines carry them with the discharges of the water computation (`f_scalar_flux = 0`
+  in `&list_enc`). With this setting, the error of transporting matter on the grid acts as mixing
+  across the flow
   ([effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact))
   and carries fines to the slow water near the banks. In the configuration with varying
-  discharge, fixation and suspended fines, removing this error with `f_scalar_flux = 1` in
-  `&list_enc` gives a low-flow width of 15.1 m (13.3 m with the default) and 967 fixed cells
-  (1,249 with the default) at 200 h. Giving the natural transverse mixing of a river as well,
+  discharge, fixation and suspended fines, removing this error with the default setting (1)
+  gives a low-flow width of 15.1 m (13.3 m with the setting of this example) and 967 fixed cells
+  (1,249) at 200 h. Giving the natural transverse mixing of a river as well,
   with `susp_disp_t = 0.6` in `&list_geomorph`, gives a width of 14.2 m and 975 fixed cells at
-  100 h, between the values with the error only removed (15.6 m, 771) and those of the default
+  100 h, between the values with the error only removed (15.6 m, 771) and those of this example
   (13.0 m, 1,026). The narrowing of the channel by the suspended fines holds with every setting
   (without them the width is 18.9 m at 100 h and 21.8 m at 200 h).
 - **Two grain components in the bed**: in the configurations of this example bedload and suspended

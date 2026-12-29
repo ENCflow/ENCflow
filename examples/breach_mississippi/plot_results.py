@@ -556,7 +556,7 @@ def bed(case="wall_mov"):
     fields = [(L("(a) 1994 年 2 月の測量(洗掘だけ)", "(a) Survey of February 1994 (scour only)"), survey())]
     for c, d, ja, en in ((case, 30.5, "(b) 計算、7 月 31 日", "(b) Computed, 31 July"),
                          (case, 56.0, "(c) 計算、8 月 26 日", "(c) Computed, 26 August"),
-                         ("wall_mov_es2", 56.0, "(d) 既定の運び方と板倉・岸の式、8 月 26 日", "(d) Default transport, Itakura-Kishi, 26 August")):
+                         ("wall_mov_es2", 56.0, "(d) 組み替えなし、板倉・岸の式、8 月 26 日", "(d) Not rearranged, Itakura-Kishi, 26 August")):
         if done(c):
             n, _ = output_at(c, d)
             fields.append((L(ja, en), field(c, "Z", n) - base(c)))

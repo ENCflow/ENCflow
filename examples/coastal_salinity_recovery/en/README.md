@@ -121,16 +121,16 @@ python3 plot_results.py # figs/*.png and the tables (argument en: English versio
 | Entered behind the dike from the sea | 62.2 | 61.9 |
 | Returned to the sea as the tide fell | 39.8 | 41.8 |
 | Left behind the dike | 22.4 | 20.1 |
-| Sent to the sea by the pumping station | 19.8 (88 %) | 11.0 (55 %) |
-| Soaked into the ground | 2.6 (12 %) | 9.1 (45 %) |
-| Until the surface flooding is gone | 18 hours | 86 hours (3.6 days) |
-| Salt water in the aquifer after 8 days | 2.7 | 9.1 |
+| Sent to the sea by the pumping station | 19.8 (88 %) | 13.3 (66 %) |
+| Soaked into the ground | 2.6 (12 %) | 6.8 (34 %) |
+| Until the surface flooding is gone | 18 hours | 96 hours (4.0 days) |
+| Salt water in the aquifer after 8 days | 2.7 | 6.7 |
 
 Before the tsunami the aquifer holds 0.20 × 10,000 m³ of salt water (the salt wedge at the coast).
 The seawater left behind the dike is either sent out by the pumping station or soaks into the
 ground, and the infiltration rate (infiltration capacity) is the same, so **the longer the land
 stays flooded, the more soaks in**. With one tenth of the drainage capacity the flooding is gone in
-3.6 days, but 3.5 times as much seawater soaks in. The consistency-clamp column of the ledger
+4.0 days, but 2.6 times as much seawater soaks in. The consistency-clamp column of the ledger
 (`lost_surf_m3`) is 0: every part of the salt water that entered is accounted for.
 
 ### The following 8 years
@@ -144,27 +144,27 @@ stays flooded, the more soaks in**. With one tenth of the drainage capacity the 
 | No tsunami | 2.0 | 2.0 | 2.0 | 2.0 | 2.0 | — |
 | Fast drainage, wells on | 27.4 | 19.5 | 14.0 | 5.5 | 2.4 | 4.4 years |
 | Fast drainage, wells off for 2 years | 27.4 | 12.5 | 4.5 | 3.2 | 2.4 | 2.0 years |
-| Slow drainage, wells on | 90.9 | 58.4 | 39.6 | 12.7 | 2.5 | 5.5 years |
+| Slow drainage, wells on | 66.7 | 35.5 | 25.3 | 9.7 | 2.5 | 5.3 years |
 
 | Elevation of the salt-water interface under the wells (m) | After 8 days | Highest | 2 years | 4 years | 8 years |
 |---|---:|---:|---:|---:|---:|
 | Fast drainage, wells on | −6.96 | −5.44 (after 9 months) | −6.01 | −7.03 | −7.49 |
 | Fast drainage, wells off for 2 years | −6.96 | −6.96 (after 8 days) | −7.91 | −7.31 | −7.51 |
-| Slow drainage, wells on | −5.09 | −2.94 (after half a year) | −4.44 | −6.52 | −7.46 |
+| Slow drainage, wells on | −4.87 | −4.51 (after 9 months) | −5.13 | −6.65 | −7.47 |
 
 The excess salt water is the difference from the case without a tsunami. The guide value of
 2.5 thousand m³ is one tenth of the excess right after the fast drainage. The base of the aquifer is
 at −8 m, and the water table before the tsunami is at +0.15 to 1.2 m.
 
 - **The surface and the ground proceed on different time scales**: the surface flooding is gone in
-  18 hours (3.6 days even with the slow drainage), but the salt water in the aquifer needs 4 to 6
+  18 hours (4.0 days even with the slow drainage), but the salt water in the aquifer needs 4 to 6
   years to come close to the state before the tsunami. Pushed by the fresh groundwater flowing out
   to the sea, the salt water moves along the base of the aquifer towards the sea and leaves through
-  the subsurface sea boundary (26 to 89 thousand m³ in 8 years).
+  the subsurface sea boundary (26 to 65 thousand m³ in 8 years).
 - **With slow drainage, more salt water stays underground for longer**: the excess salt water of the
-  slow-drainage case is still 3 times that of the fast drainage after 4 years (10.7 and 3.4 thousand
-  m³). The interface under the wells rises to −2.94 m after half a year, and the thickness of fresh
-  water at the wells decreases from 8.8 m before the tsunami to 3.8 m (6.2 m with the fast drainage).
+  slow-drainage case is still 2.2 times that of the fast drainage after 4 years (7.6 and 3.4 thousand
+  m³). The interface under the wells rises to −4.51 m after 9 months, and the thickness of fresh
+  water at the wells decreases from 8.8 m before the tsunami to 5.3 m (6.2 m with the fast drainage).
 - **If the wells keep pumping, the salt water moves towards them**: the water table is lowered
   around the wells, so the salt water is drawn under them and the interface rises by 1.5 m in
   9 months (−6.96 → −5.44 m). The fresh flow towards the sea is also reduced by the pumped amount,

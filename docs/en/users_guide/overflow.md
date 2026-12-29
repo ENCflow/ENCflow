@@ -474,8 +474,8 @@ When a levee or weir made of terrain is the key point of a computation, obtain t
 - **Debris flows in steep valleys.** Where the collapsed material piles up on the valley floor, heaps form whose height
   changes by 10 m within one or two cells, and their edges are treated as steps. In trials with
   [examples/debris_fan](../../../examples/debris_fan/en/README.md), `f_overfall = 1` increased the sediment left in the valley
-  by 2 to 8 % on the 10 m grid and by 18 % on the 5 m grid, and reduced the sediment reaching the fan by 1 to 3 % and by
-  8 %, moving the result away from the default computation on a finer grid.
+  by 3 to 8 % on the 10 m grid and by 18 % on the 5 m grid, and reduced the sediment reaching the fan by 2 to 3 % and by
+  8 %, which moves the amount reaching the fan away from the default computation on a finer grid.
 - **Settings it works with.** `f_overfall = 1` can be used only on the ENC grid with the dynamic wave
   (`f_govequation = 0`).
 - **Steep channels in which drops follow one another.** Under conditions where the velocity fluctuates strongly,

@@ -86,6 +86,8 @@
   δd = 0.5)とクーロン + Manning(`f_dbres = 1`・`f_dbed = 1`。δe = 7×10⁻⁴、δd = 0.05)。共通は
   φ = 35°、λ = 0.4、低速凝集 `f_dbstop = 1`(`db_vstop` = `db_wstop` = 0.05 m/s)、勾配補正
   `f_gravity_correction = 2`(既定)。
+- **土砂を運ぶ流量**: 水の計算の流量のまま運びます(`&list_enc` の `f_scalar_flux = 0`)。既定の 1 は、格子に斜めの
+  流れで土砂が隣の列と混ざる計算の誤差を抑えます([数値拡散の解説 §3.5](../../docs/users_guide/diagonal_diffusion.md#scalar-flux))。
 - **河床**: 裸岩(sd = 0)と、厚さ 0.3 m の堆積層。
 - **岩盤侵食**: k_d = 1.8×10⁻⁴ m/s、τ_cd = 1 kPa、m_d = 1、H* = 0.05 m。k_d は、高橋・中川・裸岩の
   渓流(0〜360 m)の平均が 1 回約 1 cm になるように決めた値です(結果の T_b では 1.17 cm)。

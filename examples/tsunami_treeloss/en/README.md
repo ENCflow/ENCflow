@@ -126,7 +126,11 @@ The grid is 5 m (300 × 60 cells), the time step 0.15 s and the computed time 20
 sea and 0.030 on land. The settings of the sand are those of the base run of tsunami_deposit (grain size 0.2 mm, the
 Itakura-Kishi formula, grain roughness 0.012), with the shear that the
 [turbulence in the wakes of stems](../../../docs/en/users_guide/sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb) adds to
-the sand. Without it the floor would hardly be scoured, because the flow inside the forest is slow.
+the sand. Without it the floor would hardly be scoured, because the flow inside the forest is slow. The suspended sand is carried
+with the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`). The default 1 suppresses the numerical mixing of
+sediment with the neighbouring rows in flows oblique to the grid ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
+The wave and the coast of this example are uniform along the shore except for the small undulations of the forest floor, and with 1
+the fraction and the time of the broken trees and the inundation depth of `loss` are the same.
 
 | Quantity | Value | Basis |
 |---|---|---|

@@ -13,10 +13,10 @@ count the outflow at open boundaries again, and that a lateral Neumann edge comb
 wide stops at start-up. The rules are in [the sediment transport supplement](../../../docs/en/users_guide/sediment.md)
 §3 and §4 and in the segment inflow of [Boundary conditions](../../../docs/en/users_guide/boundary.md).
 
-In 30 minutes (morfac = 10), the inlet cells drop by 0.452 m without feed, stay at 0 with the capacity feed (factor 1),
-and drop by 0.400 m with factor 0.5. The ledger of the feed closes within 8.8e-13 (relative) and the open-boundary ledger
-within 8.2e-11 (relative). The suspended-sediment concentration in the inflow column is 0.9971 times the equilibrium
-concentration as a mean of the 5 rows (0.983 to 1.017 times row by row).
+In 30 minutes (morfac = 10), the inlet cells drop by 0.443 m without feed, stay at 0 with the capacity feed (factor 1),
+and drop by 0.392 m with factor 0.5. The ledger of the feed closes within 1.1e-12 (relative) and the open-boundary ledger
+within 4.0e-11 (relative). The suspended-sediment concentration in the inflow column is 1.0010 times the equilibrium
+concentration as a mean of the 5 rows (1.0009 to 1.0012 times row by row).
 
 **Contents**
 
@@ -210,9 +210,10 @@ through open boundaries).
 \left|\frac{V_b}{6\ \mathrm{m^3}} - 1\right| < 10^{-9}
 ```
 
-**5. Equilibrium-concentration feed** (cseq). In rows 6 to 10 of the inflow column (column 1) at 10 minutes (output 1),
-$`C_{eq}`$ is computed from the output $`h`$ and $`V`$ ($`h`$ floored at 1e-3 m); $`\langle\cdot\rangle`$ is the mean of
-the 5 rows.
+**5. Equilibrium-concentration feed** (cseq). In rows 6 to 10 of the inflow column (column 1) at the end of the run (15
+minutes), $`C_{eq}`$ is computed from the depth $`h`$ in `save_cseq/state.dat` and the output speed $`V`$ ($`h`$ floored at
+1e-3 m). $`h_s`$ is taken from `state.dat` as well (the output Hs has 4 decimals, whose rounding alone changes a value of
+0.002 m by 2.5 %). $`\langle\cdot\rangle`$ is the mean of the 5 rows.
 
 ```math
 \left|\frac{\langle h_s/h \rangle}{\langle C_{eq} \rangle} - 1\right| < 0.01
@@ -252,37 +253,37 @@ column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium conc
 
 | Check | Configuration | Value | Result |
 |---|---|---|---|
-| 1 | nofeed | $`\overline{\Delta z}_1`$ of the inlet cells = −0.452 m | pass |
-| 2 | feed1 | $`\max\lvert z - z_0\rvert`$ of the inlet cells = 0, window mean 0.0052 m (nofeed 0.0676 m, feed05 0.0662 m) | pass |
-| 3 | feed05 | $`\overline{\Delta z}_1`$ of the inlet cells = −0.400 m (nofeed −0.452 m) | pass |
-| 4 | qb | $`V_b`$ = 6.000000000 m³, relative difference 7.9e-13 | pass |
-| 5 | cseq | 5-row mean hs/h = 0.00314, $`C_{eq}`$ = 0.00315, ratio 0.9971 | pass |
+| 1 | nofeed | $`\overline{\Delta z}_1`$ of the inlet cells = −0.443 m | pass |
+| 2 | feed1 | $`\max\lvert z - z_0\rvert`$ of the inlet cells = 0, window mean 0.0067 m (nofeed 0.0678 m, feed05 0.0665 m) | pass |
+| 3 | feed05 | $`\overline{\Delta z}_1`$ of the inlet cells = −0.392 m (nofeed −0.443 m) | pass |
+| 4 | qb | $`V_b`$ = 6.000000000 m³, relative difference 1.0e-12 | pass |
+| 5 | cseq | 5-row mean hs/h = 0.00282, $`C_{eq}`$ = 0.00281, ratio 1.0010 | pass |
 | 6 | nofeed_creep | largest difference 0 | pass |
-| 7 | nofeed, feed1, feed05 | $`V_{\mathrm{net}}`$ = 49.9555, 14.4546, 48.7840 m³, relative differences 1.0e-11, 3.1e-11, 8.2e-11 | pass |
-| 8 | qbturn | $`V_b`$ = 6.000000000 m³, relative difference 8.8e-13, no line of net outflow at open boundaries | pass |
+| 7 | nofeed, feed1, feed05 | $`V_{\mathrm{net}}`$ = 51.0149, 16.4191, 49.8647 m³, relative differences 4.0e-11, 2.2e-11, 2.1e-11 | pass |
+| 8 | qbturn | $`V_b`$ = 6.000000000 m³, relative difference 1.1e-12, no line of net outflow at open boundaries | pass |
 | 9 | bad1, bad2 | stop at start-up (the reason matches) | pass |
 
-- The capacity feed (factor 1) supplies 36.17 m³ in 30 minutes (screen output). The volume leaving through the east edge
-  is 36.17 + 14.45 = 50.63 m³, almost the same as the 49.96 m³ without feed.
-- With factor 0.5 the supply stays at 1.20 m³, 3 % of that with factor 1. This equals the erosion of the inlet cells
-  themselves, (1 − λ) × 5 m² × 0.3995 m = 1.20 m³, as the formula in the theory section says ($`f/(1 - f) = 1`$). Most of
-  the inlet drop happens in the first 10 minutes (nofeed −0.374 m, feed05 −0.301 m).
-- Downstream of the window of check 2 (x = 150–280 m), all three configurations drop alike by 0.015 to 0.037 m (mean
-  0.024 m). This is the lowering toward the free outflow at the downstream end and is not judged.
-- In the 16 columns before the non-erodible bed (x = 280–296 m), a 2-cell bumpy bed remains. Its amplitude grows
-  downstream and reaches −0.183 m in column 296 (Figure 2 (a); the same in all three configurations).
-- The warnings of the supply limiter on the screen (359,245 times for nofeed, and so on) are close to the number of times
+- The capacity feed (factor 1) supplies 35.27 m³ in 30 minutes (screen output). The volume leaving through the east edge
+  is 35.27 + 16.42 = 51.69 m³, almost the same as the 51.01 m³ without feed.
+- With factor 0.5 the supply stays at 1.18 m³, 3 % of that with factor 1. This equals the erosion of the inlet cells
+  themselves, (1 − λ) × 5 m² × 0.3925 m = 1.18 m³, as the formula in the theory section says ($`f/(1 - f) = 1`$). Most of
+  the inlet drop happens in the first 10 minutes (nofeed −0.363 m, feed05 −0.293 m).
+- Downstream of the window of check 2, all three configurations drop alike by 0.015 to 0.031 m at x = 150–250 m. This is
+  the lowering toward the free outflow at the downstream end and is not judged.
+- From x ≈ 255 m to the non-erodible bed (x = 296 m), a 2-cell bumpy bed remains. Its amplitude grows downstream: the
+  lowered columns drop by up to 0.150 m (column 294), and the columns next to them rise by up to 0.011 m (Figure 2 (a); the
+  same in all three configurations).
+- The warnings of the supply limiter on the screen (359,241 times for nofeed, and so on) are close to the number of times
   bed load is stopped from leaving the 20 cells of the non-erodible bed (the last 4 columns × the 5 channel rows) every
   step (18,000 steps × 20 = 360,000).
 - In qb and qbturn the east edge is a wall, so water accumulates. In 20 minutes the depth at the east end reaches 2.40 m,
   and downstream of x ≈ 107 m the water spreads over the banks. The feed piles up in the inflow cells and their east
-  neighbours (at most +1.20 m).
-- In qbturn, the turning flow digs the middle row of the inflow cells by 1.29 m and piles 1.19 m in the row at the south
-  end. The limit on the bed change (`fluv_dzmax`) acts on 808 edges (a warning on the screen). Still, the ledger closes to
-  8.8e-13 and no net outflow at open boundaries appears.
-- Row by row, the concentration in the inflow column of cseq is 0.983 to 1.017 times the equilibrium concentration (1.017
-  in rows 6 and 10 at the channel edges, 0.983 to 0.984 inside). Check 5 looks at the ratio of the 5-row means, so it does
-  not catch row-by-row differences above 1 %.
+  neighbours (at most +1.15 m).
+- In qbturn, the turning flow digs the middle row of the inflow cells by 1.02 m and piles 1.23 m in the row at the south
+  end. The limit on the bed change (`fluv_dzmax`) acts on 663 edges (a warning on the screen). Still, the ledger closes to
+  1.1e-12 and no net outflow at open boundaries appears.
+- Row by row too, the concentration in the inflow column of cseq is 1.0009 to 1.0012 times the equilibrium concentration.
+  Check 5 looks only at the ratio of the 5-row means.
 
 ## Limitations
 
@@ -290,9 +291,9 @@ column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium conc
   the bed at the inlet and at the ledgers of the feed; it does not judge the accuracy of the time evolution of the bed
   (conservation and basic operation of bed load are in [test/fluvial](../../fluvial/en/README.md)).
 - The cause of the 2-cell bumps at the downstream end has not been investigated (developer.md §110.23). With a mobile
-  bed up to the free outflow, this shape sets the bed far upstream. A computation not in Run.sh (developer.md §110.32):
-  without the non-erodible last 4 columns and with `f_dry_head_cap = 3`, erosion advances from the downstream end and the
-  window mean of check 2 becomes 0.083 m (tolerance 0.03 m). In computations where a mobile bed reaches a free-outflow
+  bed up to the free outflow, this shape sets the bed far upstream. A computation not in Run.sh (developer.md §110.32,
+  §152.10): without the non-erodible last 4 columns and with `f_dry_head_cap = 3`, erosion advances from the downstream end and the
+  window mean of check 2 becomes 0.17 m (tolerance 0.03 m). In computations where a mobile bed reaches a free-outflow
   boundary, make the last few columns a non-erodible bed
   ([The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) §4).
 - Intermediate factors of the capacity feed reduce the drop at the inlet, but not in proportion (give a partial feed with
@@ -301,10 +302,10 @@ column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium conc
   `creep_d` around 1e-12 m²/s, the contribution of creep itself (around 1e-7 m) grows to 0.16 m through the nonlinear
   development of the degradation, so it cannot serve as a control. The physics of creep is checked by
   [test/creep](../../creep/en/README.md).
-- Check 5 looks only at one time (10 minutes) in the inflow column. It does not look at the development of the
+- Check 5 looks only at one time (the end of the run, 15 minutes) in the inflow column. It does not look at the development of the
   concentration downstream, nor at the validity of the equilibrium formula itself (the balance of suspended sediment is in
   [test/suspend](../../suspend/en/README.md)). esa is an empirical value.
-- Check 7 is a ledger of bed load only. The net bed-load outflow at open boundaries in cseq (2.48 m³; screen output) and
+- Check 7 is a ledger of bed load only. The net bed-load outflow at open boundaries in cseq (2.44 m³; screen output) and
   the ledger of suspended sediment are not judged (ledgers of concentration and transport-rate boundaries are in
   [test/sedinflow](../../sedinflow/en/README.md)).
 - qb and qbturn are closed channels where water keeps accumulating; only the ledger of the feed is looked at. The shape of
@@ -342,7 +343,7 @@ them (the comparison uses serial and MPI executables built with strict floating-
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — `fluv_bcfeed`, `fluv_bcfeed_fac` and the ledger lines on the screen
 - [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) §4 — computations where a mobile bed reaches a free-outflow boundary
 - developer.md §84.9 (the three ways of feeding), §89.12 (open-boundary ledger), §19.12 (faces of the inflow segment),
-  §19.10 (combination with creep), §110.23 and §110.32 (non-erodible bed at the downstream end), §210 (lateral Neumann
+  §19.10 (combination with creep), §110.23, §110.32 and §152.10 (non-erodible bed at the downstream end), §210 (lateral Neumann
   edges of a grid one cell wide). The design of the feeds is in docs/meander_plan.md §3.6a (in Japanese)
 - [test/fluvial](../../fluvial/en/README.md), [test/suspend](../../suspend/en/README.md),
   [test/sedinflow](../../sedinflow/en/README.md), [test/creep](../../creep/en/README.md)

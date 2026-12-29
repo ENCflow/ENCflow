@@ -179,8 +179,10 @@ as with 2, water does not climb onto a bank above the water level
   [test/rivsect](../../../test/rivsect/en/README.md)). 5 together with
   `f_hcap_upwind = 3` makes it smaller (§4.2).
 - **Edges of a channel where sand is deposited.** The cap acts only on the flow of
-  water. With the default distribution of the bed load (`fluv_route = 0`) the sand
-  flux of an edge comes from the velocities and depths of the two cells, so when
+  water. With `fluv_route = 0`, which distributes the bed load on the geometric
+  pass widths (the default is 1; "Distribution of the bed load over the 8
+  directions" in [sediment and landform change](geomorph.md#bedload-f_fluvial)),
+  the sand flux of an edge comes from the velocities and depths of the two cells, so when
   less water passes over a climbing edge, the sand does not decrease in
   proportion. Sand keeps reaching the shallow bank just outside the channel, and
   the bank can grow to the water surface while only one cell wide and close the
@@ -189,21 +191,18 @@ as with 2, water does not climb onto a bank above the water level
   offshore between narrow banks. With cells of half the size (2.5 m) the bank
   stays 0.6–0.7 m below the water surface, and the sand spreads sideways into a
   mouth bar (whether the cap is 2 or 4). On the 5 m grid too, with
-  `f_dry_head_cap = 2`, or with `fluv_route = 1`, which lets the bed load follow
-  the discharge of water through the edge ([sediment and landform
-  change](geomorph.md#bedload-f_fluvial)), the bank does not grow to the surface
-  and a mouth bar forms. When the discharge in the same channel is 1/10 (3 m³/s),
-  however, the channel between the banks first grows straight offshore even with 2
-  and even with cells of 2.5 m, and spreads sideways only after the banks break
-  near the mouth. Much of this shape comes from the default distribution, which
-  makes sand drift toward the deep side where the depth varies across the flow
-  ("Distribution of the bed load over the 8 directions" in [sediment and landform
-  change](geomorph.md#bedload-f_fluvial)). In a trial that aligned the direction of
-  the sand with the discharge instead of the cell velocity, and also with
-  `fluv_route = 1`, the straight channel does not last, and the sand spreads
-  sideways early into a fan. In a run where sand is
-  deposited along the edges of a channel, check with a finer grid or with one of
-  these two settings whether the growth of the banks changes (developer.md §241).
+  `f_dry_head_cap = 2`, or with the default `fluv_route = 1`, which lets the bed
+  load follow the discharge of water through the edge, the bank does not grow to
+  the surface and a mouth bar forms. When the discharge in the same channel is
+  1/10 (3 m³/s), however, with `fluv_route = 0` the channel between the banks first
+  grows straight offshore even with 2 and even with cells of 2.5 m, and spreads
+  sideways only after the banks break near the mouth. Much of this shape comes from
+  `fluv_route = 0`, which makes sand drift toward the deep side where the depth
+  varies across the flow. In a trial that aligned the direction of the sand with the
+  discharge instead of the cell velocity, and also with `fluv_route = 1`, the
+  straight channel does not last, and the sand spreads sideways early into a fan.
+  In a run where sand is deposited along the edges of a channel, check with a finer
+  grid whether the growth of the banks changes (developer.md §241).
 - **Differences from 2.** Compared with 2, the results with 3 change; for
   example, the downstream peak falls by the amount that the step at the onset
   of spilling had added (how to reproduce earlier results is in §7).
@@ -344,8 +343,8 @@ by a few cells across.
 - Example of use: the example [spill_intake](../../../examples/spill_intake/en/README.md)
   (a river 64 m wide with bends and pools upstream of a weir, cells of 4 m).
   With the default setting, the velocity within 4 m of the banks was 9 % lower
-  than with this one, and a substance carried along the bank took 10 % longer
-  to pass.
+  than with this one, and a substance carried along the bank took about 10 %
+  longer to pass.
 - Example with a tide: the example [delaware_tide](../../../examples/delaware_tide/en/README.md)
   (a tide travelling 150 km up a river that is only a few cells of 200 m wide
   upstream). Averaged over nine stations, the amplitude of the semidiurnal tide
@@ -377,16 +376,19 @@ by a few cells across.
   15 % larger than the theoretical value where the flow climbs the step and up
   to 30 % smaller where it descends (by 5.1 cm at most). With the defaults it
   is up to 15 % smaller and up to 14 % larger (by 2.6 cm at most).
-- **A substance in a bank cell mixes faster into the next cell.** More water
-  moves back and forth between the two. In a trial with a channel of constant
+- **With the discharge that carries substances left as it is
+  (`f_scalar_flux = 0`), a substance in a bank cell mixes faster into the next
+  cell.** More water moves back and forth between the two. In a trial with a channel of constant
   cross-section (24 m wide, 1.7 m deep in the middle and 1.1 m in the bank
   cells; no mixing coefficient; a substance kept entering the bank cell, and
   the strength of the mixing was found from the amount that crossed into the
   next cell), the mixing by numerical diffusion of the grid rose from 0.63 to
   0.92 $`h\,u_*`$ on cells of 4 m × 2 m and from 1.0 to 1.6 $`h\,u_*`$ on
   square cells of 2 m ($`h\,u_*`$ is the depth times the friction velocity).
-  [Section 7.3 of the water quality explanation](wq_models.md#73-how-to-use-it)
-  describes how to choose the cell size.
+  With the default the water that moves back and forth mixes nothing
+  ([Section 3.5 of the explanation of numerical diffusion through the diagonal
+  edges](diagonal_diffusion.md#scalar-flux)), and in the same channel the bank
+  cell and the next cell do not mix, with or without this setting.
 - **Do not combine it with the values of the advection term of earlier
   versions.** In trials on a steep stepped channel (the terrain and discharge
   of [test/cascade](../../../test/cascade/en/README.md)), the largest excess of

@@ -1,7 +1,7 @@
 # ENCflow/examples/spill_intake/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_dx<格子>/)・設定(param_<ケース>.txt)を作る
 #   make run      流量・ダムの放流・流れ込む時間・川岸のよどみ(ワンド)を変えた 6 ケース
-#   make sens     10 分間の流れ込み(重ね合わせの確認)と、混合係数・粗度・時間刻み・流れ込む岸・取水・エッジ水深・粗い格子の感度の 10 ケース
+#   make sens     10 分間の流れ込み(重ね合わせの確認)と、混合・粗度・時間刻み・流れ込む岸・取水・エッジ水深・粗い格子の感度の 13 ケース
 #   make fine     格子を 2 m にしたケース(格子の感度。感度のほかのケースの 8 倍の計算量)
 #   make figs     図(日英。plot_results.py)
 #   make tables   数表(英語。plot_results.py tables)
@@ -11,7 +11,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= wando leak low normal release high
-SENS	= short mix0 mix10 rough dthalf left intake edge0 coarse8 coarse16
+SENS	= short mix03 mix10 mix0 disp rough dthalf left intake edge0 coarse8 coarse16 coarse8_flux0
 FINE	= fine
 
 all: links inputs

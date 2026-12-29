@@ -363,7 +363,7 @@ def tables():
         for side in "RL":
             r = against(c, side)[-1]
             print(f"  {c} {side}: {cm:.3f}; {r:.3f}; {r * cm:.4f}; {row(*spill(c, side, 1.0))}; {threshold(c, side):.2f} kg")
-    print("== Release from the dam, right and left intake (after the release the constant mixing coefficient makes the left bank too low)")
+    print("== Release from the dam, right and left intake")
     for c in ("release", "leak"):
         if finished(c):
             for side in "RL":
@@ -663,13 +663,15 @@ def draw_banks():
     ax.set_ylabel(L("岸の濃度 / 混ざった濃度", "Concentration at the bank / fully mixed"))
     ax = axs[1]
     grid(ax)
-    for c, color, mark in (("mix0", "#0b2f63", "o"), ("coarse8", "#3f83d3", "s"), ("coarse16", "#7fb2ee", "D")):
+    for c, color, mark, ls in (("fine", "#0b2f63", "o", "-"), ("short", "#1757ac", "^", "-"), ("coarse8", "#3f83d3", "s", "-"), ("coarse16", "#7fb2ee", "D", "-"),
+                               ("coarse8_flux0", C_NOTE, "s", (0, (4, 2)))):
         if finished(c):
+            name = L(f"格子 {mi.ALL[c]['dx']:g} m", f"Grid {mi.ALL[c]['dx']:g} m") + ("" if mi.ALL[c]["flux"] else L("、f_scalar_flux = 0", ", f_scalar_flux = 0"))
             for side in "RL":
-                ax.plot(np.array(mi.SECTIONS) / 1000, np.maximum(against(c, side), 1e-6), marker=mark, ms=7, color=color, mec="white", mew=1.0, lw=1.6,
-                        label=L(f"格子 {mi.ALL[c]['dx']:g} m", f"Grid {mi.ALL[c]['dx']:g} m") if side == "R" else None)
+                ax.plot(np.array(mi.SECTIONS) / 1000, np.maximum(against(c, side), 1e-6), marker=mark, ms=7, color=color, mec="white", mew=1.0, lw=1.6, ls=ls,
+                        label=name if side == "R" else None)
     ax.legend(frameon=False, fontsize=8, loc="lower right")
-    ax.set_title(L("(b) 格子の幅による違い(混合係数なし。格子の数値拡散だけ)", "(b) Effect of the grid size (numerical diffusion only)"))
+    ax.set_title(L("(b) 格子の幅による違い", "(b) Effect of the grid size"))
     for ax in axs:
         ax.axhline(1.0, color=C_EST, lw=1.2, zorder=1)
         ax.set_yscale("log")

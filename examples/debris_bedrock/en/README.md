@@ -107,6 +107,9 @@ with free outflow at the south end and roughness n = 0.05.
   d_L = 0.1 m, δe = 10⁻⁴, δd = 0.5) and Coulomb + Manning (`f_dbres = 1`, `f_dbed = 1`;
   δe = 7×10⁻⁴, δd = 0.05). Common: φ = 35°, λ = 0.4, low-velocity settling `f_dbstop = 1`
   (`db_vstop` = `db_wstop` = 0.05 m/s), slope correction `f_gravity_correction = 2` (default).
+- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
+  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
+  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Bed**: bare rock (sd = 0) and a deposit 0.3 m thick.
 - **Rock erosion**: k_d = 1.8×10⁻⁴ m/s, τ_cd = 1 kPa, m_d = 1, H* = 0.05 m. k_d is chosen so
   that the mean over the stream (0–360 m) for Takahashi–Nakagawa on bare rock is about 1 cm per

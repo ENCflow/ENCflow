@@ -304,8 +304,8 @@ condition would move 7.23 m³.
 | 6. obl | North + south, middle rows | 2.4e-14 m³, 1.5e-6 m | < 1e-9 m³, < 1e-5 m |
 | 7. cliff | Height of the cliff top, R | 2.0000 m, 1.18594 m | height > R |
 | 7. cliff | $`\lvert Q_l\rvert T`$, $`\max\lvert\Delta z\rvert`$ | 7.23 m³, 0 | > 1 m³, < 1e-12 m |
-| 8. flow | Conservation residual ($`\sum\lvert\Delta z\rvert`$ = 11.3045 m) | 6.6e-14 | < 1.1e-9 |
-| 8. flow | Deposits on dry cells, largest difference from the limit | 8 cells, −0.1819 m | at least one, at most 0 |
+| 8. flow | Conservation residual ($`\sum\lvert\Delta z\rvert`$ = 11.2967 m) | 1.6e-14 | < 1.1e-9 |
+| 8. flow | Deposits on dry cells, largest difference from the limit | 8 cells, −0.1820 m | at least one, at most 0 |
 | 9. Restart | 5 files | byte-identical | identical |
 | 10. Invalid settings | 4 kinds | all 4 stop | stop |
 
@@ -337,7 +337,7 @@ condition would move 7.23 m³.
 - **Coupled (Figure 3 (c)).** In flow the setup raises the water level at the shoreline to 0.13 m (row 3); the original dry cell (column
   45) is submerged and eroded by 0.15-0.24 m, and the 8 cells of column 46 build up by 0.18-0.21 m (all at least 0.18 m below the limit).
   Offshore (up to column 44) the bed load and suspension move the bed by −0.12 to +0.05 m, and at the end $`\sum h_s`$ = 0.652 m (sum over
-  the cells) is in the water column. The conservation residual is 6.6e-14. The limit uses the largest $`H_{inc}`$ = 1.2 m of the time
+  the cells) is in the water column. The conservation residual is 1.6e-14. The limit uses the largest $`H_{inc}`$ = 1.2 m of the time
   series and E = 1, so the criterion is looser than the limit at each time.
 - **Restart, invalid settings.** The 5 files of the restart round trip are byte-identical, and the 4 invalid settings stop, each for its
   own reason.

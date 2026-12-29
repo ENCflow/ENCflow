@@ -63,6 +63,7 @@ module m_swflow_enc
   public :: breach_share                 ! 河道と堤内地の間のエッジの、全壊した破堤口の割合(m_geomorph が土砂を通す分。§226)
   public :: m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面で、掃流砂を通す割合(m_geomorph の境界の面。§220・§226)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
+  public :: m_swflow_enc_cell_flux             ! セルの単位幅流量の大きさ(m_geomorph の掃流砂の配分 fluv_route = 1。§152.8)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため
                                          ! (m_record 専用・読み取り専用。§24.1/§24.2)
@@ -127,7 +128,8 @@ module m_swflow_enc
                                             !   list_enc の 4 は、init が 3 と fwd_corner に直す
     integer :: f_scalar_scheme                ! スカラー輸送の移流スキーム (1: 1 次風上, 3: MUSCL。§78)
     integer :: f_scalar_flux = 0              ! スカラーを運ぶ流量 (0: 水の計算の流量 mn1 のまま, 1: 隣の列と混ざらない
-                                            !   ように組み替えた流量 sx%mns。scalar_flux。§255)
+                                            !   ように組み替えた流量 sx%mns。scalar_flux。§255)。list_enc の -1(自動。
+                                            !   既定)は、init が 0 か 1 に直す(§262)
     integer :: f_advection_donor              ! 運動量保存形移流の風上供給元 (0:線 k 上の湿潤
                                             !   セル, 3:線 k の供給元の流量が面のセルへの
                                             !   最大の流入リンクの ε 倍未満なら u_e へ寄せ、
@@ -1592,13 +1594,15 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (opt%f_scalar_scheme /= 1 .and. opt%f_scalar_scheme /= 3) then
     call par_stop("list_enc: f_scalar_scheme must be 1(first-order upwind) or 3(MUSCL)")
   end if
-  if (opt%f_scalar_flux < 0 .or. opt%f_scalar_flux > 1) then
-    call par_stop("list_enc: f_scalar_flux must be 0(the water discharge on the eight links) or " &
-                  //"1(rearranged to suppress the mixing across the flow)")
+  if (opt%f_scalar_flux < -1 .or. opt%f_scalar_flux > 1) then
+    call par_stop("list_enc: f_scalar_flux must be 0(the water discharge on the eight links), " &
+                  //"1(rearranged to suppress the mixing across the flow) or -1(auto: 1 with the diagonal links)")
   end if
   if (opt%f_scalar_flux > 0 .and. opt%p_diagratio <= 0.0) then
     call par_stop("list_enc: f_scalar_flux = 1 needs the diagonal links (p_diagratio > 0)")
   end if
+  ! 自動(既定。§262): 組み替えは斜めのリンクを使うので、斜めのリンクがない 4 近傍では 0
+  if (opt%f_scalar_flux < 0) opt%f_scalar_flux = merge(1, 0, opt%p_diagratio > 0.0)
   ! f_advection_donor = 1(河道セル間のエッジの供給元を河道セルに限る。§68.18)と 2(流入面の風上値を
   ! 全流入リンクの流量で重み付け)は 2026-11-07 に廃止。2 は通過流の運動量を河岸の交換リンクへ持ち込み、
   ! 横流入・渦・壁の検定を悪くした。1 は効果の大部分が 3 に含まれ(秩父 100 m で 1 + 3 は 3 より +3%)、
@@ -2534,14 +2538,19 @@ subroutine init_enc_status(p, g, s, sx)
   if (s%sed_active .and. s%hs_dl > 0.0) then
     call disp_alloc(sx%dss, s%hs_dl, s%hs_dt, 0.5, "suspended sediment (susp_disp_l, susp_disp_t)")
   end if
-  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)。流れが運ぶ物質がなければ確保しない
-  if (opt%f_scalar_flux > 0 .and. (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active &
-      .or. s%bd_active)) then
-    allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)
-    allocate(sx%sfw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
-    allocate(sx%sfk(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
-    call par_info("swflow_enc: f_scalar_flux = 1 (scalars are carried by the discharge rearranged to suppress the mixing " &
-                  //"across the flow)")
+  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)。流れが運ぶ物質がなければ確保しない。斜めのリンクのある計算で
+  ! 既定から 0 に変えたときは、横の混合が格子の幅で増えることを書く(4 近傍の自動の 0 では書かない。§262)
+  if (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active .or. s%bd_active) then
+    if (opt%f_scalar_flux > 0) then
+      allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)
+      allocate(sx%sfw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+      allocate(sx%sfk(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
+      call par_info("swflow_enc: f_scalar_flux = 1 (scalars are carried by the discharge rearranged to suppress the mixing " &
+                    //"across the flow)")
+    else if (opt%p_diagratio > 0.0) then
+      call par_info("swflow_enc: f_scalar_flux = 0 (scalars are carried by the water discharge of the eight links, which " &
+                    //"mixes them across the flow in proportion to the cell size; the default until 2026-12-28)")
+    end if
   end if
   ! 粒径階ごとの土砂柱の書き込みバッファ(混合粒径と土石流の併用。s%hsk は m_geomorph_init が確保済み。
   ! hs1 と同じ理由で正準状態の複製で初期化。§139)
@@ -6272,6 +6281,53 @@ function m_swflow_enc_edge_flux(i, j, in, jn) result(q)
   if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
   q = sign_e(k) * sx_mod%mn(ke(k),ie,je) * geo%l8(k) * fw
 end function
+
+
+!----------------------------------------------------------------------
+! セルの単位幅流量の大きさ (m2/s)(掃流砂を辺の水の流量に沿って配る fluv_route = 1 の、割る流量。§152.8)
+!   辺の流量の合成 (m, n) の大きさを、水が通る幅あたりに直したもの: 流速 u, v と同じ方向別の通水率(河道幅。§18・§26。
+!   m, n はセルの幅あたりのまま持っている)と、家屋の空隙率 gv で割る。自帯の有効セルだけに書く(ハロの交換は呼び出し側)。
+!   m, n は時間ステップの終わりの値で、再開の直後も restore_uvmn が作り直してある。
+!   rq(k) は、辺 k だけを水が通るときの、セルの単位幅流量の大きさ / 辺の流量 (1/m)(流量 (m, n) の合成の重みから。
+!   正方格子では、軸の辺で 1/(2 Δx)、斜めの辺で 1/(√2 Δx)。通過幅 0 の辺は 0)
+!----------------------------------------------------------------------
+subroutine m_swflow_enc_cell_flux(g, s, qc, rq)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(inout) :: qc(dcp%ish:, dcp%jsh:)
+  real, intent(out) :: rq(1:8)
+  integer :: i, j, k
+  real :: cxv, cyv
+  rq(1:8) = 0.0
+  do k = 1, 8
+    if (geo%l8(k) > 0.0) rq(k) = sqrt(geo%w8mx(k)**2 + geo%w8my(k)**2) / geo%l8(k)
+  end do
+  !$omp parallel do schedule(dynamic) private(i, j, cxv, cyv) &
+  !$omp   default(none) shared(dcp, g, s, chn, sct, qc)
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      if (g%x(i,j) <= 0) cycle
+      cxv = 1.0
+      cyv = 1.0
+      if (chn%have_width) then
+        if (chn%have_cwd) then
+          cxv = chn%cwxd(i,j)
+          cyv = chn%cwyd(i,j)
+        else
+          cxv = chn%cwx(i,j)
+          cyv = chn%cwy(i,j)
+          if (sct%have_sect) then
+            if (sct%sdep(i,j) > 0.0 .and. sct%sfl(i,j) <= 0.0) then   ! 冪の形の σ(河道)のセル(m_swflow_enc_post と同じ)
+              call cw_cell(g, i, j, sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j)), cxv, cyv)
+            end if
+          end if
+        end if
+      end if
+      qc(i,j) = sqrt((s%m(i,j) / cxv)**2 + (s%n(i,j) / cyv)**2) / s%gv(i,j)
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
 
 
 !----------------------------------------------------------------------

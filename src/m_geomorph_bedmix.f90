@@ -40,7 +40,8 @@ submodule(m_geomorph) m_geomorph_bedmix
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : sct, sect_v, sect_sigma          ! 浮遊砂の σ 断面の濃度解釈(§26。段 2 の結合)
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
-  use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux, m_swflow_enc_cell_flux   ! 辺の水の流量とセルの単位幅流量(fluv_route = 1。
+                                                             !   §152.3・§152.8)
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
@@ -914,6 +915,10 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
     call secflow_ratio(gm%sec, p, g, s%h, s%u, s%v, s%vv, gm%flv%rsec)
     call par_halo_cell(gm%flv%rsec)
   end if
+  if (gm%flv%route) then                 ! セルの単位幅流量(calc_fluvial と同じ。§152.8)
+    call m_swflow_enc_cell_flux(g, s, gm%flv%qc, gm%flv%rq)
+    call par_halo_cell(gm%flv%qc)
+  end if
   ! 交換層の平均粒径(帯±ハロ。組成のハロは前回の適用・給砂の末尾で交換済み)
   call bmix_update_dm(gm, s)
   ! セルごとの D84(組成からの抵抗分割 f_taupart = 1 の d84map。§122)
@@ -1007,10 +1012,10 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
               end if
               if (gm%vtb) base = base + vegturb_tau_e(gm, p%gg, s, i, j, in, jn, vve, ue, 1.0)   ! 幹の後流の乱れ(§208)
               if (ssh) base = base * slope_shear_factor_e(g, s, i, j, in, jn)
-              ! 辺の水の流量に沿う配分(§152.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
+              ! 辺の水の流量に沿う配分(§152.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない。q_w は §152.8)
               if (gm%flv%route) then
                 qwk = m_swflow_enc_edge_flux(i, j, in, jn)
-                cbw = 1.0 / max(hhe * vve, tiny(1.0))
+                cbw = 1.0 / route_q(gm%flv%qc(i,j), gm%flv%qc(in,jn), qwk, gm%flv%rq(k))
               end if
               ! 遮蔽係数の d_m は両セルの平均。片側の土層厚が 0(岩盤・固定床)ならもう片側(plan §3.2)
               if (s%sd(i,j) <= 0.0) then
@@ -1168,7 +1173,8 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                 if (taus <= tsc) cycle
                 qbs = bmix_qbs(gm%f_qbform, taus, tsc)
                 if (gm%flv%route) then
-                  gq = qbs * gm%bmx%qc(kc) / max(hhe * vve, tiny(1.0)) * qwf * s%bmf(i,j,kc)   ! 面の水の流量は空隙率を含む
+                  ! 面の水の流量は空隙率を含む。割る流量は自セルの値
+                  gq = qbs * gm%bmx%qc(kc) / route_q(gm%flv%qc(i,j), gm%flv%qc(i,j), qwf, gm%flv%rq(k)) * qwf * s%bmf(i,j,kc)
                 else
                   gq = qbs * gm%bmx%qc(kc) * (ue / vve) * gm%flv%wl(k) * s%bmf(i,j,kc)
                 end if

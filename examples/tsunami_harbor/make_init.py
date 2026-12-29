@@ -336,11 +336,9 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
     missing = (set(rep) | {k for k, (v, _) in gm.items() if v is not None}) - done
     if missing:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(missing)}")
-    if "corner" in tags:            # 雛形にない &list_enc を足す(既定の設定で動く雛形のままにする)
-        k = next(i for i, s in enumerate(out) if s.lstrip().startswith("fn_initial"))
-        out.insert(k, put("  fn_enc = 0", "'-'", "ENC の設定(下の &list_enc)"))
-        out = "\n".join(out).rstrip().splitlines()
-        out += ["", "&list_enc", put("  f_opening_dynamic = 0", "4", "塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)"), "/"]
+    if "corner" in tags:
+        k = next(i for i, s in enumerate(out) if s.startswith("&list_enc"))
+        out.insert(k + 1, put("  f_opening_dynamic = 0", "4", "塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)"))
     with open(os.path.join(HERE, f"param_{name}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 

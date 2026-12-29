@@ -11,9 +11,9 @@
   swall  海岸堤防:   西側を海側(fn_seaside)にし、東側のセルに天端を与える(fn_seawall)
 天端は、標高 0.3 m と「そのセルの地盤 + 0.5 m」の高い方。
 土砂の過程(PROCS)。どれも辺の流量で土砂を動かすので、壁を通らなければ、西側と東側それぞれの土砂の体積が保たれる:
-  fluv   掃流砂(西側の水位を 1.5 m、東側を −0.5 m にして、水に壁を越えさせる)
-  route  fluv と同じで、掃流砂を辺の水の流量に沿って配る(fluv_route = 1)
-  mix    fluv と同じで、混合粒径(f_bedmix = 1)
+  fluv   掃流砂(西側の水位を 1.5 m、東側を −0.5 m にして、水に壁を越えさせる)。幾何の通過幅で配る(fluv_route = 0)
+  route  fluv と同じで、掃流砂を辺の水の流量に沿って配る(fluv_route = 1。既定と同じ配り方)
+  mix    fluv と同じで、混合粒径(f_bedmix = 1。配り方は既定)
   berode fluv と同じ流れの側岸侵食(掃流砂は限界値を上げて止める)
   wave   静水で、沖の波による沿岸漂砂(fn_wave)
   swash  静水で、波浪場の遡上域の輸送(f_wfswash = 1)
@@ -79,7 +79,7 @@ def write(name, fn, fmt='%.6f'):
 BED = "  f_fluvial = 1\n  f_qbform = 1             ! 芦田・道上の式\n  fluv_d50 = 0.0005\n"
 STOP = "  fluv_tausc = 100.0       ! 掃流砂を止めて、この過程だけを見る\n"
 GEO = {
-    'fluv': BED + "  fluv_tausc = 0.05\n",
+    'fluv': BED + "  fluv_tausc = 0.05\n  fluv_route = 0           ! 幾何の通過幅で配る(route と対にして、2 つの配り方を調べる)\n",
     'route': BED + "  fluv_tausc = 0.05\n  fluv_route = 1           ! 辺の水の流量に沿って配る\n",
     'mix': BED + "  fluv_tausc = 0.05\n  f_bedmix = 1             ! 混合粒径\n"
                  "  bmix_d(1:3) = 0.0002, 0.0005, 0.002\n  bmix_frac0(1:3) = 0.3, 0.4, 0.3\n",

@@ -17,11 +17,12 @@
   long       格子を流れの方向 32 m × 横断 4 m にする
   fine       格子を流れの方向 16 m × 横断 2 m にする
   plan8      川を伸ばさず、地図の上の形のまま、8 m の正方形の格子で計算する
-  plan8_flux plan8 で、染料を運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1)
+  plan8_flux0  plan8 で、染料を、水の計算の流量のまま運ぶ(f_scalar_flux = 0。既定は、隣の列と混ざらないように組み替えた
+             流量で運ぶ)
   param.txt は bridge の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、時間刻み・入力・結果・水質などの行を
   差し替えて書く。
 
-座標: 計算の x は、橋からの流れに沿った距離(東が下流)、y は横断(北が左岸)。橋の位置は x = UP (m)。plan8 と plan8_flux は、
+座標: 計算の x は、橋からの流れに沿った距離(東が下流)、y は横断(北が左岸)。橋の位置は x = UP (m)。plan8 と plan8_flux0 は、
 x が東、y が北の地図の座標。
 
 入力の作り方(README の「入力の作り方」)。川底は、報告書の計算と同じ仮定で、計測のある 2 断面から作る:
@@ -70,23 +71,23 @@ MIX = 0.6                                  # 横断の混合係数 / (h u*)
 V0 = 1.75                                  # 初期の流速 (m/s。断面の平均の流速)
 TT = 10800.0                               # 計算の長さ (s)
 GROUPS = 48                                # 区間流入の群の数の上限(計算本体の上限は 50)
-MAP_TT = 12600.0                           # 地図の上の形(plan8・plan8_flux)の計算の長さ (s。静止から始める)
+MAP_TT = 12600.0                           # 地図の上の形(plan8・plan8_flux0)の計算の長さ (s。静止から始める)
 
 BRIDGE = {"dx": 16.0, "dy": 4.0, "dt": 0.3, "mix": MIX, "start": "bridge", "rn": RN, "bed": "report", "visc": 0.0, "map": False,
-          "flux": 0}                         # flux は f_scalar_flux
+          "flux": True}                      # flux = False は f_scalar_flux = 0
 SEC1 = dict(BRIDGE, start="sec1")
 CASES = {"bridge": BRIDGE, "sec1": SEC1, "straight": dict(SEC1, mix=0.15), "nomix": dict(SEC1, mix=0.0)}
 SENS = {"flat": dict(SEC1, bed="flat"), "rough": dict(SEC1, rn=0.020), "visc": dict(SEC1, visc=0.6),
         "coarse": dict(SEC1, dx=32.0, dy=8.0, dt=0.6), "long": dict(SEC1, dx=32.0),
         "fine": dict(SEC1, dy=2.0, dt=0.15), "plan8": dict(SEC1, dx=8.0, dy=8.0, dt=0.6, map=True),
-        "plan8_flux": dict(SEC1, dx=8.0, dy=8.0, dt=0.6, map=True, flux=1)}
+        "plan8_flux0": dict(SEC1, dx=8.0, dy=8.0, dt=0.6, map=True, flux=False)}
 ALL = {**CASES, **SENS}
 TITLE = {"bridge": "橋の、右岸から 200 ft の所から", "sec1": "断面 1 で測った分布から",
          "straight": "断面 1 から、まっすぐな水路の混合係数", "nomix": "断面 1 から、混合係数なし",
          "flat": "感度: 平らな川底", "rough": "感度: 粗度 0.020(砂堆のある川床)", "visc": "感度: 横断の運動量の混合あり",
          "coarse": "感度: 格子 32 m × 8 m", "long": "感度: 格子 32 m × 4 m", "fine": "感度: 格子 16 m × 2 m",
          "plan8": "感度: 地図の上の形のまま、8 m の正方形の格子",
-         "plan8_flux": "感度: 地図の上の形のまま、8 m の正方形の格子。染料を運ぶ流量を組み替える"}
+         "plan8_flux0": "感度: 地図の上の形のまま、8 m の正方形の格子。染料を水の計算の流量のまま運ぶ"}
 
 MIX_NOTE = {"straight": "横断の混合 (h u* の何倍か)。まっすぐな一様な水路の平均の値(Fischer ら 1979)"}
 
@@ -335,8 +336,8 @@ def write_param(name, opt, g):
             out += [line, "  f_diffusion_term = 2      ! 横断の運動量の混合(渦粘性)",
                     f"  p_diffusion_alpha = {opt['visc']:g}   ! 渦粘性 / (h u*)"]
             continue
-        if key == "f_scalar_scheme" and opt["flux"]:     # 運ぶ流量の組み替え
-            out += [line, "  f_scalar_flux = 1         ! 染料を運ぶ流量: 流れに沿うリンクへ組み替えて、横断の数値拡散を減らす(既定は 0)"]
+        if key == "f_scalar_scheme" and not opt["flux"]: # 運ぶ流量を組み替えない
+            out += [line, "  f_scalar_flux = 0         ! 染料を運ぶ流量: 水の計算の流量のまま(既定は、隣の列と混ざらないように組み替える)"]
             continue
         if key in val:
             head, _, tail = line.partition("=")
