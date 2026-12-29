@@ -248,9 +248,9 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "0b8a2880c4f1e6fb003b20371a7d5d4a916d9a792178e03a4f4571d722d0bb78",
-      "target_sha256": "e94da325d5b42c14165dee4a98fcc745c433b408ccb358ed44edea8302e47407",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on lateral Neumann edges, walls and the strip width side by side, with their numbers and links)",
+      "source_sha256": "c3b812a38aefed65269d2b4700b7508d26f565da2330e6993621ee853f357dfc",
+      "target_sha256": "33cee9e39e75d83280b37e780e87ea2094df225e4f011270fcae729b87f8478e",
+      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
     },
@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/debris_flow.md",
       "target": "docs/en/users_guide/debris_flow.md",
-      "source_sha256": "bada68e76927b0fb249cbd5d1fe1c6a49f68c5024b0f40ae9535684cbcabe13b",
-      "target_sha256": "f8592bbc462b57ea41b2c46a01730e5cee0b1cf3a42e5d65b5bb516209ffeb70",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "5fc65ec7815e6a466324f5ee7f506bfb297c9d792b189f24db093ac5c222ca72",
+      "target_sha256": "9159c402b51d1f900d22d21dfc1137467f29cb2700d446164f51b4b820e949c5",
+      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
     },
@@ -410,9 +410,9 @@
     {
       "source": "docs/users_guide/geomorph_guide.md",
       "target": "docs/en/users_guide/geomorph_guide.md",
-      "source_sha256": "9fbf7762bd7b66dbbbcc1e7e68663c89950890da2e854c2fd9bde8ad7ad9eeef",
-      "target_sha256": "95afd27b371e6c53434de821bf6bbf70f25a313698c00a5d7da5500fef5b9074",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "4958f4d022924034ff417985c0d10cacd6f42613b4e056d2ec7172afdcf47daa",
+      "target_sha256": "da543f897a7ba8632466b94bd0cc71b17999dc93d794807d6eb8081dd6178a94",
+      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
     },
@@ -599,18 +599,18 @@
     {
       "source": "docs/users_guide/river_banks.md",
       "target": "docs/en/users_guide/river_banks.md",
-      "source_sha256": "4ca5ed9732d6eb90db44a00c04a5a3cc76311fd03a1e458f699cc1e52ecc234e",
-      "target_sha256": "35300bea2d2276f5d118e5002043962e573f4cd83d570ac51fe011f0c3c7e1e2",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "f018634fb635f2aa8c62441370c6009338e02c446c7030c9654cecdd22bcf069",
+      "target_sha256": "28191fdc7d30581054d8c9f1ec3fda53e369d9eac4c47ad7887efe8cf95f473c",
+      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
     },
     {
       "source": "docs/users_guide/river_sediment.md",
       "target": "docs/en/users_guide/river_sediment.md",
-      "source_sha256": "c5c0cc0c7488e7a52b17c5f4a4f31329bedf453d74af7fe9574ccae45889bf0e",
-      "target_sha256": "33829e1a82d041f30121370a9e756e671a1780f766a694a2630f91d968bb7887",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "3b7f7bd4d5dd819bac5f97adbe933778f29d3ca8f7c151bffb8e9e5617a08090",
+      "target_sha256": "20feafb9de7c134ae40986c73d5c1a6b6a29c797bc6024088cf108a7c6969fb3",
+      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
     },

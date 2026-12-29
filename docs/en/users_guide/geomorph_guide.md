@@ -458,7 +458,7 @@ not.
 | Compared with | What agreed | What did not agree |
 |---|---|---|
 | Scour where a levee of a large river broke ([breach_mississippi](../../../examples/breach_mississippi/en/README.md)) | the volume of soil eroded is 0.96 times the surveyed one | the channel deeper than 5 m is half as wide and two thirds as long as in the survey |
-| Model of a river ([joganji_flume](../../../examples/joganji_flume/en/README.md)) | the area over which the bed changed, and the amount of soil eroded | the places where it changed (correlation coefficient 0.1 to 0.25) |
+| Model of a river ([joganji_flume](../../../examples/joganji_flume/en/README.md)) | the area over which the bed changed, and the amount of soil eroded | the places where it changed (correlation coefficient 0.1 to 0.2) |
 | Flume experiment of a fan built by debris flows ([debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)) | the length of the fan and the sediment concentration of the flow | the width, and the thickness at the head of the fan, are too large |
 | Large flume experiment of a dune eroded by a tsunami ([tsunami_dune](../../../examples/tsunami_dune/en/README.md)) | the total amount of sand carried inland (0.6 to 1.1 times the measured one with `f_esform = 2`) | the concentration of the suspended sand (40 % of the measured one or less) and the place where it settles. With another formula (`f_esform = 3`) the concentration agrees, but in most of the experiments 1.5 to 2.6 times too much sand is carried |
 

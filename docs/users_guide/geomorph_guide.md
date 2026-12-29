@@ -395,7 +395,7 @@ ENCflow の計算を計測と比べた例でも、合う所と合わない所が
 | 比べた相手 | 合った所 | 合わない所 |
 |---|---|---|
 | 大河川の堤防が切れた所の洗掘([breach_mississippi](../../examples/breach_mississippi/README.md)) | 掘れた土の量が、測量の 0.96 倍 | 5 m より深い溝は、幅が測量の半分、長さが 3 分の 2 |
-| 川の模型([joganji_flume](../../examples/joganji_flume/README.md)) | 川底が変わった面積と、削れた土の量 | 変わった場所(相関係数 0.1〜0.25) |
+| 川の模型([joganji_flume](../../examples/joganji_flume/README.md)) | 川底が変わった面積と、削れた土の量 | 変わった場所(相関係数 0.1〜0.2) |
 | 土石流がつくる扇状地の水路実験([debris_fan_flume](../../examples/debris_fan_flume/README.md)) | 扇状地の長さ、流れの土砂の濃さ | 幅と、扇の頂の厚さが大きすぎる |
 | 津波が砂丘を削る大型水路の実験([tsunami_dune](../../examples/tsunami_dune/README.md)) | 奥へ運ばれた砂の総量(`f_esform = 2` で、計測の 0.6〜1.1 倍) | 浮いている砂の濃さ(計測の 4 割以下)と、積もる場所。別の式(`f_esform = 3`)では濃さは合うが、運ばれる量が、多くの実験で 1.5〜2.6 倍になる |
 

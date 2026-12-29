@@ -533,7 +533,7 @@ When the flood of the example river runs for 20 hours with these settings throug
 m, the following can be seen (trial calculation; 5 m cells, that is, 6 cells across the bed of 30 m, coarser than the
 guide of section 8).
 
-- **The bed on the inside of the bend becomes about 1.3 m higher than on the outside** (0.9 to 1.5 m, depending on the
+- **The bed on the inside of the bend becomes about 1.3 m higher than on the outside** (0.9 to 1.6 m, depending on the
   place). Without `fluv_slope` and `f_secflow` the difference is at most 0.1 m in the middle of the bend and 0.4 m at its
   end. These are the values after 20 hours; the difference is still growing.
 - **The width of the water surface in the bend grows from 40 m (the bed of 30 m and the slopes of the two banks) to 45 to
@@ -615,7 +615,7 @@ suspension. The river is 20 m wide at the start, and the cells are 2 m.*
 | Cutoff of a bend ([meander_cutoff](../../../examples/meander_cutoff/en/README.md#with-a-flood-overbank-flow-cuts-shortcuts)) | **A case with a difference.** With a flood peak of 40 m³/s the bend is cut off; with 25 m³/s it is not | The amount of water that flows over the neck decides whether it can carve a short cut |
 | Flooding from a levee breach ([levee_breach](../../../examples/levee_breach/en/README.md#results)) | **A case with a difference.** With overtopping alone, 100,000 m³ of water enters the land side. With a breach it is 4.79 million m³, and 2.57 million m³ if the breach comes 1 hour later | A different time of the breach can halve or double the volume of the flood |
 | Laboratory experiment with a sand levee ([breach_flume](../../../examples/breach_flume/en/README.md#discharge-and-channel-level-tests-38-and-53)) | **A case with a difference.** With only the measured width given, the discharge just after the breach (60–100 s) is 1.7–2.4 times the measured one. With the height of the floor also given as measured, it is 1.2 times | The flow just after the breach is set by how much of the floor is still left |
-| The same experiment after the widening (same as above) | **A case with no difference.** The discharge over 200–600 s is 0.97–1.13 times the measured one, whichever way the breach is given | Once the breach has widened fully, its discharge is set almost entirely by the flow that enters the channel (80 to 90 % of it). The way the breach is given shows in the water level of the channel rather than in the discharge |
+| The same experiment after the widening (same as above) | **A case with little difference.** The discharge over 200–600 s is 0.97–1.15 times the measured one, whichever way the breach is given | Once the breach has widened fully, its discharge is set almost entirely by the flow that enters the channel (80 to 90 % of it). The way the breach is given shows in the water level of the channel rather than in the discharge |
 
 ![Example of the breach on the Mississippi River. The survey after the flood and the computed change of the bed](../../../examples/breach_mississippi/en/figs/bed.webp)
 
@@ -629,7 +629,7 @@ survey, but the deep channel comes out narrower and shorter than surveyed.*
 |---|---|
 | Ground that cannot be eroded | 0.48 times |
 | Ground moved by sediment transport (`f_esform = 4`; the river bed does not move, and no sand comes from upstream) | 0.71 times |
-| Same moving ground, with `f_esform = 2` (Itakura–Kishi formula) and without the suppression of the sideways smearing of the suspended load (`f_scalar_flux = 0`) | 0.54 times |
+| Same moving ground, with `f_esform = 2` (Itakura–Kishi formula) and without the suppression of the sideways smearing of the suspended load (`f_scalar_flux = 0`) | 0.57 times |
 | Scour measured after the flood, given from the start | 1.07 times |
 
 In this river, whose bed is lower than the land side, the discharge fell short of the measurement even with moving
@@ -639,7 +639,7 @@ present it as a range.
 ### Limits that remain with this computation
 
 - **The time, the place and the width of a breach are not predicted.** In a computation in which the flow also eroded
-  the levee, the width after 10 minutes was 0.9 to 1.2 times the measured one in the experiment with a sand levee.
+  the levee, the width after 10 minutes was 1.1 times the measured one in the experiment with a sand levee.
   However, it becomes 0.3 to 0.5 times when the angle of collapse is changed from 33° to 60°. The direction in which
   the breach widens also differs from the measurement
   ([breach_flume](../../../examples/breach_flume/en/README.md#when-the-flow-also-erodes-the-levee)). The agreement is
