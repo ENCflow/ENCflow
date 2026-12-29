@@ -458,7 +458,7 @@ landforms.
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
-| Bed changes of the Joganji River | 1/100 movable-bed model (NILIM) | Median RMSE of the water level 12 mm (depth 2–5 cm). Size of the changes with mixed grain sizes | Places where the bed changes (pointwise correlation 0.1–0.25). The flow does not gather in one thalweg as measured, and the surface becomes too coarse | [joganji_flume](../../examples/joganji_flume/en/README.md) |
+| Bed changes of the Joganji River | 1/100 movable-bed model (NILIM) | Median RMSE of the water level 12 mm (depth 2–5 cm). Size of the changes with mixed grain sizes | Places where the bed changes (pointwise correlation 0.1–0.2). The flow does not gather in one thalweg as measured, and the surface becomes too coarse | [joganji_flume](../../examples/joganji_flume/en/README.md) |
 | Shape of the delta that fills a reservoir | Empirical range (observations of Japanese dams, Suetsugi 2022) | Gradient of the top surface 0.29 times that of the original bed (observed 1/4–2/3) | Gradient of the front 1/4, several times steeper than the observed 1/10–1/40 | [reservoir_sediment](../../examples/reservoir_sediment/en/sedimentation.md) |
 
 ### Compared with neither

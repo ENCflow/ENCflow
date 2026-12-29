@@ -1946,7 +1946,7 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   [§7 of the debris-flow explanation](massflow.md#7-verification-cases)). Three examples compare with measurements from
   flume experiments. In [joganji_flume](../../../examples/joganji_flume/en/README.md) (the NILIM 1/100 movable-bed model
   of the Joganji River), with mixed grain sizes the area of bed change and the eroded volume are close to the
-  measurements, while the correlation of where the bed changes is 0.1 to 0.25, and the flow does not gather into a
+  measurements, while the correlation of where the bed changes is 0.1 to 0.2, and the flow does not gather into a
   thread and incise it. In [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (Takahashi, Nakagawa and
   Yamashiki 1991), the length of the fan is within the experimental range, and its width and the thickness at the apex
   are too large. [breach_flume](../../../examples/breach_flume/en/README.md) (Rifai et al. 2019) compares the level of
