@@ -4640,9 +4640,9 @@
     {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
-      "source_sha256": "ef2c7f4448fed37c8e26f8895b170f1f3ed28609df4760d733f9c09f5adfddc3",
-      "target_sha256": "bbba0f4b34a9ec3d46331e2888ff1a7a1144f5f4af943a85dbee3067b92ba8d3",
-      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "source_sha256": "808b5bc81eee510097ef25866ad43386b872374e8765ab214a0b44dbe5dd597a",
+      "target_sha256": "beb7cb92bf50d32f43485bcdd13e8c624d16908fa030e73026f0660eb471b562",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-29"
     },

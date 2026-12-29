@@ -360,10 +360,14 @@ configurations with sediment feed. Black = initial banks, green = water edge, br
   these cells (green lines in the figure). Floodplain deposition also spreads to 1,402 cells (x < 425 m).
   Capacity feed is 3,006 m³, and the fines carried along with the bed load by the ledger add up to
   5.2 × 10⁵ m³. This configuration differs from capacity feed alone not only in the feed of fines but
-  also in the roughness of the fixed cells (c_n = 2), and the two effects have not been separated (of
-  the deposit on the inlet side, x = 50–150 m, 0.30 m is fines, 60 % of the difference of 0.48 m from
-  capacity feed alone). A lower feed factor of the fines, `inflow_cs_fac`, would probably weaken the
-  filling; this has not been checked.
+  also in the roughness of the fixed cells (c_n = 2) (of the deposit on the inlet side, x = 50–150 m,
+  0.30 m is fines, 60 % of the difference of 0.48 m from capacity feed alone). Halving the feed of
+  fines (`inflow_cs_fac = 0.25`) only delays the filling: at 100 h the deposit on the inlet side is
+  still +0.21 m (+0.65 m in this configuration) and no water spills onto the floodplain, but at 200 h
+  both the deposit (+0.79 / +0.77 / +0.65 m) and the flooded area (62 % of the floodplain) are about
+  the same as in this configuration. Without the added roughness (`fix_cn = 0`) no water spills onto
+  the floodplain by 100 h either (deposit on the inlet side +0.13 m), but the time after that has not
+  been checked, so the two effects are not fully separated.
 
 ### Ledgers
 
