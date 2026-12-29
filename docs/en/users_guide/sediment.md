@@ -517,7 +517,8 @@ a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m / T_\mathrm{fix}}
   the mixing by a numerical error carries the sand ([effects of numerical diffusion](diagonal_diffusion.md#scalar-impact)): it
   deposits 6 mm and 0.6 mm in the two inner rows of the bar of test/fixation, and 0.2 mm or less is left once it is removed. In
   the example [meander](../../../examples/meander/en/README.md), where suspended sediment settles near the banks and narrows the
-  channel, removing the error widens the low-flow channel from 13.3 m to 15.1 m and reduces the fixed cells by about 20 %.
+  channel, the low-flow width after 100 hours of landform time is 13.5 m with the natural mixing (`susp_disp_t = 0.6`), 15.2 m
+  without it, and 12.3 m when the discharge is not rearranged and the error is left in (no natural mixing).
 - **Roughness** (`fix_cn` > 0): the Manning n of the flow friction becomes $`n(1 + c_n a)`$, which slows the flow and
   traps more fines (the form drag of vegetation; the $`\tau_*`$ of the sediment keeps the original n). Typical Manning
   n of vegetation are 0.03 to 0.035 for grass and 0.05 to 0.15 for floodplains with brush or trees, which corresponds
