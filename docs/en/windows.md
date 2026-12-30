@@ -282,7 +282,7 @@ This is practice. You only walk around and look, so nothing can break.
 ```bash
 cd ~/ENCflow/tutorials     # move to tutorials inside ENCflow
 pwd                        # → /home/taro/ENCflow/tutorials
-ls -F                      # → README.md  bmi/  chichibu/  en/  wave/
+ls -F                      # → README.md  bmi/  chichibu/  en/  new_case/  wave/
 explorer.exe .             # open the place where you are in Explorer (type the final . too)
 ```
 
@@ -422,7 +422,10 @@ losing a result. The inside of ENCflow is divided by purpose.
 
 If you make your own files inside `test/` or `tutorials/`, you can no
 longer tell them from the files that were there from the start. `work/`
-is the place for you: updating ENCflow does not change it.
+is the place for you: updating ENCflow does not change it. You practise
+how to make your first case in
+[tutorial 4: new_case](../../tutorials/new_case/en/README.md), after wave
+and chichibu.
 
 When you ask an AI agent for a computation, **give the place** too: "make
 it in `~/ENCflow/work/mycase`". When it is done, move there with `cd` and

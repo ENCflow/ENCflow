@@ -13,8 +13,8 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "880bdc12222433d485fa75b5a037c28cc1e13dbdad79036ce781138026de2e6f",
-      "target_sha256": "121bd619aea876b80c611b8843b341800bf49c4db93c164c2a39b1de4b697d8e",
+      "source_sha256": "3f7bfc6b335586010f8855233ad63f1a51ff8f1ae6a8e2fea2b15f686ddd091c",
+      "target_sha256": "c2bc89506ef6f4341d721d02a1043f43c452f8f414859dc2e553debbc7d99265",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -40,8 +40,8 @@
     {
       "source": "docs/ai_guide.md",
       "target": "docs/en/ai_guide.md",
-      "source_sha256": "9fb1b3b940655e1fcc6894c0241ca010c54264fe5d6b477e021e1e28421ffcac",
-      "target_sha256": "ae40467bdce8f351946ea2d75be83f4fd2cdea7c338e62f73aede0e523690eca",
+      "source_sha256": "70af7e9adbe3be28ec505604fec767b078435bbd828dfbfd154f234bec56c162",
+      "target_sha256": "a0a14a4266856f9e2c94e12c05200fa5e991fb816a07ea1a570c05db0a9dc5d1",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -95,8 +95,8 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "4aba32a36eda74914d520446beb01620c42551fefebb5c9beaeae81ea3efa8b9",
-      "target_sha256": "31ccd76d7abce7ddb18d2412907439fbd0aa27f662554b511f2a5abcbfeb5688",
+      "source_sha256": "88551608dc246e61ed09f3e0bea526953d1ddbb1c104a7d126d5625285744918",
+      "target_sha256": "c211cb71c73eecdae394af8df4b908921b317fc78f668979de52e580b9128026",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -140,8 +140,8 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "8f4a560a938e3637062f371447d109fdeceb99302e025032ce9f5c7aaf3d0d5f",
-      "target_sha256": "b392437b2e73d023ac818154cd3ced9ef4943909b47fc10ce058e6903080c323",
+      "source_sha256": "7c37f1e097bf818426398aea108c487232e543631a7c76ddf8cdb9970dfcb99d",
+      "target_sha256": "d3aa27aad03e496ab22525adac48ce2b810bd10567d79178cace8612f5d7fd61",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "6cbc374296cfbeed5b352dd34868a3568ea072a81067485d518abec500e02ade",
-      "target_sha256": "9c91b828cbb281ed93171b0f87b28686cc5a5b4af4a49bf3a73ab9938f83946d",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "f45b9ca24a5d82a4579ef7394e069793f50deac0792124db5ad93c777ffdd873",
+      "target_sha256": "4cc79bec53e6e8cca8012383f11b3949829b18169615d6bcad689288a316f2ef",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },
@@ -833,8 +833,8 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "a14939057be3c94fefefa6c09629fddf1ab3966712873514c9c53a06051b27cc",
-      "target_sha256": "d934c71c96337087053a4b4c4641f84ba809de9e7c8491eb05d7e0c1b790f596",
+      "source_sha256": "c9d2f69847b300eca147e7581f8cfcfd16ede136d88251b4eb2c4de1dd4399f6",
+      "target_sha256": "c370ee484df71813bf0887768491ffa0d2b2f9464ed6f995fb3696eec4d4419e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -13361,8 +13361,8 @@
     {
       "source": "tutorials/README.md",
       "target": "tutorials/en/README.md",
-      "source_sha256": "35d2d6cf6b08d0495bcab0960fa0933d58776c303c0e9ad21b4999eb4aa1367d",
-      "target_sha256": "d550c51e17b7ef0a68b7ecdaf6145d7c8aa0934e8f79bba60bbf2930f7a13192",
+      "source_sha256": "3598beb12cf22f64f0fbf4025b575f8073415cc5ddb48f047f4f16ea6dd805fe",
+      "target_sha256": "000398b69a6b09151085c42b8b5bf8e55fd246c94ab1603a15e1d65b19eb93f4",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -13406,8 +13406,8 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "af3ef49c9c60f682aff158bd86840496ed64708f857d1fec3ac97089169c64e2",
-      "target_sha256": "03a6144e37c8d490903e0fa4429f1ea81509d9f1e173ec8c5dffd579a14016f4",
+      "source_sha256": "c33d1c385608b5ada62d7e59dc33bbca353845c2c6459fc3cc24ae5539e09558",
+      "target_sha256": "98ace0448b439ec0bc9f7c96d6953c0dd3902faa67ed10e85668803827af4ea8",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -13618,6 +13618,69 @@
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "tutorials/new_case/README.md",
+      "target": "tutorials/new_case/en/README.md",
+      "source_sha256": "133198c19b20ef3ce9c45e940463db7617cc783d5add00567700d5afd4b7ffb6",
+      "target_sha256": "fdce99b53f76621f755c92166a0787a81bdce6e23226c1975722b6cadbd66e32",
+      "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text in order in a fresh clone)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "tutorials/new_case/figs/step2_compare.png",
+      "target": "tutorials/new_case/en/figs/step2_compare.png",
+      "source_sha256": "5976750dd54c447e2518ccdff7bafa31377323d62795d732fd26107fb99113c5",
+      "target_sha256": "8d9a7db392884e226f265bf095698f2b0bd86ba6791b64eaa65756a283d06466",
+      "reviewer": "Figure drawn by tutorials/new_case/Fig_new_case.sh (ja/en); both versions viewed by Claude (AI assistant)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "tutorials/new_case/figs/step3_depth.png",
+      "target": "tutorials/new_case/en/figs/step3_depth.png",
+      "source_sha256": "8f4b8b9a5bbded26f17947ed17820412a4bcea628fc51320d68cd9f7a538ffb8",
+      "target_sha256": "a8671016fab2692b603bedaf4bf23c74e99b1dd86fb597c844fd8555a7fe0a90",
+      "reviewer": "Figure drawn by tutorials/new_case/Fig_new_case.sh (ja/en); both versions viewed by Claude (AI assistant)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "tutorials/new_case/figs/step3_hydro.png",
+      "target": "tutorials/new_case/en/figs/step3_hydro.png",
+      "source_sha256": "aebf2bfbf64b2014e4c7b1842227e31820c7dc2b147582f55452c4c077be4e33",
+      "target_sha256": "65099cc0e7d251eee98b58aeaa83509a738b70b97b27de308a91052aa95b03e0",
+      "reviewer": "Figure drawn by tutorials/new_case/Fig_new_case.sh (ja/en); both versions viewed by Claude (AI assistant)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "tutorials/new_case/figs/step3_terrain.png",
+      "target": "tutorials/new_case/en/figs/step3_terrain.png",
+      "source_sha256": "00bcc149900a539fc1f9eeb7558325c18f94bcdf4dc53974d20a274135f0baba",
+      "target_sha256": "80ea8063b6da95dd4e4c6f54c1e275c49c48db4321cea43b005586bcd2d06a94",
+      "reviewer": "Figure drawn by tutorials/new_case/Fig_new_case.sh (ja/en); both versions viewed by Claude (AI assistant)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "tutorials/new_case/param_rain.txt",
+      "target": "tutorials/new_case/en/param_rain.txt",
+      "source_sha256": "b180f6c11bb3bfa1fa3da7c6d43d28f49f98041e5ef2a714733902d89627c48b",
+      "target_sha256": "8a97aaf0941c2bbe625bab33ca0ca6cded2e4e450b33e261cda8b3efa0e4f6bc",
+      "reviewer": "Claude (AI assistant; compared the comments line by line; the settings are identical)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "tutorials/new_case/param_valley.txt",
+      "target": "tutorials/new_case/en/param_valley.txt",
+      "source_sha256": "408ae701b6627c07965b09baf74e74129194ea9a41d7304652e8864e06f8a7d2",
+      "target_sha256": "4fd799ec63588a26990b1087be228ceb517e1ab465b5cd04656315de364b4460",
+      "reviewer": "Claude (AI assistant; compared the comments line by line; the settings are identical)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "tutorials/wave/README.md",

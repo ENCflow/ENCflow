@@ -340,7 +340,9 @@ ls                                # check that encflow and the param.txt you mad
   a silent Segmentation fault —
   [Sec. 7](#7-troubleshooting)).
 
-For how to write parameter files, see the
+[Tutorial 4: new_case](../../tutorials/new_case/en/README.md) explains the
+procedure for making your own case step by step. For how to write
+parameter files, see the
 [tutorial](../../tutorials/wave/en/README.md) and the
 [user's guide](users_guide.md).
 

@@ -736,6 +736,8 @@ the data with depression filling and conditioned bed heights, started from the s
 to measurement, adding physical processes, boundary conditions and 3D visualization. From here, the following will
 help.
 
+- The procedure for making your own case -- [tutorial 4: new_case](../../new_case/en/README.md). It begins by copying
+  the settings of Step 5 into a place of your own, and goes on to changing the settings and replacing the terrain.
 - How the flood changes on the same catchment when the way the terrain is given, the rainfall losses, the outlet
   condition, the grid resolution and the computational method are changed -- the example
   [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md). Starting from the computations of this
