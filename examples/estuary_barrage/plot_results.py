@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""estuary_barrage の図と数表(事前に make run で 4 ケースを計算しておく)。
+"""estuary_barrage の図と数表(事前に make run で 8 ケースを計算しておく)。
 
   figs/mechanism.png 塩水くさびと地盤の塩水化の機構の模式図(データを使わない)
   figs/setup.png    地形(平面)と河道中心の縦断(堰・帯水層底・潮位の幅)
@@ -32,7 +32,8 @@ os.makedirs(FIGDIR, exist_ok=True)
 
 DX, NX, NY = 40.0, 90, 24
 I_COAST, I_WEIR, JC = 75, 63, 11          # 陸の最終列・堰の列(1 始まり)・河道中心行(0 始まり)
-SY, ZBOT, DT_FILE_H = 0.2, -10.0, 6.0
+SY, ZBOT, DT_FILE_H = 0.2, -10.0, 3.0
+NLAST = int(48 / DT_FILE_H)               # 最後の 2 日のファイルの数
 CASES = [("nobarrage_off", T("堰なし", "No barrage"), T("河床の塩水の出入りなし", "no bed salt exchange")),
          ("nobarrage", T("堰なし", "No barrage"), T("河床の塩水の出入りあり", "with bed salt exchange")),
          ("barrage_off", T("堰あり", "Barrage"), T("河床の塩水の出入りなし", "no bed salt exchange")),
@@ -87,49 +88,54 @@ def _longitudinal(ax, barrage):
     """河道に沿った縦断の模式図(縮尺は誇張)。x: 0 = 上流端、7.5 = 河口、10 = 沖。"""
     xm, xb, ybot = 7.5, 6.2, -10.0
     x = np.linspace(0, 10, 401)
-    bed = np.where(x <= xm, -3.0 - x / xm, -5.0)
+
+    def zb(v):
+        return 1.0 - 5.0 * v / xm
+
+    bed = np.where(x <= xm, zb(x), -5.0)
     ax.fill_between(x, ybot, bed, color=C_AQ)
     # 帯水層の塩水(海の下は全層、堰なしはくさびの下、堰ありは堰の下流だけ)
     if barrage:
         top = np.where(x > xb + 0.08, bed, ybot + np.clip((x - xb + 0.08) / 0.16, 0, 1) * (bed - ybot))
     else:
-        top = np.where(x >= 2.4, bed, ybot + np.clip((x - 1.2) / 1.2, 0, 1) ** 2 * (bed + 10))
+        top = np.where(x >= 3.2, bed, ybot + np.clip((x - 2.0) / 1.2, 0, 1) ** 2 * (bed + 10))
     ax.fill_between(x, ybot, np.minimum(top, bed), color=C_AQSALT, alpha=0.75)
     # 水面と塩水くさび
-    eta = np.where(x < xb, 1.2, 0.0) if barrage else np.zeros_like(x)
+    eta = np.where(x < xb, 1.35, 0.0) if barrage else np.zeros_like(x)
+    eta = np.where(x <= xm, np.maximum(eta, bed + 0.35), eta)      # 川の水面: 海面(堰ありは湛水)か、河床の上の浅い流れ
     ax.fill_between(x, bed, eta, where=eta > bed, color=C_FRESH, alpha=0.8)
-    tip = xb + 0.1 if barrage else 2.0
+    tip = xb + 0.1 if barrage else 2.8
     wedge = np.where(x > tip, bed + np.clip((x - tip) / (xm - tip), 0, 1) ** 0.6 * 2.6, bed)
+    wedge = np.minimum(wedge, eta - 0.15)
     wedge = np.where(x > xm, eta, wedge)
     ax.fill_between(x, bed, wedge, where=wedge > bed, color=C_SALT, alpha=0.85)
     ax.plot(x, bed, "k-", lw=1)
     if barrage:
-        ax.add_patch(plt.Rectangle((xb - 0.08, -3.0 - xb / xm), 0.16, 1.0 + 3.0 + xb / xm,
-                                   color="0.45", zorder=3))
+        ax.add_patch(plt.Rectangle((xb - 0.08, zb(xb)), 0.16, 1.0 - zb(xb), color="0.45", zorder=3))
     ax.axvline(xm, color="k", lw=0.6, ls=":")
-    ax.text(xm + 0.05, 2.6, T("河口", "mouth"), fontsize=8)
+    ax.text(xm + 0.05, 2.25, T("河口", "mouth"), fontsize=8)
     # 矢印と説明
-    _arrow(ax, 0.3, -0.8, 1.9, -0.8, C_FRESH, lw=3)
-    ax.text(0.3, -0.35, T("河川の淡水(下流へ)", "river fresh water (seaward)"), fontsize=8)
+    _arrow(ax, 0.3, 1.95, 1.9, 1.95, "#2c7fb8", lw=2)
+    ax.text(0.3, 2.25, T("河川の淡水(下流へ)", "river fresh water (seaward)"), fontsize=8)
     _arrow(ax, 9.6, -0.9, 9.6, 0.9, "k", lw=1.2, style="<|-|>")
     ax.text(8.15, 1.25, T("潮汐(満潮・干潮)", "tide (high / low)"), fontsize=8)
     _arrow(ax, 9.3, -6.0, 8.0, -6.0, C_AQSALT, lw=2)
     ax.text(7.9, -6.9, T("海岸からの浸入", "intrusion from the coast"), fontsize=8, ha="center")
     if not barrage:
-        _arrow(ax, 6.6, -3.2, 4.2, -2.9, C_SALT, lw=2.5)
-        ax.text(3.0, -1.35, T("密度差で底を這って遡上する塩水くさび", "salt wedge creeping upstream along the bed (density)"),
+        _arrow(ax, 6.7, -2.75, 4.6, -1.55, "white", lw=2.5)
+        ax.text(3.0, 0.75, T("密度差で底を這って遡上する塩水くさび", "salt wedge creeping upstream along the bed (density)"),
                 fontsize=8, color=C_SALT)
-        for xi in (3.6, 4.9, 6.2):
-            _arrow(ax, xi, -3.3 - xi / xm, xi, -5.4 - xi / xm, C_AQSALT, lw=1.6)
+        for xi in (3.7, 4.9, 6.1):
+            _arrow(ax, xi, zb(xi) - 0.3, xi, zb(xi) - 2.4, C_AQSALT, lw=1.6)
         ax.text(3.0, -8.9, T("河床から塩水が浸透し、重いので帯水層の底へ沈んで広がる",
                              "salt water infiltrates through the bed and, being denser, sinks and spreads"),
                 fontsize=8, color="0.15")
     else:
-        ax.text(xb - 0.1, 1.55, T("堰(天端は満潮より高い)", "barrage (crest above high water)"), fontsize=8, ha="center")
+        ax.text(xb - 0.1, 2.25, T("堰(天端は満潮より高い)", "barrage (crest above high water)"), fontsize=8, ha="center")
         ax.text(6.35, 0.35, T("くさびは堰で止まる", "the wedge stops at the barrage"), fontsize=8, color=C_SALT)
-        ax.text(0.3, 1.45, T("堰の上流は淡水の湛水(水位が高い)", "fresh pool upstream (higher level)"), fontsize=8)
+        ax.text(2.6, 1.5, T("堰の上流は淡水の湛水(水位が高い)", "fresh pool upstream (higher level)"), fontsize=8)
         for xi in (1.5, 3.0, 4.5):
-            _arrow(ax, xi, -3.2 - xi / xm, xi, -5.3 - xi / xm, "#2c7fb8", lw=1.4)
+            _arrow(ax, xi, zb(xi) - 0.2, xi, zb(xi) - 2.3, "#2c7fb8", lw=1.4)
         ax.text(0.3, -7.2, T("河床から淡水が浸透し、地下水位を押し上げる", "fresh water infiltrates and raises the groundwater head"),
                 fontsize=8, color="0.15")
         _arrow(ax, 4.6, -8.6, 6.0, -8.6, "#2c7fb8", lw=1.4)
@@ -267,7 +273,7 @@ def plan(k):
     fig.suptitle(T(f"{day:.0f} 日後: 帯水層の塩水(暖色)と河道の底層塩水 Hss > 0.05 m(青)。緑線 = 堰",
                    f"Day {day:.0f}: salt in the aquifer (warm colours) and bottom salt layer in the river Hss > 0.05 m (blue). Green line = barrage"),
                  fontsize=11)
-    fig.savefig(f"{FIGDIR}/plan.png", dpi=110)
+    fig.savefig(f"{FIGDIR}/plan.png", dpi=110, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -295,7 +301,7 @@ def profile(k):
         day = k * DT_FILE_H / 24
         ax.set_title(title + T(f": 河道中心の縦断({day:.0f} 日後・河床の塩水の出入りあり)",
                                f": section along the river centre (day {day:.0f}, with bed salt exchange)"), fontsize=10)
-        ax.legend(loc="lower left", fontsize=8, ncol=4)
+    axs[0].legend(loc="upper right", fontsize=8, ncol=4)
     axs[-1].set_xlabel(T("x (km)  ← 上流   河口(x = 3.0 km)→", "x (km)  ← upstream   mouth (x = 3.0 km) →"))
     fig.savefig(f"{FIGDIR}/profile.png", dpi=110)
     plt.close(fig)
@@ -313,16 +319,14 @@ def cross(k, xkm=1.5):
         e = load(case, "E", k)[:, i]
         hss = load(case, "Hss", k)[:, i]
         hgs = load(case, "Hgs", k)[:, i]
-        base_ = z - sd
-        ax.fill_between(yk, base_, z, step="mid", color="#e8d9b5", label=T("帯水層", "aquifer"))
-        ax.fill_between(yk, base_, base_ + hgs / SY, step="mid", color="#c0392b", alpha=0.6,
-                        label=T("帯水層の塩水", "salt water in the aquifer"))
-        wet = e > z + 1e-3
-        ax.fill_between(yk, z, z + hss, where=wet, step="mid", color="#1f4e9c", alpha=0.7,
-                        label=T("河道の底層塩水", "bottom salt layer in the river"))
-        ax.fill_between(yk, z + hss, e, where=wet, step="mid", color="#9ecae1", alpha=0.6,
-                        label=T("河道の淡水", "fresh water in the river"))
-        ax.step(yk, z, "k-", where="mid", lw=1)
+        base_, w, wet = z - sd, DX / 1000.0, e > z + 1e-3
+        ax.bar(yk, sd, w, base_, color="#e8d9b5", label=T("帯水層", "aquifer"))
+        ax.bar(yk, hgs / SY, w, base_, color="#c0392b", alpha=0.6, label=T("帯水層の塩水", "salt water in the aquifer"))
+        ax.bar(yk[wet], hss[wet], w, z[wet], color="#1f4e9c", alpha=0.7,
+               label=T("河道の底層塩水", "bottom salt layer in the river"))
+        ax.bar(yk[wet], (e - z - hss)[wet], w, (z + hss)[wet], color="#9ecae1", alpha=0.6,
+               label=T("河道の淡水", "fresh water in the river"))
+        ax.stairs(z, np.arange(NY + 1) * w, baseline=None, color="k", lw=1)
         ax.set_xlabel(T("y (km)  河道を横切る方向", "y (km)  across the river"))
         ax.set_title(T(f"堰なし / {title}(x = {xkm} km、20 日後)", f"No barrage / {title} (x = {xkm} km, day 20)"),
                      fontsize=10)
@@ -384,7 +388,7 @@ def table(k):
         bank = np.r_[fr[JC - 3:JC - 1, up].ravel(), fr[JC + 2:JC + 4, up].ravel()].mean()
         idx = np.nonzero(fr[JC, :I_COAST] > 0.5)[0]
         front = X_MOUTH - idx.min() * DX / 1000.0 if len(idx) else 0.0
-        fs = frames(case, "Hss")[-8:]
+        fs = frames(case, "Hss")[-NLAST:]
         tips = [tip_km(np.loadtxt(f)) for f in fs]
         surf = np.mean([(np.loadtxt(f)[:, :I_COAST] * DX * DX).sum() / 1e3 for f in fs])
         print(f"{case}, {(hgs[:, :I_COAST] * DX * DX).sum() / 1e3:.0f}, {front:.2f}, {bed:.3f}, {bank:.3f}, "

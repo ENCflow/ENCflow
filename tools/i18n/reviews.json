@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "ee27d06b978f799ae6ef9b15a91abae04f35bf5c5cf97a9f2089ff168a4118e2",
-      "target_sha256": "c3cc724359c01bef8715015c3f15f508b3a282beb4033e8b8f0b1bf5cfb1670d",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: section 10 (rules for reading tides across a wall, vertical flow, the two steps of use, limits, verification), its row in the table of section 12, and the new references; same values, formulas and links",
+      "source_sha256": "67d70dc588ad0e3935e0b2d4095d6dffb02352d6808e3660624b17a4769b67b8",
+      "target_sha256": "193d809f768c0d6fd194ea2544e2680725ae3d27a576552d7d7c99d3b9eda7f0",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -626,9 +626,9 @@
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "573c52312e934c437780b2e782f9d98f73aa321f90a80663b7038d201bb7892c",
-      "target_sha256": "bd487ad45d2a6c0233c7209b50d4cf51dfab867840a88b8f75300fde532ffe26",
-      "reviewer": "Claude (AI assistant; only the section number of the developer record changed from §263 to §266, in both files; the changed lines compared)",
+      "source_sha256": "8c5ac10f4752eb3a8f632cadb1cfc24c50ee950019ac51c93bfc19364b3dd552",
+      "target_sha256": "21db5cb5dcdfd05642cc2c640942636e7f40f18e8fa6c17706006dd2b450f5a7",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },
@@ -3920,65 +3920,65 @@
     {
       "source": "examples/estuary_barrage/README.md",
       "target": "examples/estuary_barrage/en/README.md",
-      "source_sha256": "6a17d7be218b54f78aeed21f4f9ad23a4060ac4fe3de8eebc3bf0b15fdc1d30d",
-      "target_sha256": "3f7ed13121984b56140bd07f996af2228b4ad81d02cc015e0bd09b49a3ceba94",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "81be311626465ebb185e662374772aebe0c1974151b00a28ec8e9cf730aefbed",
+      "target_sha256": "1ee76604d9c5ceb362516b9e44be7b16cc150b0e6a2f12177e2f40246d1259f2",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/estuary_barrage/figs/cross.png",
       "target": "examples/estuary_barrage/en/figs/cross.png",
-      "source_sha256": "a27b1a15a891d6cde483d3ed7f8e9833388f74627114fbc2b0a5d76677dbdc01",
-      "target_sha256": "d541396fbb217ec8e8af24c4d2359094172ba3edb004a5e36c2365bcee5324e5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "0d206a80c13d86a0ba93793f7be83fb7e2a117f582afde9aa6eb775d593014c7",
+      "target_sha256": "841346baf0e02b2d25948cb9ba1e70756d42746d6917c9c260bbf3055b62828c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/estuary_barrage/figs/mechanism.png",
       "target": "examples/estuary_barrage/en/figs/mechanism.png",
-      "source_sha256": "96aef52688ffe286ea50513adea7a956fc231fa556cbe4e7457bd2ec8aef2a7c",
-      "target_sha256": "05a18fe283aba11dbd9a18b859296b23c95cc1d7ffaed7857d6999ae21625437",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "d187ca371ebd0ef018d5bef1d0c7028ee32ca02f58f1f3ad417a69a018c9749e",
+      "target_sha256": "246291e1818d3b4ca2b0971a582925d237fa9af4ceed96670dfc202a70e2f48e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/estuary_barrage/figs/plan.png",
       "target": "examples/estuary_barrage/en/figs/plan.png",
-      "source_sha256": "73fea4162b8e15f92f28eb990953ec275781897aa0ece96f1a0f36829ee8df65",
-      "target_sha256": "401f457b52e1c0c4616498969ad11ec4fa653bab17f0b8707bcbf5efdcf6a983",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "21f4c5209810ba657191630100a0870a4bace7c1521e9af2bfe6bece79cb91e4",
+      "target_sha256": "3f1b93064bb44637ad0d7772b54538e69ad80cba73a43fecca20d075e8eb68d6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/estuary_barrage/figs/profile.png",
       "target": "examples/estuary_barrage/en/figs/profile.png",
-      "source_sha256": "c2976d0d71118aa31131b7dcf2d4ecc546d8d206d6b6c037821b754389050b9d",
-      "target_sha256": "894e45a855fc2c6e783abc4de7add0a260b6c68a403118d696d3d0d5dc4eb05c",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "2c9bba29b2af2fd1f135593989827f64ea2cf99dadd68e3c2d35199a642f92cc",
+      "target_sha256": "996fe742a04c4a2ec305d6107aafb0da7bdb3fa3c41b385463d5f53f9c76de91",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/estuary_barrage/figs/series.png",
       "target": "examples/estuary_barrage/en/figs/series.png",
-      "source_sha256": "3da899666eb2634e9502b11db3ef02a52b726afb2a0131b77b8497eed9fd6377",
-      "target_sha256": "484c25cf5151be38a9da3aa394451e814c83a3481bb122cf3957a2ebf44d91db",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "94cc75eec3735cf48683b2592662d53345a5d7f263aa1e0fae0e93208b45f25b",
+      "target_sha256": "100690ab6f74386b858b3c46dbe7376bfe822ab7c169c1afca1293e36bf35eb1",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/estuary_barrage/figs/setup.png",
       "target": "examples/estuary_barrage/en/figs/setup.png",
-      "source_sha256": "85a8628e3bc3786425bfb6ddb9a73c1e960e8fcdda3ec323de91acd03e402dcf",
-      "target_sha256": "45688c0a834768da348f8c9006a17d96f8385d44f008e67e4bea03cbc13aa2ac",
-      "reviewer": "Claude (Claude Code session; example reruns with f_opening_dynamic default 3)",
+      "source_sha256": "41427f186fa15d32443e236a21c2a457d464f923b453b253bbb0ad227a1fa41f",
+      "target_sha256": "077980b9a847250279008e4fdebdd5a2f484d64a6ae710c03c1b35f18835014b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-10-31"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/first_flush/README.md",
@@ -11210,9 +11210,9 @@
     {
       "source": "test/saltwedge/README.md",
       "target": "test/saltwedge/en/README.md",
-      "source_sha256": "5af7caab17ed7f3c14e6afe208de279f267a63dadf54dc3ccf4857f89294b95a",
-      "target_sha256": "564e640776d2887ea0941c2efb0a442d73c6ddd626bb5c1d0d38d67219132359",
-      "reviewer": "Claude (AI assistant; only the section number of the developer record changed from §263 to §266, in both files; the changed lines compared)",
+      "source_sha256": "b78dc1aa2d45579d445756dc43a4c2b95dc3266c1324b0076ed58688f845543e",
+      "target_sha256": "e3eea81c63ec5c94753818eb3c8cebdd60ac46157a7b735164a4d5918d4c7b17",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },

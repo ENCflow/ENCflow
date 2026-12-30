@@ -2,7 +2,7 @@
 """estuary_barrage の入力データを data/ に生成する(make が呼ぶ)。
 
 理想化した河口域(格子 40 m、東西 90 列 × 南北 24 行 = 3.6 km × 0.96 km)。
-  i = 1..75  : 陸(地盤高 +3.0 m)と河道(幅 120 m = 行 11〜13、河床 −3.0 → −4.0 m)
+  i = 1..75  : 陸(地盤高 +3.0 m)と河道(幅 120 m = 行 11〜13、河床 +1.0 → −4.0 m。勾配約 1/600)
   i = 76..87 : 計算する海(水深 5 m = 地盤高 −5.0 m。初期は全層が塩水)
   i = 88..90 : 海域マスク(潮位を強制する全塩水の境界)
 帯水層(層1)の底は全域 −10 m(土層厚 sd = z + 10)。海底下の帯水層は初期に
@@ -21,6 +21,7 @@ NX, NY, DX = 90, 24, 40.0
 I_COAST, I_SEA, I_WEIR = 75, 88, 63      # 陸の最終列・海域マスクの最初の列・堰の列(1 始まり)
 J_RIVER = range(11, 14)                  # 河道の行(1 始まり)
 Z_LAND, Z_SEA, Z_CREST, Z_BOT = 3.0, -5.0, 1.0, -10.0
+Z_BED_UP, Z_BED_MOUTH = 1.0, -4.0        # 河床: 上流端・河口
 SY = 0.2                                 # 比湧水量(param の sy0 と同じ値)
 E_POOL = 1.2                             # 堰ありの初期湛水位(堰上流の河道)
 AMP, PERIOD = 0.6, 745.2                 # 潮位振幅 (m)・M2 周期 (min)
@@ -30,7 +31,7 @@ def main(out="data"):
     os.makedirs(out, exist_ok=True)
     z = np.full((NY, NX), Z_LAND)
     for i in range(1, I_COAST + 1):
-        zb = -3.0 - (i - 1) / (I_COAST - 1)      # 河床 −3.0(上流端)→ −4.0 m(河口)
+        zb = Z_BED_UP + (Z_BED_MOUTH - Z_BED_UP) * (i - 1) / (I_COAST - 1)
         for j in J_RIVER:
             z[j - 1, i - 1] = zb
     z[:, I_COAST:] = Z_SEA
@@ -64,7 +65,8 @@ def main(out="data"):
     eta = AMP * np.sin(2.0 * np.pi * t / PERIOD)
     with open(os.path.join(out, "tide.txt"), "w") as f:
         f.write("! estuary_barrage の潮位(gen_data.py が生成。M2 振幅 0.6 m、30 分刻み)\n")
-        f.write("&list_tide\n  titype = 2\n  hsea0 = 2.0\n  dt_tiupdate = 1\n")
+        # hsea0 は海域マスクのセルの水柱。計算する海の水深(5 m)と同じにする
+        f.write("&list_tide\n  titype = 2\n  hsea0 = 5.0\n  dt_tiupdate = 1\n")
         for k, (a, b) in enumerate(zip(t, eta)):
             f.write(f"  tival(1:2,{k + 1}) = {a:.1f}, {b:.4f}\n")
         f.write("/\n")

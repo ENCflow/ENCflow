@@ -182,7 +182,7 @@ reference との比較はしません。`Run_MPI.sh N` は、同じ判定に加�
 
 ```bash
 make            # encflow へのリンク(src/ をビルド済みなら)
-./Run.sh        # 13 の計算と判定(4 コアで 20 秒ほど)
+./Run.sh        # 13 の計算と判定(4 コアで 10 秒ほど)
 ./Run_MPI.sh 4  # 4 ランクでの計算と、np = 1 との一致
 python3 Fig.py  # 図
 ```

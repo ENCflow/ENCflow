@@ -203,7 +203,7 @@ ledger closes within 7×10⁻⁸ of the largest term in all cases.
 
 ```bash
 make            # link to encflow (after building src/)
-./Run.sh        # 13 runs and the checks (about 20 seconds with 4 cores)
+./Run.sh        # 13 runs and the checks (about 10 seconds with 4 cores)
 ./Run_MPI.sh 4  # runs with 4 ranks, and the agreement with np = 1
 python3 Fig.py en  # figures with English labels
 ```
