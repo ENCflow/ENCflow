@@ -221,11 +221,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "f8d85b8a22a442012ffaa32ad4efae9358a0c9cbb23f0710ad77f037a6530250",
-      "target_sha256": "5983160f77bc833557cd81e389bcb1cc7250f11c102e55dac1aee91cea958194",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on lateral Neumann edges, walls and the strip width side by side, with their numbers and links)",
+      "source_sha256": "e93b1d793b617f349c44b9ceb4e1ef4436b045c02f9a036637f9c92b7b7d124c",
+      "target_sha256": "10f3158d145ffb088dfa9b0150c445b042dc5016fe7e0c0d5befbf5b915d7044",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -248,11 +248,11 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "c3b812a38aefed65269d2b4700b7508d26f565da2330e6993621ee853f357dfc",
-      "target_sha256": "33cee9e39e75d83280b37e780e87ea2094df225e4f011270fcae729b87f8478e",
-      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
+      "source_sha256": "18a827138eca9602ca85f6f7289300cfac0c13e5333462b57982dd0680351ad5",
+      "target_sha256": "fa639254090930af05a449e1be520c4b1871948f69850664224fb0a9dca46d5b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -725,11 +725,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "29a1e7c39fbf3f9689c9613843b993c3f39e8c72416fed810642465ae3d5bc01",
-      "target_sha256": "8e8863e76e885e47b146ef470eaa4838d1642d28fef5b8f15973931acb70214f",
-      "reviewer": "Claude (Claude Code session; compared the entries on lateral Neumann edges and narrow coastal strips side by side)",
+      "source_sha256": "c5cb9c0fbcfb2bc196b3a0bd4c5164c715508fec12fc3555380a35fbad49b3bf",
+      "target_sha256": "447bdda88c95ca9f6aba3d04983846b2b5424a0a975b970774a334e31977738a",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -770,11 +770,11 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "c017a867117c48d873560b3e1984d9a8bd1a23080d2f16ccc15f0cd6545ec60b",
-      "target_sha256": "1dae4b7a49604c5d347b9e8e07dc65b89a815d8effc4e9f98edc7fd7c2d91ab6",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on lateral Neumann edges, walls and the strip width side by side, with their numbers and links)",
+      "source_sha256": "72b3b407b5ef7bccd464c77124b6478fa77b9f79ad16d4f669ac35906cc28305",
+      "target_sha256": "0c543e4d4729da077b94caa321c0c3975169fbf0e6cfe038b100261c6acf6e03",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",

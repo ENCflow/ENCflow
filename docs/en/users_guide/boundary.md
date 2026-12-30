@@ -508,8 +508,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   long-wave radiation in place of type 3, the flow stops within a minute). On a coast whose bed is moved by waves, the inflow
   can grow when both lateral edges are type 3. In the trials, 4 and 8 cells wide, the level rose by about 10 m and the runs
   stopped with a Courant number above 1. With a width of 4 cells, the level began to rise while the bed still differed between
-  the rows by only 1 to 2 cm. Keep the reach where the bed changes much away from the edge. For a narrow cross-shore strip, make
-  the lateral edges walls (type 0; [coastal wave field chapter](wavefield.md#lateral-boundaries-f_bc--3)). Also check that the
+  the rows by only 1 to 2 cm. Keep the reach where the bed changes much away from the edge. Compute a cross-shore profile one cell
+  wide; when a narrow strip has to be wider, make the lateral edges walls (type 0;
+  [coastal wave field chapter](wavefield.md#lateral-boundaries-f_bc--3)). Also check that the
   water level (E) and S(m) on the screen (the domain-mean storage depth) do not grow with water that the input does not supply.
 - **Where a levee or seawall meets a lateral Neumann (type 3) edge obliquely, the overflow in the row at the edge differs from
   that further inside**: outside the edge the wall is taken to continue normal to the edge. In a trial with a levee at 45°, the

@@ -457,7 +457,11 @@ flow walls (`f_bc_*` = 0, the default). The lateral sides of the waves can stay 
 (`wf_bc_side` = 2). With long-wave radiation (`f_bc_*` = 2) the level does not rise, but the water
 that the waves have piled up near the shore escapes sideways and carries sand away. In a trial of a
 storm with 2 m waves on a strip 4 cells wide, the sand lost in 7 hours was 18 m³/m with walls
-(17 m³/m on a strip one cell wide) and 118 m³/m with long-wave radiation.
+(17 m³/m on a strip one cell wide) and 118 m³/m with long-wave radiation. In a strong storm, though,
+walls also remove too much sand. In a trial of a storm with 3 m waves, a seaward flow of about 1 m/s
+formed along the walls, and the sand lost was 291 m³/m, 2.7 times that of a strip one cell wide
+(110 m³/m). When the initial bed has bumps of ±5 cm, the ratio reaches 1.3 after 14 hours even in a
+storm with 2 m waves. When the amount of sand lost matters, make the strip one cell wide.
 
 ## Change of waves by currents (f_wf_current)
 
@@ -862,7 +866,8 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   the flow differ between the rows, raise the level and stop the run (in a trial calculation with a
   width of 4 cells and a storm with waves 2 m high, the level rose by about 10 m and the run stopped
   after 6 and a half hours; [primer](coastal_sediment.md#encflow)). When the strip has to be wider,
-  make the lateral sides of the flow walls ([lateral boundaries](#lateral-boundaries-f_bc--3)).
+  make the lateral sides of the flow walls, but in a strong storm they remove too much sand
+  ([lateral boundaries](#lateral-boundaries-f_bc--3)).
 - **The suspended sediment leaving a very shallow cell is limited to what the cell holds.** Suspended
   sediment is carried by the Eulerian mean velocity, so where a shallow cell touches a deep one,
   sediment can leave the shallow cell against the direction of the water, and in one step more than

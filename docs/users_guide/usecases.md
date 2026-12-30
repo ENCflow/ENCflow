@@ -768,7 +768,8 @@
 <a id="uc-coastal-sediment"></a>**沿岸漂砂・浜の侵食と回復(波浪場による漂砂)**
 - wf_flow = 2 の構成に、掃流砂・浮遊砂と f_wfsed = 1。左右の辺は側方 Neumann(土砂も勾配 0)。沿岸漂砂量は Qby・Qsy の
   岸沖方向の積分(f_wf_outdiag = 1)。汀線より上への積み上げは遡上域の輸送 f_wfswash = 1(平衡勾配 wfswash_tanbe)。しくみは[入門](coastal_sediment.md)。
-- 岸沖の断面だけなら幅 1 セルにする。数セルの幅の帯では、流れの左右の辺を壁にする([側方の境界](wavefield.md#側方の境界f_bc--3))。
+- 岸沖の断面だけなら幅 1 セルにする。数セルの幅の帯では、流れの左右の辺を壁にするが、強い嵐では砂が余計に減る
+  ([側方の境界](wavefield.md#側方の境界f_bc--3))。
 - 攪拌は既定で軌道流速だけ(砕波の乱れは f_wfsed_turb)。侵食と回復の釣り合いは wfsed_facsk・wfsed_facas に敏感(校正の
   量)。fn_wave の沿岸漂砂とは排他。
 
