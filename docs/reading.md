@@ -193,7 +193,9 @@ ENCflow を手元に置く方法は 2 つあります。
 入れた VS Code に拡張機能「WSL」(発行元 Microsoft)を足し、Ubuntu のターミナルから開きます。
 
 ```bash
-cd ~/ENCflow
+cd ~/ENCflow    # リポジトリの直下へ移動
+pwd             # → .../ENCflow
+ls              # README.ja.md・docs・tutorials などが見える
 code .
 ```
 

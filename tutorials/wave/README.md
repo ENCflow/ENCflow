@@ -12,7 +12,9 @@ ENCflow の最小構成の例題です。地形も降雨もない正方形の水
 コンパイラの準備は [インストールガイド](../../docs/install.md) を
 参照してください。結果の可視化には gnuplot を使います(インストール
 方法は同ガイドの 2 章)。以降の作業はすべてこのディレクトリ
-(`tutorials/wave`)の中で行います。
+(`tutorials/wave`)の中で行います。ディレクトリ(フォルダー)や
+「いまいる場所」という言葉が初めての方は、先に
+[Windows での使い方](../../docs/windows.md)の②と④を読んでください。
 
 > `test/wave` にも同名のケースがありますが、あちらは開発用の回帰テスト
 > (基準値との自動比較)です。チュートリアルはこの `tutorials/` 以下で
@@ -31,44 +33,73 @@ ENCflow の最小構成の例題です。地形も降雨もない正方形の水
 
 ### 準備
 
-まず、いまいる場所を確認します。チュートリアルはリポジトリの
-`tutorials/wave` ディレクトリで行うので、そこまで移動します:
+チュートリアルは、リポジトリの `tutorials/wave` ディレクトリで行います。
+コマンドは**いまいる場所**で働くので、まずそこへ移動し、`pwd` で場所を、
+`ls` で中身を確かめます:
 
 ```bash
-pwd     # 現在地を表示
-ls      # いまの場所のファイル一覧(ls .. で「ひとつ上」の一覧)
+cd ~/ENCflow/tutorials/wave   # このチュートリアルの場所へ移動
+pwd                           # いまいる場所を表示 → .../ENCflow/tutorials/wave
+ls                            # param_step1.txt 〜 param_step4.txt が見える
 ```
 
-インストール直後(`test/wave` で `./Run.sh` を実行した直後)なら
-`cd ../../tutorials/wave` で移動できます。別の場所にいる場合も、
-`ls` で確かめながら `cd` で `tutorials/wave` までたどってください。
-**移動したら `pwd` で確認**する癖をつけておくと、場所違いによる
-失敗を避けられます:
+ENCflow をホームディレクトリ以外に置いたときは、`~/ENCflow` を、その場所に
+読み替えてください。いまの様子は次のとおりです。「← いまここ」が、いまいる
+場所です(いま使うものだけを抜き出しています)。
 
-```bash
-pwd     # → .../ENCflow/tutorials/wave にいれば OK
+```text
+~/ENCflow/
+├── bin/                        ビルドした実行ファイル encflow がある
+├── test/
+│   └── wave/                   名前は同じでも別の場所(動作の確認に使った所)
+└── tutorials/
+    ├── wave/                   ← いまここ。以降の作業は、すべてここで行う
+    │   ├── param_step1.txt     Step 1 のパラメータファイル(Step 4 まである)
+    │   ├── Plot_wave.plt       結果を図にするスクリプト
+    │   ├── encflow             実行ファイルへのリンク(このあと make で作る)
+    │   └── result/             計算の結果(計算するとできる)
+    └── chichibu/               次のチュートリアル
 ```
 
-このディレクトリで
+続けて、Windows(WSL)では `explorer.exe .`、macOS では `open .` と打つと、
+いまいる場所がエクスプローラー(Finder)で開きます。`ls` と同じ名前が並んで
+いれば、2 つの画面は同じ場所を見ています
+([Windows での使い方の④](../../docs/windows.md#-いまいる場所を確かめながら動く))。
+
+**`cd` で動いたら、`pwd` で場所、`ls` で中身**を確かめる。この 3 つ 1 組を癖に
+しておくと、場所違いによる失敗を避けられます。`No such file or directory` と
+表示されたときも、まず `pwd` と `ls` です。
+
+場所を確かめたら、次を実行します:
 
 ```bash
 make
+ls      # encflow が増えている
 ```
 
-と実行すると、実行ファイル `encflow` へのシンボリックリンクが作られます
+`make` で、実行ファイル `encflow` へのシンボリックリンクが作られます
 (まだビルドしていない場合は、先に `src/` でのビルドが自動で走ります)。
+ビルド済みなら、`make` は何も表示しません。`ls` で `encflow` が見えれば
+準備完了です。
 
 ### 実行
 
 パラメータファイル `param_step1.txt` を与えて実行します。
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls                           # encflow と param_step1.txt があることを確かめる
 ./encflow param_step1.txt
 ```
 
+`./` は「いまいる場所の」という意味です。3 行目は、**いまいる場所にある**
+`encflow` に、**いまいる場所にある** `param_step1.txt` を読ませています。
+だから、別の場所で同じ行を打っても動きません。
+
 計算は数十秒で終わり、次のような画面表示が現れます
 (`number of threads` などの実行環境の表示はお使いの環境によって
-変わります)。
+変わります)。`swflow_enc:` や `swflow:` で始まる英語の行も表示されますが、
+計算の方法を知らせる行なので、この文書では省いています。
 
 ```
 reading list_sysparam in param_step1.txt
@@ -114,7 +145,8 @@ ENCflow の計算結果はスレッド数・MPI ランク数をどう変えて�
 
 ### 計算結果
 
-計算結果は、デフォルトで `result` というディレクトリに保存されます。
+計算結果は、デフォルトで、**計算を実行した場所の中の** `result` という
+ディレクトリに保存されます。いまは `tutorials/wave/result` です。
 
 ```
 $ ls result/
@@ -130,6 +162,7 @@ H0008.txt
 H9998.txt
 H9999.txt
 Log.txt
+X0000.txt
 Z0000.txt
 param_step1.txt
 ```
@@ -141,16 +174,23 @@ param_step1.txt
   水位・水深の分布(`n` と時刻の対応表が `FILENUMBER.csv`)
 - `E9998.txt` / `H9998.txt` — 最終タイムステップの水位・水深の分布
 - `H9999.txt` — 計算期間を通じた最大水深の分布
+- `X0000.txt` — 領域マスクの分布(計算するセルが 1)
 - `Z0000.txt` — 計算開始時の地盤高の分布
 - `Log.txt` — 計算ログ(画面表示と同一内容)
 - `param_step1.txt` — 計算に使用したパラメータファイルの控え
   (後から計算条件を確かめられるように、入力をそのままコピーしたもの)
 
+以降の Step も同じ場所で実行するので、同じ `result` に書き込まれ、同じ名前の
+ファイルは上書きされます。前の結果を残しておきたいときは、次の計算の前に
+`mv result result_step1` のように名前を変えておきます。
+
 ### 可視化
 
 同梱の gnuplot スクリプトで最終時刻の水位 `E9998.txt` を表示できます。
+スクリプトも、いまいる場所の中の `result` を読みます。
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
 gnuplot Plot_wave.plt
 ```
 
@@ -171,12 +211,13 @@ gnuplot Plot_wave.plt
 
 ここで、パラメータファイルの中身を見てみましょう。内容は以下に
 転載しますが、**ぜひ実物の `param_step1.txt` を自分で開いてください**。
-Windows(WSL)の方は、エクスプローラーで `tutorials/wave` を開き、
-メモ帳などで開くのが手軽です
-([Windows での使い方](../../docs/windows.md)の
-「ファイルの閲覧・編集」の節)。以降の Step でも、新しいパラメータ
-ファイルが出てきたら同じように開いて、本文と見比べながら進めて
-ください。
+Windows(WSL)の方は、`explorer.exe .` でいまいる場所をエクスプローラーで
+開き、メモ帳などで開くのが手軽です
+([Windows での使い方](../../docs/windows.md#ファイルの閲覧編集)の
+「ファイルの閲覧・編集」の節)。上のアドレス欄の終わりが
+`tutorials\wave` になっていることを確かめてから開いてください。以降の
+Step でも、新しいパラメータファイルが出てきたら同じように開いて、本文と
+見比べながら進めてください。
 
 ```
 !======================================================================
@@ -321,8 +362,12 @@ h_max が 1.1963 m から 1.2267 m へ **2.5% 過大**になっています。
 
 これらの変更を適用したパラメータファイルが `param_step2.txt` として
 作成済みです(時間刻みは `dt = 0.05` のまま)。実行してみましょう。
+ターミナルを開き直したときは、ホームディレクトリに戻っているので、
+`cd ~/ENCflow/tutorials/wave` から始めてください。
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls                           # param_step2.txt があることを確かめる
 ./encflow param_step2.txt
 ```
 
@@ -442,6 +487,12 @@ ENCflow の計算領域の外縁は、デフォルトでは**不透過の壁**�
 これらの変更を適用したパラメータファイルが `param_step3.txt` として
 作成済みです(`tt = 14` も適用済み)。実行してみましょう。
 
+```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls                           # param_step3.txt があることを確かめる
+./encflow param_step3.txt
+```
+
 ```
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:11.00  78.6%    1.0210  37.8%      0    0.6849    1.1774    0.5209
@@ -489,6 +540,8 @@ time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
 まず **2セル厚**の壁 `wave_solid_wall` のまま実行してみましょう。
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls                           # param_step4.txt があることを確かめる
 ./encflow param_step4.txt
 ```
 
@@ -534,6 +587,9 @@ time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   使った流域の降雨流出計算へ。実務的な計算の型はこちらで学べます
 - [examples/](../../examples/) — 設定ファイルのサンプル集
 - [test/](../../test/) — 検証済みの例題(回帰テストを兼ねています)
+- 自分の計算を始めるときは、この `tutorials/` の中ではなく、別の場所
+  (たとえば `~/ENCflow/work/` の中)にディレクトリを作ります
+  ([インストールガイドの 3.4](../../docs/install.md#34-自分の計算はどこで実行してもよい))
 - MPI 並列で実行したい場合は `make.inc` の設定でビルドした
   `encflow_mpi` を `mpirun -np 4 ./encflow_mpi param_step1.txt` の
   ように使います([インストールガイド](../../docs/install.md))。

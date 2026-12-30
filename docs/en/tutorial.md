@@ -9,7 +9,10 @@ typing the commands yourself while reading the README inside. For
 prerequisites, see the [installation guide](install.md) (all the
 computation needs is a single Fortran compiler; visualization of the
 results uses gnuplot, and the 3D visualization in chichibu uses
-ParaView -- see section 2 of the same guide for installing them).
+ParaView -- see section 2 of the same guide for installing them). If
+folders (directories) and "the place where you are" are new to you,
+first read sections 2 and 4 of [Using ENCflow on Windows](windows.md)
+(useful even if you do not use Windows).
 
 **Contents**
 
@@ -134,6 +137,26 @@ The three easily confused directories are used as follows.
 - **test/** -- regression tests for development. They come with
   automatic comparison against reference values and carry no
   explanations aimed at learners.
+
+Make your own cases in **work/**, not inside these three, so that your
+files do not get mixed with the files that were there from the start
+(`work/` is your own place, which git does not track).
+
+```text
+~/ENCflow/
+├── tutorials/          for learning
+│   ├── wave/           for tutorial 1, move here and work
+│   └── chichibu/       for tutorial 2, move here and work
+├── examples/           sample configuration files and examples with real data
+├── test/               regression tests for development
+│   ├── wave/           the same name as tutorials/wave, but another case
+│   └── chichibu/       the same name as tutorials/chichibu, but another case
+└── work/               where you make your own cases (not there at first; make it with mkdir)
+```
+
+Directories with the same name are in two places, so after you move with
+`cd`, check the place with `pwd` and the contents with `ls`
+([Move around, checking where you are](windows.md#4-move-around-checking-where-you-are)).
 
 ## What to read next
 

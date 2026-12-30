@@ -41,6 +41,13 @@ gone, deleting the whole directory restores your system exactly.
 
 Follow 1.1–1.4 in order to get the first example running.
 
+Commands act at **the place where you are** (the current directory). The same command fails when you are somewhere
+else. So, after you move with `cd`, check where you are with `pwd` and what is there with `ls` as you go along. In
+the directory trees, "← you are here" marks the place where you are at that point (the trees show only what you need
+now). If folders (directories) and places are new to you, we recommend reading sections
+[2](windows.md#2-every-file-has-a-place) and [4](windows.md#4-move-around-checking-where-you-are) of Using ENCflow
+on Windows first, even if you do not use Windows.
+
 ### 1.1 Installing the required tools
 
 You need three tools: git (to download ENCflow), gfortran (the Fortran compiler) and make (to run the build steps).
@@ -73,12 +80,29 @@ about it. On BSD-family systems such as FreeBSD, install GNU make
 
 `git clone` copies (clones) a repository published on GitHub — the whole project, with source code, examples, and
 documentation — onto your own PC. The command below takes the whole project at once, with the examples, the test cases
-and their result figures (a download of about 300 MB, taking about 710 MB of disk right after the clone). It creates
-an `ENCflow` directory in the directory where you run it (your home directory, if you have just opened the terminal).
+and their result figures (a download of about 300 MB, taking about 710 MB of disk right after the clone). Everything
+arrives **inside the place where you are**, as a directory named `ENCflow`. First check that you are in your home
+directory.
 
 ```bash
+cd        # move to your home directory (works from anywhere)
+pwd       # show where you are -> /home/username (/Users/username on macOS)
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
+ls        # check that ENCflow is there
 ```
+
+```text
+~/                       ← you are here (your home directory)
+└── ENCflow/             made by git clone (the repository)
+    ├── src/             the source code; in 1.3 you move here and build
+    ├── test/
+    │   └── wave/        the first example; in 1.4 you move here and check that it works
+    └── tutorials/
+        └── wave/        tutorial 1
+```
+
+To put it somewhere other than your home directory, move there with `cd` before you run `git clone`. In that case,
+read `~/ENCflow` below as the place where you put it.
 
 `--filter=blob:none` means "fetch the contents of the files of past
 versions only when they are used" (without it, the figures of past
@@ -97,6 +121,8 @@ Compile the source code into the executable `encflow` (the build): move into the
 
 ```bash
 cd ENCflow/src     # move into the source directory
+pwd                # -> .../ENCflow/src
+ls                 # Makefile and the files whose names end in .f90
 make -j4 install   # build -> ../bin/encflow is created
 ```
 
@@ -111,7 +137,9 @@ which makes the cause easier to read.
 Run the first example and compare it automatically against the verified results:
 
 ```bash
-cd ../test/wave    # move into the first example's directory
+cd ../test/wave    # move into the first example's directory (.. is one directory further out = ENCflow)
+pwd                # -> .../ENCflow/test/wave
+ls                 # you can see Run.sh and param.txt
 ./Run.sh           # run and auto-compare against the verified results
 ```
 
@@ -122,10 +150,24 @@ CPU different from the development environment (Linux, x86-64,
 gfortran), differences such as the implementation of the math
 functions can change the last digits, and the test may print `FAIL`.
 In that case see "The regression test does not PASS" in
-[Sec. 7](#7-troubleshooting). Next stop: the
-[tutorial](../../tutorials/wave/en/README.md) (the tutorials use
-gnuplot to plot the results, so it is smoothest to install it first —
-[Sec. 2](#2-installing-the-visualization-tools-gnuplot-paraview)).
+[Sec. 7](#7-troubleshooting).
+
+The directories now look like this.
+
+```text
+~/ENCflow/
+├── bin/                 made in 1.3; holds the executable encflow
+├── src/                 where you built it in 1.3
+├── test/
+│   └── wave/            ← you are here (the results are in result/ inside it)
+└── tutorials/
+    └── wave/            tutorial 1, where you go next
+```
+
+Next stop: the [tutorial](../../tutorials/wave/en/README.md). It moves to another place, `~/ENCflow/tutorials/wave`
+(a different directory from `test/wave`, although the last name is the same). The tutorials use gnuplot to plot the
+results, so it is smoothest to install it first
+([Sec. 2](#2-installing-the-visualization-tools-gnuplot-paraview)).
 
 ### 1.5 Adding examples and test cases later
 
@@ -214,6 +256,20 @@ or when you need MPI or a different compiler (feel free to skip them).
   to the main program, the pre/post-processing utilities in `utils/`
   (you do not need them at first).
 
+```text
+~/ENCflow/
+├── make.inc             the build configuration (3.2)
+├── src/                 the source code; run make install here
+├── bin/
+│   └── encflow          the executable that was built
+├── test/
+│   └── wave/            a directory of an example; run it here
+│       ├── encflow      a link to bin/encflow
+│       ├── param.txt    the input (parameter file)
+│       └── result/      the results (made when you run it)
+└── utils/               the pre/post-processing utilities
+```
+
 ### 3.2 Build configuration in a single make.inc
 
 All build settings -- compiler, optimization, parallel mode -- are
@@ -243,15 +299,35 @@ directory where you want to run.** That directory may be outside the
 repository.
 
 ```bash
-mkdir ~/mycase && cd ~/mycase
-ln -s ~/ENCflow/bin/encflow .     # create a link (recommended)
+mkdir ~/mycase                    # make a directory to compute in (an example)
+cd ~/mycase                       # move there
+pwd                               # -> .../mycase
+ln -s ~/ENCflow/bin/encflow .     # create a link (recommended; the final . means "where I am")
+ls                                # check that encflow and the param.txt you made are there
 ./encflow param.txt
+```
+
+```text
+~/
+├── ENCflow/
+│   ├── bin/
+│   │   └── encflow      the executable itself
+│   ├── test/            do not make your own files here (nor in examples/ or tutorials/)
+│   └── work/            inside the repository, make them in here (git does not track it)
+└── mycase/              ← you are here (an example outside the repository)
+    ├── encflow          a link to bin/encflow
+    ├── param.txt        the input you made
+    └── result/          the results (made when you run it)
 ```
 
 - All input and output are relative to the directory you run in
   (results appear in `result/`). There is no need to modify PATH or
   install anything system-wide. The `make` in the example directories
   merely automates this link creation.
+- Keep your own computations outside the repository or in `work/`, with
+  a separate directory for each computation. Inside `test/` or
+  `tutorials/` you can no longer tell them from the files that were
+  there from the start.
 - **Link (recommended)**: after a rebuild (`make install`), the new
   executable is used automatically.
 - **Copy**: a copy is better when you want to freeze the executable
@@ -281,9 +357,12 @@ sudo apt install -y openmpi-bin libopenmpi-dev    # Ubuntu example
 Build and run:
 
 ```bash
-cd ENCflow/src
+cd ~/ENCflow/src
+pwd                         # -> .../ENCflow/src
 make MODE=mpi install       # -> ../bin/encflow_mpi
 cd ../test/wave
+pwd                         # -> .../ENCflow/test/wave
+ls                          # you can see Run_MPI.sh and param.txt
 ./Run_MPI.sh 2              # run with 2 ranks and auto-compare against the verified results
 ```
 
@@ -390,6 +469,13 @@ archiver, etc.), see [developer.md](../developer.md) (in Japanese),
 Sec. 1-3.
 
 ## 7. Troubleshooting
+
+**It prints `No such file or directory` or `No targets specified and no makefile found`**
+In most cases you are only in the wrong place: the file is not there where you are. Check where you are with `pwd`
+and what is there with `ls`, move with the place written from `~`, as in `cd ~/ENCflow/test/wave`, and try again
+([When you are told it does not exist, in Using ENCflow on Windows](windows.md#when-you-are-told-it-does-not-exist-check-the-place)).
+If the place is right and only `./encflow` is missing, run `make` there to create the link
+([3.1](#31-what-gets-created-where)).
 
 **`gfortran: command not found`**
 The compiler is not installed. Install it with the commands in
@@ -522,7 +608,13 @@ Check_*.py verifications still run).
 ENCflow is updated continually on the main branch on GitHub, and at milestones it gets a release with a version
 number (such as v3.0.0). The procedure in [chapter 1](#1-up-and-running-in-5-minutes) gives you the version of main
 at the time you cloned. Run every command of this chapter at the top of the repository (the `ENCflow/` directory
-that the clone created; `pwd` shows where you are).
+that the clone created). First move there and check the place:
+
+```bash
+cd ~/ENCflow    # move to the top of the repository
+pwd             # -> .../ENCflow
+ls              # you can see get.sh, make.inc, src and so on
+```
 
 A ZIP download cannot be updated with git: download the new version and move your own files over (or clone again as
 in chapter 1; from then on you can update as in this chapter). The
@@ -597,12 +689,19 @@ commit ID:
 
 ```bash
 cd ..                                                                       # move up one directory (where ENCflow/ is)
+pwd                                                                         # -> /home/username (if you cloned into your home directory)
 mv ENCflow ENCflow-$(git -C ENCflow log -1 --format=%cd-%h --date=short)    # rename it with its date and commit ID
 ls                                                                          # ENCflow-2026-12-14-ab930b0, for example, is there now
 ```
 
 Then, in the same place, follow [chapter 1](#1-up-and-running-in-5-minutes) (from `git clone` to the check), which
-creates the new version in `ENCflow/`.
+creates the new version in `ENCflow/`. The two versions then stand side by side:
+
+```text
+~/                                   ← you are here
+├── ENCflow-2026-12-14-ab930b0/      the version you kept (renamed)
+└── ENCflow/                         the new version (made by git clone)
+```
 
 The `encflow` links in the examples and test cases of the kept directory still point to the executable inside it,
 so running there computes with the old version. A case outside the repository whose `encflow` is a link to
@@ -643,6 +742,8 @@ Finally, rebuild and check that it works:
 make -C src clean      # delete the intermediate files of the old version in src/ (bin/ and your results are not touched)
 make -C src install    # rebuild from the new version -> bin/encflow
 cd test/wave           # move to the directory of the first example
+pwd                    # -> .../ENCflow/test/wave
+ls                     # you can see Run.sh and param.txt
 ./Run.sh               # run it and compare with the verified results (done when it prints === regression test PASS ===)
 ```
 

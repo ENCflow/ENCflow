@@ -31,10 +31,15 @@ chapter 1 of the installation guide.
 ## 1. Cloning
 
 ```bash
+cd                 # move to your home directory
 git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
 cd ENCflow         # move into the cloned directory
+pwd                # -> .../ENCflow
+ls                 # you can see get.sh and other files (directories such as src are not there yet)
 ./get.sh core      # check out the program and the documents (src, utils, tutorials, the docs text, test/wave, ...)
+ls                 # src, docs, tutorials and so on have appeared
 cd src             # move into the source directory
+pwd                # -> .../ENCflow/src
 make -j4 install   # build -> ../bin/encflow is created
 ```
 

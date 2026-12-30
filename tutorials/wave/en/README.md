@@ -20,7 +20,9 @@ See the [installation guide](../../../docs/en/install.md) for preparing a
 compiler. Visualization uses gnuplot (see section 2 of the same
 guide for installation). All commands below are run in the case directory
 (`tutorials/wave`), one level above this `en/` directory; the English
-parameter files are passed as `en/param_step1.txt` etc.
+parameter files are passed as `en/param_step1.txt` etc. If directories
+(folders) and "the place where you are" are new to you, first read
+sections 2 and 4 of [Using ENCflow on Windows](../../../docs/en/windows.md).
 
 > A case with the same name also exists in `test/wave`, but that one is
 > a regression test for development (automatic comparison against
@@ -39,44 +41,78 @@ parameter files are passed as `en/param_step1.txt` etc.
 
 ### Preparation
 
-First, check where you are. The tutorial is done in the repository's
-`tutorials/wave` directory, so move there:
+The tutorial is done in the repository's `tutorials/wave` directory.
+Commands act at **the place where you are**, so first move there, and
+check the place with `pwd` and the contents with `ls`:
 
 ```bash
-pwd     # show your current location
-ls      # list the files here (ls .. lists "one level up")
+cd ~/ENCflow/tutorials/wave   # move to the place of this tutorial
+pwd                           # show where you are → .../ENCflow/tutorials/wave
+ls                            # you can see en, Makefile and Plot_wave.plt
+ls en                         # look inside en: param_step1.txt to param_step4.txt
 ```
 
-Right after installation (just after running `./Run.sh` in
-`test/wave`), `cd ../../tutorials/wave` takes you there. From
-anywhere else, work your way to `tutorials/wave` with `ls` and `cd`.
-Make it a habit to **confirm with `pwd` after every move** — it
-avoids failures caused by being in the wrong place:
+If you put ENCflow somewhere other than your home directory, read
+`~/ENCflow` as that place. Things now look like this. "← you are here"
+marks the place where you are (only what you need now is shown).
 
-```bash
-pwd     # → OK if it shows .../ENCflow/tutorials/wave
+```text
+~/ENCflow/
+├── bin/                        holds the executable encflow that you built
+├── test/
+│   └── wave/                   the same name but another place (you ran the check there)
+└── tutorials/
+    ├── wave/                   ← you are here; do everything below in this place
+    │   ├── param_step1.txt     the parameter file of Step 1 with Japanese comments
+    │   ├── en/
+    │   │   └── param_step1.txt the same with English comments; you use this one (up to Step 4)
+    │   ├── Plot_wave.plt       the script that plots the results
+    │   ├── encflow             a link to the executable (you make it with make, below)
+    │   └── result/             the results (made when you run a computation)
+    └── chichibu/               the next tutorial
 ```
 
-In the case directory, run
+Then type `explorer.exe .` on Windows (WSL) or `open .` on macOS, and the
+place where you are opens in Explorer (Finder). If you see the same names
+as with `ls`, the two windows look at the same place
+([Using ENCflow on Windows, section 4](../../../docs/en/windows.md#4-move-around-checking-where-you-are)).
+
+**After `cd`, check the place with `pwd` and the contents with `ls`.**
+Make this set of three a habit, and you avoid failures caused by being in
+the wrong place. When you see `No such file or directory`, start with
+`pwd` and `ls` too.
+
+When you have checked the place, run
 
 ```bash
 make
+ls      # encflow has appeared
 ```
 
-This creates a symbolic link to the executable `encflow` (if you have
-not built it yet, the build in `src/` runs automatically first).
+`make` creates a symbolic link to the executable `encflow` (if you have
+not built it yet, the build in `src/` runs automatically first). If it is
+already built, `make` prints nothing. When `ls` shows `encflow`, you are
+ready.
 
 ### Running
 
 Run with the parameter file `en/param_step1.txt`.
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls . en                      # check that encflow and en/param_step1.txt are there
 ./encflow en/param_step1.txt
 ```
 
+`./` means "in the place where I am". The third line makes the `encflow`
+**in the place where you are** read the `en/param_step1.txt` **in the
+place where you are**. So the same line does not work in another place.
+
 The computation finishes in a few tens of seconds, and a display like
 the following appears (execution environment lines such as
-`number of threads` will vary with your machine).
+`number of threads` will vary with your machine). Lines that start with
+`swflow_enc:` or `swflow:` appear too; they tell you which computational
+methods are used, and this document leaves them out.
 
 ```
 reading list_sysparam in en/param_step1.txt
@@ -123,7 +159,9 @@ of gfortran 13.3, Runge in the 2-second row of this table becomes 2.1%; see the
 
 ### Results
 
-The results are saved, by default, in a directory named `result`.
+The results are saved, by default, in a directory named `result`
+**inside the place where you ran the computation**. Now it is
+`tutorials/wave/result`.
 
 ```
 $ ls result/
@@ -139,6 +177,7 @@ H0008.txt
 H9998.txt
 H9999.txt
 Log.txt
+X0000.txt
 Z0000.txt
 param_step1.txt
 ```
@@ -154,6 +193,8 @@ Python, Excel, and so on.
   depth at the final time step
 - `H9999.txt` -- distribution of the maximum water depth over the whole
   computation period
+- `X0000.txt` -- distribution of the domain mask (1 in the cells that are
+  computed)
 - `Z0000.txt` -- distribution of the ground elevation at the start of
   the computation
 - `Log.txt` -- computation log (same content as the screen display)
@@ -161,12 +202,19 @@ Python, Excel, and so on.
   computation (the input copied verbatim, so that the settings can be
   checked afterwards)
 
+You run the later steps in the same place too, so they write into the same
+`result` and overwrite the files with the same names. To keep a result,
+rename it before the next computation, for example with
+`mv result result_step1`.
+
 ### Visualization
 
 The bundled gnuplot script displays the water level `E9998.txt` at the
-final time.
+final time. The script too reads the `result` inside the place where you
+are.
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
 gnuplot Plot_wave.plt
 ```
 
@@ -188,12 +236,13 @@ ripples (right).
 
 Now let's look inside the parameter file. Its contents are reproduced
 below, but **do open the real `en/param_step1.txt` yourself**. On
-Windows (WSL), it is easiest to open `tutorials/wave` in Explorer and
-open the file (in its `en/` subfolder) with Notepad — see the section
-"Viewing and editing files" in
-[Using ENCflow on Windows](../../../docs/en/windows.md). In the later
-steps too, whenever a new parameter file appears, open it in the same
-way and compare it with the text as you go.
+Windows (WSL), it is easiest to open the place where you are in Explorer
+with `explorer.exe .` and open the file (in its `en` folder) with Notepad
+— see the section "Viewing and editing files" in
+[Using ENCflow on Windows](../../../docs/en/windows.md#viewing-and-editing-files).
+Before you open it, check that the address bar ends in
+`tutorials\wave\en`. In the later steps too, whenever a new parameter file
+appears, open it in the same way and compare it with the text as you go.
 
 ```
 !======================================================================
@@ -351,8 +400,12 @@ variations as well.
 
 A parameter file with these changes applied is provided as
 `en/param_step2.txt` (the time step stays at `dt = 0.05`). Let's run it.
+If you have opened the terminal again, you are back in your home
+directory, so start with `cd ~/ENCflow/tutorials/wave`.
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls en                        # check that param_step2.txt is there
 ./encflow en/param_step2.txt
 ```
 
@@ -486,6 +539,12 @@ independently.
 A parameter file with these changes applied is provided as
 `en/param_step3.txt` (with `tt = 14` also applied). Let's run it.
 
+```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls en                        # check that param_step3.txt is there
+./encflow en/param_step3.txt
+```
+
 ```
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:11.00  78.6%    1.0210  37.8%      0    0.6849    1.1774    0.5209
@@ -540,6 +599,8 @@ First, run with the **2-cell-thick** wall `wave_solid_wall` as
 provided.
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/wave
+ls en                        # check that param_step4.txt is there
 ./encflow en/param_step4.txt
 ```
 
@@ -593,6 +654,9 @@ From here:
 - [examples/](../../../examples/) -- a collection of setup samples
 - [test/](../../../test/) -- verified example cases (they double as
   regression tests)
+- When you start your own computation, make a directory in another place
+  (for example in `~/ENCflow/work/`), not inside `tutorials/`
+  ([installation guide, section 3.4](../../../docs/en/install.md#34-run-your-computations-anywhere))
 - To run with MPI parallelism, use the `encflow_mpi` executable built
   with the corresponding `make.inc` settings, e.g.
   `mpirun -np 4 ./encflow_mpi en/param_step1.txt`

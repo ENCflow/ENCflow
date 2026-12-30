@@ -67,7 +67,8 @@ cd ../test/wave && ./Run.sh
 
 インストールなしで試すこともできます。ブラウザだけで動く
 [Colab ノートブック](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/colab_quickstart.ipynb)
-を用意しています。Windows で Unix がはじめての方は
+を用意しています。Windows で Unix がはじめての方や、フォルダーと
+「いまいる場所」の考えかたから知りたい方は
 [Windows での使い方](docs/windows.md) へ。
 
 最初の例題は「水面に立てた水の山が崩れて広がる」だけの計算です。
