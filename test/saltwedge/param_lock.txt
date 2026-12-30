@@ -1,0 +1,44 @@
+!======================================================================
+! saltwedge 構成 lock: 止まった水の中を進む塩水(ロック交換)
+!   長さ 2 km・水深 4 m の閉じた水路の南半分を塩水、北半分を淡水にして、仕切りを外す。底を這う塩水の先端と、水面を
+!   進む淡水の先端の速さを、理論(摩擦なしで 0.5 √(g'H))と比べる(Check_saltwedge.py)。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 2.0                  ! 時間刻み (s)
+  tt = 1800                 ! 計算終了時刻 (s) = 30 分
+  dt_disp = 600             ! 画面表示の間隔 (s)
+  dt_file = 300             ! 分布出力の間隔 (s)
+  dt_recrd = 300            ! 塩水の台帳 salt.csv の記録間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_salt = '-'
+  dir_data = 'data_saltwedge'
+  dir_result = 'result_lock'
+  f_output_mode = 2         ! bil(float32)
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2
+  e0 = 0.0                  ! 水位 0 m の静かな水
+/
+
+&list_geoinfo
+  nx = 2
+  ny = 100
+  dx = 20.0
+  dy = 20.0
+  f_ztype = 0
+  z0 = -4.0                 ! 水深 4 m の平らな底
+  f_rntype = 0
+  rn0 = 0.025               ! 底の Manning 粗度
+/
+
+&list_salt
+  f_salt_gw = 0             ! 地下の塩水は使わない。ほかは既定
+  fn_salt_hss0 = 'hss0_lock.txt'   ! 南半分が全層塩水
+/

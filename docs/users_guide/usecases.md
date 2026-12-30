@@ -437,7 +437,7 @@
 | [揚水による海水浸入・井戸の塩水化](#uc-upconing) | [淡塩2層](salt.md)+[地下水](gwflow.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/saltledger](../../test/saltledger/README.md) |
 | [淡水レンズ(島嶼・砂州)](#uc-freshwater-lens) | [淡塩2層](salt.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [freshlens_island](../../examples/freshlens_island/README.md)<br>[freshlens_lab](../../examples/freshlens_lab/README.md)<br>[test/freshlens](../../test/freshlens/README.md) |
 | [海面上昇による淡水レンズ・沿岸帯水層の変化](#uc-sea-level-rise) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md)+[中断と再開](restart.md) | [freshlens_island](../../examples/freshlens_island/README.md) |
-| [河口の塩水くさび](#uc-salt-wedge) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/salt](../../test/salt/README.md) |
+| [河口の塩水くさび](#uc-salt-wedge) | [淡塩2層](salt.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/saltwedge](../../test/saltwedge/README.md)<br>[test/salt](../../test/salt/README.md) |
 | [河口堰と周辺地盤の塩水化](#uc-barrage) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[潮位・海面](tide.md) | [estuary_barrage](../../examples/estuary_barrage/README.md) |
 | [地下ダム(止水壁)による塩水浸入の阻止と貯留](#uc-subsurface-dam) | [淡塩2層](salt.md)+[地下水](gwflow.md)+[地理情報](geoinfo.md) | [tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[subsurface_dam](../../examples/subsurface_dam/README.md)<br>[test/gwsill](../../test/gwsill/README.md)<br>[test/gwtide](../../test/gwtide/README.md)<br>[test/gwwall](../../test/gwwall/README.md) |
 | [沿岸帯水層の潮汐応答](#uc-tidal-aquifer) | [淡塩2層](salt.md)+[潮位・海面](tide.md)+[地下水](gwflow.md) | [tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[subsurface_dam](../../examples/subsurface_dam/README.md)<br>[test/gwtide](../../test/gwtide/README.md)<br>[test/gwwall](../../test/gwwall/README.md) |
@@ -475,7 +475,8 @@
 
 <a id="uc-salt-wedge"></a>**河口の塩水くさび**
 - f_salt_surf = 1 に、河川の流入(淡水)と潮位(塩水)を与える。
-- くさびの準定常の位置と応答が対象(内部波の慣性はない)。移流の分担率 salt_alpha が実質的な校正点。
+- 河口に残る淡水の厚さは川の流量から決まる。くさびの長さは界面の粗度 salt_ni で変わるので、観測した先端の位置で校正する。
+- 潮汐が強く、層が混ざる河口(部分混合・強混合)には当てはまらない。
 
 <a id="uc-barrage"></a>**河口堰による塩水くさびの遡上の阻止と、周辺地盤の塩水化**
 - f_salt_surf = 1・f_salt_gw = 1。堰は地形の段(天端を満潮位より高く = ゲートを閉じた平常時)。海は計算する海と沖の
