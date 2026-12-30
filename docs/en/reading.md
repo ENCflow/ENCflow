@@ -209,7 +209,9 @@ If you installed ENCflow in WSL (Ubuntu inside Windows) as in [Using ENCflow on 
 extension "WSL" (publisher Microsoft) to the VS Code installed on Windows, and open ENCflow from the Ubuntu terminal.
 
 ```bash
-cd ~/ENCflow
+cd ~/ENCflow    # move to the top of the repository
+pwd             # -> .../ENCflow
+ls              # you can see README.md, docs, tutorials and so on
 code .
 ```
 

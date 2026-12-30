@@ -6,7 +6,10 @@ ENCflow の使い方を、実行できる例題つきで段階的に学ぶため
 進めます。事前準備は [インストールガイド](install.md) を参照して
 ください(計算に必要なのは Fortran コンパイラ1つだけです。結果の
 可視化には gnuplot を、chichibu の 3D 可視化には ParaView を使い
-ます — インストールは同ガイドの 2 章)。
+ます — インストールは同ガイドの 2 章)。フォルダー(ディレクトリ)や
+「いまいる場所」という言葉が初めての方は、先に
+[Windows での使い方](windows.md)の②と④を読んでください(Windows 以外の
+方にも役立ちます)。
 
 **目次**
 
@@ -87,6 +90,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 | [淡塩2層](users_guide/salt.md) | [淡塩2層モデル](users_guide/salt_models.md) |
 | [土砂・地形変化](users_guide/geomorph.md) | [土砂と地形変化の見取り図](users_guide/geomorph_guide.md)(入門)、[川が運ぶ土砂と河床の変化](users_guide/river_sediment.md)(入門)、[砂州・蛇行と、河岸・堤防の崩れ](users_guide/river_banks.md)(入門)、[斜面の崩壊と土石流](users_guide/debris_flow.md)(入門)、[海岸と河口の土砂](users_guide/coastal_sediment.md)(入門)、[斜面の侵食と長い時間の地形](users_guide/landscape.md)(入門)、[土砂輸送と斜面・長期地形過程](users_guide/sediment.md)、[土石流・斜面崩壊・動く底層](users_guide/massflow.md)、[土砂・地形変化の適用例](users_guide/geomorph_applications.md) |
 | [流木](users_guide/driftwood.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md) | [流木モデル](users_guide/driftwood_models.md)、[家屋破壊・瓦礫モデル](users_guide/bldgdebris_models.md) |
+| [漂流物の行き先の確率](users_guide/drifters.md) | [漂流物の行き先](users_guide/drift_prediction.md) |
 | [規定底面運動](users_guide/bedmotion.md) | [規定底面運動の解説](users_guide/bedmotion_models.md) |
 | [水質](users_guide/wq.md) | [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md)(入門)、[水質モデル](users_guide/wq_models.md) |
 
@@ -112,6 +116,26 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
   書き方の見本(`examples/List_samples/`)と実データの例題。
 - **test/** — 開発用の回帰テスト。基準値(reference)との自動比較が
   ついており、学習向けの解説はありません。
+
+自分のケースは、この 3 つの中には作らず、**work/** の中に作ります。もとから
+あるファイルと、自分のファイルが混ざらないようにするためです(`work/` は
+git が追跡しない、自分専用の場所です)。
+
+```text
+~/ENCflow/
+├── tutorials/          学習用
+│   ├── wave/           チュートリアル 1 は、ここへ移動して作業する
+│   └── chichibu/       チュートリアル 2 は、ここへ移動して作業する
+├── examples/           設定ファイルのサンプル集と、実データの例題
+├── test/               開発用の回帰テスト
+│   ├── wave/           tutorials/wave と名前は同じでも、別のケース
+│   └── chichibu/       tutorials/chichibu と名前は同じでも、別のケース
+└── work/               自分のケースを作る所(はじめは無いので、mkdir で作る)
+```
+
+同じ名前のディレクトリが 2 か所にあるので、`cd` で移動したら、`pwd` で場所を、
+`ls` で中身を確かめてください
+([いまいる場所を確かめながら動く](windows.md#-いまいる場所を確かめながら動く))。
 
 ## 次に読むもの
 

@@ -30,9 +30,33 @@ project as in the [installation guide](install.md#1-up-and-running-in-5-minutes)
 everything is here:
 
 ```bash
-cd ENCflow
-claude        # or the launch command of your agent
+cd ~/ENCflow    # move to the top of the repository
+pwd             # -> .../ENCflow
+ls              # you can see CLAUDE.md, docs, examples and so on
+claude          # or the launch command of your agent
 ```
+
+The agent, like you, works at **the place where it is**. The place
+where you start it becomes the place where it works, so always start it
+at the top of the repository.
+
+```text
+~/ENCflow/                 ← you are here; start the agent here
+├── CLAUDE.md              the rules that the agent reads automatically
+├── docs/                  the documents; the agent reads them
+├── examples/              examples; models for the agent (it must not make cases here)
+├── test/                  test cases; also models (it must not make cases here)
+├── tutorials/             the tutorials (it must not make cases here)
+└── work/                  have it make your cases in here
+    └── mycase/            one directory for one case
+        ├── param.txt      the settings
+        └── result/        the results
+```
+
+If directory trees, `cd`, `pwd` and `ls` are new to you, first read
+sections 2 and 4 of [Using ENCflow on Windows](windows.md) (useful even
+if you do not use Windows). When you know the words for places, your
+instructions to the agent become precise too.
 
 If you took only the program and the documents
 ([partial checkout](partial_checkout.md)), checking out everything but
@@ -79,11 +103,15 @@ Three tips for writing instructions:
 1. **State the success criterion** — one sentence on "what should be
    visible if it worked". The agent runs the case and checks the Log
    and outputs against it by itself.
-2. **Specify the working location** — have it build under `work/` or
-   similar, outside the bundled examples (test/, examples/). If you
-   forget, the agent may keep asking where to save things, or pick a
-   location on its own judgment (`/make-case` is defined to build
-   under work/, so there you can omit it).
+2. **Give the place to build in as a path** — write the place as seen
+   from the top of the repository, as in "build it in work/mycase/". Do
+   not let the agent build inside the places of the examples and test
+   cases (test/, examples/, tutorials/). If you forget to name a place,
+   the agent may keep asking where to save things, or pick a location on
+   its own judgment (`/make-case` is defined to build under work/, so
+   there you can omit it). When it is done,
+   [check the place with your own eyes](#check-the-place-with-your-own-eyes)
+   too.
 3. **Ask for verification and figures** — writing "run it, check the
    water budget in the S column of the Log, and plot the result"
    prevents fire-and-forget case generation.
@@ -117,6 +145,39 @@ the design of comparisons.
 > For the case without the barrage in examples/estuary_barrage
 > (param_nobarrage.txt), try raising the tide level by 0.2 m in work/
 > and report, in numbers, how far up the river the salt wedge reaches.
+
+### Check the place with your own eyes
+
+The agent makes files for you. But unless you know **where it made
+them**, you can neither open the results later nor ask it to go on from
+there. End your instruction with "tell me the full path of the place
+where you made it", open another terminal, and move to that place
+yourself to check:
+
+```bash
+cd ~/ENCflow/work/mycase    # move to the place that the agent told you
+pwd                         # -> .../ENCflow/work/mycase
+ls                          # check that param.txt and result are there
+```
+
+On Windows (WSL), then type `explorer.exe .`, and the same place opens
+in Explorer. Check that you see the same names as with `ls`, and open
+the figures from there.
+
+If the answer was inside `test/`, `examples/` or `tutorials/`, move the
+case to `work/`: once it is mixed with the files that were there from
+the start, you can no longer tell which ones are yours.
+`git status --short` lists the files that were not there from the start
+with `??`, so you can also use it to look for them:
+
+```bash
+cd ~/ENCflow                # move to the top of the repository
+pwd                         # -> .../ENCflow
+git status --short          # e.g. ?? test/mycase/ -> it was made inside test/
+mkdir -p work               # make work/ if it is not there
+mv test/mycase work/        # move it from test/ into work/
+ls work                     # check that mycase has moved
+```
 
 ## From conceptual cases to real problems (a staged approach)
 
@@ -155,8 +216,9 @@ automatically), but for user work in particular:
 - **Never modify test/*/reference and never run `Run.sh -u`**
   (these are the regression baselines; breaking them destroys the
   verification machinery).
-- Do not overwrite the bundled examples and tests — **work in a fresh
-  location such as work/** (work/ is already in .gitignore).
+- Do not overwrite the bundled examples and tests, do not make new cases
+  inside test/, examples/ or tutorials/ — **work inside work/** (work/ is
+  already in .gitignore).
 - Building cases requires no changes to src/ (if the agent starts
   editing code unasked, stop it).
 
@@ -164,12 +226,30 @@ automatically), but for user work in particular:
 
 If the agent's changes leave the repository in a strange state, it is
 **faster and safer to start over** than to hunt for the cause: copy
-your own products (the contents of work/, etc.) somewhere else, delete
-the repository folder entirely, and start again from a fresh clone.
+your own products (the contents of work/, etc.) somewhere else, rename
+the broken repository, and start again from a fresh clone. Move **out of**
+the repository first:
+
 ```bash
+cd                                  # move to your home directory (outside the repository)
+pwd                                 # -> /home/username (check that you are not inside ENCflow)
+cp -R ENCflow/work work_backup      # copy your cases out of the repository
+ls work_backup                      # check that your cases are there
+mv ENCflow ENCflow-old              # rename the broken repository
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
+ls                                  # ENCflow, ENCflow-old and work_backup stand side by side
 ```
-Think of a cloned
+
+```text
+~/                   ← you are here (your home directory)
+├── ENCflow/         the repository you just cloned; build it again
+├── ENCflow-old/     the broken repository; delete it once you are sure you do not need it
+└── work_backup/     the copy of your cases
+```
+
+Once you have built the new repository
+([installation guide, section 1.3](install.md#13-building)), put your
+cases back with `cp -R work_backup ENCflow/work`. Think of a cloned
 repository as a disposable box you can recreate any number of times —
 as long as your own cases are backed up, nothing is lost.
 

@@ -1,0 +1,74 @@
+!======================================================================
+! drifters / fork: 途中で 2 つに分かれる水路。どちらの出口に着くかの確率は、流量の比になる
+!   幅 100 m の水路が、幅 35 m(粗度係数 0.03)と 60 m(同 0.05)の 2 本に分かれる。水は上流端の 20 セルから等分に
+!   湧き出す。その 20 セルに一様に置いた船が、どちらの出口に着くかの確率は、2 本の水路の流量の比に等しい。
+!   流れだけを 40 分計算して保存し(Run.sh)、その定常の流れに、再開して船を置く
+!======================================================================
+&list_sysparam
+  dt = 0.5
+  tt = 1200
+  dt_disp = 400
+  dt_file = 100
+  dt_recrd = 30
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_record = '-'
+  fn_enc = '-'
+  fn_drifters = '-'
+  dir_data = 'data_drifters'
+  dir_result = 'result_fork'
+  dir_save = 'save_fork'
+  f_state_restore = 2       ! 流れだけの計算(save_fork/)の終わりの状態から、時刻 0 で始める
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+  f_scalar_scheme = 1       ! 1 次風上(線形なので、時間で積分した確率が、どの所でも流量に比例する)
+/
+
+&list_geoinfo
+  nx = 80
+  ny = 20
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_fork.txt'       ! 東へ 3.57e-4 の勾配
+  f_masktype = 1
+  fn_mask = 'mask_fork.txt' ! 列 41 から、行 8 が仕切り
+  f_rntype = 1
+  fn_rn = 'rn_fork.txt'     ! 仕切りの南の水路だけ、粗度係数 0.05
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 2.0
+  u0 = 1.0
+/
+
+&list_bound_source          ! 200 m3/s を、西の端の 20 セルに等分して湧き出させる
+  fn_src_cell(1) = 'in_fork.txt'
+  src_val(:,1,1) = 0, 200.0
+/
+
+&list_bound_edge
+  f_bc_e = 1                ! 東の端から自由に流出
+/
+
+&list_record                ! 2 本の水路の流量
+  flxytype = 0
+  flxy(:,1) = 70, 7, 70, 1    ! 北の水路
+  flxy(:,2) = 70, 20, 70, 9   ! 南の水路
+/
+
+&list_drifters
+  fn_dfzone = 'zone_fork.txt' ! 区域 1 = 北の出口、区域 2 = 南の出口(東の端の 3 列)
+  fn_dfn(1) = 'n_fork.txt'    ! 1: 北の出口に着いたら終わり
+  df_draft(1) = 0.5
+  df_absorb(1) = 1
+  fn_dfn(2) = 'n_fork.txt'    ! 2: 南の出口に着いたら終わり
+  df_draft(2) = 0.5
+  df_absorb(2) = 2
+  fn_dfn(3) = 'n_fork.txt'    ! 3: 着いても終わらない(東の端から出る)
+  df_draft(3) = 0.5
+/

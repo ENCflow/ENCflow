@@ -225,7 +225,9 @@ Real debris also departs from the water for other reasons.
   moved more slowly[^rueben14]. In an experiment with model shipping containers, more containers travelled a shorter distance and spread over
   a wider angle (Nistor et al. 2016, cited from a review[^nistor17]).
 - **Sideways spreading**: a survey of the containers and ships that drifted out of ports in the 2011 Tohoku tsunami found that most of them
-  stayed well within a sector of ±22.5° about the direction normal to the shore (Naito et al. 2014, cited from a review[^nistor17]).
+  stayed well within a sector of ±22.5° about the direction normal to the shore (Naito et al. 2014, cited from a review[^nistor17]). The
+  causes and guide values of the spread are summed up in
+  [where drifting objects go, explained](drift_prediction.md#3-size-and-shape-of-the-spread) §3.
 
 ### 6.2 How ENCflow treats it
 
@@ -256,7 +258,8 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
   long block takes to reach a building 100 m away. When you look at the extent of the debris, the distance carried is too long by about 10–20 %
   over a few hundred metres, and by a few percent over a few kilometres.
 - **When you look at how far debris may drift sideways, allow a margin outside the computed extent.** A sector of ±22.5° from the source
-  towards the land is one guide (6.1).
+  towards the land is one guide (6.1). The destinations of ships, cars and containers can be computed with the spread by
+  [Where drifting objects go](drifters.md) (for the ideas behind it, see [the explanation](drift_prediction.md)).
 - **When you use the speed of the water as the impact speed, note whether the flow accelerates or decelerates there.** Where the water speeds
   up, it is an upper estimate. Where the water slows down abruptly, as just in front of a building, a real body can be faster than the water
   because of its inertia.

@@ -116,6 +116,7 @@ module m_sysparam
     character(:), allocatable :: fn_driftwood  ! 流木設定ファイル(§50)
     character(:), allocatable :: fn_vegloss    ! 木の流出と倒伏の設定ファイル(§208)
     character(:), allocatable :: fn_bldgdebris ! 家屋破壊・瓦礫設定ファイル(§63)
+    character(:), allocatable :: fn_drifters   ! 漂流物の設定ファイル(§267)
     character(:), allocatable :: fn_vz         ! 鉛直不飽和浸透(VZ)流出設定ファイル(§87)
     character(:), allocatable :: fn_sfm        ! 貯留関数法の区画流出設定ファイル(§106)
     character(:), allocatable :: fn_paddy      ! 水田貯留(水田の貯留と落水口)設定ファイル(§127)
@@ -272,6 +273,7 @@ subroutine m_sysparam_init(p, fn_sysparam)
   p%fn_driftwood = list%fn_driftwood           ! 流木設定ファイル
   p%fn_vegloss = list%fn_vegloss               ! 木の流出と倒伏の設定ファイル
   p%fn_bldgdebris = list%fn_bldgdebris         ! 家屋破壊・瓦礫設定ファイル
+  p%fn_drifters = list%fn_drifters             ! 漂流物の設定ファイル
   p%fn_vz = list%fn_vz                         ! 鉛直不飽和浸透(VZ)流出設定ファイル
   p%fn_sfm = list%fn_sfm                       ! 貯留関数法の区画流出設定ファイル
   p%fn_paddy = list%fn_paddy                   ! 水田貯留(水田の貯留と落水口)設定ファイル

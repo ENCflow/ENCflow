@@ -27,10 +27,15 @@
 ## 1. 最初の取り方
 
 ```bash
+cd                 # ホームディレクトリへ移動
 git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCflow.git
 cd ENCflow         # クローンしたディレクトリへ移動
+pwd                # → .../ENCflow
+ls                 # get.sh などのファイルが見える(src などのディレクトリは、まだ無い)
 ./get.sh core      # 本体と文書を取り出す(src・utils・tutorials・docs の本文・test/wave など)
+ls                 # src・docs・tutorials などが増えている
 cd src             # ソースコードのディレクトリへ移動
+pwd                # → .../ENCflow/src
 make -j4 install   # ビルド → ../bin/encflow ができます
 ```
 

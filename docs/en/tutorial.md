@@ -9,7 +9,10 @@ typing the commands yourself while reading the README inside. For
 prerequisites, see the [installation guide](install.md) (all the
 computation needs is a single Fortran compiler; visualization of the
 results uses gnuplot, and the 3D visualization in chichibu uses
-ParaView -- see section 2 of the same guide for installing them).
+ParaView -- see section 2 of the same guide for installing them). If
+folders (directories) and "the place where you are" are new to you,
+first read sections 2 and 4 of [Using ENCflow on Windows](windows.md)
+(useful even if you do not use Windows).
 
 **Contents**
 
@@ -104,6 +107,7 @@ the basis of the defaults, detailed settings).
 | [Fresh and salt water layers](users_guide/salt.md) | [Fresh and salt water models](users_guide/salt_models.md) |
 | [Sediment and landform change](users_guide/geomorph.md) | [A guide map to sediment and landform change](users_guide/geomorph_guide.md) (primer), [Sediment carried by rivers and the change of the bed](users_guide/river_sediment.md) (primer), [Bars, meanders and the collapse of banks and levees](users_guide/river_banks.md) (primer), [Slope failures and debris flows](users_guide/debris_flow.md) (primer), [Sediment on coasts and at river mouths](users_guide/coastal_sediment.md) (primer), [Erosion of slopes and landforms over long times](users_guide/landscape.md) (primer), [Sediment transport, hillslope and long-term processes](users_guide/sediment.md), [Debris flow, slope failure and moving bed layer](users_guide/massflow.md), [Applications of sediment and landform change](users_guide/geomorph_applications.md) |
 | [Driftwood](users_guide/driftwood.md), [Building destruction and debris](users_guide/bldgdebris.md) | [Driftwood models](users_guide/driftwood_models.md), [Building destruction and debris models](users_guide/bldgdebris_models.md) |
+| [Where drifting objects go](users_guide/drifters.md) | [Where drifting objects go, explained](users_guide/drift_prediction.md) |
 | [Prescribed bed motion](users_guide/bedmotion.md) | [Prescribed bed motion explained](users_guide/bedmotion_models.md) |
 | [Water quality](users_guide/wq.md) | [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md) (primer), [Water-quality models](users_guide/wq_models.md) |
 
@@ -133,6 +137,26 @@ The three easily confused directories are used as follows.
 - **test/** -- regression tests for development. They come with
   automatic comparison against reference values and carry no
   explanations aimed at learners.
+
+Make your own cases in **work/**, not inside these three, so that your
+files do not get mixed with the files that were there from the start
+(`work/` is your own place, which git does not track).
+
+```text
+~/ENCflow/
+├── tutorials/          for learning
+│   ├── wave/           for tutorial 1, move here and work
+│   └── chichibu/       for tutorial 2, move here and work
+├── examples/           sample configuration files and examples with real data
+├── test/               regression tests for development
+│   ├── wave/           the same name as tutorials/wave, but another case
+│   └── chichibu/       the same name as tutorials/chichibu, but another case
+└── work/               where you make your own cases (not there at first; make it with mkdir)
+```
+
+Directories with the same name are in two places, so after you move with
+`cd`, check the place with `pwd` and the contents with `ls`
+([Move around, checking where you are](windows.md#4-move-around-checking-where-you-are)).
 
 ## What to read next
 

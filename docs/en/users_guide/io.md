@@ -230,6 +230,7 @@ lists the main outputs.
 | f_out_hbd | 0 | Bf | floating building-debris volume (m³/m²) (requires [Building destruction and debris](bldgdebris.md)) |
 | f_out_wbd | 0 | Bd / Bd9999 | deposited debris (m³/m²) and the maximum arrival max(floating+deposited) over the run (the debris hazard map) |
 | f_out_bds | 0 | Bs | destroyed fraction of buildings 1 − remaining/initial stock (0-1; the final frame is the damage-ratio map) |
+| f_df_out (&list_drifters) | 1 | Pf1_ / Ps1_ / Pt1_9999 | drifting objects: the expected number per cell, the part of it at rest, and the expected time spent in the cell (number × s) ([Where drifting objects go](drifters.md) enabled; the number after Pf etc. is the group) |
 | — (with f_bedslide) | — | Hb / Vb | moving basal-layer thickness (m) and diagnostic speed (m/s); automatic ([Sediment and landform change](geomorph.md)) |
 | f_out_fs | 0 | Fs / Fs9999 | slope safety factor Fs distribution and its period minimum (requires f_slide = 1 or 2; -1 = not evaluated; see [Sediment and landform change](geomorph.md)) |
 | — (with f_bedmix) | — | Dm | mean grain size of the exchange layer (m) (mixed grain sizes in [Sediment and landform change](geomorph.md); written automatically) |
@@ -427,6 +428,7 @@ come from `FILENUMBER.csv`.
 | Sediment column / concentration / flow depth | flag or computed | Hs (f_out_hs), D9999 / Dt9999 (f_out_dmax family) | volume concentration = Hs / (H + Hs); instantaneous flow depth = H + Hs, run maximum D9999 |
 | Slope safety factor | flag | Fs / Fs9999 (f_out_fs) | −1 = not evaluated |
 | Driftwood / debris distribution and reach | flag | Hd / Wd / Wd9999 (f_out_hd, wd), Wj (f_out_wj), Bf / Bd / Bd9999 / Bs (f_out_hbd, wbd, bds) | reach = Wd9999 / Bd9999 (run maximum of moving + deposited); wood jammed at structures is Wj |
+| Where ships and cars that are swept away go, as probabilities | automatic (f_df_out = 0 stops it) | Pf1_..., Ps1_..., Pt1_9999 | with [Where drifting objects go](drifters.md) enabled; one number per group. The shares by zone over time are in `drifters.csv` |
 | Share of standing trees, how close they are to falling | flag | Vs / Vm9999 (f_out_vgs) | with [Trees washed out and overturned](vegloss.md). The trees of a cell with Vm9999 above 1 were overturned. The lost area over time is in `vegloss.csv` |
 | Water-quality concentration / pools | automatic (Cg by flag) | C, B, Cg (f_out_hg) | run-maximum concentration from the C series in post-processing; total mass from `wq.csv`, point time series from probes ([Water Quality](wq.md)) |
 | Surface / subsurface salt water | flag | Hss (f_out_h), Hgs (f_out_hg) | with [Salt Water](salt.md) enabled. The total volumes and the inflows and outflows are in `salt.csv` |
