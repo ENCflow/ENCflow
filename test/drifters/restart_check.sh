@@ -1,5 +1,5 @@
 #!/bin/bash
-# drifters: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §264)
+# drifters: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §267)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                            restart_check.sh mpirun -np 2 ./encflow_mpi
 # flat(3600 s = 座礁した船・陸で待つ車・領域の外へ出た船がある時刻)と chan(520 s = 区域に着く途中)を、通しの計算と、

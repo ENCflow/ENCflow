@@ -183,4 +183,4 @@ python3 Fig.py       # 図(要 numpy・matplotlib。英語版は python3 Fig.py 
 - [例題 drifting_ships](../../examples/drifting_ships/README.md)(湾に浮かべた船の模型の実験との比べ)
 - [test/wqdisp](../wqdisp/README.md)(水質の広がりの検定)、[test/bldgdebris](../bldgdebris/README.md)(瓦礫の検定)、
   [test/bmi_drift](../bmi_drift/README.md)(船と箱を 1 つずつ動かす見本の検定)
-- [開発記録 §264](../../docs/developer/264.md)
+- [開発記録 §267](../../docs/developer/267.md)

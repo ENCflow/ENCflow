@@ -209,4 +209,4 @@ from the original settings.
 - [Example drifting_ships](../../../examples/drifting_ships/en/README.md) (comparison with an experiment with model ships in a bay)
 - [test/wqdisp](../../wqdisp/en/README.md) (spreading of water quality), [test/bldgdebris](../../bldgdebris/en/README.md) (debris),
   [test/bmi_drift](../../bmi_drift/en/README.md) (sample that moves ships and boxes one by one)
-- [Development record §264](../../../docs/developer/264.md) (Japanese)
+- [Development record §267](../../../docs/developer/267.md) (Japanese)

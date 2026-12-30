@@ -1,5 +1,5 @@
 #!/bin/bash
-# drifters: 漂流物の行き先の確率(fn_drifters)の検定(逐次実行。developer.md §264)
+# drifters: 漂流物の行き先の確率(fn_drifters)の検定(逐次実行。developer.md §267)
 #   ./Run.sh
 # 6 構成(param_<名前>.txt)と、書き換えて作る 2 構成(cases.sh)を実行して、Check_drifters.py が理論と台帳で判定する。
 # 続けて、保存と再開(restart_check.sh)と、誤った設定が開始時に止まる・注意を出すことを確かめる。reference は持たない。

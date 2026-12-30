@@ -1,7 +1,7 @@
 module list_drifters
   ! ======== 漂流物の設定ファイルの読み込み(&list_drifters) ========
   ! list_* は namelist を読むだけ。解釈・検証・導出(出発点の分布・区域・既定値)は
-  ! m_drifters の init が行う(developer.md §12, §264)
+  ! m_drifters の init が行う(developer.md §12, §267)
   ! 未指定の番兵は、座標と時刻が −9.999e33、ほかの実数と整数が −9999
   ! ======================================================================
   use iso_fortran_env, only : real64

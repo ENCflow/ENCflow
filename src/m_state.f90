@@ -432,7 +432,7 @@ module m_state
     logical :: bd_active = .false.      ! 瓦礫輸送の有効化(m_bldgdebris_init が設定。
                                         ! swflow_enc がステップ内で s%hbd を移流する)
     ! --- 漂流物の見込みの数(1 隻なら、いる確率)。第 3 添字は群の番号。確保・更新・保存は m_drifters
-    !     (fn_drifters 有効時のみ)、m_output が Pf・Ps・Pt の場を書く。§264 ---
+    !     (fn_drifters 有効時のみ)、m_output が Pf・Ps・Pt の場を書く。§267 ---
     logical :: df_active = .false.      ! 漂流物の有効化(m_drifters_init が設定)
     real, allocatable :: dfn(:,:,:)     ! 流れている分 (1/m2。柱状量。貯留の意味論は h・hd と同一)。移流と
                                         ! 広がりは swflow_enc がステップ内で行い(drift_advect)、出発・座礁・
@@ -846,7 +846,7 @@ subroutine m_state_set_gv(p, s, i, j, gvnew)
   if (allocated(s%cq)) s%cq(i,j) = s%cq(i,j) * r
   if (allocated(s%hss)) s%hss(i,j) = s%hss(i,j) * r
   if (allocated(s%hbd)) s%hbd(i,j) = s%hbd(i,j) * r
-  if (allocated(s%dfn)) s%dfn(i,j,:) = s%dfn(i,j,:) * r   ! 漂流物(座礁・出発前は 1 セルあたりの数なので不変。§264)
+  if (allocated(s%dfn)) s%dfn(i,j,:) = s%dfn(i,j,:) * r   ! 漂流物(座礁・出発前は 1 セルあたりの数なので不変。§267)
   if (allocated(s%wbd)) s%wbd(i,j) = s%wbd(i,j) * r
   s%af(i,j) = s%af(i,j) / r
   s%gv(i,j) = gvnew

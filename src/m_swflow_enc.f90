@@ -583,7 +583,7 @@ module m_swflow_enc
                                      ! s%dw_active のときだけ確保。§50)
     real, allocatable :: hbd1(:,:)   ! 流動瓦礫柱状量の書き込み先(同上の意味論。
                                      ! s%bd_active のときだけ確保。§63)
-    ! --- 漂流物(s%df_active のときだけ確保。§264)---
+    ! --- 漂流物(s%df_active のときだけ確保。§267)---
     real, allocatable :: dfn1(:,:)   ! 漂流物の柱状量の書き込み先(drift_advect が 1 群ずつ運んでその場で s%dfn へ
                                      ! 戻すので、全群で共用の 1 枚)
     type(t_disp), allocatable :: dsd(:)  ! 広がりの係数の表(係数の組が同じ群は共用。広がりのない群は使わない)
@@ -1091,7 +1091,7 @@ module m_swflow_enc
       integer, intent(in) :: i, j, in, jn
       logical :: res
     end function
-    ! エッジに立つ仮想壁面の天端(漂流物が越えられるかの判定。§264)
+    ! エッジに立つ仮想壁面の天端(漂流物が越えられるかの判定。§267)
     module function vwall_top(g, s, i, j, k, in, jn) result(zt)
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
@@ -1160,7 +1160,7 @@ module m_swflow_enc
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
   ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
   ! sedsec_prepare(§182)、分散の係数の準備 disp_prepare(§243)、スカラーを運ぶ流量の組み替え scalar_flux
-  ! (§255)、漂流物の輸送 drift_prepare・drift_advect(§264)。m_swflow_enc_calc と complete が呼ぶ
+  ! (§255)、漂流物の輸送 drift_prepare・drift_advect(§267)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
       type(t_geoinfo), intent(in) :: g
@@ -1190,7 +1190,7 @@ module m_swflow_enc
       real, intent(in), optional :: draft
       integer, intent(in), optional :: box(1:4)
     end subroutine
-    ! 漂流物の見込みの数 s%dfn の輸送: ステップの頭の準備と、群ごとの輸送(§264)
+    ! 漂流物の見込みの数 s%dfn の輸送: ステップの頭の準備と、群ごとの輸送(§267)
     module subroutine drift_prepare(p, g, b, s, sx)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
@@ -1895,7 +1895,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
     call par_info("swflow_enc: dispersion of suspended sediment, D_L = "//tc_ftoa(s%hs_dl) &
                   //" h u* along the flow and D_T = "//tc_ftoa(s%hs_dt)//" h u* across it")
   end if
-  ! 漂流物の広がりの一定の分(df_diff。§264)の陽解法の安定条件。水質の wq_diff と同じ条件
+  ! 漂流物の広がりの一定の分(df_diff。§267)の陽解法の安定条件。水質の wq_diff と同じ条件
   if (s%df_active) then
     block
       real :: sw8
@@ -2103,7 +2103,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 水質と浮遊砂の分散の係数(§243・§255): 同じ理由で、直前に交換した時刻 n の水深・流速から、自帯と隣の 1 行を求める
   if (allocated(sx_mod%dsq%w)) call disp_prepare(p, g, s, sx_mod%dsq)
   if (allocated(sx_mod%dss%w)) call disp_prepare(p, g, s, sx_mod%dss)
-  ! 漂流物: 流れている分のハロ交換、運ぶ範囲、広がりの係数(§264)
+  ! 漂流物: 流れている分のハロ交換、運ぶ範囲、広がりの係数(§267)
   if (s%df_active) call drift_prepare(p, g, b, s, sx_mod)
   ! 水位規定セルの輸送物質を「系外の水」の値(境界濃度 × 矩形換算水深)に戻す
   ! (§30.9)。ハロ交換の直後に確保範囲の全行(ハロ行を含む)を同じ式で冗長に
@@ -2185,7 +2185,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§255)。連続式が使った流量(過大な流出の
   ! 抑制の後)から、ステップに 1 回だけ作り、下のすべての advect_scalar が共有する。時刻 n の s%h を使うので complete より前
   ! (確保の判定は namelist 由来で全ランク同一 = 中のハロ交換は collective 安全)。運ぶ物質が漂流物だけなら、動いている
-  ! 群があるステップだけ(判定は全ランク同一。§264)
+  ! 群があるステップだけ(判定は全ランク同一。§267)
   if (allocated(sx_mod%mns)) then
     if (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active .or. s%bd_active) then
       call scalar_flux(p, g, s, sx_mod)
@@ -2256,7 +2256,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   if (s%bd_active) then
     call advect_scalar(p, g, s, sx_mod, s%hbd, sx_mod%hbd1)
   end if
-  ! 漂流物の見込みの数を運ぶ(同じカーネルに、喫水と広がりを渡す。出発・座礁・到着は m_drifters。§264)
+  ! 漂流物の見込みの数を運ぶ(同じカーネルに、喫水と広がりを渡す。出発・座礁・到着は m_drifters。§267)
   if (s%df_active) call drift_advect(p, g, b, s, sx_mod)
 
   ! ダムの適用(捕捉帯吸収→運転→放流。時間ループのみ。§22)
@@ -2630,7 +2630,7 @@ subroutine init_enc_status(p, g, s, sx)
     allocate(sx%hbd1(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     sx%hbd1(:,:) = s%hbd(:,:)
   end if
-  ! 漂流物の書き込みバッファと、広がりの係数の表(s%df_* は m_drifters_init が設定済み。§264)。書き込みバッファは
+  ! 漂流物の書き込みバッファと、広がりの係数の表(s%df_* は m_drifters_init が設定済み。§267)。書き込みバッファは
   ! 運んだ直後に戻すので、複製で初期化しない
   if (s%df_active) then
     allocate(sx%dfn1(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -2808,7 +2808,7 @@ subroutine disp_alloc(ds, al, at, lim, what)
   allocate(ds%w(1:7, dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
 end subroutine
 
-! 漂流物の群の広がりの係数の表(§264): 係数 (df_disp, df_diff) の組が同じ群は 1 つの表を共用する。流れの向きによらない
+! 漂流物の群の広がりの係数の表(§267): 係数 (df_disp, df_diff) の組が同じ群は 1 つの表を共用する。流れの向きによらない
 ! (等方)。重みの和の上限は、水質と同じく、一定の分 df_diff の安定数の分だけ下げる
 subroutine drift_tables(s, sx)
   type(t_state), intent(in) :: s

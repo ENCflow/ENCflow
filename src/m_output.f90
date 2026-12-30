@@ -173,7 +173,7 @@ subroutine output_state(o, p, g, s, k)
   if (p%f_out_hbd > 0 .and. allocated(s%hbd)) call output_matrix(o, p, g, "Bf", s%hbd, k)
   if (p%f_out_wbd > 0 .and. allocated(s%wbd)) call output_matrix(o, p, g, "Bd", s%wbd, k)
   if (p%f_out_bds > 0 .and. allocated(s%bds)) call output_matrix(o, p, g, "Bs", s%bds, k)
-  ! 漂流物の見込みの数 Pf<群>_・Ps<群>_(fn_drifters 有効時のみ。f_df_out = 0 では書かない。§264)
+  ! 漂流物の見込みの数 Pf<群>_・Ps<群>_(fn_drifters 有効時のみ。f_df_out = 0 では書かない。§267)
   if (allocated(s%dft)) call output_drifters(o, p, g, s, k)
   ! 斜面安全率 Fs(-1 = 評価対象外。slide_pass1 が dt_geomorph 周期で
   ! 更新するため t=0 フレームは全域 -1。§28.9)
@@ -291,7 +291,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 漂流物の見込みの数を、1 セルあたりの数(1 隻なら、いる確率)に直して書く(collective。§264)
+! 漂流物の見込みの数を、1 セルあたりの数(1 隻なら、いる確率)に直して書く(collective。§267)
 !   Pf<群>_: すべて(流れている分 + 座礁した分 + 出発前の分)、Ps<群>_: そのうち止まっている分(座礁 + 出発前)
 !----------------------------------------------------------------------
 subroutine output_drifters(o, p, g, s, k)
@@ -361,7 +361,7 @@ subroutine output_summary(o, p, g, s, k)
   ! 土壌雨量指数の期間最大と発生時刻(fn_swi 有効時のみ。§49)
   if (allocated(s%swimax)) call output_matrix(o, p, g, "Swi", s%swimax, k)
   if (allocated(s%swimaxt)) call output_matrix(o, p, g, "Swit", s%swimaxt, k)
-  ! 漂流物がセルにいた時間の見込み Pt<群>_ (数 × s。§264)
+  ! 漂流物がセルにいた時間の見込み Pt<群>_ (数 × s。§267)
   if (allocated(s%dft)) then
     block
       integer :: ig

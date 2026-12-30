@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/drifters の判定(漂流物の行き先の確率 fn_drifters。developer.md §264。Python の標準ライブラリだけ)。
+"""test/drifters の判定(漂流物の行き先の確率 fn_drifters。developer.md §267。Python の標準ライブラリだけ)。
 
   python3 Check_drifters.py      result_<構成>/ を判定する(構成は param_<構成>.txt。cloudup は cloud を 1 次風上で
                                  計算したもの)
