@@ -10814,8 +10814,8 @@
     {
       "source": "test/periodic/README.md",
       "target": "test/periodic/en/README.md",
-      "source_sha256": "49909f022e9321d2dec71d5db69de557a52870d7c9e614811f656c5a480a98e6",
-      "target_sha256": "e3d15cab9730fff3a322b2cf9f36dd3c324e90dda3e451e0c72dda3fc5da0252",
+      "source_sha256": "773315324b7336f889cb1db9d13aab5e9f192d3ad372ba3acf338fcede64283c",
+      "target_sha256": "c811a714322c41a47ff75b3fbc8771b049a5346f950a0309a46de2c4993274f4",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"

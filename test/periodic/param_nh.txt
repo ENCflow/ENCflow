@@ -1,6 +1,8 @@
 !======================================================================
 ! periodic: 非静水圧(hump の水を深くしたもの)
 !   圧力の反復は Jacobi(nh_solver = 1)、適応計算と砕波の判定も有効にする。60 秒
+!   西の辺の流入の区間と、水位を規定するセルは、継ぎ目から 4・5 行南にある。静水圧で解く縁(nh_bc_margin = 5)は、
+!   写しの行の数(3)より広く、継ぎ目の向こう側にも掛かる
 !   確認事項(Check_periodic.py shift nh):
 !   同じ格子データを 7 行だけ南へ回した計算(data_nh_s7)と、回し戻してビット単位で一致する
 !======================================================================
@@ -49,10 +51,22 @@
   f_bc_s = 4
 /
 
+&list_bound_inflow
+  fn_inflow_cell(1) = 'inflow.txt'
+  inflow_val(1:2,1,1) = 0, 0.2       ! 流入量 (m3/s)
+  inflow_val(1:2,2,1) = 9999, 0.2
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'stage.txt'
+  stage_eta(1) = 0.4                 ! 水位 (m)
+/
+
 &list_enc
   f_nonhydrostatic = 1
   nh_solver = 1             ! 重み付き Jacobi(反復の順番に、和を使わない)
   nh_hmin = 0.05
+  nh_bc_margin = 5          ! 流入と水位の規定のセルから 5 セルまでは静水圧で解く
   f_dry_head_cap = 1
   f_hcap_upwind = 2
   f_nh_adaptive = 1

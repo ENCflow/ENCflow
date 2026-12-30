@@ -38,10 +38,10 @@ middle of the grid, and other rows form the new seam. (c) The initial level of w
 | chan | 6 columns × 12 rows, 10 m, 600 s | Flat channel, depth 2 m. Starts at 1.5 m/s (southward); only the roughness n = 0.03 acts | Exact solution |
 | wave | 4 columns × 40 rows, 10 m, 81 s | Standing wave of length 400 m and amplitude 0.01 m in water 10 m deep, without friction | Linear long-wave solution |
 | hump | 32 columns × 16 rows, 2 m, 60 s | A mound of water collapses across the seam in a pond with an uneven bed. The shore is dry at first. Zero-equation diffusion term | Row shift, water volume |
-| nh | same | hump with deeper water. Non-hydrostatic (Jacobi, adaptive computation, breaking detection) | Row shift |
-| rain | 32 columns × 16 rows, 2 m, 200 s | Water flowing down a slope. Maps of rain, roughness, buildings and trees; a section inflow, a prescribed level and a source that straddle the seam. Long-wave radiation in the west, free outflow in the east | Row shift |
+| nh | same | hump with deeper water. Non-hydrostatic (Jacobi, adaptive computation, breaking detection). The margin solved as hydrostatic (5 cells) around a segment inflow and a prescribed level reaches across the seam | Row shift |
+| rain | 32 columns × 16 rows, 2 m, 200 s | Water flowing down a slope. Maps of rain, roughness, buildings and trees; a segment inflow, a prescribed level and a source that straddle the seam. Long-wave radiation in the west, free outflow in the east | Row shift |
 | sand | 32 columns × 16 rows, 2 m, 60 s | Closed pond of sand. Bed load, suspended load, helical flow, angle of repose | Row shift, water and sediment volumes |
-| mix | same | Slope. Bed load of 3 grain-size classes, sediment feed in the inflow section | Row shift |
+| mix | same | Slope. Bed load of 3 grain-size classes, sediment feed in the inflow segment | Row shift |
 | debris | same | Slope of 0.45. A debris flow erodes the bed, and rain makes the slope fail | Row shift |
 | coast | 32 columns × 16 rows, 5 m, 300 s | Coast that is not uniform along the shore. Oblique waves at 25° (1 m, 7 s), longshore current, change of the waves by the current, sand transport by the waves, swash-zone transport (bed acceleration 5) | Row shift, restart |
 | sea | 32 columns × 16 rows, 5 m, 400 s | The tide in the sea cells rises by 1.6 m and overtops a seawall onto land with trees | Row shift |
@@ -115,7 +115,7 @@ Values of the serial run.
 | 1 chan | The velocity is within 3.1e-8 (relative; the size of the 32-bit rounding of the output). The depth does not change |
 | 2 wave | The sin(ky) component is within 0.0061 a, the cos(ky) component is 1.3e-16 a, and the mean level changes by 2.4e-7 m |
 | 3 Row shift | No map and no row differs in any of the 8 configurations. The copied rows do not differ either |
-| 4 Velocity at the seam | hump 0.24, nh 0.52, rain 0.59, sand 0.86, mix 0.99, debris 0.73, coast 0.53, sea 0.18 m/s |
+| 4 Velocity at the seam | hump 0.24, nh 0.64, rain 0.59, sand 0.86, mix 0.99, debris 0.73, coast 0.53, sea 0.18 m/s |
 | 4 Bed change at the seam | sand 0.010, mix 0.22, debris 0.61, coast 0.11 m |
 | 5 Conservation | The water volume does not change in hump and sand. The amount of sediment changes by 8.9e-15 of the volume moved |
 | 6 strip | The 8 rows are identical. The longshore current reaches 0.62 m/s. The difference from lateral Neumann sides is 0.26 % in the velocity and 0.20 mm in the level |
