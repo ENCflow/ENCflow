@@ -6,13 +6,17 @@
 #   bar 構成(段 3 (b) の検定): 擾乱のない直線汀線の沖に水没砂州(x = XB1〜XB2、y = YB1〜YB2、
 #   天端の水深 HBAR、非侵食 = 水没離岸堤)を置く。遮蔽ありでは陰の浜の中央が休み、砂は陰の
 #   風上側(東)の縁に溜まり、風下側が侵食される(回折がないので陰の中央に舌状砂州はできない)。
+#   right・left 構成(漂砂の向きの対称の検定): 擾乱 1 波長の小さい浜(200 m × 100 m)と、その東西を
+#   入れ替えた地形。波も東西に入れ替えると(110° と 70°)、漂砂は西(海に向かって右)と東(左)へ動く。
 #   python3 make_init.py z > zinit.txt / sd > sdinit.txt /  z bar > zinit_bar.txt / sd bar > sdinit_bar.txt
+#   python3 make_init.py z right > zinit_right.txt / z left > zinit_left.txt(土層は一様。sd0 で与える)
 import sys
 import numpy as np
 NX, NY, DX = 320, 96, 2.5        # 800 m x 240 m
 YL, S, A, L = 20.0, 0.02, 6.0, 200.0  # 汀線の位置 y (m)、海底勾配、擾乱振幅 (m)、波長 (m)
 SD = 10.0
 XB1, XB2, YB1, YB2, HBAR = 350.0, 450.0, 45.0, 55.0, 0.2   # 水没砂州の範囲 (m) と天端の水深 (m)
+NXP, NYP = 80, 40                # right・left の小さい浜(200 m x 100 m)
 
 def fields(bar=False):
     x = (np.arange(NX) + 0.5) * DX
@@ -28,6 +32,19 @@ def fields(bar=False):
         sd = np.where(inb, 0.0, sd)          # 砂州は非侵食(水没離岸堤)。遮蔽の効果を持続させる
     return z, sd
 
+def beach_pair(tag):
+    """right・left の地盤: 擾乱 1 波長の浜(right)と、東西を入れ替えた浜(left)"""
+    x = (np.arange(NXP) + 0.5) * DX
+    y = (np.arange(NYP) + 0.5) * DX
+    X, Y = np.meshgrid(x, y)
+    z = -S * (Y - YL - A * np.sin(2 * np.pi * X / L))
+    return z[:, ::-1] if tag == "left" else z
+
 if __name__ == "__main__":
-    z, sd = fields(bar=(len(sys.argv) > 2 and sys.argv[2] == "bar"))
-    np.savetxt(sys.stdout, {"z": z, "sd": sd}[sys.argv[1]], fmt="%.4f")
+    kind, case = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
+    if case in ("right", "left"):
+        out = beach_pair(case)
+    else:
+        z, sd = fields(bar=(case == "bar"))
+        out = {"z": z, "sd": sd}[kind]
+    np.savetxt(sys.stdout, out, fmt="%.4f")

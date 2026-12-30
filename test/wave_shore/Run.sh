@@ -1,5 +1,5 @@
 #!/bin/bash
-# wave_shore: 波浪による沿岸漂砂の検定(逐次実行。low / high / high0 / bar / bar0 / off / nowave)
+# wave_shore: 波浪による沿岸漂砂の検定(逐次実行。low / high / high0 / bar / bar0 / off / nowave / right / left)
 #   ./Run.sh
 # 合否は Check_wave_shore.py。save_* は save_*_serial にも複製(Run_MPI.sh の比較用)
 
@@ -10,6 +10,8 @@ python3 "$sdir/make_init.py" z > zinit.txt
 python3 "$sdir/make_init.py" sd > sdinit.txt
 python3 "$sdir/make_init.py" z bar > zinit_bar.txt
 python3 "$sdir/make_init.py" sd bar > sdinit_bar.txt
+python3 "$sdir/make_init.py" z right > zinit_right.txt
+python3 "$sdir/make_init.py" z left > zinit_left.txt
 
 set -o pipefail
 ./encflow param_low.txt | tee Screen.log || exit 1
@@ -19,6 +21,8 @@ set -o pipefail
 ./encflow param_bar0.txt | tee -a Screen.log || exit 1
 ./encflow param_off.txt | tee -a Screen.log || exit 1
 ./encflow param_nowave.txt | tee -a Screen.log || exit 1
+./encflow param_right.txt | tee -a Screen.log || exit 1
+./encflow param_left.txt | tee -a Screen.log || exit 1
 set +o pipefail
 echo ""
 
@@ -30,7 +34,7 @@ else
     echo "FAIL: f_wave_longshore = 0 differs from the run without fn_wave" >&2
     rc=1
 fi
-for c in low high high0 bar bar0 off nowave; do rm -rf save_${c}_serial && cp -r save_$c save_${c}_serial; done
+for c in low high high0 bar bar0 off nowave right left; do rm -rf save_${c}_serial && cp -r save_$c save_${c}_serial; done
 
 if [ $rc -eq 0 ]; then
     echo "=== wave_shore verification PASS ==="

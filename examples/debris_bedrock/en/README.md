@@ -58,6 +58,9 @@ reproduction of any particular stream.
   debris flows is treated in a framework that adds a debris-flow erosion law, a function of flow
   depth and slope, to fluvial incision (McGuire et al. 2023).
 
+How debris flows work is explained from the beginning in the primer
+[Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.svg)

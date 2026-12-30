@@ -54,6 +54,9 @@ verification in [test/splash](../../../test/splash/en/README.md) and others).
   carried away by the waves, and the valley floors do not go below sea level (the sea is
   the base level of erosion).
 
+How valleys form and grow is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#valley).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

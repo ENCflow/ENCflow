@@ -49,6 +49,9 @@ Japanese labels (shared with the Japanese version).
 - **Residue**: insoluble components of the limestone (clay and the like) remain as red soil
   (terra rossa).
 
+How limestone dissolves is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#cliff).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

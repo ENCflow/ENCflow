@@ -413,6 +413,7 @@ thickness of fines Sf. Black = initial banks.
 
 ## Related documents
 
+- [Bars, meanders, banks and levees](../../../docs/en/users_guide/river_banks.md) (primer: the flow in bends, the collapse of banks, meandering and cutoffs)
 - [examples/meander](../../meander/en/README.md) — deformation of a meandering channel by the
   same mechanisms (outer-bank retreat, inner-bank bars, fixation)
 - [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md)

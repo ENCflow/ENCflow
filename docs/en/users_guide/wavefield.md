@@ -9,7 +9,9 @@ and swell) on the same grid and in the same time evolution as the shallow water 
 Offshore waves (height, period, direction of travel, directional spreading) enter from
 the outer sides of the domain, and the model computes shoaling (the change of wave
 height with depth), refraction (bending towards shallower water), breaking, bottom
-friction and the shadows behind breakwaters and islands.
+friction and the shadows behind breakwaters and islands. How waves carry sand, and how to
+choose the features for it, is explained in the primer [Sediment on coasts and at river
+mouths](coastal_sediment.md).
 
 **Contents**
 
@@ -72,11 +74,12 @@ The longshore transport of fn_wave cannot be combined with the sediment transpor
 (`f_wfsed`) or with the wave-driven flow (`wf_flow` ≥ 1) (the run stops at the start: the CERC rate
 already includes the transport by the wave-driven longshore current, so the same transport would be
 counted twice). With the same river, sediment supply and waves, the two give different shorelines
-(stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave a plain
-whose front is nearly parallel to the wave crests grows on the updrift side of the mouth; with f_wfsed
-the sand first moves to the downdrift side, no such plain forms, and the emerged land is only 30 % of
-that with fn_wave). The land formed with f_wfsed depends on the coefficients of the swash-zone
-transport, so when discussing the shoreline planform, read it alongside the fn_wave result.
+(stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave the front of the
+sand platform becomes a straight line nearly parallel to the wave crests, and a spit grows from its
+downdrift end; with f_wfsed the sand first moves to the downdrift side, neither such a front nor a spit
+forms, and the emerged land is only 45 % of that with fn_wave). The land formed with f_wfsed depends on
+the coefficients of the swash-zone transport, so when discussing the shoreline planform, read it
+alongside the fn_wave result.
 
 ## Trying it out (minimal input)
 
@@ -439,14 +442,22 @@ Sediment is treated the same way: suspended load (and other scalars such as wate
 salt water) and bed load have zero gradient at the side (a coast that is uniform alongshore
 stays uniform as the bed changes; test/wfsed).
 
-Even when the flow near a side is non-uniform alongshore (near a river mouth, a delta or a
-structure, with the change of waves by currents `f_wf_current = 1`, or with bed changes),
-advection does not accelerate the flow entering through the side. The outside is still treated
-as the same coast and topography continuing, however, so place the sides on a stretch where the
-flow, the topography and the waves are as uniform alongshore as possible, and keep the area of
-interest well away from the sides. param_wfsed.txt of examples/delta makes the north and south
-sides walls for the flow, like the wave case it is compared with (the flow along the shore turns
-offshore at the walls).
+The outside is treated as the same coast and topography continuing, so place the sides on a
+stretch where the flow, the topography and the waves are as uniform alongshore as possible, and
+keep the area of interest well away from the sides. When the flow near a side is non-uniform
+alongshore (near a river mouth, a delta or a structure, with the change of waves by currents
+`f_wf_current = 1`, or with bed changes), a flow that has started to enter through the side is not
+pushed back; it can keep entering and raise the water level ([limits in the boundary-condition
+chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). param_wfsed.txt of
+examples/delta makes the north and south sides walls for the flow, like the wave case it is
+compared with (the flow along the shore turns offshore at the walls).
+
+For a strip a few cells wide with waves nearly normal to the shore, make the lateral sides of the
+flow walls (`f_bc_*` = 0, the default). The lateral sides of the waves can stay lateral Neumann
+(`wf_bc_side` = 2). With long-wave radiation (`f_bc_*` = 2) the level does not rise, but the water
+that the waves have piled up near the shore escapes sideways and carries sand away. In a trial of a
+storm with 2 m waves on a strip 4 cells wide, the sand lost in 7 hours was 18 m³/m with walls
+(17 m³/m on a strip one cell wide) and 118 m³/m with long-wave radiation.
 
 ## Change of waves by currents (f_wf_current)
 
@@ -568,7 +579,11 @@ with low waves and long-period swell the onshore velocity wins offshore of the s
 returns onshore (storm and calm of test/wfsed; the balance is sketched in (g) of the cross-shore
 figure in [action on the flow](#action-on-the-flow-wf_flow)). Which one wins is sensitive to the skewness and
 asymmetry coefficients `wfsed_facsk` and `wfsed_facas` (default 0.1), so these two are the
-calibration parameters when the morphological change is to be matched.
+calibration parameters when the morphological change is to be matched. With the default of 0.1,
+sand can keep being lost even in the usual waves after a storm. In a trial calculation, a beach
+profile of 0.2 mm sand was exposed to a storm with waves 3 m high for 1 day and then to waves 1 m
+high for 10 days; the sand returned to its original amount with both coefficients set to 0.2
+(only the amount returns; ridges remain on the bed. [Primer](coastal_sediment.md#encflow)).
 
 ### Output of longshore transport and comparison with CERC
 
@@ -841,10 +856,25 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   behind the onshore velocity (Ruessink et al. 2012) is based on field observations on beaches with
   bed slopes milder than 1/30, and its use on steeper beds is not advised. It may underestimate the
   skewness for swell that is narrow in direction.
-- Suspended sediment is carried by the Eulerian mean velocity, so where a shallow cell close to
-  drying touches a deep cell, sediment can leave the shallow cell against the direction of the
-  water. There is no limit that keeps a cell from giving more than it holds (in a trial of
-  examples/delta the largest fraction lost in one step was 4.9 %; developer.md §90.15).
+- **When only a cross-shore profile is computed, make it one cell wide.** With a width of several
+  cells along the shore, small differences between neighbouring cells grow along the shore. If the
+  lateral sides of the flow are lateral Neumann, water can keep entering through them once the bed and
+  the flow differ between the rows, raise the level and stop the run (in a trial calculation with a
+  width of 4 cells and a storm with waves 2 m high, the level rose by about 10 m and the run stopped
+  after 6 and a half hours; [primer](coastal_sediment.md#encflow)). When the strip has to be wider,
+  make the lateral sides of the flow walls ([lateral boundaries](#lateral-boundaries-f_bc--3)).
+- **The suspended sediment leaving a very shallow cell is limited to what the cell holds.** Suspended
+  sediment is carried by the Eulerian mean velocity, so where a shallow cell touches a deep one,
+  sediment can leave the shallow cell against the direction of the water, and in one step more than
+  the cell holds (for example when collapsed sand suddenly makes the water's edge shallow). When it
+  would exceed that amount, it is reduced to it. The total does not change
+  ([explanation](wavefield_models.md#84-form-of-the-suspended-and-bed-load-transport) §8.4). The
+  number of reductions is in the message `… was limited to what the cell holds in N cell-steps` at
+  the end. The volume concentration of suspended sediment also tends to be high in such cells, and
+  when it exceeds 0.1 that count is reported too. The formulas for suspended sediment assume a thin
+  concentration, so in runs with large counts pillars of sand one cell wide and deep holes can form at
+  the water's edge. Do not read the bed around those cells
+  ([dense suspended sediment](sediment.md#dense-suspended-sediment-susp_cmax)).
 
 ### Settings that cannot be combined
 

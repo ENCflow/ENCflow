@@ -52,6 +52,9 @@ has not been published as a paper (see "Mechanisms needed for the reproduction" 
 - **Steps (benches)**: a hard bed partway down the cliff makes a flat step on its top, and the cliff
   becomes two-tiered.
 
+How cliffs retreat is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#cliff).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

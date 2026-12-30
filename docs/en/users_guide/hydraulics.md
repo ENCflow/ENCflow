@@ -472,10 +472,13 @@ face, and positions outside the grid (where the advection stencils of the bounda
 of interior faces leave the grid) read the mirror (developer.md §90.19). A face with both of its
 ends outside the grid is read from the boundary face onto which it is shifted along the normal of
 the side (outside a corner where two type 3 sides meet, the mean of the boundary faces of the two
-sides; developer.md §239). Because the outside has zero gradient, advection does not accelerate the
-flow entering through the side. This also holds where the flow near the inflow side is not uniform
+sides; developer.md §239). Because the outside has zero gradient, momentum carried in from outside does not
+accelerate the flow entering through the side. The surface slope across the side is also zero, however, so
+nothing pushes back a flow that has started to enter. Where the flow near the inflow side is not uniform
 along the side (near a river mouth, a delta or a structure, where the current changes the waves, or
-where the topography changes). For the diffusion term, the diffusion of the cells touching the side is computed
+where the topography changes), water can keep entering and the inflow can grow ([limits in the
+boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). For the diffusion
+term, the diffusion of the cells touching the side is computed
 with the mirror in place of the neighbours outside the grid, and the boundary face adds the
 mean of the diffusion of its own cell and the mirror cell ([diffusion term](diffusion.md)).
 Scalars such as suspended sediment and water quality enter with the concentration of the mirror

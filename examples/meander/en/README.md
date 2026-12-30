@@ -551,6 +551,7 @@ reads them from the ledgers in the screen output.)
 
 ## Related documents
 
+- [Bars, meanders, banks and levees](../../../docs/en/users_guide/river_banks.md) (primer: how bars form, the flow in bends, the collapse of banks, and meandering)
 - [docs/users_guide/geomorph.md](../../../docs/en/users_guide/geomorph.md) — settings of the
   bedload-direction corrections, bank erosion, angle-of-repose avalanching, slump blocks,
   fixation, suspended sediment and the ledger of fines

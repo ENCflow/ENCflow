@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/massflow.md. The Japanese file is the master copy.
 
-[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md)
+[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md) | [Primer on slope failures and debris flows](debris_flow.md)
 
 This page gives the equations, the resistance and erosion/deposition laws,
 the triggering conditions, the basis of the defaults and the models

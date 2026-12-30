@@ -48,6 +48,9 @@ version).
   repeated collapse the towers become thinner and lower while keeping steep walls (Ford and
   Williams 2007; Waltham 2008). The collapsed debris accumulates at the feet.
 
+How limestone dissolves is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#cliff).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

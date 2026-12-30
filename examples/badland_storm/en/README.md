@@ -49,6 +49,9 @@ and has not been published as a paper (see "Mechanisms needed for the reproducti
   that depend on the discharge. How flow concentration narrower than the grid is treated changes
   the computed gully spacing.
 
+How valleys form and grow is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#valley).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

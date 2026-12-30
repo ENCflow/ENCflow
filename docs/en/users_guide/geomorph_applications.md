@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/geomorph_applications.md. The Japanese file is the master copy.
 
-[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md)
+[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md) | [Guide map (primer: from the phenomenon to the features)](geomorph_guide.md)
 
 This page collects setups that combine the processes of the [sediment and landform change chapter](geomorph.md)
 to compute particular phenomena. The meaning and default of each parameter are in the tables of the
