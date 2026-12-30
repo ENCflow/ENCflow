@@ -1331,6 +1331,13 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
       tae0 = tae0 + (td_mod%td(1,i,j) + td_mod%td(1,im,jm)) / 2 * geo%n8x(k) &
                   + (td_mod%td(2,i,j) + td_mod%td(2,im,jm)) / 2 * geo%n8y(k)
     end if
+    if (allocated(s%wvgx)) then
+      ! 波の外力から、辺の法線方向の勾配による分を除く。この面では、その向きの水位の勾配を 0 とするので、残すと、
+      ! 釣り合う相手のない力になって、辺を横切る流れを起こす(§268)
+      tae0 = tae0 - s%wv_ramp * 0.5 * ((s%wvgx(i,j) + s%wvgx(im,jm)) * geo%n8x(k) &
+                                       + (s%wvgy(i,j) + s%wvgy(im,jm)) * geo%n8y(k)) / s%wv_rho &
+                    / max((h + s%h(im,jm)) / 2, p%dv)
+    end if
     uve0 = sign_e(k) * sx%uv(ke(k), ie, je)
     mne0 = sign_e(k) * sx%mn(ke(k), ie, je)
     call calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, im, jm, 0, uve1, mne1, hee)

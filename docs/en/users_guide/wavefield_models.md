@@ -477,6 +477,13 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   slope across the side is 0. Nothing pushes back a flow that has started to enter through the side, and
   in a flow that is non-uniform alongshore, water can keep entering and the inflow can grow ([limits in the
   boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+- **Wave force**: the part that comes from the gradient normal to the side is left out of the force
+  (§6.1) on the boundary faces: $`-\partial S_{xy}/\partial y`$ and $`-\partial S_{yy}/\partial y`$ at a
+  north or south side, $`-\partial S_{xx}/\partial x`$ and $`-\partial S_{xy}/\partial x`$ at a west or
+  east side. On an interior face the surface slope takes up this part. On a boundary face the surface
+  slope in that direction is taken as 0, so if the part were kept, a force with nothing to balance it
+  would keep pushing water through the side. The force that drives the longshore current
+  ($`-\partial S_{xy}/\partial x`$ at a north or south side) stays.
 - **Diffusion term**: the diffusion of cells touching the side is computed with the neighbours outside
   replaced by mirror cells, and the boundary face adds the mean of the diffusion of its own cell and of
   the mirror cell.
@@ -485,7 +492,7 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   of the face one cell inward along the side normal.
 
 For the longshore current on the beach of test/wfcurrent, all rows including the boundary rows agree
-to 0.06–0.11% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
+to 0.06–0.10% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
 boundary face from the face one cell inward diverges through a positive feedback between the water
 level and the flux of the boundary rows. Copying the advection term of a boundary face from the face
 one cell inward can let the inflow keep strengthening at the inflow side of a flow that is non-uniform
@@ -1102,6 +1109,7 @@ The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-30 | On the boundary faces of a lateral Neumann side of the flow (`f_bc_*` = 3), the part of the wave force that comes from the gradient normal to the side is left out (§6.6) | Only runs in which the wave force acts on the flow (`wf_flow` ≥ 1) and a lateral Neumann side is used. On a beach uniform alongshore, up to 0.03 mm in the water level and 0.1 mm/s in the velocity (test/wfcurrent). Larger where the bed near the side varies alongshore (up to 2.2 cm in the water level, 2.7 cm in the bed level and 0.4 m/s in the velocity at the collapsing bluff of test/wfsed). On a coastal strip a few cells wide, runs stop less often because of water that keeps entering through the side, but they still can ([limits in the boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)) | §268 |
 | 2026-12-28 | When suspended sediment is carried with a flux different from the water (`f_wfsed = 1`, `susp_secflow = 1`), the amount leaving a cell in one step is scaled down to what the cell holds. The amount entering from beyond a lateral Neumann side (`f_bc_*` = 3) is also limited to what the cell along the side holds (§8.4) | Only runs in which a very shallow cell next to a deep one gave more suspended sediment than it held. Before, cells with a negative amount of suspended sediment formed and could grow in pairs with positive ones (in storm trials of a beach profile with the angle-of-repose collapse, the run stopped midway, or the sediment on the sea bed ended at 88 times its initial amount). Runs without the message `limited to what the cell holds` at the end do not change (only runs with cells along a lateral Neumann side that are shallower than `dd` and still hold suspended sediment may change without the message) | §265 |
 | 2026-12-27 | In a run started from a saved state (`f_state_restore` = 1 or 2), the distribution of the roller energy `Wr` is written with the saved values from the first output on ([suspend and restart](restart.md)) | Only the output `Wr` of runs that solve the roller (`wf_flow` ≥ 1, `f_wf_roller = 1`) and write it (`f_wf_outdiag = 1`), when started from a saved state. Before, 0 was written until the next update of the waves (`dt_wave`) in the quasi-steady mode (`wf_mode = 2`), and only in the output at the start time in the unsteady mode. The computation of waves, flow and sediment and the saved files do not change | §90.30 |
 

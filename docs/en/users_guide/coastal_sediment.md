@@ -634,12 +634,12 @@ sand lost from the part shallower than 3 m (including the dry beach), per metre 
 - **Make the strip one cell wide.** With a width of 4 cells, small differences between neighbouring cells grow along the
   shore. If the lateral sides are set to "the same coast continues" (`f_bc_n = 3`, `f_bc_s = 3`), they do not push back
   water that has started to come in, so water can keep entering through them, raise the level by several metres and stop
-  the run. In a trial calculation of a storm with a wave height of 2 m, the level had risen by 0.8 m after 5 hours, when
-  the sand lost was 16 m³ per metre of shore (13 m³ with a width of one cell), and the run stopped after 6 and a half
-  hours. With walls on the lateral sides (`f_bc_n = 0`, `f_bc_s = 0`; they are also walls when these lines are left out) the
-  run goes on to its end, but in a strong storm a seaward flow forms along the walls and carries extra sand away. On a strip
-  4 cells wide the sand lost was 1.05 times that of a strip one cell wide in a storm with 2 m waves (1.3 times when the
-  initial bed had bumps of ±5 cm), and 2.7 times in a storm with 3 m waves.
+  the run. In a trial calculation of a storm with a wave height of 3 m and bumps of ±5 cm on the initial bed, the level
+  rose by 18 m and the run stopped after a little more than 3 hours. With walls on the lateral sides (`f_bc_n = 0`,
+  `f_bc_s = 0`; they are also walls when these lines are left out) the run goes on to its end, but in a strong storm a
+  seaward flow forms along the walls and carries extra sand away. On a strip 4 cells wide the sand lost was 1.05 times that
+  of a strip one cell wide in a storm with 2 m waves (1.3 times when the initial bed had bumps of ±5 cm), and 2.7 times in a
+  storm with 3 m waves.
 - **With the angle-of-repose avalanching (`f_repose = 1`), the step collapses.** It collapses until the slope to the
   next cell is 30°, and the sand above it is lost, too. With the coefficient 0.1, the amount of sand lost after the
   storm does not change, and 10 days later it only rises from 138 to 144 m³/m, but 32 m³/m of sand above sea level is

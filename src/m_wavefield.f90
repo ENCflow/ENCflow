@@ -72,6 +72,7 @@ module m_wavefield
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
   use m_swflow_enc, only : chn, sct, bcs, e_bc_wall
+  use m_boundary, only : e_bc_neumann, e_side_w, e_side_e, e_side_n, e_side_s
   use list_wavefield, only : t_list_wavefield, list_wavefield_read, wf_nvalmax
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -265,6 +266,10 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
   if (wf%flow >= 1) then
     allocate(s%wvfx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%wvfy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    if (bcs%have_neumann) then      ! 流れの側方 Neumann の辺の境界面で、力から除く分(§268)
+      allocate(s%wvgx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+      allocate(s%wvgy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    end if
     if (wf%flow >= 2) then
       allocate(s%wvus(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
       allocate(s%wvvs(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -2441,6 +2446,7 @@ subroutine flow_coupling(wf, p, g, s)
   real, allocatable :: sxx(:,:), sxy(:,:), syy(:,:)
   integer :: i, j, m, j1, j2
   real :: n, e, exx, exy, eyy, mx, my, ct, st, er_, fyn, h
+  logical :: sidx, sidy
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   call mean_dir_speed(wf, g)
@@ -2523,6 +2529,30 @@ subroutine flow_coupling(wf, p, g, s)
     end do
   end do
   !$omp end parallel do
+
+  ! 流れの側方 Neumann の辺に接するセル: 外力のうち、辺の法線方向の勾配による分。境界面の運動方程式
+  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§268)
+  if (allocated(s%wvgx)) then
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        call neumann_side(g, i, j, sidx, sidy)
+        if (.not. (sidx .or. sidy)) cycle
+        s%wvgx(i,j) = 0.0
+        s%wvgy(i,j) = 0.0
+        if (wf%cph(i,j) <= 0.0) cycle
+        if (sidx) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddx(sxx, i, j, 1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddx(sxy, i, j, -1.0)
+        end if
+        if (sidy) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddy(sxy, i, j, -1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddy(syy, i, j, 1.0)
+        end if
+      end do
+    end do
+    call par_halo_cell(s%wvgx)
+    call par_halo_cell(s%wvgy)
+  end if
   deallocate(sxx, sxy, syy)
 
   call par_halo_cell(s%wvfx)
@@ -2588,6 +2618,19 @@ contains
 
 end subroutine
 
+
+!----------------------------------------------------------------------
+! セル (i, j) が、流れの側方 Neumann の辺に接するか(sidx: 東西の辺、sidy: 南北の辺)
+!----------------------------------------------------------------------
+pure subroutine neumann_side(g, i, j, sidx, sidy)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j
+  logical, intent(out) :: sidx, sidy
+  sidx = (i == 1    .and. bcs%f_bc_side(e_side_w) == e_bc_neumann) .or. &
+         (i == g%nx .and. bcs%f_bc_side(e_side_e) == e_bc_neumann)
+  sidy = (j == 1    .and. bcs%f_bc_side(e_side_n) == e_bc_neumann) .or. &
+         (j == g%ny .and. bcs%f_bc_side(e_side_s) == e_bc_neumann)
+end subroutine
 
 !----------------------------------------------------------------------
 ! 勾配の差分の、反射の辺の外の隣(§90.27): 辺のセルの外の隣を、鏡像の値 v を持つ波浪セルと
@@ -3513,6 +3556,7 @@ subroutine flow_coupling_cur(wf, p, g, s)
   real, allocatable :: sxx(:,:), sxy(:,:), syy(:,:)
   integer :: i, j, m, j1, j2
   real :: n, e, exx, exy, eyy, eh, mx, my, ct, st, er_, fyn, h, kh, em
+  logical :: sidx, sidy
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   call mean_dir_speed_cur(wf, g)
@@ -3600,6 +3644,30 @@ subroutine flow_coupling_cur(wf, p, g, s)
     end do
   end do
   !$omp end parallel do
+
+  ! 流れの側方 Neumann の辺に接するセル: 外力のうち、辺の法線方向の勾配による分。境界面の運動方程式
+  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§268)
+  if (allocated(s%wvgx)) then
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        call neumann_side(g, i, j, sidx, sidy)
+        if (.not. (sidx .or. sidy)) cycle
+        s%wvgx(i,j) = 0.0
+        s%wvgy(i,j) = 0.0
+        if (wf%cph(i,j) <= 0.0) cycle
+        if (sidx) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddx(sxx, i, j, 1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddx(sxy, i, j, -1.0)
+        end if
+        if (sidy) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddy(sxy, i, j, -1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddy(syy, i, j, 1.0)
+        end if
+      end do
+    end do
+    call par_halo_cell(s%wvgx)
+    call par_halo_cell(s%wvgy)
+  end if
   deallocate(sxx, sxy, syy)
 
   call par_halo_cell(s%wvfx)
@@ -3816,10 +3884,10 @@ subroutine save_state(wf, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  integer :: un, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb
+  integer :: un, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, grad
   real(real64) :: cum(nl), store0, cumblk, cumrfl
   namelist /wavefield_info/ version, nth, mode, cum, store0, flow, roller, ndiag, cumblk, state, sed, sedua, &
-                            visc, turb, cumrfl
+                            visc, turb, cumrfl, grad
 
   do m = 1, nl
     call par_sum_rows(wf%rcum(:, m), cum(m))
@@ -3848,6 +3916,7 @@ subroutine save_state(wf, p, g, s)
   sedua = merge(1, 0, allocated(s%wvua))
   visc = merge(1, 0, allocated(s%wvnub))
   turb = merge(1, 0, allocated(s%wvkb))
+  grad = merge(1, 0, allocated(s%wvgx))
   if (is_root) then
     call sysdep_mkdir(p%dir_save)
     open(newunit=un, file=trim(p%dir_save)//'/wavefield_info.txt', status='replace')
@@ -3882,6 +3951,10 @@ subroutine save_state(wf, p, g, s)
     call restart_write_cell(un, s%wvub0)
     call restart_write_cell(un, s%wvkb)
   end if
+  if (grad == 1) then
+    call restart_write_cell(un, s%wvgx)
+    call restart_write_cell(un, s%wvgy)
+  end if
   if (is_root) close(un)
 end subroutine
 
@@ -3893,11 +3966,11 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   logical, intent(out) :: have_diag, have_force
   character(:), allocatable :: fname
   logical :: found
-  integer :: un, ios, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, i, j
+  integer :: un, ios, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, grad, i, j
   real(real64) :: cum(nl), store0, cumblk, cumrfl
   real, allocatable :: tmp(:,:)
   namelist /wavefield_info/ version, nth, mode, cum, store0, flow, roller, ndiag, cumblk, state, sed, sedua, &
-                            visc, turb, cumrfl
+                            visc, turb, cumrfl, grad
 
   fname = trim(p%dir_save)//'/wavefield_info.txt'
   inquire(file=fname, exist=found)
@@ -3919,6 +3992,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   sedua = 0
   visc = 0
   turb = 0
+  grad = 0
   open(newunit=un, file=fname, status='old', action='read', iostat=ios)
   if (ios /= 0) call par_stop("wavefield: cannot open "//fname)
   read(un, nml=wavefield_info, iostat=ios)
@@ -4040,6 +4114,16 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
       call restart_read_cell(un, tmp)
     end if
   end if
+  ! 流れの側方 Neumann の辺の面で、力から除く分(§268)。保存時に無ければ、外力ごと求め直す
+  if (grad == 1) then
+    if (allocated(s%wvgx)) then
+      call restart_read_cell(un, s%wvgx)
+      call restart_read_cell(un, s%wvgy)
+    else
+      call restart_read_cell(un, tmp)
+      call restart_read_cell(un, tmp)
+    end if
+  end if
   if (is_root) close(un)
   deallocate(tmp)
   if (turb == 1 .and. .not. allocated(s%wvkb) .and. have_diag) then
@@ -4062,7 +4146,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
     call par_info("wavefield: the saved state has no export to sediment (f_wfsed); the diagnostics are recomputed")
     have_diag = .false.
   end if
-  have_force = (wf%flow >= 1 .and. flow >= wf%flow)
+  have_force = (wf%flow >= 1 .and. flow >= wf%flow .and. (grad == 1 .or. .not. allocated(s%wvgx)))
   if (wf%flow >= 1 .and. .not. have_force) then
     call par_info("wavefield: the saved state has no wave force for wf_flow = "//itoa(wf%flow) &
                   //"; it is recomputed from the restored wave field")
@@ -4077,6 +4161,10 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   if (have_force) then
     call par_halo_cell(s%wvfx)
     call par_halo_cell(s%wvfy)
+    if (allocated(s%wvgx)) then
+      call par_halo_cell(s%wvgx)
+      call par_halo_cell(s%wvgy)
+    end if
     if (wf%flow >= 2) then
       call par_halo_cell(s%wvus)
       call par_halo_cell(s%wvvs)

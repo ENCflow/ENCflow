@@ -506,9 +506,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   slowly. In a trial on a calm, flat sea (4 m deep) with type 3 on one side, a wall on the opposite side 20 m away
   and an initial inflow of 0.1 m/s, water was still entering after 30 minutes and the level stayed 0.5–0.7 m high (with
   long-wave radiation in place of type 3, the flow stops within a minute). On a coast whose bed is moved by waves, the inflow
-  can grow when both lateral edges are type 3. In the trials, 4 and 8 cells wide, the level rose by about 10 m and the runs
-  stopped with a Courant number above 1. With a width of 4 cells, the level began to rise while the bed still differed between
-  the rows by only 1 to 2 cm. Keep the reach where the bed changes much away from the edge. Compute a cross-shore profile one cell
+  can grow when both lateral edges are type 3. In trials with storm waves, on a strip of beach 4 cells wide (with bumps of ±5 cm
+  on the initial bed) and at a collapsing bluff 8 cells wide, the level rose by 18–20 m in some of the runs, which stopped with
+  a Courant number above 1. Keep the reach where the bed changes much away from the edge. Compute a cross-shore profile one cell
   wide; when a narrow strip has to be wider, make the lateral edges walls (type 0;
   [coastal wave field chapter](wavefield.md#lateral-boundaries-f_bc--3)). Also check that the
   water level (E) and S(m) on the screen (the domain-mean storage depth) do not grow with water that the input does not supply.

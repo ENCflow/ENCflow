@@ -437,7 +437,7 @@ conditions](boundary.md))**. The lateral Neumann boundary of the flow treats the
 as continuing beyond the boundary, and the longshore current passes through the side
 (with a wall the longshore current is blocked and a false circulation forms at the side).
 On a coast that is uniform alongshore the boundary rows have the same solution as the
-interior rows (in test/wfcurrent all rows agree to 0.06–0.11% of the maximum velocity).
+interior rows (in test/wfcurrent all rows agree to 0.06–0.10% of the maximum velocity).
 Sediment is treated the same way: suspended load (and other scalars such as water quality and
 salt water) and bed load have zero gradient at the side (a coast that is uniform alongshore
 stays uniform as the bed changes; test/wfsed).
@@ -864,9 +864,10 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   cells along the shore, small differences between neighbouring cells grow along the shore. If the
   lateral sides of the flow are lateral Neumann, water can keep entering through them once the bed and
   the flow differ between the rows, raise the level and stop the run (in a trial calculation with a
-  width of 4 cells and a storm with waves 2 m high, the level rose by about 10 m and the run stopped
-  after 6 and a half hours; [primer](coastal_sediment.md#encflow)). When the strip has to be wider,
-  make the lateral sides of the flow walls, but in a strong storm they remove too much sand
+  width of 4 cells, a storm with waves 3 m high and bumps of ±5 cm on the initial bed, the level rose
+  by 18 m and the run stopped after a little more than 3 hours;
+  [primer](coastal_sediment.md#encflow)). When the strip has to be wider, make the lateral sides of
+  the flow walls, but in a strong storm they remove too much sand
   ([lateral boundaries](#lateral-boundaries-f_bc--3)).
 - **The suspended sediment leaving a very shallow cell is limited to what the cell holds.** Suspended
   sediment is carried by the Eulerian mean velocity, so where a shallow cell touches a deep one,
