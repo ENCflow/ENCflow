@@ -363,9 +363,10 @@ def setup():
     ny, nx = z.shape
     dx = 5.0
     ext = [0, nx * dx, ny * dx, 0]
-    fig = plt.figure(figsize=(16, 5.4))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.75, 1.0, 0.75], wspace=0.22, left=0.04, right=0.99, top=0.88,
-                          bottom=0.13)
+    ly = ny * dx
+    fig = plt.figure(figsize=(16, 6.8))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.2, 1.0, 0.75], wspace=0.22, left=0.045, right=0.98, top=0.95,
+                          bottom=0.08)
     ax = fig.add_subplot(gs[0, 0])
     depth = np.where(z < 0, -z, np.nan)
     land = np.where(z >= 0, 1.0, np.nan)
@@ -376,19 +377,19 @@ def setup():
     jc = (min(rows) + max(rows)) / 2 * dx - dx / 2
     _arrow(ax, -0.5, jc, 60, jc, "white", lw=2.2, ms=12)
     ax.annotate(T("西の辺の河道から流入 30 m³/s(泥を含む)。\n砂は入口の河床から(容量給砂)",
-                  "inflow 30 m³/s through the channel on the west side (with mud);\nsand from the inlet bed (capacity feed)"),
-                xy=(40, jc - 8), xytext=(240, 150), fontsize=8, arrowprops=dict(arrowstyle="-", lw=0.6, color="0.2"))
-    ax.text(8, 520, T("陸 +1.5 m\n(削れない)", "land +1.5 m\n(non-erodible)"), fontsize=7.5, ha="left")
+                  "inflow 30 m³/s through the channel\non the west side (with mud);\nsand from the inlet bed (capacity feed)"),
+                xy=(40, jc - 8), xytext=(230, jc - 230), fontsize=8, arrowprops=dict(arrowstyle="-", lw=0.6, color="0.2"))
+    ax.text(8, jc + 230, T("陸 +1.5 m\n(削れない)", "land +1.5 m\n(non-erodible)"), fontsize=T(7.5, 6.8), ha="left")
     ax.annotate(T("河道 幅 30 m・河床 −1 m・土層 3 m", "channel 30 m wide, bed −1 m, soil 3 m"), xy=(110, jc + 12),
-                xytext=(240, 400), fontsize=8, arrowprops=dict(arrowstyle="-", lw=0.6, color="0.2"))
-    ax.text(600, 490, T("海盆 水深 2 m(初期水位 0 m。通常のセル)", "basin, depth 2 m (initial level 0 m; ordinary cells)"),
+                xytext=(230, jc + 130), fontsize=8, arrowprops=dict(arrowstyle="-", lw=0.6, color="0.2"))
+    ax.text(570, jc + 330, T("海盆 水深 2 m(初期水位 0 m。通常のセル)", "basin, depth 2 m (initial level 0 m; ordinary cells)"),
             fontsize=8, ha="center")
-    ax.add_patch(Rectangle((985, 0), 15, 600, fc="none", ec="#c0392b", lw=1.0, ls="--", hatch="////"))
-    ax.text(978, 300, T("東の辺: 長波放射(海面 0 m を保つ)\n段 6・7 は東端 3 列(赤の斜線)を潮位の帯に",
+    ax.add_patch(Rectangle((985, 0), 15, ly, fc="none", ec="#c0392b", lw=1.0, ls="--", hatch="////"))
+    ax.text(978, jc, T("東の辺: 長波放射(海面 0 m を保つ)\n段 6・7 は東端 3 列(赤の斜線)を潮位の帯に",
                         "east side: long-wave radiation (holds sea level 0 m);\nstages 6, 7: easternmost 3 columns (red hatch) = tidal strip"),
             fontsize=8, rotation=90, ha="right", va="center")
-    ax.text(600, 18, T("北の辺: 壁", "north side: wall"), fontsize=8, ha="center", va="top")
-    ax.text(600, 590, T("南の辺: 壁", "south side: wall"), fontsize=8, ha="center", va="bottom")
+    ax.text(570, 0.03 * ly, T("北の辺: 壁(段 6・7 は側方 Neumann)", "north side: wall (stages 6, 7: lateral Neumann)"), fontsize=8, ha="center", va="top")
+    ax.text(570, 0.98 * ly, T("南の辺: 壁(段 6・7 は側方 Neumann)", "south side: wall (stages 6, 7: lateral Neumann)"), fontsize=8, ha="center", va="bottom")
     ax.set_xlabel("x (m)")
     ax.set_ylabel(T("y (m)(上が北)", "y (m) (north up)"))
     ax.set_title(T("base の地形と境界(段 4〜7 のケースも同じ)", "Terrain and boundaries of base (same for the cases of stages 4–7)"),
@@ -410,6 +411,7 @@ def setup():
     ax.axhline(1.5, color="0.4", lw=1, ls=":", label=T("両岸の陸 +1.5 m", "land on both banks +1.5 m"))
     ax.set_xlim(0, 600)
     ax.set_ylim(-4.6, 3.8)
+    ax.set_box_aspect(1.15)
     ax.set_xlabel(T("x (m)  ← 川   海 →", "x (m)  ← river   sea →"))
     ax.set_ylabel(T("標高 (m)", "elevation (m)"))
     ax.set_title(T("河道の中心の縦断(初期)", "Section along the channel centre (initial)"), fontsize=10)
@@ -417,7 +419,7 @@ def setup():
     ax.grid(alpha=0.3)
     # 領域の大きさ(河口を原点に)
     ax = fig.add_subplot(gs[0, 2])
-    doms = ((T("段 1・4〜7", "stages 1, 4–7"), 150, 1000, 600, "C0"),
+    doms = ((T("段 1・4〜7", "stages 1, 4–7"), 150, 1000, 1200, "C0"),
             (T("sand・varq・fix", "sand, varq, fix"), 200, 1200, 1600, "C1"),
             (T("mud", "mud"), 200, 1600, 2600, "C2"))
     for lab, lch, lx, ly, col in doms:
@@ -516,7 +518,7 @@ def tidecmp():
         if not all(finished(c) for c, _ in cases):
             print("skip %s (results missing or still running)" % fname)
             continue
-        fig, axs = plt.subplots(2, 2, figsize=(13, 8.6), constrained_layout=True)
+        fig, axs = plt.subplots(1, 4, figsize=(15.5, 7.9), constrained_layout=True, sharey=True)     # 縦長の領域なので 1 行に並べる
         for col, (c, lab) in enumerate(cases):
             rdir = "result_%s" % c
             pf = {"base": "param.txt"}.get(c, "param_%s.txt" % c)
@@ -527,23 +529,20 @@ def tidecmp():
             ny_, nx_ = z.shape; dx = 5.0
             xx = (np.arange(nx_) + 0.5) * dx; yy = (np.arange(ny_) + 0.5) * dx
             ex = [0, nx_ * dx, ny_ * dx, 0]
-            ax = axs[0, col]
+            ax = axs[col]
             im = ax.imshow(z - z0, extent=ex, cmap="RdBu_r", vmin=-2, vmax=2)
             ax.contour(xx, yy, h, levels=[0.05], colors="k", linewidths=0.6)
             ax.set_title(T("%s: 堆積厚 Δz (m)\n黒線 = 汀線(潮汐のケースは平均潮位)",
-                           "%s: deposit thickness Δz (m)\nblack = shoreline (mean tide in the tidal case)") % lab, fontsize=10)
-            ax.set_xlim(0, 700)
-            if col == 1: fig.colorbar(im, ax=axs[0, :], shrink=0.8, label="Δz (m)")
-            ax = axs[1, col]
+                           "%s: deposit thickness Δz (m)\nblack = shoreline (mean tide in the tidal case)") % lab, fontsize=9.5)
+            ax = axs[2 + col]
             cls = np.full(z.shape, np.nan)
             sea = xx[None, :] > 150.0
             cls[sea & (z <= -TIDE_A)] = 0; cls[sea & (z > -TIDE_A) & (z < TIDE_A)] = 1; cls[sea & (z >= TIDE_A)] = 2
             im2 = ax.imshow(cls, extent=ex, cmap=ListedColormap(["#9ecae1", "#f1c55e", "#7a5c2e"]), vmin=-0.5, vmax=2.5)
             ax.contour(xx, yy, z, levels=[0.0], colors="k", linewidths=0.5, linestyles=":")
-            ax.set_title(T("%s: 地盤高の区分(点線 = 0 m)", "%s: bed elevation classes (dotted = 0 m)") % lab, fontsize=10)
-            ax.set_xlim(0, 700)
-            for a in axs[:, col]:
-                a.set_xlabel("x (m)"); a.set_ylabel("y (m)")
+            ax.set_title(T("%s: 地盤高の区分(点線 = 0 m)", "%s: bed elevation classes (dotted = 0 m)") % lab, fontsize=9.5)
+            for a in (axs[col], axs[2 + col]):
+                a.set_xlim(0, 700); a.set_xlabel("x (m)")
             print("%-8s frame %d: deposit %.0f m3 (sand %.0f, mud %.0f), land(h<0.05) %.0f m2, advance %.0f m, "
                   "bed>=+1 %.0f m2, -1<bed<+1 %.0f m2, bed>0 %.0f m2, sand body(>0.3 m) along %.0f m x across %.0f m"
                   % (c, nf, mt["deposit"], mt["sand"], mt["mud"], mt["land"], mt["advance"], mt["supra"], mt["inter"],
@@ -553,8 +552,10 @@ def tidecmp():
             if "flat" in mt:
                 print("         flats (dry at low, wet at high) %.0f m2, prism %.0f m3, pi*P/T = %.2f m3/s"
                       % (mt["flat"], mt["prism_flat"], mt["q_flat"]))
-        cb = fig.colorbar(im2, ax=axs[1, :], shrink=0.8, ticks=[0, 1, 2])
-        cb.ax.set_yticklabels([T("−1 m 以下(干潮で水中)", "≤ −1 m (under water at low tide)"), T("−1〜+1 m(潮間帯)", "−1 to +1 m (intertidal)"),
+        axs[0].set_ylabel("y (m)")
+        fig.colorbar(im, ax=axs[:2], orientation="horizontal", shrink=0.8, aspect=40, label="Δz (m)")
+        cb = fig.colorbar(im2, ax=axs[2:], orientation="horizontal", shrink=0.95, aspect=48, ticks=[0, 1, 2])
+        cb.ax.set_xticklabels([T("−1 m 以下(干潮で水中)", "≤ −1 m (under water at low tide)"), T("−1〜+1 m(潮間帯)", "−1 to +1 m (intertidal)"),
                                T("+1 m 以上(満潮でも陸)", "≥ +1 m (land at high tide)")])
         savefig(fig, os.path.join(SCHEMDIR, fname), dpi=110)
 
@@ -566,7 +567,7 @@ def morfac_check():
     if not all(os.path.exists(os.path.join("result_%s" % c, "Z%04d.txt" % (TIDE_PH * cyc[m]))) for c, m in cases):
         print("skip tidedom_morfac.webp (results missing or still running)")
         return
-    fig, axs = plt.subplots(1, 3, figsize=(15, 3.3), constrained_layout=True, sharey=True)
+    fig, axs = plt.subplots(1, 3, figsize=(13.5, 5.4), constrained_layout=True, sharey=True)
     for ax, (c, m) in zip(axs, cases):
         rdir, nf = "result_%s" % c, TIDE_PH * cyc[m]
         z0, z, h = (np.loadtxt(os.path.join(rdir, p)) for p in ("Z0000.txt", "Z%04d.txt" % nf, "H%04d.txt" % nf))
@@ -589,7 +590,7 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
     nf = max(n for n, _ in frames_all if n % TIDE_PH == 0)
     phases = [(nf - 4, T("上げ潮(平均潮位)", "flood (mean tide)")), (nf - 3, T("満潮", "high tide")),
               (nf - 2, T("下げ潮(平均潮位)", "ebb (mean tide)")), (nf - 1, T("干潮", "low tide"))]
-    fig, axs = plt.subplots(2, 2, figsize=(11.5, 11.5), constrained_layout=True)
+    fig, axs = plt.subplots(1, 4, figsize=(15.5, 9.3), constrained_layout=True, sharey=True)
     rd = lambda pfx, k: np.loadtxt(os.path.join(rdir, "%s%04d.txt" % (pfx, k)))
     for ax, (k, lab) in zip(axs.flat, phases):
         h, u, v, e = rd("H", k), rd("u", k), rd("v", k), rd("E", k)
@@ -607,9 +608,10 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
         ax.set_xlim(100, 600); ax.set_ylim(ny_ * dx, 0)
         eta = float(np.median(e[:, -10][np.isfinite(e[:, -10])]))
         ax.set_title(T("%s(潮位 %+.2f m)", "%s (tide level %+.2f m)") % (lab, eta), fontsize=10)
-        ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
-    fig.colorbar(im, ax=axs, shrink=0.7, label=T("流速 |V| (m/s)。矢印 = 流れの向き。黄土色 = 乾いた所",
-                                                 "speed |V| (m/s); arrows = flow direction; tan = dry"))
+        ax.set_xlabel("x (m)")
+    axs[0].set_ylabel("y (m)")
+    fig.colorbar(im, ax=axs, orientation="horizontal", shrink=0.5, aspect=45,
+                 label=T("流速 |V| (m/s)。矢印 = 流れの向き。黄土色 = 乾いた所", "speed |V| (m/s); arrows = flow direction; tan = dry"))
     savefig(fig, out("phases.webp"), dpi=110)
     # 時系列: 水位(観測点)と河口の流量
     fig, axs = plt.subplots(2, 1, figsize=(12, 6.4), sharex=True, constrained_layout=True)
@@ -686,10 +688,14 @@ ext = [0, nx * DX, ny * DX, 0]
 def load(pfx, n):
     return np.loadtxt(os.path.join(d, "%s%04d.txt" % (pfx, n)))
 
+def fsize(ncol, wide, w=12.5):
+    """図の大きさ。横長の領域は wide のまま、縦長の領域は幅 w から 1 枚の高さを領域の縦横比で決める(2 行)。"""
+    return wide if ny <= nx else (w, 2 * (w / ncol * 0.88 * ny / nx + 0.45))
+
 # --- 堆積厚の時間発展(6 枚)
 sel = frames[1:] if len(frames) > 1 else frames
 idx = np.linspace(0, len(sel) - 1, min(6, len(sel))).astype(int)
-fig, axs = plt.subplots(2, 3, figsize=(15, 6.5), constrained_layout=True)
+fig, axs = plt.subplots(2, 3, figsize=fsize(3, (15, 6.5)), constrained_layout=True)
 for ax, k in zip(axs.flat, idx):
     n, t = sel[k]
     dz = load("Z", n) - z0; h = load("H", n)
@@ -706,19 +712,20 @@ savefig(fig, out("evolution.webp"), dpi=110)
 n, t = frames[-1]
 z = load("Z", n); h = load("H", n); v = load("V", n)
 sf = load("Sf", n) if os.path.exists(os.path.join(d, "Sf%04d.txt" % n)) else None
-fig, axs = plt.subplots(2, 2, figsize=(13, 8), constrained_layout=True)
+fig, axs = plt.subplots(2, 2, figsize=fsize(2, (13, 8), 10.5), constrained_layout=True)
+CBS = 1.0 if ny <= nx else 0.8        # カラーバーの長さ(縦長の領域では図の高さに合わせて縮める)
 im = axs[0, 0].imshow(z, extent=ext, cmap="terrain", vmin=ZSEA, vmax=1.5)
 axs[0, 0].contour(x, y, h, levels=[0.05], colors="k", linewidths=0.6)
-axs[0, 0].set_title(T("最終地盤高 Z (m)。黒線 = 汀線 (h = 0.05 m)", "final bed elevation Z (m); black line = shoreline (h = 0.05 m)")); fig.colorbar(im, ax=axs[0, 0])
+axs[0, 0].set_title(T("最終地盤高 Z (m)。黒線 = 汀線 (h = 0.05 m)", "final bed elevation Z (m)\n(black line = shoreline, h = 0.05 m)")); fig.colorbar(im, ax=axs[0, 0], shrink=CBS)
 im = axs[0, 1].imshow(h, extent=ext, cmap="Blues", vmin=0, vmax=-ZSEA + 0.2)
-axs[0, 1].set_title(T("最終水深 H (m)", "final depth H (m)")); fig.colorbar(im, ax=axs[0, 1])
+axs[0, 1].set_title(T("最終水深 H (m)", "final depth H (m)")); fig.colorbar(im, ax=axs[0, 1], shrink=CBS)
 im = axs[1, 0].imshow(v, extent=ext, cmap="magma", vmin=0, vmax=1.2)
-axs[1, 0].set_title(T("最終流速 |V| (m/s)", "final velocity |V| (m/s)")); fig.colorbar(im, ax=axs[1, 0])
+axs[1, 0].set_title(T("最終流速 |V| (m/s)", "final velocity |V| (m/s)")); fig.colorbar(im, ax=axs[1, 0], shrink=CBS)
 if sf is not None:
     dz = z - z0
     frac = np.where(dz > 0.01, sf / np.maximum(dz, 1e-6), np.nan)
     im = axs[1, 1].imshow(np.clip(frac, 0, 1), extent=ext, cmap="YlOrBr", vmin=0, vmax=1)
-    axs[1, 1].set_title(T("堆積物に占める泥(細粒分)の割合 Sf/Δz", "mud (fines) fraction of the deposit Sf/Δz")); fig.colorbar(im, ax=axs[1, 1])
+    axs[1, 1].set_title(T("堆積物に占める泥(細粒分)の割合 Sf/Δz", "mud (fines) fraction of the deposit Sf/Δz")); fig.colorbar(im, ax=axs[1, 1], shrink=CBS)
 for ax in axs.flat:
     ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
 savefig(fig, out("final.webp"), dpi=110)

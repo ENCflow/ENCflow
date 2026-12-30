@@ -1308,8 +1308,9 @@ sediment deposited offshore as apparent (notes of the example
 [delta](../../../examples/delta/en/README.md#notes)). The CERC formula is for sandy
 beaches, but on a bed that contains mud (the fines ledger `f_bedfines`) the same amount
 is moved with the composition of the bed. Mud deposited along the shore therefore moves
-in the same way as sand, and where the side of the domain is a wall it can pile up in front of
-it and become land (stage 4 of the example [delta](../../../examples/delta/en/README.md)). Waves
+in the same way as sand: ridges of mud alone can form (in stage 4 of the example
+[delta](../../../examples/delta/en/README.md) the outer part of the spit is mud alone), and where
+the side of the domain is a wall the mud piles up in front of it. Waves
 stirring the mud and keeping it from settling are represented by the wave-field
 transport `f_wfsed`.
 

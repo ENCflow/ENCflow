@@ -155,18 +155,18 @@ Right: size of the domain of each case (origin at the river mouth).
 
 | Stage | Case | Parameter file | Domain, basin depth | River discharge, mud concentration | Mechanisms added | Landform time | Run time (4 threads) |
 |---|---|---|---|---|---|---|---|
-| 1 | base | param.txt | 1000 × 600 m, 2 m | 30 m³/s, mud 0.0005 | — | 1500 h (morfac 100) | 1 h |
-| 2 | sand | param_sand.txt | 1200 × 1600 m, 1.5 m | 30 m³/s, mud 0.00015 | less mud | 4000 h (morfac 200) | 2.5 h |
-| 2 | mud | param_mud.txt | 1600 × 2600 m, 1.5 m | 30 m³/s, mud 0.001 | more mud | 4000 h | 5 h |
-| 3 | varq | param_varq.txt | 1200 × 1600 m, 1.5 m | floods of 30 / low flows of 6 m³/s, 20 min each; mud 0.0005 | variation of the discharge | 4000 h | 2.5 h |
-| 3 | fix | param_fix.txt | same | same | variation of the discharge + fixation by vegetation (c_τ 3, T_fix 100 h, roughness increment ratio 2, submerged decay T_dec 50 h, bank coefficient 0.5) + bank erosion | 4000 h | 2.5 h |
-| 4 | baseqb | param_baseqb.txt | same as base | same as base; sand as a fixed feed of 0.00715 m³/s (about 1.2 times the sand of base) | reference without waves (sand given as a fixed amount) | 1500 h | 55 min |
+| 1 | base | param.txt | 1000 × 1200 m, 2 m | 30 m³/s, mud 0.0005 | — | 1500 h (morfac 100) | 1 h |
+| 2 | sand | param_sand.txt | 1200 × 1600 m, 1.5 m | 30 m³/s, mud 0.00015 | less mud | 4000 h (morfac 200) | 1.5 h |
+| 2 | mud | param_mud.txt | 1600 × 2600 m, 1.5 m | 30 m³/s, mud 0.001 | more mud | 4000 h | 3.5 h |
+| 3 | varq | param_varq.txt | 1200 × 1600 m, 1.5 m | floods of 30 / low flows of 6 m³/s, 20 min each; mud 0.0005 | variation of the discharge | 4000 h | 1.5 h |
+| 3 | fix | param_fix.txt | same | same | variation of the discharge + fixation by vegetation (c_τ 3, T_fix 100 h, roughness increment ratio 2, submerged decay T_dec 50 h, bank coefficient 0.5) + bank erosion | 4000 h | 1.5 h |
+| 4 | baseqb | param_baseqb.txt | same as base | same as base; sand as a fixed feed of 0.00715 m³/s (about 1.25 times the sand of base) | reference without waves (sand given as a fixed amount) | 1500 h | 55 min |
 | 4 | wave | param_wave.txt | same | same | longshore transport by offshore waves (significant wave height 0.6 m, period 6 s, from the east-southeast at an incidence angle of 30°) | 1500 h | 1 h |
 | 5 | wfsed | param_wfsed.txt | same | same | the same waves as wave (directional spreading 20°) through the coastal wave field, stirring and transport by waves, and swash-zone transport | 1500 h | 1 h |
 | 6 | notide | param_notide.txt | same as base (north and south sides lateral Neumann) | same as baseqb | reference without tide | 1490 h (morfac 100) | 1 h |
-| 6 | tide | param_tide.txt | same (easternmost 3 columns = tidal strip) | same | M2 tide (range 2 m) | 1490 h (morfac 24, 5 tidal cycles) | 3 h |
+| 6 | tide | param_tide.txt | same (easternmost 3 columns = tidal strip) | same | M2 tide (range 2 m) | 1490 h (morfac 24, 5 tidal cycles) | 4 h |
 | 7 | smallq | param_smallq.txt | same as notide | 3 m³/s (1/10), mud 0.0005, sand as a fixed feed of 0.000715 m³/s (1/10) | reference without tide (river reduced to 1/10) | 14900 h (morfac 1000) | 1 h |
-| 7 | tidedom | param_tidedom.txt | same as tide | same as smallq | M2 tide (range 2 m) | 14900 h (morfac 240, 5 tidal cycles) | 3 h |
+| 7 | tidedom | param_tidedom.txt | same as tide | same as smallq | M2 tide (range 2 m) | 14900 h (morfac 240, 5 tidal cycles) | 4 h |
 
 c_τ is the ratio by which the erosion threshold increases at full fixation (the roughness
 increment ratio has the same form), T_fix is the time over which fixation progresses, and T_dec is
@@ -211,23 +211,29 @@ the deposit differs by only 0.6 %, but the emerged land differs by 16 % and the 
 
 ![Evolution of base](figs/base_evolution.webp)
 
-- **Mouth bar and bifurcation**: at 150 h of landform time a mouth bar 1–1.8 m thick forms in front of
-  the mouth. At 300 h the flow splits about equally around both sides of the bar (about 40 % each to
-  the north and to the south, across an arc 100 m from the mouth), and the edges of the bar start to
-  become land.
-- **Lobes and switching of the channels**: from 450 h the balance between north and south breaks; at
-  600–1050 h about 80 % of the water goes to the south, and a lobe extends to the southeast of the
-  mouth. As the lobe grows, the flow changes its direction: at 1200–1350 h the share that goes straight
-  ahead of the mouth rises to 40 %, and at 1500 h 60 % of the water goes to the north and starts to
-  build a new lobe. By 1500 h the land has advanced 230 m from the mouth. The set-up is symmetric
-  between north and south, so the first lean to the south has no meaning of its own (see "The shape
-  differs between realizations" in the notes).
-- **Separation of sand and mud**: at 1500 h there are 14.3×10³ m² of emerged land and 193×10³ m³ of
-  deposit (97 % of the supply). The sediment that entered is 31×10³ m³ of sand and 88×10³ m³ of mud
+- **Mouth bar and bifurcation**: at 150 h of landform time a mouth bar 1–1.9 m thick forms in front of
+  the mouth. At 300 h the flow splits equally around both sides of the bar (a little less than 40 % each
+  to the northeast and to the southeast, across an arc 100 m from the mouth; the rest passes over the
+  bar), and the edges of the bar start to become land.
+- **Two distributaries**: at 600–1050 h one distributary about 50 m wide extends to the northeast and one
+  to the southeast. The bar between them grows almost to the water surface (depth about 0.2 m), and 10 % of
+  the water or less passes over it (across the arc 100 m from the mouth).
+- **Switching of the channels**: as the two distributaries extend and their paths grow longer, the flow
+  moves to the shorter path across the bar between them. The upstream end of the bar is eroded from
+  900 h (it is 0.4 m lower by 1350 h), and at 1350 h the two merge into one channel about 140 m wide. At
+  1500 h 90 % of the water runs straight out from the mouth and starts to build a new lobe ahead of it.
+  By 1500 h the land has advanced 200 m from the mouth.
+- **North–south symmetry**: the set-up is symmetric between north and south, so the landform also grows
+  almost symmetrically until 900 h (the ground elevations at the same distance to the north and to the
+  south differ by 0.03 m or less). With irregularities in the initial landform, the flow leans to one side
+  early (see "The shape differs between realizations" in the notes).
+- **Separation of sand and mud**: at 1500 h there are 14.3×10³ m² of emerged land and 192×10³ m³ of
+  deposit (97 % of the supply). The sediment that entered is 31×10³ m³ of sand and 87×10³ m³ of mud
   (solid volumes; the capacity feed enters with the composition of the bed at the inlet, so it includes
-  the mud mixed in that bed). The sand forms the body of the delta (90 % of it within 200 m of the
-  mouth), and the mud settles thinly over the prodelta outside it (mean thickness 0.4 m at 300–400 m
-  from the mouth and a little less than 0.1 m at 600–800 m; lower right of the figure below).
+  the mud mixed in that bed). The sand forms the body of the delta (almost all of it within 200 m of the
+  mouth), and the mud settles thinly over the prodelta outside it (mean thickness 0.6 m at 200–300 m from
+  the mouth, 0.3 m at 300–400 m and a little less than 0.1 m at 400–600 m; lower right of the figure
+  below).
 
 ![Final landform of base](figs/base_final.webp)
 
@@ -369,89 +375,96 @@ below 1, so the waves dominate. The shoreline orientation is taken after smoothi
 
 | Landform 1500 h | baseqb (no waves) | wave (with waves) | Reference: wave with `wave_lsm = 0` |
 |---|---|---|---|
-| Deposit (bulk) | 194×10³ m³ | 195×10³ m³ | 195×10³ m³ |
-| Emerged land (of which mostly mud) | 19.0×10³ m² (6.5×10³ m²) | 20.6×10³ m² (10.6×10³ m²) | 32.6×10³ m² (20.3×10³ m²) |
-| Area shallower than 0.5 m (including land) | 43.3×10³ m² | 51.3×10³ m² | 54.4×10³ m² |
-| Offshore advance (from the original shoreline to the farthest land) | 228 m | 368 m | 288 m |
-| Share of the sand (south of the mouth / in front / north) | 22 / 33 / 45 % | 38 / 41 / 21 % | 24 / 45 / 31 % |
-| Area with more than 0.3 m of sand (alongshore × offshore) | 320 × 205 m | 385 × 255 m | 420 × 245 m |
-| Main distributaries (width and share of the flow on the arc 100 m from the mouth) | 70 m (89 %) | 85 m (89 %) | 97 m (89 %) |
+| Deposit (bulk) | 193×10³ m³ | 195×10³ m³ | 195×10³ m³ |
+| Emerged land (of which mostly mud) | 18.3×10³ m² (8.2×10³ m²) | 19.6×10³ m² (11.0×10³ m²) | 30.4×10³ m² (17.4×10³ m²) |
+| Area shallower than 0.5 m (including land) | 50.7×10³ m² | 49.6×10³ m² | 51.3×10³ m² |
+| Offshore advance (from the original shoreline to the farthest land) | 228 m | 348 m | 282 m |
+| Share of the sand (south of the mouth / in front / north) | 33 / 33 / 34 % | 30 / 45 / 24 % | 19 / 47 / 34 % |
+| Area with more than 0.3 m of sand (alongshore × offshore) | 275 × 190 m | 390 × 255 m | 470 × 235 m |
+| Main distributaries (width and share of the flow on the arc 100 m from the mouth) | 68 m (46 %), 68 m (45 %) | 122 m (81 %) | 83 m (94 %) |
 
 ("Mostly mud" is the land cells where more than half of the deposit is mud. "In front" is within 50 m
 north and south of the channel axis. In the cases with waves the land extends far along the shore, so
 the maximum radius and the shoreline radius do not represent the size of the delta and are left out of
-this table. The offshore advance of wave is measured to the tip of a narrow strip of land on the mud
-shoal offshore; land that is mostly sand reaches 248 m.)
+this table. The offshore advance of wave is measured to the ridge of mud at the tip of the spit;
+land that is mostly sand reaches 240 m.)
 
-- **Without waves (baseqb)**: the flow, split at the bar in front of the mouth, later gathers in one
-  main channel (89 % of the flow at 1500 h) and builds a lobe to the east-northeast. The southern front
-  (the line of 0.5 m depth) faces almost due east (its normal points 2–3° south of east at both 900 h
-  and 1500 h). Which way the main channel turns differs between realizations ("The shape differs between
-  realizations" in the notes).
+- **Without waves (baseqb)**: the flow, split at the bar in front of the mouth, stays split into two distributaries,
+  one to the north and one to the south, up to 1500 h; they carry 46 % and 45 % of the flow. The front
+  protrudes seaward at the ends of the two distributaries and is set back in front of the bar between them.
+  Whether the flow gathers in one main channel, and which way it turns, differs between realizations (in
+  base of stage 1 it gathered in one at 1350 h; "The shape differs between realizations" in the notes).
 - **The front with waves (wave)**: the longshore transport spreads the sand that protrudes in front of
   the mouth to both sides, north and south, and the front of the sand platform (where the sand is
   thicker than 0.3 m) lines up in almost one straight line from the south to the north of the mouth. Its
-  normal points 26–29° south of east from 300 h to 1200 h, almost the direction from which the waves
+  normal points 26–28° south of east from 300 h to 1350 h, almost the direction from which the waves
   come (30°): the front is parallel to the dashed line of the evolution figure, with a deviation from a
-  straight line of 7–13 m. The CERC transport becomes zero when the front is parallel to the wave
+  straight line of 6–13 m. The CERC transport becomes zero when the front is parallel to the wave
   crests, so the front settles at an angle to the crests that is just enough to carry the sand arriving
-  from the mouth to both sides. The line bows slightly seaward: its normal is 38–45° in the half south
-  of the axis of the mouth and 21–24° in the northern half.
-- **The spit north (downdrift) of the mouth with waves (wave)**: the sand that moves north along the
-  front settles beyond its northern end and builds a narrow spit 2–3 cells (10–15 m) wide that grows
-  straight to the north-east, in line with the front. Its tip lies 188 m north of the axis of the mouth
-  and 212 m seaward of the original shoreline at 600 h, and 272 m north and 272 m seaward at 900 h, when
-  the shallow water beyond the tip almost reaches the wall at the northern side. Where the shoreline
-  turns around the tip, the angle to the waves exceeds about 42°, at which the transport is largest;
-  beyond that point less sand can be carried on, so the sand settles at the tip (high-angle waves;
-  "Incidence angle of the waves" in the notes). The width of the spit, and whether it emerges from the
-  water, change with the grid spacing ("Details of the spit" in the notes). Without ENCflow's own term
-  that smooths small irregularities (`wave_bslp`), no spit forms at all in a run up to 600 h ("Shape of
-  the front and `wave_bslp`" in the notes).
+  from the mouth to both sides. The line bows slightly seaward: its normal is 33–42° in the half south
+  of the axis of the mouth and 19–25° in the northern half.
+- **The spit north (downdrift) of the mouth with waves (wave)**: the sediment that moves north along the
+  front settles beyond its northern end and builds a narrow spit that grows straight to the north-east,
+  in line with the front. Its tip lies 172 m north of the axis of the mouth and 208 m seaward of the
+  original shoreline at 600 h, 248 m north and 272 m seaward at 900 h, and 408 m north and 348 m
+  seaward at 1500 h. The part above the water is 2–3 cells (10–15 m) wide. Where the shoreline turns
+  around the tip, the angle to the waves exceeds about 42°, at which the transport is largest; beyond
+  that point less can be carried on, so the sediment settles at the tip (high-angle waves; "Incidence
+  angle of the waves" in the notes). Only the part near the root, however, contains sand (more than 0.3 m
+  of sand reaches 138 m north of the axis at 900 h and 208 m at 1500 h); beyond it the spit is a ridge of
+  mud alone. This is because the formula of the longshore transport moves mud in the same way as sand; do
+  not conclude that a spit of mud alone would grow on a real coast ("How the mud moves" below). The width
+  of the spit, and whether it emerges from the water, change with the grid spacing ("Details of the spit"
+  in the notes). Without ENCflow's own term that smooths small irregularities (`wave_bslp`), no spit forms
+  at all in a run up to 600 h ("Shape of the front and `wave_bslp`" in the notes).
 - **The mud shoal offshore**: much of the river mud settles on the sea bed in front of the sand
-  platform. From about 750 h its top is shallower than the breaking depth (about 1.1 m), so the
+  platform. From about 600 h its top is shallower than the breaking depth (about 1.1 m), so the
   longshore transport also acts on this offshore shoal and lines the mud up in ridges 1–2 cells wide,
-  parallel to the wave crests (the evolution figure below). By 1500 h the mud shoal shallower than the
-  breaking depth has spread to 46×10³ m². The CERC formula gives the amount of sand carried by the
-  whole surf zone along a shore, and nothing supports its use on a mud shoal away from the shore, so
-  these ridges are an apparent pattern ("Shoals offshore and the CERC formula" in the notes).
-- **The main channel, and the effect of the waves alone**: from 600 h to 1500 h the main channel points
-  11–15° south of east and carries 71–89 % of the flow. From about 1200 h the sand and mud it carries
-  push out seaward across the front, and at 1500 h the front is ragged there (24 m from a straight
-  line). The effect of the waves alone was checked by running 17 h with and without waves from the
-  landforms of wave at 300, 600 and 900 h. At all three times the sand that the waves carry away from
-  the front of the mouth (within 50 m north and south of the axis) amounts to 30–40 % of the sand
-  brought by the river. At 300 h it goes in nearly equal parts to the south and the north; at 600 and
-  900 h almost all of it goes north.
-- **How the land grows**: the land is almost as large as in baseqb (20.6 against 19.0×10³ m²
-  at 1500 h, 16 against 13×10³ m² at 1200 h). What it consists of changes: land that is mostly sand
-  falls from 12.5 to 10.0×10³ m², and land that is mostly mud rises from 6.5 to 10.6×10³ m²
-  (1500 h). The longshore transport moves sediment whatever the depth and stops at dry cells, so
-  shallows fill up to the water surface and become narrow strips of land. Each case is a single run, so
-  the differences also contain those between realizations.
+  parallel to the wave crests (the evolution figure below). By 1500 h the area off the sand platform that
+  is shallower than the breaking depth has spread to 48×10³ m² (including land). The CERC formula gives
+  the amount of sand carried by the whole surf zone along a shore, and nothing supports its use on a mud
+  shoal away from the shore, so these ridges are an apparent pattern ("Shoals offshore and the CERC
+  formula" in the notes).
+- **The main channel, and the effect of the waves alone**: from 300 h to 600 h there is one main channel,
+  which points 14–30° south of east and carries 86–92 % of the flow. From 750 h to 1050 h the flow splits
+  into 2–3 channels and also runs north-east; from 1200 h it gathers in one again (74–83 % of the flow),
+  which points between straight ahead and east-southeast. From 1200 h the sand it carries pushes out
+  seaward across the front: just south of the axis of the mouth, the front lies 20–30 m seaward of the
+  straight line. The effect of the waves alone was checked by running 17 h with and without waves from the
+  landforms of wave at 300, 600 and 900 h. The sand that the waves carry away from the front of the mouth
+  (within 50 m north and south of the axis) amounts to about 15 % of the sand brought by the river at
+  300 h and 900 h, and 35 % at 600 h. The share of it that goes north is 60 % at 300 h, 95 % at 600 h and
+  80 % at 900 h.
+- **How the land grows**: the land is almost as large as in baseqb (19.6 against 18.3×10³ m² at 1500 h,
+  14.3 against 11.3×10³ m² at 1200 h). What it consists of changes: at 1500 h land that is mostly sand falls
+  from 10.1 to 8.6×10³ m², and land that is mostly mud rises from 8.2 to 11.0×10³ m². The longshore transport
+  moves sediment whatever the depth and stops at dry cells, so shallows fill up to the water surface and become
+  narrow strips of land. Each case is a single run, so the differences also contain those between realizations.
 - **How the mud moves**: this longshore transport moves the sediment with the composition of the bed, so
   mud deposited in shallow water also moves and becomes land. Almost all of the land that is mostly mud
-  (10.0 of 10.6×10³ m² at 1500 h) lies off the sand platform: in the lee of the spit, on the ridges
-  offshore and beside the main channel. Real waves stir the mud and keep it from settling, so this large
-  gain of muddy land is a limitation of a formula that moves mud in the same way as sand (stage 5
+  (10.4 of 11.0×10³ m² at 1500 h) lies off the sand platform: at the tip and in the lee of the spit, on the
+  ridges offshore and beside the main channel. Real waves stir the mud and keep it from settling, so this
+  large gain of muddy land is a limitation of a formula that moves mud in the same way as sand (stage 5
   computes the stirring of mud by the waves).
-- **Effect of the domain sides**: the shallow water beyond the tip of the spit reaches the wall at the
-  northern side at about 900 h, and the mud ridges offshore reach the wall at the southern side
-  by 1500 h. Sand and mud cannot pass the walls, so land forms within 100 m of them (3.0×10³ m²
-  at 1500 h). After reaching the wall the spit also widens (median width 3 cells at 900 h, 6 cells
-  at 1500 h). Shapes that form in front of a closed wall are apparent and do not exist on a real coast.
+- **Effect of the domain sides**: the walls at the northern and southern sides are 600 m from the axis of
+  the mouth. At 1500 h the land extends 408 m north and 288 m south, and neither the spit nor the ridges
+  offshore reach the walls. Only the mud that settles thinly along the original coast and is carried north
+  by the longshore transport reaches a wall (from about 1200 h; 0.7×10³ m³ within 100 m of the northern wall
+  at 1500 h).
 - **Compared with real deltas**: of the features of deltas under strong oblique waves (panel (f) of the
   schematic), the smoothed front and the downdrift spit with mud in its lee do appear (mud makes up
-  about 60 % of the shallow deposit north of the mouth). The sandy plain on the updrift side
-  (Bhattacharya & Giosan 2003) is not clear, because the original coast and sea bed of this example have
-  no sediment, so no sand arrives along the shore from the updrift side.
+  50–60 % of the shallow deposit north of the mouth). The sandy plain on the updrift side
+  (Bhattacharya & Giosan 2003) is not clear (the sand platform covers almost the same area south and
+  north of the mouth, 23 and 21×10³ m²), because the original coast and sea bed of this example have no
+  sediment, so no sand arrives along the shore from the updrift side.
 - **Smoothing of the shoreline orientation, `wave_lsm`**: the direction of the longshore transport is
   set by the shoreline orientation taken from the depth gradient. If it is taken at the grid scale
-  (reference column), the shoreline instability due to high-angle waves grows at the grid scale, and
-  narrow bars roughly parallel to the wave crests line up offshore and reach the wall at the northern
-  side. Take the shoreline orientation after smoothing over a physical length `wave_lsm` (twice the grid
-  spacing to 1/4 of the surf-zone width). Setting `wave_lsm` does not, however, remove the ridges on the
-  mud shoal offshore ("The mud shoal offshore" above).
+  (reference column), the shoreline instability due to high-angle waves grows at the grid scale, and many
+  narrow ridges, 1–2 cells wide, line up offshore. South of the mouth they run parallel to the wave crests; north
+  of it they follow the grid (almost due north), and the longest, whose outer part is mud alone, reaches the wall at
+  the northern side, 600 m away, at about 1200 h. Take the shoreline orientation after smoothing over a physical
+  length `wave_lsm` (twice the grid spacing to 1/4 of the surf-zone width). Setting `wave_lsm` does not, however,
+  remove the ridges on the mud shoal offshore ("The mud shoal offshore" above).
 - The small puddles left within the deposit form because the longshore transport does not move the sand
   of dry cells; angle-of-repose avalanching (`f_repose`) smooths them out. The checkerboard of single
   cells seen in the shallows south of the mouth and on the spit is an apparent pattern set by the grid
@@ -790,32 +803,25 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   sea. Represent the area where the delta grows by ordinary cells with an initial water level, and
   hold the sea level with long-wave radiation on the offshore side (`f_bc_e = 2`; the reference
   level is derived automatically from `e0`).
-- **The mouth bar and `f_dry_head_cap`**: this example sets the cap on the water that climbs onto higher ground to
-  `f_dry_head_cap = 2` (the default is 4). With the default, the banks on both sides of the flow leaving the mouth grow to
-  the water surface, a channel between banks one cell wide extends straight offshore, and neither a mouth bar nor a
-  bifurcation forms. The default cap also reduces the water that climbs onto a submerged bank, but it does not reduce the
-  bedload, so sand alone keeps reaching the bank. In runs with cells and time steps of half the size (2.5 m; up to 100 h of
-  landform time) a mouth bar forms with 2 and with the default, and their deposits differ by less than 0.01 m. The straight
-  channel is therefore taken as an artefact of the coarse grid, and this example uses 2, which on the 5 m grid is closer to
-  the 2.5 m result (user's guide, [limits of the cap on the edge
-  depth](../../../docs/en/users_guide/dry_head_cap.md#4-limits-of-3)). In runs that examine when and how much river water
-  spills over its banks, keep the default, with which these do not depend on the time step.
-
-  In stage 7, where the river is cut to 1/10, a channel of the same form grows straight at first even with 2 (230 m
-  offshore in smallq; between 3000 and 4500 h of landform time the banks break near the mouth and the deposit becomes a
-  fan). It also appears when the grid spacing is halved (up to 3000 h; the banks break a little earlier), so this one is
-  not an artefact of the coarse grid but a form given by the distribution of the bedload used in this example
-  (`fluv_route = 0`), which makes sand drift toward the deep side where the depth varies across the flow ("Distribution of the
-  bed load over the 8 directions" in the user's guide, [bedload](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial)),
-  so sand spreads less to the two sides of the flow. In a trial that aligned the direction of the sand with the discharge,
-  and also with the default `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, the straight channel
-  does not last and the deposit becomes a fan early. The shape and size of the deposit at the mouth in stage 7 are affected
-  by this bias. It has not been compared with a real river.
+- **The mouth bar and `f_dry_head_cap`**: only wfsed, the case with the nearshore wave field, sets the cap on the water
+  that climbs onto higher ground to `f_dry_head_cap = 2` (the other cases use the default of 4). The bedload of the wave
+  field (`f_wfsed`) cannot use the default distribution, in which the sand follows the discharge of the water (`fluv_route = 1`);
+  it computes and distributes the sand from the velocities and depths of the cells on both sides (`fluv_route = 0`).
+  When this distribution is combined with the default cap, less water climbs onto a submerged bank but the sand is not
+  reduced, so that sand alone keeps arriving on the bank. In a trial of this combination with base on the 5 m grid, a
+  channel between banks one cell wide extended straight offshore, and neither a mouth bar nor a bifurcation formed. In
+  runs with half the grid spacing and time step (2.5 m; up to 100 h of landform time), a mouth bar forms with each of
+  the three combinations tried, so this channel is taken as an artefact of the coarse grid (user's guide,
+  [limits of the cap on the edge depth](../../../docs/en/users_guide/dry_head_cap.md#4-limits-of-3)). With the default
+  distribution and the default cap, a mouth bar forms on the 5 m grid as well. Compared with the 2.5 m run, however, the
+  sand in front of the mouth spreads sideways more easily (the area thicker than 0.5 m measures 70 × 85 m, along the
+  shore × offshore, against 60 × 85 m at 2.5 m), and the deposit thickness differs by 0.11 m (rms over 300 m offshore
+  × 200 m along the shore in front of the mouth; the rms of the thickness itself is 0.29 m).
 - **The shape differs between realizations**: no random numbers are used and the computation is
   deterministic, but the distribution of the flow between the two distributaries on either side of the
   mouth bar is an unstable balance, so differences as small as round-off grow exponentially. In base the
-  largest difference between the bed elevation and its north–south mirror image grows from 0.0002 m at
-  150 h to 0.03 m at 300 h, 1 m at 450 h and 1.9 m at 600 h, and levels off there. With the default
+  largest difference between the bed elevation and its north–south mirror image grows from 0.6 mm at
+  450 h to 9 mm at 750 h, 3 cm at 900 h and 0.3 m at 1050 h, and levels off at about 0.7 m from 1200 h. With the default
   build (`OPT = strict`) the results do not depend on the number of threads, but in a build with
   optimizations that change floating-point values (`OPT = fast`) the side on which the lobe grows can
   change. Among 6 realizations with perturbations of the ground elevation (figure below; 1200 h) the
@@ -835,19 +841,16 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   with velocities above 0.5 m/s changed from 10 m to 16 m. The channels of the small river of stage 7
   are only one cell wide and do not meet this condition; their straight course comes from the grid
   directions.
-- **Lateral mixing of the mud**: the mud carried by the flow also mixes with the neighbouring columns through
-  a numerical error (user's guide, [effects of numerical
-  diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). This example carries the mud with
-  the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`). In a run of base with the
-  default setting (1), which suppresses this mixing, the deposit (154×10³ m³) and the emerged land
-  (10.7×10³ m²) at 1200 h hardly change, but the flow leans to one side later. Of the flow that splits to
-  the north and south at the mouth, the larger share is 50 % at 600 h (65–80 % in base and the 6
-  realizations with the setting of this example) and 57 % at 1200 h (61–91 %). This is a comparison with a single
-  run; it has not been checked with perturbations of the ground elevation.
+- **Lateral mixing of the mud**: the error of the computation that moves a substance over the grid mixes the mud with
+  the neighbouring columns. This example uses the default setting, which suppresses this error (`f_scalar_flux` in
+  `&list_enc`; user's guide,
+  [effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). The natural
+  lateral mixing of a river (`susp_disp_t` in `&list_geomorph`) is not given, so the mud probably spreads sideways at
+  the edges of the jet more slowly than in reality (no run was made to compare this).
 - **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not reach
   the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and ±1300 m
-  sideways. In stage 4, wave has ±300 m to the sides, and the shallow water beyond the tip of the spit reaches
-  the wall at the northern side at about 900 h.
+  sideways. In stage 4, wave has ±600 m to the sides, so that the spit, which grows 408 m north by 1500 h, does not
+  hit the wall at the northern side.
 - **How to give the sand when waves act**: combining the capacity feed (fixing the bed at the inlet
   and letting in as much sand as the flow can carry) with waves makes the sand transport at the
   inlet increase as the waves carry the sand at the mouth away along the shore, so the river sand
@@ -870,7 +873,7 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   instability, the mechanism by which real spits and capes form; Ashton et al. 2001). This example uses
   30° to the original shoreline, which smooths the protrusions. As the delta grows, however, the angle
   to the waves exceeds 45° beyond the northern end of its front, and a spit grows from there (stage 4).
-- **Details of the spit**: while the spit of stage 4 grows (until about 900 h) it is only 2–3 cells
+- **Details of the spit**: the part of the spit of stage 4 that is above the water is only 2–3 cells
   wide, no wider than the length `wave_lsm` over which the shoreline orientation is smoothed. The
   direction in which it grows does not depend on its orientation relative to the grid (in trial
   calculations in which a body of sand in still water and the waves were turned by 0–75° relative to the
@@ -896,13 +899,13 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   | Landform time 600 h | `wave_bslp = 5` (default) | `wave_bslp = 0` (no term) |
   |---|---|---|
   | Deposit (bulk) | 75×10³ m³ | 75×10³ m³ |
-  | Normal of the front of the sand platform (from east towards south) and deviation from a straight line | 29°, 10 m | 18°, 24 m |
-  | Emerged land (of which south of the axis of the mouth) | 4.4×10³ m² (1.3×10³ m²) | 8.9×10³ m² (4.7×10³ m²) |
-  | Seaward advance (to the farthest land) | 212 m | 162 m |
-  | Shape north of the mouth | a spit growing straight to the north-east (tip 212 m seaward of the original shoreline and 188 m north of the axis of the mouth) | no spit; one body of land, built up above the water, at the north-eastern corner of the front |
+  | Normal of the front of the sand platform (from east towards south) and deviation from a straight line | 28°, 11 m | 23°, 26 m |
+  | Emerged land (of which south of the axis of the mouth) | 4.6×10³ m² (1.4×10³ m²) | 8.9×10³ m² (4.5×10³ m²) |
+  | Northernmost land (north of the axis of the mouth / seaward of the original shoreline) | 172 m / 208 m | 78 m / 162 m |
+  | Shape north of the mouth | a spit growing straight to the north-east | no spit; one body of land, built up above the water, at the north-eastern corner of the front |
 
   Without the term, the amount of the deposit and the direction of the southern half of the front
-  (normal 42° south of east; 44° with the default 5) hardly change. What changes is the shape north of
+  (normal 35° south of east; 39° with the default 5) hardly change. What changes is the shape north of
   the mouth and the area of the land: at the north-eastern corner the sand builds up above the water, no
   spit grows, and the land is twice as large. The likely reason is that the term pushes sand towards
   deeper water and so lowers protrusions. Read whether a spit forms, and how large the land is, as
@@ -985,10 +988,10 @@ deviation between realizations.
   - Exchange-layer thickness `bmix_la`: with the default (twice the D90 of the initial exchange layer =
     1.6 mm), the per-class supply limiter fires often under the landform acceleration of this example
     (morfac 100). The capacity feed enters with the outflow after the limiter, so the sand that comes in
-    is reduced as well: in a trial run of 50 h of landform time, the net deposition is less than 20 % of
+    is reduced as well: in a trial run of 50 h of landform time, the net deposition is about 15 % of
     that with 5 cm, and stripes along the flow that go up and down from cell to cell form on the channel
     bed (mean step to the next cell 0.4 m, against less than 0.02 m with 5 cm). With 5 cm the limiter
-    fires 1/35 as often.
+    fires 1/37 as often.
   - In the fixed-feed configurations (param_baseqb.txt, param_wave.txt) the composition of the feed
     `inflow_qbfrac(1:3,1)` (e.g. `= 0.2, 0.5, 0.3`) is required. The wave-field configuration
     (param_wfsed.txt; `f_wfsed`, `f_wfswash`) cannot be combined with it.

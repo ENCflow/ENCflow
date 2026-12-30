@@ -19,14 +19,14 @@ import numpy as np
 
 CASES = {
     #        NX   NY   DX   LCH   ZSEA
-    "base": (200, 120, 5.0, 150.0, -2.0),   # 1000 x 600 m、海盆 2 m(段 1)
+    "base": (200, 240, 5.0, 150.0, -2.0),   # 1000 x 1200 m、海盆 2 m(段 1)
     "sand": (240, 320, 5.0, 200.0, -1.5),   # 1200 x 1600 m、海盆 1.5 m(段 2 砂の多いデルタ)
     "mud":  (320, 520, 5.0, 200.0, -1.5),   # 1600 x 2600 m(段 2 泥の多いデルタ。南北 ±1300 m)
     "varq": (240, 320, 5.0, 200.0, -1.5),   # 1200 x 1600 m(段 3 流量変動・定着なし)
     "fix":  (240, 320, 5.0, 200.0, -1.5),   # 1200 x 1600 m(段 3 流量変動+定着+冠水減衰+河岸係数)
-    "wave": (200, 120, 5.0, 150.0, -2.0),   # base + 沖波(段 4・5。param_wave.txt・param_wfsed.txt)
-    "baseqb": (200, 120, 5.0, 150.0, -2.0), # base の固定給砂版(段 4 の波なしの基準。param_baseqb.txt)
-    "tide": (200, 120, 5.0, 150.0, -2.0),   # baseqb + 潮汐(段 6。param_tide.txt・param_notide.txt)
+    "wave": (200, 240, 5.0, 150.0, -2.0),   # base + 沖波(段 4・5。param_wave.txt・param_wfsed.txt)
+    "baseqb": (200, 240, 5.0, 150.0, -2.0), # base の固定給砂版(段 4 の波なしの基準。param_baseqb.txt)
+    "tide": (200, 240, 5.0, 150.0, -2.0),   # baseqb + 潮汐(段 6。param_tide.txt・param_notide.txt)
 }
 ENS = {"ens_w%d" % k: ("white", k) for k in range(1, 6)}
 ENS["ens_c1"] = ("corr", 11)                # 擾乱の種類と乱数の種

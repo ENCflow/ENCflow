@@ -257,11 +257,11 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "c3b812a38aefed65269d2b4700b7508d26f565da2330e6993621ee853f357dfc",
-      "target_sha256": "33cee9e39e75d83280b37e780e87ea2094df225e4f011270fcae729b87f8478e",
-      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
+      "source_sha256": "540cf07a7530815c8f9bf187fd534a6f58f63004d5fc0dc31f80e9c1d08b16ba",
+      "target_sha256": "224f222e1039f45c6980f7e7bf20c9409a94963d7553c754a6409a32ca0a4a49",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -401,17 +401,17 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "25eac19b318f15c2144fb8fa7fdf50de2a5bcb0af7ad1534e73f8c35f8069a5a",
-      "target_sha256": "59397244d2c976fdddb39624d5cb4e916dd7883ea20d236d955b190422719205",
-      "reviewer": "Claude (Claude Code session; after merging main dafd6acf, compared side by side the lines this branch adds to the pair recorded on main)",
+      "source_sha256": "b16d9b0de9ea2d534e2132a3093e13d94981077bdb668c9a139385b627063ce1",
+      "target_sha256": "299c5035e8cd9ec588e31ac77e32177172f56c3f99dc41d1fb0de961ea34b3e5",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "a51c00074bf142775674d6e99a99544f5114b6f416f278d7f7e9978500998264",
-      "target_sha256": "78e6ba69e48fb690c6733d9ed4319b38feb5e07635b9050f94cfbad64ef63cb8",
+      "source_sha256": "e5f860eb49ffdf3e055b5ae5bbf478612d707724f755a25097b85a96ccbd2e87",
+      "target_sha256": "7871ea1ee161bdfc56153b18573aa28673d943d33bf169f5c9fa3723b12652c3",
       "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "843913d904014b1fdaaabec85a97130d78343fb8de29f05a645984ac815780a2",
-      "target_sha256": "f17dd57818f29384b9f41f6c65e3823243b91c9dfef8d5999575c1670241e835",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
+      "source_sha256": "7cd7efe1feca47cf8ce1d79bd0d028dd4a9da4ed5e61e63e38f2fce62259301e",
+      "target_sha256": "888b1c3d7a75c83e236a35a8beaf82c0973628a3f7410d009aaf186a9702aebd",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },
@@ -2975,29 +2975,29 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "1686d5be8910112a1e4f875873f0729804aa64a2688529abe4ae30b6e243493c",
-      "target_sha256": "c26d7480d0286433575e5e525e1ecbfa95fc00d1bb1bd6b325e85328c3484adf",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "533e1a747e8f5ebf5a7da3b1e047fcabc7c22e7d198358c1a0a7f7569db045fd",
+      "target_sha256": "f59a270d65029bab054af810e9db927de047068472d60be2ae060c11fa434272",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/delta/figs/base_evolution.webp",
       "target": "examples/delta/en/figs/base_evolution.webp",
-      "source_sha256": "409df3bb952df4b99f93019ea04e0c305793141cf64a4df9d825ec525408fe38",
-      "target_sha256": "f992e6de3ffc95e07531eae9c653186f9a913714be26d333ad347026bc8d1b7a",
-      "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
+      "source_sha256": "23bea01add43733504fe1dbebcfc064130ad3b010c04bd7e08b4055e0543ee01",
+      "target_sha256": "de07006b927871ee51dfc750e0bfdf935f96bff4ca850ac74e1824923c51138e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/delta/figs/base_final.webp",
       "target": "examples/delta/en/figs/base_final.webp",
-      "source_sha256": "df3f21abc14360ba6bcf524ad5806ea28b5cfc1f4fe8b763b1b505f79bedaf71",
-      "target_sha256": "3bd5371a21317526421a34e440d02e4037061715f4eb4d42f84592b43228fd3e",
-      "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
+      "source_sha256": "d9f7517febdebaf1b2fb446f0826dd5e52e17396038538878a2298afa5d6465d",
+      "target_sha256": "54ec8b64d45c470e2db2bd81fbfe2bd50691a1f236da5120fad0f8296fb18d8d",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/delta/figs/ensemble.webp",
@@ -3056,11 +3056,11 @@
     {
       "source": "examples/delta/figs/setup.webp",
       "target": "examples/delta/en/figs/setup.webp",
-      "source_sha256": "74d2d58bdc941e1bab70d6d7bb707a026c37a7700dd50205024e80bb9020c09b",
-      "target_sha256": "e4863e91af4950f30bdaa5567708868e3e06775a63f4b9cc70edb63bafffd2e8",
-      "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
+      "source_sha256": "cfe6fa7dc91522f0f7258406da6f452f00bba7bc5eb329abbcbcc8a13351433e",
+      "target_sha256": "7d2493208365c87c47823cfd00efa47c1e8d520f264238c257a4371d9f02ed0c",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/delta/figs/tide_cmp.webp",
@@ -3128,20 +3128,20 @@
     {
       "source": "examples/delta/figs/wave_cmp.webp",
       "target": "examples/delta/en/figs/wave_cmp.webp",
-      "source_sha256": "6f14a25269ca0f555a62e377fa5bf2c50729321245de6d2d2e499ffeaeb93c78",
-      "target_sha256": "31b899a585a7fc414eb80676357ae12059c329e5137471e707cca9885910a82f",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results and looked at side by side: same panels, curves, colours and values, only the labels differ)",
+      "source_sha256": "1f53a00ab2a5d637680d45795fe28068c3ebcd0d8ca54dad345110967c20a893",
+      "target_sha256": "f9e7bf3248d09d319e2d7d9cf8367894c56927610706168d7335f39a51e8a987",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/delta/figs/wave_evolution.webp",
       "target": "examples/delta/en/figs/wave_evolution.webp",
-      "source_sha256": "e9df6f21d886b96146e4470e3cc64b638ac2e9e13cade30f9bee65dfe3c0c078",
-      "target_sha256": "05d46a8feaebc79d4d9205260f63e34a4f61aa6cd007f62700acf7f19a7ad662",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results and looked at side by side: same panels, curves, colours and values, only the labels differ)",
+      "source_sha256": "54386d59552bfc672d2be85e705ae46ecc0255ca59c589088fd8b5c98be0af8a",
+      "target_sha256": "cf9d05bcd0cdf745f05456ddfb5329bb04b90ea5a2b8519aa92ec527ae9e37e9",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/delta/figs/wfsed_evolution.webp",

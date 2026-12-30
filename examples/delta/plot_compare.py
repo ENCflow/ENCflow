@@ -350,7 +350,7 @@ def wave():
     compare([("baseqb", T("波なし(baseqb)", "no waves (baseqb)")),
              ("wave_lsm0", T("参考: 波あり、汀線の向きをセル半径の核で(wave_lsm = 0)", "reference: waves, shoreline orientation with the cell-radius kernel")),
              ("wave", T("波あり(wave。wave_lsm = 10 m)", "waves (wave; wave_lsm = 10 m)"))],
-            1500.0, "wave_cmp.webp", (17, 5.0), wtitle, 700.0)
+            1500.0, "wave_cmp.webp", (14, 7.0), wtitle, 700.0)
     print("| case | sand deposit (10³ m³ bulk) | south / front (±50 m) / north of the river axis (%) "
           "| sand thicker than 0.3 m: alongshore × offshore (m) |")
     print("|---|---|---|---|")
@@ -366,7 +366,7 @@ def ensemble():
     cs = [Case(k) for k in names if have(k)]
     if not cs:
         return
-    fig, axs = plt.subplots(2, 4, figsize=(20, 6.5), constrained_layout=True)
+    fig, axs = plt.subplots(2, 4, figsize=(16, 10.6), constrained_layout=True)
     header()
     dzs, lands = [], []
     for ax, c in zip(axs.flat, cs):
@@ -392,7 +392,7 @@ def ensemble():
         im2 = ax.imshow(np.std(dzs, axis=0), extent=ext, cmap="viridis", vmin=0, vmax=1.0)
         ax.set_title(T("実現の間の標準偏差 (m)", "standard deviation between realizations (m)"), fontsize=9)
         fig.colorbar(im2, ax=axs.flat[7], shrink=0.8)
-    fig.colorbar(im, ax=axs, shrink=0.6, label="Δz (m)")
+    fig.colorbar(im, ax=axs, orientation="horizontal", shrink=0.4, aspect=45, label="Δz (m)")
     savefig(fig, os.path.join(FIGDIR, "ensemble.webp"))
 
 

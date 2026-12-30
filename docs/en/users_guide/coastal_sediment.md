@@ -688,16 +688,16 @@ and levees.
 *Example in which oblique waves are added to the delta of the same river (stage 4 of
 [examples/delta](../../../examples/delta/en/README.md)). Left: without waves. Right: with waves (A). Middle: for
 reference, a run without the length over which the depth is smoothed to read the orientation of the shore
-(`wave_lsm`). In the right panel, a spit grows straight on the northern side of the river mouth. The front of the sand
-platform was a straight line almost parallel to the crests of the waves until about 1,200 hours, but at the time shown
-(1,500 hours) it is ragged because of the sand and mud pushed out by the main channel of the river. Whether a spit
+(`wave_lsm`). In the right panel, a spit grows straight on the northern side of the river mouth (its outer part is mud alone). The
+front of the sand platform is a straight line almost parallel to the crests of the waves; at the time shown (1,500
+hours) the sand pushed out by the main channel of the river protrudes 20 to 30 m beyond it at the mouth. Whether a spit
 forms depends on a term of ENCflow's own that smooths small irregularities (`wave_bslp`, on by default). The narrow
 ridges offshore are an apparent pattern: they appear because the formula for the shore is also applied to the mud that
 has settled offshore ([notes of the example](../../../examples/delta/en/README.md#notes)).*
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| delta under oblique waves (stage 4 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When waves are added, the front becomes a straight line almost parallel to the crests of the waves until about 1,200 hours, and a spit grows on the side towards which they travel. The area of the land hardly changes (1.1 times) | the waves can carry 10 times as much as the river delivers ($`R`$ = 0.1), so the sand is spread to both sides |
+| delta under oblique waves (stage 4 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When waves are added, the front becomes a straight line almost parallel to the crests of the waves, and a spit grows on the side towards which they travel (its outer part is mud alone). The area of the land hardly changes (1.1 times) | the waves can carry 10 times as much as the river delivers ($`R`$ = 0.1), so the sand is spread to both sides |
 | the same waves computed with A and with B (stage 5 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** The area of the land with B is 45 % of that with A. Switching off the swash-zone transport in B halves it again | compared with the computation without waves, the area of the land is almost the same with A (1.1 times) and half as large with B. A carries mud along the shore in the same way as sand and fills the shallows; B stirs the mud and keeps it from settling. The choice of the formulas changes the area of the land by a factor of more than 2 |
 | delta of a river rich in mud (stages 1 and 2 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** With more mud, the raggedness of the front rises from 0.25 to 0.39 (the irregularity of the edge divided by its mean size) | the change goes in the direction described in section 6. The bird-foot shape of the Mississippi River, however, does not appear |
 | delta with a tide, computed with acceleration (stage 7 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When `morfac` is lowered from 240 to 120 and 60, the share of the sand that stays is 62, 98 and 72 %, and the extent of the sand is 292, 408 and 832 m | lowering the factor does not bring the answers closer to one value. With this combination of tide and factors, the extent of the sand cannot be read |

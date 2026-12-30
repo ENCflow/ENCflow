@@ -949,7 +949,7 @@ panel (b) is the hiding function ("Transport rate" below).
   for gravel beds; for sand beds with dunes, there is a practice of relating the exchange-layer thickness
   to the dune height, as the depth mixed by passing dunes[^chavarrias19]. With a large landform acceleration
   (morfac) the per-class supply limiter fires often with the default thickness (in trial runs of the
-  examples meander, meander_cutoff and delta, 5 cm made it fire 1/10 to 1/35 as often).
+  examples meander, meander_cutoff and delta, 5 cm made it fire 1/11 to 1/37 as often).
 - **Limits of accuracy**: (1) the results depend on the exchange-layer thickness $`L_a`$ (an empirical,
   numerical parameter). (2) The Hirano active-layer equations can lose hyperbolicity (become ill-posed), for
   example when the bed degrades into a finer substrate, and oscillations are then known to grow faster as the
@@ -1044,7 +1044,7 @@ mirror image (checked in test/wave_shore; for the difference from earlier versio
 taken between the two neighbouring cells, so the term does not act on bumps in every other cell
 (a wavelength of two cells). Bumps of this width remain on the shallow platform of a delta, where
 sediment accumulates fast (in stage 4 of the example [delta](../../../examples/delta/en/README.md)
-the rms difference from the surrounding mean is 0.2–0.3 m).
+the rms difference from the surrounding mean is 0.2–0.4 m).
 
 **Shadowing by submerged bars (`f_wave_shadow`)** reduces longshore transport
 on the beach in the lee of a bar (mouth bar, lobe, breakwater). A wave that has
