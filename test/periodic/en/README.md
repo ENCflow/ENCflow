@@ -104,7 +104,7 @@ sides should give the same solution.
 | 6 | strip | The 8 computed rows agree in every bit. The longshore current is at least 0.3 m/s. The difference from the run with lateral Neumann sides is within 1 % of the peak velocity and within 1 mm in the level |
 | 7 | Kinds of settings | Every `fn_*` in `src/` is either one that this test covers or one that is refused together with the periodic boundary |
 | 8 | coast | The final state of a run saved at 180 s and restarted agrees byte for byte with that of the straight run |
-| 9 | Wrong settings | 12 of them, such as only one periodic side, a periodic west side, grid data without the copies, functions that cannot be used, a cell placed in the copied rows and a mismatch with the sides of the waves, stop with the expected message |
+| 9 | Wrong settings | 13 of them, such as only one periodic side, a periodic west side, grid data without the copies, functions that cannot be used, a cell placed in the copied rows and a mismatch with the sides of the waves, stop with the expected message |
 
 ## Results
 

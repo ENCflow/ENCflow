@@ -72,6 +72,7 @@ stop_check param_hump.txt "s/  fn_enc = '-'/  fn_enc = '-'\n  fn_record = '-'/;s
 stop_check param_rain.txt "s/dir_data = .*/dir_data = 'data_bad'/;s/fn_\(rn\|gv\|bb\|vegdrag1\|vegtop1\|prmap\) =.*//;s/f_rntype = 1/f_rntype = 0/;s/fn_z = 'z.txt'/fn_z = '..\/data_rain_s0\/z.txt'/;s/prtype = 2/prtype = 1/;s/'inflow.txt'/'..\/data_rain_s0\/inflow.txt'/;s/'stage.txt'/'..\/data_rain_s0\/stage.txt'/" "list_bound_source: source 1 cell (10,3) is in the copied rows of the periodic boundary"
 stop_check param_coast.txt 's/wf_bc_side = 1, 0, 4, 4/wf_bc_side = 1, 0, 2, 2/' "the periodic boundary needs both wf_bc_side = 4"
 stop_check param_coast.txt 's/f_bc_\([ns]\) = 4/f_bc_\1 = 3/' "the periodic boundary needs both wf_bc_side = 4"
+stop_check param_coast.txt 's/wf_bc_side = 1, 0, 4, 4/wf_bc_side = 1, 4, 4, 4/' "wf_bc_side = 4 (periodic) is available only for the north and south"
 rm -rf result_bad save_bad data_bad wrk_bad.txt Screen_bad.log
 
 echo "=== periodic verification PASS ==="

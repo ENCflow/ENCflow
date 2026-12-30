@@ -10814,8 +10814,8 @@
     {
       "source": "test/periodic/README.md",
       "target": "test/periodic/en/README.md",
-      "source_sha256": "9966728e6ae5f91ba569d7ba36c09eb0b1a5f49769a17489d8cda2dcd70872dc",
-      "target_sha256": "31c431c586460ce9580f3cf42a6c7932f33b54db4399c004056a2a504acd3bf7",
+      "source_sha256": "49909f022e9321d2dec71d5db69de557a52870d7c9e614811f656c5a480a98e6",
+      "target_sha256": "e3d15cab9730fff3a322b2cf9f36dd3c324e90dda3e451e0c72dda3fc5da0252",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -12866,11 +12866,11 @@
     {
       "source": "test/wfreflect/README.md",
       "target": "test/wfreflect/en/README.md",
-      "source_sha256": "d21bf145d9ebc358647f080a327a0b4183d159786c369ea863de85cbcf701b69",
-      "target_sha256": "89b957475ce54a44505a9b0efb71ee3a88f0e474f2939899b6051d539e3451dd",
-      "reviewer": "Claude (Claude Code session; the same sentence changed in the limitations of both files: the flow has no mirror boundary type and adding one is on hold, with the link to open item 00bs; compared sentence by sentence)",
+      "source_sha256": "6ab5d58c9ac6bff1f4bffbfe3533cbbc6e51bb0710d75df33532f4ba09e3c383",
+      "target_sha256": "8768684487e0fbf3c66e5259c29b53dab30273bfccc094c7e77206852bd1937e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfreflect/figs/result_coupled.webp",
