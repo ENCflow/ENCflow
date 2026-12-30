@@ -12,12 +12,15 @@
   grid.webp    格子の大きさ(8・4・2 cm)と、造波が終わった後の平均の流れ・C の円から出た船の動き(CASE-1。make sens の結果も使う)
   debris.webp  実験の出発点から流した瓦礫(瓦礫モデル)と船の、位置の時間の変化
   place.webp   3 か所の船が通る割合・座礁する割合の地図(drift_ships.py の --map)
+  prob.webp    ENCflow の漂流物の機能(fn_drifters)による、3 か所の船の行き先の確率の地図と、実験の終わりの位置
+  prob_disp.webp  同じ地図を、広がりの係数 3 通り(2・20・50)で並べたもの(CASE-1、C の円)
 
 量の定義(数表と README):
   出発した領域  A = 防波堤の背後、B = 湾の中央、C = その反対側
   沖            船の中央が、60 秒の間に一度でも、防波堤の岸側の面の線(x = 4.98 m)より沖へ出た船。実験の軌跡も、この線で終わる
   奥            沖へ出ず、終わりに、船の中央が奥の水路(x > 7.36 m)にいた船。残りが「湾」
   瓦礫モデル    終わりに、その領域にある量の割合(一度沖へ出て戻った分は数えられない)
+  確率の地図    防波堤の線を越えた分を、そこで取り除いて数える(df_absorb)ので、沖の定義は船と同じ。湾・奥は、終わりにいる確率
   動きの大きさ  x の折り返しの間の距離。岸へ・沖へ・岸へ・沖への 4 回。0.08 m より小さい行き来は数えない(data_heo/tracks.csv と同じ)
 終わった計算の結果だけを扱う(result_<ケース>/drift.csv・result_<ケース>/done がないものは表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
@@ -90,7 +93,7 @@ def path(case, name):
 
 
 def done(case):
-    return os.path.isfile(path(case, "done" if "debris" in case else "drift.csv"))
+    return os.path.isfile(path(case, "done" if "debris" in case or "drifters" in case else "drift.csv"))
 
 
 class Grid:
@@ -187,6 +190,12 @@ def debris(case):
         off = max(off, 100.0 * q[g.x < mi.WATER].sum() / total)
     a, b = 100.0 * q[g.x < mi.WATER].sum() / total, 100.0 * q[g.x > mi.MOUTH].sum() / total
     return np.array((a, 100.0 * q.sum() / total - a - b, b)), off
+
+
+def drifters(g, group):
+    """漂流物の機能(fn_drifters)の、群 group の終わりの (沖, 湾, 奥) と、座礁している分 (%)。g = Grid。沖へ出た分は、地図に残っていない分"""
+    p, inner = g.read(f"Pf{group}_", T_END), g.x > mi.MOUTH
+    return 100.0 * np.array([1.0 - p.sum(), p[:, ~inner].sum(), p[:, inner].sum()]), 100.0 * g.read(f"Ps{group}_", T_END).sum()
 
 
 def reference(k, s, who):
@@ -528,6 +537,72 @@ def fig_place():
     save(fig, "place.webp")
 
 
+PART = ((0.99, "#fdd8b3"), (0.90, "#fda762"), (0.50, "#d94801"))      # 確率の高いセルから順に足した合計と、その範囲の色
+
+
+def prob_panel(ax, g, group, k, a):
+    """群 group の終わりの確率の地図(沖へ出なかった分の 50・90・99 % が入る範囲)と、図-4 の円 a から出た実験の船の終わりの位置"""
+    p = g.read(f"Pf{group}_", T_END)
+    order = np.argsort(-p, axis=None)
+    below = np.empty(p.size)
+    below[order] = np.concatenate(([0.0], np.cumsum(p.flat[order])[:-1])) / p.sum()      # より確率の高いセルの合計
+    below = np.where(p > 0, below.reshape(p.shape), 9.0)
+    c = sum((below < q).astype(int) for q, _ in PART)
+    ax.imshow(np.ma.masked_equal(c, 0), origin="lower", extent=(0, g.nx * g.dx, 0, g.ny * g.dx), cmap=ListedColormap([v for _, v in PART]),
+              vmin=0.5, vmax=len(PART) + 0.5, interpolation="nearest", zorder=2)
+    basin(ax)
+    basin(ax, "none")
+    x0, y0 = mi.PLACES[list(AREA).index(a)][1:]
+    ax.add_patch(Circle((x0, y0), mi.RADIUS, fc="none", ec=C_MEAS, lw=1.0, zorder=6))
+    q = [r for r in TRACKS if r["case"] == k and r["area"] == a]
+    for out, mark in ((False, "o"), (True, "<")):
+        s = [r for r in q if (r["xmin_exp"] < 5.0) == out]
+        ax.plot([r["x1_exp"] for r in s], [r["y1_exp"] for r in s], mark, ms=4.2, mfc="white", mec=C_MEAS, mew=0.9, zorder=8)
+    ax.text(4.0, 4.0 if a == "AS" else 3.5, L("沖へ出る割合\n計算 %.0f %%\n実験 %.0f %%", "out to sea\nmodel %.0f %%\nexp. %.0f %%") % (drifters(g, group)[0][0], measured(k, a)[0][0]),
+            ha="center", va="center", fontsize=7.5, linespacing=1.5, zorder=7)
+    ax.set_xlim(3.0, 9.25)
+    ax.set_ylim(0.4, 6.6)
+    clean(ax, False)
+
+
+def prob_legend(fig, y):
+    fig.legend(handles=[Patch(fc=c, label=L("%.0f %% が入る範囲", "area holding %.0f %%") % (100 * q)) for q, c in PART[::-1]]
+               + [Line2D([], [], marker="o", ls="", ms=6, mfc="none", mec=C_MEAS, label=L("出発点の円", "starting circle")),
+                  Line2D([], [], marker="o", ls="", ms=4.2, mfc="white", mec=C_MEAS, mew=0.9, label=L("実験の終わりの位置", "end in the experiment")),
+                  Line2D([], [], marker="<", ls="", ms=4.2, mfc="white", mec=C_MEAS, mew=0.9, label=L("同(沖へ出た船)", "same, ships that went out to sea"))],
+               loc="lower center", ncol=6, frameon=False, fontsize=7.5, bbox_to_anchor=(0.52, y), handletextpad=0.4, columnspacing=1.1)
+
+
+def fig_prob():
+    cases = [c for c in ("1_drifters", "2_drifters") if done(c)]
+    fig, axes = plt.subplots(len(cases), 3, figsize=(8.4, 2.95 * len(cases)), sharex=True, sharey=True, squeeze=False)
+    fig.subplots_adjust(left=0.07, right=0.995, top=0.95, bottom=0.115, wspace=0.04, hspace=0.05)
+    for n, (row, c) in enumerate(zip(axes, cases)):
+        g = Grid(c)
+        for i, (ax, a) in enumerate(zip(row, AREA)):                      # 群 1〜3 = 既定の広がり、円 A・B・C
+            prob_panel(ax, g, i + 1, int(c[0]), a)
+            if n == 0:
+                ax.set_title(NAME[AREA[a]], fontsize=9)
+        row[0].set_ylabel(f"CASE-{c[0]}\ny (m)")
+    for ax in axes[-1]:
+        ax.set_xlabel("x (m)")
+    prob_legend(fig, -0.01)
+    save(fig, "prob.webp")
+
+
+def fig_prob_disp():
+    g = Grid("1_drifters")
+    fig, axes = plt.subplots(1, 3, figsize=(8.4, 3.2), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.07, right=0.995, top=0.91, bottom=0.205, wspace=0.04)
+    for ax, m in zip(axes, sorted(mi.SPREAD)):
+        prob_panel(ax, g, 3 * mi.SPREAD.index(m) + 3, 1, "CS")
+        ax.set_title(L("広がりの係数 df_disp = %d", "spreading coefficient df_disp = %d") % m + (L("(既定)", " (default)") if m == mi.SPREAD[0] else ""), fontsize=9)
+        ax.set_xlabel("x (m)")
+    axes[0].set_ylabel("y (m)")
+    prob_legend(fig, -0.02)
+    save(fig, "prob_disp.webp")
+
+
 # ---------------------------------------------------------------- 数表
 FLOW_ROWS = (("P2", 1, 1, L("P2 の水位 (m)", "level at P2 (m)")), ("P7", 2, 1, L("P7 の水位 (m)", "level at P7 (m)")),
              ("P6u", 3, 2, L("P6 の u (m/s)", "u at P6 (m/s)")), ("P6v", 3, 3, L("P6 の v (m/s)", "v at P6 (m/s)")))
@@ -749,6 +824,21 @@ def table_place():
                 print("CASE-%d %s: %s, aground %3.0f | experiment (%d ships) %s" % (k, s, show((out, 100 - out - inner, inner)), 100 * still.mean(), n, show(exp)))
 
 
+def table_prob():
+    print("\nProbability map of ENCflow (fn_drifters) from each of the three places (out to sea / in the bay / inner channel, %; aground at the end, %)")
+    for k in (1, 2):
+        c = f"{k}_drifters"
+        if done(c):
+            g = Grid(c)
+            for i, a in enumerate(AREA):
+                line = []
+                for m in sorted(mi.SPREAD):
+                    v, still = drifters(g, 3 * mi.SPREAD.index(m) + i + 1)
+                    line.append("spread %2d: %s, aground %3.0f" % (m, show(v), still))
+                exp, n = measured(k, a)
+                print("CASE-%d %s: %s | experiment (%d ships) %s" % (k, AREA[a], " | ".join(line), n, show(exp)))
+
+
 def table_sens():
     print("\nSensitivity (the 270 ships of the first 30 trials): out to sea (%) from A, B, C and inner channel (%) from A, B, C;"
           " mean difference from the experiment (points); ships whose region changes (%); distance between the ends of the same ship in the two runs (m, median)")
@@ -790,6 +880,7 @@ def main():
     table_follow()
     table_moves()
     table_place()
+    table_prob()
     table_sens()
     table_grid()
     fig_setup()
@@ -804,6 +895,10 @@ def main():
     fig_debris()
     if done("1_place") or done("2_place"):
         fig_place()
+    if done("1_drifters") or done("2_drifters"):
+        fig_prob()
+    if done("1_drifters"):
+        fig_prob_disp()
 
 
 if __name__ == "__main__":

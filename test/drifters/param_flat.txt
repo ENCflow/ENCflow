@@ -1,0 +1,55 @@
+!======================================================================
+! drifters / flat: 干潟での座礁と浮き直し、一段高い陸に置いた車
+!   平らな床の干潟(長さ 400 m)の沖の端で水位を与え、2 時間で 2.0 m から 0.5 m へ下げて戻し、続く 1 時間で 3.0 m まで
+!   上げる。水位がゆっくり変わるとき、船と岸の間の水の量は変わらないので、船の位置は手計算で決まる
+!======================================================================
+&list_sysparam
+  dt = 0.5
+  tt = 10800
+  dt_disp = 1800
+  dt_file = 600
+  dt_recrd = 30
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_drifters = '-'
+  dir_data = 'data_drifters'
+  dir_result = 'result_flat'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 90
+  ny = 8
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_flat.txt'       ! 床は 0 m。東の端の 50 m は、2.3 m の高さの陸
+  rn0 = 0.01
+/
+
+&list_initial
+  f_htype = 2
+  e0 = 2.0
+/
+
+&list_bound_stage           ! 西の端の列の水位(時刻 (min)、標高 (m))
+  fn_stage_cell(1) = 'sea_flat.txt'
+  fn_stage_val(1) = 'stage_flat.txt'
+/
+
+&list_drifters
+  fn_dfn(1) = 'n1_flat.txt'   ! 1: 岸から 60〜120 m の船。喫水 1 m
+  df_draft(1) = 1.0
+  df_disp(1) = 0.0
+  fn_dfn(2) = 'n2_flat.txt'   ! 2: 陸に置いた車(東の端から 10〜40 m)。0.4 m 浸かると浮く
+  df_draft(2) = 0.4
+  df_disp(2) = 0.0
+  fn_dfn(3) = 'n3_flat.txt'   ! 3: 沖の端の近く(岸から 330〜380 m)の船。引く潮で領域の外へ出る
+  df_draft(3) = 1.0
+  df_disp(3) = 0.0
+/

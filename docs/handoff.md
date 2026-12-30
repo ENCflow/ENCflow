@@ -151,6 +151,7 @@
 - [00ee](handoff/00ee.md) 波浪場の土砂(`f_wfsed = 1`)の残り: 行の間の差が育つと、側方 Neumann の辺から水が入り続けて止まる件と、既定の係数では浜が戻らない件(2026-12-27。developer.md §263.5・§265.6)
 - [00eg](handoff/00eg.md) 土砂・地形変化の入門ページ群の参考文献のうち、原典を見ていないもの(2026-12-27。developer.md §263.6)
 - [00ef](handoff/00ef.md) パラメータファイルに書いた `&list_*` が、対応する `fn_*` がないために読まれなくても、何も知らせない(2026-12-27。developer.md §263.9)
+- [00eh](handoff/00eh.md) 漂流物の行き先の確率(fn_drifters)の残り: 第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §267、docs/drifters_plan.md)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り

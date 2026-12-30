@@ -33,7 +33,7 @@ module m_record
   !   測線では計測されない(貯水池の流入計測等では収支方式と併用する)。
   ! ====================================================================
   use m_sysparam, only : t_sysparam
-  use m_geoinfo, only : t_geoinfo
+  use m_geoinfo, only : t_geoinfo, m_geoinfo_local_xy
   use iso_fortran_env, only : real64
   use m_state, only : t_state
   use m_parallel, only : is_root
@@ -462,17 +462,7 @@ subroutine resolve_xy(x, y, xi, yi, ix, iy, absol)
   real, intent(out) :: xi, yi
   integer, intent(out) :: ix, iy
   logical, intent(out) :: absol
-  if (g%gr%active) then
-    ! 絶対座標: 北西隅外縁からセル寸法(経緯度格子では度)で正規化して
-    ! 内部座標 (m) へ換算する(投影格子では csx=dx なので恒等)
-    absol = .true.
-    xi = real((x - g%gr%xul) / g%gr%csx * real(g%dx, real64))
-    yi = real((g%gr%yul - y) / g%gr%csy * real(g%dy, real64))
-  else
-    absol = .false.
-    xi = real(x)
-    yi = real(real(g%ly, real64) - y)
-  end if
+  call m_geoinfo_local_xy(g, x, y, xi, yi, absol)
   ix = floor(xi / g%dx) + 1
   iy = floor(yi / g%dy) + 1
 end subroutine

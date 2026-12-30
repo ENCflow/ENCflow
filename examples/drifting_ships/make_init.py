@@ -15,6 +15,8 @@
                 ships   fleet の初めの 30 回と、start のすべてを、1 回の流れに載せる(下の印と組み合わせて、感度を見る)
                 debrisA, debrisB, debrisC   fleet と同じ位置に、船の代わりに瓦礫を置き、ENCflow の瓦礫モデルで流す
                         (出発した領域 A・B・C ごとに 1 回ずつ)
+                drifters   place と同じ 3 つの円から、ENCflow の漂流物の機能(fn_drifters)で、1 隻の行き先の確率の地図を出す
+                        (広がり 3 通り × 3 つの円の 9 群を、1 回の計算で)
   印            _dx8・_dx2 = 格子 8 cm・2 cm、_t20 = 造波板の周期 20 秒、_start = 瓦礫を、図-4 の 3 つの円の出発点に置く
 param.txt は注釈付きの雛形で、param_<ケース>.txt は、行を差し替えて書く。
 
@@ -64,6 +66,8 @@ VARIANTS = {"base": {}, "box": dict(kind="box"), "drag": dict(f_drag=0.5), "mass
 
 RUNS = [f"{c}_{w}" for w in ("fleet", "start", "place") for c in (1, 2)]
 DEBRIS = [f"{c}_debris{k}{t}" for t in ("", "_start") for c in (1, 2) for k in "ABC"]
+DRIFTERS = [f"{c}_drifters" for c in (1, 2)]
+SPREAD = (20, 2, 50)                                       # 漂流物の広がりの係数(摩擦速度 × 水深の倍数)。初めの 20 が既定
 SENS = [f"{c}_{w}" for w in ("force", "ships_dx8", "ships_t20", "ships_dx2") for c in (1, 2)]
 
 
@@ -84,7 +88,7 @@ SHIPS = [dict(no=int(r["no"]), kind=r["kind"], length=r["length"] / 1000, width=
 
 def parse_case(name):
     """ケース名から (実験のケース, 中身, 印) を返す"""
-    m = re.fullmatch(r"([12])_(fleet|start|place|force|ships|debris[ABC])(?:_(dx8|dx2|t20|start))?", name)
+    m = re.fullmatch(r"([12])_(fleet|start|place|force|ships|drifters|debris[ABC])(?:_(dx8|dx2|t20|start))?", name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
     return int(m.group(1)), m.group(2), m.group(3) or ""
@@ -280,6 +284,31 @@ DEBRIS_LIST = """
 """
 
 
+# ---------------------------------------------------------------- 漂流物の行き先の確率
+def write_zones(name, dx):
+    """区域の番号(1 = 防波堤の線より沖、2 = 湾、3 = 奥の水路)を input/<ケース>/zone.txt に書く"""
+    _, m = basin(dx)
+    x = (np.arange(m.shape[1]) + 0.5) * dx
+    zone_no = np.where(x < WATER, 1, np.where(x > MOUTH, 3, 2)) * m
+    write(os.path.join(HERE, "input", name, "zone.txt"), "".join(" ".join("%d" % q for q in row) + "\n" for row in zone_no[::-1]))
+
+
+def drifters_list(name):
+    """&list_drifters。群は、広がりの係数ごとに、3 つの円(PLACES の順)"""
+    n, k = len(PLACES), len(SPREAD)
+    row = lambda v: ", ".join(["%g" % q for q in v] * k)   # noqa: E731
+    lines = [("&list_drifters", "漂流物の行き先の確率。群 1〜%d = 広がり %d 通り(%s 倍)× 出発点の円 %d つ(%s)" % (
+                n * k, k, "・".join("%d" % a for a in SPREAD), n, "・".join(p[0] for p in PLACES))),
+             ("  df_x = " + row([p[1] for p in PLACES]), "円の中心 (m)"),
+             ("  df_y = " + row([p[2] for p in PLACES]), ""),
+             ("  df_radius = %d*%g" % (n * k, RADIUS), "円の半径 (m)。実験の出発点の散らばりと同じほど"),
+             ("  df_draft = %d*%g" % (n * k, SHIPS[1]["draft"]), "喫水 (m)。漁船の模型"),
+             ("  df_disp = " + ", ".join("%d*%g" % (n, a) for a in SPREAD), "広がりの係数(摩擦速度 × 水深の倍数)。%d が既定" % SPREAD[0]),
+             ("  df_absorb = %d*1" % (n * k), "防波堤の線を越えた船は、そこで終わり(区域 1 に着いた数になる)"),
+             ("  fn_dfzone = '../%s/zone.txt'" % name, "区域の番号。1 = 防波堤の線より沖、2 = 湾、3 = 奥の水路")]
+    return "\n" + "\n".join(s.ljust(max(28, len(s) + 1)) + "! " + c if c else s for s, c in lines) + "\n/\n"
+
+
 # ---------------------------------------------------------------- ケースを書く
 def write_case(name):
     """入力(input/<ケース>/)と、設定(param_<ケース>.txt)を書く"""
@@ -288,7 +317,7 @@ def write_case(name):
     rep = {"dt": "%g" % (0.2 * dx), "nx": str(nx), "ny": str(ny), "dx": "%g" % dx, "dy": "%g" % dx, "e0": "%g" % LEVEL[case],
            "dir_data": f"'input/{tank}'", "dir_result": f"'result_{name}'", "fn_record": f"'input/{tank}/record.txt'"}
     text = open(os.path.join(HERE, "param.txt"), encoding="utf-8").read()
-    title = {"fleet": "9 隻 × %d 回" % (TRIALS * SETS), "start": "図-4 の出発点", "place": "3 か所に 1 隻ずつ", "force": "力の式と係数",
+    title = {"fleet": "9 隻 × %d 回" % (TRIALS * SETS), "start": "図-4 の出発点", "place": "3 か所に 1 隻ずつ", "force": "力の式と係数", "drifters": "行き先の確率の地図",
              "ships": "9 隻 × %d 回と、図-4 の出発点" % TRIALS}.get(what, "瓦礫モデル")
     if what.startswith("debris"):
         if tag == "start":                                # 1 つの出発点に 1 隻分を置き、そこから流す最大 18 隻で等分する
@@ -303,6 +332,13 @@ def write_case(name):
         text = text.replace("  f_out_v = 1\n", "  f_out_v = 1\n  f_out_hbd = 1             ! 浮いている瓦礫・止まった瓦礫\n  f_out_wbd = 1\n")
         text = text.replace("&list_enc\n/", "&list_enc\n  f_scalar_flux = 0         ! 瓦礫を、水の計算の流量のまま運ぶ(1 にすると、流れに沿うリンクへ組み替えて運ぶ)\n/")
         text = text.rstrip() + "\n" + DEBRIS_LIST.replace("'stock.txt'", f"'../{name}/stock.txt'")
+        n = 0
+    elif what == "drifters":
+        write_zones(name, dx)
+        rep["dt_file"], rep["dt_recrd"] = "10", "0.5"
+        text = text.replace("  fn_enc = '-'", "  fn_drifters = '-'         ! 漂流物の行き先の確率(下の &list_drifters)\n  fn_enc = '-'")
+        text = text.replace("船は、BMI で bmi/python/drift_ships.py が動かす(make run。README)", "1 隻の行き先の確率を、流れと一緒に ENCflow が計算する(README)")
+        text = text.rstrip() + "\n" + drifters_list(name)
         n = 0
     else:
         n = write_ships(name, case, what, tag)
@@ -319,7 +355,7 @@ def write_case(name):
             head, _, tail = line.partition("=")
             note = tail.split("!", 1)[1].strip() if "!" in tail else ""
             line = f"{head}= {rep[key]}"
-            if note and key not in ("dt", "dt_file", "e0"):
+            if note and key not in ("dt", "dt_file", "dt_recrd", "e0"):
                 line = line.ljust(max(28, len(line) + 1)) + "! " + note
         out.append(line)
     if set(rep) - done:
@@ -329,7 +365,7 @@ def write_case(name):
 
 
 def main():
-    names = sys.argv[1:] or RUNS + DEBRIS + SENS
+    names = sys.argv[1:] or RUNS + DEBRIS + DRIFTERS + SENS
     for name in names:
         n = write_case(name)
         print(f"{name}: {n} ships" if n else name)

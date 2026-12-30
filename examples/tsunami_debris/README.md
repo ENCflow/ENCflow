@@ -457,6 +457,7 @@ ENCflow の瓦礫の計算は、この慣性を入れていません。一定の
 
 - [家屋破壊・瓦礫](../../docs/users_guide/bldgdebris.md) — 設定と出力の読み方
 - [家屋破壊・瓦礫モデルの解説](../../docs/users_guide/bldgdebris_models.md) — 式と、水からの遅れの目安
+- [漂流物の行き先の解説](../../docs/users_guide/drift_prediction.md) — 行き先のばらつきの原因と、割合の分布での見積もり方
 - [漂流する物体の見本](../../bmi/README.md#漂流する物体の見本) — 箱を 1 個ずつ動かすスクリプトの使い方と入力
 - [test/bmi_drift](../../test/bmi_drift/README.md) — 見本の計算を、理論値と比べる検証ケース
 - [tsunami_town](../tsunami_town/README.md) — 津波で壊れる家屋と瓦礫の行き先を、町の大きさで計算する例題

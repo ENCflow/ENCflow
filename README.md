@@ -105,7 +105,8 @@ about.
 - **Storm surge and tsunami run-up**: surge and tsunami running up onto
   land, and compound disasters where they coincide with river floods
   and heavy rain. The fate of timber swept away and of debris from
-  destroyed houses can also be estimated.
+  destroyed houses, and the probability of where ships and cars that
+  are swept away end up, can also be estimated.
 - **Coastal waves**: wave heights along the coast, including the
   shadows of breakwaters and islands, wave setup and longshore
   currents, the contest between waves and currents at river mouths,
