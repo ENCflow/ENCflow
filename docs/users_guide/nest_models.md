@@ -183,7 +183,7 @@ w = \left(1 - \frac{d}{n_s+1}\right)^2
 |---|---:|---|---|
 | nest_bc | 2 | 親→子の境界方式 | **検証ケース** 水位・流速・エッジ流量を渡す 2 が界面の整合が最も良い([examples/nest_reflect](../../examples/nest_reflect/)。1 は TUNAMI 型の水位のみ) |
 | nest_fb | 2 | 子→親の置換 | **検証ケース** 湿潤判定付き平均は海岸線をまたぐ領域で親の乾湿を保つ([test/nest_identity](../../test/nest_identity/) で 1:1 の自己ネストがビット一致) |
-| nest_nb | 0(自動) | 境界帯の幅 | **導出** 移流項のステンシル幅から: スキーム 1 は 2、2・3 は 3(線上 ±2 エッジを帯で覆う。[移流項](advection.md) §4.5)。`f_opening_dynamic = 4` では 4(壁の角を切る重みを、エッジの 1 つ外のセルまで見て決める。[通過幅の調整](passage_width.md#corner-rule) §5.4)。流れが物質を運ぶ計算では、それぞれ 1 広い(既定の、運ぶ流量の組み替えが、1 つ外のリンクの流量も使う。`f_scalar_flux = 0` なら広げない。[斜めエッジの数値拡散](diagonal_diffusion.md#scalar-flux) §3.5) |
+| nest_nb | 0(自動) | 境界帯の幅 | **導出** 移流項のステンシル幅から: スキーム 1 は 2、2・3 は 3(線上 ±2 エッジを帯で覆う。[移流項](advection.md) §4.5)。`f_opening_dynamic = 4` では 4(壁の角を切る重みを、エッジの 1 つ外のセルまで見て決める。[通過幅の調整](passage_width.md#corner-rule) §5.4)。流れが物質を運ぶ計算では、それぞれ 1 広い(既定の、運ぶ流量の組み替えが、1 つ外のリンクの流量も使う。`f_scalar_flux = 0` なら広げない。[斜めエッジの数値拡散](diagonal_diffusion.md#scalar-flux) §3.5)。底を這う塩水の流れ(`f_salt_current = 1`)を使う計算では、さらに 2 広い(隣のセルの出入りの合計まで見て、流量の上限を決める。[淡塩2層の解説](salt_models.md#encflow-の地表の塩水層) §4) |
 | nest_ns | 4 | スポンジの幅 | **経験値** 子の波長の数分の一(§5) |
 | nest_nh | 1 | 非静水圧の帯の扱い | **検証ケース** 親の φ を既知値にすると [test/nest_identity](../../test/nest_identity/) の 1:1 自己ネストで内部が 2e-13 m 以内で一致、静水圧にすると 1.4e-2 m(§3) |
 
@@ -196,7 +196,7 @@ w = \left(1 - \frac{d}{n_s+1}\right)^2
 
 ## 8. 検証ケース
 
-- [test/nest_identity](../../test/nest_identity/): 比 1:1 の自己ネストの恒等テスト(帯の置換・双方向・Flather・非静水圧の各構成)。
+- [test/nest_identity](../../test/nest_identity/): 比 1:1 の自己ネストの恒等テスト(帯の置換・双方向・Flather・非静水圧・塩水層の各構成)。
 - [test/bmi_nest](../../test/bmi_nest/): BMI からのネスト系の受け入れ試験。
 - [examples/nest_reflect](../../examples/nest_reflect/): 比 3・5 の双方向ネストで界面を横切る波の検証(一様細格子との比較。README に図)。
 

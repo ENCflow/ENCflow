@@ -3,6 +3,7 @@
 データ不要の模式図。数値は本文の説明例(海水 1025・淡水 1000 kg/m³ = ε 0.025、塩水層 3 m など)。
   salt_gh       Ghyben–Herzberg の関係と島の淡水レンズ
   salt_column   セルの中の表し方(合計 h・hg と、その内数の塩水層 hss・hgs)
+  salt_wedge    河口の塩水くさび: 止まったくさびの釣り合い、河口の淡水の厚さ、くさびの長さ(2 層の流れの理論)
   salt_surface  地表の塩水層: 流れに乗る分・底を這う分・敷居と受け側の上限
   salt_gwflow   地下の塩水 zone: 合計の流れ + 浮力の項
   salt_seabc    地下の海側境界
@@ -64,11 +65,11 @@ T = {
         'sf_sub': '水深 h のうち最下部の塩水層 hss を追う。浅水流の運動方程式は変えない',
         'sf_a': '流れに乗る(移流)', 'sf_b': '底を這う(重力流)', 'sf_c': '敷居と受け側の上限',
         'sf_a_t': '辺を通る塩水 = 流量 × 上流側の hss/h × α\nα = salt_alpha(1 = 濃度に比例。底層は流れに乗りにくいので 0.5〜1 で校正)',
-        'sf_b_t': '水面が平らでも、界面が傾いていれば塩水は低い方へ這う。\nΦs = (z + h) + ε (z + hss) の差で流れる。流量の式は Manning 型で、界面の粗度は salt_ni',
+        'sf_b_t': '界面が傾いていれば塩水は低い方へ這い、同じ量の淡水が逆向きに戻る。Φs = (z + h) + ε (z + hss) の差で加速し、界面の粗度 salt_ni の摩擦と、2 層の流れの限界 G² = 1 で抑えられる',
         'sf_c_t': '敷居(両側の高い方の地盤、堤防・海岸堤防の天端)より上の塩水だけが越える。'
                   '受け側には空き容量(水深 − 塩水層)までしか入らない',
         'sf_q': '流量 q', 'sf_sill': '敷居', 'sf_free': '空き容量',
-        'sf_foot': '内部波の慣性と、層の境界での混合(汽水)は表さない。くさびの先端は salt_ni・salt_alpha で動くので、観測で校正する。',
+        'sf_foot': '内部の段波・砕波と、層の境界での混合(汽水)は表さない。くさびの長さは salt_ni・salt_alpha で動くので、観測で校正する。',
         # 4. gwflow
         'gw_title': '地下の塩水 zone: 合計の流れに、塩水の浮力の項を足す',
         'gw_sub': '海岸の帯水層の 3 セル(陸 → 海)。淡水は海へ流れ、塩水は界面の傾きで陸へ押される',
@@ -147,7 +148,7 @@ T = {
         'us_b': '河口の塩水くさび', 'us_b_k': 'f_salt_surf = 1、f_salt_gw = 0\n+ 潮位 fn_tide、河川の流入。salt_ni・salt_alpha で校正',
         'us_c': '遡上・浸水した海水の行き先', 'us_c_k': 'f_salt_surf = 1\n地下へも入るなら f_salt_gw = 1\n排水機場で汲むなら\nf_salt_struct = 1',
         'us_d': '河床・地表からの地盤の塩水化', 'us_d_k': 'f_salt_surf = 1、f_salt_gw = 1\nf_salt_exch = 1(幅を見るなら 2 も)',
-        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '例題 estuary_barrage(位置の検定はない)',
+        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '例題 estuary_barrage・検定 saltwedge',
         'us_ex_c': '例題 coastal_salinity_recovery', 'us_ex_d': '例題 estuary_barrage・検定 salt',
         'us_foot': '海域マスク fn_sw と潮位 fn_tide は、どの用途でも海を塩水の境界にするのに使う。',
         # 11. ledger
@@ -191,6 +192,18 @@ T = {
         'td_n1': '振幅の対数と位相の遅れは、どちらも距離に比例し、傾きはどちらも k。観測井の振幅の比と時間の遅れから D を逆算できる(潮汐法)',
         'td_n2': '試算: D = 1 m²/s、M2 分潮(周期 12.42 時間)では 1/k = 119 m。振幅は 83 m 進むごとに半分になり、119 m 進むごとに 1.98 時間遅れる',
         'td_foot': '前提: 帯水層は一様で底は水平、振幅は飽和厚に比べて小さい(線形化)、海は鉛直な海岸の規定水頭。振幅が大きいと内陸の平均水位が上がり、砂浜の勾配や引き潮の浸出面があると応答が変わる。',
+        # 14. wedge
+        'we_title': '河口の塩水くさび: 川の流れと釣り合って止まった塩水',
+        'we_sub': '幅と水深が一様で底の平らな川、潮汐なし。淡水は塩水の上を海へ流れ、塩水は止まっている(縦を誇張)',
+        'we_a': '(a) 止まったくさびの釣り合い', 'we_b': '(b) 河口に残る淡水の厚さ', 'we_c': '(c) くさびの長さ',
+        'we_river': '川(幅あたりの流量 q)', 'we_sea': '海', 'we_fresh': '淡水', 'we_salt': '塩水(止まっている)', 'we_mouth': '河口',
+        'we_h1c': 'h1c', 'we_H': 'H', 'we_L': 'くさびの長さ L',
+        'we_f1': '界面の摩擦と水面の勾配(下流へ)', 'we_f2': '界面の傾き(上流へ)',
+        'we_q': '幅あたりの流量 q (m²/s)', 'we_yb': '厚さ (m)', 'we_yc': 'くさびの長さ (km)',
+        'we_depth': '水深 H = 4 m', 'we_out': '塩水は\n押し出される',
+        'we_n1': '河口では、2 層の流れが限界(合成フルード数 G² = 1)を通る。塩水が止まっていれば、河口の淡水の厚さは h1c = (q²/g′)^(1/3) で、沖の淡水の厚さによらない。h1c が水深を超える流れでは、塩水は川へ入れない。',
+        'we_n2': 'くさびの長さは、界面の摩擦と水面の勾配で決まる。流量が 2 倍になると 5 分の 1 から数十分の 1 に縮み、界面の粗度 n_i が小さいほど長い。',
+        'we_foot': 'g′ = ε g = 0.245 m/s²(海水と淡水)。(b)(c) は水深 4 m・河床の粗度 n = 0.025。潮汐が強く層の境が砕けて混ざる河口と、川底が海面より高くなる所の手前で止まるくさびには、そのままでは当てはまらない。',
     },
     'en': {
         'gh_title': 'Ghyben–Herzberg relation: the interface lies about 40 times deeper than the fresh head is high',
@@ -227,11 +240,11 @@ T = {
         'sf_sub': 'The salt layer hss at the bottom of the depth h is tracked. The momentum equations of the shallow-water flow are unchanged.',
         'sf_a': 'Carried by the flow', 'sf_b': 'Creeping along the bottom', 'sf_c': 'Sill and room on the receiving side',
         'sf_a_t': 'salt through an edge = discharge × upwind hss/h × α\nα = salt_alpha (1 = in proportion to concentration; the bottom layer follows the flow less, calibrate in 0.5–1)',
-        'sf_b_t': 'Even with a flat water surface, a tilted interface makes the salt creep downhill,\ndriven by the difference of Φs = (z + h) + ε (z + hss), Manning type (interface roughness salt_ni)',
+        'sf_b_t': 'A tilted interface makes the salt creep downhill, and as much fresh water returns the other way (the depth does not change).\nDriven by the difference of Φs = (z + h) + ε (z + hss), slowed by the interface roughness salt_ni, capped at the two-layer limit (G² = 1)',
         'sf_c_t': 'Only salt above the sill (the higher ground of the two sides, or the crest of a levee or seawall) crosses. '
                   'The receiving cell takes no more than its room (depth − salt layer).',
         'sf_q': 'discharge q', 'sf_sill': 'sill', 'sf_free': 'room',
-        'sf_foot': 'Inertia of internal waves and mixing at the interface (brackish water) are not represented. The wedge tip moves with salt_ni and salt_alpha, so calibrate against observations.',
+        'sf_foot': 'Internal bores, breaking and mixing at the interface (brackish water) are not represented. The length of a wedge depends on salt_ni and salt_alpha, so calibrate against observations.',
         'gw_title': 'Subsurface salt zone: a buoyancy term added to the total flow',
         'gw_sub': 'Three cells of a coastal aquifer (land → sea). Fresh water flows to the sea; salt water is pushed landward by the tilt of the interface.',
         'gw_land': 'land', 'gw_sea': 'sea',
@@ -303,7 +316,7 @@ T = {
         'us_b': 'Salt wedge in an estuary', 'us_b_k': 'f_salt_surf = 1, f_salt_gw = 0\n+ tide fn_tide, river inflow; calibrate salt_ni, salt_alpha',
         'us_c': 'Where run-up or flood seawater goes', 'us_c_k': 'f_salt_surf = 1\nf_salt_gw = 1 if it also\nenters the ground\nf_salt_struct = 1 if pumping\nstations drain it',
         'us_d': 'Ground salinized from beds and flooded land', 'us_d_k': 'f_salt_surf = 1, f_salt_gw = 1\nf_salt_exch = 1 (also 2 for the range)',
-        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'example estuary_barrage (no check of the position)',
+        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'example estuary_barrage, test saltwedge',
         'us_ex_c': 'example coastal_salinity_recovery', 'us_ex_d': 'example estuary_barrage, test salt',
         'us_foot': 'The sea mask fn_sw and the tide fn_tide make the sea a salt-water boundary in every use.',
         'lg_title': 'Salt ledger salt.csv: volumes of surface and subsurface salt water and cumulative exchanges',
@@ -346,6 +359,18 @@ T = {
         'td_n1': 'The logarithm of the amplitude and the phase lag are both proportional to distance, with the same slope k. D can be back-calculated from the amplitude ratio and the time lag at an observation well (the tidal method).',
         'td_n2': 'Estimate: with D = 1 m²/s and the M2 tide (period 12.42 h), 1/k = 119 m. The amplitude halves every 83 m and the tide arrives 1.98 h later every 119 m.',
         'td_foot': 'Assumptions: a uniform aquifer with a horizontal base, an amplitude small against the saturated thickness (linearised), and the sea as a prescribed head at a vertical coast. A large amplitude raises the mean water table inland, and a sloping beach or a seepage face at low tide changes the response.',
+        # 14. wedge
+        'we_title': 'Salt wedge in a river mouth: salt water arrested by the river flow',
+        'we_sub': 'Uniform width and depth, flat bed, no tide: fresh water flows to the sea over salt water at rest (vertical scale exaggerated).',
+        'we_a': '(a) Balance of an arrested wedge', 'we_b': '(b) Fresh water left at the mouth', 'we_c': '(c) Length of the wedge',
+        'we_river': 'river (discharge q per unit width)', 'we_sea': 'sea', 'we_fresh': 'fresh water', 'we_salt': 'salt water (at rest)', 'we_mouth': 'mouth',
+        'we_h1c': 'h1c', 'we_H': 'H', 'we_L': 'wedge length L',
+        'we_f1': 'interface friction and surface slope (seaward)', 'we_f2': 'slope of the interface (upstream)',
+        'we_q': 'discharge per unit width q (m²/s)', 'we_yb': 'thickness (m)', 'we_yc': 'wedge length (km)',
+        'we_depth': 'depth H = 4 m', 'we_out': 'salt water\npushed out',
+        'we_n1': 'At the mouth the two-layer flow passes through its critical state (composite Froude number G² = 1). With the salt water at rest, the fresh water left there is h1c = (q²/g′)^(1/3) thick, whatever its thickness offshore. Where h1c would exceed the depth, the salt water cannot enter the river.',
+        'we_n2': 'The length is set by the interface friction and the surface slope. Doubling the discharge shortens the wedge to between a fifth and a few hundredths of its length, and a smaller interface roughness n_i makes it longer.',
+        'we_foot': 'g′ = ε g = 0.245 m/s² (seawater and fresh water). (b) and (c): depth 4 m, bed roughness n = 0.025. Not directly applicable to mouths where a strong tide breaks up the interface and mixes the layers, nor to wedges stopped where the bed rises towards sea level.',
     },
 }
 
@@ -518,7 +543,7 @@ def build_column(lang):
 # ---------------------------------------------------------------- 3. surface layer
 def build_surface(lang):
     t = T[lang]
-    pad = 80 if lang == 'en' else 0
+    pad = 80 if lang == 'en' else 28
     fig, ax = canvas(660 + pad + (30 if lang == 'en' else 0), W)
     title(ax, t['sf_title'], t['sf_sub'])
     pw = 440
@@ -550,6 +575,7 @@ def build_surface(lang):
     line(ax, [(x, 250), (x + 360, 250)], BLUE, 1.3, z=5)
     line(ax, [(x, gy), (x + 360, gy)], GLINE, 2.0, z=5)
     arrow(ax, [(x + 60, gy - 22), (x + 320, gy - 14)], ORANGE, 2.2, size=12)
+    arrow(ax, [(x + 320, gy - 134), (x + 130, gy - 140)], BLUE, 2.2, size=12)
     block(ax, xs[1] + 20, 470, t['sf_b_t'], pw - 40, size=9.2)
     # C: sill
     x = xs[2] + 40
@@ -1197,11 +1223,93 @@ def build_tide(lang):
     return fig
 
 
+# ---------------------------------------------------------------- 14. arrested salt wedge (salt_models.md)
+def wedge_length(q, ni, H=4.0, n=0.025, gp=0.245, eps=0.025, m=4000):
+    """2 層の流れの理論のくさびの長さ (m): ε dh2/dx = (q/H)² [ni² h2^(−4/3) + n² H^(−4/3)] を h2 = 0 から H − h1c まで積分"""
+    import numpy as np
+    top = H - (q * q / gp) ** (1.0 / 3.0)
+    if top <= 0.0:
+        return 0.0
+    s_ = (np.arange(m) + 0.5) * top / m
+    return float(np.sum(eps * top / m / ((q / H) ** 2 * (ni ** 2 * s_ ** (-4.0 / 3.0) + n ** 2 * H ** (-4.0 / 3.0)))))
+
+
+def build_wedge(lang):
+    import numpy as np
+    t = T[lang]
+    fig, ax = canvas(830 if lang == 'ja' else 850, W)
+    title(ax, t['we_title'], t['we_sub'])
+    # (a) 模式図
+    text(ax, 48, 130, t['we_a'], 11.5, weight='bold')
+    x0, xm, x1 = 48, 660, 860                 # 上流端、河口、海の端
+    top, bed = 215, 470
+    box(ax, x0, top, x1 - x0, bed - top, FRESH, z=2)
+    tip, h1 = 236, 110
+    xs = np.linspace(0.0, 1.0, 60)
+    iface = [(tip + (xm - tip) * u, bed - (bed - top - h1) * u ** 0.45) for u in xs]
+    sea = [(xm + (x1 - xm) * u, top + h1 - (h1 - 26) * (1.0 - (1.0 - u) ** 2.2)) for u in xs]
+    poly(ax, iface + sea + [(x1, bed), (tip, bed)], SALT, z=3)
+    line(ax, iface + sea, SALT_D, 1.8, z=4)
+    line(ax, [(x0, top), (x1, top)], BLUE, 1.4, z=5)
+    line(ax, [(x0, bed), (x1, bed)], GLINE, 2.2, z=5)
+    line(ax, [(xm, top - 26), (xm, bed)], MUTED, 1.0, ls=(0, (4, 4)), z=6)
+    text(ax, xm, top - 30, t['we_mouth'], 9.5, color=MUTED, ha='center', va='bottom')
+    text(ax, x0, top - 14, t['we_river'], 9.5, color=BLUE, va='bottom')
+    text(ax, x1, top - 14, t['we_sea'], 9.5, color=MUTED, ha='right', va='bottom')
+    arrow(ax, [(x0 + 14, top + 60), (x0 + 104, top + 60)], BLUE, 2.4, size=13)
+    arrow(ax, [(xm - 172, top + 60), (xm - 62, top + 60)], BLUE, 2.4, size=13)
+    text(ax, x0 + 14, top + 32, t['we_fresh'], 9.5, color=BLUE, va='center')
+    text(ax, 430, bed - 28, t['we_salt'], 9.8, color='white', va='center')
+    dim(ax, xm - 14, top, top + h1, t['we_h1c'], ORANGE, 'left', 10.5)
+    dim(ax, x0 + 140, top, bed, t['we_H'], MUTED, 'left', 10.5)
+    arrow(ax, [(300, bed - 116), (400, bed - 150)], ORANGE, 1.8, size=10)
+    text(ax, 214, top + 26, t['we_f1'], 9.2, color=ORANGE, va='center')
+    line(ax, [(330, top + 40), (346, bed - 138)], ORANGE, 0.9)
+    arrow(ax, [(470, bed - 62), (380, bed - 62)], 'white', 1.8, size=10)
+    text(ax, 480, bed - 62, t['we_f2'], 8.8, color='white', va='center')
+    arrow(ax, [((tip + xm) / 2, bed + 26), (tip, bed + 26)], INK, 1.2, size=8)
+    arrow(ax, [((tip + xm) / 2, bed + 26), (xm, bed + 26)], INK, 1.2, size=8)
+    text(ax, (tip + xm) / 2, bed + 48, t['we_L'], 10, ha='center', va='center')
+    # (b) 河口の淡水の厚さ
+    q = np.linspace(0.3, 4.4, 260)
+    h1c = (q * q / 0.245) ** (1.0 / 3.0)
+    qc = 4.0 * np.sqrt(0.245 * 4.0)
+    text(ax, 930, 130, t['we_b'], 11.5, weight='bold')
+    b = plot_axes(fig, 990, 166, 460, 170)
+    b.axvspan(qc, 5.4, color='#efeeea', lw=0, zorder=0)
+    b.axhline(4.0, color=MUTED, lw=1.0, ls=(0, (4, 3)), zorder=2)
+    b.plot(q[q <= qc], h1c[q <= qc], color=BLUE, lw=2.0, zorder=4)
+    b.text(0.35, 4.12, t['we_depth'], fontsize=9, color=MUTED, va='bottom')
+    b.text(0.5 * (qc + 5.4), 2.0, t['we_out'], fontsize=8.6, color=MUTED, ha='center', va='center')
+    b.set_xlim(0.0, 5.4)
+    b.set_ylim(0.0, 5.0)
+    b.set_ylabel(t['we_yb'], fontsize=9.5)
+    # (c) くさびの長さ
+    text(ax, 930, 384, t['we_c'], 11.5, weight='bold')
+    c = plot_axes(fig, 990, 420, 460, 210)
+    c.axvspan(qc, 5.4, color='#efeeea', lw=0, zorder=0)
+    c.text(0.5 * (qc + 5.4), 1.0, t['we_out'], fontsize=8.6, color=MUTED, ha='center', va='center')
+    for i, (ni, col) in enumerate(((0.005, ORANGE), (0.010, BLUE), (0.025, GREEN))):
+        v = np.array([wedge_length(a, ni) / 1000.0 for a in q])
+        c.semilogy(q[v > 0.01], v[v > 0.01], color=col, lw=2.0)
+        yy = 0.16 * 0.42 ** i
+        c.plot([0.25, 0.62], [yy, yy], color=col, lw=2.0)
+        c.text(0.72, yy, '$n_i$ = %.3f' % ni, fontsize=9, color=INK, va='center')
+    c.set_xlim(0.0, 5.4)
+    c.set_ylim(0.01, 100.0)
+    c.set_yticks([0.01, 0.1, 1.0, 10.0, 100.0], ['0.01', '0.1', '1', '10', '100'])
+    c.set_xlabel(t['we_q'], fontsize=9.5)
+    c.set_ylabel(t['we_yc'], fontsize=9.5)
+    y = lines(ax, 48, 566, [t['we_n1'], t['we_n2']], 830, gap=8, size=9.4, bullet=True)
+    foot(ax, max(y + 14, 712), t['we_foot'])
+    return fig
+
+
 FIGS = [('salt_gh', build_gh), ('salt_column', build_column), ('salt_surface', build_surface),
         ('salt_gwflow', build_gwflow), ('salt_seabc', build_seabc), ('salt_exch', build_exch),
         ('salt_load', build_load), ('salt_struct', build_struct), ('salt_limits', build_limits),
         ('salt_uses', build_uses), ('salt_ledger', build_ledger), ('salt_sill', build_sill),
-        ('salt_tide', build_tide)]
+        ('salt_tide', build_tide), ('salt_wedge', build_wedge)]
 
 
 def draw(lang):

@@ -76,7 +76,7 @@ An overview of what has been compared.
 |---|---|---|
 | [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Flood from a dam failure (field), dam breaks in a bent channel and at a building, models of a city, a model of a road embankment, breaches of levees (models and field), a forest on a floodplain, tides travelling up a river (field) |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
-| [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
+| [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water, salt wedge in a river mouth | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour, through a forest and up a narrow valley, a dune eroded by a tsunami in a large flume, run-up of a tsunami on an island (field) |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
@@ -254,7 +254,9 @@ of a laboratory tank, where vertical flow matters. With the conductivity found f
 with field tests to within about 20 % some distance away from the well at the end of pumping (after 2 to 18 days). For the first one to
 several days it is too small. For the tide that travels from the sea to the cutoff wall of a subsurface dam, fitting one conductivity of the
 aquifer brings the amplitudes in three wells to within 10 %, but the lags come out about 2 hours too long. The leakage of the wall found from the
-tides is only 5 to 22 % of the published discharge.
+tides is only 5 to 22 % of the published discharge. The salt wedge that creeps from the sea under a river agrees with the theory of
+two-layer flow in the thickness of the fresh water at the mouth, and comes out about 1.5 cells too long. It has not been compared with
+observations.
 
 ### Compared with analytical solutions and theory
 
@@ -271,6 +273,7 @@ tides is only 5 to 22 % of the published discharge.
 | Pumping from wells, and infiltration reduced by frozen ground | Analytical values | Agree to the printed digits | [test/pump](../../test/pump/en/README.md)<br>[test/frost](../../test/frost/en/README.md) |
 | Drawdown around a pumped well | Solution of Theis (corrected for the thinning of the aquifer) | 0.97–1.02 times (drawdown of 2 cm or more). With cells of 80 m, 0.74–1.15 times from 3 hours to 1 day | [pumping_test](../../examples/pumping_test/en/README.md) |
 | Exchange of fresh and salt water, and a salt current stopped by walls | Analytical values of the end state and of each path | End state within 8.3e-16, balance of the amount of salt 5.2e-8 | [test/salt](../../test/salt/en/README.md)<br>[test/saltledger](../../test/saltledger/en/README.md) |
+| Salt wedge arrested by a river | Theory of two-layer flow (critical flow at the mouth, balance with the friction at the interface) | Fresh water at the mouth within 1 % (−6 % with the sea outside computed). Length 1.5–1.7 cells too long (21 % for 0.45 km). Salt water in still water advances at 80 % of the speed of the theory | [test/saltwedge](../../test/saltwedge/en/README.md) |
 | Salt water left behind an underground cutoff wall | Condition of salt water at rest | With `f_salt_sill = 1` it stops 0.001 m above the crest of the wall. With the default 0 it falls to 0.93 m below the crest | [test/gwsill](../../test/gwsill/en/README.md) |
 | Tide across a leaking cutoff wall, and flow through the wall | Periodic solution for a thin wall, exact steady solution, water balance | Landward amplitude within 0.52 %, lag within 0.019 h, steady water table within 0.0003 m. In the example, the ratio of the landward to the seaward amplitude is 0.997–1.001 times the solution | [test/gwwall](../../test/gwwall/en/README.md)<br>[subsurface_dam](../../examples/subsurface_dam/en/README.md) |
 
