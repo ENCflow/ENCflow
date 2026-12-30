@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "c7b9f07f95e7a17f9f4ac3a3f08b2ca1d75c40fa334b03280710e6cef520883f",
-      "target_sha256": "472589bfff1bb6a708883471a11a1086fb5266043f420d169da911b6e70413b1",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "e9935250aff759f9d503d604edbfa3eeb31f4b0293d2b6488d2ea739dd8a80c7",
+      "target_sha256": "57b351e5d8edba077e2d2d79bb5c101e741ae773d0546c23ce8f2497b13a6683",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/advection_dispersion.md",
@@ -2273,38 +2273,38 @@
     {
       "source": "examples/coastal_salinity_recovery/README.md",
       "target": "examples/coastal_salinity_recovery/en/README.md",
-      "source_sha256": "d2959785bc751afb57356988632409dc1375b54f3995ed9879963a6c3b03ffa9",
-      "target_sha256": "6b4a25aa542c7f439124bc540fa68bd20a2d8e01b4ac546c2f8b2f40d22009e6",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "6ae9e36bfb6280fb8ab7d68d65ef2ad0bb429e7c57d1d25e231e52d2a7c24c2a",
+      "target_sha256": "ed7b6f9b27ecba95d511e8faed623c8a274b4c4839dd221c0de911662790031f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/flood.png",
       "target": "examples/coastal_salinity_recovery/en/figs/flood.png",
-      "source_sha256": "56a082f6d77bcdb46a1af9909924f916f7578e98b2b65f8f07def721e2fa6e23",
-      "target_sha256": "99eccb0d45c419cbd8c29ec28a444921190f809f86e41f42507865c6d3f56b86",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "ca072327be858b682379cf51fd31d7ae6ea4506ef3f8a8d0f207bf1d3fd0b0a4",
+      "target_sha256": "c3dba7c1197e7b0e59edec246c4a64d3251f9ca85dc7a7bc4fdde61af6b89504",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/recovery.png",
       "target": "examples/coastal_salinity_recovery/en/figs/recovery.png",
-      "source_sha256": "63731583a168d779fe8b61cb8f3a5df0e8392938d53a83804c56df2872123bb9",
-      "target_sha256": "f8d8d7f1d27213206973f6dc563a50e4192971e988e34f2a60fceef210b3e7c5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "34379e2d8673274c2e7bf972a5bedce5b3708a4a8baa2aac2e47dfab121a8858",
+      "target_sha256": "7546042d862e2d44cdcf4e41029a0adc21373bcc8bf0bfad45ff9b6acdd2e8ed",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/section.png",
       "target": "examples/coastal_salinity_recovery/en/figs/section.png",
-      "source_sha256": "cb964261e2fc2368ba85a5d0cc32139e949224d17f1b31b820c69f622f6d094d",
-      "target_sha256": "fd2c7771056d7e79aa4bcd8ae411e904963d006b7e7baa24298def7d1a45d198",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "b4f6dd5657d0c7b175dedbc0932f65f085514134024b24193588cc9a0a9df50e",
+      "target_sha256": "17e18e035c638f693b8ff4eb9f13932cc621c05702a41e488a77c01d9dee6c4c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures drawn from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/coastal_salinity_recovery/figs/setup.png",
@@ -10148,11 +10148,11 @@
     {
       "source": "test/inflowadv/README.md",
       "target": "test/inflowadv/en/README.md",
-      "source_sha256": "17591778bbc5f16ef680800214023477adfdf503e096c3a47a51d9bfc52b24e9",
-      "target_sha256": "6d633459a018e4430af42a1fc449dd3b0ad6a58a3d5aced05f66bb2db7f2eac5",
+      "source_sha256": "30d072bc9959fd078dd27ec74afcef8492edd2b09b8d430ca45840c2572ad7c7",
+      "target_sha256": "65d4ab49cd0ad4cdd9a386a2a8ef37a655b1dedde0b12e1a6da186e225e0bc77",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/inflowadv/figs/result.webp",
