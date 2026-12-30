@@ -273,7 +273,7 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
 | base | Maximum v / difference from the closed form / integral ratio | 0.2289 m/s / 2.78 % (i = 90) / 1.0003 | — / 5 % / ±2 % |
 | base | Shift of the force peak and centroid / residual of the roller budget | +1 cell, +7.0 m / 0.00 % | > 0, 3 m / 1 % |
 | cur | Difference from the closed form / integral ratio / roller budget | 2.76 % / 1.0003 / 0.01 % | 5 % / ±2 % / 1 % |
-| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.72e-3 / 1.8e-7 | 1e-4 to 0.05 / 1e-6 |
+| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.71e-3 / 1.8e-7 | 1e-4 to 0.05 / 1e-6 |
 | diff | Integral ratio / peak reduction / spread | 0.9986 / 3.6 % / +5.5 % | ±2 % / 1 to 20 % / 2 % |
 | mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 3.3e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
 | rot, rotdiff | Water-level difference / v difference | 2.07e-6, 1.1e-13 m / 4.66e-5, 4.6e-13 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
