@@ -20,9 +20,14 @@ module m_saltwater
   !   だけを「追加」する(暗黙の淡水流束 = 合計 − 塩水 = K·b_f·∇η と
   !   なり 2 zone の式に厳密一致)。地表は SWE が合計を動かし、塩水層は
   !     (c) swflow_enc のスカラー移流フック(分担率 α)による輸送
-  !     (d) 底層重力流(Manning 型・駆動水頭 Φs = η + εζ の拡散型
-  !         1 方程式。摩擦支配の近似。方針 §0 の「SWE+1方程式拡散」の内側)。
-  !         各エッジの敷居(両セルの高い方の河床、堤防・海岸堤防の仮想壁の
+  !     (d) 底層の塩水の流れ(駆動水頭 Φs = η + εζ)。形は f_salt_current で選ぶ:
+  !         1 = 塩水層と淡水層の入れ替わりの流れ(局所慣性形。合成フルード数 G² <= 1 の上限を
+  !             必ず掛ける。海域マスクとの辺でも流れる。surf_exchange。§263)。辺の流量を状態に
+  !             持つので、方針 5(水平方向は SWE + 1 方程式の拡散まで)の例外にあたり、
+  !             docs/policy.md の条件の内側で使う
+  !         0 = 底層重力流(Manning 型の拡散型 1 方程式。摩擦支配の近似。海域マスクとの辺には
+  !             立たない。surf_gravity_current)
+  !         どちらも、各エッジの敷居(両セルの高い方の河床、堤防・海岸堤防の仮想壁の
   !         天端)より上の塩水だけが越える(§47.8)
   !   で動く((d) は交換流なので h には触れない)。
   !
@@ -34,10 +39,11 @@ module m_saltwater
   !  (1) 整合クランプ(乾燥・蒸発等による hss > h の解消)。hgs ≤ hg は
   !      ここでは課さない(側方流が先に動かした合計に対応する塩水を、直後の
   !      (3) が運ぶ前に消さないため。(3) の連続式の後のクランプが担う。§47.7)
-  !  (2) 地表の底層重力流(f_salt_surf=1): 適応サブサイクリング
+  !  (2) 地表の底層の塩水の流れ(f_salt_surf=1): 適応サブサイクリング
   !      (m_glacier の SIA と同じ「D_max の allreduce → 分割数」方式。
-  !       全ランク同一 = collective 安全・決定的)。流入の合計が受け側のセルの
-  !      空き容量 h − hss を超えないよう、セルごとに縮める(§146.5)
+  !       全ランク同一 = collective 安全・決定的。f_salt_current=1 は浅水流の時間刻みなら
+  !       ふつう分割なし)。流入の合計が受け側のセルの空き容量 h − hss を超えないよう、
+  !      セルごとに縮める(§146.5)
   !  (3) 地下の塩水 zone 側方流(f_salt_gw=1): 上記 (a)(b)。水頭 η と飽和の
   !      判定は層1の側方流の直前の写し(s%hgsnap・s%hsnap)で評価する = 合計と
   !      塩水 zone が同じ状態の流束になる(§47.7。別々の状態だと飽和の判定で
@@ -89,20 +95,25 @@ module m_saltwater
   !    クランプが保証する
   !  - この配分と即時入替規則の組では「満潮で塩水が入り干潮で淡水が出る」片方向の
   !    交換になり、河床直下の塩水化は上限側の評価になる(§47.5)
-  !  - 混合・連行なし(界面は鋭利のまま)。内部波の慣性なし
+  !  - 混合・連行なし(界面は鋭利のまま)。底層の塩水の流れは、f_salt_current=1 では慣性を持つが、
+  !    内部の段波や砕波は解かない(流量の上限で抑える)。0 では慣性なし
+  !  - 海域マスクに塩水が入る河口では、海のセルの見かけの水深(&list_tide の hsea0。既定 1 m)を、
+  !    河口の水深以上にする(浅いと、水深平均の流れが、その水深の分しか海へ出られない)。底層の塩水の
+  !    流れは、海の水位と陸側のセルの地盤だけを見るので、hsea0 によらない
   !
   ! 【初期値】salt_hss0(既存 h のうち塩水と見なす厚。min(h, 値))/
   !  salt_hgs0(塩水の追加投入 = hgs と hg の両方に加算)。分布はマップ
   !  (fn_salt_hss0 / fn_salt_hgs0)。restore 時は置かない(復元値が勝つ。
   !  2026-11-30 までは hgs0 を復元した hg に加算していた。§149.1)
   !
-  ! 【リスタート】hss・hgs はモデル私有ファイル saltwater.dat(RLE 2 面)。
-  !  restore 時に自ファイルが無ければ par_stop(契約5)
+  ! 【リスタート】hss・hgs はモデル私有ファイル saltwater.dat(RLE 2 面。f_salt_current=1 は、
+  !  覚えている底層の塩水の流れを末尾に足す)。restore 時に自ファイルが無ければ par_stop(契約5)
   !
   ! 【台帳 salt.csv(§146)】塩水の体積 (m3) の現在量(地表 = Σ hss·gv·wfrac·A、地下 = Σ hgs·A。
   !  海セルを除く)と、出入りの累積を記録間隔 dt_recrd ごとに書く。
   !    地表: 海からの流入・海への流出・開いた辺の出入り・水位規定セルへの流出(輸送
-  !          カーネルと水位規定セルの置き直しが記録場 s%hssx に積む)、構造物・吸い込みが
+  !          カーネルと水位規定セルの置き直しが記録場 s%hssx に積む。f_salt_current=1 の海からの
+  !          流入は、(2) の底層の流れの分も足す)、構造物・吸い込みが
   !          系外へ運んだ量(f_salt_struct >= 1 のとき boundary_h が積む)、(1) の整合クランプで消えた量
   !          (蒸発散・取水・ため池やダムの吸収、交換の配分が無効(f_salt_exch=0)のときの浸透、α < 1 の
   !          全層塩水のセルからの流出、薄い水の MUSCL の移流などで、水深が塩水層を下回った分 = lost_surf)
@@ -120,7 +131,7 @@ module m_saltwater
   !  地表の体積 = 初期 + 流入 − 流出 − 水位規定 − 浸透 + 湧出 − 構造物 − lost_surf、
   !  地下の体積 = 初期 + 浸透 − 湧出 + gvadj + 海から − 海へ − 揚水 − lost_gw が、丸めの
   !  範囲で成り立つ
-  !  (底層重力流と地下の塩水 zone 流束は陸のセルの間の交換で、合計を変えない)。累積は保存
+  !  (陸のセルの間の、底層の塩水の流れと地下の塩水 zone 流束は、合計を変えない)。累積は保存
   !  しない(再開すると 0 から。wq.csv と同じ)。ネスティングの帯の置換は数えない
   !
   ! 【構造物による転送 f_salt_struct(§146)】0(既定)= ポンプ・カルバート・分水・内部ソースの
@@ -130,17 +141,17 @@ module m_saltwater
   ! =====================================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, zbank_min
-  use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, wfr_of
+  use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, sect_vh, sect_h_of, sect_sig, wfr_of
   use m_swflow_enc, only : gv_edge, chn, chn_width_cap   ! 辺の通過率・河道幅のキャップ(重力流。§148.9)
   use m_swflow_enc, only : wall_closed                   ! 壁のある川を角でまたぐ陸どうしの、閉じた斜めの辺(§203)
   use m_gwflow_lateral, only : t_gwlat, t_latlayer, gwflow_lateral_geom_init, &
                                gwflow_lateral_geom_get, gwflow_lateral_layer1_get, gw_wall_factor, &
                                gwflow_lateral_open_get
   use m_fileio, only : fileio_read_matrix
-  use m_restart, only : restart_write_cell, restart_read_cell
+  use m_restart, only : restart_write_cell, restart_read_cell, restart_write_edge, restart_read_edge
   use m_sysdep_util, only : sysdep_mkdir
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_halo_cell, &
-                         par_gather_to, par_scatter_cell, par_allreduce_max, par_sum_rows
+                         par_gather_to, par_scatter_cell, par_allreduce_max, par_allreduce_sumi, par_sum_rows
   use m_util, only : es_out
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
@@ -176,6 +187,19 @@ module m_saltwater
     real, allocatable :: qb(:,:,:)   ! 同(バロクリニック成分。gw のみ)
     real, allocatable :: frc(:,:)    ! 底層重力流の受け側のセルごとの倍率(流入の合計が空き容量を
                                      !   超えるセルで 1 未満。一時作業領域。surf のみ。§146.5)
+    ! 底層の塩水の流れの、慣性を持つ形(f_salt_current = 1。surf_exchange。§263)。配列はこの形のときだけ確保する
+    integer :: fcur = 0              ! 地表の底層の塩水の流れの形(0 = 拡散型 surf_gravity_current、1 = surf_exchange)
+    real :: rni2 = 0.0               ! n_i²
+    real :: uxk(1:8) = 0.0           ! k 方向の辺の向きの単位ベクトル
+    real :: uyk(1:8) = 0.0
+    real :: wbx = 0.0, wby = 0.0     ! 塞がれた斜めの辺 1 本が、東西・南北の辺 1 本へ返す通過幅 (m)
+    real :: wbd = 0.0                ! 塞がれた縦・横の辺 1 本が、斜めの辺 1 本へ返す通過幅 (m)
+    real :: lam = 0.0                ! 格子の作用素の固有値の上界 (1/m2。分割数を決める)
+    logical :: moving = .false.      ! 覚えている流れ(s%salt_q・salt_cx・salt_cy)が 0 でないことがあるか(全ランク同一。
+                                     !   リスタートに保存する)
+    real, allocatable :: hsp(:,:)    ! 1 つ前の刻みの頭の塩水の厚さ (m。境の波を抑える項。状態。リスタートに保存する)
+    real, allocatable :: fsn(:,:)    ! 送り側のセルごとの倍率(流出の合計が持っている塩水を超えるセルで 1 未満。
+                                     !   一時作業領域)
     ! 台帳 salt.csv(§146)。行部分和(real64。体積 m3 の累積)
     !   1 = 海から地表へ、2 = 地表から海へ、3 = 開いた辺から内へ、4 = 開いた辺から外へ、
     !   5 = 水位規定セルへ(正味)、6 = 浸透の配分(地表 → 地下)、7 = 湧出の配分(地下 → 地表)、
@@ -194,6 +218,9 @@ module m_saltwater
   end type
 
   integer, parameter :: nled = 14    ! 台帳の累積の列数(t_salt の vrow)
+
+  ! 底層の塩水の流れ(f_salt_current = 1)で、層の境のセルごとの波を抑える項の係数(無次元。独自。試算で決めた。§263.13)
+  real, parameter :: exch_damp = 0.1
 
   ! 8近傍の規約(m_swflow_enc / m_gwflow_lateral と同一)
   integer, parameter :: din(1:8) = [ -1,  0,  1, -1,  1, -1,  0,  1]
@@ -222,13 +249,14 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   logical :: lat_active
   real :: sdmax(1), sum_ldr, dt_lim
   character(len=256) :: msg
-  integer :: f_salt_surf, f_salt_gw, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill
+  integer :: f_salt_surf, f_salt_gw, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill, f_salt_current
   real :: salt_rhof, salt_rhos, salt_alpha, salt_ni
   real :: salt_hss0, salt_hgs0, salt_eps, salt_eps_h, salt_diagratio
   character(len=1024) :: fn_salt_hss0, fn_salt_hgs0
   namelist /list_salt/ f_salt_surf, f_salt_gw, salt_rhof, salt_rhos, &
     salt_alpha, salt_ni, salt_hss0, fn_salt_hss0, salt_hgs0, fn_salt_hgs0, &
-    salt_eps, salt_eps_h, salt_diagratio, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill
+    salt_eps, salt_eps_h, salt_diagratio, salt_nsubmax, f_salt_exch, f_salt_struct, f_salt_sill, &
+    f_salt_current
 
   if (len_trim(p%fn_salt) == 0) return
 
@@ -261,6 +289,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
                             ! 1 = 底層から先に、2 = 混合比で。§146)
   f_salt_sill = 0           ! 地下の塩水 zone の、帯水層の底の段の敷居(0 = なし、1 = 高い方の底より
                             ! 下の塩水を辺に通さない。§154)
+  f_salt_current = 0        ! 地表の底層の塩水の流れの形(0 = 拡散型、1 = 慣性と合成フルード数の上限を持ち、
+                            ! 海域マスクとの辺でも流れる形。§263)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
   open(newunit=un, file=trim(p%fn_salt), status='old', action='read', iostat=ios)
@@ -315,6 +345,9 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   if (f_salt_sill == 1 .and. f_salt_gw == 0) then
     call par_stop("list_salt: f_salt_sill=1 requires f_salt_gw=1 (the groundwater salt zone)")
   end if
+  if (f_salt_current /= 0 .and. f_salt_current /= 1) then
+    call par_stop("list_salt: f_salt_current must be 0 or 1")
+  end if
   ! 計算しない層の初期値は止める(§196): f_salt_gw = 0 の salt_hgs0 は、塩水 zone を計算しないのに
   ! その分だけ地下水 hg を増やし、f_salt_surf = 0 の salt_hss0 は、流れに乗らない塩水層として水深に
   ! 残る(どちらも半分だけ効いて、黙って違う初期状態になる)
@@ -330,6 +363,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   sl%sw%epsr = (salt_rhos - salt_rhof) / salt_rhof
   sl%sw%rni = 0.0
   if (sl%sw%surf) sl%sw%rni = 1.0 / salt_ni
+  sl%sw%fcur = 0
+  if (sl%sw%surf) sl%sw%fcur = f_salt_current
   sl%sw%eps = salt_eps
   sl%sw%eps_h = salt_eps_h
   sl%sw%nsubmax = salt_nsubmax
@@ -361,6 +396,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   if (sl%sw%gw) call gwflow_lateral_open_get(lat, sl%sw%wlo)
   allocate(sl%sw%qs(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
   if (sl%sw%surf) allocate(sl%sw%frc(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
+  if (sl%sw%fcur == 1) call exchange_init(sl, g, s, salt_ni)
   if (sl%sw%gw) allocate(sl%sw%qb(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
 
   ! --- 状態の確保と初期値(海セル・無効セルには置かない) ---
@@ -456,7 +492,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   end if
 
   ! --- リスタート ---
-  if (p%f_state_restore > 0) call restore_state(p, g, s)
+  if (p%f_state_restore > 0) call restore_state(sl, p, g, s)
 
   ! --- 地表移流フックの有効化(swflow init より前に立てる契約) ---
   s%salt_active = sl%sw%surf
@@ -478,6 +514,10 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   sl%sw%initialized = .true.
   sl%enabled = .true.
   sl%initialized = .true.
+  if (sl%sw%fcur == 1) then
+    call par_info("saltwater: the surface salt layer flows with inertia and a composite-Froude limit, " &
+                  // "also in from sea cells (f_salt_current=1)")
+  end if
   if (f_salt_struct == 1) then
     call par_info("saltwater: structures and sinks carry the surface salt layer (f_salt_struct=1: bottom layer first)")
   else if (f_salt_struct == 2) then
@@ -489,6 +529,48 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
     call par_info("saltwater: surface-aquifer salt partition enabled (f_salt_exch=1)")
   end if
   call par_info("saltwater two-fluid (fresh/salt) layers enabled")
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 底層の塩水の流れの、慣性を持つ形(f_salt_current = 1)の係数と配列
+!   返す通過幅は width_back の規則。lam は、格子の作用素 (1/A) Σ_k wl_k/Δr_k (φ_c − φ_k) の固有値の上界
+!   (2/A) Σ_k W_k/Δr_k で、W_k には、幅を全部返されたときの値(縦・横の辺 = 面の全長、斜めの辺 = dx·dy/dr)を使う
+!----------------------------------------------------------------------
+subroutine exchange_init(sl, g, s, ni)
+  type(t_saltwater), intent(inout) :: sl
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real, intent(in) :: ni
+  integer :: k
+  real :: wn, sum_wr
+
+  sl%sw%rni2 = ni**2
+  do k = 1, 8
+    sl%sw%uxk(k) = din(k) * g%dx * sl%sw%rdr(k)
+    sl%sw%uyk(k) = djn(k) * g%dy * sl%sw%rdr(k)
+  end do
+  sl%sw%wbx = 0.5 * sl%sw%wl(1) * abs(sl%sw%uxk(1))
+  sl%sw%wby = 0.5 * sl%sw%wl(1) * abs(sl%sw%uyk(1))
+  sl%sw%wbd = 0.25 * max(g%dx * g%dy * sl%sw%rdr(1) - sl%sw%wl(1), 0.0)
+  if (sl%sw%wl(1) <= 0.0) sl%sw%wbd = 0.0        ! 斜めの配分が 0(salt_diagratio = 0)なら、斜めの辺は使わない
+  sum_wr = 0.0
+  do k = 1, 8
+    if (djn(k) == 0) then
+      wn = g%dy
+    else if (din(k) == 0) then
+      wn = g%dx
+    else
+      wn = g%dx * g%dy * sl%sw%rdr(k)
+    end if
+    sum_wr = sum_wr + wn * sl%sw%rdr(k)
+  end do
+  sl%sw%lam = 2.0 * sl%sw%ainv * sum_wr
+  allocate(s%salt_q(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+  allocate(s%salt_cx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  allocate(s%salt_cy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  allocate(sl%sw%fsn(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
+  allocate(sl%sw%hsp(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
 end subroutine
 
 
@@ -539,6 +621,7 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
   type(t_state), intent(inout) :: s
   integer, intent(in) :: it
   integer :: i, j
+  real :: hmx
   real(real64) :: acell
 
   if (.not. sl%enabled) return
@@ -562,17 +645,20 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
   if (sl%sw%exch) call infiltration_partition(sl, g, s)
 
   ! (1) 整合クランプ(乾燥・蒸発等が h を hss より下げた場合の解消)。消えた体積は台帳の
-  !     lost_surf に数える(§146)
-  !$omp parallel do schedule(static) private(i, j) &
+  !     lost_surf に数える(§146)。断面形 σ のあるセルでは、塩水の厚さは体積の柱状量なので、水の柱状量までに
+  !     する(f_salt_current = 1 のとき。0 は以前のまま水深まで。§263.14)
+  !$omp parallel do schedule(static) private(i, j, hmx) &
   !$omp   default(none) shared(dcp, g, s, sl, acell)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
-      if (s%hss(i,j) > s%h(i,j)) then
-        sl%sw%vrow(j,12) = sl%sw%vrow(j,12) + real(s%hss(i,j) - max(s%h(i,j), 0.0), real64) &
+      hmx = s%h(i,j)
+      if (sl%sw%fcur == 1) hmx = salt_column(s, i, j, hmx)
+      if (s%hss(i,j) > hmx) then
+        sl%sw%vrow(j,12) = sl%sw%vrow(j,12) + real(s%hss(i,j) - max(hmx, 0.0), real64) &
                            * real(s%gv(i,j), real64) * real(wfr_of(s, i, j), real64) * acell
-        s%hss(i,j) = max(s%h(i,j), 0.0)
+        s%hss(i,j) = max(hmx, 0.0)
       end if
     end do
   end do
@@ -586,9 +672,15 @@ subroutine m_saltwater_calc(sl, p, g, s, it)
     call par_halo_cell(s%hgs)
   end if
 
-  ! (2) 地表の底層重力流(適応サブサイクリング。hss のハロは
+  ! (2) 地表の底層の塩水の流れ(適応サブサイクリング。hss のハロは
   !     サブサイクルごとに内部で交換する)
-  if (sl%sw%surf) call surf_gravity_current(sl, g, s, p%dt)
+  if (sl%sw%surf) then
+    if (sl%sw%fcur == 1) then
+      call surf_exchange(sl, p, g, s, p%dt)
+    else
+      call surf_gravity_current(sl, g, s, p%dt)
+    end if
+  end if
 
   ! (3) 地下の塩水 zone 側方流+(4) 海側境界。側方流が走ったステップだけ、
   !     その実効刻みで(dt_gwflow > dt でも合計と同期する。§47.7)
@@ -869,6 +961,812 @@ subroutine surf_gravity_current(sl, g, s, dts)
     !$omp end parallel do
   end do
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 地表の底層の塩水の流れ(f_salt_current = 1。§263)
+!   塩水の層と淡水の層の、水深を変えない入れ替わりの流れ(塩水が進む分だけ、淡水が逆向きに戻る。h には触れない)。
+!   辺ごとに、通過幅 1 m あたりの流量 q (m2/s。塩水の進む向き)を覚えておき、時間刻みごとに進める(exchange_link):
+!     q' = [ q + g h2 (h1/H) Δt ΔΦs/Δr ] / [ 1 + g (h1/H) Δt n_i² |q| h2^(−7/3) ]
+!   h1・h2 = 辺の淡水・塩水の厚さ、H = 辺の水深(敷居より上)、Φs = (z + h) + ε(z + hss)。1 層の浅水流の局所慣性形
+!   (Bates et al. 2010)と同じ作り(陽的な駆動 + 半陰的な Manning 型の摩擦)を、2 層の入れ替わりの流れに当てたもので、
+!   慣性が小さければ surf_gravity_current と同じ流量 h2^(5/3) sqrt(ΔΦs/Δr)/n_i に近づく(導出は §263.4。独自の簡略化)
+!   - 上限: 合成フルード数 G² = u1²/(g'h1) + u2²/(g'h2) を 1 以下に抑える(g' = εg。2 層の流れの限界条件。
+!     Armi & Farmer 1986)。u1・u2 は、浅水流の平均の流速と q から求めた淡水・塩水の層の流速。川の流れの速い河口で、
+!     塩水の上に残る淡水の厚さを決める。流れが速くて(U² > g'H)限界の流れがなければ、塩水は入らない
+!   - 海域マスクとの辺: 海のセルを、陸側のセルの地盤まで全層が塩水の水とみなす(海のセルの z・h は見かけの水柱 hsea0 で、
+!     海底ではない)。出入りした塩水は台帳の in_sea・out_sea に数える。水のない海のセル(潮位を使わない計算)は塩水を
+!     持たない
+!   - 幅: 塞がれた隣の辺の通過幅を返す(width_back)。格子の軸に沿う川と 45 度の川では、両岸の間の幅の合計が川幅と
+!     同じになる
+!   - 向き: 摩擦と上限は、辺の向きの成分ではなく、流量のベクトルの大きさで掛ける(直角の成分は、両側のセルのベクトル
+!     salt_cx・salt_cy の平均に、その向きの駆動を足したもの)。上限に使う平均の流速は、流量のベクトルの向きの成分で、両側のセルの
+!     うち速い方(流れの幅が変わる所では、狭い側が限界の断面になる)。辺の向きだけで測ると、流れに斜めの辺で流速が小さく
+!     見え、塩水が入れないはずの速い流れでも残る。その瞬間の駆動の向きで測ると、水面の小さな横揺れで向きが振れて、
+!     上限が働きすぎる(§263.12)
+!   - 境の波: 摩擦の小さい止まった水で塩水が急に動き出すと、先端の後ろの境に、セルごとに上下する波が残る(局所慣性形に
+!     共通の性質。de Almeida et al. 2012)。塩水の厚さの増える速さに比例する圧力 c_d (Δr/c) ε ∂hss/∂t(c = sqrt(g'H)/2)を
+!     駆動に足して抑える(c_d = exch_damp。独自)。止まった形では ∂hss/∂t = 0 なので、くさびの長さは変わらない(§263.13)
+!   分割数は、層の境の波の速さ sqrt(g'h1h2/H) <= sqrt(g'H)/2 から決める(浅水流の時間刻みならふつう 1)。家屋の空隙率・
+!   河道幅の数え方は surf_gravity_current と同じ(§148.8・§148.9)
+!----------------------------------------------------------------------
+subroutine surf_exchange(sl, p, g, s, dts)
+  type(t_saltwater), intent(inout) :: sl
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real, intent(in) :: dts
+  integer :: i, j, k, in, jn, isub, nsub, jlo, jhi, jr1, jr2, jt
+  real :: hsmax, hwmax, rmax, amax(3), grav, dtsub, q, gq, qin, qout, dh, cap, f, vx, vy, dhg
+  logical :: scaled, gva, first
+  character(len=256) :: msg
+
+  ! --- 塩水の有無と分割数(全ランク同一) ---
+  !     amax(1) = 塩水の厚さの最大(海域マスクも数える)、(2) = 陸のセルの水深の最大、(3) = 家屋の空隙率・河道幅の
+  !     ときの、辺の倍率 ÷ セルの平面の率 の最大(乾いたセルを含む辺は数えない。§148.9)
+  gva = s%gv_gw .or. chn%have_width
+  hsmax = 0.0
+  hwmax = 0.0
+  rmax = 1.0
+  !$omp parallel do schedule(static) private(i, j, k, in, jn) reduction(max: hsmax, hwmax, rmax) &
+  !$omp   default(none) shared(dcp, g, s, sl, gva)
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      if (g%x(i,j) <= 0) cycle
+      hsmax = max(hsmax, s%hss(i,j))
+      if (g%sw(i,j) > 0) cycle
+      hwmax = max(hwmax, s%h(i,j))
+      if (gva .and. s%h(i,j) > sl%sw%eps) then
+        do k = 1, 8
+          in = i + din(k)
+          jn = j + djn(k)
+          if (g%x(in,jn) <= 0) cycle
+          if (g%sw(in,jn) > 0) cycle
+          if (s%h(in,jn) <= sl%sw%eps) cycle
+          rmax = max(rmax, gc_edge_fac(s, g, i, j, in, jn) / gc_plan_fac(s, i, j))
+        end do
+      end if
+    end do
+  end do
+  !$omp end parallel do
+  amax(:) = [ hsmax, hwmax, rmax ]
+  call par_allreduce_max(amax)
+  if (amax(1) <= sl%sw%eps) then
+    if (sl%sw%moving) then                 ! 塩水がなくなった: 覚えている流れを消す
+      s%salt_q(:,:,:) = 0.0
+      s%salt_cx(:,:) = 0.0
+      s%salt_cy(:,:) = 0.0
+      sl%sw%moving = .false.
+    end if
+    return
+  end if
+  first = .not. sl%sw%moving                 ! 1 つ前の刻みの塩水の厚さがまだない
+  sl%sw%moving = .true.
+  grav = p%gg
+  ! 安定条件: Δt sqrt(c² λ) <= 2(c² = g'H/4 = 層の境の波の速さの 2 乗の最大、λ = lam = 格子の作用素の固有値の上界)。
+  ! 上限(G² <= 1)のかかる流れの波の速さも c と同じ程度。海の水位が陸側の水位よりずっと高い海域マスクとの辺では c² が
+  ! g'H/2(H = 陸側の水深)まで、階段状の断面形では 0.45 g'H 程度まで大きくなりうるので、半分の 1 で分ける(c² で 4 倍の
+  ! 余裕になる)
+  nsub = max(1, ceiling(dts * sqrt(grav * sl%sw%epsr * 0.25 * amax(2) * sl%sw%lam * amax(3))))
+  if (nsub > sl%sw%nsubmax) then
+    write(msg,'(a,i8,a,i8,a)') "saltwater_surf: required subcycles ", nsub, &
+                               " exceed salt_nsubmax ", sl%sw%nsubmax, " (reduce dt or raise salt_nsubmax)"
+    call par_stop(trim(msg))
+  end if
+  dtsub = dts / nsub
+
+  ! 浅水流の線流量(上限に使う)。continuous はセルの線流量を自帯だけ更新するので、ここで交換する
+  call par_halo_cell(s%m)
+  call par_halo_cell(s%n)
+
+  jt = min(dcp%je + 1, dcp%jeh)
+  jlo = max(dcp%js - 1, dcp%jsh)
+  jhi = min(dcp%je + 2, dcp%jeh)
+  jr1 = max(dcp%js - 1, dcp%jsh)
+  jr2 = min(dcp%je + 1, dcp%jeh)
+
+  do isub = 1, nsub
+    call par_halo_cell(s%hss)
+    if (first) sl%sw%hsp(:,:) = s%hss(:,:)
+    first = .false.
+
+    ! --- ループ1: 辺の流量(行 js−1..je+2 のセルが持つ辺を、隣のランクと同じ入力から冗長に計算する。範囲は
+    !     surf_gravity_current と同じ。ただし行 je+2 の東西の辺は、使わず、直角の向きの勾配に要る行 je+3 もないので
+    !     飛ばす) ---
+    !$omp parallel do schedule(dynamic) private(i, j, k, q, gq) &
+    !$omp   default(none) shared(jlo, jhi, dcp, g, s, sl, grav, dtsub, gva)
+    do j = jlo, jhi
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        do k = 1, 4
+          if (k == 4 .and. j == dcp%je + 2) cycle
+          call exchange_link(sl, g, s, grav, dtsub, gva, i, j, k, q, gq)
+          s%salt_q(k, i+die(k), j+dje(k)) = q
+          sl%sw%qs(k, i+die(k), j+dje(k)) = gq
+        end do
+      end do
+    end do
+    !$omp end parallel do
+
+    ! --- 次の刻みのために、この刻みの頭の塩水の厚さを覚える(ハロも含む。上で交換した値なので、交換は要らない) ---
+    !$omp parallel do schedule(static) private(j) default(none) shared(dcp, s, sl)
+    do j = dcp%jsh, dcp%jeh
+      sl%sw%hsp(:,j) = s%hss(:,j)
+    end do
+    !$omp end parallel do
+
+    ! --- ループ1b: セルごとの上限。流入の合計は空き容量 h − hss まで(§146.5)、流出の合計は持っている塩水まで(乾燥判定の
+    !     厚さ eps の半分は残す)。辺ごとの上限(exchange_link)は 1 本ずつしか見ないので、合計が超えるセルでは、その向きの
+    !     流量を同じ倍率で縮める(frc = 流入の倍率、fsn = 流出の倍率)。行 js−1..je+1 のセルについて求める。縮めるのは
+    !     この刻みの流量 qs だけで、覚えている q は縮めない(縮めても結果はほとんど変わらず、隣のランクが同じ値を持つように、
+    !     刻みごとの交換が 1 回増える。§263.12) ---
+    scaled = .false.
+    !$omp parallel do schedule(static) private(i, j, k, gq, qin, qout, cap, dh, f) reduction(.or.: scaled) &
+    !$omp   default(none) shared(jr1, jr2, g, sl, s, gva, dtsub)
+    do j = jr1, jr2
+      do i = g%wx(1,j), g%wx(2,j)
+        sl%sw%frc(i,j) = 1.0
+        sl%sw%fsn(i,j) = 1.0
+        if (g%x(i,j) <= 0) cycle
+        if (g%sw(i,j) > 0) cycle
+        qin = 0.0
+        qout = 0.0
+        do k = 1, 8
+          gq = sign_e(k) * sl%sw%qs(ke(k), i+die(k), j+dje(k))        ! 出る向きを正
+          if (gq > 0.0) then
+            qout = qout + gq
+          else
+            qin = qin - gq
+          end if
+        end do
+        if (qin <= 0.0 .and. qout <= 0.0) cycle
+        f = dtsub * sl%sw%ainv
+        if (gva) f = f / gc_plan_fac(s, i, j)
+        cap = max(salt_column(s, i, j, s%h(i,j)) - s%hss(i,j), 0.0)
+        dh = qin * f
+        if (dh > cap) then
+          sl%sw%frc(i,j) = cap / dh
+          scaled = .true.
+        end if
+        cap = max(s%hss(i,j) - 0.5 * sl%sw%eps, 0.0)
+        dh = qout * f
+        if (dh > cap) then
+          sl%sw%fsn(i,j) = cap / dh
+          scaled = .true.
+        end if
+      end do
+    end do
+    !$omp end parallel do
+    if (scaled) then
+      !$omp parallel do schedule(static) private(i, j, k, in, jn, gq, f) &
+      !$omp   default(none) shared(dcp, jt, g, sl)
+      do j = dcp%js, jt
+        do i = g%wx(1,j), g%wx(2,j)
+          if (g%x(i,j) <= 0) cycle
+          do k = 1, 4
+            gq = sl%sw%qs(k, i+die(k), j+dje(k))
+            if (gq == 0.0) cycle
+            in = i + din(k)
+            jn = j + djn(k)
+            if (gq > 0.0) then
+              f = min(sl%sw%fsn(i,j), sl%sw%frc(in,jn))
+            else
+              f = min(sl%sw%fsn(in,jn), sl%sw%frc(i,j))
+            end if
+            if (f < 1.0) sl%sw%qs(k, i+die(k), j+dje(k)) = gq * f
+          end do
+        end do
+      end do
+      !$omp end parallel do
+    end if
+
+    ! --- ループ2a: セルの流量のベクトル(次の刻みの摩擦と上限に使う)。隣のセルの塩水の厚さで、辺が塞がれているかを
+    !     見るので、厚さを更新する(ループ2b)より前に、別のループで求める。同じループで更新すると、行の順序で結果が
+    !     変わり、並列の計算が逐次と合わない ---
+    !$omp parallel do schedule(static) private(i, j, vx, vy) &
+    !$omp   default(none) shared(dcp, g, s, sl)
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        if (g%sw(i,j) > 0) cycle
+        call exchange_vector(sl, g, s, i, j, vx, vy)
+        s%salt_cx(i,j) = vx
+        s%salt_cy(i,j) = vy
+      end do
+    end do
+    !$omp end parallel do
+
+    ! --- ループ2b: 連続式(h は変えない)と、海との出入りの台帳 ---
+    !$omp parallel do schedule(static) private(i, j, k, in, jn, gq, dhg) &
+    !$omp   default(none) shared(dcp, g, s, sl, gva, dtsub)
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        if (g%sw(i,j) > 0) cycle
+        dhg = 0.0
+        do k = 1, 8
+          gq = sign_e(k) * sl%sw%qs(ke(k), i+die(k), j+dje(k))
+          dhg = dhg + gq
+          if (gq /= 0.0) then
+            in = i + din(k)
+            jn = j + djn(k)
+            if (g%sw(in,jn) > 0) then
+              if (gq < 0.0) then
+                sl%sw%vrow(j,1) = sl%sw%vrow(j,1) - real(gq * dtsub, real64)
+              else
+                sl%sw%vrow(j,2) = sl%sw%vrow(j,2) + real(gq * dtsub, real64)
+              end if
+            end if
+          end if
+        end do
+        if (gva) then
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv / gc_plan_fac(s, i, j)
+        else
+          s%hss(i,j) = s%hss(i,j) - dhg * dtsub * sl%sw%ainv
+        end if
+      end do
+    end do
+    !$omp end parallel do
+
+    call par_halo_cell(s%salt_cx)
+    call par_halo_cell(s%salt_cy)
+  end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 1 本の辺の入れ替わりの流れを 1 刻み進める(surf_exchange のループ1。式と規則はその冒頭)
+!   辺はセル A = (i,j) から k の向きの隣 B = (in,jn) へ。流量は A から B への塩水を正とする。流れない辺では 0(覚えている
+!   流れも消える)
+!----------------------------------------------------------------------
+subroutine exchange_link(sl, g, s, grav, dts, gva, i, j, k, q, gq)
+  type(t_saltwater), intent(in) :: sl
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(in) :: grav, dts
+  logical, intent(in) :: gva           ! 家屋の空隙率か河道幅を使うか
+  integer, intent(in) :: i, j, k
+  real, intent(out) :: q               ! 通過幅 1 m あたりの流量 (m2/s。次の刻みへ覚えておく)
+  real, intent(out) :: gq              ! 辺の流量 (m3/s)
+  integer :: in, jn
+  integer :: ms                        ! 海域マスクの側(0 = なし、1 = A、2 = B)
+  real :: za, zb, ea, eb, ha, hb       ! 両側の地盤・水位・水深
+  real :: sa, sb                       ! 両側の塩水の厚さ(地盤から上面までの高さ)
+  real :: va, vb                       ! 両側の水の柱状量(断面形のないセルでは水深と同じ)
+  real :: fa, fb                       ! 両側の淡水の柱状量
+  real :: zsill, zt                    ! 敷居の標高、塩水の上面の標高(両側の高い方)
+  real :: hed, hs                      ! 辺の水深(敷居より上)、塩水の厚さ
+  real :: ah, a2, sg                   ! 辺の水・塩水の断面積(通過幅 1 m あたり)、層の境の幅の割合(断面形がなければ hed・hs・1)
+  real :: rf                           ! 淡水の断面積の割合 h1/H
+  real :: dp, qo, qt, qa, xm, ub, en, et, f, fr, wle, fgv, hup, dh, cap
+  real :: rh                           ! 塩水の厚さの増える速さの、両側の差 × 刻み (m)
+  logical :: sea_up, sea_dn
+
+  q = 0.0
+  gq = 0.0
+  in = i + din(k)
+  jn = j + djn(k)
+  if (g%x(in,jn) <= 0) return
+  ms = 0
+  if (g%sw(i,j) > 0) ms = 1
+  if (g%sw(in,jn) > 0) then
+    if (ms == 1) return
+    ms = 2
+  end if
+  if (ms == 0) then
+    if (s%hss(i,j) <= sl%sw%eps .and. s%hss(in,jn) <= sl%sw%eps) return
+  else if (ms == 1) then
+    if (s%h(i,j) <= sl%sw%eps) return
+  else
+    if (s%h(in,jn) <= sl%sw%eps) return
+  end if
+
+  ! --- 両側の層の厚さ(海のセルは、陸側のセルの地盤まで全層が塩水) ---
+  za = s%z(i,j)
+  zb = s%z(in,jn)
+  ea = za + s%h(i,j)
+  eb = zb + s%h(in,jn)
+  if (ms == 1) za = zb
+  if (ms == 2) zb = za
+  ha = max(ea - za, 0.0)
+  hb = max(eb - zb, 0.0)
+  sa = min(salt_height(s, i, j, s%hss(i,j)), ha)
+  sb = min(salt_height(s, in, jn, s%hss(in,jn)), hb)
+  if (ms == 1) sa = ha
+  if (ms == 2) sb = hb
+  if (sa <= sl%sw%eps .and. sb <= sl%sw%eps) return
+  if (wall_closed(i, j, in, jn)) return            ! 浅水流が閉じる辺は塩水も通さない(§203)
+  zsill = edge_sill(g, za, zb, i, j, in, jn)
+  hed = 0.5 * (ea + eb) - zsill
+  if (hed <= sl%sw%eps) return
+  va = salt_column(s, i, j, ha)
+  vb = salt_column(s, in, jn, hb)
+  fa = max(va - salt_column(s, i, j, sa), 0.0)
+  fb = max(vb - salt_column(s, in, jn, sb), 0.0)
+  ah = hed
+  if (allocated(s%sdep)) ah = 0.5 * (sect_vh(s, i, j, hed) + sect_vh(s, in, jn, hed))
+  rf = min(0.5 * (fa + fb) / ah, 1.0)
+  if (rf <= 0.0) return                            ! 両側とも全層が塩水: 入れ替わる淡水がない
+
+  ! --- 辺の塩水の厚さ: 両側の平均。送り側の、敷居より上の厚さまで。送り側は駆動の向きで決め、そこに敷居より上の塩水が
+  !     なければ、覚えている流れの向きで決める ---
+  dp = (ea + sl%sw%epsr * (za + sa)) - (eb + sl%sw%epsr * (zb + sb))
+  qo = s%salt_q(k, i+die(k), j+dje(k))
+  hs = min(0.5 * (sa + sb), salt_above(merge(sa, sb, dp > 0.0), merge(za, zb, dp > 0.0), zsill))
+  if (hs <= sl%sw%eps) then
+    if (qo == 0.0) return
+    hs = min(0.5 * (sa + sb), salt_above(merge(sa, sb, qo > 0.0), merge(za, zb, qo > 0.0), zsill))
+    if (hs <= sl%sw%eps) return
+  end if
+  !     断面形 σ のあるセルでは、層の断面積は川底の狭い分だけ厚さより小さい(浅水流の辺と同じく、両側の断面形の平均。§263.14)
+  a2 = hs
+  sg = 1.0
+  if (allocated(s%sdep)) then
+    a2 = 0.5 * (sect_vh(s, i, j, hs) + sect_vh(s, in, jn, hs))
+    sg = 0.5 * (sect_sig(s, i, j, hs) + sect_sig(s, in, jn, hs))
+  end if
+
+  ! --- 駆動と摩擦(摩擦の径深 = 断面積 ÷ 境の幅) ---
+  if (ms == 1) then
+    qt = -s%salt_cx(in,jn) * sl%sw%uyk(k) + s%salt_cy(in,jn) * sl%sw%uxk(k)
+  else if (ms == 2) then
+    qt = -s%salt_cx(i,j) * sl%sw%uyk(k) + s%salt_cy(i,j) * sl%sw%uxk(k)
+  else
+    qt = 0.5 * (-(s%salt_cx(i,j) + s%salt_cx(in,jn)) * sl%sw%uyk(k) + (s%salt_cy(i,j) + s%salt_cy(in,jn)) * sl%sw%uxk(k))
+  end if
+  zt = max(za + sa, zb + sb)
+  rh = 0.0                                         ! 海の側は変わらないとみなす
+  if (ms /= 1) rh = salt_height(s, i, j, s%hss(i,j)) - salt_height(s, i, j, sl%sw%hsp(i,j))
+  if (ms /= 2) rh = rh - (salt_height(s, in, jn, s%hss(in,jn)) - salt_height(s, in, jn, sl%sw%hsp(in,jn)))
+  f = grav * a2 * rf * dts
+  fr = a2**(7.0/3.0)
+  if (sg < 1.0) fr = fr / sg**(4.0/3.0)
+  fr = 1.0 / (1.0 + grav * rf * dts * sqrt(qo * qo + qt * qt) * sl%sw%rni2 / fr)
+  q = (qo + f * (dp * sl%sw%rdr(k) + exch_damp * sl%sw%epsr * rh / (0.5 * sqrt(grav * sl%sw%epsr * hed) * dts))) * fr
+  if (q == 0.0) return
+  qt = (qt - f * salt_head_tan(g, s, sl%sw%epsr, i, j, k, dp, zt)) * fr
+
+  ! --- 辺の倍率(家屋の空隙率 × 河道幅のキャップ。浅水流の辺と同じ) ---
+  fgv = 1.0
+  if (gva) fgv = gc_edge_fac(s, g, i, j, in, jn)
+  if (fgv <= 0.0) then
+    q = 0.0
+    return
+  end if
+
+  ! --- 上限(合成フルード数) ---
+  !     流れの向き (en, et)(en = 辺の向き、et = それに直角の向きの成分)は、1 刻み進めた流量のベクトル (q, qt) の向き
+  !     (qa を |q| 以上にするのは、小さい流量の 2 乗が 0 に丸められたときに、0 で割らないため)
+  qa = max(sqrt(q * q + qt * qt), abs(q))
+  en = q / qa
+  et = qt / qa
+  !     平均の流速のその向きの成分。辺を通る成分は、線流量 ÷(辺の断面積 × 辺の倍率)(敷居の上・細い河道では速くなる)。
+  !     辺に沿う成分は、セルの断面積で割る(深い所を辺に沿って流れる水は、浅い辺を通らない)。両側のうち速い方を使う(川幅の
+  !     変わる所・河口では、狭い側が限界の断面になる)。海域マスクとの辺では陸側のセルの値
+  ub = 0.0
+  if (ms /= 1) ub = mean_along(s%m(i,j), s%n(i,j), va)
+  if (ms /= 2) then
+    f = mean_along(s%m(in,jn), s%n(in,jn), vb)
+    if (abs(f) > abs(ub)) ub = f
+  end if
+  !     分担率 α < 1 では、塩水の層が平均の流れに遅れる分 (1 − α) U h2 が、入れ替わりの流れに加わる
+  fa = min(fa, ah)
+  fb = min(fb, ah)
+  f = grav * sl%sw%epsr / sg                       ! 層の境の幅が狭い断面では、同じ断面積の変化で境が大きく動く
+  cap = (1.0 - s%salt_alpha) * ub * a2
+  xm = exch_crit(f, ah, ub, 0.5 * (fa + fb)) + cap
+  if (qa > xm) then
+    xm = max(exch_crit_max(f, ah, ub, min(fa, fb), max(fa, fb)) + cap, 0.0)
+    if (qa > xm) q = q * (xm / qa)
+  end if
+
+  ! --- 通過幅 ---
+  wle = sl%sw%wl(k) + width_back(sl, g, s, i, j, k, ms, zt)
+  if (wle <= 0.0) then
+    q = 0.0
+    return
+  end if
+  gq = q * wle * fgv
+
+  ! --- 送り側の、敷居より上の塩水と、受け側の淡水の厚さまで(海のセルは減らない。海のセルには淡水がないので、陸から海へは
+  !     入れ替わらない。陸の塩水は、平均の流れに乗って海へ出る) ---
+  sea_up = (gq > 0.0 .and. ms == 1) .or. (gq < 0.0 .and. ms == 2)
+  sea_dn = (gq > 0.0 .and. ms == 2) .or. (gq < 0.0 .and. ms == 1)
+  if (sea_dn) then
+    q = 0.0
+    gq = 0.0
+    return
+  end if
+  if (.not. sea_up) then
+    dh = abs(gq) * dts * sl%sw%ainv
+    if (gq > 0.0) then
+      hup = salt_column(s, i, j, sa)
+      if (zsill > za) hup = max(hup - salt_column(s, i, j, zsill - za), 0.0)
+      if (gva) dh = dh / gc_plan_fac(s, i, j)
+    else
+      hup = salt_column(s, in, jn, sb)
+      if (zsill > zb) hup = max(hup - salt_column(s, in, jn, zsill - zb), 0.0)
+      if (gva) dh = dh / gc_plan_fac(s, in, jn)
+    end if
+    if (hup - dh <= sl%sw%eps) gq = gq * (max(hup - sl%sw%eps, 0.0) / max(dh, 1.0e-30))
+  end if
+  cap = merge(fb, fa, gq > 0.0)
+  dh = abs(gq) * dts * sl%sw%ainv
+  if (gva) then
+    if (gq > 0.0) then
+      dh = dh / gc_plan_fac(s, in, jn)
+    else
+      dh = dh / gc_plan_fac(s, i, j)
+    end if
+  end if
+  if (dh > cap) gq = gq * (cap / dh)
+  q = gq / (wle * fgv)
+contains
+  ! 線流量 (mx, my)・水の柱状量 hc のセルの流れの、塩水を動かす向きの成分 (m/s)
+  pure real function mean_along(mx, my, hc) result(u)
+    real, intent(in) :: mx, my, hc
+    u = ((mx * sl%sw%uxk(k) + my * sl%sw%uyk(k)) * en / ah &
+         + (my * sl%sw%uxk(k) - mx * sl%sw%uyk(k)) * et / max(hc, ah)) / fgv
+  end function
+end subroutine
+
+
+!----------------------------------------------------------------------
+! セルの入れ替わりの流れのベクトル (vx, vy) (m2/s): 8 本の辺の q が、辺の向きの成分になるベクトルを、通過幅の重みの
+! 最小二乗で求める。塞がれた辺(計算しないセル・塩水の届かない段や壁)と、流れのない海域マスクとの辺は数えない。
+! 残る辺が 1 つの向きだけなら(1 セル幅の川)、その向きのベクトル
+!----------------------------------------------------------------------
+subroutine exchange_vector(sl, g, s, i, j, vx, vy)
+  type(t_saltwater), intent(in) :: sl
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  real, intent(out) :: vx, vy
+  integer :: k, in, jn
+  real :: q, w, axx, axy, ayy, bx, by, det
+  logical :: moving
+
+  vx = 0.0
+  vy = 0.0
+  moving = .false.
+  do k = 1, 8
+    if (s%salt_q(ke(k), i+die(k), j+dje(k)) /= 0.0) moving = .true.
+  end do
+  if (.not. moving) return
+
+  axx = 0.0
+  axy = 0.0
+  ayy = 0.0
+  bx = 0.0
+  by = 0.0
+  do k = 1, 8
+    in = i + din(k)
+    jn = j + djn(k)
+    if (g%x(in,jn) <= 0) cycle
+    if (salt_blocked(g, s, i, j, in, jn, max(salt_top(g, s, sl%sw%eps, i, j), salt_top(g, s, sl%sw%eps, in, jn)))) cycle
+    w = sl%sw%wl(k)
+    q = sign_e(k) * s%salt_q(ke(k), i+die(k), j+dje(k))
+    if (q == 0.0 .and. g%sw(in,jn) > 0) cycle        ! 海への向きの入れ替わりは 0 に決めてあるので、流れの向きの手がかりにならない
+    axx = axx + w * sl%sw%uxk(k)**2
+    axy = axy + w * sl%sw%uxk(k) * sl%sw%uyk(k)
+    ayy = ayy + w * sl%sw%uyk(k)**2
+    bx = bx + w * q * sl%sw%uxk(k)
+    by = by + w * q * sl%sw%uyk(k)
+  end do
+  if (axx + ayy <= 0.0) return
+  det = axx * ayy - axy * axy
+  if (det > 1.0e-5 * (axx + ayy)**2) then
+    vx = (ayy * bx - axy * by) / det
+    vy = (axx * by - axy * bx) / det
+  else
+    vx = bx / (axx + ayy)
+    vy = by / (axx + ayy)
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 塞がれた隣の辺から、辺 (i,j)-k へ返す通過幅 (m)
+!   8 方向の通過幅は、周りが開いた平面で正しい配分なので、岸や壁に沿う所・狭い川では、塞がれた辺の分が足りない。浅水流の
+!   開口の振り替え(f_opening_dynamic。§18・§68.14)と同じ考えで、その分を、同じ向きに流す開いた辺へ返す:
+!     縦・横の辺: 両端のセルから横へ張り出す斜めの辺(4 本)のうち、塞がれた 1 本につき、その通過幅の横断成分の半分。
+!                 岸が辺に平行な側(同じ端のセルの、真横のセルとの間も塞がれている)だけ。真横が開いていれば、岸は
+!                 斜めに走っていて、塞がれた斜めの辺は流れに直角なので、足りない幅はない
+!     斜めの辺  : 両端のセルから側方の 2 セルへの縦・横の辺(4 本)のうち、塞がれた 1 本につき、自然の幅 dx·dy/dr
+!                 (セルの面積 ÷ 斜めの長さ)までの不足の 1/4
+!   両岸の間の幅の合計は、格子の軸に沿う川と 45 度の川では、幅のセル数によらず、川幅(セルの面積の合計 ÷ 長さ)に
+!   一致する。その間の向きの川では、岸が階段になる分だけ小さくなる(1 セル幅で 0.84〜0.85 倍、3 セル幅で
+!   0.94〜0.96 倍。§263.12)。
+!   海域マスクとの辺(ms = 1: A = (i,j) が海、2: B = (in,jn) が海)では、陸側のセルの辺だけを見て、2 倍に数える:
+!   前が開いた海なら、陸のセルから海への斜めの辺が残りの幅を受け持つので返さず、前が水路のように狭ければ
+!   (領域の端・両脇が陸)、上と同じだけ返す。
+!   塞がれているかは、この辺の塩水の上面 zt が、敷居を越えられるかで見る(salt_blocked)
+!----------------------------------------------------------------------
+pure real function width_back(sl, g, s, i, j, k, ms, zt) result(w)
+  type(t_saltwater), intent(in) :: sl
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, k, ms
+  real, intent(in) :: zt
+  integer :: in, jn, m, na, nb                    ! na・nb = A・B から出る辺のうち、塞がれた数
+  in = i + din(k)
+  jn = j + djn(k)
+  na = 0
+  nb = 0
+  if (k == 2) then
+    do m = i-1, i+1, 2
+      if (salt_blocked(g, s, i, j, m, j, zt)) then
+        if (salt_blocked(g, s, i, j, m, jn, zt)) na = na + 1
+      end if
+      if (salt_blocked(g, s, i, jn, m, jn, zt)) then
+        if (salt_blocked(g, s, i, jn, m, j, zt)) nb = nb + 1
+      end if
+    end do
+    w = sl%sw%wby
+  else if (k == 4) then
+    do m = j-1, j+1, 2
+      if (salt_blocked(g, s, i, j, i, m, zt)) then
+        if (salt_blocked(g, s, i, j, in, m, zt)) na = na + 1
+      end if
+      if (salt_blocked(g, s, in, j, in, m, zt)) then
+        if (salt_blocked(g, s, in, j, i, m, zt)) nb = nb + 1
+      end if
+    end do
+    w = sl%sw%wbx
+  else
+    if (salt_blocked(g, s, i, j, in, j, zt)) na = na + 1
+    if (salt_blocked(g, s, i, j, i, jn, zt)) na = na + 1
+    if (salt_blocked(g, s, in, jn, in, j, zt)) nb = nb + 1
+    if (salt_blocked(g, s, in, jn, i, jn, zt)) nb = nb + 1
+    w = sl%sw%wbd
+  end if
+  if (ms == 1) then
+    na = nb
+  else if (ms == 2) then
+    nb = na
+  end if
+  w = (na + nb) * w
+end function
+
+
+!----------------------------------------------------------------------
+! 上面の標高が zt の塩水が、セル (i,j) と隣の (in,jn) の間を通れないか(計算しないセルとの間、敷居が zt 以上の段・壁、
+! 浅水流が閉じる斜めの辺。海域マスクのセルは、陸側のセルの地盤まで開いた水とみなす)
+!----------------------------------------------------------------------
+pure logical function salt_blocked(g, s, i, j, in, jn, zt) result(res)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, in, jn
+  real, intent(in) :: zt
+  real :: za, zb
+  res = .true.
+  if (g%x(i,j) <= 0) return
+  if (g%x(in,jn) <= 0) return
+  if (g%sw(i,j) > 0 .and. g%sw(in,jn) > 0) then
+    res = .false.
+    return
+  end if
+  if (wall_closed(i, j, in, jn)) return
+  za = s%z(i,j)
+  zb = s%z(in,jn)
+  if (g%sw(i,j) > 0) za = zb
+  if (g%sw(in,jn) > 0) zb = za
+  res = edge_sill(g, za, zb, i, j, in, jn) >= zt
+end function
+
+
+!----------------------------------------------------------------------
+! セルの塩水の上面の標高 (m)。海域マスクのセルは水面(水がなければ塩水もない)
+!----------------------------------------------------------------------
+pure real function salt_top(g, s, eps, i, j) result(zt)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(in) :: eps
+  integer, intent(in) :: i, j
+  if (g%sw(i,j) <= 0) then
+    zt = s%z(i,j) + min(salt_height(s, i, j, s%hss(i,j)), s%h(i,j))
+  else if (s%h(i,j) > eps) then
+    zt = s%z(i,j) + s%h(i,j)
+  else
+    zt = -huge(1.0)
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 塩水の柱状量 hc (m)に対応する、地盤から塩水の上面までの高さ (m)と、その逆
+!   塩水の厚さ hss は体積の柱状量なので、断面形 σ のあるセル(河道。§26.2)では、塩水の上面の高さと違う(塩水は、
+!   断面の一番低い、狭い所から詰まる)。水位の差・敷居と比べるときは高さに、体積の上限と比べるときは柱状量に直す。
+!   断面形のないセルでは同じ値
+!----------------------------------------------------------------------
+pure real function salt_height(s, i, j, hc) result(hs)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  real, intent(in) :: hc
+  hs = hc
+  if (allocated(s%sdep)) hs = sect_h_of(s, i, j, hc)
+end function
+
+pure real function salt_column(s, i, j, hs) result(hc)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  real, intent(in) :: hs
+  hc = hs
+  if (allocated(s%sdep)) hc = sect_vh(s, i, j, hs)
+end function
+
+
+!----------------------------------------------------------------------
+! 敷居の標高 zsill より上にある塩水の厚さ (m)。hs・z は送り側の塩水の厚さと地盤
+!----------------------------------------------------------------------
+pure real function salt_above(hs, z, zsill) result(h)
+  real, intent(in) :: hs, z, zsill
+  h = hs
+  if (zsill > z) h = max(hs - (zsill - z), 0.0)
+end function
+
+
+!----------------------------------------------------------------------
+! 塩水の層の駆動水頭 Φs = (z + h) + ε(z + hss) (m)。海域マスクのセルは全層が塩水 = (1 + ε)×水位
+!----------------------------------------------------------------------
+pure real function salt_head(g, s, epsr, i, j) result(p)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(in) :: epsr
+  integer, intent(in) :: i, j
+  real :: e
+  e = s%z(i,j) + s%h(i,j)
+  if (g%sw(i,j) > 0) then
+    p = e * (1.0 + epsr)
+  else
+    p = e + epsr * (s%z(i,j) + min(salt_height(s, i, j, s%hss(i,j)), s%h(i,j)))
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 辺 (i,j)-k に直角の向き t = (−ny, nx)(n = 辺の向きの単位ベクトル)の、駆動水頭 Φs の勾配(無次元)
+!   縦・横の辺は両側の 4 つの隣のセルとの差の平均、斜めの辺はもう一方の対角線の 2 セルの差から求める。塩水の通れない所
+!   (岸・段・壁)の先のセルと、水のないセルは除く。dp = Φs(i,j) − Φs(in,jn)、zt = 辺の塩水の上面の標高
+!----------------------------------------------------------------------
+pure real function salt_head_tan(g, s, epsr, i, j, k, dp, zt) result(gt)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(in) :: epsr, dp, zt
+  integer, intent(in) :: i, j, k
+  integer :: in, jn, m, n, a, b
+  real :: dx, dy, dr, nx, ny, mx, my, dn, dm, det, gx, gy, sm, pm
+  logical :: ok1, ok2
+
+  gt = 0.0
+  dx = g%dx
+  dy = g%dy
+  in = i + din(k)
+  jn = j + djn(k)
+  if (k == 1 .or. k == 3) then
+    ok1 = seen(i, j, in, j) .or. seen(in, jn, in, j)
+    ok2 = seen(i, j, i, jn) .or. seen(in, jn, i, jn)
+    if (.not. (ok1 .or. ok2)) return
+    dr = sqrt(dx * dx + dy * dy)
+    nx = (in - i) * dx / dr
+    ny = (jn - j) * dy / dr
+    mx = (i - in) * dx / dr                       ! もう一方の対角線の向き((in,j) から (i,jn) へ)
+    my = (jn - j) * dy / dr
+    dn = -dp / dr
+    if (ok1 .and. ok2) then
+      dm = (salt_head(g, s, epsr, i, jn) - salt_head(g, s, epsr, in, j)) / dr
+    else                                          ! 片側だけ: 両端の平均との差の 2 倍
+      pm = 0.5 * (salt_head(g, s, epsr, i, j) + salt_head(g, s, epsr, in, jn))
+      if (ok1) then
+        dm = 2.0 * (pm - salt_head(g, s, epsr, in, j)) / dr
+      else
+        dm = 2.0 * (salt_head(g, s, epsr, i, jn) - pm) / dr
+      end if
+    end if
+    det = nx * my - ny * mx
+    gx = (dn * my - ny * dm) / det
+    gy = (nx * dm - mx * dn) / det
+    gt = -ny * gx + nx * gy
+  else
+    sm = 0.0
+    n = 0
+    if (k == 2) then                              ! 南北の辺: t = (−ny, 0)
+      do m = -1, 1, 2
+        do b = 0, 1
+          a = merge(j, jn, b == 0)
+          if (.not. seen(i, a, i+m, a)) cycle
+          sm = sm + m * (salt_head(g, s, epsr, i+m, a) - salt_head(g, s, epsr, i, a))
+          n = n + 1
+        end do
+      end do
+      if (n > 0) gt = -(jn - j) * sm / (n * dx)
+    else                                          ! 東西の辺: t = (0, nx)
+      do m = -1, 1, 2
+        do b = 0, 1
+          a = merge(i, in, b == 0)
+          if (.not. seen(a, j, a, j+m)) cycle
+          sm = sm + m * (salt_head(g, s, epsr, a, j+m) - salt_head(g, s, epsr, a, j))
+          n = n + 1
+        end do
+      end do
+      if (n > 0) gt = (in - i) * sm / (n * dy)
+    end if
+  end if
+contains
+  ! セル (ia,ja) から隣の (ib,jb) へ塩水が通れて、そこに水があるか(海域マスクとの間では、海の水位が陸の地盤より
+  ! 高いときだけ。低い間は、そこで落ちるだけで、つながった水ではない)
+  pure logical function seen(ia, ja, ib, jb) result(res)
+    integer, intent(in) :: ia, ja, ib, jb
+    res = .false.
+    if (g%x(ib,jb) <= 0) return
+    if (s%h(ib,jb) <= 0.0) return
+    if (g%sw(ib,jb) > 0 .and. g%sw(ia,ja) <= 0) then
+      if (s%z(ib,jb) + s%h(ib,jb) <= s%z(ia,ja)) return
+    else if (g%sw(ia,ja) > 0 .and. g%sw(ib,jb) <= 0) then
+      if (s%z(ia,ja) + s%h(ia,ja) <= s%z(ib,jb)) return
+    end if
+    res = .not. salt_blocked(g, s, ia, ja, ib, jb, zt)
+  end function
+end function
+
+
+!----------------------------------------------------------------------
+! 合成フルード数 G² = (U − x/h1)²/(g'h1) + (U + x/h2)²/(g'h2) が 1 になる入れ替わりの流量 x (m2/s。0 以上)
+!   gp = g'、h = 全水深、u = 平均の流速(塩水の進む向きを正)、h1 = 淡水の厚さ。限界の流れがなければ 0
+!----------------------------------------------------------------------
+pure real function exch_crit(gp, h, u, h1) result(x)
+  real, intent(in) :: gp, h, u, h1
+  real :: h2, a, b, c, d
+  x = 0.0
+  h2 = h - h1
+  if (h1 <= 1.0e-6 .or. h2 <= 1.0e-6) return
+  a = 1.0 / h1**3 + 1.0 / h2**3
+  b = u * (1.0 / h2**2 - 1.0 / h1**2)
+  c = u * u * (1.0 / h1 + 1.0 / h2) - gp
+  d = b * b - a * c
+  if (d < 0.0) return
+  x = max((-b + sqrt(d)) / a, 0.0)
+end function
+
+
+!----------------------------------------------------------------------
+! exch_crit の、淡水の厚さ h1 = lo〜hi での最大(12 等分して、最大のまわりを黄金分割で詰める)
+!   辺の淡水の厚さは、両側のセルの間のどれかで、流れが最も多く通れる値になるとみなす(限界の断面は、辺の中で選ばれる)
+!----------------------------------------------------------------------
+pure real function exch_crit_max(gp, h, u, lo, hi) result(xm)
+  real, intent(in) :: gp, h, u, lo, hi
+  integer, parameter :: m = 12
+  integer :: n, ib
+  real :: a, b, y1, y2, x1, x2, f1, f2, d, f
+  xm = 0.0
+  if (h <= 0.0) return
+  a = min(max(lo, 0.0), h)
+  b = min(max(hi, 0.0), h)
+  ib = 0
+  d = (b - a) / m
+  do n = 0, m
+    f = exch_crit(gp, h, u, a + d * n)
+    if (f > xm) then
+      xm = f
+      ib = n
+    end if
+  end do
+  if (d <= 0.0) return
+  y1 = a + d * max(ib - 1, 0)
+  y2 = a + d * min(ib + 1, m)
+  do n = 1, 12
+    x1 = y2 - 0.618034 * (y2 - y1)
+    x2 = y1 + 0.618034 * (y2 - y1)
+    f1 = exch_crit(gp, h, u, x1)
+    f2 = exch_crit(gp, h, u, x2)
+    if (f1 > f2) then
+      y2 = x2
+    else
+      y1 = x1
+    end if
+    xm = max(xm, f1, f2)
+  end do
+end function
 
 
 !----------------------------------------------------------------------
@@ -1441,9 +2339,14 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 内部状態の保存・復元(モデル私有ファイル saltwater.dat。契約5。§7)
-!   書き並び: hss, hgs(2 面 RLE。read も同順で更新すること)
+!   書き並び: hss, hgs(2 面 RLE。read も同順で更新すること)。底層の塩水の流れが慣性を持つ形
+!   (f_salt_current = 1)で、流れを覚えているときは、末尾に印(整数 1)と、覚えている流れ salt_q(エッジ)・
+!   salt_cx・salt_cy・hsp(セル)を追記する(§263)。拡散型と、塩水がまだないときのファイルは追記なしで、
+!   以前の版のファイルと同じ並びなので、save_version は変えない(印のないファイルは「覚えている流れなし」として
+!   読める。流木の集積 m_driftwood と同じ手順)
 !----------------------------------------------------------------------
-subroutine save_state(p, g, s)
+subroutine save_state(sl, p, g, s)
+  type(t_saltwater), intent(in) :: sl
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
@@ -1457,17 +2360,26 @@ subroutine save_state(p, g, s)
   ! 帯配列を窓形に集約しながら rank0 が RLE で書く(§83。読み並びは restore と対)
   call restart_write_cell(un, s%hss)
   call restart_write_cell(un, s%hgs)
+  if (sl%sw%moving) then
+    if (is_root) write(un) 1
+    call restart_write_edge(un, s%salt_q)
+    call restart_write_cell(un, s%salt_cx)
+    call restart_write_cell(un, s%salt_cy)
+    call restart_write_cell(un, sl%sw%hsp)
+  end if
   if (is_root) close(un)
 end subroutine
 
 
-subroutine restore_state(p, g, s)
+subroutine restore_state(sl, p, g, s)
+  type(t_saltwater), intent(inout) :: sl
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   character(:), allocatable :: fname
   logical :: found
-  integer :: un
+  integer :: un, ios
+  integer :: nmem(1)
   if (g%initialized) continue  ! 引数未使用の警告を抑制
 
   ! 版・格子・精度の検証は m_state(check_save_info)が済ませている
@@ -1481,6 +2393,26 @@ subroutine restore_state(p, g, s)
   if (is_root) open(newunit=un, file=fname, form='unformatted', status='old')
   call restart_read_cell(un, s%hss)
   call restart_read_cell(un, s%hgs)
+  ! 覚えている底層の塩水の流れ(f_salt_current = 1): 印は rank0 が読み、和で全ランクに共有する
+  ! (rank0 以外は 0 を持ち寄る)。印のないファイルは読めずに 0 になる
+  if (sl%sw%fcur == 1) then
+    nmem(1) = 0
+    if (is_root) then
+      read(un, iostat=ios) nmem(1)
+      if (ios /= 0) nmem(1) = 0
+    end if
+    call par_allreduce_sumi(nmem)
+    if (nmem(1) == 1) then
+      call restart_read_edge(un, s%salt_q)
+      call restart_read_cell(un, s%salt_cx)
+      call restart_read_cell(un, s%salt_cy)
+      call restart_read_cell(un, sl%sw%hsp)
+      sl%sw%moving = .true.
+    else
+      call par_info("saltwater: the save holds no flow of the surface salt layer (no surface salt water at that time, " &
+                    // "or saved with f_salt_current=0 or by an older version); the flow starts from rest")
+    end if
+  end if
   if (is_root) close(un)
 end subroutine
 
@@ -1494,11 +2426,13 @@ subroutine m_saltwater_dispose(sl, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   if (.not. sl%enabled) return
-  if (p%f_state_save > 0) call save_state(p, g, s)
+  if (p%f_state_save > 0) call save_state(sl, p, g, s)
   if (allocated(sl%sw%qs)) deallocate(sl%sw%qs)
   if (allocated(sl%sw%qb)) deallocate(sl%sw%qb)
   if (allocated(sl%sw%wlo)) deallocate(sl%sw%wlo)
   if (allocated(sl%sw%frc)) deallocate(sl%sw%frc)
+  if (allocated(sl%sw%fsn)) deallocate(sl%sw%fsn)
+  if (allocated(sl%sw%hsp)) deallocate(sl%sw%hsp)
   if (allocated(sl%sw%vrow)) deallocate(sl%sw%vrow)
   if (is_root .and. sl%sw%un /= 0) close(sl%sw%un)
   sl%sw%un = 0

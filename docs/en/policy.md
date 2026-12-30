@@ -237,6 +237,19 @@ conditions.
     and the transport velocity
   - (5) zero additional memory, CPU and communication when fn_wavefield is not specified, and
     bit-identical results with the existing references when disabled
+- **Inertia of the salt water flowing along the bed** (agreed 2026-12-29; the authoritative design
+  is docs/swi_plan.md and the record of the decision is §263): only for uses in which the movement
+  of the salt water along the bed of the surface water is the object of study, such as the salt
+  wedge in a river mouth, a local-inertia momentum equation with a discharge per cell edge as its
+  state is allowed for the surface salt layer of the two-layer model of fresh and salt water
+  (`fn_salt`). Conditions:
+  - (1) the salt water is a single layer with a sharp interface, with no mixing, no entrainment and
+    no continuous concentration
+  - (2) it does not act back on the flow as a whole (SWE)
+  - (3) the upper limit of the discharge (composite Froude number G² ≤ 1) is always applied, and no
+    attempt is made to resolve internal bores or breaking internal waves
+  - (4) zero additional memory, CPU and communication when fn_salt is not specified, and
+    bit-identical results with the existing references when disabled
 
 ### Exceptions to policy 6
 
@@ -291,4 +304,5 @@ conditions.
   2026-11-29 showing unfavourable results in the examples too (no cherry-picking) added to
   policy 13. 2026-12-20 policy 14 (write the documents as explanations that hold outside ENCflow)
   added, and the main text of policies 13 and 14 narrowed to their gist, with the rest moved to the
-  notes on the policies (the content of policy 13 unchanged).
+  notes on the policies (the content of policy 13 unchanged). 2026-12-29 the inertia of the salt
+  water flowing along the bed added to the exceptions to policy 5.

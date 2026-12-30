@@ -51,10 +51,15 @@ module m_nest
   ! 場の表(§3.8・§14): 親子の両方で有効な場だけを交換する。
   !   表面スカラー(水柱量。乾いたセルでは 0): hs, cq, hd, hbd, hss
   !   地下量(乾湿に無関係): hg, hg2, hgc
-  integer, parameter :: nfld_max = 8
-  integer, parameter :: f_hs = 1, f_cq = 2, f_hd = 3, f_hbd = 4, f_hss = 5, f_hg = 6, f_hg2 = 7, f_hgc = 8
-  character(len=3), parameter :: fld_name(nfld_max) = ["hs ", "cq ", "hd ", "hbd", "hss", "hg ", "hg2", "hgc"]
-  logical, parameter :: fld_surface(nfld_max) = [.true., .true., .true., .true., .true., .false., .false., .false.]
+  !   底層の塩水の流れ(f_salt_current = 1)のセルのベクトル(乾いたセルでは 0): scx, scy。辺の流量 salt_q は、
+  !   uv・mn と並べて辺の量の 3 つ目として渡す(nqe = 3。§263.15)
+  integer, parameter :: nfld_max = 10
+  integer, parameter :: f_hs = 1, f_cq = 2, f_hd = 3, f_hbd = 4, f_hss = 5, f_hg = 6, f_hg2 = 7, f_hgc = 8, &
+                        f_scx = 9, f_scy = 10
+  character(len=3), parameter :: fld_name(nfld_max) = ["hs ", "cq ", "hd ", "hbd", "hss", "hg ", "hg2", "hgc", &
+                                                       "scx", "scy"]
+  logical, parameter :: fld_surface(nfld_max) = [.true., .true., .true., .true., .true., .false., .false., .false., &
+                                                 .true., .true.]
 
   ! 8 近傍とエッジのスロット規約(m_swflow_enc と同一。§3.5)
   integer, parameter :: din(1:8) = [ -1,  0,  1, -1,  1, -1,  0,  1]
@@ -82,6 +87,7 @@ module m_nest
     integer :: ns = 0                 ! スポンジの幅(nest_bc = 4 のとき帯の内側。0 = なし)
     integer :: nfld = 0               ! 交換する追加場の数(場の表)
     integer :: fld(nfld_max) = 0      ! その id(f_*)
+    integer :: nqe = 2                ! 渡す辺の量の数(2 = uv・mn、3 = 底層の塩水の流れ salt_q も。§263.15)
     integer :: nphi = 0               ! 窓に非静水圧の φ を載せるか(0/1。子が NH 有効で帯があるとき。§16)
     integer :: nest_nh = 1            ! 帯の φ(1: 親の φ の Dirichlet 既知セル, 0: 帯 + 余白を静水圧。§16)
     ! 置換する親セルの範囲(子の内部に完全に含まれるブロック。setup が確定)
@@ -111,7 +117,7 @@ module m_nest
     ! 前後に nest_capture が写す)、wc/we = prolong が読む「サブステップ開始時刻」の
     ! 値(r_t = 1 または最初のサブステップでは wc0 の複写、以後は時間の線形補間。§3.4)
     real, allocatable :: wc(:,:,:)    ! セル量 (ncq, pi1-1:pi2+1, pj1-1:pj2+1)
-    real, allocatable :: we(:,:,:,:)  ! エッジ量 (1:2 = uv,mn, 1:4, pi1-2:pi2+1, pj1-2:pj2+1)
+    real, allocatable :: we(:,:,:,:)  ! エッジ量 (1:nqe = uv,mn,(salt_q), 1:4, pi1-2:pi2+1, pj1-2:pj2+1)
     real, allocatable :: wc0(:,:,:), wc1(:,:,:)
     real, allocatable :: we0(:,:,:,:), we1(:,:,:,:)
     real, allocatable :: wr(:,:,:)    ! 子→親の作業配列(1:8, 足元。nest_restrict が使う)
@@ -119,7 +125,7 @@ module m_nest
     integer :: jlo = 1, jhi = 0       ! 子の確保範囲を 1..nyc に切った行範囲
     integer :: ilo = 1, ihi = 0       ! 子の列の確保範囲(= 子の dcp%ish..ieh。§80)
     logical, allocatable :: inband(:,:)   ! 帯セルか (1:nxc, jlo:jhi)
-    real, allocatable :: ev(:,:,:,:)      ! 帯のエッジ量 (1:2, 1:4, 0:nxc, jlo-1:jhi)
+    real, allocatable :: ev(:,:,:,:)      ! 帯のエッジ量 (1:nqe, 1:4, 0:nxc, jlo-1:jhi)
   end type
 
   type t_nest
@@ -335,6 +341,9 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     ! 風上側 2 本目のエッジの c も読むので、帯は 4 が必要
     ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)は、内部のセルに接するリンクの流量を、1 つ外のリンクの流量
     ! からも作るので、流れが運ぶ物質があるときは、どの場合も 1 セル広げる
+    ! 底層の塩水の流れ(f_salt_current = 1。§263.15)は、水の流れが 1 ステップ進んだ後の水深・塩水の厚さで計算し、
+    ! 内部のセルに接する帯のセルの、出入りの合計(そのまた隣のセルまで)も使うので、さらに 2 セル広げる(底層の流れの
+    ! 分割が 1 回のとき。浅水流の時間刻みなら、ふつう 1 回)
     if (n%nest_bc == 3) then
       ! Flather 放射(§15): 帯なし。子の開いた辺(f_bc_* = 2)の外縁セルを外部データ付き
       ! 放射境界として登録し、prolong が各サブステップの開始時刻の親の値を書く。
@@ -359,8 +368,12 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
       sfl = opt%f_scalar_flux > 0 .and. (sc%sed_active .or. sc%wq_active .or. sc%salt_active .or. sc%dw_active &
                                          .or. sc%bd_active)
       if (sfl) nb_req = nb_req + 1
+      if (allocated(sc%salt_q)) nb_req = nb_req + 2
       if (n%nb == 0) then
         n%nb = nb_req
+      else if (n%nb < nb_req .and. allocated(sc%salt_q)) then
+        call par_stop(trim(tag)//": nest_nb = "//itoa(n%nb)//" is too narrow for f_salt_current = 1 (needs >= "// &
+                      itoa(nb_req)//"; 0 = auto)")
       else if (n%nb < nb_req .and. sfl) then
         call par_stop(trim(tag)//": nest_nb = "//itoa(n%nb)//" is too narrow for f_scalar_flux = 1 (needs >= "// &
                       itoa(nb_req)//"; 0 = auto)")
@@ -398,6 +411,9 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
       end do
       call par_info(trim(msg))
     end if
+    ! 辺の量: 親子とも底層の塩水の流れを覚えているなら、その流量も渡す(nest_bc = 1・3 は辺の量を渡さない)
+    n%nqe = 2
+    if (n%nest_bc /= 1 .and. n%nest_bc /= 3 .and. allocated(sp%salt_q) .and. allocated(sc%salt_q)) n%nqe = 3
     ! 非静水圧の帯の φ(§16): 子が NH 有効で帯があれば、窓に親の φ を 1 スカラー載せ、
     ! 帯のセルを子の射影の Dirichlet 既知セルにする(nest_nh = 0 なら帯 + 余白を静水圧)
     n%nphi = 0
@@ -442,7 +458,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     if (allocated(n%wc)) deallocate(n%wc)
     if (allocated(n%we)) deallocate(n%we)
     allocate(n%wc(ncq + n%nfld + n%nphi, n%pi1-1:n%pi2+1, n%pj1-1:n%pj2+1), source = 0.0)
-    allocate(n%we(2, 4, n%pi1-2:n%pi2+1, n%pj1-2:n%pj2+1), source = 0.0)
+    allocate(n%we(n%nqe, 4, n%pi1-2:n%pi2+1, n%pj1-2:n%pj2+1), source = 0.0)
     if (allocated(n%wc0)) deallocate(n%wc0, n%wc1, n%we0, n%we1)
     allocate(n%wc0, n%wc1, source = n%wc)
     allocate(n%we0, n%we1, source = n%we)
@@ -456,7 +472,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     if (allocated(n%inband)) deallocate(n%inband)
     if (allocated(n%ev)) deallocate(n%ev)
     allocate(n%inband(n%ilo:n%ihi, n%jlo:n%jhi))
-    allocate(n%ev(2, 4, n%ilo-1:n%ihi, n%jlo-1:n%jhi), source = 0.0)
+    allocate(n%ev(n%nqe, 4, n%ilo-1:n%ihi, n%jlo-1:n%jhi), source = 0.0)
     do j = n%jlo, n%jhi
       do i = n%ilo, n%ihi
         n%inband(i, j) = (i <= n%nb .or. i > gc%nx - n%nb .or. j <= n%nb .or. j > gc%ny - n%nb)
@@ -535,7 +551,7 @@ subroutine capture_one(n, s, wc, we)
   type(t_state), intent(in), target :: s
   real, intent(inout) :: wc(:, n%pi1-1:, n%pj1-1:)
   real, intent(inout) :: we(:, :, n%pi1-2:, n%pj1-2:)
-  integer :: i, j, f
+  integer :: i, j, f, k, ie, je
   real, pointer :: a(:,:)
   wc = 0.0
   ! 列は親の確保範囲 dcp%ish..ieh に収める(子の足場が親のマスク外へ張り出す
@@ -574,6 +590,20 @@ subroutine capture_one(n, s, wc, we)
   end if
   we = 0.0
   call m_swflow_enc_nest_export(n%pi1 - 2, n%pi2 + 1, n%pj1 - 2, n%pj2 + 1, we)
+  if (n%nqe > 2) then
+    ! 底層の塩水の流れの辺の流量(m_swflow_enc_nest_export と同じく、自帯のセルが持つスロットだけ)
+    do j = dcp%js, dcp%je
+      do k = 1, 4
+        je = j + dje(k)
+        if (je < n%pj1 - 2 .or. je > n%pj2 + 1) cycle
+        do i = dcp%ish, dcp%ieh
+          ie = i + die(k)
+          if (ie < n%pi1 - 2 .or. ie > n%pi2 + 1) cycle
+          we(3, k, ie, je) = s%salt_q(k, ie, je)
+        end do
+      end do
+    end do
+  end if
   if (nproc > 1) then
     call share(wc, size(wc))
     call share(we, size(we))
@@ -679,17 +709,18 @@ subroutine nest_prolong(nt, c, g, s, b, alpha)
           je = j + dje(k)
           if (ie < n%ilo - 1 .or. ie > n%ihi .or. je < n%jlo - 1 .or. je > n%jhi) cycle
           if (n%r == 1) then
-            n%ev(1:2, kk, ie, je) = n%we(1:2, kk, ie + n%i0 - 1, je + n%j0 - 1)
+            n%ev(:, kk, ie, je) = n%we(:, kk, ie + n%i0 - 1, je + n%j0 - 1)
           else
-            call interp_edge(n, kk, ie, je, n%ev(1:2, kk, ie, je))
+            call interp_edge(n, kk, ie, je, n%ev(:, kk, ie, je))
             ! 受け側の子セルが乾いていればゼロ(§3.5 規則 3)
             in = i + din(k)
             jn = j + djn(k)
             hc = s%h(i, j)
             hn = hc
             if (in >= n%ilo .and. in <= n%ihi .and. jn >= n%jlo .and. jn <= n%jhi) hn = s%h(in, jn)
-            if (min(hc, hn) < n%dd) n%ev(1:2, kk, ie, je) = 0.0
+            if (min(hc, hn) < n%dd) n%ev(:, kk, ie, je) = 0.0
           end if
+          if (n%nqe > 2) s%salt_q(kk, ie, je) = n%ev(3, kk, ie, je)     ! 底層の塩水の流れの辺の流量
         end do
       end do
     end do
@@ -1268,6 +1299,8 @@ function fld_ptr(s, id) result(a)
   case (f_hg);  a => s%hg
   case (f_hg2); a => s%hg2
   case (f_hgc); a => s%hgc
+  case (f_scx); a => s%salt_cx
+  case (f_scy); a => s%salt_cy
   case default
     call par_stop("nest: unknown field id "//itoa(id))
   end select
@@ -1285,6 +1318,7 @@ logical function fld_active(s, id)
   case (f_hg);  fld_active = s%gw_active .and. allocated(s%hg)
   case (f_hg2); fld_active = allocated(s%hg2)
   case (f_hgc); fld_active = allocated(s%hgc)
+  case (f_scx, f_scy); fld_active = allocated(s%salt_q)
   case default; fld_active = .false.
   end select
 end function
@@ -1298,7 +1332,7 @@ end function
 subroutine interp_edge(n, kk, ie, je, val)
   type(t_nest_grid), intent(in) :: n
   integer, intent(in) :: kk, ie, je
-  real, intent(out) :: val(2)
+  real, intent(out) :: val(:)          ! 辺の量(nqe 個)
   integer :: ic, jc, ia, ja, q
   real :: xm, ym, ox, oy, wx, wy
   ic = ie - die(kk)
@@ -1313,7 +1347,7 @@ subroutine interp_edge(n, kk, ie, je, val)
   ja = floor(ym - oy + 0.5)
   wx = xm - (real(ia) - 0.5 + ox)
   wy = ym - (real(ja) - 0.5 + oy)
-  do q = 1, 2
+  do q = 1, size(val)
     val(q) = (1.0 - wx) * (1.0 - wy) * pe(ia,   ja)   + wx * (1.0 - wy) * pe(ia+1, ja) + &
              (1.0 - wx) * wy         * pe(ia,   ja+1) + wx * wy         * pe(ia+1, ja+1)
   end do
