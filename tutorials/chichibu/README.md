@@ -16,6 +16,7 @@
 
 **目次**
 
+- [作業する場所へ移動する](#作業する場所へ移動する)
 - [データを眺める](#データを眺める)
 - [Step 1: 実地形データでの最小構成](#step-1-実地形データでの最小構成)
 - [Step 2: GeoTIFF 入出力と河道の表現](#step-2-geotiff-入出力と河道の表現)
@@ -24,6 +25,42 @@
 - [Step 5: 流域出口の境界条件](#step-5-流域出口の境界条件)
 - [Step 6: ParaView での 3D 可視化](#step-6-paraview-での-3d-可視化)
 - [おわりに](#おわりに)
+
+## 作業する場所へ移動する
+
+まず、このチュートリアルの場所へ移動し、`pwd` で場所を、`ls` で中身を確かめます。wave の続きで始めた
+ときは、まだ `tutorials/wave` にいるので、移動が必要です。
+
+```bash
+cd ~/ENCflow/tutorials/chichibu   # このチュートリアルの場所へ移動
+pwd                               # いまいる場所を表示 → .../ENCflow/tutorials/chichibu
+ls                                # data_chichibu と param_step1.txt 〜 param_step6.txt が見える
+```
+
+```text
+~/ENCflow/
+├── bin/                        ビルドした実行ファイル encflow がある
+├── test/
+│   └── chichibu/               名前は同じでも別の場所(開発用の回帰テスト)
+├── tutorials/
+│   ├── wave/                   チュートリアル 1 の場所
+│   └── chichibu/               ← いまここ。以降の作業は、すべてここで行う
+│       ├── data_chichibu/      地形などの入力データ
+│       ├── param_step1.txt     Step 1 のパラメータファイル(Step 6 まである)
+│       ├── Plot_step1.plt      結果を図にするスクリプト(ほかに 3 つある)
+│       ├── encflow             実行ファイルへのリンク(Step 1 で make で作る)
+│       └── result/             計算の結果(計算するとできる)
+└── utils/
+    └── out2vtk/                Step 6 で使う変換ツール
+```
+
+パラメータファイルに書くデータの置き場所も、**いまいる場所から見た場所**です。`param_step1.txt` の
+`dir_data = "data_chichibu"` は、「いまいる場所の中の `data_chichibu`」という意味です。別の場所で計算を
+始めると、データが見つからず、`cannot open text file data_chichibu/…` と表示されて止まります。そのときは、
+`pwd` と `ls` で場所を確かめ、上の `cd` からやり直してください。
+
+結果は、どの Step でも同じ `result/` に書き込まれ、同じ名前のファイルは上書きされます。前の結果を残して
+おきたいときは、次の計算の前に `mv result result_step1` のように名前を変えておきます。
 
 ## データを眺める
 
@@ -56,7 +93,9 @@
 wave と同じように、`make` で実行ファイルへのリンクを作り、`param_step1.txt` を実行します。
 
 ```bash
-make
+pwd                          # → .../ENCflow/tutorials/chichibu
+make                         # 実行ファイル encflow へのリンクを作る
+ls                           # encflow と param_step1.txt があることを確かめる
 ./encflow param_step1.txt
 ```
 
@@ -286,7 +325,15 @@ Step 1 の標高 `Chichibu_200m_filled` の値は、セルの中の平均的な�
 の「河床を整えた標高」にあります。河床を整える前と後で洪水がどう変わるかは、Step 3 で計測を置いてから
 比べます。
 
-実行すると、画面の数値は Step 1 から変わります。河道が低くなめらかになって、水が速く集まるように
+`param_step2.txt` で実行します。場所は Step 1 と同じです。
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls                           # encflow と param_step2.txt があることを確かめる
+./encflow param_step2.txt
+```
+
+画面の数値は Step 1 から変わります。河道が低くなめらかになって、水が速く集まるように
 なるためです。たとえば最大流速の V_max は、8〜10 m/s から 14〜15 m/s に上がります。結果のディレクトリ
 には、`H0001.tif` などの GeoTIFF が並びます。
 
@@ -361,7 +408,15 @@ GeoTIFF は経緯度の格子なので、実座標は x に東経、y に北緯�
   すると、`probes/probe0003.csv` の水深は、最大でも 1〜2 cm にしかなりません。**設定した位置を
   このようにマスクに重ねて、目で確かめる**のが、計測を置くときの基本です。
 
-実行すると、画面の数値は Step 2 とまったく同じです。計測やファイル出力は、計算そのものには影響
+`param_step3.txt` で実行します。
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls                           # encflow と param_step3.txt があることを確かめる
+./encflow param_step3.txt
+```
+
+画面の数値は Step 2 とまったく同じです。計測やファイル出力は、計算そのものには影響
 しないからです。結果には、測線の流量の時間変化 `fluxes/flux0001.csv` と、プローブの水深や流速の
 時間変化 `probes/probe0001.csv` などが加わります。
 
@@ -448,7 +503,13 @@ Step 1 で使った `Plot_step1.plt` は、1 つ目の引数で表示する量�
 取り除き、浸透能 `gw_infil_mmh = 5.0` で、地表の水を 1 時間に 5 mm の速さで地下へ移します。地下は、
 水を貯めるだけのバケツのようなモデルで、貯められる量 `gw_capacity` は、水深に直して 0.2 m です。
 
-実行すると、画面の水量の表示が 1 列から **3 列**に変わります。
+`param_step4.txt` で実行すると、画面の水量の表示が 1 列から **3 列**に変わります。
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls                           # encflow と param_step4.txt があることを確かめる
+./encflow param_step4.txt
+```
 
 ```
 time, progress, S_surf(m), S_grnd(m), S_total(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
@@ -498,7 +559,13 @@ Step 1 からそのままにしてきた、出口に溜まる水を解消しま�
 読み取り、その西隣のセル (239, 19) を加えて決めました。セル番号は 1 から数えるので、GIS で読んだ
 番号に 1 を足すのを忘れないでください。`stage_eta` には、水位を標高で指定します。ここでは 100 m で、
 2 つのセルの地盤の高さ 103.4 m と 113.1 m より低いので、届いた水はすぐに計算の外へ取り除かれます。
-水位を地盤より低くしたセルは、いつも空の「完全な排水口」になるのです。実行すると:
+水位を地盤より低くしたセルは、いつも空の「完全な排水口」になるのです。`param_step5.txt` で実行します。
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls                           # encflow と param_step5.txt があることを確かめる
+./encflow param_step5.txt
+```
 
 ```
 time, progress, S_surf(m), S_grnd(m), S_total(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
@@ -548,7 +615,10 @@ Windows・macOS・Linux で動き、インストールのしかたは[インス�
 アニメーションの元のデータです。
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls                           # encflow と param_step6.txt があることを確かめる
 ./encflow param_step6.txt
+ls result                    # 結果のディレクトリの中身を見る
 ```
 
 `result/` に、水深の `H0000.tif` 〜 `H0120.tif` などの GeoTIFF が並べば準備完了です。t = 0 から 2 分ごとに
@@ -560,9 +630,13 @@ ParaView は GeoTIFF の時系列を、そのままアニメーションとし�
 out2vtk で VTK 形式に変換します。
 
 ```bash
+pwd                                   # → .../ENCflow/tutorials/chichibu
 make -C ../../utils/out2vtk install   # 初回のみ: 変換ツールをビルド
 ../../bin/out2vtk param_step6.txt
 ```
+
+`..` は 1 つ外側のディレクトリなので、`../..` は 2 つ外側、つまり `ENCflow/` です。いまいる場所は
+動かさずに、`ENCflow/bin/` にある変換ツールを呼び出しています。
 
 out2vtk には、計算に使ったパラメータファイルをそのまま渡します。結果のディレクトリと格子の情報を、
 そこから読み取ります。`result/vtk/` に次のファイルができます。

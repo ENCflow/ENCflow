@@ -82,7 +82,8 @@ own computer without a network connection
 
 You can also try it without installing anything: a
 [Colab notebook](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/en/colab_quickstart.ipynb)
-runs entirely in the browser. Windows users new to Unix: see
+runs entirely in the browser. If you are a Windows user new to Unix, or
+want to start from what folders and "the place where you are" mean, see
 [Using ENCflow on Windows](docs/en/windows.md).
 
 The first example is nothing more than a mound of water collapsing and

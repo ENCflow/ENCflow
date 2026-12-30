@@ -38,6 +38,12 @@ ENCflow のインストールは「Fortran コンパイラを用意して `make 
 
 1.1〜1.4 を順に行うと、最初の例題が動くところまで進みます。
 
+コマンドは、**いまいる場所**(カレントディレクトリ)で働きます。同じコマンドでも、いる場所が違うと失敗します。
+そこで、`cd` で場所を移ったら、`pwd` でいまいる場所を、`ls` でそこにあるものを確かめながら進めます。
+ディレクトリの図の「← いまここ」が、そのときにいる場所です(図には、いま使うものだけを抜き出しています)。
+フォルダー(ディレクトリ)や場所の考えかたに慣れていない方には、Windows 以外の方にも、Windows での使い方の
+[②](windows.md#-ファイルには場所がある)と[④](windows.md#-いまいる場所を確かめながら動く)を先に読むことを勧めます。
+
 ### 1.1 必要なツールをインストールする
 
 使うのは、git(ENCflow のダウンロード)・gfortran(Fortran のコンパイラ)・make(ビルドの手順の実行)の 3 つです。
@@ -71,12 +77,28 @@ git と make は、Homebrew を入れるときに一緒に入る Xcode のコマ
 
 `git clone` は、GitHub で公開されているリポジトリ(ソースコード・例題・文書を含むプロジェクト一式)を手元の PC に
 クローン(コピー)するコマンドです。次のコマンドで、例題・検証ケースとその結果の図まで一式をまとめて取ります
-(取得は約 300 MB で、クローンした直後でディスクを約 710 MB 使います)。実行したディレクトリの中に `ENCflow`
-ディレクトリができます(ターミナルを開いた直後なら、ホームディレクトリの中です)。
+(取得は約 300 MB で、クローンした直後でディスクを約 710 MB 使います)。一式は、**いまいる場所の中に**、
+`ENCflow` ディレクトリとして入ります。先に、ホームディレクトリにいることを確かめてください。
 
 ```bash
+cd        # ホームディレクトリへ移動(どこにいても戻れます)
+pwd       # いまいる場所を表示 → /home/ユーザー名(macOS では /Users/ユーザー名)
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
+ls        # ENCflow ができていることを確かめる
 ```
+
+```text
+~/                       ← いまここ(ホームディレクトリ)
+└── ENCflow/             git clone でできた(リポジトリ)
+    ├── src/             ソースコード。1.3 でここへ移ってビルドする
+    ├── test/
+    │   └── wave/        最初の例題。1.4 でここへ移って動作を確かめる
+    └── tutorials/
+        └── wave/        チュートリアル 1
+```
+
+ホームディレクトリ以外に置きたいときは、先にそこへ `cd` で移動してから `git clone` を実行します。そのときは、
+以下の `~/ENCflow` を、置いた場所に読み替えてください。
 
 `--filter=blob:none` は「過去の版のファイルの中身は、使うときにだけ取りに行く」の指定です(付けないと
 過去の版の図まで取るので、取得が約 1 GB になります)。Git が古くて `unknown option` と表示される
@@ -92,6 +114,8 @@ git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
 
 ```bash
 cd ENCflow/src     # ソースコードのディレクトリへ移動
+pwd                # → .../ENCflow/src
+ls                 # Makefile と、名前が .f90 で終わるファイルが並ぶ
 make -j4 install   # ビルド → ../bin/encflow ができます
 ```
 
@@ -106,7 +130,9 @@ make -j4 install   # ビルド → ../bin/encflow ができます
 最初の例題を実行して、検証済みの結果と自動で比べます。
 
 ```bash
-cd ../test/wave    # 最初の例題のディレクトリへ移動
+cd ../test/wave    # 最初の例題のディレクトリへ移動(.. は 1 つ外側 = ENCflow)
+pwd                # → .../ENCflow/test/wave
+ls                 # Run.sh と param.txt が見える
 ./Run.sh           # 実行して検証済みの結果と自動比較
 ```
 
@@ -116,9 +142,23 @@ ENCflow は開発環境と同じ答えを、印字の全桁で出しています
 コンパイラ・OS・CPU では、数学関数の実装などの違いで最終桁が変わり、
 `FAIL` と表示されることがあります。そのときは
 [7章](#7-トラブルシューティング)の「回帰テストが PASS しない」を
-見てください。次は[チュートリアル](../tutorials/wave/README.md)へ
-(チュートリアルは結果の図化に gnuplot を使うので、先に
-[2章](#2-可視化ツールの準備gnuplotparaview)で入れておくとスムーズです)。
+見てください。
+
+ここまでで、ディレクトリは次のようになっています。
+
+```text
+~/ENCflow/
+├── bin/                 1.3 でできた。実行ファイル encflow が入っている
+├── src/                 1.3 でビルドした場所
+├── test/
+│   └── wave/            ← いまここ(計算の結果は、この中の result/ にある)
+└── tutorials/
+    └── wave/            次に進むチュートリアル 1
+```
+
+次は[チュートリアル](../tutorials/wave/README.md)へ。場所は `~/ENCflow/tutorials/wave` に移ります
+(同じ名前の `test/wave` とは別のディレクトリです)。チュートリアルは結果の図化に gnuplot を使うので、先に
+[2章](#2-可視化ツールの準備gnuplotparaview)で入れておくとスムーズです。
 
 ### 1.5 例題・検証ケースを後から足す
 
@@ -205,6 +245,20 @@ WSLg が有効なので、apt で入れた ParaView のウィンドウがその�
   前処理・後処理ユーティリティ群もまとめてビルドされます
   (最初は不要です)。
 
+```text
+~/ENCflow/
+├── make.inc             ビルドの設定(3.2)
+├── src/                 ソースコード。ここで make install する
+├── bin/
+│   └── encflow          ビルドした実行ファイル
+├── test/
+│   └── wave/            例題のディレクトリの例。ここで実行する
+│       ├── encflow      bin/encflow へのリンク
+│       ├── param.txt    入力(パラメータファイル)
+│       └── result/      計算の結果(実行するとできる)
+└── utils/               前処理・後処理のユーティリティ
+```
+
 ### 3.2 ビルド設定は make.inc 1枚
 
 コンパイラ・最適化・並列モードなどのビルド設定は、リポジトリ直下の
@@ -232,15 +286,34 @@ export OMP_NUM_THREADS=4    # 4スレッドに制限する例
 です。リポジトリの外でもかまいません。
 
 ```bash
-mkdir ~/mycase && cd ~/mycase
-ln -s ~/ENCflow/bin/encflow .     # リンクを張る(推奨)
+mkdir ~/mycase                    # 計算するディレクトリを作る(例)
+cd ~/mycase                       # そこへ移動
+pwd                               # → .../mycase
+ln -s ~/ENCflow/bin/encflow .     # リンクを張る(推奨。最後の . は「いまいる場所に」)
+ls                                # encflow と、自分で作った param.txt があることを確かめる
 ./encflow param.txt
+```
+
+```text
+~/
+├── ENCflow/
+│   ├── bin/
+│   │   └── encflow      実行ファイルの実体
+│   ├── test/            自分のファイルは作らない(examples/・tutorials/ も同じ)
+│   └── work/            リポジトリの中に置くなら、この中に作る(git が追跡しない)
+└── mycase/              ← いまここ(リポジトリの外に置く例)
+    ├── encflow          bin/encflow へのリンク
+    ├── param.txt        自分で作った入力
+    └── result/          計算の結果(実行するとできる)
 ```
 
 - 入出力はすべて実行したディレクトリが基準です(結果は `result/` に
   できます)。PATH を通したりシステムにインストールしたりする必要は
   ありません。例題ディレクトリの `make` も、このリンク張りを自動化
   しているだけです。
+- 自分の計算は、リポジトリの外か `work/` の中に、計算ごとにディレクトリを
+  分けて置きます。`test/` や `tutorials/` の中に作ると、もとからある
+  ファイルと区別が付かなくなります。
 - **リンク(推奨)**: 再ビルド(`make install`)すると自動的に新しい
   実行ファイルが使われます。
 - **コピー**: 計算に使った実行ファイルをその時点の版で固定したいとき
@@ -267,9 +340,12 @@ sudo apt install -y openmpi-bin libopenmpi-dev    # Ubuntu の例
 ビルドと実行:
 
 ```bash
-cd ENCflow/src
+cd ~/ENCflow/src
+pwd                         # → .../ENCflow/src
 make MODE=mpi install       # → ../bin/encflow_mpi
 cd ../test/wave
+pwd                         # → .../ENCflow/test/wave
+ls                          # Run_MPI.sh と param.txt が見える
 ./Run_MPI.sh 2              # 2ランクで実行して検証結果と自動比較
 ```
 
@@ -367,6 +443,12 @@ LTO とアーカイバの対応関係など)は [developer.md](developer.md) の
 §1〜§3 を参照してください。
 
 ## 7. トラブルシューティング
+
+**`No such file or directory` や `No targets specified and no makefile found` と表示される**
+ほとんどは、いる場所が違うだけです。いまいる場所に、そのファイルがありません。`pwd` でいまいる場所を、`ls` で
+そこにあるものを確かめ、`cd ~/ENCflow/test/wave` のように `~` から書いて移動してから、やり直してください
+([Windows での使い方の「ない」と言われたら](windows.md#ないと言われたら場所を確かめる))。場所は合っていて
+`./encflow` だけがないときは、そこで `make` を実行するとリンクが張られます([3.1](#31-どこに何ができるか))。
 
 **`gfortran: command not found`**
 コンパイラが未インストールです。[1.1](#11-必要なツールをインストールする)のコマンドで
@@ -485,7 +567,13 @@ ULP=1 SKIPCOLS=4 ./Run.sh
 
 ENCflow は GitHub の main ブランチで随時更新し、節目ごとに版番号の付いたリリース(v3.0.0 など)を出して
 います。[1章](#1-5分で動かす)の手順で取得したのは、取得した時点の main の版です。この章のコマンドは、どれも
-リポジトリの直下(クローンしてできた `ENCflow/`)で実行します(いまいる場所は `pwd` で確かめられます)。
+リポジトリの直下(クローンしてできた `ENCflow/`)で実行します。先にそこへ移動して、場所を確かめてください:
+
+```bash
+cd ~/ENCflow    # リポジトリの直下へ移動
+pwd             # → .../ENCflow
+ls              # get.sh・make.inc・src などが見える
+```
 
 ZIP でダウンロードした場合は git で更新できないので、新しい版を取り直して自分のファイルを移してください
 (1章の手順でクローンし直すと、以後はこの章の手順で更新できます)。
@@ -554,12 +642,19 @@ git log --oneline -20 HEAD..origin/main      # 新しい変更の題名(新し�
 
 ```bash
 cd ..                                                                       # 一つ上(ENCflow/ のある場所)へ移る
+pwd                                                                         # → /home/ユーザー名(ホームディレクトリに取った場合)
 mv ENCflow ENCflow-$(git -C ENCflow log -1 --format=%cd-%h --date=short)    # 日付と識別子の付いた名前に変える
 ls                                                                          # 例: ENCflow-2026-12-14-ab930b0 ができている
 ```
 
 続けて同じ場所で、[1章](#1-5分で動かす)の手順(`git clone` から動作確認まで)を実行すると、新しい版が
-`ENCflow/` にできます。
+`ENCflow/` にできます。2 つの版が、次のように並びます。
+
+```text
+~/                                   ← いまここ
+├── ENCflow-2026-12-14-ab930b0/      残した版(名前を変えたもの)
+└── ENCflow/                         新しい版(git clone でできる)
+```
 
 残したディレクトリの例題・検証ケースの `encflow` は、そのディレクトリの中の実行ファイルを指したままなので、
 そこで実行すれば前の版で計算できます。一方、リポジトリの外で計算しているケースの `encflow` が
@@ -600,6 +695,8 @@ ln -sf ~/ENCflow-2026-12-14-ab930b0/bin/encflow .    # 前の版の実行ファ�
 make -C src clean      # src/ の前の版の中間ファイルを消す(bin/ と計算結果には触れない)
 make -C src install    # 新しい版で作り直す → bin/encflow
 cd test/wave           # 最初の例題のディレクトリへ移動
+pwd                    # → .../ENCflow/test/wave
+ls                     # Run.sh と param.txt が見える
 ./Run.sh               # 実行して検証済みの結果と自動比較(=== regression test PASS === で完了)
 ```
 
