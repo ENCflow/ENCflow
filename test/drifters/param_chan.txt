@@ -1,0 +1,95 @@
+!======================================================================
+! drifters / chan: まっすぐな水路の一様流で、区域に着く時刻の分布
+!   水深 2 m・流速 1 m/s の水路の 1 列に置き、500 m 下流の区域に着く時刻の分布を、1 次元の移流拡散の「初めて着く時刻」の
+!   解析解と比べる。動き出す条件(時刻・流速・浮くこと)も、群を分けて確かめる。南の端に、セルより細い幅 2 m の水路を並べて、
+!   同じ解析解と比べる
+!======================================================================
+&list_sysparam
+  dt = 0.5
+  tt = 1600
+  dt_disp = 400
+  dt_file = 400
+  dt_recrd = 10
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_enc = '-'
+  fn_drifters = '-'
+  dir_data = 'data_drifters'
+  dir_result = 'result_chan'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 240
+  ny = 10                   ! 行 1〜8 = 広い水路、行 9 = 計算しない、行 10 = 細い水路
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_chan.txt'       ! 東へ 3.57e-4 の勾配(make_drifters.py)
+  f_masktype = 1
+  fn_mask = 'mask_chan.txt'
+  fn_rw = 'rw_chan.txt'     ! 行 10 = 河道のセル
+  rn0 = 0.03
+/
+
+&list_channel
+  fn_width = 'width_chan.txt' ! 行 10 の河道幅 2 m(セルは 5 m)
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 2.0
+  u0 = 1.0
+/
+
+&list_bound_inflow          ! 等流の流量(2 m2/s × 幅 40 m・2 m)を西の端から入れる
+  fn_inflow_cell(1) = 'in1_chan.txt'
+  fn_inflow_cell(2) = 'in2_chan.txt'
+  inflow_val(:,1,1) = 0, 80.0
+  inflow_val(:,1,2) = 0, 4.0
+/
+
+&list_bound_stage           ! 東の端の列の水位(等流の水深 2 m になる標高)
+  fn_stage_cell(1) = 'out_chan.txt'
+  stage_eta(1) = 1.573188
+/
+
+&list_drifters
+  fn_dfzone = 'zone_chan.txt' ! 区域 1 = 出発点の 500 m 下流の 4 列、区域 2 = 700〜800 m 下流、区域 3 = 出発点の列
+  fn_dfn(1) = 'n_chan.txt'    ! 1: 区域 1 に着いたら終わり
+  df_draft(1) = 1.0
+  df_absorb(1) = 1
+  fn_dfn(2) = 'n_chan.txt'    ! 2: 着いても終わらない(東の端の、水位を与えたセルから領域の外へ出る)
+  df_draft(2) = 1.0
+  fn_dfn(3) = 'n_chan.txt'    ! 3: 200 秒後に動き出す
+  df_draft(3) = 1.0
+  df_absorb(3) = 1
+  df_tstart(3) = 200.0
+  fn_dfn(4) = 'n_chan.txt'    ! 4: 流速が 0.5 m/s 以上のとき動き出す(はじめから動く)
+  df_draft(4) = 1.0
+  df_absorb(4) = 1
+  df_vstart(4) = 0.5
+  fn_dfn(5) = 'n_chan.txt'    ! 5: 流速が 1.5 m/s 以上のとき動き出す(動かない)
+  df_draft(5) = 1.0
+  df_vstart(5) = 1.5
+  fn_dfn(6) = 'n_chan.txt'    ! 6: 喫水 2.5 m(水深 2 m では浮かない)
+  df_draft(6) = 2.5
+  fn_dfn(7) = 'n2_chan.txt'   ! 7: 細い水路で、区域 1 に着いたら終わり
+  df_draft(7) = 1.0
+  df_absorb(7) = 1
+  fn_dfn(8) = 'n2_chan.txt'   ! 8: 細い水路で、1500 秒後に動き出す(計算の終わりに、まだ流れている)
+  df_draft(8) = 1.0
+  df_tstart(8) = 1500.0
+  fn_dfn(9) = 'n_chan.txt'    ! 9: 着いたら終わりの区域 3 の中から出る(はじめから、着いたと数える)
+  df_draft(9) = 1.0
+  df_absorb(9) = 3
+  fn_dfn(10) = 'n_chan.txt'   ! 10: 同じ所から、200 秒後に動き出す(その時に、着いたと数える)
+  df_draft(10) = 1.0
+  df_absorb(10) = 3
+  df_tstart(10) = 200.0
+/

@@ -19,6 +19,7 @@ module m_geoinfo
   public :: zbank_none, zbank_min
   public :: m_geoinfo_init
   public :: m_geoinfo_row_ncells
+  public :: m_geoinfo_local_xy
   public :: m_geoinfo_scatter_coeffs
   public :: m_geoinfo_band_shrink
   public :: m_geoinfo_require_sd
@@ -258,6 +259,31 @@ subroutine m_geoinfo_row_ncells(g, rowwork)
   do j = 1, g%ny
     rowwork(j) = count(g%x(1:g%nx, j) > 0)
   end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 実座標(x 東・y 北が正)を、内部のローカル座標(北西原点・y 南向き, m)に直す(§36)
+!   地理参照(hdr/GeoTIFF 由来)があれば絶対座標、なければ領域南西端原点のローカル座標として
+!   解釈する(absol = 絶対座標か)。セル番号は floor(xi/dx) + 1・floor(yi/dy) + 1。範囲は呼び出し側で
+!   検査する。プローブ・測線(m_record)と漂流物の出発点(m_drifters)が使う
+!----------------------------------------------------------------------
+subroutine m_geoinfo_local_xy(g, x, y, xi, yi, absol)
+  type(t_geoinfo), intent(in) :: g
+  real(real64), intent(in) :: x, y            ! 実座標(real64。§36.6)
+  real, intent(out) :: xi, yi
+  logical, intent(out) :: absol
+  if (g%gr%active) then
+    ! 絶対座標: 北西隅外縁からセル寸法(経緯度格子では度)で正規化して
+    ! 内部座標 (m) へ換算する(投影格子では csx=dx なので恒等)
+    absol = .true.
+    xi = real((x - g%gr%xul) / g%gr%csx * real(g%dx, real64))
+    yi = real((g%gr%yul - y) / g%gr%csy * real(g%dy, real64))
+  else
+    absol = .false.
+    xi = real(x)
+    yi = real(real(g%ly, real64) - y)
+  end if
 end subroutine
 
 

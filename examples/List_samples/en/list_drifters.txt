@@ -1,0 +1,58 @@
+!======================================================================
+! English mirror of examples/List_samples/list_drifters.txt.
+! The Japanese file is the master copy; edit it first.
+!======================================================================
+!======================================================================
+! Where drifting objects go, sample (&list_drifters; users_guide/drifters.md)
+!   Enable with fn_drifters = "this file" or "-" in the main parameter file.
+!   Maps where ships, cars and containers that are swept away tend to go, as
+!   probabilities. Objects with the same starting place and draft form a group.
+!   For each group, the expected number in each cell is carried by the flow,
+!   spread, and stopped where the water is shallower than the draft (for one
+!   ship, the number is a probability).
+!     index = number of the group (consecutive from 1, up to 1000). For a
+!     single ship, only number 1 is needed. Groups do not affect each other,
+!     and the objects do not change the flow.
+!   Little evidence supports the spreading coefficient, so run three groups with
+!   df_disp = 2, 20 and 50 side by side and look at the range (as below).
+!   Output: f_df_out = 1 (number per cell Pf1_0001..., the part that is at rest
+!   Ps1_0001..., expected time spent in the cell Pt1_9999; the 1 is the number of
+!   the group), result/drifters.csv (time series of the parts of each group and
+!   of the number in each zone).
+!   ENC grid only. Cannot be combined with fn_nest or morfac other than 1.
+!======================================================================
+&list_drifters
+  f_drifters = 1                    ! 0 disables temporarily, keeping the file
+
+  ! ---- starting place (a circle or a map, not both) ----
+  df_x = 3*1250.0                   ! x of the centre of the circle (m): absolute coordinates
+  df_y = 3*830.0                    !   when georeferenced, otherwise from the southwest corner
+  df_radius = 3*20.0                ! radius of the circle (m): how uncertain the starting place
+                                    !   is. Spread evenly over the circle (default 0 = all in
+                                    !   the cell of the centre)
+  !df_count = 3*1.0                 ! number placed in the circle (default 1 = the result is the
+                                    !   probability of one ship)
+  !fn_dfn(1) = "ships.txt"          ! instead of the circle, a map of the number per cell (matrix
+                                    !   format as the ground; the total is the number of the group)
+
+  ! ---- afloat and starting to move ----
+  df_draft = 3*1.5                  ! draft (m; required). At rest where the water is shallower,
+                                    !   afloat and moving where it is this deep or deeper
+  !df_tstart = 3*3600.0             ! time to start moving (s; same axis as t0 and tt; omitted =
+                                    !   from the beginning)
+  !df_vstart = 3*2.0                ! speed that starts the motion (m/s; a guide for the speed that
+                                    !   breaks the moorings; omitted = any speed)
+
+  ! ---- spreading K = df_disp u* h + df_diff ----
+  df_disp = 20, 2, 50               ! multiple of friction velocity x depth (default 20; 0 = only
+                                    !   moves with the water)
+  !df_diff = 3*0.0                  ! constant part (m2/s; default 0)
+
+  ! ---- counts by zone ----
+  !fn_dfzone = "zone.txt"           ! map of zone numbers (integers 0 to 999; 0 = outside zones)
+  !df_absorb = 3*1                  ! number of the zone where the drift ends on arrival; the final
+                                    !   value is the probability of ever arriving (default 0 = none)
+
+  ! ---- output ----
+  f_df_out = 1                      ! 1: write the maps (Pf, Ps, Pt), 0: drifters.csv only
+/

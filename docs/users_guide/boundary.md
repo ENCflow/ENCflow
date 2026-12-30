@@ -221,7 +221,8 @@ np.vstack([a[-3:], a, a[:3]]).tofile('z.bil')              # 南の 3 行 + N �
 **一緒に使えないもの。** 次のどれかを書くと、起動時に理由を表示して止まります。
 
 - 機能: `fn_structure`・`fn_channel`・`fn_gwflow`・`fn_intercept`・`fn_evap`・`fn_meteo`・`fn_snow`・`fn_glacier`・`fn_wq`・`fn_salt`・
-  `fn_swi`・`fn_paddy`・`fn_wave`・`fn_vegloss`・`fn_driftwood`・`fn_bldgdebris`・`fn_vz`・`fn_sfm`・`fn_bedmotion`・`fn_lavaflow`
+  `fn_swi`・`fn_paddy`・`fn_wave`・`fn_vegloss`・`fn_driftwood`・`fn_drifters`・`fn_bldgdebris`・`fn_vz`・`fn_sfm`・`fn_bedmotion`・
+  `fn_lavaflow`
 - 設定: STG 格子(`f_gridsystem = 1`)、[ネスティング](nest.md)、窪地の穴埋め(`f_fill_depres`)、利用者が書く手続き
   (`f_user_routine`)
 

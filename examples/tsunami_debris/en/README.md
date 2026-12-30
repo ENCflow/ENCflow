@@ -509,6 +509,7 @@ Other references:
 
 - [Building destruction and debris](../../../docs/en/users_guide/bldgdebris.md) — settings and how to read the output
 - [Models of building destruction and debris](../../../docs/en/users_guide/bldgdebris_models.md) — equations, and estimates of the lag behind the water
+- [Where drifting objects go, explained](../../../docs/en/users_guide/drift_prediction.md) — why the destinations scatter, and how to estimate them as a distribution of shares
 - [Sample for drifting bodies](../../../bmi/README.en.md#sample-for-drifting-bodies) — use and input of the script that moves the boxes one by one
 - [test/bmi_drift](../../../test/bmi_drift/en/README.md) — the verification case that compares the sample with theory
 - [tsunami_town](../../tsunami_town/en/README.md) — an example that calculates houses destroyed by a tsunami and where the debris goes, at the scale of a town

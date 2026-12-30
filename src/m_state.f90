@@ -440,6 +440,24 @@ module m_state
                                         ! 確保。save 対象外。既存 F9999 の定義は不変)
     logical :: bd_active = .false.      ! 瓦礫輸送の有効化(m_bldgdebris_init が設定。
                                         ! swflow_enc がステップ内で s%hbd を移流する)
+    ! --- 漂流物の見込みの数(1 隻なら、いる確率)。第 3 添字は群の番号。確保・更新・保存は m_drifters
+    !     (fn_drifters 有効時のみ)、m_output が Pf・Ps・Pt の場を書く。§267 ---
+    logical :: df_active = .false.      ! 漂流物の有効化(m_drifters_init が設定)
+    real, allocatable :: dfn(:,:,:)     ! 流れている分 (1/m2。柱状量。貯留の意味論は h・hd と同一)。移流と
+                                        ! 広がりは swflow_enc がステップ内で行い(drift_advect)、出発・座礁・
+                                        ! 到着は m_drifters が担う
+    real, allocatable :: dfs(:,:,:)     ! 座礁した分 (1 セルあたりの数。動かないので柱状量にしない)
+    real, allocatable :: dfw(:,:,:)     ! 出発前の分 (同上)
+    real, allocatable :: dft(:,:,:)     ! セルにいた時間の見込み (数 × s。地図を書く計算だけ確保。save 対象外)
+    real(real64), allocatable :: dfx(:,:,:)  ! このステップに系外と出入りした数の行部分和 (js:je, 1:5, 群)。
+                                        ! 第 2 添字は advect_scalar・stage_scalar_reset の xrow の列。m_drifters が
+                                        ! 台帳へ移してゼロに戻す
+    real, allocatable :: df_draft(:)    ! 群の喫水 (m。境を越える水深がこれより浅い辺は通れない)
+    real, allocatable :: df_disp(:)     ! 群の広がりの係数の、摩擦速度 × 水深の倍数(無次元)
+    real, allocatable :: df_diff(:)     ! 群の広がりの係数の、一定の分 (m2/s)
+    logical, allocatable :: df_on(:)    ! 運ぶ群か(動き出す時刻を過ぎた。全ランク同一)
+    integer, allocatable :: df_box(:,:) ! 流れている分のあるセルを囲む長方形 (i1, i2, j1, j2。自帯の行だけ。帯ごとに
+                                        ! 違う。空なら i1 > i2)。計算する範囲を絞るためのもので、結果に影響しない
     real :: geo_morfac = 0.0 ! geomorph の地形時間加速係数(m_geomorph_init が設定。
                              ! 0 = geomorph 無効。m_glacier_init が「morfac は
                              ! 全プロセス共通の1個」の検査に使う。§45)
@@ -807,7 +825,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! セル (i,j) の空隙率を gvnew に変える(§63.1 A2・§63.13。空隙率を変える唯一の経路)
 !   空隙面積基底の柱状量(h, hs, hrs と、確保されていれば hsk, hd, wd, wj, cq, hss,
-!   hbd, wbd。空隙面積基底の柱状量を新設するモジュールはここに追記する)に
+!   hbd, wbd, dfn。空隙面積基底の柱状量を新設するモジュールはここに追記する)に
 !   r = gv_old/gv_new を掛け、体積 = 柱状量 × gv × A を機械精度で保存する。s%lm = gv + (1−gv)·cm を再計算し、e = z + h と af(gv の因子
 !   だけ比例更新。wfrac・湿潤率の因子は不変)を追随させる。
 !   触れないもの: 幾何面積基底の量(swe, hi, hl, hb, cg, bp, wst 等)、地下
@@ -848,6 +866,7 @@ subroutine m_state_set_gv(p, s, i, j, gvnew)
   if (allocated(s%cq)) s%cq(i,j) = s%cq(i,j) * r
   if (allocated(s%hss)) s%hss(i,j) = s%hss(i,j) * r
   if (allocated(s%hbd)) s%hbd(i,j) = s%hbd(i,j) * r
+  if (allocated(s%dfn)) s%dfn(i,j,:) = s%dfn(i,j,:) * r   ! 漂流物(座礁・出発前は 1 セルあたりの数なので不変。§267)
   if (allocated(s%wbd)) s%wbd(i,j) = s%wbd(i,j) * r
   s%af(i,j) = s%af(i,j) / r
   s%gv(i,j) = gvnew
@@ -1341,6 +1360,16 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%vb)) deallocate(s%vb)
   if (allocated(s%hd)) deallocate(s%hd)
   if (allocated(s%hbd)) deallocate(s%hbd)
+  if (allocated(s%dfn)) deallocate(s%dfn)
+  if (allocated(s%dfs)) deallocate(s%dfs)
+  if (allocated(s%dfw)) deallocate(s%dfw)
+  if (allocated(s%dft)) deallocate(s%dft)
+  if (allocated(s%dfx)) deallocate(s%dfx)
+  if (allocated(s%df_draft)) deallocate(s%df_draft)
+  if (allocated(s%df_disp)) deallocate(s%df_disp)
+  if (allocated(s%df_diff)) deallocate(s%df_diff)
+  if (allocated(s%df_on)) deallocate(s%df_on)
+  if (allocated(s%df_box)) deallocate(s%df_box)
   if (allocated(s%wbd)) deallocate(s%wbd)
   if (allocated(s%wbdmax)) deallocate(s%wbdmax)
   if (allocated(s%bds)) deallocate(s%bds)

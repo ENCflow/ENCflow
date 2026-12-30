@@ -28,7 +28,8 @@ main.f90 ─ m_main.f90(組み立て・時間ループ・終了処理。複数�
   ├─ 物理プロセス層(fn_* で個別に有効化。無効ならコスト・メモリゼロ)
   │    m_swflow      浅水流の切替器(排他: m_swflow_enc / m_swflow_stg)
   │      m_swflow_enc + submodule: _adv(移流) _bc(境界) _channel(河道・堤防) _diff(拡散)
-  │                     _scalar(柱状量の保存輸送 advect_scalar、運ぶ流量の組み替え(§255)と、粒径階の土砂柱。§171)
+  │                     _scalar(柱状量の保存輸送 advect_scalar、運ぶ流量の組み替え(§255)と、粒径階の土砂柱。§171。
+  │                         漂流物の移流と広がり drift_advect。§267)
   │                     _restart(流れの状態の保存と復元。§171)
   │                     _nh(1 層非静水圧補正。f_nonhydrostatic。静水圧ステップを predictor に
   │                         した射影。活性集合・砕波スイッチ・底面勾配項・動く底面の加速度項
@@ -88,6 +89,10 @@ main.f90 ─ m_main.f90(組み立て・時間ループ・終了処理。複数�
   │    m_bldgdebris  家屋破壊・瓦礫(家屋ストック wbs → 流動 s%hbd → 堆積 s%wbd。
   │                  破壊判定(浸水深/荷重に流木・瓦礫を算入)・停止・再流動と
   │                  空隙率 s%gv への帰還。移流は advect_scalar。§63)
+  │    m_drifters    漂流物の行き先の確率(出発点と喫水の同じ群ごとに、見込みの数を 流れている s%dfn・
+  │                  座礁 s%dfs・出発前 s%dfw に分けて持つ。動き出し・座礁・着いたら終わりの判定と、区域の
+  │                  集計 drifters.csv。移流と広がりは swflow_enc の drift_advect が、越える水深が喫水より
+  │                  浅い辺を閉じ、0 でない範囲 s%df_box だけで解く。流れへは何も返さない。fn_drifters。§267)
   │    m_glacier     氷河(加算: 質量収支(常時)/ flow / slide / ero / ava)
   │    m_lavaflow    溶岩流(噴火口ソース+Bingham 粘性重力流+固化→z。等温、または
   │                  f_lvtemp=1 で深さ平均温度 s%tl(冷却・η(T)・τ_y(T)・温度による固化。§51.7))
@@ -153,6 +158,8 @@ par_init → sysparam → geoinfo(マスク全域読込 → 窓確定 → 実数
   → vegloss(← geomorph より後: 侵食を測る基準に地盤高を写す。← driftwood より前: 流木へ渡す割合 s%vgl を確保)
   → driftwood(← geomorph より後: morfac 検査に s%geo_morfac を参照)
   → bldgdebris(← driftwood より後: s%dw_active・s%dw_sg を荷重の評価に参照)
+  → drifters(← geomorph より後: morfac 検査。← swflow より前: s%df_active で輸送の配列を確保。
+             出発点と円の重なりの計算にゾーン2の全域マスクを使う。§267)
   → gwflow
   → tide(← state より後・swflow より前)
   → saltwater(← gwflow より後: 層1側方の係数を参照。← tide より後: 海セルの
@@ -277,6 +284,9 @@ driftwood_calc                流木(発生・構造物での捕捉・停止・�
 bldgdebris_calc               家屋破壊・瓦礫(破壊・停止・再流動・ダム捕捉・空隙率の
                                 帰還+gv/lm のハロ交換。← driftwood の後 = 同一ステップの
                                 hd を荷重に見る。移流は swflow_calc 内)
+drifters_calc                 漂流物(着いたら終わり・座礁・動き出し・セルにいた時間の積算。セル局所。
+                                ← geomorph の後 = このステップの水深と地盤で判定。移流と広がりは
+                                swflow_calc 内の drift_advect。§267)
 lavaflow_calc                 溶岩流(噴火口ソース→Bingham 拡散流動→〔温度モードは冷却〕→
                                 固化。固化時は s%z 更新と e 回復・ハロ交換まで。z 更新
                                 プロセスの末尾。温度モードは気温を meteo から読む)
@@ -295,7 +305,7 @@ calcstat                      統計(S 台帳・max 類。決定的総和)
 |---|---|---|---|
 | p | t_sysparam | m_sysparam | 実行制御。init 後は全モジュール読み取り専用 |
 | g | t_geoinfo | m_geoinfo | 地形 z(入力)・粗度 rn・家屋 gv/bb/lm(入力)・樹木・樹林の抵抗の層 veg(:)(C_D·a と上端。入力。§188)・マスク x/sw/rw・格子。原則不変(動的な標高は s%z、動的な空隙率は s%gv/s%lm。g%gv/g%lm の帯は band_shrink で解放)。例外は BMI の P 区分: set_value('rn') が g%rn の帯を上書きする(§77) |
-| s | t_state | m_state | **時間発展する場の正本**: h, e(=z+h), u, v, m, n, vv, s%z(計算標高), sd(土層厚), hg(地下貯留), hg2(風化基岩層), hgc(管路連続体層), hss/hgs(塩水層厚), salt_q/salt_cx/salt_cy(地表の底を這う塩水の流れが覚えている辺の流量とセルのベクトル。f_salt_current = 1 のとき m_saltwater が確保し、入れ子は親から子の帯へ渡す。私有 save は saltwater.dat の末尾。§266), hs(土砂), hb(動く底層。z・sd の内数), sf(河床の細粒分の厚さ), bmf/bmdm(混合粒径の交換層の組成と平均粒径。§119), hsk(土石流と混合粒径の併用の、流れの土砂の粒径階ごとの柱。和が hs。m_geomorph_bedmix が確保し、ENC の浅水流が hs と同じ輸送の核で 1 本ずつ運ぶ。私有 save は geomorph_bedmix.dat の末尾。§139), fx/fxz(植生定着度・定着面の基準の高さ), ht(崖錐の厚さ), cq/cg/crs(輸送物質の地表・地下・ため池プール), bp/bpx(輸送物質の表面の蓄積プール。bpx は成分に分けたときの成分 2 以降。§206), hd/wd(流動・堆積流木), wj(構造物に集積した流木。§50.7), dwz(立木の侵食連行の基準の高さ。m_driftwood が確保。fxz と同じく、規定底面運動の変位を m_bedmotion も加える。§219), vgs/vgf/vgz/vgl/vgm(立っている木の割合・抵抗に掛ける割合・侵食を測る基準の高さ・流木へ渡す割合・モーメントの比の期間最大。fn_vegloss のとき m_vegloss が確保して書き、vgz は規定底面運動の変位を m_bedmotion も加える。私有 save は vegloss.dat。§208), hbd/wbd(流動・堆積瓦礫), gv/lm(空隙率と有効慣性係数。§63), swe(積雪), hi(氷河の氷厚), hl(溶岩厚), hrs(ため池), vzp/vzstore(VZ の台帳 = 回収済み未同期の雨と区画の VZ 貯留の総和。柱の状態 ψ は t_vzflow 私有。§87)、sfp/sfstore(貯留関数法の台帳 = 回収済み未同期の雨とタンクの貯留・遅れ時間の間の移動中の水の総和。タンクの状態と遅れ列は t_sfm 私有。§106)、hpn/hpd/pdv(水田貯留のタンクの種類ごとの湛水深とセル面積基底の貯留。fn_paddy のとき m_paddy が確保。私有 save は paddy.dat。§127)、cpn/cpd/pdfa/pdfc/fmpd(水質と併用するときのタンクの物質のプール・種類ごとの面積率・集水面積率・減水深で出た物質の記録。m_paddy が確保。§127.10・§127.15)、pdcr(集水面積から近傍の水田へ配られた雨の水深。fn_pd_catch のとき m_paddy が確保して毎ステップ書き、水質の m_wq も読む。§127.15)、pdsd(双方向のタンクへ入った浮遊砂の記録。m_paddy が確保・記録し m_geomorph が田面に積む。§127.11)、wvh/wvdir/wvub/wvdw(沿岸の波浪場の診断量 = 波高・平均波向・軌道流速・砕波散逸。方向ビンの状態 E_m(流れの作用ありは作用量 N_m)は t_wavefield 私有。§90)、wvfx/wvfy・wvus/wvvs・wvsp・wver(波→流れ = 外力・Stokes 輸送・波・流れの摩擦の速さ・ローラーのエネルギー。y 成分は流れと同じく南が正。wf_flow >= 1 のときだけ確保。§90)、wvex/wvey・wvae・wvua(波→土砂 = 平均波向の単位ベクトル・軌道の振幅・岸向きの速度。geomorph の f_wfsed = 1 の要求 wv_sed のときだけ m_wavefield が確保して帯±ハロを書く)・wvnub(砕波による渦動粘性 ν_w。swflow の wf_break_visc > 0 の要求 wv_visc のときだけ)・wvub0/wvkb(乱れを含まない u_rms と底面の乱れ k_b。geomorph の f_wfsed_turb = 1 の要求 wv_turb のときだけ。このとき wvub は攪拌の速さ)・sqbx/sqby・sqsx/sqsy(漂砂の推定。m_geomorph が帯に書く。§90)、最大値統計。save/restore は m_state が束ねる(hg2・swe・hi・hb・VZ の柱・貯留関数のタンク等のモジュール私有 save は各 dispose。契約5) |
+| s | t_state | m_state | **時間発展する場の正本**: h, e(=z+h), u, v, m, n, vv, s%z(計算標高), sd(土層厚), hg(地下貯留), hg2(風化基岩層), hgc(管路連続体層), hss/hgs(塩水層厚), salt_q/salt_cx/salt_cy(地表の底を這う塩水の流れが覚えている辺の流量とセルのベクトル。f_salt_current = 1 のとき m_saltwater が確保し、入れ子は親から子の帯へ渡す。私有 save は saltwater.dat の末尾。§266), hs(土砂), hb(動く底層。z・sd の内数), sf(河床の細粒分の厚さ), bmf/bmdm(混合粒径の交換層の組成と平均粒径。§119), hsk(土石流と混合粒径の併用の、流れの土砂の粒径階ごとの柱。和が hs。m_geomorph_bedmix が確保し、ENC の浅水流が hs と同じ輸送の核で 1 本ずつ運ぶ。私有 save は geomorph_bedmix.dat の末尾。§139), fx/fxz(植生定着度・定着面の基準の高さ), ht(崖錐の厚さ), cq/cg/crs(輸送物質の地表・地下・ため池プール), bp/bpx(輸送物質の表面の蓄積プール。bpx は成分に分けたときの成分 2 以降。§206), hd/wd(流動・堆積流木), wj(構造物に集積した流木。§50.7), dwz(立木の侵食連行の基準の高さ。m_driftwood が確保。fxz と同じく、規定底面運動の変位を m_bedmotion も加える。§219), vgs/vgf/vgz/vgl/vgm(立っている木の割合・抵抗に掛ける割合・侵食を測る基準の高さ・流木へ渡す割合・モーメントの比の期間最大。fn_vegloss のとき m_vegloss が確保して書き、vgz は規定底面運動の変位を m_bedmotion も加える。私有 save は vegloss.dat。§208), hbd/wbd(流動・堆積瓦礫), dfn/dfs/dfw/dft(漂流物の流れている分(柱状量)・座礁と出発前(1 セルあたりの数)・いた時間。fn_drifters のとき m_drifters が確保して書き、dfn と計算の範囲 df_box は m_swflow_enc が進める。私有 save は drifters.dat。§267), gv/lm(空隙率と有効慣性係数。§63), swe(積雪), hi(氷河の氷厚), hl(溶岩厚), hrs(ため池), vzp/vzstore(VZ の台帳 = 回収済み未同期の雨と区画の VZ 貯留の総和。柱の状態 ψ は t_vzflow 私有。§87)、sfp/sfstore(貯留関数法の台帳 = 回収済み未同期の雨とタンクの貯留・遅れ時間の間の移動中の水の総和。タンクの状態と遅れ列は t_sfm 私有。§106)、hpn/hpd/pdv(水田貯留のタンクの種類ごとの湛水深とセル面積基底の貯留。fn_paddy のとき m_paddy が確保。私有 save は paddy.dat。§127)、cpn/cpd/pdfa/pdfc/fmpd(水質と併用するときのタンクの物質のプール・種類ごとの面積率・集水面積率・減水深で出た物質の記録。m_paddy が確保。§127.10・§127.15)、pdcr(集水面積から近傍の水田へ配られた雨の水深。fn_pd_catch のとき m_paddy が確保して毎ステップ書き、水質の m_wq も読む。§127.15)、pdsd(双方向のタンクへ入った浮遊砂の記録。m_paddy が確保・記録し m_geomorph が田面に積む。§127.11)、wvh/wvdir/wvub/wvdw(沿岸の波浪場の診断量 = 波高・平均波向・軌道流速・砕波散逸。方向ビンの状態 E_m(流れの作用ありは作用量 N_m)は t_wavefield 私有。§90)、wvfx/wvfy・wvus/wvvs・wvsp・wver(波→流れ = 外力・Stokes 輸送・波・流れの摩擦の速さ・ローラーのエネルギー。y 成分は流れと同じく南が正。wf_flow >= 1 のときだけ確保。§90)、wvex/wvey・wvae・wvua(波→土砂 = 平均波向の単位ベクトル・軌道の振幅・岸向きの速度。geomorph の f_wfsed = 1 の要求 wv_sed のときだけ m_wavefield が確保して帯±ハロを書く)・wvnub(砕波による渦動粘性 ν_w。swflow の wf_break_visc > 0 の要求 wv_visc のときだけ)・wvub0/wvkb(乱れを含まない u_rms と底面の乱れ k_b。geomorph の f_wfsed_turb = 1 の要求 wv_turb のときだけ。このとき wvub は攪拌の速さ)・sqbx/sqby・sqsx/sqsy(漂砂の推定。m_geomorph が帯に書く。§90)、最大値統計。save/restore は m_state が束ねる(hg2・swe・hi・hb・VZ の柱・貯留関数のタンク等のモジュール私有 save は各 dispose。契約5) |
 | sx | t_enc_status | m_swflow_enc 私有 | エッジ流速 uv・流量 mn(前ステップ確定)・mn1(更新中)。他モジュールから不可視。NH の状態(圧力 φ・活性集合・砕波状態・zprev 等)も submodule 私有で、リスタート保存なし(φ は現在状態から再構築。f_nh_bottom の z̈ だけ再開直後の 1 ステップが異なる。§69) |
 | r, b, … | 各 t_* | 各モジュール | モジュール私有。各過程の作業台帳・サブモデルの状態も `t_*` の成分として持つ(モジュール変数に状態を置くのは m_swflow_enc 系(7 つの変数群 opt/nhp/bcs/dbr/chn/sct/geo と submodule の私有状態。摩擦の係数の表 m_ffactor の状態も opt の成分 opt%ff。§171.3)・dcp だけで、これらは複数インスタンス時に `*_ctx_swap` で枠へ退避・復帰する。§71)。リスタートは各自の save ファイル(契約5)。例外: m_bedmotion は私有 save を持たず、再開時刻の変位を表から求めて「適用済み」とする(§70) |
 
@@ -413,7 +423,7 @@ boundary_h と m_gwflow_pump が同じ記録場の列 6 へ積む(wq.csv の out
 | 使い方(利用者視点) | docs/users_guide.md・tutorials/・users_guide/usecases.md(現象→機能) |
 | 前処理・後処理の道具 | utils/*/README.md(fault2disp・out2vtk 等) |
 | 他モデルとの立ち位置 | docs/comparison.md |
-| 個別機能の設計文書 | docs/*_plan.md(geomorph・debris・splash・glacier・boundary・geotiff・gwconduit・swi・driftwood・lava・landslide_tsunami・nonhydrostatic・bedmotion・bmi〔実装済み。設計解説と実績の記録として保持〕、delta〔河口デルタ形成の試行の記録。構成法・結果・機構の議論・他モデルとの対応〕、lake・wq_metal・xwindow・meander・wave・vz・mountain_stream・wavefield・landslide_dam・woodjam・mixed_sediment・paddy〔検討メモ。meander = 蛇行発達・側岸侵食・流砂方向補正の段階計画、wave = 波浪による沿岸漂砂と攪拌(弧状・カスプ状デルタ)、vz = 谷(2023)の鉛直不飽和浸透(VZ)流出モデル = 共有参照柱の 1 次元 Richards。2026-10-26 合意・段階実装中、mountain_stream = 山地渓流の地形発達(流水による岩盤下刻・被覆・研磨と深さ依存クリープの段階計画。2026-10-27 合意・段階実装中)、wavefield = 沿岸の波浪場(代表周波数・方向分割の位相平均の作用量平衡)と波・流れ・土砂の連成。2026-10-27 合意・段階実装中、landslide_dam = 天然ダム例題(豪雨→斜面崩壊→土石流→天然ダム→決壊洪水)に要る連成の点検と追加機構の設計。2026-10-29 起案、2026-11-22 再開・合意・段階実装中、woodjam = 流木の集積(橋・透過型堰堤・カルバートでの捕捉)と流れへの作用の実装方法の比較と試作。2026-11-12 起案・同日合意、第 1 段は実装済み(developer.md §50.7)、mixed_sediment = 混合粒径(粒径階 × 交換層 1 枚・下層 1 枚。方針 6 の例外。2026-11-22 合意、段 1 の掃流砂は 2026-11-23 に実装 = developer.md §119)、paddy = 水田貯留と田んぼダム(水田の貯留と落水口の流出抑制)のサブグリッドのタンク(段 1)・その双方向化(二室化)と区画の解像の設計・文献。2026-11-24 起案・同日合意、段 1〜段 4(表現 A・B、例題、水質・土砂・集水面積率)は実装済み(developer.md §127)〕)・channel_model.md。家屋破壊・瓦礫は plan を消し込み済みで developer.md §63 が正本。非静水圧は developer.md §69、規定底面運動は §70 が規約の正本 |
+| 個別機能の設計文書 | docs/*_plan.md(geomorph・debris・splash・glacier・boundary・geotiff・gwconduit・swi・driftwood・drifters・lava・landslide_tsunami・nonhydrostatic・bedmotion・bmi〔実装済み。設計解説と実績の記録として保持〕、delta〔河口デルタ形成の試行の記録。構成法・結果・機構の議論・他モデルとの対応〕、lake・wq_metal・xwindow・meander・wave・vz・mountain_stream・wavefield・landslide_dam・woodjam・mixed_sediment・paddy・drifters〔検討メモ。meander = 蛇行発達・側岸侵食・流砂方向補正の段階計画、wave = 波浪による沿岸漂砂と攪拌(弧状・カスプ状デルタ)、vz = 谷(2023)の鉛直不飽和浸透(VZ)流出モデル = 共有参照柱の 1 次元 Richards。2026-10-26 合意・段階実装中、mountain_stream = 山地渓流の地形発達(流水による岩盤下刻・被覆・研磨と深さ依存クリープの段階計画。2026-10-27 合意・段階実装中)、wavefield = 沿岸の波浪場(代表周波数・方向分割の位相平均の作用量平衡)と波・流れ・土砂の連成。2026-10-27 合意・段階実装中、landslide_dam = 天然ダム例題(豪雨→斜面崩壊→土石流→天然ダム→決壊洪水)に要る連成の点検と追加機構の設計。2026-10-29 起案、2026-11-22 再開・合意・段階実装中、woodjam = 流木の集積(橋・透過型堰堤・カルバートでの捕捉)と流れへの作用の実装方法の比較と試作。2026-11-12 起案・同日合意、第 1 段は実装済み(developer.md §50.7)、mixed_sediment = 混合粒径(粒径階 × 交換層 1 枚・下層 1 枚。方針 6 の例外。2026-11-22 合意、段 1 の掃流砂は 2026-11-23 に実装 = developer.md §119)、paddy = 水田貯留と田んぼダム(水田の貯留と落水口の流出抑制)のサブグリッドのタンク(段 1)・その双方向化(二室化)と区画の解像の設計・文献。2026-11-24 起案・同日合意、段 1〜段 4(表現 A・B、例題、水質・土砂・集水面積率)は実装済み(developer.md §127)、drifters = 漂流物(船・車・コンテナ)の行き先を確率の分布で出すモデル(水と同じ速さの密度 + 広がり + 座礁)の設計、止まった船の抵抗、船の速度を別に解く形と方針 5 の例外の文案。2026-12-30 起案・合意待ち〕)・channel_model.md。家屋破壊・瓦礫は plan を消し込み済みで developer.md §63 が正本。非静水圧は developer.md §69、規定底面運動は §70 が規約の正本 |
 | 「まず動かしてみる」最小入力と型別の推奨値 | users_guide/geomorph.md・driftwood.md・bldgdebris.md・gwflow.md・forcing.md(遮断・蒸発散・積雪)・glacier.md・lavaflow.md の各「パターン別の推奨値」、wq.md「物質別の代表値」(根拠は developer.md §62・§50.6・§63.9・§64〜§67。共通ヘルパは m_util の param_default)。既定値を置かない章(浅水流・河道・境界・潮位・初期条件・地理情報の粗度・淡塩・SWI・構造物・計測・降雨)にも「とりあえず動かしてみる」最小入力と型別の目安表がある |
 | モジュール実装の作法 | src/m_gwflow_bucket.f90 のヘッダ |
 | ビルドの仕組み | make.inc・docs/install.md・§1/§3 |

@@ -1,6 +1,7 @@
 # ENCflow/examples/drifting_ships/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input/)・設定(param_<ケース>.txt)を作る
-#   make run      船の計算 6 ケース(実験と同じ 9 隻 × 120 回、図-4 の出発点、3 か所に 1 隻ずつ × 200 回)と、瓦礫モデル 12 ケース
+#   make run      船の計算 6 ケース(実験と同じ 9 隻 × 120 回、図-4 の出発点、3 か所に 1 隻ずつ × 200 回)と、瓦礫モデル 12 ケース、
+#                 行き先の確率の地図 2 ケース(ENCflow だけで計算する)
 #   make sens     力の式と係数(1 回の計算に 6 通り)、格子 8 cm・2 cm、造波板の周期 20 秒(8 ケース。格子 2 cm は時間がかかる)
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(data_heo/ は残す)
@@ -14,6 +15,7 @@ SRCDIR	= $(TOPDIR)/src
 BMIDIR	= $(TOPDIR)/bmi
 SHIPS	= $(foreach w,fleet start place,1_$(w) 2_$(w))
 DEBRIS	= $(foreach k,A B C A_start B_start C_start,1_debris$(k) 2_debris$(k))
+DRIFTERS	= 1_drifters 2_drifters
 SENS	= $(foreach w,force ships_dx8 ships_t20 ships_dx2,1_$(w) 2_$(w))
 OMP_NUM_THREADS	?= 1
 export OMP_NUM_THREADS
@@ -38,7 +40,7 @@ input/written: make_init.py param.txt data_heo/ships.csv data_heo/tracks.csv
 # 計算済み(result_<ケース>/drift.csv・result_<ケース>/done がある)のケースは飛ばす。設定を変えたら make clean から
 .DELETE_ON_ERROR:
 
-run: $(foreach c,$(SHIPS),result_$(c)/drift.csv) $(foreach c,$(DEBRIS),result_$(c)/done)
+run: $(foreach c,$(SHIPS),result_$(c)/drift.csv) $(foreach c,$(DEBRIS) $(DRIFTERS),result_$(c)/done)
 
 sens: $(foreach c,$(SENS),result_$(c)/drift.csv)
 

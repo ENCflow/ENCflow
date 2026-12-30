@@ -247,8 +247,8 @@ landform change (`fn_geomorph`) and the coastal wave field (`fn_wavefield`).
 **What cannot be used together.** Any of the following stops the run at start-up with the reason.
 
 - Functions: `fn_structure`, `fn_channel`, `fn_gwflow`, `fn_intercept`, `fn_evap`, `fn_meteo`, `fn_snow`, `fn_glacier`, `fn_wq`,
-  `fn_salt`, `fn_swi`, `fn_paddy`, `fn_wave`, `fn_vegloss`, `fn_driftwood`, `fn_bldgdebris`, `fn_vz`, `fn_sfm`, `fn_bedmotion`,
-  `fn_lavaflow`
+  `fn_salt`, `fn_swi`, `fn_paddy`, `fn_wave`, `fn_vegloss`, `fn_driftwood`, `fn_drifters`, `fn_bldgdebris`, `fn_vz`, `fn_sfm`,
+  `fn_bedmotion`, `fn_lavaflow`
 - Settings: the STG grid (`f_gridsystem = 1`), [nesting](nest.md), the filling of depressions (`f_fill_depres`), user-written
   routines (`f_user_routine`)
 

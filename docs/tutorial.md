@@ -87,6 +87,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 | [淡塩2層](users_guide/salt.md) | [淡塩2層モデル](users_guide/salt_models.md) |
 | [土砂・地形変化](users_guide/geomorph.md) | [土砂と地形変化の見取り図](users_guide/geomorph_guide.md)(入門)、[川が運ぶ土砂と河床の変化](users_guide/river_sediment.md)(入門)、[砂州・蛇行と、河岸・堤防の崩れ](users_guide/river_banks.md)(入門)、[斜面の崩壊と土石流](users_guide/debris_flow.md)(入門)、[海岸と河口の土砂](users_guide/coastal_sediment.md)(入門)、[斜面の侵食と長い時間の地形](users_guide/landscape.md)(入門)、[土砂輸送と斜面・長期地形過程](users_guide/sediment.md)、[土石流・斜面崩壊・動く底層](users_guide/massflow.md)、[土砂・地形変化の適用例](users_guide/geomorph_applications.md) |
 | [流木](users_guide/driftwood.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md) | [流木モデル](users_guide/driftwood_models.md)、[家屋破壊・瓦礫モデル](users_guide/bldgdebris_models.md) |
+| [漂流物の行き先の確率](users_guide/drifters.md) | [漂流物の行き先](users_guide/drift_prediction.md) |
 | [規定底面運動](users_guide/bedmotion.md) | [規定底面運動の解説](users_guide/bedmotion_models.md) |
 | [水質](users_guide/wq.md) | [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md)(入門)、[水質モデル](users_guide/wq_models.md) |
 
