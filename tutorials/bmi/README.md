@@ -55,12 +55,29 @@ BMI は ENCflow の**共有ライブラリ**(`libencflow_bmi.so`)を Python か�
 追加のライブラリは要りません):
 
 ```bash
-cd tutorials/bmi      # pwd で確認する癖を(wave チュートリアル参照)
-make
+cd ~/ENCflow/tutorials/bmi   # このチュートリアルの場所へ移動
+pwd                          # → .../ENCflow/tutorials/bmi
+ls                           # step1_hello.py 〜 step7_roughness.py が見える
+make                         # 共有ライブラリをビルドする
+ls ../../bmi                 # libencflow_bmi.so ができていることを確かめる
 ```
 
-`../../bmi/libencflow_bmi.so` ができれば準備完了です。Python 側の
-ラッパー(`bmi/python/encflow.py`)がこの場所を自動で探します。
+```text
+~/ENCflow/
+├── bmi/                         名前は似ていても別の場所(ライブラリの置き場所)
+│   ├── libencflow_bmi.so        make でできる共有ライブラリ
+│   └── python/encflow.py        Python 側のラッパー
+└── tutorials/
+    ├── bmi/                     ← いまここ。以降の作業は、すべてここで行う
+    │   ├── step1_hello.py       Step 1 のスクリプト(Step 7 まである)
+    │   └── param.txt            スクリプトが ENCflow に読ませる設定
+    └── chichibu/
+        └── data_chichibu/       地形などの入力データ(共有して使う)
+```
+
+`../../bmi/libencflow_bmi.so`(2 つ外側の `ENCflow/` の中の `bmi/`)が
+できれば準備完了です。Python 側のラッパー(`bmi/python/encflow.py`)が
+この場所を自動で探します。
 
 ### Python 環境
 

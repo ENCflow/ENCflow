@@ -26,9 +26,27 @@ write state variables and parameters from outside while the computation is
 running (for example, supplying rain from Python, or repeating runs while
 changing the roughness).
 
-Work in `tutorials/wave`, `tutorials/chichibu` or `tutorials/bmi`. Even when reading English,
+The place where you work differs from tutorial to tutorial. Before you
+start, move to the place of the tutorial with `cd`, and check where you are
+with `pwd` and what is there with `ls`.
+
+```text
+~/ENCflow/
+├── tutorials/          the tutorials (this page)
+│   ├── wave/           for 1, move here and work
+│   ├── chichibu/       for 2, move here and work
+│   └── bmi/            for 3, move here and work
+├── test/               regression tests (with cases of the same names, wave and chichibu)
+├── examples/           examples by phenomenon
+└── work/               where you make your own cases (not there at first; make it with mkdir)
+```
+
+Even when reading English,
 run commands from the case root, not from `en/`. Do not confuse the location
 used to resolve documentation links with the working directory for execution.
+If folders (directories) and "the place where you are" are new to you, first
+read sections 2 and 4 of [Using ENCflow on Windows](../../docs/en/windows.md)
+(useful even if you do not use Windows).
 
 Development regression tests are in [test/](../../test/README.en.md), and
 phenomenon-specific examples are in [examples/](../../examples/README.en.md).

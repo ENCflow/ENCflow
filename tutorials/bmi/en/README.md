@@ -59,11 +59,28 @@ Python. Build it once, separately from the usual `encflow` (the build of
 library is required):
 
 ```bash
-cd tutorials/bmi      # make a habit of checking with pwd (see the wave tutorial)
-make
+cd ~/ENCflow/tutorials/bmi   # move to the place of this tutorial
+pwd                          # → .../ENCflow/tutorials/bmi
+ls                           # you can see step1_hello.py to step7_roughness.py
+make                         # build the shared library
+ls ../../bmi                 # check that libencflow_bmi.so is there
 ```
 
-Once `../../bmi/libencflow_bmi.so` exists you are ready. The Python wrapper
+```text
+~/ENCflow/
+├── bmi/                         a similar name but another place (where the library is)
+│   ├── libencflow_bmi.so        the shared library, made by make
+│   └── python/encflow.py        the Python wrapper
+└── tutorials/
+    ├── bmi/                     ← you are here; do everything below in this place
+    │   ├── step1_hello.py       the script of Step 1 (up to Step 7)
+    │   └── param.txt            the settings that the scripts make ENCflow read
+    └── chichibu/
+        └── data_chichibu/       the input data such as the terrain (shared)
+```
+
+Once `../../bmi/libencflow_bmi.so` exists (`bmi/` inside `ENCflow/`, two
+directories further out) you are ready. The Python wrapper
 (`bmi/python/encflow.py`) finds this location automatically.
 
 ### Python environment

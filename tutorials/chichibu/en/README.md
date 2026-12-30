@@ -22,6 +22,7 @@ the case directory `tutorials/chichibu`; run the English parameter files from th
 
 **Contents**
 
+- [Move to the place where you work](#move-to-the-place-where-you-work)
 - [A look at the data](#a-look-at-the-data)
 - [Step 1: Minimal configuration with real terrain data](#step-1-minimal-configuration-with-real-terrain-data)
 - [Step 2: GeoTIFF input/output and representing the channel](#step-2-geotiff-inputoutput-and-representing-the-channel)
@@ -30,6 +31,44 @@ the case directory `tutorials/chichibu`; run the English parameter files from th
 - [Step 5: Boundary condition at the catchment outlet](#step-5-boundary-condition-at-the-catchment-outlet)
 - [Step 6: 3D visualization with ParaView](#step-6-3d-visualization-with-paraview)
 - [Closing remarks](#closing-remarks)
+
+## Move to the place where you work
+
+First move to the place of this tutorial, and check the place with `pwd` and the contents with `ls`. If you come
+straight from wave, you are still in `tutorials/wave`, so you have to move.
+
+```bash
+cd ~/ENCflow/tutorials/chichibu   # move to the place of this tutorial
+pwd                               # show where you are → .../ENCflow/tutorials/chichibu
+ls . en                           # data_chichibu is here, and param_step1.txt to param_step6.txt are in en/
+```
+
+```text
+~/ENCflow/
+├── bin/                        holds the executable encflow that you built
+├── test/
+│   └── chichibu/               the same name but another place (a regression test)
+├── tutorials/
+│   ├── wave/                   the place of tutorial 1
+│   └── chichibu/               ← you are here; do everything below in this place
+│       ├── data_chichibu/      the input data, such as the terrain
+│       ├── en/
+│       │   └── param_step1.txt the parameter file of Step 1 (up to Step 6)
+│       ├── Plot_step1.plt      a script that plots the results (there are 3 more)
+│       ├── encflow             a link to the executable (you make it with make in Step 1)
+│       └── result/             the results (made when you run a computation)
+└── utils/
+    └── out2vtk/                the converter used in Step 6
+```
+
+The place of the data written in a parameter file is also **a place seen from where you are**.
+`dir_data = "data_chichibu"` in `en/param_step1.txt` means "the `data_chichibu` inside the place where I am". If you
+start the computation in another place, the data are not found and it stops with
+`cannot open text file data_chichibu/…`. In that case check the place with `pwd` and `ls`, and start again from the
+`cd` above.
+
+Every step writes its results into the same `result/` and overwrites the files with the same names. To keep a result,
+rename it before the next computation, for example with `mv result result_step1`.
 
 ## A look at the data
 
@@ -64,7 +103,9 @@ catchment is steep mountains.
 As with wave, create the links to the executables with `make` and run `en/param_step1.txt`.
 
 ```bash
-make
+pwd                          # → .../ENCflow/tutorials/chichibu
+make                         # create the link to the executable encflow
+ls . en                      # check that encflow and en/param_step1.txt are there
 ./encflow en/param_step1.txt
 ```
 
@@ -313,7 +354,15 @@ valley bottom from fine elevation data or by using surveyed bed heights. Details
 [data README](../../../test/chichibu/en/data_chichibu/README.md). How the flood changes before and after the bed
 conditioning is compared in Step 3, once the measurements are in place.
 
-When you run it, the numbers on the screen change from Step 1. The channel has become lower and smoother, so water
+Run it with `en/param_step2.txt`. The place is the same as in Step 1.
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls . en                      # check that encflow and en/param_step2.txt are there
+./encflow en/param_step2.txt
+```
+
+The numbers on the screen change from Step 1. The channel has become lower and smoother, so water
 gathers faster. For example, the maximum velocity V_max rises from 8-10 m/s to 14-15 m/s. GeoTIFF files such as
 `H0001.tif` appear in the result directory.
 
@@ -392,7 +441,15 @@ numbers** and correspond directly to the numbers of `flxy` and `pbxy` above.
   **Overlaying the positions you set on the mask like this and checking them by eye** is the basic habit when
   placing measurements.
 
-When you run it, the numbers on the screen are exactly the same as in Step 2, because measurement and file output do
+Run it with `en/param_step3.txt`.
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls . en                      # check that encflow and en/param_step3.txt are there
+./encflow en/param_step3.txt
+```
+
+The numbers on the screen are exactly the same as in Step 2, because measurement and file output do
 not affect the computation itself. The results gain files such as `fluxes/flux0001.csv`, the time series of the
 transect discharge, and `probes/probe0001.csv`, the time series of the probe depth and velocity.
 
@@ -481,7 +538,14 @@ off. A feature that is not used adds no memory and no computing time at all. Her
 into the ground at a rate of 5 mm per hour. The subsurface is a model that only stores water, like a bucket, and the
 amount it can store, `gw_capacity`, is 0.2 m as a depth of water.
 
-When you run it, the water-volume display on the screen changes from one column to **three columns**.
+When you run it with `en/param_step4.txt`, the water-volume display on the screen changes from one column to
+**three columns**.
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls . en                      # check that encflow and en/param_step4.txt are there
+./encflow en/param_step4.txt
+```
 
 ```
 time, progress, S_surf(m), S_grnd(m), S_total(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
@@ -533,7 +597,13 @@ downstream river cell inside the catchment mask, (240, 19), and adding its weste
 start from 1, so do not forget to add 1 to the numbers read in GIS. `stage_eta` gives the water level as an
 elevation. Here it is 100 m, lower than the ground heights of the two cells, 103.4 m and 113.1 m, so water that
 arrives is removed from the computation at once. A cell whose water level is set below the ground is always empty
-and works as a "perfect drain". Running it gives:
+and works as a "perfect drain". Run it with `en/param_step5.txt`.
+
+```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls . en                      # check that encflow and en/param_step5.txt are there
+./encflow en/param_step5.txt
+```
 
 ```
 time, progress, S_surf(m), S_grnd(m), S_total(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
@@ -583,7 +653,10 @@ First, run the computation with this parameter file to produce the distributed o
 This is the raw material of the animation.
 
 ```bash
+pwd                          # → .../ENCflow/tutorials/chichibu
+ls . en                      # check that encflow and en/param_step6.txt are there
 ./encflow en/param_step6.txt
+ls result                    # look inside the result directory
 ```
 
 Once `result/` holds the depth files `H0000.tif` to `H0120.tif` and the other GeoTIFFs, the data are ready. From
@@ -595,9 +668,13 @@ ParaView cannot animate a GeoTIFF time series directly. So we convert it to VTK 
 out2vtk.
 
 ```bash
+pwd                                   # → .../ENCflow/tutorials/chichibu
 make -C ../../utils/out2vtk install   # first time only: build the converter
 ../../bin/out2vtk en/param_step6.txt
 ```
+
+`..` is the directory one step further out, so `../..` is two steps out, that is, `ENCflow/`. You stay where you are
+and call the converter in `ENCflow/bin/`.
 
 out2vtk takes the parameter file used for the computation as it is and reads the result directory and the grid
 information from it. The following files appear in `result/vtk/`.
