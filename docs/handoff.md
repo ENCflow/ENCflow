@@ -159,7 +159,6 @@
 - [00q](handoff/00q.md) examples/source_area(2026-11-10 作成。2026-11-11 に出口を移し、同日に基本の側方の透水係数を 36000 mm/h に変えた。山地流域の流出寄与域の発達と縮小)の残り
 - [00p](handoff/00p.md) 浅水方程式の入門ページと `f_govequation = 1` の呼称(2026-11-11。developer.md §105)の残り
 - [00o](handoff/00o.md) examples の監査(2026-11-08。chichibu を除く README のある 31 例題)の残り
-- [00n](handoff/00n.md) 運動量保存形移流の風上供給元 f_advection_donor(developer.md §102。2026-11-09 に既定を 0 から 3 に変更。2026-11-07 に 3 を追加して 1・2 を廃止、同日 3 に側方面の乾湿判定の連続化を追加。…
 - [00m](handoff/00m.md) 拡散型プロセスの 4 近傍の異方性(developer.md §96、landslide_tsunami_plan.md §11.1。2026-11-05 合意)の残り
 - [00l](handoff/00l.md) 急勾配の摩擦と水平流速・斜面方向の流速の扱い(2026-11-04 に解説 docs/steep_slope_design.md を作成し、2026-11-05 にユーザーガイド users_guide/steep_slope.md へ移した。…
 - [00f](handoff/00f.md) BMI チュートリアル tutorials/bmi(2026-10-24 新設)の残り
