@@ -528,6 +528,8 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
   lines, compared with a model test)
 - [tsunami_debris: a basin experiment of boxes carried by a tsunami](../../tsunami_debris/en/README.md) (the debris model, and boxes moved
   one by one)
+- [Where drifting objects go, explained](../../../docs/en/users_guide/drift_prediction.md) (how to estimate destinations as a distribution of
+  shares, guide values of the spread, ranges of the values to vary)
 - [Use cases: drifting and moored ships](../../../docs/en/users_guide/usecases.md#uc-ships)
 - [Building destruction and debris](../../../docs/en/users_guide/bldgdebris.md),
   [How fast debris is carried, and its lag behind the water](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)

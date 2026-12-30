@@ -101,8 +101,9 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [流木](users_guide/driftwood.md)(&list_driftwood)— 流木化(水理的流失・侵食連行)・輸送・堆積、構造物での捕捉と集積による堰上げ(ラスタ場の概算) <details><summary>解説(1 件)</summary>
   - [流木モデルの解説](users_guide/driftwood_models.md) — 3 台帳の移送則・喫水・面積基準と材積収支・実務値の出典・構造物での捕捉と集積の抵抗
   </details>
-- [家屋破壊・瓦礫](users_guide/bldgdebris.md)(&list_bldgdebris)— 氾濫流・流木による木造家屋の破壊・瓦礫の輸送・堆積・空隙率への帰還(ラスタ場の概算) <details><summary>解説(1 件)</summary>
+- [家屋破壊・瓦礫](users_guide/bldgdebris.md)(&list_bldgdebris)— 氾濫流・流木による木造家屋の破壊・瓦礫の輸送・堆積・空隙率への帰還(ラスタ場の概算) <details><summary>解説(2 件)</summary>
   - [家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md) — 破壊の判定とレート・空隙率への帰還・材積収支・閾値の文献対応・水からの遅れ
+  - [漂流物の行き先の解説](users_guide/drift_prediction.md) — 行き先を確率で出す方法・広がりの目安・結果を左右する条件・多数回の計算の使い方
   </details>
 - [氷河](users_guide/glacier.md)(&list_glacier)— 涵養・融解・氷体流動・底面滑動と氷河侵食・雪崩再配分
 - [溶岩流](users_guide/lavaflow.md)(&list_lavaflow)— 噴火口からの湧き出し・Bingham 粘性流動・停止と固化(地形化)・冷えて止まる流れ(温度)

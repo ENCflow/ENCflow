@@ -411,6 +411,7 @@ python3 ../../bmi/python/drift_ships.py param_2_place.txt input/2_place/ships.cs
 - [見本を理論値と比べる検証 test/bmi_drift](../../test/bmi_drift/README.md)
 - [津波の流れの中の係留船 moored_ship](../moored_ship/README.md)(船の力と綱の張力を、実験と比べる)
 - [津波に流される箱の実験 tsunami_debris](../tsunami_debris/README.md)(瓦礫モデルと、1 個ずつ動かす箱)
+- [漂流物の行き先の解説](../../docs/users_guide/drift_prediction.md)(行き先を割合の分布で見積もる方法、広がりの目安、変える値の幅)
 - [用途集: 船の漂流と係留](../../docs/users_guide/usecases.md#uc-ships)
 - [家屋破壊・瓦礫](../../docs/users_guide/bldgdebris.md)、[瓦礫が運ばれる速さと、水からの遅れ](../../docs/users_guide/bldgdebris_models.md#6-瓦礫が運ばれる速さと水からの遅れ)
 

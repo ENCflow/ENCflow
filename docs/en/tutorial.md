@@ -97,7 +97,7 @@ the basis of the defaults, detailed settings).
 | [Groundwater](users_guide/gwflow.md) | [Groundwater models](users_guide/gwflow_models.md) |
 | [Fresh and salt water layers](users_guide/salt.md) | [Fresh and salt water models](users_guide/salt_models.md) |
 | [Sediment and landform change](users_guide/geomorph.md) | [Sediment transport, hillslope and long-term processes](users_guide/sediment.md), [Debris flow, slope failure and moving bed layer](users_guide/massflow.md), [Applications of sediment and landform change](users_guide/geomorph_applications.md) |
-| [Driftwood](users_guide/driftwood.md), [Building destruction and debris](users_guide/bldgdebris.md) | [Driftwood models](users_guide/driftwood_models.md), [Building destruction and debris models](users_guide/bldgdebris_models.md) |
+| [Driftwood](users_guide/driftwood.md), [Building destruction and debris](users_guide/bldgdebris.md) | [Driftwood models](users_guide/driftwood_models.md), [Building destruction and debris models](users_guide/bldgdebris_models.md), [Where drifting objects go](users_guide/drift_prediction.md) |
 | [Prescribed bed motion](users_guide/bedmotion.md) | [Prescribed bed motion explained](users_guide/bedmotion_models.md) |
 | [Water quality](users_guide/wq.md) | [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md) (primer), [Water-quality models](users_guide/wq_models.md) |
 

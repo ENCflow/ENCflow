@@ -444,3 +444,4 @@
 - [§260](developer/260.md) 移流項: 川の淵の水位が、流量を戻しても下がりきらない問題の調査(原因・直し方の候補・避け方。計算本体は変えていない。2026-12-27。利用者の指示「淵の水位の問題を調べる」)
 - [§261](developer/261.md) 船の漂流と係留を BMI でつなぐ見本 bmi/python/drift_ships.py と、検証 test/bmi_drift・例題 examples/moored_ship・examples/drifting_ships(2026-12-27。利用者の指示「船の漂流を進めて」と、設計案への承認「推奨の形で作り始めて」)
 - [§262](developer/262.md) 物質を運ぶ流量の組み替えを既定にした(f_scalar_flux = -1。2026-12-28。利用者の指示「進めてください」)
+- [§263](developer/263.md) 漂流物の行き先の解説のページ(users_guide/drift_prediction.md)を作る(2026-12-30。利用者の指示「調べた文献はユーザーガイドの解説に反映してください」)

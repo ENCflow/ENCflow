@@ -605,6 +605,8 @@ timber impact forces.
   arrives suddenly, wood is carried earlier and farther than in reality. A comparison of debris, which is carried in the
   same way, with a wave-basin experiment of boxes carried by a tsunami, and a guide to the lag are in
   [the debris models explained §6](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water).
+  Guide values of the lateral spread, and how to estimate destinations as a distribution of shares, are in
+  [where drifting objects go, explained](drift_prediction.md).
 - **Driftwood is a volume of one representative log**: diameter and specific gravity are one set for a representative
   log, and the distribution of lengths and thicknesses and branches and leaves are not distinguished. Whether wood is
   mobilized, stops or refloats is decided by the draft of the representative log and by thresholds of depth and velocity

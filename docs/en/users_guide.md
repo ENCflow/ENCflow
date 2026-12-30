@@ -105,8 +105,9 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Driftwood](users_guide/driftwood.md) (&list_driftwood) — wood recruitment (hydraulic washout / erosion entrainment), transport and deposition, and backwater from capture and jamming at structures (raster-field estimate) <details><summary>Explanations (1)</summary>
   - [Driftwood models explained](users_guide/driftwood_models.md) — transfer rules of the three ledgers, draft, area bases and volume budget, sources of the practical values, capture at structures and the drag of the jam
   </details>
-- [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) — destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (1)</summary>
+- [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) — destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (2)</summary>
   - [Building destruction and debris models explained](users_guide/bldgdebris_models.md) — destruction criterion and rate, void-ratio feedback, volume budget, thresholds versus the literature, lag behind the water
+  - [Where drifting objects go, explained](users_guide/drift_prediction.md) — destinations as probabilities, guide values of the spread, conditions that decide the result, how to use many runs
   </details>
 - [Glaciers](users_guide/glacier.md) (&list_glacier) — accumulation, melt, ice flow, basal sliding and glacial erosion, avalanche redistribution
 - [Lava flows](users_guide/lavaflow.md) (&list_lavaflow) — vent effusion, Bingham viscous spreading, stopping and solidification (as topography), flows that stop as they cool (temperature)
