@@ -1,5 +1,5 @@
 #!/bin/bash
-# periodic: MPI 実行 + 検定(周期境界 f_bc_n = f_bc_s = 4。developer.md §269)
+# periodic: MPI 実行 + 検定(周期境界 f_bc_n = f_bc_s = 4。developer.md §271)
 #   ./Run_MPI.sh [ランク数]
 # 逐次(Run.sh)と同じ計算と検定を同じ並列数で回し、もとの配置(_s0)の計算を、同じ実行ファイルの np = 1 の計算と、
 # 分布の出力の全部と state.dat でバイト比較する(両端のランクが写しの行を互いに受け渡すので、並列数によらず

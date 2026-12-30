@@ -2,7 +2,7 @@ module m_boundary
   ! 境界条件のデータ供給層(スキーム非依存。docs/boundary_plan.md)。
   !   - 辺境界(edge): 計算領域外縁4辺の境界条件型(不透過/自由流出/長波放射/側方 Neumann/周期)。
   !     適用(離散化)は m_swflow_XX 側(ENC は boundary_uvmn)。周期(北と南の組)だけは、並列の層の
-  !     ハロの折り返しで実現する(§269。m_boundary_periodic)
+  !     ハロの折り返しで実現する(§271。m_boundary_periodic)
   !     方角と添字の正本: 西= i=1、東= i=nx、北= j=1(ラスタ上端)、
   !     南= j=ny(m_georef の北西隅原点・行順に一致)
   !   - 内部ソース(source): 湧き出し・吸い込み(複数。セル集合+
@@ -77,7 +77,7 @@ module m_boundary
   integer, parameter :: e_bc_radiation = 2 ! 長波放射(津波向け: 水位偏差を透過)
   integer, parameter :: e_bc_neumann = 3   ! 側方 Neumann(沿岸流向け: 境界の法線方向の水位・
                                            !   地盤の勾配 0 で境界面の運動方程式を解く。§90)
-  integer, parameter :: e_bc_periodic = 4  ! 周期(北と南の辺の組だけ。§269)。並列の層が両端の行を
+  integer, parameter :: e_bc_periodic = 4  ! 周期(北と南の辺の組だけ。§271)。並列の層が両端の行を
                                            !   折り返すので、離散化の層には不透過として渡す
                                            !   (btype には入らない)
   integer, parameter :: e_bc_inflow = 9    ! 流量規定面(区間流入。面単位の内部型。
@@ -447,7 +447,7 @@ contains
 !======================================================================
 
 !----------------------------------------------------------------------
-! 周期境界(北と南の辺の組。f_bc_n = f_bc_s = 4。§269)を使うかを返す
+! 周期境界(北と南の辺の組。f_bc_n = f_bc_s = 4。§271)を使うかを返す
 !   写しの行(dcp%nwrap)は格子データを読む前に決まっている必要があるので、m_main が
 !   m_geoinfo_init より前に呼ぶ(境界条件の本体 m_boundary_init は格子の確定の後)。型の検証は
 !   init_edge が行う。周期のときは、反対側の行を正しく見ることを確かめた機能(test/periodic)
@@ -957,7 +957,7 @@ subroutine init_edge(b, g, list)
                     //"2(radiation), 3(lateral Neumann) or 4(periodic): "//itoa(bt(sd)))
     end if
   end do
-  ! 周期(§269)は北と南の辺の組だけ。折り返しは並列の層がするので、離散化の層には不透過として
+  ! 周期(§271)は北と南の辺の組だけ。折り返しは並列の層がするので、離散化の層には不透過として
   ! 渡す(両端の行はどのランクも計算しないので、辺の面の処理には当たらない)
   if (bt(e_side_w) == e_bc_periodic .or. bt(e_side_e) == e_bc_periodic) then
     call par_stop("list_bound_edge: 4 (periodic) is available only for the pair of the north and south " &

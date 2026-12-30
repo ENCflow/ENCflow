@@ -232,7 +232,7 @@ module subroutine nh_init(p, g, b, s)
   do istage = 1, b%nstage
     do k = 1, b%stage(istage)%ncell
       i = b%stage(istage)%cell(1,k)
-      ! 周期境界(§269)では、kk 周期ずれた写しからも測る。縁の幅 m は写しの行の数より広くなりうるので、
+      ! 周期境界(§271)では、kk 周期ずれた写しからも測る。縁の幅 m は写しの行の数より広くなりうるので、
       ! 写しが格子の外の行に当たるときも、そこから m セル以内の行に印を付ける
       do kk = -2, 2
         if (kk /= 0 .and. dcp%nwrap == 0) cycle
@@ -249,7 +249,7 @@ module subroutine nh_init(p, g, b, s)
     do i = dcp%ish, dcp%ieh
       if (i > 1 + m .and. i < g%nx - m .and. j > 1 + m .and. j < dcp%ny_g - m) cycle
       ! m 以内の辺上のセル (i3, j3) が枠外に開いた面を持つか(周期境界では、継ぎ目の向こう側の行も
-      ! 1 周期もどした行で見る。§269)
+      ! 1 周期もどした行で見る。§271)
       forced = .false.
       do jj = j - m, j + m
         j3 = jj

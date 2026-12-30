@@ -30,7 +30,7 @@ module m_parallel
 !       do j = max(dcp%js, dcp%jw1+1), min(dcp%je, dcp%jw2-1)
 !     と書くこと(dcp%js+1 と書くと分割後にランク境界まで縮んでしまう)
 !
-! 周期境界(北と南の辺の組。developer.md §269):
+! 周期境界(北と南の辺の組。developer.md §271):
 !   格子データの両端の dcp%nwrap 行は、反対側の行の写しである(入力の側で付ける)。この行は
 !   どのランクの担当帯にも入れず、担当帯に接する nhalo 行を、反対側の端の帯のハロとして交換する
 !   (両端のランクも互いに隣になり、ランクは環をなす)。
@@ -102,7 +102,7 @@ module m_parallel
       integer :: rank_s = -1     ! j-側の隣接ランク(なければ負)
       integer :: nhalo = 2       ! ハロ幅(セル行。移流項のステンシル幅2による)
       integer :: nwrap = 0       ! 周期境界で、格子の北と南の端に付けた写しの行の数(0 = 周期でない。
-                                 !   par_set_wrap が決める。developer.md §269)
+                                 !   par_set_wrap が決める。developer.md §271)
    end type t_decomp
 
    type(t_decomp), protected, save :: dcp
@@ -216,7 +216,7 @@ contains
       ! 周期でないとき(k /= 0)は、どの行の範囲にも入らない負の値を返す。
       ! 境界条件のセルの一覧(流入・水位規定・湧き出し)から、隣の帯の行(ハロ)も含めて目印を付ける
       ! 所では、k = -1, 0, 1 の 3 つに付ける。ハロが写しの行に掛かるので、j だけでは継ぎ目の向こう側に
-      ! 目印が付かない(§269)
+      ! 目印が付かない(§271)
       integer, intent(in) :: j, k
       par_image_row = j
       if (k == 0) return

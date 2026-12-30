@@ -156,4 +156,4 @@ python3 Fig.py      # 図(Run.sh の結果から描く。英語の図は python3
 - [構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md#5-辺境界) §5: 考え方と実装
 - [沿岸の波浪場の章](../../docs/users_guide/wavefield.md#側方を周期にするf_bc--4): 海岸の横の辺の選び方
 - [test/wfcurrent](../wfcurrent/README.md)・[test/stageside](../stageside/README.md): 側方 Neumann の辺の検定
-- developer.md §269: 設計と確かめの記録
+- developer.md §271: 設計と確かめの記録

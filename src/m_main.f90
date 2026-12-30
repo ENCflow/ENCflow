@@ -273,7 +273,7 @@ subroutine init_instance(fn_param, align)
     ! 結果を保存するディレクトリを作成してパラメータファイルを保存
     call init_resultdir(p)
 
-    ! 周期境界(北と南の辺の組。§269)の有無を、格子データを読む前に決める(写しの行の照合と、
+    ! 周期境界(北と南の辺の組。§271)の有無を、格子データを読む前に決める(写しの行の照合と、
     ! 帯分割で写しの行を除くのに要る)
     call par_set_wrap(m_boundary_periodic(p, ninst > 1))
 

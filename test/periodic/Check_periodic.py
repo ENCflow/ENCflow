@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""periodic: 周期境界(北と南の辺の組。f_bc_n = f_bc_s = 4。developer.md §269)の検定
+"""periodic: 周期境界(北と南の辺の組。f_bc_n = f_bc_s = 4。developer.md §271)の検定
 
 Python 標準ライブラリのみ。使い方:
   python3 Check_periodic.py chan  result_chan_s0                  # 摩擦で減速する一様な流れ(厳密解)
@@ -26,7 +26,7 @@ import struct
 import sys
 
 # 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
-USAGE = """Check_periodic.py: checks of the periodic boundary (f_bc_n = f_bc_s = 4; developer.md §269)
+USAGE = """Check_periodic.py: checks of the periodic boundary (f_bc_n = f_bc_s = 4; developer.md §271)
 
 Python standard library only. Usage:
   python3 Check_periodic.py chan  result_chan_s0                  # uniform flow slowed by friction (exact solution)
@@ -47,7 +47,7 @@ PORO = 0.4               # fluv_porosity(param_sand.txt)
 MOVES = {"hump": (0.2, None), "nh": (0.3, None), "rain": (0.1, None), "sand": (0.3, 1.0e-3), "mix": (0.3, 1.0e-3),
          "debris": (0.3, 1.0e-2), "coast": (0.1, 1.0e-3), "sea": (0.1, None)}
 
-# 周期境界と一緒に使える設定ファイル(行ずらしの試験で確かめたもの。developer.md §269)と、設定ファイルでないもの
+# 周期境界と一緒に使える設定ファイル(行ずらしの試験で確かめたもの。developer.md §271)と、設定ファイルでないもの
 SUPPORTED = {"fn_geoinfo", "fn_initial", "fn_precip", "fn_tide", "fn_boundary", "fn_record", "fn_geomorph", "fn_wavefield",
              "fn_enc"}
 NOT_SETTINGS = {"fn_log", "fn_reservoir"}      # ログの名前と、廃止した設定

@@ -779,8 +779,8 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "4aa26277d9c915a59206a63a4ae299c3c6bf6e3ccc18dbba6e6523274848f393",
-      "target_sha256": "f1f6ca0e7e27ccad2abf0960cf86ef33352f03d18d66e9ba513320a696bd4e4c",
+      "source_sha256": "a442fa73852ee2b3d5cefa04221e64972cb0f24071fa54cd2052dd841e98df5b",
+      "target_sha256": "747ce293b1bf655c9a2bd410b9f86fc11c3c62481d48e38e849d19ab2de002eb",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -7808,8 +7808,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "27ca8514d34a49793b29d7cc61af6ae2a409fa41e95fe85f582074a15e9d85a4",
-      "target_sha256": "6c31a0986806f0744107867716ba9bbf8584a956193a49280c5e619a48f7cb47",
+      "source_sha256": "96b8aa6310681777aa37a12fed3e0bf716a5e6ab9c6f4a8bfaa7555483abceac",
+      "target_sha256": "2a0d1c8fab009761aced88668e0f04daaa2e5c88b3d80a21efa5757ce2239ad1",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -10814,8 +10814,8 @@
     {
       "source": "test/periodic/README.md",
       "target": "test/periodic/en/README.md",
-      "source_sha256": "773315324b7336f889cb1db9d13aab5e9f192d3ad372ba3acf338fcede64283c",
-      "target_sha256": "c811a714322c41a47ff75b3fbc8771b049a5346f950a0309a46de2c4993274f4",
+      "source_sha256": "aabdf0fb2b88f17d617c88f81c250b03f30147cdb8bd56546613408c69a3629d",
+      "target_sha256": "ee066c3a7616d932edfc7395d8d6de3c16bfefa6bc3cc53a4326717e1a8996d5",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"

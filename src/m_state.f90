@@ -212,7 +212,7 @@ module m_state
     real, allocatable :: wvfx(:,:)      ! 波の外力 F = −∇·S の x 成分 (N/m2)
     real, allocatable :: wvfy(:,:)      ! 同 y 成分 (N/m2)
     real, allocatable :: wvgx(:,:)      ! F の x 成分のうち、流れの側方 Neumann の辺の法線方向の勾配による分 (N/m2。
-    real, allocatable :: wvgy(:,:)      ! 同 y 成分。  辺に接するセルだけ。その辺があるときだけ確保。§268)
+    real, allocatable :: wvgy(:,:)      ! 同 y 成分。  辺に接するセルだけ。その辺があるときだけ確保。§270)
     real, allocatable :: wvus(:,:)      ! Stokes 輸送の流速 u^S (m/s。wf_flow = 2)
     real, allocatable :: wvvs(:,:)      ! 同 v^S (m/s)
     real, allocatable :: wver(:,:)      ! ローラーのエネルギー E_r (J/m2。f_wf_roller = 1。診断・出力用)
@@ -701,7 +701,7 @@ subroutine m_state_init(s, p, g)
   ! 空文字のまま open して実行時エラーになる実バグの修正 2026-08-14)
   if (len_trim(p%fn_initial) > 0) call list_initial_read(p, list)
 
-  ! 周期境界(§269)では、格子の端を排水口とみなす窪地の充填と、写しの行をそろえる保証のない
+  ! 周期境界(§271)では、格子の端を排水口とみなす窪地の充填と、写しの行をそろえる保証のない
   ! user フックを併用しない
   if (dcp%nwrap > 0) then
     if (list%f_fill_depres > 0) then
