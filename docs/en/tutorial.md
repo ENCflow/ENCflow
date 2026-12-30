@@ -69,6 +69,12 @@ If words that appear in the water-quality examples, such as "advection",
 [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md)
 (also a primer: how a substance that entered a river or a lake spreads, and
 how the computation handles it).
+If words that appear in the examples on sediment and landform change, such as
+"bed load", "suspended load", "debris flow" and "longshore drift", puzzle you,
+or if you do not know which feature to use, read
+[A guide map to sediment and landform change](users_guide/geomorph_guide.md)
+(also a primer: the phenomena from the mountains to the sea and how to choose
+the features; it leads on to five primers, one per family of phenomena).
 
 To assemble your own case, the "just try it (minimal input)" sections
 of [Geographic information](users_guide/geoinfo.md),
@@ -96,7 +102,7 @@ the basis of the defaults, detailed settings).
 | [Rainfall and meteorology](users_guide/forcing.md) | [Rainfall and meteorology models](users_guide/forcing_models.md) |
 | [Groundwater](users_guide/gwflow.md) | [Groundwater models](users_guide/gwflow_models.md) |
 | [Fresh and salt water layers](users_guide/salt.md) | [Fresh and salt water models](users_guide/salt_models.md) |
-| [Sediment and landform change](users_guide/geomorph.md) | [Sediment transport, hillslope and long-term processes](users_guide/sediment.md), [Debris flow, slope failure and moving bed layer](users_guide/massflow.md), [Applications of sediment and landform change](users_guide/geomorph_applications.md) |
+| [Sediment and landform change](users_guide/geomorph.md) | [A guide map to sediment and landform change](users_guide/geomorph_guide.md) (primer), [Sediment carried by rivers and the change of the bed](users_guide/river_sediment.md) (primer), [Bars, meanders and the collapse of banks and levees](users_guide/river_banks.md) (primer), [Slope failures and debris flows](users_guide/debris_flow.md) (primer), [Sediment on coasts and at river mouths](users_guide/coastal_sediment.md) (primer), [Erosion of slopes and landforms over long times](users_guide/landscape.md) (primer), [Sediment transport, hillslope and long-term processes](users_guide/sediment.md), [Debris flow, slope failure and moving bed layer](users_guide/massflow.md), [Applications of sediment and landform change](users_guide/geomorph_applications.md) |
 | [Driftwood](users_guide/driftwood.md), [Building destruction and debris](users_guide/bldgdebris.md) | [Driftwood models](users_guide/driftwood_models.md), [Building destruction and debris models](users_guide/bldgdebris_models.md) |
 | [Where drifting objects go](users_guide/drifters.md) | [Where drifting objects go, explained](users_guide/drift_prediction.md) |
 | [Prescribed bed motion](users_guide/bedmotion.md) | [Prescribed bed motion explained](users_guide/bedmotion_models.md) |

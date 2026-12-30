@@ -57,6 +57,9 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 水質の例題に出てくる「移流」「拡散」「分散」「数値拡散」といった言葉に戸惑ったら、
 [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md)(同じく入門。川や湖に入った物質の
 広がり方と、計算での扱い)を読んでください。
+土砂や地形変化の例題に出てくる「掃流砂」「浮遊砂」「土石流」「漂砂」といった言葉や、どの機能を使うかに
+戸惑ったら、[土砂と地形変化の見取り図](users_guide/geomorph_guide.md)(同じく入門。山から海までの現象と、
+使う機能の選び方。現象ごとの 5 つの入門へ進めます)を読んでください。
 
 自分のケースを組むときは、[地理情報](users_guide/geoinfo.md)・
 [初期条件](users_guide/initial.md)・[境界条件](users_guide/boundary.md)・
@@ -82,7 +85,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 | [降雨・気象](users_guide/forcing.md) | [降雨・気象のモデル](users_guide/forcing_models.md) |
 | [地下水](users_guide/gwflow.md) | [地下水モデル](users_guide/gwflow_models.md) |
 | [淡塩2層](users_guide/salt.md) | [淡塩2層モデル](users_guide/salt_models.md) |
-| [土砂・地形変化](users_guide/geomorph.md) | [土砂輸送と斜面・長期地形過程](users_guide/sediment.md)、[土石流・斜面崩壊・動く底層](users_guide/massflow.md)、[土砂・地形変化の適用例](users_guide/geomorph_applications.md) |
+| [土砂・地形変化](users_guide/geomorph.md) | [土砂と地形変化の見取り図](users_guide/geomorph_guide.md)(入門)、[川が運ぶ土砂と河床の変化](users_guide/river_sediment.md)(入門)、[砂州・蛇行と、河岸・堤防の崩れ](users_guide/river_banks.md)(入門)、[斜面の崩壊と土石流](users_guide/debris_flow.md)(入門)、[海岸と河口の土砂](users_guide/coastal_sediment.md)(入門)、[斜面の侵食と長い時間の地形](users_guide/landscape.md)(入門)、[土砂輸送と斜面・長期地形過程](users_guide/sediment.md)、[土石流・斜面崩壊・動く底層](users_guide/massflow.md)、[土砂・地形変化の適用例](users_guide/geomorph_applications.md) |
 | [流木](users_guide/driftwood.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md) | [流木モデル](users_guide/driftwood_models.md)、[家屋破壊・瓦礫モデル](users_guide/bldgdebris_models.md) |
 | [漂流物の行き先の確率](users_guide/drifters.md) | [漂流物の行き先](users_guide/drift_prediction.md) |
 | [規定底面運動](users_guide/bedmotion.md) | [規定底面運動の解説](users_guide/bedmotion_models.md) |

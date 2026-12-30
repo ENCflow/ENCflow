@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """test/wave_shore の図: 波浪による沿岸漂砂(fn_wave)の直線汀線の線形理論と水没離岸堤の検定。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(線形理論)・figs/result_bar.webp(水没離岸堤)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(線形理論)・figs/result_bar.webp(水没離岸堤)・
+                          figs/result_mirror.webp(漂砂の向きの対称)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py の定数と関数から描く。結果図は ./Run.sh が残す result_*/Z000k.txt
-(k = 0・1・2 = 地形 0・2.5・5 h)を読み、Check_wave_shore.py と同じ式(等深線の位置の線形補間、中央 2 波長の
+(k = 0・1・2 = 地形 0・2.5・5 h。right・left は k = 0・1 = 0・1.25 h)を読み、Check_wave_shore.py と同じ式(等深線の位置の線形補間、中央 2 波長の
 sin・cos への射影、波長 10 m 未満のパワーの割合、離岸堤の 3 つの区画の集計)で判定の量を求め直して描く。
 """
 import math
@@ -21,7 +22,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
-from make_init import NX, NY, DX, YL, S, A, L, XB1, XB2, YB1, YB2, HBAR, fields  # noqa: E402
+from make_init import NX, NY, NXP, NYP, DX, YL, S, A, L, XB1, XB2, YB1, YB2, HBAR, fields  # noqa: E402
 
 # Check_wave_shore.py と同じ定数
 H0, TP, K2, GAMMA, G = 0.5, 5.0, 0.34, 0.78, 9.8
@@ -350,10 +351,65 @@ def result_bar():
     F.save(fig, 'result_bar.webp')
 
 
+# ---------------------------------------------------------------- 結果図(漂砂の向きの対称)
+def result_mirror():
+    x = (np.arange(NXP) + 0.5) * DX
+    y = (np.arange(NYP) + 0.5) * DX
+    z0 = {tag: zload(tag, 0) for tag in ('right', 'left')}
+    dz = {tag: zload(tag, 1) - z0[tag] for tag in z0}
+    diff = np.abs((dz['right'] + z0['right']) - (dz['left'] + z0['left'])[:, ::-1]).max()
+    fig = F.plt.figure(figsize=(11.0, 5.6))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.15, 1.0], hspace=0.38)
+    top = gs[0].subgridspec(1, 2, wspace=0.12)
+    maps = [fig.add_subplot(top[0, 0]), fig.add_subplot(top[0, 1])]
+    c = fig.add_subplot(gs[1])
+    ext = (0, NXP * DX, NYP * DX, 0)
+    jr = int(41.25 / DX)
+    for ax, tag, deg, ttl in ((maps[0], 'right', 110.0, T('(a) right(波 110°): 漂砂は海に向かって右(西)へ', '(a) right (waves 110°): drift to the right facing the sea (west)')),
+                              (maps[1], 'left', 70.0, T('(b) left(波 70°): 漂砂は海に向かって左(東)へ', '(b) left (waves 70°): drift to the left facing the sea (east)'))):
+        im = ax.imshow(dz[tag], extent=ext, cmap='RdBu_r', vmin=-0.4, vmax=0.4, interpolation='nearest')
+        ax.contour(x, y, z0[tag], levels=[0.0], colors=F.THEORY, linewidths=1.0)
+        ax.contour(x, y, -z0[tag], levels=[HB], colors=F.THEORY, linewidths=0.8, linestyles='--')
+        wave_arrow(ax, 100.0, 95.0, deg, F.SERIES[0], length=22.0)
+        s = -1.0 if tag == 'right' else 1.0
+        F.arrow(ax, (100.0 - 20.0 * s, 12.0), (100.0 + 20.0 * s, 12.0), text=None, color=F.SERIES[2])
+        F.label(ax, 100.0, 5.5, T('漂砂', 'drift'), ha='center', va='center', fontsize=7)
+        ax.set_xlim(0, NXP * DX)
+        ax.set_ylim(NYP * DX, 0)
+        ax.set_aspect('equal')
+        ax.set_xlabel('x (m)')
+        ax.set_title(ttl, fontsize=9.5)
+    maps[0].set_ylabel(T('北端からの距離 y (m)', 'distance from the north edge y (m)'))
+    F.label(maps[0], 113, 86, T('波', 'waves'), ha='center', va='center', fontsize=7)
+    F.label(maps[1], 87, 86, T('波', 'waves'), ha='center', va='center', fontsize=7)
+    cax = maps[1].inset_axes([1.02, 0.0, 0.025, 1.0])
+    cb = fig.colorbar(im, cax=cax, extend='both')
+    cb.set_label(T('Δz (m)', 'Δz (m)'), fontsize=8)
+    cb.ax.tick_params(labelsize=7)
+
+    c.plot(x, dz['right'][jr], color=F.SERIES[0], lw=2.6, alpha=0.55, label='right')
+    c.plot(x, dz['left'][jr, ::-1], color=F.SERIES[1], lw=1.0, ls='--', label=T('left(東西を戻して重ねた)', 'left (mirrored back)'))
+    c.axhline(0.0, color=F.TEXT2, lw=0.6)
+    F.note(c, 10, 0.27, T('西の壁に堆積', 'deposition at the west wall'), ha='left', va='center', fontsize=7)
+    F.note(c, 190, -0.27, T('東の壁で侵食', 'erosion at the east wall'), ha='right', va='center', fontsize=7)
+    dt = '0 m' if diff < 5.0e-5 else '%.1e m' % diff       # 出力の桁は 1e-4 m
+    F.label(c, 100, 0.27, T('全セルの差の最大 %s(判定 < 1e-3 m)' % dt, 'largest difference over all cells %s (criterion < 1e-3 m)' % dt),
+            ha='center', va='center', fontsize=7.5)
+    c.set_xlim(0, NXP * DX)
+    c.set_ylim(-0.4, 0.42)
+    c.set_xlabel('x (m)')
+    c.set_ylabel(T('Δz (m)', 'Δz (m)'))
+    c.set_title(T('(c) y = 41.25 m の行(判定 6)', '(c) Row y = 41.25 m (criterion 6)'), fontsize=9.5)
+    c.legend(loc='lower left', fontsize=7)
+    F.grid(c)
+    F.save(fig, 'result_mirror.webp')
+
+
 if __name__ == '__main__':
     setup()
     if os.path.exists(os.path.join(HERE, 'result_bar', 'Z0002.txt')):
         result()
         result_bar()
+        result_mirror()
     else:
         print('result_*/ not found; run ./Run.sh first (only the setup figure was drawn)')

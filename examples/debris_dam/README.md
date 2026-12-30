@@ -190,6 +190,7 @@ python3 plot_results.py             # figs/*.png と数表(引数 en で英語�
 
 ## 関連
 
+- [斜面の崩壊と土石流](../../docs/users_guide/debris_flow.md)(入門。崩壊から土石流になるしくみと、天然ダムの位置づけ)
 - [debris_fan](../debris_fan/README.md) — 斜面の崩壊から谷を下る土石流と、扇状地の住宅地。格子の大きさと、谷の向きへの依存。
 - [debris_fan_flume](../debris_fan_flume/README.md) — 混合粒径の土石流がつくる扇状地の水路実験との比較。
 - [breach_flume](../breach_flume/README.md) — 砂の堤防が越水で壊れる室内実験との比較。

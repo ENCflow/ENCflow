@@ -5,7 +5,8 @@
 # 比較(Log.txt・Z9998.txt・Hs9998.txt・wavefield.csv、ULP=0)と Check_wfsed.py beach・asym。
 # param_stir(攪拌と平衡濃度)・param_bed(一様な流れの掃流砂)・param_closed(閉じた海盆の
 # 土砂の保存)・param_storm と param_calm(高波浪の侵食と低波浪の回復)・param_turb(砕波の乱れに
-# よる攪拌)は Check_wfsed.py の検定のみ(reference 非依存)。param_rt1 → param_rt2 の
+# よる攪拌)・param_bluff と param_bluffn(崩れる砂の崖で、浮遊砂の持ち出しの制限が働く。§265。
+# bluffn は南北の辺が側方 Neumann)は Check_wfsed.py の検定のみ(reference 非依存)。param_rt1 → param_rt2 の
 # 再開の継続が通し計算(param.txt)と state.dat・swflow_enc.dat・wavefield.dat・最終分布で
 # バイト一致すること、param_bad1〜7(不正な設定)が停止することを確かめる
 # wavefield.csv は収支の残差・反復回数の列を含む全列を照合する
@@ -13,7 +14,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 export FILES=${FILES:-"Log.txt Z9998.txt Hs9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
-for tag in stir bed closed storm calm turb; do
+for tag in stir bed closed storm calm turb bluff bluffn; do
     rm -rf result_$tag save_$tag
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 || { echo "ERROR: param_$tag run failed" >&2; exit 1; }
 done
@@ -28,6 +29,12 @@ python3 Check_wfsed.py closed save_closed || exit 1
 python3 Check_wfsed.py asym result || exit 1
 python3 Check_wfsed.py shore result_storm result_calm || exit 1
 python3 Check_wfsed.py turb result_turb result || exit 1
+for tag in bluff bluffn; do
+    python3 Check_wfsed.py $tag save_$tag || exit 1
+    grep -q "was limited to what the cell holds" Screen_$tag.log \
+        || { echo "ERROR: param_$tag: the limit on the outgoing suspended sediment did not act" >&2; exit 1; }
+    echo "  ok   param_$tag: the limit on the outgoing suspended sediment acted"
+done
 
 # 再開の継続: 通し計算(save_all / result)と分割(save_rt / result_rt2)
 for f in save_all/state.dat:save_rt/state.dat save_all/swflow_enc.dat:save_rt/swflow_enc.dat \

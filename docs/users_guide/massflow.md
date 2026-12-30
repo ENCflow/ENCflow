@@ -1,6 +1,6 @@
 # 土石流・斜面崩壊・動く底層の解説(土砂・地形変化の補足)
 
-[土砂・地形変化の章へ](geomorph.md) | [ユーザーガイド目次へ](../users_guide.md)
+[土砂・地形変化の章へ](geomorph.md) | [ユーザーガイド目次へ](../users_guide.md) | [斜面の崩壊と土石流の入門](debris_flow.md)
 
 [土砂・地形変化の章](geomorph.md)の土石流(`f_debris`)、瞬時流動化
 (`fn_dbinit`)、斜面安定判定(`f_slide`)、動く底層(`f_bedslide`)について、

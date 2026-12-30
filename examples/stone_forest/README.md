@@ -168,6 +168,7 @@ H_c)、柱の数(基岩面が台地面 − 5 m より高い連結領域)、崖�
 
 ## 関連
 
+- [斜面の侵食と長い時間の地形](../../docs/users_guide/landscape.md)(入門。崖の後退と、石灰岩が溶けるしくみ)
 - [examples/karst](../karst/) — ドリーネ群、[examples/tower_karst](../tower_karst/) — 塔と基準面
 - [docs/users_guide/geomorph.md](../../docs/users_guide/geomorph.md)「石灰岩の溶食」「崩落と崖錐」
 - [test/dissol](../../test/dissol/)(構成 H = 可溶率の倍率の検定)、[test/rockfall](../../test/rockfall/)(崖錐の溶食の検定)

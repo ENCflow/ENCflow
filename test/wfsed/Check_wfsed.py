@@ -9,6 +9,8 @@ Python 標準ライブラリのみ。使い方:
   python3 Check_wfsed.py asym   result                  # 岸向きの輸送速度 u_a(段 W5)
   python3 Check_wfsed.py shore  result_storm result_calm # 高波浪の侵食と低波浪の回復(段 W5)
   python3 Check_wfsed.py turb   result_turb result      # 砕波の乱れによる攪拌(f_wfsed_turb)
+  python3 Check_wfsed.py bluff  save_bluff              # 崩れる砂の崖: 浮遊砂の持ち出しの制限(§265)
+  python3 Check_wfsed.py bluffn save_bluffn             # 同じく、崖が南北の辺の外まで続くとき(側方 Neumann)
 
 分布は bil(単精度)の最終出力(9998)、保存則は save の state.dat(倍精度)で読む。y の成分
 (v・Qby・Qsy)は流れの出力と同じ規約(行の増える向き = 南が正)で、北向きは負。
@@ -48,6 +50,8 @@ Python standard library only. Usage:
   python3 Check_wfsed.py asym   result                  # onshore transport velocity u_a (stage W5)
   python3 Check_wfsed.py shore  result_storm result_calm # erosion by high waves and recovery by low waves (stage W5)
   python3 Check_wfsed.py turb   result_turb result      # stirring by breaking-wave turbulence (f_wfsed_turb)
+  python3 Check_wfsed.py bluff  save_bluff              # collapsing sand bluff: limit on the outgoing suspended sediment
+  python3 Check_wfsed.py bluffn save_bluffn             # the same with a bluff that continues beyond the N and S sides
 """
 
 NX, NY = 120, 8
@@ -60,6 +64,9 @@ D50 = 0.0002          # 粒径(fluv_d50・susp_d50)
 TAUSC = 0.05          # 限界無次元掃流力(fluv_tausc・susp_tausc)
 ESA = 1.0e-4          # 平衡濃度係数(susp_esa)
 BETA = 1.0            # 沈降の底面濃度係数(susp_beta)
+NXB, NSEA = 40, 30    # 砂の崖(param_bluff.txt・param_bluffn.txt)の列数と、海の列数(make_z.py)
+HTOP = 0.8            # param_bluffn.txt の崖の高さ (m。どの行も同じ。make_z.py)
+MORB, SDB = 10.0, 10.0   # 同じく、地形の変化の倍率 morfac と、初めの土の厚さ sd0 (m)
 
 failed = []
 
@@ -102,10 +109,10 @@ def read_rle(f, ntot):
     return out
 
 
-def read_state(savedir):
+def read_state(savedir, nx=NX, ny=NY):
     """state.dat(h, z, hrs, hg, sd, hs の順。m_state の保存)"""
     with open(savedir + "/state.dat", "rb") as f:
-        a = [read_rle(f, NX * NY) for _ in range(6)]
+        a = [read_rle(f, nx * ny) for _ in range(6)]
     return dict(zip(["h", "z", "hrs", "hg", "sd", "hs"], a))
 
 
@@ -359,6 +366,28 @@ def check_closed(savedir):
     check(rel < 1e-10, "closed: sediment conserved (sum hs + (1-lambda) sum dz = %.2e, %.1e of sum hs)" % (tot, rel))
 
 
+def check_bluff(savedir, tag="bluff"):
+    """崩れる砂の崖: 崩れた砂で浅くなったセルから、そこにある以上の浮遊砂が出ない(§265)。
+    bluff は閉じた海(流れの四辺は壁)。地形だけを morfac 倍に速めるので、固体の総量は M Σ hs + (1 − λ) Σ (z − z0) が
+    保存する。bluffn は、崖が南北の辺の外まで続く(側方 Neumann)。砂が辺から出入りするので、総量は判定しない"""
+    sides = tag == "bluffn"
+    print("== %s (%s): a sand bluff collapsing under storm waves%s"
+          % (tag, savedir, ", continuing beyond the N and S sides" if sides else ""))
+    st = read_state(savedir, NXB, NY)
+    z0 = [-4.0 if i < NSEA else (HTOP if sides else 0.2 * j) for j in range(NY) for i in range(NXB)]
+    dz = [z - zz for z, zz in zip(st["z"], z0)]
+    susp = MORB * sum(abs(h) for h in st["hs"])
+    tot = MORB * sum(st["hs"]) + (1.0 - PORO) * sum(dz)
+    print("  %s: sum hs = %.6e m, bed change %.3f to %.3f m" % (tag, sum(st["hs"]), min(dz), max(dz)))
+    check(min(st["hs"]) >= -1e-12, "%s: no cell gives more than it holds (min hs = %.1e m >= -1e-12 m)" % (tag, min(st["hs"])))
+    check(max(abs(d) for d in dz) < SDB, "%s: the bed change stays below the initial soil depth (max |dz| = %.3g m < %g m)"
+          % (tag, max(abs(d) for d in dz), SDB))
+    if sides:
+        return
+    check(abs(tot) / susp < 1e-10, "bluff: sediment conserved (M sum hs + (1-lambda) sum dz = %.2e, %.1e of M sum |hs|)"
+          % (tot, abs(tot) / susp))
+
+
 def check_turb(d, dbase, period=8.0, beta=0.1):
     """基本に砕波の乱れによる攪拌(f_wfsed_turb = 1)を加える: 出力の底面の乱れ Wkb が
     k_b = k_s/(exp(h/L_mix) − 1)(k_s = (D_r/ρ)^{2/3}、L_mix = √(2E_r T/(ρc)))に一致し、
@@ -439,6 +468,8 @@ def main():
         check_shore(sys.argv[2], sys.argv[3])
     elif mode == "turb":
         check_turb(sys.argv[2], sys.argv[3])
+    elif mode in ("bluff", "bluffn"):
+        check_bluff(sys.argv[2], mode)
     else:
         print(USAGE)
         sys.exit(2)

@@ -707,6 +707,7 @@ and e_d of SamosAT) is not included.
 
 ## Related documents
 
+- [Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md) (primer: how debris flows work, and how avalanches differ)
 - [Snow avalanches on the applications page of sediment and landform change](../../../docs/en/users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow) — the table of how the containers are read, and the typical setup
 - [Debris flow, slope failure and moving bed layer](../../../docs/en/users_guide/massflow.md) — the formulas of the Voellmy law (§2) and of entrainment, the minimum flow depth for entrainment and the momentum of the entrained mass (§3)
 - [Steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) — the evaluation of the resistance along the slope

@@ -103,11 +103,21 @@ end subroutine
 !     - 乾燥エッジ条件(h<dd 両セル)は continuous と同一。水の流出は
 !       f_exflux_reduction=1 でセルの水量を超えない(辺ごとの抑制とセルの合計の
 !       抑制。§94)が、c1 の非負は保証しない(MUSCL の面の濃度は供給元のセルの
-!       平均を超えうる。eul も水と違う流束)。強い乾燥化では c1 が僅かに負になり得る
+!       平均を超えうる)。強い乾燥化では c1 が僅かに負になり得る。水と違う流束で運ぶ eul・secd は、
+!       下の制限(§265)で、持ち出しでは負にならない
 !     - eul = 真(波浪場の浮遊砂。§90)は面流束から h (r u^S − u_a ê_θ) を引く。このときは
 !       一様濃度でもその発散の分だけ濃度が変わる(水と違う速度で動く)
 !     - secd = 真(浮遊砂の二次流の輸送。§182)は面流束に h α_s r (−v, u)(sx%sqx・sqy。両セルの
 !       平均)を足す。eul と同じく、一様濃度でもその発散の分だけ濃度が変わる
+!     - eul・secd の面流束は水の流束と違うので、水の過大な流出の抑制(§94)では、送り手のセルにある量を超える
+!       持ち出しを防げない(深いセルに接したごく浅いセルでは、両セルの平均で決まる引く量が、浅いセルの水の量の何十倍にも
+!       なる)。そこで、セルから出る量の合計がそのセルにある量 c を超えるときは、そのセルから出る流束をすべて同じ率
+!       r = c/(合計)に縮める。出る量はセルにある量までになり、持ち出しで負にならない。率は送り手のセルの値で、面の両側が
+!       同じ値を使うので質量は保存する。合計は 1 回目の走査で求め、縮めるセルが自帯か隣の行にあるときだけ、率を掛けて
+!       走査し直す(なければ結果は変わらない)。分散(disp)が出す分は c から先に差し引く。合計が sed_trace に満たない
+!       セルは縮めない。そこで生じるごくわずかな負の量も、同じ制限(出るのはセルにある分まで)で育たない。
+!       側方 Neumann の辺の外のセル(辺に沿ったセルの写し)は計算しないので、出る量の合計がない。もとのセルの率を
+!       掛けたうえで、面ごとに、もとのセルにある量までにする(移動限界 dd 未満なら、内部と同じく出さない)(§265)
 !     - csea(任意。水質の海の濃度。§145)が正なら、海域マスクの海セルを供給元とする面の濃度を
 !       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
 !       列 7 に積む。0・省略の呼び出しはビット不変
@@ -132,13 +142,13 @@ end subroutine
 !       辺でも外から入れない。漂流物は一部のセルにしかないので、両側とも 0 の辺は初めに飛ばす。
 !       省略の呼び出しはビット不変
 !     - box(任意。i1, i2, j1, j2。§267)を渡すと、その範囲のセルだけ c1 を書く(範囲の外は触らない)。
-!       省略の呼び出しは自帯の全体
+!       省略の呼び出しは自帯の全体。eul・secd と一緒には渡さない(縮める率 sx%srt を、範囲の外のセルで求めない)
 !----------------------------------------------------------------------
 module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd, disp, draft, box)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  type(t_enc_status), intent(in) :: sx
+  type(t_enc_status), intent(inout) :: sx           ! 書くのは出る率 sx%srt と、縮めた数 sx%nsrt だけ
   real, intent(in) :: c(dcp%ish:, dcp%jsh:)
   real, intent(inout) :: c1(dcp%ish:, dcp%jsh:)
   real, intent(in), optional :: cbin(dcp%ish:, dcp%jsh:)   ! 境界流入濃度(セル別)
@@ -174,6 +184,12 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
   logical :: use_disp, use_mix           ! 分散を足す(disp の w がある)、勾配に比例する流束を足す(dcoef か disp)
   logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§255)
+  logical :: lim                         ! 2 回目の走査(送り手のセルの率 sx%srt を掛ける。§265)
+  real :: rt, outs, avl                  ! 送り手のセルの率、セルから出る量の合計と、出せる量(柱状量。§265)
+  real :: amt, avn                       ! 側方 Neumann の辺の外から面を通って入る量と、もとのセルにある量(§265)
+  integer :: nlim, nsd                   ! 出る流束を縮める自帯のセルの数、側方 Neumann の辺の外から入る量を抑えた面の数(§265)
+  real, parameter :: sed_trace = 1.0e-15    ! 縮める判定で見ない、ごくわずかな量(固体の厚さ m。§265)
+  real(real64), allocatable :: xrow0(:,:)   ! 走査し直すときに戻す台帳(§265)
   logical :: use_dr                      ! 漂流物の呼び出しか(draft を渡した。§267)
   real :: drf                            ! 漂流物の喫水 (m)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
@@ -204,6 +220,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   if (present(secd)) use_sec = secd
   use_drift = use_eul .or. use_sec
   sfl = allocated(sx%mns)
+  if (use_drift .and. has_x) allocate(xrow0, source = xrow)
   use_dr = present(draft)
   drf = 0.0
   if (use_dr) drf = draft
@@ -218,12 +235,20 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
     jb2 = min(jb2, box(4))
   end if
 
+  ! 水と違う流束で運ぶとき(use_drift)は、1 回目の走査でセルから出る率 sx%srt も求め、縮めるセルがあれば、率を掛けて
+  ! もう 1 回走査する(§265)。ほかの呼び出しは 1 回だけ
+  lim = .false.
+  sweep: do
+  nlim = 0
+  nsd = 0
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl) &
+  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl, rt, outs, &
+  !$omp                                      avl, amt, avn) &
+  !$omp   reduction(+: nlim, nsd) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
   !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix, sfl, &
-  !$omp                        disp, use_dr, drf, ib1, ib2, jb1, jb2)
+  !$omp                        disp, lim, use_dr, drf, ib1, ib2, jb1, jb2)
   do j = jb1, jb2
     do i = max(g%wx(1,j), ib1), min(g%wx(2,j), ib2)
       if (g%sw(i,j) > 0) cycle
@@ -232,6 +257,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
       ! 河道幅有効時のセル平面積率の逆数(無効時は 1.0 の乗算で厳密に不変)
       winv = 1.0
       if (chn%have_width) winv = 1.0 / chn%wfrac(i,j)
+      outs = 0.0
+      avl = c(i,j)
       do k = 1, 8
         in = i + din(k)
         jn = j + djn(k)
@@ -299,6 +326,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                 qdf = qdf + amin * disp_flux(p, g, s, disp, c, i, j, k, im, jm, nmn, abs(sx%mn1(ke(k),ie,je)), fw, vhc, vhn)
               end if
               c1(i,j) = c1(i,j) - qdf * winv / s%gv(i,j)
+              if (use_drift .and. qdf > 0.0) avl = avl - qdf * winv / s%gv(i,j)
               if (has_x .and. nmn) then
                 dmx = real(qdf, real64) * acell8
                 if (dmx > 0.0_real64) then
@@ -350,6 +378,20 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             if (s%h(i,j) < p%dd) cycle
           else if (g%x(in,jn) > 0) then
             if (s%h(in,jn) < p%dd) cycle
+          else if (nmn) then
+            if (s%h(im,jm) < p%dd) cycle        ! 側方 Neumann の辺の外は、もとのセルの水深で判定する(§265)
+          end if
+          ! 送り手のセルの率(2 回目の走査。§265)。側方 Neumann の辺の外は鏡像のセル
+          if (lim) then
+            if (mne > 0.0) then
+              rt = sx%srt(i,j)
+            else if (g%x(in,jn) > 0) then
+              rt = sx%srt(in,jn)
+            else
+              rt = 1.0
+              if (nmn) rt = sx%srt(im,jm)
+            end if
+            if (rt < 1.0) mne = mne * rt
           end if
         end if
         ! 風上(donor)セルの濃度。境界面からの流入は cbin(区間流入の
@@ -459,6 +501,20 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         fw = 1.0
         if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
         if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
+        ! 側方 Neumann の辺の外のセルから入る量を、もとのセル (im,jm) にある量までにする(§265)
+        if (use_drift .and. mne < 0.0 .and. g%x(in,jn) <= 0) then
+          call bc_neumann_cell(in, jn, nmn, im, jm)
+          if (nmn) then
+            amt = -mne * cdon * sh * geo%mn2dh(k) * fw / s%gv(im,jm)
+            if (chn%have_width) amt = amt / chn%wfrac(im,jm)
+            avn = c(im,jm)
+            if (amt < 0.0) avn = -avn
+            if (abs(amt) > max(avn, sed_trace)) then
+              mne = mne * (max(avn, 0.0) / abs(amt))
+              nsd = nsd + 1
+            end if
+          end if
+        end if
         ! 系外との出入りの記録(xrow を渡した呼び出しだけ。§30.9): この面を
         ! 通る質量 = 下の c1 の変化 × セル内質量の基底 gv·wfrac·A(winv と gv が
         ! 約分されて mne·cdon·sh·mn2dh·fw·A)。海セルは受け手にならないので
@@ -485,10 +541,38 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
           end if
         end if
         c1(i,j) = c1(i,j) - mne * cdon * sh * geo%mn2dh(k) * fw * winv / s%gv(i,j)
+        if (use_drift .and. mne > 0.0) outs = outs + mne * cdon * sh * geo%mn2dh(k) * fw * winv / s%gv(i,j)
       end do
+      ! セルから出る量の合計が、セルにある量(分散が出す分を引いた残り)を超えれば、縮める率を置く(§265。16ε は、丸めで
+      ! 負にしないための余裕)。負の量は、符号を替えて同じに扱う
+      if (use_drift .and. .not. lim) then
+        sx%srt(i,j) = 1.0
+        if (outs < 0.0) avl = -avl
+        if (abs(outs) > max(avl, sed_trace)) then
+          sx%srt(i,j) = max(avl, 0.0) / abs(outs) * (1.0 - 16.0 * epsilon(1.0))
+          nlim = nlim + 1
+        end if
+      end if
     end do
   end do
   !$omp end parallel do
+  if (.not. use_drift) exit sweep
+  if (.not. lim) then
+    ! 帯の境界の面は送り手が隣のランクのことがあるので、率をハロ交換する(use_drift は全ランク同一 = collective 安全)。
+    ! 走査し直すかどうかはランクごとに決めてよい(走査の中に通信はない)
+    call par_halo_cell(sx%srt)
+    sx%nsrt = sx%nsrt + nlim
+    lim = nlim > 0
+    if (.not. lim .and. dcp%js - 1 >= dcp%jsh) lim = any(sx%srt(:, dcp%js-1) < 1.0)
+    if (.not. lim .and. dcp%je + 1 <= dcp%jeh) lim = any(sx%srt(:, dcp%je+1) < 1.0)
+    if (lim) then
+      if (has_x) xrow = xrow0
+      cycle sweep
+    end if
+  end if
+  sx%nsrt = sx%nsrt + nsd          ! 結果に使う走査の分だけを数える
+  exit sweep
+  end do sweep
 end subroutine
 
 

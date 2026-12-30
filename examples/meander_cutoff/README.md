@@ -320,6 +320,7 @@ plot_results.py の出力の抜粋です。
 
 ## 関連文書
 
+- [砂州・蛇行と、河岸・堤防の崩れ](../../docs/users_guide/river_banks.md)(入門。曲がりの流れ、河岸の崩れ、蛇行と短絡のしくみ)
 - [examples/meander](../meander/README.md) — 同じ機構での蛇行河道の変形(外岸の後退・内岸の砂州・定着)
 - [docs/users_guide/geomorph.md](../../docs/users_guide/geomorph.md)
 - docs/meander_plan.md §3.5、developer.md §84.5・§84.17
