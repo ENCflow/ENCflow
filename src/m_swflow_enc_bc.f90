@@ -69,7 +69,7 @@ module subroutine bc_init(p, g, b)
     do m = 1, b%inflow(ifl)%ncell
       select case (b%inflow(ifl)%side(m))
         case (e_side_w, e_side_e)
-          do k = -1, 1                        ! k /= 0 は周期境界の写しの行(§271)
+          do k = -1, 1                        ! k /= 0 は周期境界の写しの行(§272)
             j = par_image_row(b%inflow(ifl)%cell(2,m), k)
             if (j >= 1) bcs%bt_cell(j, b%inflow(ifl)%side(m)) = e_bc_inflow
           end do
@@ -904,7 +904,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
     do m = 1, ncseg
       i = b%inflow(ifl)%cell(1,m)
       sd = b%inflow(ifl)%side(m)
-      ! im /= 0 は、周期境界の写しの行の同じ面(§271)。共有行 js-1 が、継ぎ目の向こう側の流入セルの
+      ! im /= 0 は、周期境界の写しの行の同じ面(§272)。共有行 js-1 が、継ぎ目の向こう側の流入セルの
       ! 行に当たるとき、その面も冗長計算する。周期でなければ im = 0 だけが残る
       do im = -1, 1
         j = par_image_row(b%inflow(ifl)%cell(2,m), im)
@@ -1340,7 +1340,7 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
     end if
     if (allocated(s%wvgx)) then
       ! 波の外力から、辺の法線方向の勾配による分を除く。この面では、その向きの水位の勾配を 0 とするので、残すと、
-      ! 釣り合う相手のない力になって、辺を横切る流れを起こす(§270)
+      ! 釣り合う相手のない力になって、辺を横切る流れを起こす(§271)
       tae0 = tae0 - s%wv_ramp * 0.5 * ((s%wvgx(i,j) + s%wvgx(im,jm)) * geo%n8x(k) &
                                        + (s%wvgy(i,j) + s%wvgy(im,jm)) * geo%n8y(k)) / s%wv_rho &
                     / max((h + s%h(im,jm)) / 2, p%dv)

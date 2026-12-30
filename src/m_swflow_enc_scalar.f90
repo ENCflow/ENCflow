@@ -60,7 +60,7 @@ module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq,
     if (use_cq) cb = b%stage(n)%cq
     do k = 1, b%stage(n)%ncell
       i = b%stage(n)%cell(1,k)
-      do im = -1, 1                           ! im /= 0 は周期境界の写しの行の同じセル(§271)
+      do im = -1, 1                           ! im /= 0 は周期境界の写しの行の同じセル(§272)
         j = par_image_row(b%stage(n)%cell(2,k), im)
         if (j < jlo .or. j > jhi) cycle
         v = max(hh(i,j), 0.0)

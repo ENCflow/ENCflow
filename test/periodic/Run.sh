@@ -1,5 +1,5 @@
 #!/bin/bash
-# periodic: 逐次実行 + 検定(周期境界 f_bc_n = f_bc_s = 4。developer.md §271)
+# periodic: 逐次実行 + 検定(周期境界 f_bc_n = f_bc_s = 4。developer.md §272)
 #   ./Run.sh
 # reference は持たない(合否は Check_periodic.py の検定・再開の往復のバイト比較・不正な設定の停止)。
 # chan・wave は理論と、strip は側方 Neumann の計算と比べる。ほかの構成は、同じ格子データを 7 行だけ南へ回した

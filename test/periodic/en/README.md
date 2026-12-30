@@ -175,4 +175,4 @@ neighbours across the seam. strip has the fewest computed rows, 8, and one rank 
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md#5-edge-boundaries) §5: idea and implementation
 - [Coastal wave field chapter](../../../docs/en/users_guide/wavefield.md#making-the-lateral-sides-periodic-f_bc--4): how to choose the lateral sides of a coast
 - [test/wfcurrent](../../wfcurrent/en/README.md) and [test/stageside](../../stageside/en/README.md): tests of lateral Neumann sides
-- developer.md §271: record of the design and the checks
+- developer.md §272: record of the design and the checks

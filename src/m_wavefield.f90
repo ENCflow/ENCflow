@@ -123,7 +123,7 @@ module m_wavefield
     integer :: finit = 1                        ! 1: 開始時に準定常解 / 0: 静穏から
     ! 境界・波の種類・係数
     integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann / 3 反射。
-                                                !   周期 = 4 は 2 として持つ。§271)
+                                                !   周期 = 4 は 2 として持つ。§272)
     logical :: refl = .false.                   ! 反射の辺がある(§90.27)
     integer :: wtype = 1                        ! 1: 不規則波 / 2: 規則波
     integer :: brk = 1                          ! 1: Baldock / 2: Janssen & Battjes
@@ -267,7 +267,7 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
   if (wf%flow >= 1) then
     allocate(s%wvfx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%wvfy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-    if (bcs%have_neumann) then      ! 流れの側方 Neumann の辺の境界面で、力から除く分(§270)
+    if (bcs%have_neumann) then      ! 流れの側方 Neumann の辺の境界面で、力から除く分(§271)
       allocate(s%wvgx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
       allocate(s%wvgy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     end if
@@ -666,7 +666,7 @@ subroutine setup_params(wf, p, g, list)
   call par_info("wavefield: boundary sides (W, E, N, S) = " // itoa(wf%bcside(1)) // ", " &
                 // itoa(wf%bcside(2)) // ", " // itoa(wf%bcside(3)) // ", " // itoa(wf%bcside(4)) &
                 // " (0 absorbing, 1 incident, 2 lateral Neumann, 3 reflecting, 4 periodic)")
-  ! 周期の辺(§271)は北と南の組だけで、流れの辺の周期(f_bc_n = f_bc_s = 4)と必ず一緒に使う。
+  ! 周期の辺(§272)は北と南の組だけで、流れの辺の周期(f_bc_n = f_bc_s = 4)と必ず一緒に使う。
   ! 折り返しは並列の層がするので、送り手・受け手の判定には側方 Neumann として渡す(両端の行は
   ! どのランクも計算しないので、その辺の処理には当たらない)
   if (any(wf%bcside(1:2) == 4)) then
@@ -2545,7 +2545,7 @@ subroutine flow_coupling(wf, p, g, s)
   !$omp end parallel do
 
   ! 流れの側方 Neumann の辺に接するセル: 外力のうち、辺の法線方向の勾配による分。境界面の運動方程式
-  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§270)
+  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§271)
   if (allocated(s%wvgx)) then
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
@@ -3660,7 +3660,7 @@ subroutine flow_coupling_cur(wf, p, g, s)
   !$omp end parallel do
 
   ! 流れの側方 Neumann の辺に接するセル: 外力のうち、辺の法線方向の勾配による分。境界面の運動方程式
-  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§270)
+  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§271)
   if (allocated(s%wvgx)) then
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
@@ -4128,7 +4128,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
       call restart_read_cell(un, tmp)
     end if
   end if
-  ! 流れの側方 Neumann の辺の面で、力から除く分(§270)。保存時に無ければ、外力ごと求め直す
+  ! 流れの側方 Neumann の辺の面で、力から除く分(§271)。保存時に無ければ、外力ごと求め直す
   if (grad == 1) then
     if (allocated(s%wvgx)) then
       call restart_read_cell(un, s%wvgx)
