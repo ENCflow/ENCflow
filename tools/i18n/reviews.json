@@ -4712,11 +4712,11 @@
     {
       "source": "examples/meander_cutoff/README.md",
       "target": "examples/meander_cutoff/en/README.md",
-      "source_sha256": "ace8fd01279b7404faa773195bf83c7160c4dd67b1b8d06ded82a02e52feccbd",
-      "target_sha256": "7bebd3120f4f1af2f78fe523889d788afb127274d3a94b791b41f2a64565a216",
-      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "source_sha256": "79b37ecde89836454bef48649cc73cd5f8e04190e945862e15914df21bdb36a3",
+      "target_sha256": "6876d1f1d2e262fb0c8d6127dc5b2c8be4092f2079114857c684f0f128eef7af",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/meander_cutoff/figs/final_slump_fines.webp",

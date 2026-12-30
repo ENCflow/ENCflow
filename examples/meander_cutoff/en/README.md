@@ -355,8 +355,13 @@ thickness of fines Sf. Black = initial banks.
   bend (x ≈ 156–204 m) reaches it at 105 h in the cohesive configuration and at 115 h in the cohesive
   one with fines. The outer bank at the top of loop 1 (x ≈ 118–160 m) reaches the northern edge at 140 h
   in the two configurations with repose 40°. The cutoff at the neck of loop 2 occurs before the banks
-  reach an edge or within 5 h after that. How much the edges
-  affect the later shape of the channel has not been checked.
+  reach an edge or within 5 h after that. The influence of the edges was checked in the cohesive
+  configuration against a run with the domain widened by 30 m to the north and to the south (not among
+  the cases of this example): the cutoff (60–65 h) and the return of the flow to the loops (125–130 h) come
+  at the same times, the number of cells flowing in the loops differs by 6 % at most (by about a fifth in
+  the thin flow of the lower bend), and the channel moves at most 6 m beyond the original southern edge. The
+  two configurations with repose 40° and the cohesive one with fines reach the edges earlier and over longer
+  reaches, so the influence there may be larger (not checked).
 - **Reproducibility**: the same executable gives bit-identical results for any number of threads,
   but a different compiler, optimisation or CPU (this README uses the default build OPT=strict,
   which for gfortran includes -march=native and so uses the instructions of the CPU it is built
