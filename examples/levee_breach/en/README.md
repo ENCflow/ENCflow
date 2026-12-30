@@ -51,6 +51,9 @@ the phenomena easy to see; the example does not reproduce any particular breach.
 - **The river discharge downstream falls**: the river downstream of the breach loses as
   much water as leaves through the opening.
 
+How levees breach is explained from the beginning in the primer
+[Bars, meanders, banks and levees](../../../docs/en/users_guide/river_banks.md#breach).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

@@ -470,9 +470,13 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   cell is closed (like an interior face towards a cell that is not computed).
 - **Advection term**: the control volume of the boundary face is computed with the same formula as an
   interior face, reading positions outside the grid from the mirror cells. The inflow face of a flow
-  entering from outside contributes 0, so advection does not accelerate the flow entering through the
-  side. In an alongshore-uniform field it is identical in form to the control volume of the face one
-  cell inward shifted alongshore.
+  entering from outside contributes 0, so momentum carried in from outside does not accelerate the flow
+  entering through the side. In an alongshore-uniform field it is identical in form to the control volume
+  of the face one cell inward shifted alongshore.
+- **Surface slope**: the mirror cell has the same water level as the cell at the side, so the surface
+  slope across the side is 0. Nothing pushes back a flow that has started to enter through the side, and
+  in a flow that is non-uniform alongshore, water can keep entering and the inflow can grow ([limits in the
+  boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **Diffusion term**: the diffusion of cells touching the side is computed with the neighbours outside
   replaced by mirror cells, and the boundary face adds the mean of the diffusion of its own cell and of
   the mirror cell.
@@ -776,8 +780,40 @@ with low waves and long-period swell u_a wins offshore of the surf zone and sand
 
 Suspended load is carried with the shallow water face fluxes minus h(u^S − u_a ê_θ) (the mean of the
 two cells; it moves with a velocity different from the water). Faces with zero water flux (walls,
-closed openings, levees) get no subtraction either (sediment alone does not pass through a wall). Bed
-load
+closed openings, levees) get no subtraction either (sediment alone does not pass through a wall).
+
+The subtracted flux is the mean of the two cells, so in a very shallow cell next to a deep one it is large
+compared with the water in the shallow cell, and it can take out more suspended load in one step than the
+cell holds. The limit on excessive outflow of water ([ENC grid explanation](encgrid.md#53-flux-and-wetdry-rules)
+§5.3) scales the water flux and does not act here. So, when the suspended load leaving cell i in one step, O_i,
+exceeds the amount in the cell, h_s,i, all fluxes leaving that cell are scaled by the same rate r_i (**original to
+ENCflow**).
+
+```math
+r_i = \min\left(1,\ \frac{h_{s,i}}{O_i}\right),\qquad
+O_i = \frac{\Delta t}{\Delta x\,\Delta y}\sum_{e:\,q_e > 0} q_e\,C_e\,b_e
+```
+
+q_e is the flux per unit width leaving cell i through face e (the flux that carries suspended load), C_e the
+concentration on the face and b_e the face width. At most h_s,i leaves, so the outflow cannot make the amount in the
+cell negative. The rate belongs to the giving cell and both sides of a face use the same value, so the total is
+conserved. When the [dispersion of suspended sediment](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)
+is also used, the amount that the dispersion takes out is first subtracted from h_s,i, and the fluxes are scaled to what
+is left. Cells with a trace amount, O_i below 10⁻¹⁵ m, are not reduced. If no cell is reduced, the results are the
+same as without the limit.
+
+The cells beyond a lateral Neumann side ([§6.6](#66-lateral-neumann-boundaries-f_bc--3-original)) are copies (mirror cells) of
+the cells along the side. They are not computed and have no O_i. The amount entering from a copy is scaled by the rate of
+the original cell and then limited, face by face, to the amount the original cell holds. If the original cell is
+shallower than the threshold depth of movement `dd`, nothing is carried from its copy either, as with giving cells
+inside the grid.
+
+The transport of suspended sediment by the secondary flow
+(`susp_secflow`; [sediment explanation](sediment.md#secondary-flow-transport-of-suspended-sediment-susp_secflow))
+also uses a flux different from the water and gets the same limit. The number of reductions (cells times steps) is
+reported at the end of the run.
+
+Bed load
 
 ```math
 q_b = q^*(\tau^*_{max})\sqrt{\tau^*_s/\tau^*_{max}}\,\sqrt{s g d^3}
@@ -965,7 +1001,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wfreflect](../../../test/wfreflect/en/README.md) | Reflecting sides | Compares a basin, a channel and a vertical wall with an independently implemented sweep solution and the analytical solution of the vertical wall, and checks that no energy is lost by reflection (ledger). Also checks that half of a symmetric domain equals the north half of the whole (wave field) and shows the difference when coupled with the flow |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | Action on the flow | Compares the setup, longshore current and undertow with closed forms (Longuet-Higgins & Stewart, Bowen et al.) and integral momentum balances. Also checks the roller, the horizontal mixing by wave breaking, lateral Neumann sides and two-way coupling |
 | [test/wfdoppler](../../../test/wfdoppler/en/README.md) | Change of waves by currents | Compares the wave action flux on opposing and following currents with an independently solved dispersion relation. Also checks the position of blocking and the ledger, and a river-mouth jet that stops the waves from propagating up the river |
-| [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | Compares the transport and equilibrium concentration under stirring with independently assembled formulas of Soulsby (1997), u_a with Ruessink et al. (2012), and longshore transport with CERC. Also checks the direction of erosion and recovery, conservation of sediment and the stirring by breaking turbulence |
+| [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | Compares the transport and equilibrium concentration under stirring with independently assembled formulas of Soulsby (1997), u_a with Ruessink et al. (2012), and longshore transport with CERC. Also checks the direction of erosion and recovery, conservation of sediment, the stirring by breaking turbulence and the limit on the outgoing suspended load |
 | [test/wfswash](../../../test/wfswash/en/README.md) | Swash-zone transport | Compares the amount of one bed update with the formulas of Larson et al. (2004) and Larson & Wamsley (2007). Also checks no change at the equilibrium slope, the runup limit, a 45° shoreline, the cliff front and conservation of sediment |
 | [examples/delta](../../../examples/delta/en/README.md) | A river delta (wfsed) | A morphological run of 1500 h combining the wave field, process-based sediment transport, swash-zone transport and background viscosity, and the comparison with and without the swash-zone transport |
 | [examples/longshore_lab](../../../examples/longshore_lab/en/README.md) | Large-basin experiments on longshore currents | Compares the cross-shore distributions of the longshore current, wave height and mean water level with the measurements. Also looks at the momentum budget and at the time and distance the current needs to reach balance (§6.7) |
@@ -1036,11 +1072,12 @@ sediment, with zero overhead when disabled.
 | Corners of boundaries, absorbing cells (§4.4) | virtual senders at corners take incident > lateral Neumann > absorbing; building-porosity and sub-grid channel cells are absorbing cells (the number of each is printed at the start); sea cells are outside the domain | keeps the uniformity of a straight coast; makes unsupported combinations explicit as absorbing cells | test/wfshoal (alongshore uniformity) |
 | Reflecting sides (§4.4) | the sender outside the side replaced by the value of the mirrored bin of the image cell folded back across the side and the rate of the mirrored link (the method of images applied to the two-link decomposition); folding at corners, images for the gradients, the ledger column reflected | full reflection of waves at side walls and lines of symmetry without loss of energy; a symmetric domain can be halved for the wave field | test/wfreflect (sweep solution, analytical solution of a vertical wall, closure of the ledger, agreement of half of a symmetric bathymetry with the whole, agreement with a grid rotated by 90°) |
 | Projection of the force onto faces (§6.1) | the cell-centre force averaged over the two cells, projected onto the face and divided by the mean depth of the two cells | axis and diagonal faces obey the same balance and no false circulation arises; the force does not switch with the sign of the velocity | test/wfcurrent (per-face discrete balance, agreement with a grid rotated by 90°) |
-| Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and inflow is not accelerated | test/wfcurrent, test/wfsed (alongshore uniformity) |
+| Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and an inflow that has started is not pushed back | test/wfcurrent, test/wfsed (alongshore uniformity) |
 | Combination of the eddy viscosity (§6.4) | the sum with the background viscosity | how XBeach combines them is unchecked; the same treatment as the existing breaking eddy viscosity | mix of test/wfcurrent |
 | Dispersion relation per bin (§7.1) | ω fixed, the dispersion relation on a current solved directly for each directional bin (the change of ω on a current varying in time is not included = our own simplification) | consistent with a wave action balance with one representative period; no wavenumber field is needed | test/wfdoppler (independently solved dispersion relation, position of blocking) |
 | Handling of the grid-scale stripes (§7.3) | identifying the grid-scale positive feedback between flow → waves and waves → flow, and handling it with background viscosity | stops a grid-scale response outside the WKB premise | the isolation of the cause in examples/delta (developer.md §90.20) |
 | Form of bed load transport (§8.4) | the amount of τ*_max carried at the speed of u_s (original combination) | connects waves to the existing bed load formulas and agrees with the existing formula without waves | the same order as the wave–current bed load formula of Soulsby (1997) (0.92 against 0.98 under the conditions of test/wfsed) |
+| Limit on the outgoing suspended load (§8.4) | the suspended load leaving a cell in one step is scaled down to the amount in the cell (one rate per giving cell; the amount entering from a mirror cell beyond a lateral Neumann side is also limited, face by face, to what the original cell holds) | it is carried with a flux different from the water, so a very shallow cell could give more suspended load than it holds | bluff of test/wfsed (a sand bluff collapsing in a closed sea: the suspended load does not become negative and the total is conserved) and bluffn (a bluff that continues beyond the lateral Neumann sides: the suspended load does not become negative and does not diverge) |
 | How turbulence is added (§8.2) | near-bed turbulence added to the velocity of Soulsby's wave shear stress (our own simplification) | uses the existing stirring path as it is | turb of test/wfsed (agreement of k_b with the formula) |
 | Runup height and exposure (§9.3) | the swash of Stockdon et al. multiplied by the exposure E and combined with the formula of Larson et al. (original combination) | the setup is resolved by the flow; the swash is reduced on shorelines that waves hardly reach | test/wfswash (agreement with the formulas; E = 1 only, E < 1 not verified) |
 | Mapping the swash zone onto the grid (§9.4) | shoreline cells, cross-shore fluxes on four-neighbour faces, longshore fluxes in the shoreline band, the swash-zone condition, deposition on dry cells and the runup limit | keeps the amount per unit length whatever the shoreline orientation, and carries no sand in front of cliffs | test/wfswash (diag, eq, mild, steep, obl, cliff, flow; the width of the longshore band on oblique shorelines and the 80° cut-off not verified) |
@@ -1058,12 +1095,14 @@ against the originals are in docs/wavefield_plan.md §11 and §12 and developer.
 ## 13. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
-results run earlier, the changes to the output of the wave field are listed (newest first). The changes to the flow at the
-boundary faces of a lateral Neumann side (type 3) are in the table of §8 of the [hydraulics supplement](hydraulics.md).
+results run earlier, the changes to the output of the wave field and to its action on sediment are listed (newest first).
+The changes to the flow at the boundary faces of a lateral Neumann side (type 3) are in the table of §8 of the
+[hydraulics supplement](hydraulics.md).
 The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-28 | When suspended sediment is carried with a flux different from the water (`f_wfsed = 1`, `susp_secflow = 1`), the amount leaving a cell in one step is scaled down to what the cell holds. The amount entering from beyond a lateral Neumann side (`f_bc_*` = 3) is also limited to what the cell along the side holds (§8.4) | Only runs in which a very shallow cell next to a deep one gave more suspended sediment than it held. Before, cells with a negative amount of suspended sediment formed and could grow in pairs with positive ones (in storm trials of a beach profile with the angle-of-repose collapse, the run stopped midway, or the sediment on the sea bed ended at 88 times its initial amount). Runs without the message `limited to what the cell holds` at the end do not change (only runs with cells along a lateral Neumann side that are shallower than `dd` and still hold suspended sediment may change without the message) | §265 |
 | 2026-12-27 | In a run started from a saved state (`f_state_restore` = 1 or 2), the distribution of the roller energy `Wr` is written with the saved values from the first output on ([suspend and restart](restart.md)) | Only the output `Wr` of runs that solve the roller (`wf_flow` ≥ 1, `f_wf_roller = 1`) and write it (`f_wf_outdiag = 1`), when started from a saved state. Before, 0 was written until the next update of the waves (`dt_wave`) in the quasi-steady mode (`wf_mode = 2`), and only in the output at the start time in the unsteady mode. The computation of waves, flow and sediment and the saved files do not change | §90.30 |
 
 The § numbers of the development record are sections of docs/developer.md.

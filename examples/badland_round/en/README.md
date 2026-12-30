@@ -60,6 +60,9 @@ badland and the
 - **Bands**: differences in colour between horizontal beds make the bands. Hard beds erode
   less easily and may form steps (benches) and steep risers.
 
+How hills become round is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#creep).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

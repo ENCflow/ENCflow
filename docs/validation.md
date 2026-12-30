@@ -387,7 +387,7 @@
 | 流れの上の波の変化 | 波の作用量の保存・波が進めなくなる流速 | 逆流 1.2e-7、順流 1.05e-4 | [test/wfdoppler](../test/wfdoppler/README.md) |
 | 波による砂の巻き上げと輸送 | 独立な計算(Soulsby 1997・Ruessink ら 2012 の式) | 6e-7 以内(底面の乱れは 1.2e-5) | [test/wfsed](../test/wfsed/README.md) |
 | 波が打ち上がる範囲の砂の輸送 | Larson ら (2004) などの式 | 4.9e-15(格子に 45° の汀線は 2.6e-7 以内) | [test/wfswash](../test/wfswash/README.md) |
-| 汀線の凹凸の減衰と成長 | Ashton・Murray (2006) の線形理論 | 減衰の速さ 1.03 倍、成長の速さ 0.77 倍 | [test/wave_shore](../test/wave_shore/README.md) |
+| 汀線の凹凸の減衰と成長 | Ashton・Murray (2006) の線形理論 | 減衰の速さ 1.03 倍、成長の速さ 0.80 倍。砂の動く向きを左右入れ替えた結果は、鏡像と一致 | [test/wave_shore](../test/wave_shore/README.md) |
 
 ### 実験・現地観測と比べる
 

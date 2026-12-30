@@ -404,7 +404,7 @@ offshore. Littoral drift agrees with an empirical relation in order of magnitude
 | Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.2e-7 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
 | Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 6e-7 (turbulence at the bed 1.2e-5) | [test/wfsed](../../test/wfsed/en/README.md) |
 | Sand transport in the swash zone | Formulas of Larson et al. (2004) and others | 4.9e-15 (within 2.6e-7 for a shoreline at 45° to the grid) | [test/wfswash](../../test/wfswash/en/README.md) |
-| Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.77 times | [test/wave_shore](../../test/wave_shore/en/README.md) |
+| Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.80 times. Reversing the direction of the sand transport gives the exact mirror image | [test/wave_shore](../../test/wave_shore/en/README.md) |
 
 ### Compared with experiments and field observations
 

@@ -119,7 +119,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [wfreflect/](wfreflect/) | 沿岸の波浪場の反射の辺で、掃引解・直立壁の解析解と一致して反射でエネルギーが失われず、対称な地形の半分の領域が全体の北半分と一致すること | 沿岸の波浪場 fn_wavefield の wf_bc_side = 3(反射の辺) | ref・解析 |
 | [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・岸の表し方・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |
 | [wfdoppler/](wfdoppler/) | 流れによる波浪場の変化で、逆流・順流の上の作用量の流束がドップラーの分散関係に合い、逆流による阻止の位置と台帳が正しいこと | 沿岸の波浪場 fn_wavefield の f_wf_current | ref・解析 |
-| [wfsed/](wfsed/) | 波浪場による土砂の攪拌と輸送で、平衡濃度と流砂量が独立の式に合い、沿岸漂砂の向き・分布と侵食・回復の向き、土砂の保存が成り立つこと | fn_geomorph の f_wfsed・wfsed_facsk・wfsed_facas、側方 Neumann の辺の土砂 | ref・解析 |
+| [wfsed/](wfsed/) | 波浪場による土砂の攪拌と輸送で、平衡濃度と流砂量が独立の式に合い、漂砂の向きと分布、侵食・回復の向き、土砂の保存、出る砂の上限が成り立つこと | fn_geomorph の f_wfsed・wfsed_facsk・wfsed_facas、側方 Neumann の辺の土砂 | ref・解析 |
 | [wfswash/](wfswash/) | 遡上域の輸送で、1 回の更新の量が Larson ら (2004) の式と一致し、前浜が平衡勾配へ向かって越えず、閉じた海盆で土砂が保存されること | fn_geomorph の f_wfswash・wfswash_tanbe | 解析・自己検証 |
 | **地下水・都市排水** | | | |
 | [gwdefault/](gwdefault/) | 地下水の 4 つの構成で、既定値を省いた最小入力と既定値をすべて書いた入力の結果がバイト一致し、既定値の表示が期待どおりであること | 地下水 &list_gwflow の既定値 | 一致・画面出力 |
@@ -165,7 +165,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [taupart/](taupart/) | 急勾配礫床の抵抗分割で、等流の水路の掃流砂の台帳が、相対水深の係数を通した流砂量式と有効掃流力の式に ±0.5 % で一致すること(§89.30・§121) | 掃流砂 f_taupart(τ* の分離・有効掃流力) | ref・解析 |
 | [rockinc/](rockinc/) | 流水による岩盤下刻で、自己被覆の解析解と被覆の準定常に合い、閉じた箱で保存され、隆起の下で定常の縦断形になること | 地形 f_rockinc、fn_rock、fn_uplift | 解析・自己検証 |
 | [dbrock/](dbrock/) | 土石流による岩盤侵食で、自己被覆の解析解に合い、閉じた箱で保存され、出水と土石流の交互計算が続けられること | 地形 f_rockinc の rock_kdb、f_debris | 解析・自己検証 |
-| [wave_shore/](wave_shore/) | 直線の汀線の正弦波状の擾乱が、低角の波では Ashton & Murray (2006) の線形理論の率で消え、高角の波では育つこと | 掃流砂 fn_wave f_wave_longshore wave_lsm | 解析・自己検証 |
+| [wave_shore/](wave_shore/) | 汀線の正弦波状の擾乱が、低角の波では Ashton & Murray (2006) の理論の率で消え、高角の波では育つこと、砂の向きの左右の対称 | 掃流砂 fn_wave f_wave_longshore wave_lsm | 解析・自己検証 |
 | [wave_river/](wave_river/) | 河口の規則 wave_vmax。河道の淵が波の源になって早瀬に沿岸漂砂が働く問題の再現と、規則で河道がほぼ変わらないこと(海側では波が働く) | 掃流砂 fn_wave wave_vmax | 自己検証 |
 | [uniflow/](uniflow/) | 直線水路の等流と、壁(堤防・畦畔・海岸堤防)に沿う一様な流れが、開口の動的振り替えで Manning に一致すること | ENC の通水能、f_opening_dynamic・f_wall_length | 解析 |
 | [rivsect/](rivsect/) | 横断 4〜5 セルの川の等流の流量を、断面の形と向きを変えてマニングの式と比べ、岸が斜めの川の流量の不足が大きくならないこと | 移流項、エッジ水深 f_hcap_upwind・f_dry_head_cap | 解析 |

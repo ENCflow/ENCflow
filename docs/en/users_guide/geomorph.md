@@ -17,6 +17,12 @@ longshore transport, weathering/uplift, bedrock incision, dissolution, MORFAC) a
 laws, erosion/deposition laws, triggering, bed layer). Setups by phenomenon (tsunami deposits, river-mouth deltas, volcanic
 flows, lahars, snow avalanches, sabo facilities, natural dams) are on the [applications page](geomorph_applications.md).
 
+If sediment computations are new to you, first read [A guide map to sediment and landform change](geomorph_guide.md)
+(primer). Its tables lead from the phenomenon you want to see to the processes to use. Five primers explain from the
+beginning how the phenomena work: [River sediment and bed change](river_sediment.md), [Bars, meanders, banks and
+levees](river_banks.md), [Slope failures and debris flows](debris_flow.md), [Sediment on coasts and at river
+mouths](coastal_sediment.md) and [Erosion of slopes and landforms over long times](landscape.md).
+
 **Contents**
 
 - [Run control (common to all processes)](#run-control-common-to-all-processes)
@@ -205,7 +211,7 @@ of the area of interest. How wave-driven longshore transport treats the sea mask
 
 ## Hillslope creep (f_creep)
 
-Equations and basis of the defaults: [supplement](sediment.md#2-hillslope-creep-f_creep).
+How it works: [primer](landscape.md#creep). Equations and basis of the defaults: [supplement](sediment.md#2-hillslope-creep-f_creep).
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -247,7 +253,7 @@ Panel (a) is the factor of depth-dependent creep: with soil three times H_c deep
 
 ## Bedload (f_fluvial)
 
-Transport formulas, Exner equation and clamps: [supplement](sediment.md#3-bedload-f_fluvial).
+How it works: [primer](river_sediment.md). Transport formulas, Exner equation and clamps: [supplement](sediment.md#3-bedload-f_fluvial).
 
 Riverbed erosion and deposition by a bedload transport formula.
 
@@ -370,6 +376,8 @@ deposits on steep slopes), so it is not the default. It cannot be combined with 
 
 ### Cross-sectional bed shape in bends
 
+How it works: [primer](river_banks.md#bend).
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | fluv_slope | 0 | Bed-slope correction of the bed-load direction. 1: Hasegawa type (q⃗ = q_b(t̂ − γ∇z), γ = √(τ*c/(μs μk τ*))) |
@@ -404,6 +412,8 @@ sediment).
 Panel (a) plots the transverse slope r/γ at which the cross-channel bedload of the direction correction above (direction t̂ + r n̂ − γ∇z) vanishes in a uniform bend, against the ratio of depth to radius of curvature: the higher the Shields number (the smaller γ), the steeper the balancing slope (default μs, μk and N*; capped by sec_rmax). Transverse slopes beyond the dashed repose angle collapse if f_repose is used. Panel (b) is the factor φ of f_taupart = 1 in [effective shear and resistance partition](#effective-shear-and-resistance-partition) and (c) the resulting bedload capacity ratio: in flows as shallow as the gravel the capacity drops strongly. The curves are the equations for illustrative values; the actual bed shape results from the interaction with the flow.
 
 ### Bank retreat and collapse
+
+How it works: [primer](river_banks.md#banks).
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -450,6 +460,8 @@ slump0 and rep35 / rep60 in [test/berode](../../../test/berode/en/README.md); ex
 
 ### Fixation of inner-bank bars
 
+How it works: [primer](river_banks.md#meander).
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | f_fixation | 0 | Fixation. 1: a fixation degree a grows on dry cells and raises the critical shear stress of the bed load supplied by that cell and of the bank erosion of that cell to τ*c (1 + c_τ a) (requires f_fluvial = 1) |
@@ -480,7 +492,7 @@ sediment param_fixsusp.txt). Restart in `geomorph_fixation.dat`. Verification:
 
 ### Mixed grain sizes (f_bedmix)
 
-Equations, sources and limits: [supplement](sediment.md#mixed-grain-sizes-f_bedmix).
+How it works: [primer](river_sediment.md#mixture). Equations, sources and limits: [supplement](sediment.md#mixed-grain-sizes-f_bedmix).
 
 Splits the bed load into a few size classes and keeps the bed composition in one exchange layer and one
 substrate (Hirano type). It is meant for situations where differences in grain size drive the result at
@@ -578,7 +590,7 @@ change and the pattern of the surface composition do not match).
 
 ## Suspended sediment (f_suspend)
 
-Entrainment, settling, equilibrium formulas and Rubey's formula: [supplement](sediment.md#4-suspended-sediment-f_suspend).
+How it works: [primer](river_sediment.md#float). Entrainment, settling, equilibrium formulas and Rubey's formula: [supplement](sediment.md#4-suspended-sediment-f_suspend).
 
 Advects the concentration field (columnar equivalent hs) with the flow
 and exchanges with the riverbed through entrainment (E) and settling
@@ -730,7 +742,7 @@ includes thin soil, bed load carries fines in proportion to the composition).
 
 ## Hillslope erosion (f_wash)
 
-Erosion law: [supplement](sediment.md#5-hillslope-erosion-f_wash).
+How it works: [primer](landscape.md#rain). Erosion law: [supplement](sediment.md#5-hillslope-erosion-f_wash).
 
 Detaches sediment from hillslopes by raindrop erosion and sheet
 erosion and carries it as suspended sediment (**f_suspend is
@@ -747,6 +759,12 @@ Detachment supplies `hs` and lowers `z` and `sd` by the same amount.
 kr and kf are empirical coefficients (calibration assumed). When both
 are unspecified both get their defaults; when only one is given, the 0
 of the other is read as "no such term".
+
+Represent the protection by grass and fallen leaves with smaller values of kr, kf and the entrainment coefficient of
+`f_suspend`, `susp_esa`. A larger roughness coefficient n is no substitute for grass: the water becomes deeper, the
+shear stress on the bed grows, and the erosion increases (about 3 times in a trial calculation that raised n from 0.05
+to 0.3; [primer](landscape.md#encflow)). `sed_rn` does not act on f_wash. Each coefficient has a single value for the
+whole domain, so bare ground and grassland cannot be told apart in one computation.
 
 The minimal input to "just erode the slopes" is `f_wash = 1` +
 `f_suspend = 1` (the carrier of the detached sediment) + `sd0`, with water
@@ -786,7 +804,7 @@ computed results.
 
 ## Dry-slope erosion (f_splash)
 
-Erosion law and valley-spacing selection: [supplement](sediment.md#6-dry-slope-erosion-f_splash).
+How it works: [primer](landscape.md#valley). Erosion law and valley-spacing selection: [supplement](sediment.md#6-dry-slope-erosion-f_splash).
 
 Erosion and valley formation on **slopes without overland flow**. On
 highly permeable slopes where all rainfall infiltrates (badlands,
@@ -867,7 +885,7 @@ contrast (whether valleys form at all) is in
 
 ## Debris flow / landslide (f_debris / fn_dbinit / f_slide)
 
-Mixture equations, resistance laws, erosion/deposition laws, safety factor and basis of the defaults: [supplement](massflow.md).
+How it works: [primer](debris_flow.md). Mixture equations, resistance laws, erosion/deposition laws, safety factor and basis of the defaults: [supplement](massflow.md).
 
 Handles debris flows as a single-layer mixture of surface water and
 sediment (flow depth = h + hs). The erosion-deposition (E-D) closure
@@ -984,6 +1002,8 @@ indicator itself - the JMA Soil Water Index - can be computed in a dedicated run
 
 ## Rockfall and talus (f_rockfall)
 
+How it works: [primer](landscape.md#cliff).
+
 The cliffs of cap-rock mesas and buttes retreat with a vertical free face
 because the undercut cap collapses and the fallen debris forms a talus that
 protects the weak layer at the foot. A raster (one z per cell) cannot hold an
@@ -1085,6 +1105,8 @@ final "rockfall moved ..." line gives the moved volume and the number of active 
 and "rockfall exported to sea cells ..." the volume that fell into the sea.
 
 ## Moving bed layer / landslide tsunami (f_bedslide)
+
+How it works: [primer](debris_flow.md#kin).
 
 Driving head, buoyancy, Voellmy speed and flux distribution: [supplement](massflow.md#5-moving-bed-layer-f_bedslide).
 
@@ -1204,6 +1226,8 @@ lake bottom and deposits there.
 
 ## Wave-driven longshore transport (fn_wave)
 
+How it works: [primer](coastal_sediment.md#longshore).
+
 A delta built by river sediment alone has either a shoreline made ragged by lobes and distributaries
 (a single realisation) or the shape of a fan (the ensemble mean). Arcuate and cuspate deltas and the smoothing of
 the shoreline come from the **longshore transport** that waves drive in the
@@ -1254,7 +1278,7 @@ Panel (a) is an illustrative delta shoreline showing the surf zone, the angle α
 | wave_gamma | 0.78 | breaker index gamma |
 | wave_smooth | 2 | smoothing radius of the depth for the shoreline orientation (cells, 1 or 2; when wave_lsm = 0) |
 | wave_lsm | 0 (cell-radius kernel) | smoothing length σ (m) of the depth for the shoreline orientation; > 0 switches to a multi-pass kernel normalized over wet cells. 2Δx or more, up to about a quarter of the surf-zone width. **Recommended** |
-| wave_bslp | 5 | with wave_lsm > 0: coefficient β of the local slope term (smooths irregularities shorter than σ) |
+| wave_bslp | 5 | with wave_lsm > 0: coefficient β of the local slope term (smooths irregularities shorter than σ; 0 removes the term) |
 | wave_smin | 1e-3 | lower bound of the bed slope that defines a shoreline orientation |
 | wave_vmax | −1 (off) | river-mouth rule: cells with \|V\| above this (m/s) are neither a wave source nor surf zone (shadow). Required at river mouths with a mobile bed |
 
@@ -1277,10 +1301,14 @@ cross-shore transport (beach face, barriers, dunes), wave set-up and rip
 currents, the cross-shore distribution inside the surf zone and directional
 spectra are not represented. Any water deeper than the surf zone is a wave
 source (a lake gets waves too), so mask water bodies that are not meant to or
-put them in the lee. The CERC formula is for sandy beaches, but on a bed that
-contains mud (the fines ledger `f_bedfines`) the same amount is moved with the
-composition of the bed. Mud deposited along the shore therefore moves in the same
-way as sand, and where the side of the domain is a wall it can pile up in front of
+put them in the lee. All water shallower than the breaking depth is treated as surf
+zone, including shoals away from the shore. The CERC formula gives the amount of sand
+carried by the whole surf zone along a shore, so read ridges that line up on a shoal of
+sediment deposited offshore as apparent (notes of the example
+[delta](../../../examples/delta/en/README.md#notes)). The CERC formula is for sandy
+beaches, but on a bed that contains mud (the fines ledger `f_bedfines`) the same amount
+is moved with the composition of the bed. Mud deposited along the shore therefore moves
+in the same way as sand, and where the side of the domain is a wall it can pile up in front of
 it and become land (stage 4 of the example [delta](../../../examples/delta/en/README.md)). Waves
 stirring the mud and keeping it from settling are represented by the wave-field
 transport `f_wfsed`.
@@ -1303,6 +1331,10 @@ is read as a shoreline).
   speed and the speed on the shoreline band). It keeps a channel deeper than the breaking depth
   from becoming a wave source and diverging.
 - Use `f_wave_shadow = 1` to reduce the flux in the lee of submerged bars.
+- The local slope term `wave_bslp` is ENCflow's own term for smoothing irregularities close to the grid spacing. Where the
+  irregularities of the shoreline grow, as at a delta, compute with both the default 5 and 0 (no term) and look at the
+  difference in shape: the area of the land and the shape of the front depend on this coefficient (notes of the example
+  [delta](../../../examples/delta/en/README.md#notes)).
 
 The reasons and verification are in the [supplement](sediment.md#wave-driven-longshore-transport-fn_wave).
 
@@ -1311,9 +1343,11 @@ final warning reports the solid volume carried through edges by longshore
 transport and the number of surf-zone cell-updates. Verification:
 [test/wave_shore](../../../test/wave_shore/en/README.md) (a shoreline perturbation decays under
 low-angle waves at 1.03 times the rate of the linear theory of Ashton & Murray and grows under
-high-angle waves (the growth rate is 0.77 times the theory); disabled, the run does not change).
+high-angle waves (the growth rate is 0.80 times the theory); disabled, the run does not change).
 
 ## Stirring and transport by the coastal wave field (f_wfsed)
+
+How it works: [primer](coastal_sediment.md#profile).
 
 With the [coastal wave field](wavefield.md) (`fn_wavefield`) enabled, `f_wfsed = 1`
 lets the wave field move bed load and suspended load. The orbital velocity of the
@@ -1364,7 +1398,8 @@ cannot be combined with bedrock incision (`f_rockinc`).
 
 ## Long-term landform evolution (f_wthr / f_uplift)
 
-Soil production function and uplift: [supplement](sediment.md#7-bedrock-weathering-and-uplift-f_wthr--f_uplift).
+How it works: [primer](landscape.md#balance) for uplift, [primer](landscape.md#soil) for weathering. Soil production
+function and uplift: [supplement](sediment.md#7-bedrock-weathering-and-uplift-f_wthr--f_uplift).
 
 Processes for millennial-scale landform evolution experiments (used in
 combination with morfac and restart chains).
@@ -1394,7 +1429,7 @@ intervals, it is `(tt − t0) × morfac / (365.25 × 86400)` years. See
 
 ## Bedrock incision by flowing water (f_rockinc)
 
-Formulas and sources: [supplement](sediment.md#bedrock-incision-by-flowing-water-f_rockinc).
+How it works: [primer](landscape.md#bedrock). Formulas and sources: [supplement](sediment.md#bedrock-incision-by-flowing-water-f_rockinc).
 The master design record is docs/mountain_stream_plan.md (developer.md §89).
 
 This is the process by which the flow cuts the bedrock beneath a thin
@@ -1586,7 +1621,7 @@ clear-water flood with the same discharge).
 
 ## Limestone dissolution (f_dissol)
 
-Formula and typical rates: [supplement](sediment.md#limestone-dissolution-f_dissol).
+How it works: [primer](landscape.md#cliff). Formula and typical rates: [supplement](sediment.md#limestone-dissolution-f_dissol).
 The design record is docs/karst_plan.md (developer.md §86).
 
 **Chemical denudation**: limestone dissolves in water and disappears. Unlike

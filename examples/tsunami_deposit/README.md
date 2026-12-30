@@ -351,6 +351,7 @@ make figs           # 図(日英)と数表
 
 ## 関連文書
 
+- [海岸と河口の土砂](../../docs/users_guide/coastal_sediment.md)(入門。津波が砂を運ぶしくみ)
 - [土砂・地形変化の適用例](../../docs/users_guide/geomorph_applications.md)(津波堆積物の計算の組み方)
 - [土砂輸送の解説](../../docs/users_guide/sediment.md)(砂粒の粗度 `sed_rn`、沈降の係数 `f_suspbeta`)
 - [水質の解説](../../docs/users_guide/wq_models.md)(沈降と洗い出し)
