@@ -370,14 +370,13 @@ def setup():
 
 
 def result_a():
-    fig = F.plt.figure(figsize=(11.0, 8.2))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.45, 1.0], hspace=0.38, wspace=0.38 if F.EN else 0.28)
+    fig = F.plt.figure(figsize=(11.0, 7.6))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.45, 1.0], hspace=0.34, wspace=0.62 if F.EN else 0.46)
     a = fig.add_subplot(gs[0, 0])
-    b = fig.add_subplot(gs[1, 0])
-    c = fig.add_subplot(gs[0, 1])
-    d = fig.add_subplot(gs[1, 1])
+    c = fig.add_subplot(gs[1, 0])
+    d = fig.add_subplot(gs[:, 1])
 
-    # (a)(b) A の塩水層厚
+    # (a) A の塩水層厚
     nx, ny, dx = grid('param.txt')
     xc = (np.arange(nx) + 0.5) * dx
     nsalt = int((data('hss0.txt')[0] > 0).sum())
@@ -391,8 +390,6 @@ def result_a():
         prof = hss.mean(axis=0)
         xs, vs = F.steps(xc, prof)
         a.plot(xs, vs, color=F.SERIES[n], lw=1.5, label='t = %.0f s' % t, zorder=3 + n)
-        if t > 0:
-            b.plot(xc, (prof - hinf) * 1000.0, color=F.SERIES[n], marker='o', ms=3.5, lw=1.0, label='t = %.0f s' % t)
     a.axhline(hinf, color=F.THEORY, ls='--', lw=1.1, label=T('終状態の解析値 %d/%d m' % (nsalt, nx), 'analytical final %d/%d m' % (nsalt, nx)),
               zorder=2)
     a.set_xlim(0, nx * dx)
@@ -402,24 +399,13 @@ def result_a():
     a.legend(loc='upper right', ncol=2)
     F.grid(a)
     a.set_title(T('(a) A: 塩水層厚の東西分布', '(a) A: west–east profile of the salt-layer thickness'))
-    F.note(a, 1.0, 0.03, T('300 s と 600 s はこの縮尺で重なる(差は (b))\nH は全セル・全出力で %.4f m のまま(最大の変化 %.1f m)'
+    F.note(a, 1.0, 0.03, T('塩水層は終状態のまわりで揺れ続ける(判定はしない)\nH は全セル・全出力で %.4f m のまま(最大の変化 %.1f m)'
                            % (num('h0'), hmax),
-                           '300 s and 600 s overlap at this scale (difference in (b))\n'
-                           'H stays %.4f m in every cell at every output (largest change %.1f m)' % (num('h0'), hmax)),
+                           'the salt layer keeps sloshing about the final state (not judged)\n'
+                           'H stays %.4f m in every cell (largest change %.1f m)' % (num('h0'), hmax)),
            ha='left', va='bottom')
-    b.axhline(0.0, color=F.THEORY, ls='--', lw=1.1, label=T('解析値 %d/%d m' % (nsalt, nx), 'analytical %d/%d m' % (nsalt, nx)))
-    b.set_xlim(0, nx * dx)
-    b.set_ylim(-1.0, 1.0)
-    b.set_xlabel('x (m)')
-    b.set_ylabel(T('Hss − %d/%d (mm)' % (nsalt, nx), 'Hss − %d/%d (mm)' % (nsalt, nx)))
-    b.legend(loc='upper right', ncol=3)
-    F.grid(b)
-    F.note(b, 1.0, -0.93, T('出力(Hss*.txt)は 0.1 mm 刻み\n判定はしない(回帰は Log.txt だけを比べる)',
-                            'the output (Hss*.txt) is in 0.1 mm steps\nnot judged (the regression compares Log.txt only)'),
-           ha='left', va='bottom')
-    b.set_title(T('(b) A: 解析値からのずれ(拡大)', '(b) A: departure from the analytical value (enlarged)'))
 
-    # (c) C1 の柱
+    # (b) C1 の柱
     s = state('save_exch_in', 'param_exch_in.txt')
     p = 'param_exch_in.txt'
     h0, hs0, sd, sy = num('h0', p), num('salt_hss0', p), num('sd0', p), num('sy0', p)
@@ -449,11 +435,12 @@ def result_a():
                       Patch(color=SOIL, label=T('土層の空き', 'empty soil')),
                       Line2D([], [], color=F.THEORY, ls='--', lw=1.1, label=T('解析的な終状態', 'analytical final state'))],
              loc='upper right', fontsize=7.5)
-    c.set_title(T('(c) C1: 浸透の淡塩配分(全セルの平均)', '(c) C1: fresh/salt split of infiltration (mean of all cells)'))
+    c.set_title(T('(b) C1: 浸透の淡塩配分(全セルの平均)', '(b) C1: fresh/salt split of infiltration (mean of all cells)'))
 
-    # (d) 全判定の値と許容
+    # (c) 全判定の値と許容
     rows = checks()
     floor = 1e-18
+    xt = 1.26 if F.EN else 1.22          # 右の余白に書く許容の値の位置
     for n, (name, v, tol) in enumerate(rows):
         y = len(rows) - 1 - n
         F.rect(d, floor, y - 0.32, tol - floor, 0.64, F.BAND, zorder=0)
@@ -464,11 +451,11 @@ def result_a():
             d.plot([floor * 3], [y], 'o', mfc='white', mec=F.SERIES[0], mew=1.2, ms=5, zorder=4)
         d.text(1.03, y, sci(v, 1) if v > 0 else T('0(一致)', '0 (exact)'), transform=d.get_yaxis_transform(),
                ha='left', va='center', fontsize=7.5, color=F.TEXT)
-        d.text(1.22, y, '< ' + sci(tol, 0), transform=d.get_yaxis_transform(), ha='left', va='center', fontsize=7.5,
+        d.text(xt, y, '< ' + sci(tol, 0), transform=d.get_yaxis_transform(), ha='left', va='center', fontsize=7.5,
                color=F.TEXT2)
     d.text(1.03, len(rows) - 0.35, T('計算', 'computed'), transform=d.get_yaxis_transform(), ha='left', va='bottom',
            fontsize=7.5, color=F.TEXT)
-    d.text(1.22, len(rows) - 0.35, T('許容', 'tolerance'), transform=d.get_yaxis_transform(), ha='left', va='bottom',
+    d.text(xt, len(rows) - 0.35, T('許容', 'tolerance'), transform=d.get_yaxis_transform(), ha='left', va='bottom',
            fontsize=7.5, color=F.TEXT2)
     d.set_xscale('log')
     d.set_xlim(floor, 3.0)
@@ -480,7 +467,7 @@ def result_a():
     d.legend(handles=[Patch(color=F.BAND, label=T('許容(縦の線が上限)', 'tolerance (vertical line = limit)')),
                       Line2D([], [], color=F.SERIES[0], marker='o', ls='none', ms=5, label=T('計算', 'computed'))],
              loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.5)
-    d.set_title(T('(d) C1〜C4・D1・D2 の判定の値', '(d) checked values of C1–C4, D1, D2'), pad=22)
+    d.set_title(T('(c) C1〜C4・D1・D2 の判定の値', '(c) checked values of C1–C4, D1, D2'), pad=22)
     return F.save(fig, 'salt.webp')
 
 

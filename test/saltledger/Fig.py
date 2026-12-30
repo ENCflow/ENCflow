@@ -2,7 +2,7 @@
 """test/saltledger の図: 淡塩2層の塩水の台帳 salt.csv と、構造物による塩水層の転送(13 ケース)。
 
   python3 Fig.py        → figs/setup.webp(13 ケースの配置)・figs/result.webp(台帳の閉合と、海・蒸発・構造物の経路)・
-                          figs/result_exch.webp(地表と地下の受け渡し・井戸・家屋の空隙率と河道幅のセルの重力流)
+                          figs/result_exch.webp(地表と地下の受け渡し・井戸・家屋の空隙率と河道幅のセルの底の塩水の流れ)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param_<ケース>.txt の値と data_saltledger/ の入力から描く。結果図は ./Run.sh の結果 result_<ケース>/ の
@@ -37,8 +37,8 @@ TOL = 2.0e-6               # 台帳の閉合と、経路ごとの値の相対の
 
 
 def param(name, case):
-    """param_<case>.txt の name = 値 の値(注釈を除いた文字列)。"""
-    with open(os.path.join(HERE, 'param_%s.txt' % case), encoding='utf-8') as f:
+    """param_<case>.txt の name = 値 の値(注釈を除いた文字列)。<ケース>_f0(以前の形)は元のケースの値。"""
+    with open(os.path.join(HERE, 'param_%s.txt' % case.split('_f0')[0]), encoding='utf-8') as f:
         for line in f:
             m = re.match(r'\s*' + re.escape(name) + r'\s*=\s*([^!]*)', line)
             if m:
@@ -102,11 +102,12 @@ def closure(case):
 
 
 def spread(case, axis, k):
-    """重力流のケースの、広がった側の塩水の割合(600 s の分布)と、静止したときの割合(重みの比)。"""
+    """底の塩水の流れのケースの、広がった側の塩水の割合(600 s の分布)と、静止したときの割合(重みの比)。"""
     w = bil(case, 'A0000.bil')
     s = bil(case, 'Hss0001.bil')
     side = (np.s_[:, k - 1:] if axis == 'x' else np.s_[:k, :])
-    return (s[side] * w[side]).sum() / (s * w).sum(), w[side].sum() / w.sum(), w
+    wet = w * (bil(case, 'H0001.bil') > 0)       # 静止したときに塩水が広がるのは、水のあるセルだけ(lockwf の堤内地は乾いている)
+    return (s[side] * w[side]).sum() / (s * w).sum(), wet[side].sum() / wet.sum(), w
 
 
 def water_line(ax, x0, x1, z):
@@ -736,14 +737,14 @@ def result_exch():
     d.plot(xs, vm, color=F.SERIES[1], lw=1.6, zorder=5,
            label=T('体積の重みの平均 Σ Hss·gv / Σ gv', 'volume-weighted mean Σ Hss·gv / Σ gv'))
     d.axvline(nw * dx, color=F.TEXT, lw=1.0, ls=(0, (3, 2)))
-    F.note(d, nw * dx + 2, 0.56, T('東(列 %d〜%d)が判定の範囲' % (nw + 1, nx), 'east (columns %d–%d) is checked' % (nw + 1, nx)),
+    F.note(d, nw * dx + 2, 0.56, T('東(列 %d〜%d)が判定の範囲' % (nw + 1, nx), 'columns %d–%d (east): checked' % (nw + 1, nx)),
            ha='left', va='bottom', fontsize=7.5)
     d.set_xlim(0, nx * dx)
-    d.set_ylim(0, 0.68)
+    d.set_ylim(0, 0.86)
     d.set_xlabel('x (m)')
     d.set_ylabel('Hss (m)')
     F.grid(d)
-    d.legend(loc='lower left', fontsize=7.5)
+    d.legend(loc='upper left', fontsize=7.5)
     d.set_title(T('(d) lockgv: 塩水層の東西分布(空隙率 0.4・0.7・1.0)', '(d) lockgv: Hss along x'))
 
     # (e) lockwf: 河道に沿った塩水層
@@ -773,13 +774,15 @@ def result_exch():
     for n, (cs, ax_, kk, frac, lab) in enumerate(rowsf):
         y = len(rowsf) - 1 - n
         part, rest, _ = spread(cs, ax_, kk)
+        old = spread(cs + '_f0', ax_, kk)[0]
         F.rect(f, frac, y - 0.3, 1.0 - frac, 0.6, F.BAND, zorder=0)
         f.plot([frac, frac], [y - 0.36, y + 0.36], color=F.TEXT2, lw=0.9, zorder=2)
         f.plot([part], [y], 'o', color=F.SERIES[0], ms=6, zorder=4)
+        f.plot([old], [y], 'o', mfc='white', mec=F.SERIES[0], mew=1.2, ms=6, zorder=4)
         f.plot([rest], [y], 'D', mfc='white', mec=F.THEORY, mew=1.1, ms=6, zorder=4)
         L = ledger(cs)
         dv = np.abs(L['vol_surf_m3'] - L['vol_surf_m3'][0]).max()
-        F.note(f, 0.02, y + 0.36, T('%.3f(下限 %.1f)\n体積 %.1f m³ の差の最大 %s、lost_surf %s'
+        F.note(f, 0.02, y + 0.39, T('%.3f(下限 %.1f)\n体積 %.1f m³ の差の最大 %s、lost_surf %s'
                                     % (part, frac, L['vol_surf_m3'][0], '0' if dv == 0 else sci(dv, 1),
                                        '0' if L['lost_surf_m3'][-1] == 0 else sci(L['lost_surf_m3'][-1], 1)),
                                     '%.3f (lower limit %.1f)\nvolume %.1f m³: max diff. %s, lost_surf %s'
@@ -794,11 +797,13 @@ def result_exch():
                    % num('tt', 'lockgv')))
     F.grid(f, axis='x')
     f.legend(handles=[Line2D([], [], color=F.SERIES[0], marker='o', ls='none', ms=6, label=T('計算', 'computed')),
+                      Line2D([], [], color=F.SERIES[0], marker='o', mfc='white', mew=1.2, ls='none', ms=6,
+                             label=T('計算(以前の形)', 'computed (earlier form)')),
                       Line2D([], [], color=F.THEORY, marker='D', mfc='white', ls='none', ms=6,
                              label=T('静止したとき(重みの比)', 'at rest (ratio of weights)')),
                       Patch(color=F.BAND, label=T('合格の範囲', 'pass range'))],
              loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=7)
-    f.set_title(T('(f) 重力流の広がり', '(f) spread of the gravity current'))
+    f.set_title(T('(f) 底の塩水の広がり', '(f) spread of salt along the bed'))
     return F.save(fig, 'result_exch.webp')
 
 

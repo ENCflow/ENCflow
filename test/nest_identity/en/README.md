@@ -12,8 +12,8 @@ final state of the root is byte-identical to a stand-alone run without nesting. 
 interpolation or replacement appear here as mismatches at ULP 0. The mechanism is in
 [Nesting](../../../docs/en/users_guide/nest.md) and the [nesting models](../../../docs/en/users_guide/nest_models.md).
 
-In 10 runs on a wave in wet water (wave) and a basin wetted by rain (chichibu 500 m), one-way, restart, two-way,
-conservative correction and groundwater, and in the wave with the time centering (`f_time_center = 1`) in parent and
+In 11 runs on a wave in wet water (wave) and a basin wetted by rain (chichibu 500 m), one-way, restart, two-way,
+conservative correction, groundwater and salt water, and in the wave with the time centering (`f_time_center = 1`) in parent and
 child (wave_tc), the difference between the child interior and the parent is 0 at every step.
 Non-hydrostatic pressure (nh) is not bit-identical because the CG iteration sequence depends on the domain; the largest
 difference is 1.452e-13 m (tolerance 1e-10), and 2.374e-13 m with the time centering added (nhtc). The contrast with a hydrostatic band (nh0) differs by 1.372e-2 m. For Flather
@@ -63,6 +63,7 @@ parent footprint.
 | wave_tw, chichibu_tw | Two-way (`nest_fb = 2`); wave_tw uses the wave_s1 settings | nestcheck, save files of the root |
 | wave_fb3, chichibu_fb3 | Two-way + conservative correction (`nest_fb = 3`); wave_fb3 uses the wave_s1 settings | nestcheck, save files of the root |
 | chichibu_gw | Two-way + groundwater bucket (`f_gwvertical = 1`) in parent and child; the groundwater storage hg passes through band and replacement | nestcheck, save files of the root |
+| wave_salt | Two-way + a surface salt layer (`fn_salt`, initially 0.5 m thick) in parent and child; otherwise the wave_s1 settings. The thickness of the salt water and the remembered discharge of the salt water creeping along the bottom pass through the band, which is 5 wide (automatic) | nestcheck, save files of the root (also `saltwater.dat`) |
 | flather | Parent 385 × 385 still; child 201 × 201 (parent cells 93..293) with its own mound, radiation on four sides (`f_bc_* = 2`), `nest_bc = 3`, one-way | Log.txt of the child against a stand-alone run |
 | nh | Non-hydrostatic in parent and child (CG, `nh_tol = 1e-12`, whole domain), band φ = parent φ (`nest_nh = 1`) | nestcheck (tolerance 1e-10) |
 | nh0 | The child of nh with `nest_nh = 0` (band and margin hydrostatic) | nestcheck values printed only (contrast) |
@@ -93,7 +94,8 @@ C^{\,n+1}_{\mathcal{I}} = \Phi\left(C^{\,n}\right)_{\mathcal{I}} = \Phi\left(P^{
 ```
 
 holds and the interior agrees at every step. s is the stencil width of the advection term: 2 for scheme 1, 3 for schemes 2
-and 3. The automatic band width (`nest_nb = 0`) is set to match (nesting models §7). With one-way nesting the parent is not
+and 3. In wave_salt, which carries a salt layer, 1 is added for the rearrangement of the carrying discharge and 2 for the
+salt water creeping along the bottom, 5 in all. The automatic band width (`nest_nb = 0`) is set to match (nesting models §7). With one-way nesting the parent is not
 affected by the child, so the agreement of the interior is evidence that the interpolation and the band are complete. The
 band cells themselves read outside the child (its outer edge) in their update, so they do not equal the parent and are
 overwritten by the band assignment of the next step. Only the interior is compared.
@@ -181,7 +183,9 @@ runs and 0 otherwise.
 3. chichibu: nestcheck (τ = 0).
 4. Two-way (wave_tw, chichibu_tw): nestcheck (τ = 0) passes, and the save files `state.dat` and `swflow_enc.dat` of the
    root are byte-identical (`cmp`) to the same files of the stand-alone run.
-5. Conservative correction and field table (wave_fb3, chichibu_fb3, chichibu_gw): the same as item 4.
+5. Conservative correction and field table (wave_fb3, chichibu_fb3, chichibu_gw, wave_salt): the same as item 4.
+   wave_salt also compares `saltwater.dat`, which holds the thickness of the salt water and the discharge of the bottom
+   current.
 6. flather: the `Log.txt` of the child is byte-identical (`cmp`) to the `Log.txt` of the stand-alone run with the
    radiation boundary only.
 7. nh: nestcheck (τ = 1e-10).
@@ -214,6 +218,7 @@ the values in memory).
 | wave_fb3 | 160 | 0 | 0 | 0 | Same; conservative correction 0 m³, cells clamped to zero 0 |
 | chichibu_fb3 | 288 | 0 | 0 | 0 | Same |
 | chichibu_gw | 288 | 0 | 0 | 0 | Both root save files identical to the stand-alone run; volume change 0 m³ |
+| wave_salt | 160 | 0 | 0 | 0 | All three root save files (also `saltwater.dat`) identical to the stand-alone run; volume change 0 m³ |
 | flather | 160 | — | — | — | Log.txt of the child identical to the stand-alone run (804 Flather cells) |
 | nh | 160 | 0 (τ = 1e-10) | 1.452e-13 | 1.345e-13 | — |
 | nh0 (contrast) | 160 | 160 | 1.372e-2 | 4.360e-2 | Not judged |
@@ -229,8 +234,8 @@ the values in memory).
   at 60 min for chichibu). The output is written after the child step, when the band holds the values the child updated
   itself. The interior difference is 0 at every output.
 - The accumulated volume added to the child by overwriting the band (band replacement volume in the screen output) is
-  −309.73 m³ (sum of absolute values 315.41 m³) for wave, −308.78 m³ (314.73 m³) for wave_s1 and its two-way and
-  conservative-correction runs, 9.0808e5 m³ (2.3171e6 m³) for chichibu and its two-way and conservative-correction runs,
+  −309.73 m³ (sum of absolute values 315.41 m³) for wave, −308.78 m³ (314.73 m³) for wave_s1 and its two-way,
+  conservative-correction and salt runs, 9.0808e5 m³ (2.3171e6 m³) for chichibu and its two-way and conservative-correction runs,
   and 7.8952e5 m³ (1.9778e6 m³) for chichibu_gw. Because the band values after the child step differ from the parent (the
   item above), it is not 0 even with ratio 1:1. On land the rain falling on the band is also overwritten by the parent
   values, so the water budget of the child is reconciled by adding this volume (nesting models §6).
@@ -274,7 +279,7 @@ the values in memory).
 
 ```
 make                # build nestcheck and link encflow (Run.sh also calls make)
-./Run.sh            # serial (15 nestcheck runs and 7 encflow runs; about 12 minutes or less)
+./Run.sh            # serial (16 nestcheck runs and 8 encflow runs; about 13 minutes or less)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draw Figures 1 and 2 into figs/ (English: python3 Fig.py en, into en/figs/)
 ```

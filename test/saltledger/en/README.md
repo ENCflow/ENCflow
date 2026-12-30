@@ -8,16 +8,17 @@ A check that the ledger of salt-water volume `salt.csv` of the [fresh/salt two-l
 closes, and that, in 13 small setups that each narrow the paths of salt water down to one or two, the ledger columns and the
 salt-water distribution match the analytical value of each path. The paths are inflow from and outflow to the sea, a salt
 layer shrinking by evaporation, transfer of the surface salt layer by structures `f_salt_struct`, the hand-over between the
-surface and the subsurface, the subsurface sea boundary and well pumping, and the bottom gravity current through cells with
-a building porosity or a subgrid channel width (developer.md §146, §148.7–§148.9). There is no reference;
-`Check_saltledger.py` judges the results.
+surface and the subsurface, the subsurface sea boundary and well pumping, and salt water flowing along the bed through cells
+with a building porosity or a subgrid channel width (developer.md §146, §148.7–§148.9, §266). The two setups of the bottom
+flow (lockgv, lockwf) are also run in the earlier form (`f_salt_current = 0`) and judged in the same way. There is no
+reference; `Check_saltledger.py` judges the results.
 
 The residual of the ledger balance is at most 5.2e-8 of the largest term over all cases and all recorded rows (within the
 8 digits of the CSV). Evaporation, pumps, the transfer inside the domain and the split of infiltration match the analytical
 values to the digits of the CSV, and the salt water from the sea that disappears in the consistency clamp is at most
-6.8e-14 of the inflow (the size of rounding). The
-spreading of the gravity current and the volume pumped by the well are judged by a lower bound and a range, and seepage
-(exout) and the subsurface sea boundary (gwsea) only by the amounts being positive.
+4.3e-15 of the inflow (the size of rounding). The spreading of the salt water along the bed and the volume pumped by the
+well are judged by a lower bound and a range, and seepage (exout) and the subsurface sea boundary (gwsea) only by the
+amounts being positive.
 
 **Contents**
 
@@ -36,15 +37,15 @@ spreading of the gravity current and the volume pumped by the well are judged by
 **Figure 1** Setup (values in the table below). (a)–(c) sea, sea2d: the sea in the westernmost column floods the dry land
 and recedes (the vertical dashed lines in (b) are the times of the distributions that are judged). (d) evap: evaporation of
 still water that is entirely salt. (e) pump0–2: a pump drawing from all cells to outside the domain. (f) xfer: a pump from
-the western pond over a ridge to the eastern pond. (g) exin, exingv: infiltration into an empty aquifer. (h) lockgv: gravity
-current in a box that mixes cells of different porosity. (i) lockwf: gravity current in a channel of varying width.
-(j) exout: seepage in a depression at the foot of a slope. (k) gwsea: seawater intruding into an aquifer next to the sea,
+the western pond over a ridge to the eastern pond. (g) exin, exingv: infiltration into an empty aquifer. (h) lockgv: salt
+water spreading along the bed of a box that mixes cells of different porosity. (i) lockwf: salt water spreading along the
+bed of a channel of varying width. (j) exout: seepage in a depression at the foot of a slope. (k) gwsea: seawater intruding into an aquifer next to the sea,
 and a well.
 
 | Item | Value |
 |---|---|
 | Grid | ENC grid. All four sides are closed walls (in sea, sea2d and gwsea the westernmost column is the sea-area mask `fn_sw`) |
-| Fresh/salt two-layer model | `fn_salt = '-'`. Density, interface roughness and the advected fraction are the defaults ($`\rho_f`$ = 1000, $`\rho_s`$ = 1025 kg/m³, `salt_ni` = 0.025, `salt_alpha` = 1). The surface salt layer `f_salt_surf` and the subsurface salt zone `f_salt_gw` are set per case |
+| Fresh/salt two-layer model | `fn_salt = '-'`. Density, interface roughness and the advected fraction are the defaults ($`\rho_f`$ = 1000, $`\rho_s`$ = 1025 kg/m³, `salt_ni` = 0.01, `salt_alpha` = 1). The salt flow along the bed is the form with inertia (`f_salt_current = 1`, the default); lockgv and lockwf are also run in the earlier form (`f_salt_current = 0`, `salt_ni` = 0.025). The surface salt layer `f_salt_surf` and the subsurface salt zone `f_salt_gw` are set per case |
 | Transfer by structures | `f_salt_struct` = 0 (pump0; the default), 1 (pump1, xfer), 2 (pump2) |
 | Hand-over between the surface and the subsurface | `f_salt_exch` = 1 (the default: infiltration takes the salt water at the bottom first, seepage the fresh water above first) |
 | Output | Ledger `result_<case>/salt.csv` (every recording interval), distributions H, Hss, Hg, Hgs as .bil, weight A0000.bil (building porosity × plan-area ratio of the channel; exingv, lockgv, lockwf) |
@@ -58,7 +59,7 @@ and a well.
 | xfer | 9 × 8, Δx = 10 m | Column 5 is a ridge at z = 5 m | West (columns 1–4) depth 1 m with the bottom 0.3 m salt; east (columns 6–9) fresh 0.2 m | 3.2 m³/s from the 32 western cells to the 32 eastern cells | dt 1 s, 500 s | 1, 5, 10 |
 | exin | 8 × 8, Δx = 10 m | Soil thickness 1.5 m, $`s_y`$ = 0.2 (capacity 0.3 m), Green-Ampt $`K_{sv}`$ = 3600 mm/h, $`\psi_f`$ = 0 | Depth 1 m with the bottom 0.4 m salt; aquifer empty | Infiltration (surface → ground) | dt 1 s, 600 s | 1, 6, 10 |
 | exingv | Same | Same, building porosity 0.8 (uniform) | Same | Same | Same | 1, 6, 10 |
-| lockgv | 16 × 8, Δx = 10 m | Flat z = 0, building porosity 0.4, 0.7, 1.0 (`gv_lock.txt`) | Still water 1 m deep with a 0.5 m salt layer at the bottom of the western half (columns 1–8) | Bottom gravity current only (the water does not move) | dt 1 s, 600 s | 1, 7, 10 |
+| lockgv | 16 × 8, Δx = 10 m | Flat z = 0, building porosity 0.4, 0.7, 1.0 (`gv_lock.txt`) | Still water 1 m deep with a 0.5 m salt layer at the bottom of the western half (columns 1–8) | Salt flow along the bed only (the water does not move) | dt 1 s, 600 s | 1, 7, 10 |
 | lockwf | 8 × 16, Δx = 10 m | Column 4 is a channel (bed 0 m, width 10, 5, 2 m row by row); the rest is dry floodplain at z = 2 m | Depth 1 m in the channel, with a 0.5 m salt layer at the bottom of the channel in the southern half (rows 9–16) | Same | dt 1 s, 600 s | 1, 7, 10 |
 | exout | 20 × 8, Δx = 2 m | Slope z = 1 → 0 m (columns 1–17) and depression z = −0.5 m (columns 18–20), aquifer base −1 m, $`K_{sv}`$ = 360 mm/h, lateral $`K_{sh}`$ = 0.01 m/s | Surface dry; aquifer entirely salt up to 80 % of its capacity | Seepage (ground → surface) and re-infiltration | dt 0.5 s, 3600 s | 1, 8, 10 |
 | gwsea | 12 × 8, Δx = 2 m | Land z = 1 m, soil thickness 3 m (base −2 m), $`K_{sh}`$ = 0.01 m/s | Land dry, aquifer empty | Tide level fixed at 0.5 m, well (column 8, row 4) 2e-5 m³/s | dt 0.25 s, 10,000 s | 1, 8, 9, 10 |
@@ -89,7 +90,7 @@ from those rules and the volume balance.
 
 **Salt water entering from the sea (sea, sea2d).** A sea cell is entirely salt. The salt water passing an edge is the water
 discharge times the upstream concentration $`h_{ss}/h`$ and the advected fraction $`\alpha`$ (explanation §4); with
-$`\alpha = 1`$, water that is entirely salt carries as much salt water as water. The bottom gravity current cannot enter
+$`\alpha = 1`$, water that is entirely salt carries as much salt water as water. The salt flow along the bed cannot enter
 beyond the free capacity $`h - h_{ss}`$ of the receiving cell (counted as the total entering from several edges at once;
 developer.md §146.5. With a limit per edge only, the part of the total exceeding the free capacity disappears in the
 consistency clamp). The water on land is only salt water that entered from the sea, so $`h_{ss} = h`$ holds in every land
@@ -144,8 +145,8 @@ G_{adj} = 0
 
 exin ($`g_v`$ = 1) has $`F_{in}`$ = 1920 m³ and $`V_s`$ = 640 m³, and exingv ($`g_v`$ = 0.8) 1920 m³ and 128 m³.
 
-**Gravity current through cells with a building porosity or a channel width (lockgv, lockwf).** As for the water, the edge
-discharge $`Q_k`$ of the bottom gravity current is multiplied by the edge passage ratio (the harmonic mean of the porosities
+**Salt water flowing through cells with a building porosity or a channel width (lockgv, lockwf).** As for the water, the edge
+discharge $`Q_k`$ of the salt flow along the bed is multiplied by the edge passage ratio (the harmonic mean of the porosities
 of the two cells) and by the width cap of edges between channel cells, and the change in salt-layer thickness is counted on
 the void column and on the channel's plan area (developer.md §148.8, §148.9).
 
@@ -157,8 +158,9 @@ V_s = \sum_i h_{ss,i}\,g_{v,i}\,w_{f,i}\,A = \mathrm{const}
 
 The bed is flat and the water is still, so the salt layer at rest has a uniform thickness. The share of salt water on the
 side it spreads to is then the ratio of weights $`\sum_{\mathrm{side}} g_v w_f / \sum g_v w_f`$: 0.503 for the east of
-lockgv and 0.518 for the north of lockwf (from the weights A0000.bil; in lockwf the end rows have a channel length of half
-a cell, hence a plan-area ratio of 0.5). 600 s is before rest, and the check looks only at a lower bound of the spreading.
+lockgv and 0.518 for the north of lockwf (from the weights A0000.bil of the cells with water; in lockwf the end rows have a
+channel length of half a cell, hence a plan-area ratio of 0.5). The salt flow has inertia, so it overshoots this share and
+comes to rest while travelling to and fro. 600 s is on the way, and the check looks only at a lower bound of the spreading.
 
 **Seepage (exout).** Seepage brings the fresh water above to the surface first (`f_salt_exch` = 1). The aquifer is entirely
 salt, so the water seeping out into the depression is salt, and part of it infiltrates again through the floor of the
@@ -252,7 +254,7 @@ W is the western pond (columns 1–4), E the eastern pond (columns 6–9), and $
 **6. Split of infiltration (exin, exingv).** In the row at 600 s, $`F_{in}`$ and $`V_g`$ are 1920 m³ and $`V_s`$ is 640 m³ for
 exin and 128 m³ for exingv, each within a relative $`2 \times 10^{-6}`$. $`\lvert G_{adj} \rvert \le 2 \times 10^{-6} \times 1920`$ m³.
 
-**7. Gravity current (lockgv, lockwf).** 
+**7. Salt flow along the bed (lockgv, lockwf, and lockgv_f0, lockwf_f0 run in the earlier form).**
 
 ```math
 \max_k \lvert V_s^{k} - V_s^{0} \rvert \le 2 \times 10^{-6}\,V_s^{0},
@@ -280,7 +282,7 @@ bound $`f_{\min}`$ are the east (columns 9–16) and 0.2 for lockgv, and the nor
 **10. MPI (`Run_MPI.sh N`).** The 13 cases are run on N ranks and on 1 rank (the same executable); Log.txt, salt.csv and the
 last distributions Hss9998.bil and Hgs9998.bil (those the case writes) must match byte for byte, and the N-rank results must
 pass criteria 1–9. This checks that the aggregation of row partial sums in the ledger does not depend on the number of
-ranks, and that the receiving-side limit of the bottom gravity current and the transfer by structures take the same values
+ranks, and that the receiving-side limit of the salt flow along the bed and the transfer by structures take the same values
 across band boundaries (in sea2d the ground elevation varies in both x and y, and the flow direction changes across the
 band boundaries).
 
@@ -296,20 +298,20 @@ surface volume of sea (dotted) and sea2d (solid), and the volume of water on lan
 (circles). (c) Surface volume and removed volume of evap; the dashed lines are the analytical values. (d) Surface salt-water
 volume of pump0–2 and the analytical values. (e) Salt-water volume of each pond of xfer (from the Hss distribution).
 
-![Results: hand-over between the surface and the subsurface, the well, and the spreading of the gravity current](figs/result_exch.webp)
+![Results: hand-over between the surface and the subsurface, the well, and the spreading of salt water along the bed](figs/result_exch.webp)
 
 **Figure 3** (a) Surface and subsurface salt-water volumes of exin and exingv (0 s and 600 s). The dashed lines are the
 analytical values. (b) Seepage, re-infiltration and surface volume of exout. (c) Salt water pumped by the well of gwsea and
 the demand. Grey is the tolerance range at 10,000 s. (d) Salt layer of lockgv at 600 s (8 rows and the volume-weighted
 mean). (e) Salt layer in the channel of lockwf, and the plan-area ratio of each row. (f) Share of salt water on the side it
-spreads to, with its lower bound and the share at rest.
+spreads to, with its lower bound and the share at rest. Open circles are the runs in the earlier form.
 
 | Case | Quantity judged | Computed | Tolerance | Verdict |
 |---|---|---|---|---|
 | 13 cases | Closure residual ÷ S (surface, subsurface) | Largest 2.8e-8 (surface of sea), 5.2e-8 (subsurface of gwsea); both 0 in 6 cases | ≤ 2e-6 | Pass |
-| sea | Inflow, outflow; removed ÷ inflow | 28845.59, 23128.06 m³; 6.2e-14 | > 0; ≤ 1e-6 | Pass |
+| sea | Inflow, outflow; removed ÷ inflow | 28845.59, 23128.06 m³; 4.3e-15 | > 0; ≤ 1e-6 | Pass |
 | sea | Distribution 1: largest land difference; volume | 0 (largest depth 0.978 m); 15883.81 m³ = ledger | ≤ 1e-6; relative 1e-5 | Pass |
-| sea2d | Inflow, outflow; removed ÷ inflow | 55375.46, 44241.51 m³; 6.8e-14 | > 0; ≤ 1e-6 | Pass |
+| sea2d | Inflow, outflow; removed ÷ inflow | 55375.46, 44241.51 m³; 4.2e-15 | > 0; ≤ 1e-6 | Pass |
 | sea2d | Distributions 1, 3: largest land difference; volume | 0, 0 (largest depth 1.156, 0.500 m); 32497.06, 11133.95 m³ = ledger | ≤ 1e-6; relative 1e-5 | Pass |
 | evap | $`L_s`$, $`V_s`$ | 1997.2222 m³, 3002.7778 m³ (8 digits equal to the analytical values) | Relative 2e-6 | Pass |
 | pump0 | $`V_s`$, $`O_{st}`$, $`L_s`$ | 640, 0, 320 m³ | 1.92e-3 m³ | Pass |
@@ -318,8 +320,9 @@ spreads to, with its lower bound and the share at rest.
 | xfer | Largest difference of $`V_s`$; $`O_{st}`$, $`L_s`$; Hss west, east | 0; 0, 0; 0, 1.19e-8 m | 1.92e-3 m³; 0, 1.92e-3 m³; 1e-6 m | Pass |
 | exin | $`F_{in}`$, $`V_s`$, $`V_g`$, $`G_{adj}`$ | 1920, 640, 1920, 0 m³ | Relative 2e-6 | Pass |
 | exingv | Same | 1920, 128, 1920, 0 m³ | Relative 2e-6 | Pass |
-| lockgv | Largest volume difference, $`L_s`$; volume of the distribution; share in the east | 0, 0; 2225.0 m³ = ledger; 0.299 | 2e-6; 1e-5; ≥ 0.2 | Pass |
-| lockwf | Same (share in the north) | 0, 0; 205.0 m³ = ledger; 0.185 | 2e-6; 1e-5; ≥ 0.1 | Pass |
+| lockgv | Largest volume difference, $`L_s`$; volume of the distribution; share in the east | 0, 0; 2225.0 m³ = ledger; 0.653 | 2e-6; 1e-5; ≥ 0.2 | Pass |
+| lockwf | Same (share in the north) | 0, 0; 205.0 m³ = ledger; 0.430 | 2e-6; 1e-5; ≥ 0.1 | Pass |
+| lockgv_f0, lockwf_f0 | Same (earlier form; shares in the east and in the north) | 0, 0; 2225.0, 205.0 m³ = ledger; 0.299, 0.185 | Same (≥ 0.2, 0.1) | Pass |
 | exout | $`F_{seep}`$, $`F_{in}`$ | 16.77 m³, 0.888 m³ | > 0 | Pass |
 | gwsea | $`I_{sea,g}`$; $`O_{pump}`$ ÷ demand; $`L_g`$ | 175.27 m³; 0.960; 3.2e-12 m³ | > 0; 0.9–1; ≤ 1e-6 × inflow | Pass |
 
@@ -332,15 +335,17 @@ spreads to, with its lower bound and the share at rest.
 - evap, pump0–2, xfer, exin and exingv match the analytical values to the digits of the CSV. In the distribution of evap at
   7200 s, Hss = 0.300278 m against H = 0.300000 m, which shows the one-step lag (2.8e-4 m). The difference of 1.19e-8 m
   between Hss of the eastern pond of xfer and 0.3 m is the rounding of the float32 output.
-- In lockgv and lockwf the surface salt-water volume does not change in any row while the salt layer flows between cells of
-  different porosity or channel width, and the consistency clamp does not act. At 600 s the spreading is 0.299 to the east
-  and 0.185 to the north, about six tenths and just under four tenths of the shares at rest (0.503, 0.518). The check is
-  only a lower bound and does not compare the speed of spreading with theory. In the 8 rows of lockgv only the front
-  (x = 120–140 m) shifts slightly with the different arrangement of porosities (Figure 3 (d)).
+- In lockgv and lockwf the surface salt-water volume does not change in any row while the salt water flows between cells of
+  different porosity or channel width, and the consistency clamp does not act. At 600 s the salt water of lockgv has run
+  against the eastern wall and gathered on that side, and its share in the east, 0.653, exceeds the 0.503 at rest. In lockwf
+  it has not yet reached the northern end, and the share in the north, 0.430, is eight tenths of the 0.518 at rest. In the
+  earlier form the shares are 0.299 and 0.185, both still spreading. The check is only a lower bound and does not compare the
+  speed of spreading with theory here (for the speed see [test/saltwedge](../../saltwedge/en/README.md)). The 8 rows of
+  lockgv differ by 0.01–0.12 m with the different arrangement of porosities (Figure 3 (d); the largest at the eastern end).
 - exout is judged only by the amounts being positive. In 60 minutes 16.77 m³ seeps out and 0.888 m³ infiltrates again from
   the depression, and the subsurface salt water decreases from 138.24 to 122.35 m³. The surface consistency clamp removes
-  3.1e-4 m³ (1.8e-5 of the seepage; 98 % of it within the first 300 s), and this amount is not judged (the same phenomenon
-  as C2 of test/salt). Hss/H of the water in the depression is 0.99998.
+  1.7e-3 m³ (1.0e-4 of the seepage) within the first 30 minutes, and this amount is not judged (the same phenomenon as C2 of
+  test/salt). Hss/H of the water in the depression is 0.99989.
 - The well of gwsea cannot pump until salt water reaches the well cell, and the volume pumped over 10,000 s is 0.960 of the
   demand. The 0.0079 m³ it could not pump (396 s of demand) all arises by the record at 1000 s. The subsurface salt water is
   175.1 m³, approaching the 176 m³ at rest without the well. The outflow to the sea $`O_{sea,g}`$ is 0 throughout.
@@ -360,13 +365,15 @@ evap) are counted from salt.csv and the distributions in `result_<case>/`.
 - Salt water has only a volume. Salt water concentrated by evaporation and precipitated salt cannot be represented; only the
   volume appears in `lost_surf_m3`. Salinity and precipitation are followed with
   [water quality](../../../docs/en/users_guide/wq.md) ([test/wqsalt](../../wqsalt/en/README.md)).
-- The limit on the stock of the sending side of the gravity current and the limit on the lateral flow of the subsurface salt
-  zone are per edge, and it is known that they can exceed the stock when salt water leaves through several edges at once
-  (the ledger still closes; [handoff 00aq](../../../docs/handoff/00aq.md), in Japanese). The combination of cells with a σ
-  cross-section and the fresh/salt two-layer model (same item) is not checked either.
-- The amounts of exout and gwsea and the speed of spreading of the gravity current are not compared with analytical values.
-  The Ghyben–Herzberg relation of the subsurface sea boundary and its response to the tide are checked in
-  [test/freshlens](../../freshlens/en/README.md) and [test/gwtide](../../gwtide/en/README.md).
+- The limit on the stock of the sending side in the earlier form (`f_salt_current = 0`) and the limit on the lateral flow of
+  the subsurface salt zone are per edge, and it is known that they can exceed the stock when salt water leaves through several
+  edges at once (the ledger still closes; [handoff 00aq](../../../docs/handoff/00aq.md), in Japanese. The default form counts
+  the total per cell and scales it down). The combination of cells with a σ cross-section and the fresh/salt two-layer model
+  is not part of this check.
+- The amounts of exout and gwsea and the speed of spreading along the bed are not compared with analytical values here. The
+  Ghyben–Herzberg relation of the subsurface sea boundary and its response to the tide are checked in
+  [test/freshlens](../../freshlens/en/README.md) and [test/gwtide](../../gwtide/en/README.md), and the speed of salt water
+  advancing along the bed in [test/saltwedge](../../saltwedge/en/README.md).
 - The cumulative values of the ledger start again from 0 after a restart (this check does not include restarts). Criterion 10
   for MPI is agreement between N ranks and 1 rank, not agreement with the serial run.
 
@@ -374,8 +381,8 @@ evap) are counted from salt.csv and the distributions in `result_<case>/`.
 
 ```
 make
-./Run.sh          # 13 cases → Check_cases.sh (criteria 1–9). About 12 s or less on 1 thread
-./Run_MPI.sh 2    # runs the 13 cases on 2 ranks and on 1 rank, compares the bytes, then criteria 1–9 (criterion 10)
+./Run.sh          # 13 cases and 2 in the earlier form → Check_cases.sh (criteria 1–9). About 30 s on 1 thread
+./Run_MPI.sh 2    # the same runs on 2 ranks and on 1 rank, compares the bytes, then criteria 1–9 (criterion 10)
 python3 Fig.py    # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
@@ -385,8 +392,9 @@ reference. The CI runs `./Run.sh` (serial) and `./Run_MPI.sh 2` on every push. `
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Runs the 13 cases serially and judges them with `Check_cases.sh` (screen output in Screen.log) |
-| `Run_MPI.sh N` | Runs the 13 cases on N ranks and on 1 rank, compares the bytes and judges them (N ≤ 4) |
+| `Run.sh` | Runs the 13 cases, and lockgv and lockwf in the earlier form, serially and judges them with `Check_cases.sh` (screen output in Screen.log) |
+| `Run_MPI.sh N` | The same runs on N ranks and on 1 rank, compares the bytes and judges them (N ≤ 4) |
+| `make_f0.sh` | Makes the parameter files `wrk_param_<case>_f0.txt` that run lockgv and lockwf in the earlier form (called by `Run.sh` and `Run_MPI.sh`) |
 | `Check_cases.sh` | Calls `Check_saltledger.py` with the arguments of each case |
 | `Check_saltledger.py` | The checks themselves (Python standard library only) |
 | `param_<case>.txt` | The 13 configurations |
@@ -401,8 +409,10 @@ reference. The CI runs `./Run.sh` (serial) and `./Run_MPI.sh 2` on every push. `
   salt-water volume and the part that disappears), [structures](../../../docs/en/users_guide/structure.md)
 - developer.md §146 (§146.1 ledger, §146.2 `f_salt_struct`, §146.3 fresh/salt split of evapotranspiration, §146.5
   receiving-side limit of the bottom gravity current, §146.9 gvadj), §148.7 (area basis of the subsurface storage), §148.8
-  (building porosity and the gravity current), §148.9 (channel width and the gravity current) (in Japanese),
-  [handoff 00aq](../../../docs/handoff/00aq.md) (in Japanese)
-- [test/salt](../../salt/en/README.md) (basic rules of the fresh/salt two-layer model), [test/wqsalt](../../wqsalt/en/README.md),
+  (building porosity and the gravity current), §148.9 (channel width and the gravity current), §266 (the form of the bottom
+  flow with inertia) (in Japanese), [handoff 00aq](../../../docs/handoff/00aq.md) (in Japanese)
+- [test/salt](../../salt/en/README.md) (basic rules of the fresh/salt two-layer model),
+  [test/saltwedge](../../saltwedge/en/README.md) (compares the bottom salt flow with theory),
+  [test/wqsalt](../../wqsalt/en/README.md),
   example [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) (`f_salt_struct = 1` at a
   drainage pumping station, and well pumping)
