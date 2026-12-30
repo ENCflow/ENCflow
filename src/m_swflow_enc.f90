@@ -586,6 +586,11 @@ module m_swflow_enc
     real, allocatable :: sqx(:,:), sqy(:,:)  ! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) (m/s)(湾曲の内側
                                      ! 向き。ステップの頭の水深・流速から sedsec_prepare が求める作業配列で
                                      ! 保存しない。opt%sedsec のときだけ確保。§182)
+    real, allocatable :: srt(:,:)    ! 水と違う流束で運ぶ浮遊砂(波浪場・二次流)の、セルから出る流束の縮め率(1 = 縮め
+                                     ! ない)。advect_scalar が求めて使う作業配列で保存しない(波浪場の土砂への作用か
+                                     ! 二次流の輸送があるときだけ確保。§265)
+    integer :: nsrt = 0              ! その率が 1 未満だった自帯のセルとステップの延べ数(この実行の中。警告用。側方 Neumann の
+                                     ! 辺の外から入る量を抑えた面の数も足す)
     type(t_disp) :: dsq              ! 水質の分散(s%cq_dl > 0 のときだけ w を確保。§243)
     type(t_disp) :: dss              ! 浮遊砂の分散(s%hs_dl > 0 のときだけ w を確保。§255)
     ! --- スカラーを運ぶ流量の組み替え(f_scalar_flux = 1 で、流れが運ぶ物質があるときだけ確保。scalar_flux がステップごとに
@@ -1164,7 +1169,7 @@ module m_swflow_enc
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
-      type(t_enc_status), intent(in) :: sx
+      type(t_enc_status), intent(inout) :: sx
       real, intent(in) :: c(dcp%ish:, dcp%jsh:)
       real, intent(inout) :: c1(dcp%ish:, dcp%jsh:)
       real, intent(in), optional :: cbin(dcp%ish:, dcp%jsh:)
@@ -2343,6 +2348,11 @@ subroutine m_swflow_enc_dispose(p)
     ! 分散を抑えたステップのまとめ(§243)
     call disp_report(sx_mod%dsq)
     call disp_report(sx_mod%dss)
+    ! 浮遊砂の持ち出しをセルの持ち分までに縮めた数(§265。帯ごとに違うので、あった全ランクが書く)
+    if (sx_mod%nsrt > 0) then
+      call par_warn("swflow_enc: the suspended sediment leaving a cell with the wave-induced or secondary-flow " &
+                    // "transport was limited to what the cell holds in " // itoa(sx_mod%nsrt) // " cell-steps")
+    end if
   end if
   call bc_dispose
   call del_enc_status(sx_mod)
@@ -2512,6 +2522,10 @@ subroutine init_enc_status(p, g, s, sx)
   if (opt%sedsec) then
     allocate(sx%sqx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(sx%sqy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  end if
+  ! 水と違う流束で運ぶ浮遊砂の、セルから出る流束の縮め率(s%wv_sed は m_geomorph_init が設定済み。§265)
+  if (s%sed_active .and. (s%wv_sed .or. opt%sedsec)) then
+    allocate(sx%srt(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
   end if
   ! 水質の分散の係数(s%cq_dl は m_wq_init が設定済み。§243)。重みの和の上限 0.5 は、陽解法で濃度が周りの最大・
   ! 最小を超えない 1 の半分(移流の分と、負の重みのリンクで勾配を 2 倍まで使う分の余裕)。wq_diff の安定数の分だけ下げる
@@ -2766,6 +2780,7 @@ subroutine del_enc_status(sx)
   if (allocated(sx%hbd1)) deallocate(sx%hbd1)
   if (allocated(sx%sqx)) deallocate(sx%sqx)
   if (allocated(sx%sqy)) deallocate(sx%sqy)
+  if (allocated(sx%srt)) deallocate(sx%srt)
   if (allocated(sx%dsq%w)) deallocate(sx%dsq%w)
   if (allocated(sx%dss%w)) deallocate(sx%dss%w)
   if (allocated(sx%mns)) deallocate(sx%mns)

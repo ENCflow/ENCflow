@@ -402,6 +402,7 @@ the inundation limit (2,818 m) are the values of the paper (CC BY 4.0).
 
 ## Related documents
 
+- [Sediment on coasts and at river mouths](../../../docs/en/users_guide/coastal_sediment.md) (primer: how tsunamis carry sand)
 - [Applications of sediment and terrain change](../../../docs/en/users_guide/geomorph_applications.md) (how to set up a
   computation of tsunami deposits)
 - [Sediment transport](../../../docs/en/users_guide/sediment.md) (the grain roughness `sed_rn` and the settling coefficient

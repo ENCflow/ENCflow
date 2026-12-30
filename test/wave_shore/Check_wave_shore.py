@@ -21,6 +21,10 @@
 #         LEE_QUIET 倍以下(陰が休む)、陰の風上側の縁(x = 440〜500 m)の堆積が UP_RATIO 倍以上、
 #         風下側(x = 250〜350 m)の侵食が DOWN_RATIO 倍以上(回折が無いので砂は陰の中央でなく
 #         風上側の縁に溜まる。一線モデルの離岸堤と同じ型)
+#     (6) right / left(漂砂の向きの対称。§264): 地形と波を東西に入れ替えると、漂砂は海に向かって右から
+#         左へ替わるだけなので、結果は鏡像になる。left の地形を東西に戻して right と比べた差の最大が
+#         TOL_MIRROR 未満(地形の変化の最大は DZ_MIN を超える)。局所勾配項が片方の向きでだけ凹凸を
+#         育てる誤り(流束に |q| でなく q を掛ける)なら、差は 0.4 m になる
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,10 +33,11 @@ from make_init import NX, NY, DX, YL, S, A, L
 H0, T, K2, GAMMA, G = 0.5, 5.0, 0.34, 0.78, 9.8
 MORFAC, DT_FILE = 5.0, 1800.0
 TOL_D = 0.35
-RATIO_LO, RATIO_HI = 0.5, 1.5   # (2) 高角の成長率の理論比の範囲(実測 0.77)
+RATIO_LO, RATIO_HI = 0.5, 1.5   # (2) 高角の成長率の理論比の範囲(実測 0.80)
 PSMALL_MAX, PSMALL_MIN = 15.0, 20.0   # (2) 波長 10 m 未満のパワー (%)。実測: 物理長 5 %、従来核 27 %
 HC2 = 0.8                    # 凹凸を測る等深線(砕波帯の沖側)
-LEE_QUIET, UP_RATIO, DOWN_RATIO = 0.5, 1.5, 1.5   # (5) 実測: 陰の中央 0.21、風上の縁 2.2、風下 2.4
+LEE_QUIET, UP_RATIO, DOWN_RATIO = 0.5, 1.5, 1.5   # (5) 実測: 陰の中央 0.23、風上の縁 2.3、風下 2.5
+TOL_MIRROR, DZ_MIN = 1.0e-3, 0.1   # (6) 鏡像との差の許容 (m)(出力の桁 1e-4 の 10 倍)と、地形の変化の最大の下限 (m)
 HC = 0.5                     # 測る等深線の水深 (m)
 X1, X2 = 200.0, 600.0        # 測定区間(中央 2 波長。両端 1 波長は壁と遮蔽の影響域)
 
@@ -136,6 +141,16 @@ g5 = r_core < LEE_QUIET and v["bar"][1] > 0 and r_up > UP_RATIO and v["bar"][2] 
 print("(5) submerged breakwater: centre of the lee Σ|Δz| %.0f m³ (no shadowing %.0f, ratio %.2f < %.1f), deposition at the updrift edge %.0f m³ (%.0f, ratio %.1f > %.1f), downdrift erosion %.0f m³ (%.0f, ratio %.1f > %.1f) : %s"
       % (v["bar"][0], v["bar0"][0], r_core, LEE_QUIET, v["bar"][1], v["bar0"][1], r_up, UP_RATIO, v["bar"][2], v["bar0"][2], r_down, DOWN_RATIO, "PASS" if g5 else "FAIL"))
 ok = ok and g5
+
+# (6) 漂砂の向きの対称: 地形と波を東西に入れ替えた計算は鏡像になる
+z0r = np.loadtxt("result_right/Z0000.txt")
+zr = np.loadtxt("result_right/Z0001.txt")
+zl = np.loadtxt("result_left/Z0001.txt")[:, ::-1]
+dzr, diff = np.abs(zr - z0r).max(), np.abs(zr - zl).max()
+g6 = dzr > DZ_MIN and diff < TOL_MIRROR
+print("(6) drift to the right and to the left (facing the sea): max |Δz| = %.3f m (> %.1f), max difference from the mirror image = %.1e m (< %.0e) : %s"
+      % (dzr, DZ_MIN, diff, TOL_MIRROR, "PASS" if g6 else "FAIL"))
+ok = ok and g6
 
 print("== wave_shore check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

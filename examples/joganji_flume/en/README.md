@@ -514,6 +514,7 @@ The files in `data_nilim/` were made by processing the following material.
 
 ## Related documents
 
+- [River sediment and bed change](../../../docs/en/users_guide/river_sediment.md) (primer: beds of mixed grain sizes, and how a cover of coarse stones forms)
 - [Mixed grain sizes in Sediment and landform change](../../../docs/en/users_guide/geomorph.md#mixed-grain-sizes-f_bedmix), [supplement](../../../docs/en/users_guide/sediment.md#mixed-grain-sizes-f_bedmix)
 - Verification of mixed grain sizes: [test/bedmix](../../../test/bedmix/en/README.md)
 - Design document: docs/mixed_sediment_plan.md (in Japanese)

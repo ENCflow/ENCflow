@@ -14,7 +14,7 @@ checks that the balance of each class closes. It runs 43 configurations on a str
 A mixture with all classes at 3 mm agrees with the single-size bed to 7.1e-15 m. The upstream lowering by static armouring
 without feed agrees with the theoretical value $`L_a F_0/(1 - f_{\rm sub})`$ = 0.021971 m, the decay rate of the fine
 fraction is 0.16 % below the rate of the one-cell formula, and the outflow of each class is 1.0002 times the formula. The
-residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.1e-12 m³ on the channel and at most 4.4e-11 m³ on
+residuals of the class balances are 1e-15 to 1e-14 of the stock: at most 1.1e-12 m³ on the channel and at most 5.1e-11 m³ on
 the mesa and the beach, whose stocks are larger.
 
 **Contents**
@@ -232,7 +232,7 @@ residuals of the class ledgers of the bed and of the suspended ledger. Dashed li
 | 8g | $`\Delta F_1`$ 0.0073, $`\Delta z`$ 1.05e-4 m, suspended inflow 0.4310 m³, residuals 4.8e-13, 2.1e-15 m³ | 0.02, 1e-3 m |
 | 9a, 9c, 9e | 8.9e-14, 1.4e-14, 1.4e-14 m (change 4.56, 4.56, 6.00 m) | 1e-10 m |
 | 9b, 9d, 9f | residuals 3.6e-12, 8.7e-13, 2.6e-13 m³; 8 mm fraction of the talus 0.599, generation 145.328723 m³ = bedrock lowering (ratio error 7.7e-11), into the sea cells 8.610, 20.933, 69.807 m³ | 1e-10 m³ |
-| 10, 11 | 3.6e-15, 5.3e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 4.4e-11 m³, limiter does not act | 1e-10 m |
+| 10, 11 | 3.6e-15, 7.1e-15 m (change 1.811, 0.384 m), residuals 1.5e-11, 5.1e-11 m³, limiter does not act | 1e-10 m |
 | 2a, 2b | 0.021971 m in all 5 rows (theory 0.021971 m), fines 2.0e-13 | 1e-6 m, 1e-6 |
 | 2c, 2d | 0.5000 → 0.4571 → 0.4136 → … (monotonic); rates 0.04936 and 0.04944 1/s (−0.16 %) | 3 % |
 | 3 | ledger/formula = 1.0002, 1.0002, 1.0002 (0.0820, 0.1080, 0.0613 m³) | 0.5 % |
@@ -255,7 +255,7 @@ All checks pass, the 5 stop configurations stop, and the 3 restart pairs are bit
   tpfix differ by only 9e-5 (relative). Whether the path that takes D84 from the composition follows the formula is not
   checked in shallow flow, where the factor departs from 1 (the partition itself in shallow flow is checked in
   [test/taupart](../../taupart/en/README.md)).
-- **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (3.6e-12 to 4.4e-11 m³) are larger
+- **The residuals are 1e-15 to 1e-14 of the stock**: the residuals of rfs3, cr3 and ls3 (3.6e-12 to 5.1e-11 m³) are larger
   than on the channel (4.3e-14 to 1.0e-12 m³) because the stock per class is 1.2e4 to 4.8e4 m³, more than 100 times that on
   the channel (66 to 121 m³); relative to the stock they are 3.0e-16 to 8.5e-15 in every configuration (values from the
   results).

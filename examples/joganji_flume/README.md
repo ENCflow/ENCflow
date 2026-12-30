@@ -434,6 +434,7 @@ OMP_NUM_THREADS=2 ./encflow param_single.txt 2>&1 | tee Screen_result_single.log
 
 ## 関連文書
 
+- [川が運ぶ土砂と河床の変化](../../docs/users_guide/river_sediment.md)(入門。大きさの混ざった川底と、粗い石の覆いのしくみ)
 - [土砂・地形変化の混合粒径](../../docs/users_guide/geomorph.md#混合粒径f_bedmix)・[解説](../../docs/users_guide/sediment.md#混合粒径f_bedmix)
 - 混合粒径の検定: [test/bedmix](../../test/bedmix/README.md)
 - 設計の文書: docs/mixed_sediment_plan.md

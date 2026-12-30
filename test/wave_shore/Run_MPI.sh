@@ -11,6 +11,8 @@ python3 "$sdir/make_init.py" z > zinit.txt
 python3 "$sdir/make_init.py" sd > sdinit.txt
 python3 "$sdir/make_init.py" z bar > zinit_bar.txt
 python3 "$sdir/make_init.py" sd bar > sdinit_bar.txt
+python3 "$sdir/make_init.py" z right > zinit_right.txt
+python3 "$sdir/make_init.py" z left > zinit_left.txt
 
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
@@ -21,12 +23,14 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_bar.txt | tee -a Screen.log ||
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_bar0.txt | tee -a Screen.log || exit 1
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_off.txt | tee -a Screen.log || exit 1
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_nowave.txt | tee -a Screen.log || exit 1
+mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_right.txt | tee -a Screen.log || exit 1
+mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_left.txt | tee -a Screen.log || exit 1
 set +o pipefail
 echo ""
 
 rc=0
 python3 "$sdir/Check_wave_shore.py" || rc=1
-for c in low high high0 bar bar0 off nowave; do
+for c in low high high0 bar bar0 off nowave right left; do
     if [ -d save_${c}_serial ]; then
         if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
             echo "=== $c: state.dat is bit-identical to the serial result ==="

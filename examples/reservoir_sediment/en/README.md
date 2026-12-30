@@ -182,6 +182,7 @@ and the [limits of part 2](flushing.md#what-it-cannot-do-and-the-limits-of-accur
 
 ## Related pages
 
+- [River sediment and bed change](../../../docs/en/users_guide/river_sediment.md) (primer: bed load, suspended load and wash load, and how the bed rises and falls)
 - [sediment_bypass](../../sediment_bypass/en/README.md) — an example that takes the settings of the valley, the sediment and
   the floods from this one and looks at the effect of a bypass tunnel, which passes the sediment downstream without letting
   it into the reservoir.

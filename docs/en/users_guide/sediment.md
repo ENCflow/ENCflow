@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/sediment.md. The Japanese file is the master copy.
 
-[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md)
+[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md) | Primers: [river sediment](river_sediment.md), [bars and banks](river_banks.md), [coasts and river mouths](coastal_sediment.md), [slopes and long times](landscape.md)
 
 This page gives the equations and the basis of the default values for the
 processes of the [sediment and landform chapter](geomorph.md) that move
@@ -1031,10 +1031,19 @@ the growing wavelength is the smoothing cut-off, so the cell-radius kernel lines
 up bars at the grid spacing. With σ given as a length of 2Δx or more the cut-off
 no longer depends on the grid and the straight-shoreline linear theory is
 roughly reproduced ([test/wave_shore](../../../test/wave_shore/en/README.md): with σ = 2Δx the low-angle decay rate is 1.03 and
-the high-angle growth rate 0.77 of theory, the latter slowing to 0.52 in the second
-2.5 h; grid-scale power 27 % → 4 %). Use
+the high-angle growth rate 0.80 of theory, the latter slowing to 0.56 in the second
+2.5 h; grid-scale power 27 % → 5 %). Use
 2Δx up to about a quarter of the surf-zone width W_b. Irregularities shorter than
-σ are smoothed by the local slope term β (`wave_bslp`, default 5).
+σ are smoothed by the local slope term (coefficient β = `wave_bslp`, default 5; ENCflow's
+own). It adds $`\beta\lvert q\rvert\nabla(h - h_s)`$ ($`h_s`$ is the smoothed depth) to the
+longshore flux q and pushes sand to places deeper than their surroundings. The side to push to
+does not depend on the direction of the drift, so a coast mirrored east to west gives the
+mirror image (checked in test/wave_shore; for the difference from earlier versions see
+[§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)). The gradient is
+taken between the two neighbouring cells, so the term does not act on bumps in every other cell
+(a wavelength of two cells). Bumps of this width remain on the shallow platform of a delta, where
+sediment accumulates fast (in stage 4 of the example [delta](../../../examples/delta/en/README.md)
+the rms difference from the surrounding mean is 0.2–0.3 m).
 
 **Shadowing by submerged bars (`f_wave_shadow`)** reduces longshore transport
 on the beach in the lee of a bar (mouth bar, lobe, breakwater). A wave that has
@@ -1044,8 +1053,8 @@ lee column (inner beach included) is reduced by (h_c/h_trough)^{5/2}
 breakwater in one-line models). Diffraction is not represented, so sand piles at
 the updrift edge of the lee rather than at its centre, and the downdrift side
 erodes. In the submerged breakwater case of test/wave_shore the bed change at
-the lee centre drops to 0.21 times, the deposition at the updrift edge rises 2.2× and the
-downdrift erosion 2.4×. The test uses the depth steps of the grid, so bars and
+the lee centre drops to 0.23 times, the deposition at the updrift edge rises 2.3× and the
+downdrift erosion 2.5×. The test uses the depth steps of the grid, so bars and
 holes shorter than σ also shadow weakly (developer.md §84.15).
 
 **`wave_vmax` is required at river mouths with a mobile bed**: once the
@@ -1445,7 +1454,9 @@ the vertical ($`a \to 0`$, $`\alpha_s \to 0`$), and the more the suspended sedim
 one, $`u_* = \sqrt{g\,n^2\,U^2/h^{1/3}}`$ (without the correction for shear along a slope). The velocity
 $`\mathbf u_d`$ is computed from the depth and velocity at the start of each step and added to the edge fluxes of the
 suspended-sediment advection as the mean of the two cells. The transport stays conservative, so the total solids are
-conserved.
+conserved. When the amount leaving a cell in one step would exceed what the cell holds, it is reduced to that amount
+(the same limit as in §8.4 of the
+[wave field explanation](wavefield_models.md#84-form-of-the-suspended-and-bed-load-transport)).
 
 What it cannot do and the limits of accuracy:
 
@@ -2247,7 +2258,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/bedmix](../../../test/bedmix/en/README.md) | mixed grain sizes (f_bedmix) | single-size limit (to round-off), lowering by static armouring and decay rate of the fines (0.16 %), outflow by eqs. (31) and (32) (within 0.03 %), balance of each class (1e-15 to 1e-14 of the stock) |
 | [test/dbmix](../../../test/dbmix/en/README.md) | debris flow with mixed grain sizes (f_debris + f_bedmix) | single-size limit (to round-off), balance of each class 1.3e-12 m³, composition of fluidised and inflowing sediment agrees with the formula and the given data to round-off, totals conserved in alternating runs |
 | [examples/joganji_flume](../../../examples/joganji_flume/en/README.md) | mixed grain sizes against a published model experiment (NILIM, Joganji River at 1/100, case 2-1) | area changed and eroded volume close to the measurement (a single size changes too much), correlation of the locations 0.1 to 0.2, the surface coarsens too much |
-| [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
+| [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.80 of the linear theory (0.56 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.23 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0097 m (0.004 of the 2.17 m difference without the rule); waves still act on the sea side (13.0 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
 | [test/scalarflux](../../../test/scalarflux/en/README.md) | rearranging the discharge that carries the sand (f_scalar_flux), the dispersion of suspended sediment (susp_disp_t) (§4) | the bed of a trench along the flow stays within 0.03 mm (without the rearrangement it deepens by 0.08 to 0.12 m in 3 minutes); the strength of the mixing across the flow is 0.9995 times the theory |
@@ -2279,12 +2290,15 @@ results run earlier, the main changes to the processes explained here are listed
 reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone
 by settings. Changes on the shallow-water side (`f_gravity_correction`, which evaluates the shear of sediment
 transport along the slope, `f_opening_dynamic`, which sets how blockage is measured, and others) are in the tables of
-[steep-slope gravity correction](steep_slope.md) §8 and [passage-width adjustment](passage_width.md) §11. The
-development record (developer.md) is in Japanese.
+[steep-slope gravity correction](steep_slope.md) §8 and [passage-width adjustment](passage_width.md) §11. Changes to
+the sediment of the coastal wave field (`f_wfsed`), and the limit on the outgoing suspended load, which also applies to
+the secondary-flow transport (`susp_secflow`), are in the table of the [wave field explanation](wavefield_models.md)
+§13. The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
 | 2026-12-29 | With `fluv_route = 0`, the sand that leaves through free-outflow and radiation edges is also reduced by the factor of the river width, as on the edges inside (§3) | Runs with `fluv_route = 0` (also when it is chosen automatically for the wave-driven bed load `f_wfsed = 1`) in which a river narrower than a cell (`fn_width`) leaves through these edges. Until then the sand left over the full width of the cell, and the outlet kept eroding (in the channel 4 m wide of test/fluvroute, down to the bottom of the soil layer at 5 m in 20 hours of bed time; now 4.4 cm). Runs with the default, 1, do not change | | §152.15 |
+| 2026-12-28 | The local slope term (`wave_bslp`) of the wave-driven longshore transport (`fn_wave`) smooths irregularities smaller than the smoothing length whichever way the sand moves (§3) | Runs with `wave_lsm` > 0 and `wave_bslp` > 0 (the default) that have places where the sand moves to the left as seen facing the sea. Until then the term made irregularities grow there (in a trial calculation of a straight beach under offshore waves 1 m high for half a day, the bed, which should hardly change, changed by up to 2.3 m; now by 0.33 m, close to the 0.36 m when the sand moves to the right). In stage 4 of the example delta, the front of the sand platform became straight (until about 1200 h), a spit grew from its northern end, and the area of the land at 1500 h changed from 31.2 to 20.6×10³ m². Runs with `wave_lsm = 0` do not change | | §264 |
 | 2026-12-27 | The sand that leaves through free-outflow and radiation edges also includes the corrections of the direction of the bed load (the bed-slope term `fluv_slope` and the secondary flow `f_secflow`) (§3) | Runs that use one of the corrections and lose sand through these edges. Until then less sand passed the outlet than the edges inside, and in a steep river (a Froude number above 0.54) whose sand is close to the capacity a deposit kept growing at the downstream end (in the four steep channels of test/fluvroute 0.13–0.61 m in 20 hours of bed time; now 1.1 cm or less). Runs without the corrections do not change | | §152.14 |
 | 2026-12-27 | The default distribution of the bed load over the 8 directions follows the water discharge (default of `fluv_route` 0 → −1 = automatic, which is 1, and 0 only with the wave-driven bed load `f_wfsed = 1`; §3) | Runs with bed load (`f_fluvial = 1`) except those with `f_wfsed = 1`. Until then sand drifted toward the deep side where the depth varies across the flow (in the straight channel of test/fluvroute the rms of the lateral redistribution in 1 hour was 0.0502 m; now 0.0055 m), and a checkerboard oscillation could grow in steep rivers. In runs without the bed-slope term it is better to add `fluv_slope = 1` as well | `fluv_route = 0` | §152.10 |
 | 2026-12-27 | With `fluv_route = 1`, which distributes the bed load along the water flux, the discharge per unit width q_w that divides the sand of an edge is the mean of the sizes of the discharge per unit width of the cells on the two sides (§3) | Runs with `fluv_route = 1`. Until then the divisor was the mean depth of the two sides × their mean velocity, which carried less sand where the depth increases along the flow and made the bed upstream of a step wavy with a two-cell period (in the channel with a step of test/fluvroute, the sand that reached the bed below the step was 0.935 times that with `fluv_route = 0`; it is 0.994 times now). No change in a flow of uniform depth and velocity | | §152.9 |

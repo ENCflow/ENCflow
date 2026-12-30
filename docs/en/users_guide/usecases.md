@@ -15,6 +15,9 @@ A lookup from "the phenomenon you want to compute" to the combination of chapter
   is listed by field in [Verification and validation](../validation.md).
 - Each phenomenon name links to a few lines of key points and caveats for that use. The detailed set-up is in each chapter,
   and the exact meaning of every parameter is in the [full parameter index](params_index.md).
+- Sediment and landform change covers many kinds of phenomena, so there are pages that explain from the beginning how they work
+  and how to choose the features ([the guide map](geomorph_guide.md) and five primers, one per family of phenomena). The "primer"
+  links in the key points on sediment lead to these pages.
 - Rows whose "Chapters" say "Not supported" are phenomena that ENCflow cannot compute yet (at the end of each table). Their
   key points give the closest approximation available now, and whether it is planned, not planned, or outside the policy
   (beyond the scope of the [basic policy](../policy.md)).
@@ -283,6 +286,7 @@ in Part I of the user's guide.
 - For a virtual-wall levee, the crest time series of &list_channel_breach. If the levee is in the DEM as elevation (resolved
   levee), lower the ground of the breach cells over time (make_breach.py writes the table and the windowed displacement file).
   Add building destruction (fn_bldgdebris) to wash houses away.
+  The scour and the sand deposits around the opening are computed by adding f_fluvial and f_suspend (how it works: [primer](river_banks.md#breach)).
 - The progression of the breach width and depth is an input. Scour of the breach floor affects the discharge and can double it
   where the river bed is lower than the land ([limits of breaches](channel.md#limits-of-breaches)). The overtopping
   discharge of a resolved levee nearly matches critical flow if the crest is two cells or more in the flow direction; with one
@@ -638,13 +642,13 @@ in Part I of the user's guide.
 **Key points**
 
 <a id="uc-landslide-debris"></a>**Rain-induced landslides → debris flows → inundation**
-- f_slide combined with infiltration (Green-Ampt) and lateral flow.
+- f_slide combined with infiltration (Green-Ampt) and lateral flow. How it works: [primer](debris_flow.md).
 - The stability check follows the groundwater level (pore pressure). Only with infiltration enabled does it become "rain-induced".
 
 <a id="uc-debris-fan"></a>**Runout and deposition of debris flows from slope failures down a valley (housing on a fan)**
 - The failure-depth distribution fn_dbinit (water content of the mass by the initial depth in the failure area) with f_debris
   (stony type: Takahashi-Nakagawa, f_dbed = 3, f_dbres = 3) and f_dbstop = 1. Hazard from the maximum flow depth D9999 and
-  maximum force F9999 (f_out_dmax, f_out_fmax).
+  maximum force F9999 (f_out_dmax, f_out_fmax). How it works: [primer](debris_flow.md).
 - The position, volume and water content of the failure are given (to predict failures, use f_slide of
   [rain-induced landslides](#uc-landslide-debris)). Read flow depths and forces on grids that resolve the valley floor with 3 or
   more cells. With 4 neighbours (p_diagratio = 0), flows cannot run down oblique valleys on coarse grids ([Eight and four
@@ -653,14 +657,14 @@ in Part I of the user's guide.
 <a id="uc-landslide-dam"></a>**Sector collapse or debris flow → river blockage (landslide dam) → overtopping → breach flood**
 - f_release, f_slide with debris flow and deposition (entrainment along the path by f_dbed = 4). Erosion of the dam body by
   overtopping by Takahashi-Nakagawa (f_dbed = 3, f_dbimm = 1) and bedload f_fluvial. Because the impounded lake is included,
-  the stability check uses f_slide_seep = 1.
+  the stability check uses f_slide_seep = 1. How it works: [primer](debris_flow.md#kin).
 - The deposited landform dams the flow automatically. The breach speed is sensitive to the impounded volume, the slope of the
   dam face and the sediment transport law in mild reaches.
 
 <a id="uc-sabo"></a>**Effect of sabo facilities (sediment retarding basins, check dams)**
 - Compare two cases with and without the facility. A retarding basin is an excavation of the terrain, an impermeable dam is
   non-erodible terrain (added to z with sd = 0), and a permeable dam is a dam body plus a culvert (passes only water = upper
-  bound of trapping).
+  bound of trapping). How it works: [primer](debris_flow.md#stop).
 - Single grain size, so size-selective trapping cannot be represented (use [Driftwood](driftwood.md) for trapping of
   wood). Results are bitwise reproducible regardless of the number of ranks, so the difference between the two cases can be
   separated from numerical error as the effect of the facility.
@@ -669,7 +673,7 @@ in Part I of the user's guide.
 - Represent the dam and the flushing gate by the terrain (structures do not carry sediment). Open the gate by lowering
   the ground of its cells with prescribed bed motion (fn_bedmotion), continuing from the saved sedimentation state with
   f_state_restore = 2. Make the spillway crest two cells or more (with one cell the overflow is too large; if two cells are
-  not possible, f_overfall = 1; [Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)).
+  not possible, f_overfall = 1; [Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)). How it works: [primer](river_sediment.md).
 - Gravel as bed load f_fluvial (fluv_slope = 1, fluv_stepcap = 1), silt as suspended load f_suspend with f_bedfines,
   decades with morfac.
 - The delta front is set by the angle of repose and is steeper than observed. Plunging turbid water (density currents)
@@ -687,7 +691,7 @@ in Part I of the user's guide.
 <a id="uc-lahar"></a>**Lahars, post-ashfall rain-triggered mudflows, snowmelt lahars**
 - A mixture of varying concentration (f_dbed = 1 or 2 with f_dbres = 4 or 1, f_dbwet = 1; f_dbwet = 2 to compute infiltration).
   Initiation by erosion of the ash layer (sd), sectional inflow with concentration, or cascading breaches. The reduced
-  infiltration by ash is given directly through Green-Ampt, and meltwater as inflow.
+  infiltration by ash is given directly through Green-Ampt, and meltwater as inflow. How it works: [primer](debris_flow.md#kin).
 - Dilute flows (pyroclastic surges, ash transport) and thermal interaction are out of scope.
 
 <a id="uc-rockfall-trajectory"></a>**Rockfall trajectories and reach (individual stones)**
@@ -878,7 +882,7 @@ in Part I of the user's guide.
 - Suspended sediment f_suspend and bedload f_fluvial. The sea is ordinary cells with the initial level f_htype, not the
   sea mask (landform change does not act there). The tsunami enters by prescribed water level cells or as a mound of water
   placed offshore, and the offshore edge is long-wave radiation (in a section one row wide it reflects 40 % of the wave).
-  The erodible layer is the soil depth sd.
+  The erodible layer is the soil depth sd. How it works: [primer](coastal_sediment.md#tsunami).
 - The pickup formulas of sand need no calibration with f_esform = 2 to 4. The deposited amount changes several-fold with the
   formula, the grain roughness sed_rn and the settling coefficient f_suspbeta, so read the
   range over the settings (examples tsunami_dune and tsunami_deposit). Single grain size, so up to thickness and extent
@@ -921,13 +925,15 @@ in Part I of the user's guide.
 <a id="uc-coastal-sediment"></a>**Longshore transport, beach erosion and recovery (transport by the wave field)**
 - To the wf_flow = 2 set-up add bedload, suspended sediment and f_wfsed = 1. Side edges are lateral Neumann (zero gradient for
   sediment too). The longshore transport is the cross-shore integral of Qby and Qsy (f_wf_outdiag = 1). Build-up above the
-  shoreline by the swash transport f_wfswash = 1 (equilibrium slope wfswash_tanbe).
+  shoreline by the swash transport f_wfswash = 1 (equilibrium slope wfswash_tanbe). How it works: [primer](coastal_sediment.md).
+- For a cross-shore profile alone, use a strip one cell wide. On a strip a few cells wide, make the side edges of the flow
+  walls ([lateral boundaries](wavefield.md#lateral-boundaries-f_bc--3)).
 - Stirring is by orbital velocity only by default (breaking turbulence by f_wfsed_turb). The balance of erosion and recovery is
   sensitive to wfsed_facsk and wfsed_facas (calibration). Exclusive with the longshore transport of fn_wave.
 
 <a id="uc-arcuate-delta"></a>**Arcuate and cuspate deltas, shoreline smoothing, spits (longshore transport without solving waves)**
 - Give the significant height, period and direction of offshore waves (constant or time series) with fn_wave. Bedload
-  f_fluvial = 1 is required. The sea is ordinary cells with an initial level.
+  f_fluvial = 1 is required. The sea is ordinary cells with an initial level. How it works: [primer](coastal_sediment.md#longshore).
 - The CERC longshore transport of offshore waves is applied as bedload in the surf zone. No diffraction; cross-shore transport,
   setup and rip currents are out of scope. Any water deeper than the surf zone becomes a wave source, so make out-of-scope water
   sea mask or shade it by the wave direction.
@@ -977,14 +983,14 @@ in Part I of the user's guide.
 <a id="uc-river-bed"></a>**River-bed change, flushing of river-mouth bars**
 - Bedload (f_fluvial) and suspended sediment (f_suspend) with a flood hydrograph. Near the shoreline use ordinary cells with the
   initial level f_htype = 2, and give the bar volume by the soil depth sd
-  ([representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes)).
+  ([representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes)). How it works: [primer](river_sediment.md).
 - The positive feedback overtopping → incision → flow concentration is automatic. With a uniform crest, give a low spot where the
   cut should start. Bank collapse by f_repose and f_berode. In rapid flushing, fluv_dzmax can limit the rate.
 
 <a id="uc-bedmix"></a>**Bed change with mixed grain sizes (armouring of the surface, sand-gravel beds, sorting)**
 - Bedload f_fluvial with mixed grain sizes f_bedmix = 1 (size classes bmix_d, initial fractions of the active layer bmix_frac0
   or fn_bmix). Sediment fed through reach inflows needs the composition by size class (inflow_qbfrac or fn_inflow_qbmix). With
-  debris flows, limit erosion to the movable size classes with f_dbsel = 2.
+  debris flows, limit erosion to the movable size classes with f_dbsel = 2. How it works: [primer](river_sediment.md#mixture).
 - The bed has an active layer and one substrate layer (no vertical stratigraphy). Only size class 1 goes into suspension, and
   fining by abrasion is not represented. Debris flows move according to the representative size db_d50.
 - In the Joganji River model (the joganji_flume example), the size of the changes is close to the measurements, but their
@@ -994,7 +1000,7 @@ in Part I of the user's guide.
 - The set-up and procedure are in [river-mouth deltas in the applications](geomorph_applications.md#2-river-mouth-deltas).
   The sea is ordinary cells with the initial level f_htype = 2, the far edge long-wave radiation. Sand by f_fluvial with capacity
   feed fluv_bcfeed = 1, mud by the inflow concentration of f_suspend with f_bedfines. fluv_slope = 1 and f_repose = 1 are
-  required, morfac 100-200.
+  required, morfac 100-200. How it works: [primer](coastal_sediment.md#delta).
 - To see the effect of banks hardened by vegetation, repeat floods and low flows with colonization f_fixation = 1 (in the
   example, the flow gathers in one distributary). The form changes from realization to realization through the bifurcation
   instability, so discuss statistics of several realizations. Resolve distributaries with cells at most 1/5 of their width. Plume
@@ -1005,6 +1011,7 @@ in Part I of the user's guide.
 - f_fluvial = 1, fluv_slope = 1, f_secflow = 1 (equilibrium secondary flow; in sharp bends, sec_sat = 1 corrects for its
   saturation), f_repose = 1 (angle-of-repose collapse), f_berode = 1 (cohesive banks). Repeated floods and low flows with
   f_fixation = 1 let inner bars emerge, and fluv_bcfeed = 1 removes bed lowering by the lack of supply.
+  How it works: [primer](river_banks.md#meander).
 - Adding capacity feed to fixation raises inner bars above floodplain height; adding suspended sediment f_suspend = 1 with
   equilibrium-concentration feed (inflow_cs_eq) and f_bedfines = 1 raises more of them, and floods spill onto the floodplain
   (susp_secflow = 1 moves the suspended sediment towards the inner bank as well). Adding only suspended sediment, without
@@ -1017,6 +1024,7 @@ in Part I of the user's guide.
 
 <a id="uc-badland"></a>**Valley formation in badlands and pyroclastic cones (high-permeability slopes without surface runoff)**
 - f_splash (dry slope erosion) with infiltration (Green-Ampt). Choose the valley spacing with spl_lc. Add f_creep for rounded ridges.
+  How it works: [primer](landscape.md#valley).
 - Valleys grow from the cliff edge even on slopes where all the rain infiltrates and no surface runoff occurs. Consolidation
   (with f_slide) decides whether valleys form. Rounded ridges appear on hills smaller than the length scale
   L = D/(P kt S^(h−1)).
@@ -1024,18 +1032,18 @@ in Part I of the user's guide.
 <a id="uc-mesa"></a>**Parallel retreat of cliffs under a hard caprock (mesa → butte → pinnacle)**
 - Dry slope erosion f_splash with the erodibility factors of horizontal strata spl_strata (small for the caprock), weak creep
   f_creep and full infiltration (Green-Ampt). Collapse and talus by f_rockfall (critical height rf_hc, window rf_rc, talus
-  protection rf_ftalus, supported-face mode rf_fface, overhang rf_uc).
+  protection rf_ftalus, supported-face mode rf_fface, overhang rf_uc). How it works: [primer](landscape.md#cliff).
 - A raster cannot hold overhangs, so cliff retreat is erosion of the edge cells on a steep gradient, and collapse is
   approximated by rules on column heights (no rule gives both a vertical cliff and talus-limited retreat). Strata are horizontal
   only. The coefficients are not calibrated; use the times for relative comparison.
 
 <a id="uc-lem"></a>**Landform evolution and erosion rates (hydraulics-driven LEM)**
-- Weathering and uplift, periodic forcing (rain) and acceleration by morfac.
+- Weathering and uplift, periodic forcing (rain) and acceleration by morfac. How it works: [primer](landscape.md).
 
 <a id="uc-bedrock"></a>**Incision of bedrock channels in mountain streams (tools and cover, erosion by debris flows)**
 - Bedrock incision by flowing water f_rockinc = 1 with bedload f_fluvial (plucking rock_kp, rock_tauc; abrasion rock_beta; cover
   length rock_hstar; the bedrock surface is z − sd). Incision experiments combine uplift f_uplift with fn_rock that makes the
-  outlet non-erodible. Erosion by debris flows is rock_kdb in the f_debris set-up.
+  outlet non-erodible. Erosion by debris flows is rock_kdb in the f_debris set-up. How it works: [primer](landscape.md#bedrock).
 - The plucking and abrasion coefficients are calibration values without standard values in the literature. With cover (a thick
   mobile layer protects the rock) and tools (transported gravel erodes it), the incision rate is humped against the sediment
   supply. It cannot be combined with subgrid channel width, mixed grain sizes or nesting.
@@ -1043,13 +1051,13 @@ in Part I of the user's guide.
 <a id="uc-karst"></a>**Karst (dolines, internal drainage)**
 - Dissolution f_dissol (proportional to infiltration) with the sinkhole inflow term dissol_sink and inlet density of the conduit
   continuum layer, periodic forcing and morfac. Adding lateral dissolution dissol_lat = −1 and rock fall f_rockfall makes the
-  holes shallower and wider (Δx = 10 m does not reach funnel shapes).
+  holes shallower and wider (Δx = 10 m does not reach funnel shapes). How it works: [primer](landscape.md#cliff).
 - Cave geometry is out of scope. The upper limit of morfac is set by the positive feedback within storms (caution in the example).
 
 <a id="uc-tower-karst"></a>**Tower karst (towers left on a plain)**
 - Dissolution f_dissol (dissol_lat), rock fall f_rockfall and a map of infiltration capacity: bare-rock towers (low capacity)
   and a soil-covered plain (high). Without sinkholes the abstraction is capped by infiltration capacity, and morfac is 5e3
-  (1e4 breaks the flow at the holes at the foot).
+  (1e4 breaks the flow at the holes at the foot). How it works: [primer](landscape.md#cliff).
 - The notch at the foot is by lateral dissolution, and wall collapse is set by the critical height rf_hc. Retreat of the walls
   takes tens of thousands of years of landform time.
 
@@ -1112,6 +1120,7 @@ in Part I of the user's guide.
 - Equivalent fluid: f_dbed = 0 (no exchange with the bed) with f_dbres = 4 (Voellmy) or 5 (constant retarding stress). Release
   by instantaneous mobilization fn_dbinit or by a reach inflow with concentration (eruption supply rate); stopped material
   becomes terrain with f_dbstop = 1. To entrain deposits along the path, f_dbed = 4 with the soil depth sd.
+  How it works: [primer](debris_flow.md#kin).
 - Deposition → natural dam → breach flood → secondary rain-triggered mudflows connect in one run. Dilute flows (pyroclastic
   surges, plumes, atmospheric transport of ash) are out of scope, and temperature is not handled.
 
@@ -1188,6 +1197,7 @@ in Part I of the user's guide.
 - Equivalent fluid. f_dbed = 4 (velocity-proportional entrainment), f_dbres = 4 (Voellmy), fn_dbinit (release area and fracture
   depth), sd (snow depth along the path), f_dbmom = 1 (momentum of entrained snow). To place snow widely, db_hent or f_dbed = 5
   (Hungr's law). For V-shaped gullies resolved with flows 8 or more cells wide, f_opening_dynamic = 0.
+  How it works: [primer](debris_flow.md#kin).
 - Release is given as a scenario. Powder avalanches are out of scope. Set-up types and limits are in
   [snow avalanches (dense flow) in the applications](geomorph_applications.md#5-snow-avalanches-dense-flow).
 

@@ -7,15 +7,18 @@
 This case checks how the coastal wave field moves sediment (`f_wfsed`: stirring by the wave–current bed shear stress, and
 transport by the Eulerian mean velocity and by the onshore velocity of wave skewness and asymmetry) against formulas assembled
 independently from the model output (the equilibrium concentration and bed load of Soulsby 1997, the onshore velocity of
-Ruessink et al. 2012, the breaking turbulence), the conservation of sediment, and the CERC longshore transport. The mechanisms
-are in "Action on sediment" of the [coastal wave field](../../../docs/en/users_guide/wavefield.md#action-on-sediment-f_wfsed)
+Ruessink et al. 2012, the breaking turbulence), the conservation of sediment, and the CERC longshore transport. In a small sea
+where a sand bluff collapses under waves, it also checks that no more suspended sand leaves a very shallow cell than the cell holds.
+The mechanisms are in "Action on sediment" of the [coastal wave field](../../../docs/en/users_guide/wavefield.md#action-on-sediment-f_wfsed)
 chapter and in §8 of the [explanation](../../../docs/en/users_guide/wavefield_models.md#8-action-on-sediment-f_wfsed).
 
 The relative differences from the assembled formulas are 4.9e-7 for the equilibrium concentration, 1.3e-7 for the bed load,
 5.7e-7 for the onshore velocity and 1.2e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
 single-precision output. The longshore transport on the 1:80 beach is 4.31e-2 m³/s (northward; 96 % is suspended load), 1.56 times
 CERC (Komar & Inman 1970). Under high waves the cross-shore transport is offshore, under low waves it is onshore offshore of the
-surf zone, and the total sediment in a closed basin is conserved to 5.6e-13 of the total.
+surf zone, and the total sediment in a closed basin is conserved to 5.6e-13 of the total. In the two
+configurations with a collapsing sand bluff the limit on the outgoing suspended load acts 459 and 222 times in all, and the suspended
+load does not become negative.
 
 **Contents**
 
@@ -53,7 +56,7 @@ the bed load.
 | Initial state | still water (level 0), no suspended load |
 | Simulated time | 3600 s. The checks use the final output (`*9998.bil`) and the save (`state.dat`) |
 
-There are 16 configurations (parameter files) (the item numbers are those of the pass criteria).
+There are 18 configurations (parameter files) (the item numbers are those of the pass criteria).
 
 | Configuration | Difference from the base | Items |
 |---|---|---|
@@ -64,6 +67,8 @@ There are 16 configurations (parameter files) (the item numbers are those of the
 | storm | $`H_{m0}`$ = 2 m at 0° (normal incidence). 1800 s | 7 |
 | calm | $`H_{m0}`$ = 0.6 m, T = 12 s, 0°. 1800 s | 7 |
 | turb | stirring by breaking turbulence `f_wfsed_turb = 1` | 8 |
+| bluff | closed sea of 200 m × 40 m (Δx = 5 m; walls on all four sides of the flow). East of a flat bed 4 m deep (x > 150 m) stands a sand bluff (`z_bluff.txt`; the height of its top is 0 m in the northern row and rises by 0.2 m per row southward to 1.4 m). $`H_{m0}`$ = 3 m, T = 10 s, 10°. Collapse at the angle of repose `f_repose = 1`, factor of the bed change `morfac` = 10, `dt_geomorph` = 1 s, dt = 0.2 s, `wf_tol` at its default. 300 s | 11 |
+| bluffn | the waves and settings of bluff, with a bluff that continues beyond the north and south sides. The bluff is 0.8 m high in every row (`z_bluffn.txt`). Flow boundaries: long-wave radiation at the west, lateral Neumann at the north and south, a wall at the east. 300 s | 11 |
 | rt1 → rt2 | the base saved at 1530 s (in the middle of the 60 s update interval of the wave field), restored and run to 3600 s | 9 |
 | bad1–bad7 | invalid settings (pass criteria) | 10 |
 
@@ -115,6 +120,27 @@ $`\boldsymbol{u}^E = \boldsymbol{u}^L - \boldsymbol{u}^S`$ (Reniers et al. 2004[
 by the shallow-water face flux minus $`h(\boldsymbol{u}^S - u_a\hat{\boldsymbol{e}}_\theta)`$, with no subtraction on faces where the
 water discharge is 0 (walls). In the surf zone $`\boldsymbol{u}^E`$ becomes the offshore undertow.
 
+**Limit on the outgoing suspended load.** The subtracted flux $`h(\boldsymbol{u}^S - u_a\hat{\boldsymbol{e}}_\theta)`$ above is the average
+of the cells on the two sides of a face. Where a very shallow cell touches a deep one, half of the deep cell's value enters, and the
+flux can take more sand out of the shallow cell in one step than the cell holds. The outflow of the water itself has its own limit,
+but the flux that carries suspended load differs from the water flux and is not covered by it. So, when the sand leaving cell $`i`$ in
+one step, $`O_i`$, exceeds the sand in the cell, $`h_{s,i}`$, all fluxes leaving that cell are reduced by the same rate $`r_i`$
+(**our own**).
+
+```math
+r_i = \min\left(1,\ \frac{h_{s,i}}{O_i}\right),\qquad O_i = \frac{\Delta t_f}{\Delta x\,\Delta y}\sum_{e:\,q_e > 0} q_e\,C_e\,b_e
+```
+
+$`O_i`$ is the sand leaving the cell in one step, divided by the cell area to give a thickness ($`e`$ runs over the 8 faces of the
+cell, and $`C_e`$ is the concentration on the face). The sand leaving a limited cell is at most what the cell holds, so the outflow
+cannot make $`h_s`$ negative. The rate belongs to the giving cell and both sides of a face use the same value, so the total does not
+change. Cells where $`O_i`$ is below 1e-15 m (hardly any sand) are not limited. If no cell is limited, the results are the same as
+without the limit.
+
+The cells beyond a lateral Neumann side are copies of the cells along the side and are not computed themselves. The sand entering
+from a copy is multiplied by the rate $`r_i`$ of the original cell and is then limited, face by face, to what the original cell holds.
+If the original cell is dry (shallower than the threshold depth of movement `dd`), its copy gives no sand, as on faces inside the grid.
+
 **Onshore velocity.** In shallow water the wave crests are peaked (skewness $`S_k`$) and pitched forward (asymmetry $`A_s`$), so
 sand moves onshore on balance. The form is that of van Thiel de Vries (2009)[^vtdv09], with $`S_k`$ and $`A_s`$ from the Ursell
 number parameterization of Ruessink et al. (2012)[^ruessink12].
@@ -146,10 +172,12 @@ without turbulence.
 assembled from the waves at the breaker. The CERC coefficient and the coefficients of the process-based transport ($`e_{sa}`$,
 $`f_{Sk}`$, $`f_{As}`$) are calibration quantities, so the comparison is of the order of magnitude. Sediment is conserved through the
 advection of bed load and suspended load and the exchange with the bed, and the total solid volume of a closed domain does not change.
+In bluff, which speeds up only the bed change by a factor $`M`$ (`morfac`), $`h_s`$ enters the sum multiplied by $`M`$. The other
+configurations have $`M = 1`$.
 
 ```math
 Q_{CERC} = \frac{K\,(E c_g)_b\sin\alpha_b\cos\alpha_b}{s\rho g},\quad E = \frac{\rho g H_{rms}^2}{8},\quad K = 0.77,\qquad
-\sum h_s + (1 - \lambda)\sum\left(z - z_{ini}\right) = 0
+M\sum h_s + (1 - \lambda)\sum\left(z - z_{ini}\right) = 0
 ```
 
 | Symbol | Meaning | Unit |
@@ -164,6 +192,9 @@ Q_{CERC} = \frac{K\,(E c_g)_b\sin\alpha_b\cos\alpha_b}{s\rho g},\quad E = \frac{
 | $`C_{eq}`$, $`c_n`$ | equilibrium concentration, concentration of the formula after n updates | — |
 | $`e_{sa}`$, $`\beta`$, $`w_f`$, $`\Delta t`$ | equilibrium concentration coefficient 1e-4, near-bed concentration factor 1, settling velocity, landform update interval 5 s | —, —, m/s, s |
 | $`\lambda`$, $`z_{ini}`$ | porosity 0.4, initial bed elevation | —, m |
+| $`r_i`$, $`O_i`$, $`h_{s,i}`$ | rate that reduces the outflow, sand leaving the cell in one step (as a thickness), suspended load in the cell | —, m, m |
+| $`q_e`$, $`C_e`$, $`b_e`$, $`\Delta t_f`$ | flux per unit width leaving through face $`e`$ (the flux that carries suspended load), concentration on the face, face width, flow time step dt | m²/s, —, m, s |
+| $`M`$ | factor of the bed change (`morfac`) | — |
 | $`q_b`$, $`q_c`$, $`q^*`$ | bed load per unit width, current-only rate, MPM dimensionless rate | m²/s, m²/s, — |
 | $`\boldsymbol{u}^L`$, $`\boldsymbol{u}^S`$, $`\boldsymbol{u}^E`$, $`\boldsymbol{u}_s`$ | Lagrangian mean (shallow water), Stokes transport, Eulerian mean, transport velocity | m/s |
 | $`u_a`$, $`\hat{\boldsymbol{e}}_\theta`$ | onshore velocity (output Wua), unit vector of the mean wave direction | m/s, — |
@@ -175,7 +206,7 @@ Q_{CERC} = \frac{K\,(E c_g)_b\sin\alpha_b\cos\alpha_b}{s\rho g},\quad E = \frac{
 
 ## Pass criteria
 
-`Run.sh` checks the following 10 items; the case passes when all hold. Items 2–8 are checked by `Check_wfsed.py` on the final
+`Run.sh` checks the following 11 items; the case passes when all hold. Items 2–8 and 11 are checked by `Check_wfsed.py` on the final
 output (single-precision bil) and the save (double-precision `state.dat`). The y components (v, Qby, Qsy) are positive southward,
 so northward transport is negative. Cell numbers i are written from 1 (the i printed by `Check_wfsed.py` is 0-based, one less, for
 beach, asym and shore, and 1-based for turb).
@@ -258,6 +289,17 @@ rt1 → rt2 and `Z9998.bil`, `Hs9998.bil`, `Qby9998.bil`, `Qsy9998.bil` in `resu
 transport of fn_wave (bad2), `f_wfsed = 2` (bad3), `f_wavefield = 0` (bad4), `f_wfsed_turb = 1` with `f_wfsed = 0` (bad5),
 `wf_flow = 2` together with the longshore transport of fn_wave (bad6), and together with the bedrock incision `f_rockinc = 1` (bad7).
 
+**11. Collapsing sand bluff** (bluff, bluffn). In `state.dat` of `save_bluff/` and `save_bluffn/` the suspended load is not negative and
+the bed change stays below the initial soil depth of 10 m. In bluff the total solid volume is also conserved ($`M`$ = 10). In bluffn sand
+enters and leaves through the north, south and west sides, so the total is not checked. That the limit acted is checked by the warning
+line at the end of the run (`Screen_bluff.log`, `Screen_bluffn.log`; `Run.sh`).
+
+```math
+\min h_s \ge -10^{-12}\ \mathrm{m},\qquad
+\max\lvert z - z_{ini}\rvert < 10\ \mathrm{m},\qquad
+\frac{\left\lvert M\sum h_s + (1 - \lambda)\sum(z - z_{ini})\right\rvert}{M\sum\lvert h_s\rvert} < 10^{-10}
+```
+
 ## Results
 
 ![Results: stirred concentration, bed load, onshore velocity, near-bed turbulence and their differences from the assembled formulas](figs/result_formula.webp)
@@ -277,6 +319,12 @@ bands: tolerances). (c) Cross-shore transport (onshore positive). (d) Bed change
 
 **Figure 4** Cross-shore transport of (a) storm and (b) calm (pale yellow: checked range; the vertical units differ). (c) Bed change
 in 30 min (not checked).
+
+![Results: bed level of the collapsing sand bluff at the start and after 300 s, and the section along row 5](figs/result_bluff.webp)
+
+**Figure 5** Collapsing sand bluff (bluff). (a) Initial bed level, (b) after 300 s; the dashed line is the position of the section in
+(c). (c) Section along the row j = 5. After 100 s the sand fallen from the bluff has raised the bed to near the water surface, and a cell
+6 cm deep lies next to a cell 4.0 m deep. The limit acts in such cells.
 
 | Configuration | Quantity | Value | Tolerance |
 |---|---|---|---|
@@ -298,6 +346,9 @@ in 30 min (not checked).
 | turb | difference of Wkb / of Wu (relative to the maximum) | 1.2e-5 / 1.4e-6 | 1e-4 / 1e-4 |
 | turb | max $`k_b`$ / its position / max $`D_b`$ | 1.9157e-2 m²/s² / i = 109 (h = 0.30 m) / i = 98 | shoreward |
 | turb | longshore transport / ratio to the base / row difference | −4.3937e-2 m³/s / 1.019 / 6.7e-6 | 1–1.5 / 1e-4 |
+| bluff | min $`h_s`$ / bed change / conservation of the total | 0 m / −6.42 to +4.29 m / 2.2e-15 | −1e-12 m / 10 m / 1e-10 |
+| bluff | number of times the limit acted (cells × steps) | 459 | at least 1 |
+| bluffn | min $`h_s`$ / bed change / number of times the limit acted | 0 m / −4.77 to +5.24 m / 222 | −1e-12 m / 10 m / at least 1 |
 
 - The 4 regression files agree with the reference in all digits, the 7 restart files are byte-identical, and the 7 invalid settings
   stop.
@@ -321,6 +372,14 @@ in 30 min (not checked).
 - The breaking turbulence raises the stirring speed by a factor of 1.100 in the cell of maximum $`k_b`$ (i = 109), 1.145 in the last
   wave cell (i = 110, h = 0.20 m) and 1.008 in the cell of maximum $`D_b`$, and increases the longshore transport by 1.9 %. The margin
   above the lower bound 1 of the ratio is small, reflecting the small effect of the turbulence.
+- bluff without the limit stops at 111 s with a Courant number above 1. At that moment the minimum of $`h_s`$ is −1.1e4 m and the largest
+  bed change 3.5e5 m. The total is conserved to 7.8e-15 even then, so the check of conservation alone does not find this
+  breakdown. With the limit, the volume concentration still rises to 0.75 in cells whose depth falls quickly because of the fallen sand,
+  and the run ends with the warning on the number of cell updates above a volume concentration of 0.1 (187 in all).
+- bluffn without the limit stops at 89 s with a Courant number above 1. If the limit is applied only to the cells inside the grid and not
+  to the copies beyond the sides, 2e16 m of sand enters at 120 s from the copy of a side cell that the fallen sand has left almost dry
+  (2e-37 m deep, $`h_s`$ = 0.015 m), and the largest bed change becomes 2.9e17 m. With the limit on the copies as well, $`h_s`$ is
+  at most 0.013 m (after 300 s).
 - The smallest margin to a tolerance is the row difference of the bed change (0.37 of the tolerance). The row differences are taken
   to come from the lateral Neumann boundary faces of the Limitations section (developer.md §90.9 records that the row differences left
   after the fix of the sediment boundary are at the level of a computation on a fixed bed; this run does not isolate the cause).
@@ -341,6 +400,8 @@ in 30 min (not checked).
   increase of the longshore transport are checked.
 - The beach is a straight coast uniform alongshore only. Topography with groynes, rip currents or shoreline undulations, and the
   decay and growth of shoreline undulations, are not checked. storm and calm last 30 min, and the bed is far from equilibrium.
+- bluff and bluffn confirm that the limit acts and that the computation does not break down. How the bluff collapses, and the bed it leaves, are
+  compared with neither observations nor theory.
 - There is no swash transport (the phase-averaged waves stop short of the shoreline). The swash zone is `f_wfswash`, checked by
   [test/wfswash](../../wfswash/en/README.md). There is no horizontal diffusion of suspended load, and bed load and suspended load have
   one representative grain size each.
@@ -357,26 +418,26 @@ in 30 min (not checked).
 
 ```
 make
-./Run.sh            # serial + comparison with the reference + 10 checks (about 3 minutes or less on 1 thread)
+./Run.sh            # serial + comparison with the reference + 11 checks (about 3 minutes or less on 1 thread)
 ./Run_MPI.sh 2      # MPI (2 ranks; 8 rows, so np ≤ 4)
-python3 Fig.py      # draws Figures 1–4 into figs/ (python3 Fig.py en draws the English version into en/figs/)
+python3 Fig.py      # draws Figures 1–5 into figs/ (python3 Fig.py en draws the English version into en/figs/)
 ```
 
-Pass or fail is decided by the comparison with the reference (item 1), `Check_wfsed.py` (items 2–8) and the comparisons inside
+Pass or fail is decided by the comparison with the reference (item 1), `Check_wfsed.py` (items 2–8 and 11) and the comparisons inside
 `Run.sh` (items 9 and 10). `Run_MPI.sh` compares the base with the serial reference under the same rule, runs stir, bed, closed, storm,
-calm, turb and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed and turb (Z, H, u, Hs
-`*9998.bil`) byte for byte with a 1-rank run of the same binary. The reference is regenerated with `./Run.sh -u` only after a human
+calm, turb, bluff, bluffn and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed, turb,
+bluff and bluffn (Z, H, u, Hs `*9998.bil`) byte for byte with a 1-rank run of the same binary. The reference is regenerated with `./Run.sh -u` only after a human
 has checked the results (absolute rule 1 of CLAUDE.md). The nightly CI runs it serially, with MPI (np = 1, 2, 4) and with a
 `-fcheck=all` build (it is not in the CI on every push, because it takes long).
 
 | File | Content |
 |---|---|
-| `make_z.py` | generates the topography `z.txt` (a copy of test/wfcurrent's; it also writes `z_rot.txt`, which this case does not use; the input is committed) |
-| `param.txt` and `param_*.txt` | parameters of each configuration (16 files) |
-| `Run.sh`, `Run_MPI.sh` | runs and checks (items 1–10) |
-| `Check_wfsed.py` | checks (items 2–8; standard library only) |
+| `make_z.py` | generates the topographies `z.txt`, `z_bluff.txt` and `z_bluffn.txt` (originally a copy of test/wfcurrent's; it also writes `z_rot.txt`, which this case does not use; the input is committed) |
+| `param.txt` and `param_*.txt` | parameters of each configuration (18 files) |
+| `Run.sh`, `Run_MPI.sh` | runs and checks (items 1–11) |
+| `Check_wfsed.py` | checks (items 2–8 and 11; standard library only) |
 | `reference/` | the `Log.txt`, `Z9998.txt`, `Hs9998.txt`, `wavefield.csv` and `param.txt` compared against, and the build record (`env/`) |
-| `Fig.py` | Figures 1–4 (uses the readers and formula functions of `Check_wfsed.py`) |
+| `Fig.py` | Figures 1–5 (uses the readers and formula functions of `Check_wfsed.py`) |
 | `result*/`, `save_*/` | results and saves. The checks use the final output (`*9998.bil`) and `state.dat` |
 
 ## Related documents
@@ -386,7 +447,7 @@ has checked the results (absolute rule 1 of CLAUDE.md). The nightly CI runs it s
 - [Explanation of sediment](../../../docs/en/users_guide/sediment.md#4-suspended-sediment-f_suspend) §4 — exchange and equilibrium concentration of suspended load, settling velocity
 - [Advection scheme](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the defaults of the advection term
 - developer.md §90.9 (sediment at lateral Neumann sides), §90.10 and §90.11 (implementation and verification of stages W4 and W5), §90.14
-  (stirring by breaking turbulence), §90.23 (check against Ruessink et al. 2012), §68.41 (`f_opening_dynamic = 3` and the longshore
+  (stirring by breaking turbulence), §90.23 (check against Ruessink et al. 2012), §265 (limit on the outgoing suspended load), §68.41 (`f_opening_dynamic = 3` and the longshore
   current on a beach) (Japanese)
 - [test/wfcurrent](../../wfcurrent/en/README.md) (longshore current on the same beach), [test/wfswash](../../wfswash/en/README.md) (swash
   transport), [test/suspend](../../suspend/en/README.md) (equilibrium concentration and conservation of suspended load)

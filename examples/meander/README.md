@@ -411,6 +411,7 @@ x = 150〜650 m の河幅・中心の最大移動・湿潤帯の最大振幅の�
 
 ## 関連文書
 
+- [砂州・蛇行と、河岸・堤防の崩れ](../../docs/users_guide/river_banks.md)(入門。砂州のでき方、曲がりの流れ、河岸の崩れと蛇行のしくみ)
 - [docs/users_guide/geomorph.md](../../docs/users_guide/geomorph.md) — 流砂の向きの補正・
   側岸侵食・安息角崩落・崩落土塊・定着・浮遊砂・細粒分の帳簿の設定
 - docs/meander_plan.md(設計の正本)、developer.md §84(実装と検証の記録)
