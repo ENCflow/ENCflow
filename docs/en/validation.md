@@ -498,8 +498,8 @@ Examples that have nothing to compare with yet.
 
 Equilibrium concentration, uniform flow, the factor of safety of slopes and the onset of motion agree with their formulas. Compared with a
 fan built in a flume, the length and the concentration agree, and the sorting of grain sizes and the amount eroded by clear water do not.
-The peak discharge of dam breaches and the run-out of avalanches are only checked to fall within the range of empirical relations. Records
-of real debris flows and avalanches have not been compared.
+The checks of dam breaches and avalanches are weaker: the peak discharge of a breach is 0.5–1.4 times an empirical relation, and the
+run-out of avalanches falls within the scatter of one. Records of real debris flows and avalanches have not been compared.
 
 ### Compared with analytical solutions and theory
 
@@ -519,7 +519,7 @@ of real debris flows and avalanches have not been compared.
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Fan built by a debris flow of mixed grain sizes | Flume experiment (Takahashi, Nakagawa and Yamashiki 1991, read from figures) | While the fan forms, the discharge (3.5–4.9 times the water supply) and the sediment concentration of 0.47 are within the measured range. The fan length of 85 cm is also close | Half-width 50 cm (measured 38), apex thickness 9 cm (5–6). No sorting of grain sizes. Clear water changes the volume of the thick part by −1.8 to +3.1 L depending on the formula (measured −1.9 L) | [debris_fan_flume](../../examples/debris_fan_flume/en/README.md) |
-| Peak discharge of the breach of a landslide dam | Empirical relations (Costa 1988 and others) | 0.7–1.5 times Costa's formula | Depends more strongly on the impounded volume (power 0.6, against 0.43 in the formula). The empirical formulas differ from each other by 4–8 times, so this is a weak check | [debris_dam](../../examples/debris_dam/en/breach.md) |
+| Peak discharge of the breach of a landslide dam | Empirical relations (Costa 1988 and others) | 0.5–1.4 times Costa's formula | Depends more strongly on the impounded volume (power 0.6, against 0.43 in the formula). The empirical formulas differ from each other by 4–8 times, so this is a weak check | [debris_dam](../../examples/debris_dam/en/breach.md) |
 | Run-out of a snow avalanche | Empirical relation (206 avalanche paths in Norway) | Angle of reach of the deposit 23.1–24.5° (empirical relation 22.2° ± 2.3°) | The choice of the friction coefficients alone moves it over 20.6–25.6°, beyond the range of the empirical relation | [snow_avalanche](../../examples/snow_avalanche/en/README.md) |
 
 ### Compared with neither

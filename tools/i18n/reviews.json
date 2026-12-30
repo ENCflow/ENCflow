@@ -84,6 +84,15 @@
       "reviewed_on": "2026-12-24"
     },
     {
+      "source": "docs/figs/massflow_slidedmax.svg",
+      "target": "docs/figs/massflow_slidedmax_en.svg",
+      "source_sha256": "f7201791e4578efb264c5c2cec4cf8c3ae086d63fa9fcdd138267815ac803f38",
+      "target_sha256": "5df0d06d9187f5f865198b1c70bf97f2265e554b6313071444d834ffed5ae1a7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
       "source": "docs/figs/wq_dispersion.svg",
       "target": "docs/figs/wq_dispersion_en.svg",
       "source_sha256": "89a8fa5ebed55e7146e4b61f0a532add02690a537aa14f57769edea2915622ab",
@@ -284,11 +293,11 @@
     {
       "source": "docs/users_guide/debris_flow.md",
       "target": "docs/en/users_guide/debris_flow.md",
-      "source_sha256": "5fc65ec7815e6a466324f5ee7f506bfb297c9d792b189f24db093ac5c222ca72",
-      "target_sha256": "9159c402b51d1f900d22d21dfc1137467f29cb2700d446164f51b4b820e949c5",
-      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
+      "source_sha256": "c2e1cc11fd7a356fc607dfedacb469a1105a8ed353e66593461c11f197a0e3ac",
+      "target_sha256": "57e6e85f21c6edcff88de3e92a2bc02c966a14cd791bac5b4fbeee9df44362f9",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
@@ -401,11 +410,11 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "3aff1192ff76b24abaf2bf357326c5ce9e751d79957592ab4f7e8a59ece861f2",
-      "target_sha256": "a1d3984e818baeb334a1c130b73d406310eb7dcee94b6354877eb3dc03e61947",
-      "reviewer": "Claude (Claude Code session; after merging main dafd6acf, compared side by side the lines this branch adds to the pair recorded on main)",
+      "source_sha256": "a51c00074bf142775674d6e99a99544f5114b6f416f278d7f7e9978500998264",
+      "target_sha256": "78e6ba69e48fb690c6733d9ed4319b38feb5e07635b9050f94cfbad64ef63cb8",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/geomorph_guide.md",
@@ -491,11 +500,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "0556b686e3c3ea16272eb56ebbbc96833a55346eeffe46407c3abb2c0aee4496",
-      "target_sha256": "b83618156cde0a7bc85000b07125acffd954397a7d9ce7afae5e50f21c3a61be",
-      "reviewer": "Claude (Claude Code session; after merging main dafd6acf, compared side by side the lines this branch adds to the pair recorded on main)",
+      "source_sha256": "dacf8ade871c26d5c6448b766c9f8d63366e180554076a05f4b4fa381965d72f",
+      "target_sha256": "17c57e081698a5d075b09bf1bfa822ee10aed4d281e8e21632bdf3f6dad3302f",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -806,9 +815,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "afa05b80ffcde6463a66825407fcccbe8d086137ce6c41035873c5f4195124e2",
-      "target_sha256": "10b60a385b4c1b0486f4a72de54da4571fbcef2ce7f8d88fc3e20b48230b38ba",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
+      "source_sha256": "8cb30c5a3373b7a7c16c0a5021a95bab49951cd5deeeee4bd5edabf66050d9c0",
+      "target_sha256": "2adc913d899da3ef5ce8e4100c81cf05e9084d5421692b2ba9dec3a9246a88c9",
+      "reviewer": "Claude (Claude Code session; compared the changed rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },
@@ -2579,146 +2588,146 @@
     {
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
-      "source_sha256": "2e65a804cb7830e568aa46d4c62abf058a925620ca135d4335118ffe76f950b4",
-      "target_sha256": "37f385a5841623d068c431c2db503a79c29d9ceebb905ff73fd1fc00f56440ab",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "4bd473c7d1945445b799ff61b1a8c5a096594664eae2def1e37c90a429d907df",
+      "target_sha256": "12b4c84b5d40d18dc0c355a1c38ddc29fab28f48b3d06f14be3563220625b565",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/debris_dam/breach.md",
       "target": "examples/debris_dam/en/breach.md",
-      "source_sha256": "08b88a05a3cc5274235d98b5bdf822372e0e4bdc3c893b850183f237de359861",
-      "target_sha256": "ec12352c6fbf0487e3ebfa9b75461f87b2be53a5023179c55f0d9d8d961b2e0a",
-      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "source_sha256": "bae7fd3b6e1a5f4f826d0469ee1b1f48470b777fef56bd124ca21a37fb568d64",
+      "target_sha256": "703ec75370ad401075e424918064ef2227973e6faf7505c04cee9ea637b64d79",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/breach_seq.png",
-      "target": "examples/debris_dam/en/figs/breach_seq.png",
-      "source_sha256": "f6ec01e80bd29ce8cbb0c0d4e5ff54fecdbad5337bd763681d023f7d0b674262",
-      "target_sha256": "00b40c2550ba3cfe8a944b43a51a7029c5ffc7048f422b4410c449b135006c88",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/breach_seq.webp",
+      "target": "examples/debris_dam/en/figs/breach_seq.webp",
+      "source_sha256": "b142589d33e683583100fa93374cd09ec83faab2c45e53f6faeac5c3d4eacef9",
+      "target_sha256": "847f2ff7a358393e91c84badeb3f2e3d7f19f24615b1cec344a3379b7f39de94",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/breach_sum.png",
-      "target": "examples/debris_dam/en/figs/breach_sum.png",
-      "source_sha256": "f666c76207f9a95d422f32050dd8eb9c3ce874a8bbab66fc827c9917aa3c663b",
-      "target_sha256": "cf0c85c604ab39e4bb129b299f67046794f9f9840f63ea32c2c6c4b1c5db4b51",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/breach_sum.svg",
+      "target": "examples/debris_dam/en/figs/breach_sum.svg",
+      "source_sha256": "f3a3237dd08e64b8d024e35ddad8fb5116dfbdb1e7d4e10f331ce567f57d8507",
+      "target_sha256": "3737ef7cea31a9f33bf1157ee6b42097e4752e2130fef0acf79b338ebadc4797",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/conditions.png",
-      "target": "examples/debris_dam/en/figs/conditions.png",
-      "source_sha256": "acb2f87144b421c6f449ddbc71c9b3ad7166f0b401fd02b82e74df3e85b7d89f",
-      "target_sha256": "0b9e5ff3ee1f4bf6092967e8859abb6ae09f5ef51b034f85a7c28d053c3061d4",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/conditions.svg",
+      "target": "examples/debris_dam/en/figs/conditions.svg",
+      "source_sha256": "69b9e17accef030a02ebf011eabaef0113723a1721d94aac539209ba52fcca1d",
+      "target_sha256": "0323d36a49ed24cc8fb186db25d670a21e4d8e1f0e5d3ff49622da9b4a8cc41b",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/fill.png",
-      "target": "examples/debris_dam/en/figs/fill.png",
-      "source_sha256": "f533bc11c5e9fd1614a566c11aad8830061b111736e17bf6fe0472762ef7e02b",
-      "target_sha256": "a5e95dcce2f27be94ca78ed5030d28cfb3381a664b00e53576a0411d32b42f50",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/fill.svg",
+      "target": "examples/debris_dam/en/figs/fill.svg",
+      "source_sha256": "5005729c63be3662430cc088f9d436fd0f89f43da066581e42210be152d50bdf",
+      "target_sha256": "3cdd0efa6724f8c58276485494dffdcf7cdc8423c5f7acf2c88bc433c440662d",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/formation.png",
-      "target": "examples/debris_dam/en/figs/formation.png",
-      "source_sha256": "037f5cc1d884df1ea40d0084deae4bf7ce71421f5edd5565b22e190e73d4d675",
-      "target_sha256": "e785e683c68a111afbbc570125cd2e463ae85b761dc0e7328496a6173e8a0edd",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/formation.webp",
+      "target": "examples/debris_dam/en/figs/formation.webp",
+      "source_sha256": "a7a72c84787c853b180d943a7983d0e7a221343778e5a868e00608c6fb48ea86",
+      "target_sha256": "2548e5bcce0d8e347226efa834b6a83ec41961e19fe83b5c9816f77ac0e339d7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/hydro.png",
-      "target": "examples/debris_dam/en/figs/hydro.png",
-      "source_sha256": "002d4845021b9351f281d6c05e587cf2c8935a09a58042b439ed124bf8235169",
-      "target_sha256": "0203740f1300890bb45ad383d30f8256b08bb03a291ccf3668b908b94e9ad33f",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/hydro.svg",
+      "target": "examples/debris_dam/en/figs/hydro.svg",
+      "source_sha256": "be7581ba9ee8c3b0d9deab41de2ed7d0627852f5740c48baf2af040b7146820a",
+      "target_sha256": "a6d09593d2bf4d9d0cbdca881fe6c38b81218510b6206697b6c8466022e8c979",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/mixed.png",
-      "target": "examples/debris_dam/en/figs/mixed.png",
-      "source_sha256": "72bf783d891c3467a1be5dcff5a3a3159aacfb0d6ac3071db875e15a110d1f36",
-      "target_sha256": "869ca1665d1e3928fd9e18925375bbdcf005d99bd373b6bd2ebf68abe41e6dcd",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/mixed.webp",
+      "target": "examples/debris_dam/en/figs/mixed.webp",
+      "source_sha256": "cbfbb16efed5f8068efc584a0530acb26253ab71b2def709c59be8543f731701",
+      "target_sha256": "354134a8e2c3a0473f4c2a860fe77c8356d802f24a0692c74a7598aa526d4c2e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/profile.png",
-      "target": "examples/debris_dam/en/figs/profile.png",
-      "source_sha256": "be559e4156c8e3a301973fb45ee57609213a0b77cf3ee91dec3cfddbca9673d9",
-      "target_sha256": "1702a7f44285532bf22e702ec62310bd40bafc3407da5ca2a42a3f4a35c2ed9f",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/profile.svg",
+      "target": "examples/debris_dam/en/figs/profile.svg",
+      "source_sha256": "bc41c92a70cd7cdffd8990d5810a041c0c556923963df52449959586417d4988",
+      "target_sha256": "feeb15345294ad0f95619a7684db138054f7eebafd4f0822a06bacc0a1eed78e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/sequence.png",
-      "target": "examples/debris_dam/en/figs/sequence.png",
-      "source_sha256": "30c7fc974f1ede3dc0378554b8ef94ac3f267476b19ad4db9d685031cf07495d",
-      "target_sha256": "d07da7f0e4bf5cfb2bff0a49befa9b47048eab1f3cca34ea5473851c072fc46c",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/sequence.webp",
+      "target": "examples/debris_dam/en/figs/sequence.webp",
+      "source_sha256": "1689fa8f3b3dfd0f89191e6bc5e2eb95fd776c746be1c3e908715361cf0de432",
+      "target_sha256": "f8735b1a62a44ba3b1c23e84287ac30c0115562aa31fd9ec3a057f8e1208f635",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/series.png",
-      "target": "examples/debris_dam/en/figs/series.png",
-      "source_sha256": "07c364380936de012c412e733b189ad3669d004be63d5654929b363387704594",
-      "target_sha256": "5a9a81cd0dd070205906988b922f47f3ced9c388a05047318169195e85dd28ca",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/series.svg",
+      "target": "examples/debris_dam/en/figs/series.svg",
+      "source_sha256": "f0874d60bdeacb7187d2dcecae7ff4c58b9ddd2f40d3d52845c14593dd48478b",
+      "target_sha256": "b2dfd9a4532840e4008c0beedd54728f9b173af8988e096d2d6f743e39777ac3",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/setup.png",
-      "target": "examples/debris_dam/en/figs/setup.png",
-      "source_sha256": "b4cea6427b5ecdcf9d108da89fecb00db9243eb3a2ddafe659fbfdcb0cd17215",
-      "target_sha256": "d4ec18c09ed6b636fa32461a51236774f84b41cb7d2dfc15ecb3a3cfdc9f56c1",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/setup.webp",
+      "target": "examples/debris_dam/en/figs/setup.webp",
+      "source_sha256": "636eea1b2311e0cf9933e1058e90ee96f58d32876d09d728a9263f2cf05a93d2",
+      "target_sha256": "7527858b56d3d5e244e795c37f2c9390ecd8cc853948908e1e20b407f550f5c4",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/spread.png",
-      "target": "examples/debris_dam/en/figs/spread.png",
-      "source_sha256": "a763166816564250ec152b83d7aab75ae13d9d4b2be75499b935cf99f5eaa255",
-      "target_sha256": "6934562ea9b6b0e7c979e87ce9748080173d78cf0372520d2f53758db97ace20",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/spread.svg",
+      "target": "examples/debris_dam/en/figs/spread.svg",
+      "source_sha256": "a8afcd1a07aa624cb2622371868b28f781ed2979a6c57f6bb4a76de265afc722",
+      "target_sha256": "a24614c275a33863e34810a483315a812b53578ba12e90aca750f33935b28e69",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
-      "source": "examples/debris_dam/figs/village.png",
-      "target": "examples/debris_dam/en/figs/village.png",
-      "source_sha256": "6e2497dd44b34c5595a96f4bb8922e28b44d95edf1fb0c6361d25e90eb551f8c",
-      "target_sha256": "7dd3b57b539ecb72bf8494b4db51f2bb85ac672a3e3efae6d6021d251b43f041",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
+      "source": "examples/debris_dam/figs/village.webp",
+      "target": "examples/debris_dam/en/figs/village.webp",
+      "source_sha256": "3fe64770788c81a18d2344c56c53c1e817abf4687c1304a0853751d62400e226",
+      "target_sha256": "6601bb9617cdd8a218995ca61b3b78c275e31283d8aa1bfb7ca680af07f0eb88",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-11-30"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/debris_dam/formation.md",
       "target": "examples/debris_dam/en/formation.md",
-      "source_sha256": "2607304573e760448637e117a1a9652eb60866484b6c02c5f4a85666896bd4d8",
-      "target_sha256": "4986d3d67a3a7aa56f940e18e85344bf4ee921641e4785f14b1dc4c17c0309f3",
-      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "source_sha256": "5e471bf3b115fac9d4b2af838cd6dede69ed286dedf3eed93eeb092030f46066",
+      "target_sha256": "c10515c60c73f4fde08656011ec3bf5592754ade70cbb175421cf7e00136ebe4",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/debris_fan/README.md",

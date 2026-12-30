@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """debris_dam の図と数表(事前に make run で全ケースを計算しておく。計算結果のないケースは飛ばす)。
 
-入口(README.md。ほかに sequence.png と hydro.png も載せる):
-  figs/setup.png       地形(本川・盆地・支流・崩壊斜面・集落)と縦断(入力だけ。計算結果を使わない)
+入口(README.md。ほかに sequence.webp と hydro.svg も載せる):
+  figs/setup.webp       地形(本川・盆地・支流・崩壊斜面・集落)と縦断(入力だけ。計算結果を使わない)
 前半(天然ダムの形成と湛水。formation.md):
-  figs/sequence.png    基本ケースの経過(崩壊の前 → 土石流 → せき止め → 湛水)
-  figs/series.png      基本ケースの時系列(雨と崩壊、土砂の行き先、湖の水位と堤体の高さ、流量)
-  figs/formation.png   堤体のできかたの比較(間隙水の扱い・斜面安定判定の選択子・判定する深さ・格子間隔)
-  figs/fill.png        湛水の比較(盆地の幅・粒径・仮排水路): 湖の水位、堤体の縦断、集落の流量
+  figs/sequence.webp    基本ケースの経過(崩壊の前 → 土石流 → せき止め → 湛水)
+  figs/series.svg       基本ケースの時系列(雨と崩壊、土砂の行き先、湖の水位と堤体の高さ、流量)
+  figs/formation.webp   堤体のできかたの比較(間隙水の扱い・斜面安定判定の選択子・判定する深さ・格子間隔)
+  figs/fill.svg         湛水の比較(盆地の幅・粒径・仮排水路): 湖の水位、堤体の縦断、集落の流量
 後半(越流・決壊・下流の洪水。breach.md。前半の保存から続けた計算):
-  figs/breach_seq.png  基本ケースの決壊の経過(越流の前 → 越流 → ピーク → 計算の終わり)
-  figs/hydro.png       基本ケースの決壊の時系列(湖の水位と天端、流量)
-  figs/profile.png     基本ケースの本川の縦断(堤体と水面の変化)
-  figs/village.png     集落の最大流動深と家屋の破壊率
-  figs/spread.png      流入量を少し変えた計算(結果の幅)と、決壊口の横断形
-  figs/conditions.png  条件を変えた決壊の流量(湛水量・流入量・粒径と侵食係数・土砂を運ぶ式)
-  figs/breach_sum.png  ピーク流量と立ち上がりの時間、経験式との比較
-  figs/mixed.png       粒度の幅を持つ堤体の決壊と、決壊のあとの 3 時間
+  figs/breach_seq.webp  基本ケースの決壊の経過(越流の前 → 越流 → ピーク → 計算の終わり)
+  figs/hydro.svg        基本ケースの決壊の時系列(湖の水位と天端、流量)
+  figs/profile.svg      基本ケースの本川の縦断(堤体と水面の変化)
+  figs/village.webp     集落の最大流動深と家屋の破壊率
+  figs/spread.svg       流入量を少し変えた計算(結果の幅)と、決壊口の横断形
+  figs/conditions.svg   条件を変えた決壊の流量(湛水量・流入量・粒径と侵食係数・土砂を運ぶ式)
+  figs/breach_sum.svg   ピーク流量と立ち上がりの時間、経験式との比較
+  figs/mixed.webp       粒度の幅を持つ堤体の決壊と、決壊のあとの 3 時間
 数表(標準出力): 各ケースの指標。formation.md・breach.md の表と、README.md の要約の値はここから写す。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 """
@@ -27,6 +27,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import patheffects
 from matplotlib.colors import LightSource, ListedColormap
 
 import make_init as M
@@ -42,6 +43,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=130):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi, bbox_inches="tight")
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 CSTAR = 1.0 - M.LAMBDA
 GRAV = 9.8
@@ -340,6 +371,7 @@ def fig_setup():
     fig = plt.figure(figsize=(13.0, 8.8))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1.0], hspace=0.28, wspace=0.2)
     ax = fig.add_subplot(gs[0, :])
+    edge = dict(path_effects=[patheffects.withStroke(linewidth=2.2, foreground="white", alpha=0.85)])      # 地形の上の文字の白い縁
     ax.imshow(hillshade(z, dx), cmap="gray", extent=ext, vmin=0, vmax=1, alpha=0.9)
     ax.imshow(z, cmap=TERRAIN, extent=ext, alpha=0.55)
     cs = ax.contour(x, y, z, levels=np.arange(0, 330, 20), colors="k", linewidths=0.35, alpha=0.6)
@@ -352,22 +384,22 @@ def fig_setup():
     ax.plot(x[hm], y[hm], "s", ms=2.2, color="#1f3f6b")
     for xx in M.FLUX_X:
         ax.plot([xx, xx], [-60, 60], color="k", lw=1.0)
-        ax.text(xx, 70, f"Q {xx:g}", fontsize=7, ha="center")
+        ax.text(xx, 70, f"Q {xx:g}", fontsize=7, ha="center", **edge)
     ax.plot([M.CULV_XIN, M.CULV_XOUT], [-8, -8], color="#7d3c98", lw=1.6, ls=":")
-    ax.text(0.5 * (M.CULV_XIN + M.CULV_XOUT) - 180, -75, T("仮排水路(ケース drain)", "drain pipe (case drain)"), fontsize=8, color="#7d3c98")
+    ax.text(0.5 * (M.CULV_XIN + M.CULV_XOUT) - 180, -75, T("仮排水路(ケース drain)", "drain pipe (case drain)"), fontsize=8, color="#7d3c98", **edge)
     xb = np.linspace(M.XB0, M.XB1 + M.LB, 200)           # 広い盆地(ケース fill_large)の谷底の北の縁
     ax.plot(xb, M.WG / 2 + M.basin_north(xb, 300.0), color=COL["water"], lw=1.2, ls="--")
     ax.text(0.5 * (M.XB0 + M.LB + M.XB1), M.WG / 2 + 300.0 - M.WG - 32,
-            T("盆地 300 m の谷底の縁(fill_large)", "edge of the 300 m basin floor (fill_large)"), fontsize=8, ha="center", color=COL["water"])
+            T("盆地 300 m の谷底の縁(fill_large)", "edge of the 300 m basin floor (fill_large)"), fontsize=8, ha="center", color=COL["water"], **edge)
     ax.annotate(T("崩壊斜面(崩積土 3 m・15 万 m³)", "failure slope (colluvium 3 m, 150,000 m³)"),
-                xy=(M.XT + 60, M.YH + M.LF + 150), xytext=(M.XT + 260, M.YH + 250), fontsize=9, color="#8b1a10",
+                xy=(M.XT + 60, M.YH + M.LF + 150), xytext=(M.XT + 260, M.YH + 250), fontsize=9, color="#8b1a10", **edge,
                 arrowprops=dict(arrowstyle="-", color="#8b1a10", lw=0.8))
     ax.annotate(T("雨域(破線)", "rain area (dashed)"), xy=(M.XT - 100, M.YH + 120), xytext=(M.XT - 520, M.YH + 200),
-                fontsize=9, color=COL["rain"], arrowprops=dict(arrowstyle="-", color=COL["rain"], lw=0.8))
-    ax.text(M.XT + 40, 170, T("支流(勾配 0.20 → 0.40)", "tributary (slope 0.20 → 0.40)"), fontsize=9)
-    ax.text(420, 60, T("盆地(谷底幅 150 m)", "basin (floor 150 m wide)"), fontsize=9, ha="center")
-    ax.text(1150, -105, T("本川(流量 40 m³/s、勾配 0.02、峡谷の谷底幅 40 m)→", "main river (40 m³/s, slope 0.02, gorge floor 40 m) →"), fontsize=9)
-    ax.text(2500, 230, T("集落(氾濫原の家屋)", "village (houses on the floodplain)"), fontsize=9, ha="center", color="#1f3f6b")
+                fontsize=9, color=COL["rain"], **edge, arrowprops=dict(arrowstyle="-", color=COL["rain"], lw=0.8))
+    ax.text(M.XT + 40, 170, T("支流(勾配 0.20 → 0.40)", "tributary (slope 0.20 → 0.40)"), fontsize=9, **edge)
+    ax.text(420, 60, T("盆地(谷底幅 150 m)", "basin (floor 150 m wide)"), fontsize=9, ha="center", **edge)
+    ax.text(1150, -105, T("本川(流量 40 m³/s、勾配 0.02、峡谷の谷底幅 40 m)→", "main river (40 m³/s, slope 0.02, gorge floor 40 m) →"), fontsize=9, **edge)
+    ax.text(2500, 230, T("集落(氾濫原の家屋)", "village (houses on the floodplain)"), fontsize=9, ha="center", color="#1f3f6b", **edge)
     ax.set_xlabel("x (m)")
     ax.set_ylabel("y (m)")
     ax.set_title(T("地形(等高線 20 m おき。赤 = 崩積土、青の点 = 家屋、縦線 = 流量測線)",
@@ -405,8 +437,7 @@ def fig_setup():
     ax.set_ylabel(T("標高 (m)", "elevation (m)"))
     ax.legend(fontsize=8, loc="lower right")
     ax.set_title(T("支流と崩壊斜面の縦断", "Long profile of the tributary and the failure slope"), fontsize=10)
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 # ---------------------------------------------------------------- 平面の重ね描き
@@ -478,8 +509,7 @@ def fig_sequence(c, tf):
     fig.suptitle(T("基本ケースの経過(黄 = 崩積土、赤 = 流動中の土砂、茶 = 堆積、青 = 水)",
                    "Sequence of the base case (yellow = colluvium, red = moving sediment, brown = deposit, blue = water)"),
                  fontsize=11, y=0.96)
-    fig.savefig(f"{FIGDIR}/sequence.png", dpi=120, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "sequence.webp", dpi=120)
 
 
 def fig_series(c, s, nxt, m):
@@ -567,8 +597,7 @@ def fig_series(c, s, nxt, m):
         ax.grid(alpha=0.25)
     if ta is not None:
         axes[0].text(ta + 0.3, 0.72, T("崩壊した土砂が合流点に届く", "the failed mass reaches the junction"), fontsize=8)
-    fig.savefig(f"{FIGDIR}/series.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "series.svg")
 
 
 def fig_formation(cases, tmin=T_CMP):
@@ -586,8 +615,7 @@ def fig_formation(cases, tmin=T_CMP):
         ax.plot(c.xc[sel], c.thalweg(c.frame("Z", k))[sel], color=col, lw=1.6, label=lab(c.name))
     ax.set_xlabel("x (m)")
     ax.set_ylabel(T("標高 (m)", "elevation (m)"))
-    ax.set_ylim(ax.get_ylim()[0], ax.get_ylim()[1] + 5.0)       # 凡例を線の上に置く分を空ける
-    ax.legend(fontsize=8, ncol=3, loc="upper right")
+    ax.legend(fontsize=8, loc="upper right")                    # 堤体の下流の空いた所(天端に重ねない)
     ax.grid(alpha=0.25)
     ax.set_title(T(f"(a) {tmin:.0f} 分の本川の縦断(谷を横切る最低点)", f"(a) Long profile of the main river at {tmin:.0f} min (lowest point across the valley)"), fontsize=10, loc="left")
     for n, c in enumerate(cases):
@@ -608,8 +636,7 @@ def fig_formation(cases, tmin=T_CMP):
     cax = fig.add_axes([0.92, 0.12, 0.012, 0.32])
     fig.colorbar(im, cax=cax).set_label(T("堆積の厚さ (m)", "deposit thickness (m)"), fontsize=8)
     fig.text(0.125, 0.475, T("(b) 堆積の厚さ", "(b) Deposit thickness"), fontsize=10)
-    fig.savefig(f"{FIGDIR}/formation.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "formation.webp")
 
 
 def wrap(ttl):
@@ -696,8 +723,7 @@ def fig_fill(done, mets):
     ax.set_title(T("(c) 仮排水路: 流量(仮排水路の吐口は x = 1200 m。堤体の直下の測線より下流)",
                    "(c) Drain pipe: discharge (the outlet is at x = 1200 m, downstream of the line below the dam)"),
                  fontsize=10, loc="left")
-    fig.savefig(f"{FIGDIR}/fill.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "fill.svg")
 
 
 # ---------------------------------------------------------------- 後半: 基本ケースの決壊
@@ -706,7 +732,7 @@ def fig_breach_seq(c, m):
     tov, tpk = m["tov"], m["tpk"]
     tend = c.frames[-1][1] / 60.0
     times = [tov - 10.0, 0.5 * (tov + tpk), tpk, tend]
-    labels = [T("湖が天端に届くころ", "the lake reaches the crest"), T("越流が堤体を削る", "overtopping erodes the dam"),
+    labels = [T("湖が天端に届くころ", "about when the lake reaches the crest"), T("越流が堤体を削る", "overtopping erodes the dam"),
               T("流量のピーク", "peak discharge"), T("計算の終わり", "end of the run")]
     ii = (c.xc >= 500.0) & (c.xc <= 1600.0)
     jj = (c.yc >= -90.0) & (c.yc <= 330.0)
@@ -723,8 +749,7 @@ def fig_breach_seq(c, m):
     fig.suptitle(T("基本ケースの決壊(前半の 200 分の状態から続ける。赤 = 流動中の土砂、茶 = 堆積、青 = 水)",
                    "Breach in the base case (continued from the state at 200 min; red = moving sediment, brown = deposit, blue = water)"),
                  fontsize=11, y=0.97)
-    fig.savefig(f"{FIGDIR}/breach_seq.png", dpi=120, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "breach_seq.webp", dpi=120)
 
 
 def fig_hydro(c, m):
@@ -754,9 +779,8 @@ def fig_hydro(c, m):
         ax.axvline(m["tov"], color="k", lw=0.6, ls="--")
         ax.grid(alpha=0.25)
         ax.set_xlim(t[0], t[-1])
-    axes[1].text(m["tov"] + 0.5, 0.92 * axes[1].get_ylim()[1], T("越流の開始", "overtopping starts"), fontsize=8, va="top")
-    fig.savefig(f"{FIGDIR}/hydro.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    axes[1].text(m["tov"] - 0.5, 0.92 * axes[1].get_ylim()[1], T("越流の開始", "overtopping starts"), fontsize=8, va="top", ha="right")
+    save(fig, "hydro.svg")
 
 
 def water_surface(c, k):
@@ -785,8 +809,7 @@ def fig_profile(c, m):
     ax.legend(fontsize=8, ncol=2, title=T("実線 = 河床(谷を横切る最低点)、破線 = 水面", "solid = bed (lowest point across the valley), dashed = water surface"), title_fontsize=8)
     ax.set_title(T("本川の縦断: 堤体の形と水面の変化", "Long profile of the main river: dam shape and water surface"), fontsize=10)
     ax.grid(alpha=0.25)
-    fig.savefig(f"{FIGDIR}/profile.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "profile.svg")
 
 
 def fig_village(cases):
@@ -816,8 +839,7 @@ def fig_village(cases):
     fig.colorbar(im, cax=cax).set_label(T("最大流動深 (m)", "maximum flow depth (m)"), fontsize=8)
     cax = fig.add_axes([0.92, 0.15, 0.012, 0.3])
     fig.colorbar(sc, cax=cax).set_label(T("家屋の破壊率", "damage ratio of houses"), fontsize=8)
-    fig.savefig(f"{FIGDIR}/village.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "village.webp")
 
 
 PERT_COL = {"breach_m1": "#2c7bb6", "breach_eps": "#7d3c98", "breach_p1": "#d95f02"}
@@ -872,9 +894,10 @@ def fig_spread(done, mets):
     ax.set_xlabel(T("y (m)(大きい側が支流)", "y (m) (tributary on the large-y side)"), fontsize=9)
     ax.set_ylabel(T("標高 (m)", "elevation (m)"))
     ax.grid(alpha=0.25)
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(lo, hi + 0.32 * (hi - lo))                      # 凡例を線の上に置く
     ax.legend(fontsize=7.5, loc="upper left")
-    fig.savefig(f"{FIGDIR}/spread.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "spread.svg")
     return True
 
 
@@ -912,8 +935,7 @@ def fig_conditions(done, mets):
     fig.suptitle(T("前半の保存から続けた決壊: 堤体の直下(x = 1100 m)の流量",
                    "Breaches continued from the saved first half: discharge just below the dam (x = 1100 m)"),
                  fontsize=11, y=0.95)
-    fig.savefig(f"{FIGDIR}/conditions.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "conditions.svg")
 
 
 def fig_breach_sum(done, mets):
@@ -972,8 +994,7 @@ def fig_breach_sum(done, mets):
     ax.grid(alpha=0.25, which="both")
     ax.set_title(T("(b) 立ち上がりとピークの大きさ(番号は (a) と同じ。+ は結果の幅)",
                    "(b) Rise time and peak size (numbers as in (a); + = spread runs)"), fontsize=10, loc="left")
-    fig.savefig(f"{FIGDIR}/breach_sum.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "breach_sum.svg")
 
 
 # ---------------------------------------------------------------- 後半: 粒度の幅を持つ堤体と決壊のあと
@@ -1062,8 +1083,7 @@ def fig_mixed(done, mets):
     ax.grid(alpha=0.3)
     one, mix = done.get("breach_d10cm"), done.get("breach_mix10")
     if one is None or mix is None:
-        fig.savefig(f"{FIGDIR}/mixed.png", dpi=130, bbox_inches="tight")
-        plt.close(fig)
+        save(fig, "mixed.webp")
         return
     # (c) 谷筋の縦断(決壊の計算の終わりと、そのあと)
     ax = axes[1, 0]
@@ -1108,8 +1128,7 @@ def fig_mixed(done, mets):
                    "(d) Surface mean grain size under the flow (1, 5, 40 cm; dotted = material mean)"), fontsize=10, loc="left")
     ax.legend(fontsize=7.5)
     ax.grid(alpha=0.3)
-    fig.savefig(f"{FIGDIR}/mixed.png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "mixed.webp")
 
 
 # ---------------------------------------------------------------- 数表
@@ -1274,7 +1293,7 @@ def main():
     fig_setup()
     cases = load()
     done = {n: c for n, c in cases.items() if c.ok}
-    print("computed:", " ".join(done) if done else "none (only setup.png was drawn)")
+    print("computed:", " ".join(done) if done else "none (only setup.webp was drawn)")
     mets = {n: metrics(c) for n, c in done.items()}
     # ---- 前半
     if "base" in done:

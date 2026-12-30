@@ -492,10 +492,10 @@ flood in a village and damage to houses, and a comparison of the conditions that
     [structures](structure.md) (they carry water only).
 - **What sets the speed of the breach**: the discharge in excess of the inflow is roughly "the rate at which
   the crest is lowered × the lake area" (the water balance of the lake). In the second half of the example
-  (a 13 m high dam built by a debris flow, inflow 40 m³/s), lake volumes of 196,000, 486,000 and 864,000 m³
-  give peak discharges of 289, 476 and 748 m³/s (7 to 19 times the inflow); coarsening the grains from 3 cm to
-  10 cm gives 298 m³/s with the peak 22 instead of 9 minutes after the start of overtopping; and inflows of 20,
-  40 and 80 m³/s give peaks of 439, 476 and 527 m³/s. A dam deposited by a debris flow that ran into the river
+  (a 13 m high dam built by a debris flow, inflow 40 m³/s), lake volumes of 197,000, 490,000 and 848,000 m³
+  give peak discharges of 307, 483 and 713 m³/s (8 to 18 times the inflow); coarsening the grains from 3 cm to
+  10 cm gives 223 m³/s with the peak 16 instead of 8 minutes after the start of overtopping; and inflows of 20,
+  40 and 80 m³/s give peaks of 438, 483 and 566 m³/s. A dam deposited by a debris flow that ran into the river
   has gentle faces (0.13 in the example); in computations with a dam placed at the start, steepening the
   downstream face from 0.12 to 0.25 raised the peak from 396 to 1,057 m³/s (2.7 times; developer.md §130.16,
   in Japanese). That the dam height and the stored volume matter, that coarse material makes the breach slow
@@ -504,24 +504,25 @@ flood in a village and damage to houses, and a comparison of the conditions that
 - **Limits**:
   - The debris-flow laws use a single grain size. Combined with mixed grain sizes, `f_bedmix`, the range of
     grain sizes of bed load and armouring can be handled, but the debris-flow laws keep the representative
-    size, and the grading affects the breach discharge only through bed load (within 2 % of the single size
-    with the same mean grain size in computations with a dam placed at the start; 1.14 times for the dam built
-    by the debris flow in the example). The effect of coarse grains left behind stopping the erosion appears at
-    the bed-load stage after the breach, when the coarsest class does not move ("A graded dam and the
-    coarsening after the breach" in [breach.md](../../../examples/debris_dam/en/breach.md) of the example).
+    size, and the grading affects the breach discharge only through bed load, so that the peak hardly changes
+    (within 2 % of the single size with the same mean grain size in computations with a dam placed at the
+    start; 1.03 times for the dam built by the debris flow in the example). The effect of coarse grains left
+    behind stopping the erosion appears at the bed-load stage after the breach, when the coarsest class does not
+    move ("A graded dam and the coarsening after the breach" in
+    [breach.md](../../../examples/debris_dam/en/breach.md) of the example).
     While the debris-flow model is active, armour does not limit the erosion by default. With the selector
     `f_dbsel`, which limits the erosion to the movable size classes, the lowering of the breach channel after
     the breach almost stops. Whether the breach is delayed is decided by comparing the overflow depth with the
     coarsest class: for a dam with a flat crest and a thin overflow, the start of the breach varied from 35 to
     107 minutes and the peak from 197 to 259 m³/s with the form of the selector, so it cannot be used
     quantitatively (developer.md §144, in Japanese); for the dam of the example, whose overflow concentrates in
-    a narrow notch, the delay is only 2.5 minutes. Suspension of fines and hyperconcentration are not
+    a narrow notch, the delay is less than 3 minutes. Suspension of fines and hyperconcentration are not
     represented ([explanation](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
   - The choice of the transport law on gentle reaches (with or without bed load, the effective-shear ratio,
-    `f_dbimm`) changes the peak discharge by a factor of 1.7–2.5 (1.7 in the example, 2.5 in computations with a
+    `f_dbimm`) changes the peak discharge by a factor of 1.5–2.5 (1.5 in the example, 2.5 in computations with a
     dam placed at the start; developer.md §130.16). The grain size is a calibration quantity too. For the dam of
-    the example, an erosion coefficient `db_delte` seven times smaller changes the peak by only a tenth (the
-    breach is set by the amount of sediment the flow can carry). Use the results together with empirical
+    the example, an erosion coefficient `db_delte` seven times smaller changes the peak by less than a fifth (the
+    breach is set mostly by the amount of sediment the flow can carry). Use the results together with empirical
     formulas and records.
   - Only erosion by overtopping is represented. Progressive failure by seepage inside the dam (piping) is
     not, and sliding failure is limited to the cell-wise infinite-slope test.
@@ -534,7 +535,7 @@ flood in a village and damage to houses, and a comparison of the conditions that
     340–455 m³/s (1.1–1.4 times the 10 m grid; no convergence with respect to the grid spacing; developer.md
     §130.16). The dam built by the debris flow in the example (10 m grid) starts to be overtopped in the lowest
     cell of the crest, which becomes the breach, and the peaks of four runs with the inflow varied by ±1 % agree
-    within 471–477 m³/s (a spread of 1.2 %), while the discharge after the peak parts by tens of per cent. Run
+    within 472–483 m³/s (a spread of 2 %), while the discharge after the peak parts by tens of per cent. Run
     several computations with slightly different conditions and grid spacings and check the spread of the
     results.
   - Excavating the dam as a countermeasure cannot be combined with erosion, because

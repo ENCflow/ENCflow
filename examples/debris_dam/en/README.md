@@ -23,9 +23,9 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
 |---|---|---|
 | Phenomena | Rain infiltration, slope failure, debris flow, blockage, ponding | Overtopping, erosion and breach of the dam, flood downstream, damage to houses, coarsening after the breach |
 | Computed times (base case) | 0–200 min | 200–270 min |
-| Base result | The slope fails 10.5 minutes after the start of the rain, and a natural dam 13.4 m high has formed by 16 minutes. At 200 minutes the lake has risen to 0.15 m below the crest | Nine minutes after the start of overtopping the discharge reaches 476 m³/s (12 times the inflow). In the village 1.5 km downstream, the two rows of houses nearest the river are destroyed |
-| Under other conditions | With other treatments of the pore water, options of the slope-stability test or grid spacings, the dam is only 7.8–9.2 m high or does not form. With a drain pipe there is neither overtopping nor breach | The peak is 289–748 m³/s for other lake volumes, 298 m³/s for a grain size of 10 cm, and 349–587 m³/s with other laws for the sediment carried in gentle reaches |
-| How far the results can be trusted | On the 5 m grid no setting builds the same dam as on the 10 m grid. How the results respond to slight differences, such as rounding, has not been compared | Changing the inflow by ±1 % leaves the peak at 471–477 m³/s. It is 0.7–1.5 times an empirical formula (Costa 1988), but the formulas differ from one another by a factor of 4–8 |
+| Base result | The slope fails 10.5 minutes after the start of the rain, and a natural dam 13.4 m high has formed by 16 minutes. At 200 minutes the lake has risen to 0.18 m below the crest | Eight minutes after the start of overtopping the discharge reaches 483 m³/s (12 times the inflow). In the village 1.5 km downstream, the two rows of houses nearest the river are destroyed |
+| Under other conditions | With other treatments of the pore water, options of the slope-stability test or grid spacings, the dam is only 7.7–9.1 m high or does not form. With a drain pipe there is neither overtopping nor breach | The peak is 307–713 m³/s for other lake volumes, 223 m³/s for a grain size of 10 cm, and 407–607 m³/s with other laws for the sediment carried in gentle reaches |
+| How far the results can be trusted | On the 5 m grid no setting builds the same dam as on the 10 m grid. The height of the dam stays the same when the sixth digit of the rain intensity is changed | Changing the inflow by ±1 % leaves the peak at 472–483 m³/s. It is 0.5–1.4 times an empirical formula (Costa 1988), but the formulas differ from one another by a factor of 4–8 |
 
 **Contents**
 
@@ -40,20 +40,20 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
 
 ## First half: formation of the natural dam and ponding
 
-![sequence](figs/sequence.png)
+![sequence](figs/sequence.webp)
 
 Six times, from the basin to the failure slope (yellow = colluvium, red = moving sediment, brown = deposit, blue = water).
 
 - **Rain makes the slope fail, and the failed mass becomes a debris flow**: rain of 80 mm/h infiltrates the colluvium of the
-  slope, which fails after 10.5 minutes. The 148,000 m³ of sediment, still holding its water, runs down the tributary valley
+  slope, which fails after 10.5 minutes. The 149,000 m³ of sediment, still holding its water, runs down the tributary valley
   at up to 22 m/s and reaches the main river about 30 seconds later.
 - **It blocks the river and becomes a natural dam**: the sediment fills the valley of the main river and stops, and by 16
   minutes a dam 13.4 m high has formed. The 40 m³/s of the river pond in the basin upstream, and at 200 minutes the water has
-  risen to 0.15 m below the crest (the lake volume up to the crest is 486,000 m³). The time to fill the lake is set by lake
+  risen to 0.18 m below the crest (the lake volume up to the crest is 490,000 m³). The time to fill the lake is set by lake
   volume ÷ inflow.
 - **The height of the dam changes with the treatment of the pore water and the settings of the slope-stability test**: with
-  other ways of counting the water that the failed soil takes with it, the dam is 8.6–9.2 m high. With the depth judged at one
-  time set to half the soil layer, it is 7.8 m. Without the settings meant for submerged slopes and thick deposits, the
+  other ways of counting the water that the failed soil takes with it, the dam is 8.3–9.1 m high. With the depth judged at one
+  time set to half the soil layer, it is 7.7 m. Without the settings meant for submerged slopes and thick deposits, the
   deposited sediment is fluidised again and again and does not consolidate into a dam. The height of the dam sets the lake
   volume, so it changes even the size of the flood in the second half.
 - **A drain pipe can prevent the overtopping**: with a culvert connecting the upstream and downstream sides of the dam, the
@@ -64,34 +64,35 @@ range, and the grid spacing.
 
 ## Second half: overtopping, breach and the flood downstream
 
-![time series of the breach](figs/hydro.png)
+![time series of the breach](figs/hydro.svg)
 
 (a) Water level just upstream of the dam and the elevation of the dam crest (the highest point of the lowest points across
 the valley). (b) Discharge. The dashed vertical line marks the start of overtopping.
 
-- **Once overtopping starts, the breach develops within minutes**: the lake level passes the crest at about 206 minutes. The
+- **Once overtopping starts, the breach develops within minutes**: the lake level passes the crest at about 207 minutes. The
   flow gathers in the lowest part of the crest and erodes the dam there, and that part becomes the breach. The crest is
-  lowered by 5 m in 6 minutes, and 9 minutes after the start of overtopping (215 min) the discharge reaches 476 m³/s, 12
-  times the inflow.
-- **The houses near the river are destroyed first**: at the village 1.5 km downstream, the flood peaks at 466 m³/s 13 minutes
-  after the start of overtopping. The rows of houses 25 m and 55 m from the bank are destroyed, the row at 85 m has a mean
-  damage ratio of 0.13, and the row at 115 m is undamaged.
-- **The larger the lake, the more rapid the breach; coarser sediment makes it slower**: with lake volumes of 196,000, 486,000
-  and 864,000 m³ the peak is 289, 476 and 748 m³/s. With a grain size of 10 cm instead of 3 cm it falls to 298 m³/s and comes
-  later. The inflow has a smaller effect: between 20 and 80 m³/s the peak is 439–527 m³/s.
-- **The choice of the formulas alone changes the peak by a factor of 1.7**: with other laws for the sediment carried in
-  gentle reaches, the same dam gives 349–587 m³/s. The empirical formulas also differ from one another by a factor of 4–8, so
+  lowered by nearly 5 m in 6 minutes, and 8 minutes after the start of overtopping (216 min) the discharge reaches 483 m³/s,
+  12 times the inflow. After the peak the discharge drops for some tens of seconds each time a wall of the breach fails and
+  blocks it for a moment.
+- **The houses near the river are destroyed first**: at the village 1.5 km downstream, the flood peaks at 460 m³/s ten and a
+  half minutes after the start of overtopping. The rows of houses 25 m and 55 m from the bank are destroyed, the row at 85 m
+  has a mean damage ratio of 0.10, and the row at 115 m is undamaged.
+- **The larger the lake, the more rapid the breach; coarser sediment makes it slower**: with lake volumes of 197,000, 490,000
+  and 848,000 m³ the peak is 307, 483 and 713 m³/s. With a grain size of 10 cm instead of 3 cm it falls to 223 m³/s and comes
+  later. The inflow has a smaller effect: between 20 and 80 m³/s the peak is 438–566 m³/s.
+- **The choice of the formulas alone changes the peak by a factor of 1.5**: with other laws for the sediment carried in
+  gentle reaches, the same dam gives 407–607 m³/s. The empirical formulas also differ from one another by a factor of 4–8, so
   the computation is better suited to comparing conditions than to predicting a single value.
 - **After the breach, the erosion stops where coarse gravel is left**: in a dam of mixed grain sizes of 1, 5 and 40 cm, the
-  finer sediment is carried away first and the surface coarsens, and the lowering of the breach stops in 10 minutes. With the
-  single size of 10 cm, the breach falls by 1.1 m in 3 hours.
+  finer sediment is carried away first and the surface coarsens, and the lowering of the breach stops at 0.1 m. With the
+  single size of 10 cm, the breach is still falling 4 hours after the breach.
 
 Details: [breach.md](breach.md), which also covers the correspondence with what is known about real natural dams, the spread
 of the results and the comparison with empirical formulas.
 
 ## Common settings
 
-![setup](figs/setup.png)
+![setup](figs/setup.webp)
 
 Top: terrain (contours every 20 m). Red = the failure slope with the colluvium, dashed blue = rain area, blue dots = houses,
 vertical bars = discharge lines, dotted purple = drain pipe (case drain), dashed blue line in the basin = edge of the valley
@@ -115,13 +116,11 @@ tributary and the failure slope (numbers are slopes).
   (Takahashi, Nakagawa & Yamashiki 1991). Bed load (Ashida & Michiue 1972) is combined, with an effective-shear ratio of 0.6
   (the ratio of the grain roughness, 0.027–0.031 (from the reference resistance of Rickenmann & Recking 2011), to the channel
   roughness, 0.04, raised to the power 1.5; "Combination with bed load", §3 of the
-  [explanation of debris flows and slope failures](../../../docs/en/users_guide/massflow.md) in the users guide).
+  [explanation of debris flows and slope failures](../../../docs/en/users_guide/massflow.md) in the users guide). The direction of
+  the bed load includes the bed-slope term (`fluv_slope = 1`).
 - **Village**: on the north bank downstream of x = 2,100 m, 70 houses stand in four rows 25, 55, 85 and 115 m from the bank.
   The details of the low-water channel, the floodplain and the houses are on the
   [page of the second half](breach.md#settings).
-- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
-  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
-  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Output**: maps every 2 minutes (bil; every 10 minutes in the runs of the 3 hours after the breach); probes and discharge
   lines every 10 seconds.
 
@@ -193,7 +192,7 @@ the value of the base case, and the second-half cases get an added line `f_state
 cd examples/debris_dam
 make                                # links, and the inputs, settings and dependencies of all cases (make_init.py)
 OMP_NUM_THREADS=1 make -j4 run      # compute the 28 cases, one thread per case, four at a time
-python3 plot_results.py             # figs/*.png and tables (argument en writes the English version to en/figs/; setup.png can be drawn before the computation)
+python3 plot_results.py             # the figures (figs/) and tables (argument en writes the English version to en/figs/; setup.webp can be drawn before the computation)
 ```
 
 A second-half case starts after the first-half case it continues has finished (`make_init.py` writes the
@@ -202,12 +201,12 @@ second-half cases (and the first-half cases they need, if those have not been co
 run `./encflow param.txt` (the base case of the first half) and then `./encflow param_breach.txt` (its second
 half).
 
-
-The computing time, with one thread per case and four cases at a time, is a little over 5 hours for all 28 cases (20 hours in
-total). In the first half, the base case (200 min) takes 54 minutes, the drain pipe (270 min) 1 hour 14 minutes, the wide
-basin (365 min) 1 hour 48 minutes, the graded sediment 1 hour 20 minutes, and the 30-minute computations of how the dam forms
-7–8 minutes each (1 hour 4 minutes on the 5 m grid). Each of the 16 cases of the second half takes 20–60 minutes (2 hours for
-the `f_dbsel` case). The output totals about 1.5 GB (`make clean` removes it).
+The computing time, with the default build, one thread per case and four cases at a time (4 cores of an Intel Xeon at
+2.1 GHz), is about 3.5 hours for all 28 cases (13 hours in total). In the first half, the base case (200 min) takes about
+1 hour, the drain pipe (270 min) 1 hour 10 minutes, the wide basin (365 min) 1 hour 20 minutes, the graded sediment
+50 minutes, and the 30-minute computations of how the dam forms 7–8 minutes each (17 minutes for `dmax15`, 50 minutes on the
+5 m grid). Each of the 16 cases of the second half takes 13–50 minutes. The output totals about 1.5 GB (`make clean`
+removes it).
 
 ## What it cannot do, and the limits of accuracy
 
@@ -216,7 +215,7 @@ the `f_dbsel` case). The output totals about 1.5 GB (`make clean` removes it).
   suspension and the gathering of boulders at the front of the flow are not represented.
 - **Laws that carry the sediment in gentle reaches**: the law of the bedload-like collective flow and a bed-load formula are
   added together, and there is no formula that joins the two regimes. The choice of laws changes the peak discharge of the
-  breach by a factor of 1.7.
+  breach by a factor of 1.5.
 - **Dependence on the grid spacing**: the numbers of this example are those of the 10 m grid. On the 5 m grid no setting
   builds the same dam, and the breach cannot be narrower than the grid spacing.
 - **The dam is breached only by overtopping erosion**: the failure caused by seepage progressing through the dam (piping) and

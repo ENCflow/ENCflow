@@ -12146,10 +12146,10 @@ z
 " style="fill: #ffffff"/>
    </g>
    <g id="patch_29">
-    <path d="M 469.92 378.24
-L 478.88 378.24
-L 478.88 284.16
-L 469.92 284.16
+    <path d="M 454.24 378.24
+L 474.4 378.24
+L 474.4 284.16
+L 454.24 284.16
 z
 " clip-path="url(#pd5d42266c3)" style="fill: #f4f3ee"/>
    </g>
@@ -12352,7 +12352,7 @@ L 617.76 378.24
    </g>
    <g id="text_63">
     <!-- 例題の堤体の法面 -->
-    <g style="fill: #6b6a66" transform="translate(481.568 374.293313) scale(0.072 -0.072)">
+    <g style="fill: #6b6a66" transform="translate(477.088 374.293313) scale(0.072 -0.072)">
      <defs>
       <path id="NotoSansCJKjp-Regular-353c" d="M 3027 3949
 L 5210 3949
@@ -12609,8 +12609,8 @@ z
     </g>
    </g>
    <g id="patch_33">
-    <path d="M 463.390304 295.918352
-Q 468.211078 301.06838 473.031852 306.218409
+    <path d="M 460.023689 296.26058
+Q 462.302745 301.065602 464.5818 305.870624
 " style="fill: none; stroke: #eb6834; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="text_66">
@@ -13497,7 +13497,7 @@ z
 " style="stroke: #eb6834; stroke-width: 1.5"/>
     </defs>
     <g clip-path="url(#pd5d42266c3)">
-     <use xlink:href="#ma09b0860dc" x="474.4" y="307.68" style="fill: #eb6834; stroke: #eb6834; stroke-width: 1.5"/>
+     <use xlink:href="#ma09b0860dc" x="465.44" y="307.68" style="fill: #eb6834; stroke: #eb6834; stroke-width: 1.5"/>
     </g>
    </g>
   </g>
