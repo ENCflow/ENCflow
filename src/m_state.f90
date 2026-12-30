@@ -306,6 +306,13 @@ module m_state
                                         ! swflow_enc がステップ内で s%hss を移流する)
     real :: salt_alpha = 1.0            ! 塩水層のバロトロピック移流分担率 α
                                         ! (m_saltwater_init が設定。§47)
+    real, allocatable :: salt_q(:,:,:)  ! 地表の底層の塩水の流れ(f_salt_current = 1)が覚えている、辺の
+                                        ! 入れ替わりの流量 (m2/s。通過幅 1 m あたり。(1:4, ish-1:ieh,
+                                        ! jsh-1:jeh)。辺の持ち方は swflow_enc の uv と同じ)。
+                                        ! m_saltwater が確保・更新・保存し、ネスティングが帯で親から
+                                        ! 渡す(m_nest)。f_salt_current = 0 なら未確保。§266
+    real, allocatable :: salt_cx(:,:)   ! 同、セルの入れ替わりの流量のベクトル (m2/s。帯+ハロ)
+    real, allocatable :: salt_cy(:,:)
     real :: gw_dts = 0.0                ! 地下水の実効時間刻み (s。p%dt × 更新間隔。
                                         ! m_gwflow_init が設定。m_saltwater が地下の
                                         ! 塩水の処理と安定条件に使う。§47.7)
@@ -1311,6 +1318,9 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%hss)) deallocate(s%hss)
   if (allocated(s%hgs)) deallocate(s%hgs)
   if (allocated(s%hssx)) deallocate(s%hssx)
+  if (allocated(s%salt_q)) deallocate(s%salt_q)
+  if (allocated(s%salt_cx)) deallocate(s%salt_cx)
+  if (allocated(s%salt_cy)) deallocate(s%salt_cy)
   if (allocated(s%gwpf)) deallocate(s%gwpf)
   if (allocated(s%swe)) deallocate(s%swe)
   if (allocated(s%swi)) deallocate(s%swi)

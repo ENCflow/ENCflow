@@ -245,8 +245,9 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
 - The cap of 2 acts almost always near the inlet (44–70 % of the evaluations of the inward edges are capped in the
   channel-only domain). With a uniform subcritical inflow the discharge can keep fluctuating slightly at the threshold of
   the cap (0.02 % in the test/fluxline configuration), and during a flood the water level of the inflow cells can rise and
-  form a step to the neighbouring cell downstream (0.2–0.3 m at 200 m³/s in examples/estuary_barrage). For these reasons
-  the default stays 0 ([advection schemes](../../../docs/en/users_guide/advection.md) §4.4).
+  form a step to the neighbouring cell downstream (0.2–0.3 m in a trial that puts 200 m³/s into a channel 120 m wide
+  with a bed slope of 1/3000, ponded by an estuary barrage). For these reasons the default stays 0
+  ([advection schemes](../../../docs/en/users_guide/advection.md) §4.4).
 - Inflow cells without supply discharge (cells closed by nodata or by a wall corner) are capped with the speed of the cell
   only, even when steep, so the area near a steep inlet can come out about 10 % deeper (developer.md §68.40).
 - The default 0 keeps the tendency to create energy at the inlet (inflow faster than the uniform flow just after the

@@ -27,7 +27,9 @@ default) / 2 + conservation correction (3). The time ratio r_t is any
 integer, and the levels can be nested to any depth. The water-column amounts
 of suspended sediment, water quality, driftwood, debris and salt water and
 the groundwater storages (hg, hg2, hgc) are exchanged automatically when the
-process is enabled on both parent and child. On a non-hydrostatic child
+process is enabled on both parent and child. With nest_bc = 2 and 4 the
+discharge of the salt water creeping along the bottom (f_salt_current = 1)
+is also passed from the parent to the band. On a non-hydrostatic child
 (f_nonhydrostatic = 1) the band cells become known (Dirichlet) cells of the
 parent's non-hydrostatic potential φ (nest_nh, default). Only these
 quantities and φ are exchanged (with nest_bc = 3 the additional fields are
@@ -54,7 +56,8 @@ the child advances its interior. With `nest_nb=0`, the automatic width
 is nb=2 for advection scheme 1 and nb=3 for schemes 2 and 3 (nb=4 when the
 parent and child use `f_opening_dynamic = 4`; one more in each case when
 the flow carries substances such as water quality or suspended sediment,
-unless `f_scalar_flux = 0`). Flather (`nest_bc=3`) has
+unless `f_scalar_flux = 0`; two more when the salt water creeps along the
+bottom with `f_salt_current = 1`). Flather (`nest_bc=3`) has
 no band and ignores `nest_nb`.
 
 (b) The upper view shows interpolation from surrounding parent-cell
@@ -268,7 +271,7 @@ the same conditions. The acceptance test is [test/bmi_nest](../../../test/bmi_ne
 
 ## Tests and examples
 
-- [test/nest_identity](../../../test/nest_identity/en/README.md): identity tests of 1:1 self-nesting (band replacement, two-way, Flather and non-hydrostatic configurations).
+- [test/nest_identity](../../../test/nest_identity/en/README.md): identity tests of 1:1 self-nesting (band replacement, two-way, Flather, non-hydrostatic and salt-layer configurations).
 - [test/bmi_nest](../../../test/bmi_nest/en/README.md): acceptance test of a nested system driven through BMI.
 - [examples/nest_reflect](../../../examples/nest_reflect/en/README.md): waves crossing the interface of two-way nests with ratios 3 and 5, compared with a uniform fine grid (figures in the README).
 - [examples/monai_valley](../../../examples/monai_valley/en/README.md): a scale-model experiment of a tsunami running up a narrow valley, computed with a finer child grid around the valley only; the run-up is compared with the measurements.

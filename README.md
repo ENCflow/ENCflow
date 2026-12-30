@@ -185,8 +185,8 @@ belong to specialized models
 - **The dynamics of density currents and stratification** — the
   momentum equations keep a constant density, and vertical structure is
   not resolved. Apart from a sharp-interface approximation of fresh and
-  salt water layers, mixing and entrainment, internal waves, and
-  reservoir thermal stratification cannot be reproduced.
+  salt water layers, mixing and entrainment, internal bores and
+  breaking, and reservoir thermal stratification cannot be reproduced.
 - **Individual sewer pipes and operational control** — tracking
   individual pipes, and network analyses involving control structures
   driven by operating rules, belong to 1-D pipe-network models. Urban

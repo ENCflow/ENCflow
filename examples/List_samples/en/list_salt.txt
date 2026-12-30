@@ -15,8 +15,8 @@
 !   Introduces a "salt layer" (always the lowest part of the column;
 !   sharp interface) into the surface water and the shallow groundwater
 !   (soil layer), handling salt wedges, seawater intrusion, and
-!   freshwater lenses with the quasi-static approximation of the
-!   sharp-interface two-zone method. The depth h and subsurface storage
+!   freshwater lenses with the approximation of the sharp-interface
+!   two-zone method. The depth h and subsurface storage
 !   Hg remain the fresh+salt totals; the salt-layer thicknesses
 !   (Hss / Hgs) are part of them. The density difference appears only
 !   in the driving head of the salt layer,
@@ -28,9 +28,16 @@
 !
 !======================================================================
 &list_salt
-  ! Surface salt layer (rides the shallow-water advection + bottom
-  ! gravity current)
+  ! Surface salt layer (rides the shallow-water advection + creeps along
+  ! the bottom)
   f_salt_surf = 1
+
+  ! Form of the flow of the surface salt layer along the bottom. 1 (default) =
+  ! has inertia and is capped at the limit of a two-layer flow (composite
+  ! Froude number 1); it also acts toward sea cells, so salt wedges in river
+  ! mouths are represented. 0 = diffusive type without inertia (to reproduce
+  ! earlier results; set the interface roughness to salt_ni = 0.025 as well)
+  f_salt_current = 1
 
   ! Subsurface (soil layer) salt zone (lateral flow + sea boundary).
   ! Requires f_gwlateral=1 in &list_gwflow (shares K_sh and sy0)
@@ -77,8 +84,11 @@
   ! proportional = well-mixed equivalent)
   salt_alpha = 1.0
 
-  ! Interfacial Manning roughness of the bottom gravity current
-  salt_ni = 0.025
+  ! Manning roughness of the interface for the salt water creeping along the
+  ! bottom. The smaller it is, the longer the salt wedge in a river mouth.
+  ! Calibrate it on the observed position of the tip (0.005-0.015 fits single
+  ! rivers)
+  salt_ni = 0.01
 
   ! Initial surface salt-layer thickness (specified as part of the
   ! existing h; clipped to min(h, value)). Not used when starting from
@@ -94,12 +104,12 @@
 
   ! Numerical parameters (normally no need to change)
   salt_eps = 1.0e-3         ! regularization amount for the dry test (m)
-  salt_eps_h = 1.0e-2       ! linearization width of the gravity-current sqrt
-                            !   law (head difference, m)
+  salt_eps_h = 1.0e-2       ! linearization width of the sqrt law of
+                            !   f_salt_current = 0 (head difference, m)
   !salt_diagratio = 0.3333333333 ! diagonal share of the passage width [0,1] (it shares the
                             !   passage widths with the soil lateral flow, so give the same
                             !   value as gw_diagratio; a different value stops the run)
-  salt_nsubmax = 200        ! upper bound of adaptive subcycles of the surface
-                            !   gravity current
+  salt_nsubmax = 200        ! upper bound of the number of parts of the time step
+                            !   for the flow along the bottom
 
 /

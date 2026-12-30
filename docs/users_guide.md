@@ -90,7 +90,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能・薄い止水壁
   </details>
 - [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・潮汐の伝わり方・止水壁 <details><summary>解説(1 件)</summary>
-  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・潮汐応答・地表の塩水層と重力流・地下の塩水と浮力・海側境界・地表と地下の交換
+  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・潮汐応答・河口の塩水くさび・地下の塩水と浮力・海側境界・地表と地下の交換
   </details>
 - [土砂・地形変化](users_guide/geomorph.md)(&list_geomorph)— クリープ・掃流砂と蛇行・浮遊砂・斜面浸食・土石流・崩落・動く底層・沿岸漂砂・風化隆起・岩盤下刻・溶食 <details><summary>解説(9 件)</summary>
   - [土砂と地形変化の見取り図](users_guide/geomorph_guide.md) — 山から海までの現象・共通の 4 つの問い・現象から機能を選ぶ表・組み合わせ・信頼の限り・最初に動かす例(入門)
@@ -130,7 +130,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 950 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 951 パラメータの名前から章を引く
 - [検証の一覧](validation.md) — 解析解・実験・現地の観測との比較(合う所・合わない所・比べていないもの)
 
 ---

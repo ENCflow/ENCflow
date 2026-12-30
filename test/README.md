@@ -109,6 +109,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [lake/](lake/) | 地下水でつないだ湖の浸出量と水位を Dupuit の定常解と、閉じた系の水量とそろう水位を保存則と比べ、湖面の与え方と再開で結果が変わらないこと(§22.1) | 構造物(ダム・湖沼) fn_dam_map・dam_hmin・dam_gw、地下水 f_gwlateral、再開 | 解析 |
 | [salt/](salt/) | 淡塩 2 層の模式実験で、地表と地下の塩水の受け渡しの淡塩配分と、壁で止まる重力流の終状態を解析値と比べること | 淡塩 2 層 fn_salt・f_salt_surf・f_salt_exch | ref・解析 |
 | [saltledger/](saltledger/) | 淡塩 2 層の塩水の台帳が 13 の構成で閉じ、蒸発・ポンプ・域内の転送・浸透の配分の値が解析値に合うこと(§146) | 淡塩 2 層 fn_salt の salt.csv・f_salt_struct、構造物、井戸揚水、fn_gv(浸透の配分・重力流)、fn_width(重力流) | 解析 |
+| [saltwedge/](saltwedge/) | 川の流れと釣り合って止まる塩水くさびの厚さ・長さ・形と、止水中を進む塩水の速さを、2 層の流れの理論と比べること(§266) | 淡塩 2 層 fn_salt の地表の底層重力流 f_salt_current・salt_ni、潮位 fn_tide・hsea0、再開 | 解析 |
 | [freshlens/](freshlens/) | 円・楕円の島の定常の淡水レンズを Dupuit–Ghyben–Herzberg の厳密解と比べ、Strack のポテンシャルの傾きと一次の収束を確かめること(§149) | 淡塩 2 層 fn_salt・f_salt_gw(海側境界)、地下水 f_gwlateral、再開(salt_hgs0) | 解析 |
 | [gwtide/](gwtide/) | 沿岸帯水層の潮汐応答の振幅の減衰と位相の遅れ・端と止水壁での反射・平均水位の上昇が解析解に合うこと(§155) | 淡塩 2 層 fn_salt・f_salt_gw(海側境界)、潮位 fn_tide、地下水 f_gwlateral、止水壁(土層厚 fn_sd) | 解析 |
 | [gwsill/](gwsill/) | 止水壁の天端より下の塩水が壁を越えず、残った塩水が静止すること(既定の 0 との違いも。§154) | 淡塩 2 層 f_salt_sill、止水壁(土層厚 fn_sd)、地下水 f_gwlateral | 解析・自己検証 |
@@ -214,7 +215,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [lava/](lava/) | 溶岩流の Huppert の相似解・Bingham の停止厚・塑性ドーム・固化・温度などを解析解と比べること | 溶岩流 fn_lavaflow | 解析 |
 | **ネスティング・BMI** | | | |
 | [nest_twin/](nest_twin/) | 2 ケースの交互実行が単独実行と一致(複数インスタンス化の基盤) | m_main の複数インスタンス | 一致(スクリプト) |
-| [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水・時間中心 | ネスティング fn_nest | 一致(ドライバ) |
+| [nest_identity/](nest_identity/) | 比 1:1 自己ネストの恒等(子の内部 == 親、双方向はルート == 単独)。restart・保存修正・地下水・塩水・時間中心 | ネスティング fn_nest | 一致(ドライバ) |
 | [bmi_nest/](bmi_nest/) | BMI の多格子公開(grid id・修飾名)。Python からの恒等・再 initialize・同値 set、bmi-tester | BMI・ネスティング | 一致(Python)・bmi-tester |
 | [bmi_vars/](bmi_vars/) | 機能依存の BMI 変数表と、hg・swe の set の受け入れ試験で、変数の有無・解析値・同値と違う値の set・不正な set の拒否を確かめること(§76) | BMI・地下水・積雪 | 一致(Python)・bmi-tester |
 | [bmi_dam/](bmi_dam/) | ダムの量の BMI 公開と外部運転で、外から与えた放流量が時系列のダムと全行一致し、見本の制御器と体積保存が成り立つこと(§133) | BMI・構造物(ダム) f_dam_mode = 6 | 一致(Python)・解析・bmi-tester |
