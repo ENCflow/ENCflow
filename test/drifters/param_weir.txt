@@ -1,0 +1,78 @@
+!======================================================================
+! drifters / weir: 越流する水路 2 本。越流水深が喫水より浅いと、船は越えない
+!   北の水路は地盤の尾根、南の水路は河道のセルを囲む堤防(仮想壁面)で、天端の高さと流量は同じ。越流水深は 0.6 m なので、
+!   喫水 0.1 m の船は越え、喫水 0.8 m の船は越えられずに上流に残る
+!======================================================================
+&list_sysparam
+  dt = 0.4
+  tt = 3000
+  dt_disp = 750
+  dt_file = 750
+  dt_recrd = 60
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_enc = '-'
+  fn_drifters = '-'
+  dir_data = 'data_drifters'
+  dir_result = 'result_weir'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 60
+  ny = 9
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_weir.txt'       ! 床は 0 m。北の水路だけ、中央の 2 列が 2 m の尾根
+  f_masktype = 1
+  fn_mask = 'mask_weir.txt' ! 行 2〜4 と 6〜8 が水路
+  fn_rw = 'rw_weir.txt'     ! 南の水路の西の半分が河道のセル
+  rn0 = 0.02
+/
+
+&list_channel
+  fn_bank = 'bank_weir.txt' ! 南の水路の堤防の天端 2 m(標高)
+  f_bank_datum = 2
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_weir.txt'   ! 上流は天端まで、下流は 1.9 m まで水
+/
+
+&list_bound_inflow          ! 越流水深 0.6 m になる流量(本間の式)を、西の端の 3 セルから入れる
+  fn_inflow_cell(1) = 'in1_weir.txt'
+  inflow_val(:,1,1) = 0, 10.802250
+  fn_inflow_cell(2) = 'in2_weir.txt'
+  inflow_val(:,1,2) = 0, 10.802250
+/
+
+&list_bound_stage           ! 下流の水位は、天端より 0.1 m 低く保つ(天端を越える流れが、すぐ下で薄くならない)
+  fn_stage_cell(1) = 'out_weir.txt'
+  stage_eta(1) = 1.9
+/
+
+&list_drifters
+  df_x(1) = 100.0             ! 1・2: 北の水路(尾根)。喫水 0.1 m と 0.8 m
+  df_y(1) = 32.5
+  df_radius(1) = 5.0
+  df_draft(1) = 0.1
+  df_x(2) = 100.0
+  df_y(2) = 32.5
+  df_radius(2) = 5.0
+  df_draft(2) = 0.8
+  df_x(3) = 100.0             ! 3・4: 南の水路(堤防)。喫水 0.1 m と 0.8 m
+  df_y(3) = 12.5
+  df_radius(3) = 5.0
+  df_draft(3) = 0.1
+  df_x(4) = 100.0
+  df_y(4) = 12.5
+  df_radius(4) = 5.0
+  df_draft(4) = 0.8
+/

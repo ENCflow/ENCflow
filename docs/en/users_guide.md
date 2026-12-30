@@ -105,8 +105,10 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Driftwood](users_guide/driftwood.md) (&list_driftwood) — wood recruitment (hydraulic washout / erosion entrainment), transport and deposition, and backwater from capture and jamming at structures (raster-field estimate) <details><summary>Explanations (1)</summary>
   - [Driftwood models explained](users_guide/driftwood_models.md) — transfer rules of the three ledgers, draft, area bases and volume budget, sources of the practical values, capture at structures and the drag of the jam
   </details>
-- [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) — destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (2)</summary>
+- [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) — destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (1)</summary>
   - [Building destruction and debris models explained](users_guide/bldgdebris_models.md) — destruction criterion and rate, void-ratio feedback, volume budget, thresholds versus the literature, lag behind the water
+  </details>
+- [Where drifting objects go](users_guide/drifters.md) (&list_drifters) — probability maps of where ships, cars and containers that are swept away go, stranding, probability of reaching a zone <details><summary>Explanations (1)</summary>
   - [Where drifting objects go, explained](users_guide/drift_prediction.md) — destinations as probabilities, guide values of the spread, conditions that decide the result, how to use many runs
   </details>
 - [Glaciers](users_guide/glacier.md) (&list_glacier) — accumulation, melt, ice flow, basal sliding and glacial erosion, avalanche redistribution
@@ -126,7 +128,7 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 935 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 950 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---
@@ -209,6 +211,7 @@ The additional features below stay disabled unless you specify their `fn_XXX` en
 | [Trees washed out and overturned](users_guide/vegloss.md) | `fn_vegloss` | &list_vegloss (needs `fn_vegdrag1` in the geographic information) |
 | [Driftwood](users_guide/driftwood.md) | `fn_driftwood` | &list_driftwood |
 | [Building destruction and debris](users_guide/bldgdebris.md) | `fn_bldgdebris` | &list_bldgdebris |
+| [Where drifting objects go](users_guide/drifters.md) | `fn_drifters` | &list_drifters |
 | [Water quality](users_guide/wq.md) | `fn_wq` | &list_wq |
 | [Soil Water Index](users_guide/swi.md) | `fn_swi` | &list_swi |
 | [Vertical unsaturated flow runoff](users_guide/vz.md) | `fn_vz` | &list_vz (+ &list_vz_column / &list_vz_zone) |

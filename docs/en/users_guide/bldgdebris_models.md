@@ -258,8 +258,8 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
   long block takes to reach a building 100 m away. When you look at the extent of the debris, the distance carried is too long by about 10–20 %
   over a few hundred metres, and by a few percent over a few kilometres.
 - **When you look at how far debris may drift sideways, allow a margin outside the computed extent.** A sector of ±22.5° from the source
-  towards the land is one guide (6.1). How to estimate the destinations as a distribution of shares is in
-  [where drifting objects go, explained](drift_prediction.md).
+  towards the land is one guide (6.1). The destinations of ships, cars and containers can be computed with the spread by
+  [Where drifting objects go](drifters.md) (for the ideas behind it, see [the explanation](drift_prediction.md)).
 - **When you use the speed of the water as the impact speed, note whether the flow accelerates or decelerates there.** Where the water speeds
   up, it is an upper estimate. Where the water slows down abruptly, as just in front of a building, a real body can be faster than the water
   because of its inertia.

@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 935 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 950 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -116,6 +116,16 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | db_xi | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | dd | &list_sysparam | [浅水流計算](swflow.md) |
 | depth_rw | &list_geoinfo | [地理情報](geoinfo.md) |
+| df_absorb | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_count | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_diff | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_disp | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_draft | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_radius | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_tstart | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_vstart | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_x | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| df_y | &list_drifters | [漂流物の行き先の確率](drifters.md) |
 | dir_data | &list_sysparam | [入出力](io.md) |
 | dir_result | &list_sysparam | [入出力](io.md) |
 | dir_save | &list_sysparam | [中断と再開](restart.md) |
@@ -228,6 +238,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_dbunsat | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_dbwet | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_debris | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| f_df_out | &list_drifters | [漂流物の行き先の確率](drifters.md) |
 | f_diffusion_term | &list_enc | [浅水流計算](swflow.md) |
 | f_disp_cn | &list_sysparam | [入出力](io.md) |
 | f_disp_debug | &list_sysparam | [入出力](io.md) |
@@ -235,6 +246,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_disp_qq | &list_sysparam | [入出力](io.md) |
 | f_disp_vv | &list_sysparam | [入出力](io.md) |
 | f_dissol | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| f_drifters | &list_drifters | [漂流物の行き先の確率](drifters.md) |
 | f_dry_head_cap | &list_enc | [浅水流計算](swflow.md) |
 | f_dw | &list_driftwood | [流木](driftwood.md) |
 | f_dwjam | &list_driftwood | [流木](driftwood.md) |
@@ -435,9 +447,12 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | fn_dam_qout_val | &list_struct_dam | [構造物](structure.md) |
 | fn_dbinit | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | fn_depth_rw | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_dfn | &list_drifters | [漂流物の行き先の確率](drifters.md) |
+| fn_dfzone | &list_drifters | [漂流物の行き先の確率](drifters.md) |
 | fn_dissol | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | fn_div_in_cell | &list_struct_diversion | [構造物](structure.md) |
 | fn_div_out_cell | &list_struct_diversion | [構造物](structure.md) |
+| fn_drifters | &list_sysparam | [第I部(機能の有効化)](../users_guide.md) |
 | fn_driftwood | &list_sysparam | [第I部(機能の有効化)](../users_guide.md) |
 | fn_dwstock | &list_driftwood | [流木](driftwood.md) |
 | fn_dwtrap | &list_driftwood | [流木](driftwood.md) |

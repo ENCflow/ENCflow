@@ -173,6 +173,8 @@ subroutine output_state(o, p, g, s, k)
   if (p%f_out_hbd > 0 .and. allocated(s%hbd)) call output_matrix(o, p, g, "Bf", s%hbd, k)
   if (p%f_out_wbd > 0 .and. allocated(s%wbd)) call output_matrix(o, p, g, "Bd", s%wbd, k)
   if (p%f_out_bds > 0 .and. allocated(s%bds)) call output_matrix(o, p, g, "Bs", s%bds, k)
+  ! 漂流物の見込みの数 Pf<群>_・Ps<群>_(fn_drifters 有効時のみ。f_df_out = 0 では書かない。§264)
+  if (allocated(s%dft)) call output_drifters(o, p, g, s, k)
   ! 斜面安全率 Fs(-1 = 評価対象外。slide_pass1 が dt_geomorph 周期で
   ! 更新するため t=0 フレームは全域 -1。§28.9)
   if (p%f_out_fs > 0 .and. allocated(s%fs)) call output_matrix(o, p, g, "Fs", s%fs, k)
@@ -289,6 +291,41 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 漂流物の見込みの数を、1 セルあたりの数(1 隻なら、いる確率)に直して書く(collective。§264)
+!   Pf<群>_: すべて(流れている分 + 座礁した分 + 出発前の分)、Ps<群>_: そのうち止まっている分(座礁 + 出発前)
+!----------------------------------------------------------------------
+subroutine output_drifters(o, p, g, s, k)
+  type(t_output), intent(inout) :: o
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: k
+  real, allocatable :: wk(:,:), wr(:,:)
+  character(len=8) :: nm
+  real :: cf
+  integer :: i, j, ig
+  allocate(wk(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  allocate(wr(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  do ig = 1, size(s%dfn, 3)
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        cf = s%gv(i,j) * g%dx * g%dy              ! 柱状量 → 1 セルあたりの数
+        if (chn%have_width) cf = cf * chn%wfrac(i,j)
+        wr(i,j) = s%dfs(i,j,ig) + s%dfw(i,j,ig)
+        wk(i,j) = s%dfn(i,j,ig) * cf + wr(i,j)
+      end do
+    end do
+    write(nm, '(a,i0,a)') "Pf", ig, "_"
+    call output_matrix(o, p, g, trim(nm), wk, k)
+    write(nm, '(a,i0,a)') "Ps", ig, "_"
+    call output_matrix(o, p, g, trim(nm), wr, k)
+  end do
+  deallocate(wk, wr)
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! 統計量の配列をファイルに出力
 !----------------------------------------------------------------------
 subroutine output_summary(o, p, g, s, k)
@@ -324,6 +361,17 @@ subroutine output_summary(o, p, g, s, k)
   ! 土壌雨量指数の期間最大と発生時刻(fn_swi 有効時のみ。§49)
   if (allocated(s%swimax)) call output_matrix(o, p, g, "Swi", s%swimax, k)
   if (allocated(s%swimaxt)) call output_matrix(o, p, g, "Swit", s%swimaxt, k)
+  ! 漂流物がセルにいた時間の見込み Pt<群>_ (数 × s。§264)
+  if (allocated(s%dft)) then
+    block
+      integer :: ig
+      character(len=8) :: nm
+      do ig = 1, size(s%dft, 3)
+        write(nm, '(a,i0,a)') "Pt", ig, "_"
+        call output_matrix(o, p, g, trim(nm), s%dft(:,:,ig), k)
+      end do
+    end block
+  end if
   if (is_root) write(o%un_fnolist, '(i5,a,a,a,a,a,i10)') k, ",", s%ctime, ",", ftoa_fit(s%t, 'f15.3'), ",", s%it
 end subroutine
 

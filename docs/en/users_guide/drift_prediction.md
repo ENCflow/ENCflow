@@ -2,12 +2,13 @@
 
 > English mirror of docs/users_guide/drift_prediction.md. The Japanese file is the master copy.
 
-[To the building destruction and debris chapter](bldgdebris.md) | [To the driftwood chapter](driftwood.md) | [Back to the user's guide index](../users_guide.md)
+[To the chapter on where drifting objects go](drifters.md) | [To the building destruction and debris chapter](bldgdebris.md) | [To the driftwood chapter](driftwood.md) | [Back to the user's guide index](../users_guide.md)
 
 This page is about estimating where ships, containers, cars, logs and debris carried by a tsunami or a flood end up. It explains, from
 experiments and computations in the literature, why the destination differs every time even under the same conditions, how to give it as a
 probability distribution, how large the spread is, and which conditions decide the result. It then sums up what ENCflow can do and how to use
-it. How far drifting objects lag behind the water is in
+it. The settings of the function that makes the probability maps are in the [chapter on where drifting objects go](drifters.md). How far
+drifting objects lag behind the water is in
 [building destruction and debris models explained](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water) §6, and the
 depth at which logs start to move is in [driftwood models explained](driftwood_models.md).
 
@@ -23,13 +24,14 @@ depth at which logs start to move is in [driftwood models explained](driftwood_m
 - The destination is decided mainly by the computed flow, the initial position and heading, the condition for starting to move, and buildings
   and terrain. Many studies report that changing the way turbulence is represented changes the result little. If the computed flow is wrong,
   widening the distribution does not make it right (§4).
-- Debris and driftwood in ENCflow are distributions of an amount that moves with the water. Neither the spread by turbulence nor the
-  differences between objects is included. The spread can be added with the water-quality function. The BMI sample, which moves ships and boxes
-  one by one, makes maps of the shares from many trials with varied starting points, headings and coefficients (§5).
-- In use, first check the flow against measurements or traces, then give a range to each condition you do not know and compute many trials, and
-  set the maps for different flows side by side (§6).
+- The function for drifting objects in ENCflow (`fn_drifters`) solves the equation for the density with a spread and with grounding, and gives a
+  probability map from one computation. The BMI sample, which moves ships and boxes one by one, makes maps of the shares from many trials with
+  varied starting points, headings and coefficients. Debris and driftwood are distributions of an amount that moves with the water, without a
+  spread (§5).
+- In use, first check the flow against measurements or traces, then give a range to each condition you do not know, and set the maps for
+  different flows side by side (§6).
 - Compared with an experiment with model ships in a bay, the tendency agrees in the shallow case. In the deep case the share of ships that went
-  out to sea is far off. Do not read an uncoloured part of a map as "a place where nothing comes" (§5.3, §7).
+  out to sea is far off. Do not read an uncoloured part of a map as "a place where nothing comes" (§5.4, §7).
 
 **Contents**
 
@@ -112,7 +114,9 @@ Table 3. Methods to obtain the distribution of the destinations
   initial position and drift properties[^breivik08]. Open tools that track particles are also available[^dagestad18].
 - **Equation for the density**: For logs in rivers, an advection and diffusion equation has been derived from the probability density of position
   and orientation[^persi21]. For tsunami debris, equations that solve the density and the mean velocity on a grid have been
-  proposed[^devuyst21]. Their author shows computed examples only, without a comparison with an experiment.
+  proposed[^devuyst21]. Their author shows computed examples only, without a comparison with an experiment. For search at sea, there is a
+  computation that plans the path of the search while it advances the probability density of the searched object with an advection and diffusion
+  equation[^lanca25].
 
 ### 2.2 How many runs are needed
 
@@ -248,7 +252,46 @@ contains it. Meteorology, which has long experience with probability forecasts, 
 
 ## 5. How ENCflow treats it
 
-### 5.1 Debris and driftwood (computational core)
+### 5.1 Where drifting objects go, as probabilities (computational core)
+
+The [function for drifting objects](drifters.md) (`fn_drifters`) solves the equation for the density of 2.1 with a spread and with grounding.
+Objects with the same starting point and draft form one group. For each group, the density $`N`$ of the part that is drifting (number per 1 m²)
+and the part $`S`$ that is at rest where it stopped are computed. With one ship, the number per cell is the probability that the ship is in that
+cell (1.3).
+
+```math
+\frac{\partial N}{\partial t} + \nabla\cdot(N\boldsymbol{u}) = \nabla\cdot\left(K h\,\nabla\frac{N}{h}\right) - G + R,
+\qquad
+\frac{\partial S}{\partial t} = G - R,
+\qquad
+K = \alpha\,u_* h + K_0
+```
+
+$`\boldsymbol{u}`$ is the depth-averaged velocity, $`h`$ the depth, $`u_*`$ the friction velocity, $`G`$ the stranding, and $`R`$ the start of the
+motion and the refloating. $`\alpha`$ is `df_disp` (default 20) and $`K_0`$ is `df_diff` (default 0).
+
+- **The spread is decided by differences of $`N/h`$.** When eddies exchange equal amounts of water between neighbouring places, the objects are
+  carried with the water, so the number per 1 m³ of water, $`N/h`$, decides the net exchange. In a pool without a current, the distribution in the
+  end is proportional to the depth. This is the same form as the mixing of a dissolved substance.
+- **Objects stop where the water is shallower than the draft.** Everything in a cell whose depth falls below the draft stops there, and drifts
+  again when the depth returns to the draft or more. There is no coefficient for how fast they stop (a simplification of ENCflow).
+- **Shallow shores and thin overflows are not passed.** Where the higher of the two water levels is less than the draft above the higher of the
+  ground and the crest of a levee at the boundary, neither advection nor the spread passes that edge (a simplification of ENCflow). The fall of the
+  water depth over the crest of an overflow is not counted, so the depth is taken somewhat larger than the real one.
+- **How it is solved**: The objects are carried by the discharge that the water computation used, with the same
+  [advection scheme](advection.md) as water quality. The spread is solved explicitly as a diffusion of the same strength in every direction. The sum
+  of the numbers does not change, within the rounding error.
+- **Unlike many runs, there is no error due to the number of runs (2.2).** Small shares also come out of one computation. In return, the size, the
+  heading, the lag behind the water, the friction on the bed and contacts are not included. A small apparent spread caused by the grid is added.
+
+**Basis of the coefficient**: The default $`\alpha = 20`$ is a guide value chosen from the single experiment of 5.4 (a choice of ENCflow). It is one
+order of magnitude larger than the values of Table 5 because it also has to stand for the differences that last for each object (3.1) and for the
+small errors of the computed flow, not only for the shaking that changes every time. It is an example of the method that stands for all sources of
+the spread with a stronger diffusion (4.3). The spread by diffusion, however, grows with the square root of the distance, so its shape differs from
+a fan, which grows in proportion to the distance. At a depth of 5 m, it is wider than the fan of ±22.5° closer than about 300 m, and narrower
+farther away (an estimate with a roughness coefficient of 0.025 and the fan treated as in Figure 1).
+
+### 5.2 Debris and driftwood (computational core)
 
 Drifting debris and driftwood are carried with the discharge of the water, as a distribution of the volume of wood per unit area
 ([building destruction and debris](bldgdebris.md), [driftwood](driftwood.md)). This is the simplest form of the equation for the density in 2.1.
@@ -259,13 +302,10 @@ Drifting debris and driftwood are carried with the discharge of the water, as a 
   is the apparent spread caused by the grid.
 - They stop where the depth becomes smaller than the draft or the flow becomes slow. They start to move again only if you set it so
   ([driftwood models explained](driftwood_models.md) §1).
+- These functions compute the amount produced by destroyed houses and uprooted trees, the capture at structures and the effect on the flow. To know
+  only the probability of the destinations, use the function of 5.1.
 
-To estimate with a spread, you can use the water-quality function. Put a substance at the starting point (`fn_wq_c0`) and let it flow with a
-coefficient of the spread (`wq_diff`; for a river, `wq_disp_l` and `wq_disp_t`). The distribution of concentration × depth then gives the shares
-of the destinations of objects that move with the water ([water-quality chapter](wq.md#horizontal-mixing-wq_diff)). The lag behind the water and
-grounding are not included, so it is not suited to shallow places where ships touch the bed.
-
-### 5.2 Ships and boxes (BMI sample)
+### 5.3 Ships and boxes (BMI sample)
 
 Ships and rectangular boxes are moved one by one outside the computational core. The sample `bmi/python/drift_ships.py`, which is connected to the core from
 Python, does the many runs of 2.1 ([how to use it](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships)).
@@ -279,10 +319,11 @@ Python, does the many runs of 2.1 ([how to use it](../../../bmi/README.en.md#sam
   not included.
 - Python and the BMI library are needed. The core alone cannot move ships one by one.
 
-### 5.3 Comparison with an experiment
+### 5.4 Comparison with an experiment
 
-The sample was compared with an experiment in which model ships floating in a bay (scale 1:100) were carried by a tsunami (example
-[drifting_ships](../../../examples/drifting_ships/en/README.md)).
+The computation was compared with an experiment in which model ships floating in a bay (scale 1:100) were carried by a tsunami (example
+[drifting_ships](../../../examples/drifting_ships/en/README.md)). Figure 2 and Table 6 show the results of the sample of 5.3. The results of the
+function of 5.1 are in the last item.
 
 ![Share of the trials in which a ship passed, and share of the trials in which a ship was aground at the end](../../../examples/drifting_ships/en/figs/place.webp)
 
@@ -308,16 +349,25 @@ channel)
   the shore towards the sea comes out too weak
   ([comparison in the example](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)). This is an example of
   4.1: an error of the flow does not enter the distribution.
+- **With the function of 5.1, the deep case does not agree either.** With the default spread, the probability of going out to sea from the three
+  circles (A, B, C) is 36, 17 and 48 % in the deep case (23, 34 and 93 % in the experiment) and 29, 3 and 49 % in the shallow case (14, 0 and
+  60 % in the experiment). The spread makes an answer of 0 % less likely, but the answer depends strongly on the coefficient: between 2 and 50
+  times, C in the deep case changes from 2 to 69 %
+  ([section of the example](../../../examples/drifting_ships/en/README.md#probability-maps-with-encflow-alone)). The default coefficient was
+  chosen from this experiment, so this is not an independent check.
 
 ## 6. How to use it
 
 1. **Check the flow first.** Compare not only water levels and inundation depths but also the direction and size of the velocity, the return flow
    and the position of eddies with measurements, videos and traces. Also run the case with the grid halved, and confirm that the destinations do
-   not change. In the deep case of 5.3, the difference from the measured water levels was almost the same for all grids, so it did not reveal the
+   not change. In the deep case of 5.4, the difference from the measured water levels was almost the same for all grids, so it did not reveal the
    difference in the flow.
-2. **Give a range to the conditions you do not know.** Start from Table 7 and narrow it with what you know.
-3. **Decide the number of runs and compute.** First see the tendency with 100–200 runs, then add runs until the standard error (Table 4) of the
-   share you want to know is small enough for your decision.
+2. **Choose the method.** The function of 5.1 is enough if you want a map of the destinations and the probability of reaching a place where drifting
+   objects would cause trouble. If the heading, mooring lines, contacts, or ships that slide over the bed and ride up onto it decide the destination,
+   compute many trials with the sample of 5.3. You can also run both and look at the difference.
+3. **Give a range to the conditions you do not know.** Start from Table 7 and narrow it with what you know. With the function of 5.1, set groups
+   with different conditions side by side and compute them in one run. With the sample of 5.3, first see the tendency with 100–200 trials, then add
+   trials until the standard error (Table 4) of the share you want to know is small enough for your decision.
 4. **Set the maps for different flows side by side.** Compute the flow with different tsunami sources, tide levels, sizes of the flood, with
    buildings that remain or are washed away, and with different grid sizes, and make a map for each. Average them into one map only when you can
    say how likely each case is. Even then, a flow that is in none of the cases does not appear in the average.
@@ -325,15 +375,16 @@ channel)
    the surroundings of tanks.
 6. **Keep a margin also where the share is small.** Where the tsunami runs up onto land, lay the fan of ±22.5° (3.3) over the map.
 
-Table 7. Guide to the values varied in many runs
+Table 7. Guide to the values to vary. — means that the method does not handle the value
 
-| Value | Guide to the range | Column of `ships.csv` | Basis |
-|---|---|---|---|
-| Initial position | The quay where it was moored, the extent of the anchorage | `x`, `y`, `spread` | If unknown, divide the area and compute the parts separately |
-| Heading | ±180° if unknown. At a quay, two cases: parallel and normal to the shore | `angle`, `turn` | The two cases at a quay are from [^suga12] |
-| Type of ship | List small and large ships, empty and loaded, as different ships | `length`, `width`, `mass`, `draft` | The draft decides the depth at which it starts to move and grounds |
-| Drag coefficient | Mean 1.5, standard deviation 0.3 (20 % of the mean) | `vary` | [^kihara13] |
-| Inertia coefficient | Mean 0.75, standard deviation 0.2 (27 % of the mean) | `vary` | [^kihara13] |
+| Value | Guide to the range | Setting of 5.1 | Column of `ships.csv` of 5.3 | Basis |
+|---|---|---|---|---|
+| Initial position | The quay where it was moored, the extent of the anchorage | `df_x`, `df_y`, `df_radius` | `x`, `y`, `spread` | If unknown, divide the area and compute the parts separately |
+| Heading | ±180° if unknown. At a quay, two cases: parallel and normal to the shore | — | `angle`, `turn` | The two cases at a quay are from [^suga12] |
+| Type of ship | List small and large ships, empty and loaded, as different ships | Groups with different `df_draft` | `length`, `width`, `mass`, `draft` | The draft decides the depth at which it starts to move and grounds |
+| Coefficient of the spread | 2, 20 and 50 times the friction velocity × depth | `df_disp` | — | Guide values of 5.1 (a choice of ENCflow) |
+| Drag coefficient | Mean 1.5, standard deviation 0.3 (20 % of the mean) | — | `vary` | [^kihara13] |
+| Inertia coefficient | Mean 0.75, standard deviation 0.2 (27 % of the mean) | — | `vary` | [^kihara13] |
 
 `vary` is a uniform random number that changes all the coefficients within the same fraction. The range that gives a standard deviation of 20 % of
 the mean is ±35 %, and ±46 % gives 27 % (the range divided by $`\sqrt{3}`$ is the standard deviation). The sample obtains the forces on a ship from
@@ -342,14 +393,14 @@ formulas that depend on the heading and the depth, so it does not use the mean v
 In computations of debris and driftwood, read the shares of the destinations as a central estimate for objects that move with the water. The
 arrival comes out early and the reach far. The lateral spread does not appear, so either add it with the fan
 ([building destruction and debris models explained](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water) §6.3) or let a
-substance flow with a spread by the water-quality function (5.1).
+group with the same draft as the debris drift with the function of 5.1.
 
 ## 7. What it cannot do, and limits of accuracy
 
-- **An error of the computed flow does not show in the distribution.** As in the deep case of 5.3, the answer can be 0 % for a place where nine
+- **An error of the computed flow does not show in the distribution.** As in the deep case of 5.4, the answer can be 0 % for a place where nine
   out of ten actually go.
-- **Debris and driftwood in the core have no spreading term.** The sample for ships and boxes does not include the shaking by the turbulence of
-  the flow either.
+- **The coefficient of the spread is a guide value.** The default of 5.1 was chosen from a single experiment at a scale of 1:100. Debris and
+  driftwood have no spreading term, and the sample for ships and boxes does not include the shaking by the turbulence of the flow either.
 - **Collisions and jams of ships, and ships that dam the flow, are not in the maps of the shares.** Where ships cover more than about one tenth
   of the water surface, the distribution can depend on their number, as in 1.3.
 - **The guide values have a wide range.** The diffusion coefficients and the angles of the fan come from models in basins and flumes and from
@@ -359,6 +410,8 @@ substance flow with a spread by the water-quality function (5.1).
 
 ## Related documents
 
+- [Where drifting objects go](drifters.md) — settings of the function of 5.1, output, and how to read the results. Its test is
+  [test/drifters](../../../test/drifters/en/README.md)
 - [Building destruction and debris models explained](bldgdebris_models.md) — equation and guide values of the lag behind the water, comparison with
   the experiment on boxes
 - [Driftwood models explained](driftwood_models.md) — conditions for starting and stopping, capture at structures
@@ -389,6 +442,7 @@ substance flow with a spread by the water-quality function (5.1).
 [^dagestad18]: Dagestad, K.-F., Röhrs, J., Breivik, Ø. and Ådlandsvik, B. (2018): OpenDrift v1.0: a generic framework for trajectory modelling. *Geoscientific Model Development*, 11, 1405–1420. doi:10.5194/gmd-11-1405-2018
 [^persi21]: Persi, E., Petaccia, G., Sibilla, S., Bentivoglio, R. and Armanini, A. (2021): A one-way coupled hydrodynamic advection-diffusion model to simulate congested large wood transport. *Hydrology*, 8(1), 21. doi:10.3390/hydrology8010021 (https://www.mdpi.com/2306-5338/8/1/21)
 [^devuyst21]: De Vuyst, F. (2021): Efficient solvers for shallow-water Saint-Venant equations and debris transportation-deposition models. arXiv:2102.07457. https://arxiv.org/abs/2102.07457
+[^lanca25]: Lanča, L., Jakac, K., Calinon, S. and Ivić, S. (2025): Ergodic exploration of dynamic distribution. arXiv:2503.11235. https://arxiv.org/abs/2503.11235
 [^takabatake21]: Takabatake, T., Stolle, J., Hiraishi, K., Kihara, N., Nojima, K., Shigihara, Y., Arikawa, T. and Nistor, I. (2021): Inter-Model Comparison for Tsunami Debris Simulation. *J. Disaster Res.*, 16(7), 1030–1044. doi:10.20965/jdr.2021.p1030 (what this page cites is from the abstract)
 [^nistor17]: Nistor, I., Goseberg, N. and Stolle, J. (2017): Tsunami-Driven Debris Motion and Loads: A Critical Review. *Front. Built Environ.*, 3:2. doi:10.3389/fbuil.2017.00002 (review of the motion and the loads of tsunami debris)
 [^jwgfvr]: WWRP/WGNE Joint Working Group on Forecast Verification Research: *Forecast verification – methods, issues and FAQ*. https://www.cawcr.gov.au/projects/verification/ (explains skill and the logarithmic scoring rule)

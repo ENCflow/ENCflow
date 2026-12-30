@@ -133,6 +133,7 @@ module list_sysparam
     character(len=maxpathlen) :: fn_driftwood = ""       ! 流木設定ファイル(§50)
     character(len=maxpathlen) :: fn_vegloss = ""         ! 木の流出と倒伏の設定ファイル(§208)
     character(len=maxpathlen) :: fn_bldgdebris = ""      ! 家屋破壊・瓦礫設定ファイル(§63)
+    character(len=maxpathlen) :: fn_drifters = ""        ! 漂流物の設定ファイル(§264)
     character(len=maxpathlen) :: fn_vz = ""              ! 鉛直不飽和浸透(VZ)流出設定ファイル(§87)
     character(len=maxpathlen) :: fn_sfm = ""             ! 貯留関数法の区画流出設定ファイル(§106)
     character(len=maxpathlen) :: fn_paddy = ""           ! 水田貯留(水田の貯留と落水口)設定ファイル(§127)
@@ -258,6 +259,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   character(:), allocatable :: fn_driftwood  ! 流木設定ファイル
   character(:), allocatable :: fn_vegloss    ! 木の流出と倒伏の設定ファイル
   character(:), allocatable :: fn_bldgdebris ! 家屋破壊・瓦礫設定ファイル
+  character(:), allocatable :: fn_drifters   ! 漂流物の設定ファイル
   character(:), allocatable :: fn_vz         ! 鉛直不飽和浸透(VZ)流出設定ファイル
   character(:), allocatable :: fn_sfm        ! 貯留関数法の区画流出設定ファイル
   character(:), allocatable :: fn_paddy      ! 水田貯留(水田の貯留と落水口)設定ファイル
@@ -290,7 +292,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
                         f_out_ddd, f_out_dda, f_out_pre, f_out_hrs, f_out_fr, f_out_cn, f_out_hg, &
                         fn_geoinfo, fn_initial, fn_precip, fn_reservoir, fn_tide, fn_boundary, &
                         fn_structure, &
-                        fn_record, fn_geomorph, fn_wave, fn_gwflow, fn_intercept, fn_evap, fn_meteo, fn_wq, fn_snow, fn_glacier, fn_lavaflow, fn_bedmotion, fn_salt, fn_swi, fn_driftwood, fn_vegloss, fn_bldgdebris, fn_vz, fn_sfm, fn_paddy, fn_wavefield, fn_channel, fn_enc, fn_nest, &
+                        fn_record, fn_geomorph, fn_wave, fn_gwflow, fn_intercept, fn_evap, fn_meteo, fn_wq, fn_snow, fn_glacier, fn_lavaflow, fn_bedmotion, fn_salt, fn_swi, fn_driftwood, fn_vegloss, fn_bldgdebris, fn_drifters, fn_vz, fn_sfm, fn_paddy, fn_wavefield, fn_channel, fn_enc, fn_nest, &
                         fn_log, dir_data, dir_result, dir_save, outfn_suffix, out_fill
 
   ! ネームリストにありながらファイルに記述のなかった変数は、
@@ -398,6 +400,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   fn_driftwood = list%fn_driftwood
   fn_vegloss = list%fn_vegloss
   fn_bldgdebris = list%fn_bldgdebris
+  fn_drifters = list%fn_drifters
   fn_vz = list%fn_vz
   fn_sfm = list%fn_sfm
   fn_paddy = list%fn_paddy
@@ -521,6 +524,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   list%fn_driftwood = fn_driftwood
   list%fn_vegloss = fn_vegloss
   list%fn_bldgdebris = fn_bldgdebris
+  list%fn_drifters = fn_drifters
   list%fn_vz = fn_vz
   list%fn_sfm = fn_sfm
   list%fn_paddy = fn_paddy
@@ -558,6 +562,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   if (trim(list%fn_driftwood) == "-") list%fn_driftwood = trim(fn_sysparam)
   if (trim(list%fn_vegloss) == "-") list%fn_vegloss = trim(fn_sysparam)
   if (trim(list%fn_bldgdebris) == "-") list%fn_bldgdebris = trim(fn_sysparam)
+  if (trim(list%fn_drifters) == "-") list%fn_drifters = trim(fn_sysparam)
   if (trim(list%fn_vz) == "-") list%fn_vz = trim(fn_sysparam)
   if (trim(list%fn_sfm) == "-") list%fn_sfm = trim(fn_sysparam)
   if (trim(list%fn_paddy) == "-") list%fn_paddy = trim(fn_sysparam)

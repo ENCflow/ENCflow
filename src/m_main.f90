@@ -26,6 +26,8 @@ module m_main
   use m_vegloss, only : t_vegloss, m_vegloss_init, m_vegloss_calc, m_vegloss_record, m_vegloss_dispose
   use m_bldgdebris, only : t_bldgdebris, m_bldgdebris_init, m_bldgdebris_calc, &
                            m_bldgdebris_record, m_bldgdebris_dispose
+  use m_drifters, only : t_drifters, m_drifters_init, m_drifters_start, m_drifters_calc, &
+                         m_drifters_record, m_drifters_dispose
   use m_snow, only : t_snow, m_snow_init, m_snow_calc, m_snow_dispose
   use m_swi, only : t_swi, m_swi_init, m_swi_calc, m_swi_dispose
   use m_vzflow, only : t_vzflow, m_vzflow_init, m_vzflow_calc, m_vzflow_record, m_vzflow_outprof, &
@@ -93,6 +95,7 @@ module m_main
     type(t_driftwood) :: dw
     type(t_vegloss) :: vl            ! 木の流出と倒伏(fn_vegloss。§208)
     type(t_bldgdebris) :: bd
+    type(t_drifters) :: df           ! 漂流物の行き先の確率(fn_drifters。§264)
     type(t_snow) :: sn
     type(t_swi) :: si
     type(t_vzflow) :: vz             ! 鉛直不飽和浸透(VZ)流出(fn_vz。§87)
@@ -316,6 +319,10 @@ subroutine init_instance(fn_param, align)
                                             ! のみ有効。s%bd_active を立てるため swflow init
                                             ! より前、s%dw_active・s%dw_sg を読むため
                                             ! driftwood init より後に。§63)
+    call m_drifters_init(enc%df, p, g, b, s, ninst > 1)  ! drifters を初期化(fn_drifters 指定時のみ
+                                            ! 有効。s%df_active を立てるため swflow init より前、
+                                            ! morfac 検査(s%geo_morfac)のため geomorph init より
+                                            ! 後に。出発点の検査にゾーン2の全域マスクを使う。§264)
     call m_gwflow_init(gw, p, g, s)         ! gwflow を初期化(fn_gwflow 指定時のみ有効)
     call m_tide_init(ti, p, g, s)           ! tide を初期化(state より後・swflow より
                                             ! 前: 海セルの初期状態(z, h)をセットする。
@@ -380,7 +387,7 @@ subroutine init_instance(fn_param, align)
 
     ! ==== 時間ループ: すべて帯確保(z のみ rank0 が全域を保持) ====
     ! ループ前の初期化・初期出力(従来 run_main の前半)
-    call run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, ou, enc%ierror)
+    call run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, enc%df, ou, enc%ierror)
 
   end associate
 
@@ -449,7 +456,7 @@ subroutine step_instance()
              ou => enc%ou, vz => enc%vz, sf => enc%sf, pd => enc%pd, wf => enc%wf, vl => enc%vl)
 
     call run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, &
-                  wq, vl, dw, bd, sn, gl, lv, bm, si, vz, sf, pd, wf, ou, &
+                  wq, vl, dw, bd, enc%df, sn, gl, lv, bm, si, vz, sf, pd, wf, ou, &
                   enc%extpre_active, enc%extpre_fresh, enc%extpre, &
                   enc%extz_fresh, enc%extz, enc%exth_fresh, enc%exth, &
                   enc%exthg_fresh, enc%exthg, enc%extswe_fresh, enc%extswe, &
@@ -592,6 +599,8 @@ subroutine finalize_instance()
 
     ! モジュールを破棄
     call output_dispose(ou)
+    call m_drifters_dispose(enc%df, p, g, s)  ! save は dispose で(契約5)。← swflow より前: 終わりのまとめが、
+                                              ! 河道の平面積率(swflow の dispose が消す)を読む(§264)
     call m_swflow_dispose(sw, p)
     call m_tide_dispose(ti)
     call m_saltwater_dispose(sl, p, g, s)   ! save は dispose で(契約5)
@@ -1121,7 +1130,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! 時間ループ前の初期化・初期出力(従来 run_main の前半)
 !----------------------------------------------------------------------
-subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, ou, ierror)
+subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, df, ou, ierror)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(inout) :: b
@@ -1136,6 +1145,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, ou, ierro
   type(t_vegloss), intent(inout) :: vl    ! 木の流出と倒伏(根の強さ・深さと台帳を保持。§208)
   type(t_driftwood), intent(inout) :: dw  ! 流木(立木ストック・台帳を保持。§50)
   type(t_bldgdebris), intent(inout) :: bd ! 家屋瓦礫(家屋ストック・台帳を保持。§63)
+  type(t_drifters), intent(inout) :: df   ! 漂流物(群の諸元・区域・台帳を保持。§264)
   type(t_output), intent(inout) :: ou     ! 分布出力(集約バッファ・装置番号)
   integer, intent(out) :: ierror
   logical :: pr_updated    ! このコールで降雨分布が実際に更新されたか
@@ -1163,6 +1173,8 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, ou, ierro
   call m_state_calcstat(s, p, g)          ! 統計情報を計算
   call m_wq_derive(wq, p, g, s)           ! 初期濃度場の導出(初期出力・プローブより
                                           ! 前に。fn_wq 未指定なら no-op。§30)
+  call m_drifters_start(df, p, g, s)      ! 計算の始めに浮いている漂流物を動ける状態にする
+                                          ! (fn_drifters 未指定なら no-op。§264)
 
   ! 初期状態の出力(ファイルへの書き込みはランク0のみ。番号 0 は
   ! 「このランの開始状態」の固定スロット: restore 時は復元状態が書かれる)
@@ -1178,6 +1190,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, ou, ierro
   call m_vegloss_record(vl, g, s)       ! 木の流出と倒伏の CSV(fn_vegloss 未指定なら no-op)
   call m_driftwood_record(dw, p, g, s)  ! 流木 CSV(fn_driftwood 未指定なら no-op)
   call m_bldgdebris_record(bd, p, g, s) ! 瓦礫 CSV(fn_bldgdebris 未指定なら no-op)
+  call m_drifters_record(df, g, s)      ! 漂流物 CSV(fn_drifters 未指定なら no-op。§264)
   ierror = 0                            ! エラー数をリセット
 
   ! デバッグ用データを出力
@@ -1191,7 +1204,7 @@ end subroutine
 !   進行位置は s%it が正本(m_state_updatetime が更新)。エラーは
 !   ierror に累積し、継続判定は呼び出し側(m_main_finished)が行う
 !----------------------------------------------------------------------
-subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, dw, bd, sn, gl, lv, bm, si, vz, sf, pd, wf, &
+subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, dw, bd, df, sn, gl, lv, bm, si, vz, sf, pd, wf, &
                     ou, &
                     extpre_active, extpre_fresh, extpre, &
                     extz_fresh, extz, exth_fresh, exth, &
@@ -1215,6 +1228,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, d
   type(t_vegloss), intent(inout) :: vl    ! 木の流出と倒伏(根の強さ・深さと台帳を保持。§208)
   type(t_driftwood), intent(inout) :: dw  ! 流木(立木ストック・台帳を保持。§50)
   type(t_bldgdebris), intent(inout) :: bd ! 家屋瓦礫(家屋ストック・台帳を保持。§63)
+  type(t_drifters), intent(inout) :: df   ! 漂流物(群の諸元・区域・台帳を保持。§264)
   type(t_snow), intent(inout) :: sn    ! 積雪・融雪(SWE とスナップショットを保持)
   type(t_glacier), intent(inout) :: gl    ! 氷河(氷厚 s%hi と作業台帳を保持)
   type(t_lavaflow), intent(inout) :: lv   ! 溶岩流(溶岩厚 s%hl と作業台帳を保持)
@@ -1505,6 +1519,10 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, d
   ! セル局所のみでハロ交換なし(空隙率帰還は B2)。§63)
   call m_bldgdebris_calc(bd, p, g, s, it)
 
+  ! 漂流物の出発・座礁・到着を適用(fn_drifters 未指定なら no-op。移流と広がりは swflow_enc が
+  ! ステップ内で済ませている。このステップの水深・流速・地盤が確定した後に判定する。§264)
+  call m_drifters_calc(df, p, g, s, it)
+
   ! 溶岩流を計算(fn_lavaflow 未指定なら no-op。噴火口ソース →
   ! Bingham 拡散流動 →(温度モードは冷却)→ 固化。固化時は s%z の更新と
   ! e 回復・ハロ交換まで済ませる。z 更新プロセスの末尾 = geomorph・
@@ -1552,6 +1570,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, d
    call m_vegloss_record(vl, g, s)
    call m_driftwood_record(dw, p, g, s)
    call m_bldgdebris_record(bd, p, g, s)
+   call m_drifters_record(df, g, s)
    call m_vzflow_record(vz, s)
    call m_sfm_record(sf, s)
    call m_paddy_record(pd, p, g, s)
@@ -1644,6 +1663,7 @@ subroutine init_resultdir(p)
   call sysdep_copy_to_dir(p%fn_driftwood, p%dir_result)
   call sysdep_copy_to_dir(p%fn_vegloss, p%dir_result)
   call sysdep_copy_to_dir(p%fn_bldgdebris, p%dir_result)
+  call sysdep_copy_to_dir(p%fn_drifters, p%dir_result)
   call sysdep_copy_to_dir(p%fn_vz, p%dir_result)
   call sysdep_copy_to_dir(p%fn_sfm, p%dir_result)
   call sysdep_copy_to_dir(p%fn_paddy, p%dir_result)

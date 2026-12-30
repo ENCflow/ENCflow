@@ -92,7 +92,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [tsunami_town/](tsunami_town/) | 津波で木造家屋が壊れ、瓦礫が内陸へ運ばれて積もり、引き波で海へ出る過程と、防潮堤かさ上げの効果を見る | 家屋破壊・瓦礫 fn_bldgdebris(浸水深判定・空隙率への帰還)、建物空隙率 fn_gv、潮位 fn_tide、流木 fn_driftwood(補足) |
 | [tsunami_debris/](tsunami_debris/) | 津波に流される箱の群れの水槽実験(Rueben ら 2014)を計算し、瓦礫と、1 個ずつ動かした箱の位置を計測と比べる | 家屋破壊・瓦礫 fn_bldgdebris(水深の判定 f_bdcrit = 1、停止 bd_wstop と再流動 bd_wfloat)、水位規定セル &list_bound_stage、砕石の空隙率 fn_gv と抵抗 fn_vegdrag1、領域マスク(固定の箱)、段波の先端 f_front_velocity の感度、プローブ、BMI で箱を 1 個ずつ動かす見本 drift_bodies.py |
 | [moored_ship/](moored_ship/) | 桟橋に係留した船の模型に津波の往復流を当てる実験(米山ら 2010)で、船の動きと綱の張力を計測と比べる | BMI で船を 1 隻ずつ動かす見本 drift_ships.py(向きと水深で変わる力・係留索・杭の桟橋・綱の切断)、両端の列の湧き出し・吸い込み &list_bound_source で作る往復流、傾けた初期水位 fn_hinit |
-| [drifting_ships/](drifting_ships/) | 湾に浮かべた船の模型の群れに津波を当てる実験(許ら 2015)で、船の行き先の割合を実験と比べる | BMI で船を 1 隻ずつ動かす見本 drift_ships.py(1 回の流れに多数の船を載せる group、多数回の計算 --trials、割合の地図 --map)、瓦礫 fn_bldgdebris、造波板の流量 &list_bound_source、側壁のマスク |
+| [drifting_ships/](drifting_ships/) | 湾に浮かべた船の模型の群れに津波を当てる実験(許ら 2015)で、船の行き先の割合を実験と比べる | BMI で船を 1 隻ずつ動かす見本 drift_ships.py(1 回の流れに多数の船を載せる group、多数回の計算 --trials、割合の地図 --map)、漂流物の行き先の確率 fn_drifters、瓦礫 fn_bldgdebris、造波板の流量 &list_bound_source、側壁のマスク |
 | [tsunami_fault/](tsunami_fault/) | 断層パラメータから海底変位を作って津波を起こし、静水圧・瞬時変位・非静水圧の違いと座標指定を比べる | 規定底面運動 fn_bedmotion、utils/fault2disp |
 | [tsunami_coast/](tsunami_coast/) | 断層運動による沿岸の沈降・隆起と沖からの津波の到達の時間差が、沈降した湾奥平野の浸水をどう変えるかを見る | 規定底面運動 fn_bedmotion |
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |

@@ -705,9 +705,10 @@ in Part I of the user's guide.
 | [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
+| [Where ships, cars and containers go, as probabilities (tsunamis, storm surges, floods)](#uc-drift-map) | [Where drifting objects go](drifters.md) (+ [Tide and sea surface](tide.md)) | [drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[test/drifters](../../../test/drifters/en/README.md) |
 | [Drift of boxes, containers etc. (one by one)](#uc-drifting-boxes) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-bodies) | [tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
 | [Drifting and moored ships (one by one)](#uc-ships) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) | [moored_ship](../../../examples/moored_ship/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
-| [Drift of vehicles, and impact forces of drifting objects](#uc-floating-objects) | Not supported | — |
+| [Drift of vehicles (one by one), and impact forces of drifting objects](#uc-floating-objects) | Not supported | — |
 
 **Key points**
 
@@ -760,6 +761,17 @@ in Part I of the user's guide.
   (example tsunami_debris; for how much real debris lags, see
   [the debris models explained](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water) §6).
 
+<a id="uc-drift-map"></a>**Where ships, cars and containers go, as probabilities (tsunamis, storm surges, floods)**
+- Even for one ship or one car, the destination comes out as a probability map. A circle for the starting place and the draft are enough to
+  begin, and the probability of reaching a quay, a bridge or an evacuation road is given too. Little evidence supports the spreading
+  coefficient, so run three values side by side and look at the range ([choosing the settings](drifters.md#choosing-the-settings)).
+- What changes with the source of the wave, the tide or whether buildings stand is not in a single map. Compute the flows separately and
+  set the maps side by side. Where the computed flow is wrong, a place that many ships reach can show 0
+  ([example](../../../examples/drifting_ships/en/README.md)).
+- For cars this is a rough estimate, with the depth at which the car starts to float given as the draft. Sinking as the cabin fills with
+  water is not included. If the heading, mooring lines or contact matter, follow the ships one by one
+  ([drifting and moored ships](#uc-ships)).
+
 <a id="uc-drifting-boxes"></a>**Drift of boxes, containers and similar objects (one by one)**
 - ENCflow itself does not follow individual objects (raster policy). A Python sample, `drift_bodies.py`, moves rectangular bodies
   one by one and is coupled with the flow through BMI. The bodies, and the walls and buildings that stop them, are given in CSV files.
@@ -772,7 +784,8 @@ in Part I of the user's guide.
 <a id="uc-ships"></a>**Drifting and moored ships (one by one)**
 - `drift_ships.py`, which extends the sample for boxes to ships, is coupled with the flow through BMI. It solves the drag and added mass,
   which depend on the heading and the depth, the tension and parting of mooring lines, the force of the wind, and grounding. Capsizing
-  and flooding, and the reaction of fenders are not included.
+  and flooding, and the reaction of fenders are not included. If a map of the destination is all you need, the
+  [probability maps](#uc-drift-map), which need no Python, are enough.
 - Compute a moored ship without `--reaction` (with it, part of the force is counted twice). The tensions of the lines are not a
   conservative estimate (0.5 to 0.9 times the measured ones in a model test;
   [example](../../../examples/moored_ship/en/README.md#why-the-tensions-are-too-small)).
@@ -783,11 +796,12 @@ in Part I of the user's guide.
   Confirm that halving the grid does not change where they go
   ([example](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)).
 
-<a id="uc-floating-objects"></a>**Drift of vehicles, and impact forces of drifting objects**
+<a id="uc-floating-objects"></a>**Drift of vehicles (one by one), and impact forces of drifting objects**
 - Planned (through BMI): for vehicles, the onset of floating and the buoyancy until the water enters the cabin have to be added to the
   sample for rectangular bodies ([boxes and containers](#uc-drifting-boxes)).
-- What can be done now: arrival and deposition maps and fluid forces of driftwood and debris ([floods and debris flows with
-  driftwood](#uc-driftwood), [destruction of houses and debris](#uc-building-debris)). Impact forces in post-processing.
+- What can be done now: probability maps of where cars go ([where ships, cars and containers go](#uc-drift-map)), and arrival and
+  deposition maps and fluid forces of driftwood and debris ([floods and debris flows with driftwood](#uc-driftwood),
+  [destruction of houses and debris](#uc-building-debris)). Impact forces in post-processing.
 
 ## Tsunamis, storm surges and waves
 
@@ -795,6 +809,7 @@ in Part I of the user's guide.
 |---|---|---|
 | [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md) |
+| [Where ships, cars and containers carried by a tsunami go, as probabilities](#uc-drift-map) | [Where drifting objects go](drifters.md) + [Tide and sea surface](tide.md) | [drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[test/drifters](../../../test/drifters/en/README.md) |
 | [Boxes and containers carried by a tsunami (one by one)](#uc-drifting-boxes) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-bodies) | [tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
 | [Ships moved by a tsunami and the tension of their mooring lines (one by one)](#uc-ships) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) | [moored_ship](../../../examples/moored_ship/en/README.md)<br>[drifting_ships](../../../examples/drifting_ships/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
 | [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |

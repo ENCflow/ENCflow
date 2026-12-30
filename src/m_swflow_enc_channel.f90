@@ -912,6 +912,51 @@ end function
 
 
 !----------------------------------------------------------------------
+! エッジ (i,j)-(in,jn)(k は中心から近傍への向き 1〜8)に立つ仮想壁面の天端の標高(漂流物が越えられるかの判定
+! drift_pass が使う。§264)
+!   壁の種類は mixing_wall と同じ: 河道の堤防(破堤サイトは実効天端。半分だけ下がったエッジは低いほう)、海岸堤防、
+!   水田の畦畔と落水口、壁のある川を角でまたぐ陸どうしの閉じた斜めの辺(水も通らないので huge)。壁がなければ zbank_none
+!----------------------------------------------------------------------
+module function vwall_top(g, s, i, j, k, in, jn) result(zt)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, k, in, jn
+  real :: zt
+  real :: z1, z2
+  zt = zbank_none
+  if (chn%have_swall) then
+    if (swall_edge(g, i, j, in, jn)) then
+      if (g%ssw(i,j) > 0) then
+        zt = g%zswall(in,jn)
+      else
+        zt = g%zswall(i,j)
+      end if
+    end if
+  end if
+  if (chn%have_wclose) then
+    if (wall_closed(i, j, in, jn)) zt = huge(zt)
+  end if
+  if (chn%have_bank) then
+    if (bank_edge(g, s, i, j, in, jn)) then
+      if (g%rw(i,j) > 0) then
+        z1 = g%zbank(i,j)
+        z2 = z1
+        if (chn%have_breach) call breach_crests(i, j, in, jn, z1, z2)
+      else
+        z1 = g%zbank(in,jn)
+        z2 = z1
+        if (chn%have_breach) call breach_crests(in, jn, i, j, z1, z2)
+      end if
+      zt = max(zt, min(z1, z2))
+    end if
+  end if
+  if (chn%have_pwall) then
+    if (pwall_kind(g, i, j, k, in, jn, z1) > 0) zt = max(zt, z1)
+  end if
+end function
+
+
+!----------------------------------------------------------------------
 ! エッジ (ic,jc)-(il,jl) が破堤サイトなら実効天端を返す(それ以外は zc)。
 ! bank_wall と、移流項の近傍の仮想壁面の判定(m_swflow_enc_adv。§134)が使う
 !----------------------------------------------------------------------

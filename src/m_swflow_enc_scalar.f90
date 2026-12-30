@@ -9,6 +9,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
   !   disp_prepare       : 分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
   !   scalar_flux        : スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§255)
+  !   drift_prepare・drift_advect: 漂流物の見込みの数 s%dfn の輸送(群ごと。§264)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
   !--------------------------------------------------------------------
@@ -126,8 +127,14 @@ end subroutine
 !       (渡さない呼び出しはビット不変)。行 j の書き手は 1 スレッド = 競合なし。
 !       記録場が 7 列以上あれば、海セルから入った量を列 7 に分ける(水質の csea と、海セルが
 !       量を持つ塩水層。§146)。7 列未満(浮遊砂)は列 1 に符号つきで積む
+!     - draft(任意。漂流物の喫水。§264)を渡すと、境を越える水深が喫水より浅い辺を、移流も混合も通さない
+!       (drift_pass。両側のセルが同じ判定をするので、量は保存する)。領域の外へは出るだけで、側方 Neumann の
+!       辺でも外から入れない。漂流物は一部のセルにしかないので、両側とも 0 の辺は初めに飛ばす。
+!       省略の呼び出しはビット不変
+!     - box(任意。i1, i2, j1, j2。§264)を渡すと、その範囲のセルだけ c1 を書く(範囲の外は触らない)。
+!       省略の呼び出しは自帯の全体
 !----------------------------------------------------------------------
-module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd, disp)
+module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd, disp, draft, box)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
@@ -150,7 +157,10 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                                                      !   省略時は偽。上の契約。§182)
   type(t_disp), intent(in), optional :: disp         ! 流れの向きに合わせた分散の表(省略・w のない表は
                                                      !   分散なし。上の契約。§243)
+  real, intent(in), optional :: draft                ! 漂流物の喫水 (m。省略時はどの辺も通す。上の契約。§264)
+  integer, intent(in), optional :: box(1:4)          ! c1 を書くセルの範囲 (i1, i2, j1, j2。省略時は自帯の全体)
   integer :: i, j, k
+  integer :: ib1, ib2, jb1, jb2         ! 書くセルの範囲(box。省略時は自帯の全体)
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
   integer :: im, jm, ing, jng           ! 側方 Neumann の辺の鏡像セル
@@ -164,6 +174,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
   logical :: use_disp, use_mix           ! 分散を足す(disp の w がある)、勾配に比例する流束を足す(dcoef か disp)
   logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§255)
+  logical :: use_dr                      ! 漂流物の呼び出しか(draft を渡した。§264)
+  real :: drf                            ! 漂流物の喫水 (m)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
 
@@ -192,15 +204,28 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   if (present(secd)) use_sec = secd
   use_drift = use_eul .or. use_sec
   sfl = allocated(sx%mns)
+  use_dr = present(draft)
+  drf = 0.0
+  if (use_dr) drf = draft
+  ib1 = 1
+  ib2 = g%nx
+  jb1 = dcp%js
+  jb2 = dcp%je
+  if (present(box)) then
+    ib1 = box(1)
+    ib2 = box(2)
+    jb1 = max(jb1, box(3))
+    jb2 = min(jb2, box(4))
+  end if
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
   !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
   !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix, sfl, &
-  !$omp                        disp)
-  do j = dcp%js, dcp%je
-    do i = g%wx(1,j), g%wx(2,j)
+  !$omp                        disp, use_dr, drf, ib1, ib2, jb1, jb2)
+  do j = jb1, jb2
+    do i = max(g%wx(1,j), ib1), min(g%wx(2,j), ib2)
       if (g%sw(i,j) > 0) cycle
       if (g%x(i,j) <= 0) cycle
       c1(i,j) = c(i,j)
@@ -211,6 +236,10 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         in = i + din(k)
         jn = j + djn(k)
         if (g%x(in,jn) > 0) then
+          ! 漂流物のない所(両側とも 0)は、流束も 0(§264)
+          if (use_dr) then
+            if (c(i,j) == 0.0 .and. c(in,jn) == 0.0) cycle
+          end if
           ! 乾燥エッジ判定は時刻 n の h(continuous と同一の条件)
           if (s%h(i,j) < p%dd .and. s%h(in,jn) < p%dd) cycle
         else
@@ -220,6 +249,10 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         end if
         ie = i + die(k)
         je = j + dje(k)
+        ! 境を越える水深が喫水より浅い辺は、漂流物を通さない(越流する岸壁・堤防・仮想の壁、浅い岸。§264)
+        if (use_dr) then
+          if (.not. drift_pass(g, s, i, j, k, in, jn, drf)) cycle
+        end if
         ! 水平の混合(dcoef > 0 の呼び出しだけ。§145): 両方とも水のある陸のセルの間のリンクに、
         ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
         ! (矩形換算水深)、通過幅係数は移流と同じ(閉じた開口は通さない)。家屋の空隙率と
@@ -236,7 +269,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
           im = in
           jm = jn
           nmn = .false.
-          if (g%x(in,jn) <= 0) call bc_neumann_cell(in, jn, nmn, im, jm)
+          if (g%x(in,jn) <= 0 .and. .not. use_dr) call bc_neumann_cell(in, jn, nmn, im, jm)
           if (g%x(in,jn) > 0 .or. (nmn .and. (im /= i .or. jm /= j))) then
             wl = .true.
             if (g%sw(im,jm) == 0 .and. s%h(i,j) >= p%dd .and. s%h(im,jm) >= p%dd) then
@@ -345,7 +378,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                 cdon = c(in,jn) / s%h(in,jn)
               end if
             end if
-          else
+          else if (.not. use_dr) then
             ! 側方 Neumann の辺(外に同じ海岸が続く。§90)は鏡像セルの濃度(勾配 0)。
             ! 鏡像が海セルなら、内部の海セルからの面と同じ(csea > 0 は与えた海の濃度。§238)。
             ! 計算しないセルの外への面は閉じていて、ここに来ない(§230)
@@ -384,7 +417,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
           okn = (g%x(in,jn) > 0)
           ing = in
           jng = jn
-          if (.not. okn) then
+          if (.not. okn .and. .not. use_dr) then
             call bc_neumann_cell(in, jn, okn, ing, jng)
             if (okn) okn = (g%x(ing,jng) > 0)
           end if
@@ -456,6 +489,124 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
     end do
   end do
   !$omp end parallel do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 漂流物が、セル (i,j) から k の向きの近傍 (in,jn) へ通れるか(§264。ENCflow 独自)
+!   境を越える水深 = 両側の水面の高いほう − 両側の地盤の高いほう。間に仮想の壁(河道の堤防・海岸堤防・水田の畦畔)が
+!   あれば、その天端も地盤と同じに数える。これが喫水以上の辺だけを通す: 浅い岸の線の手前で止まり(浮いたまま岸に沿って
+!   動ける)、水が薄く越える岸壁・堤防は越えない。越流の水深が天端の上で下がる分(限界水深)は数えない。
+!   海域マスクの海セルの地盤は見かけの値(潮位 − 仮の水深)なので、陸の側の地盤だけを見る((i,j) は海セルでない)。
+!   領域の外との面は、自分のセルの水深だけで判定する。水深は、流木・瓦礫と同じく土砂の分を含む h + hs。
+!   両側のセルが同じ値を求めるので、流束は打ち消し合い、量は保存する
+!----------------------------------------------------------------------
+function drift_pass(g, s, i, j, k, in, jn, dr) result(ok)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, k, in, jn
+  real, intent(in) :: dr
+  logical :: ok
+  real :: ec, en, zb                    ! 両側の水面の標高、越える地盤・天端の標高
+  if (g%x(in,jn) <= 0) then
+    ok = s%h(i,j) + max(s%hs(i,j), 0.0) >= dr
+    return
+  end if
+  ec = s%z(i,j) + s%h(i,j) + max(s%hs(i,j), 0.0)
+  en = s%z(in,jn) + s%h(in,jn) + max(s%hs(in,jn), 0.0)
+  zb = s%z(i,j)
+  if (g%sw(in,jn) <= 0) zb = max(zb, s%z(in,jn))
+  if (chn%have_vwall .or. chn%have_pwall) zb = max(zb, vwall_top(g, s, i, j, k, in, jn))
+  ok = max(ec, en) - zb >= dr
+end function
+
+
+!----------------------------------------------------------------------
+! 漂流物を運ぶ準備(ステップの頭で 1 回。§264)
+!   動いている群ごとに、流れている分 s%dfn のハロを交換し、水位規定セルにある分を系外へ出し、このステップで値の変わりうる
+!   範囲 s%df_box(流れている分のあるセルと、その 8 近傍。自帯の行)を求める。広がりの係数は、使う群の範囲を合わせた所だけ
+!   求める(disp_prepare。continuous がセルの流速を自帯だけ書き換えるので、ステップの頭で求めて持つ)。
+!   範囲は計算の量を減らすためのもので、範囲の外の流れている分は 0 なので、結果は変わらない。帯ごとに違ってよい。
+!   運ぶ群の判定 s%df_on は全ランク同一 = ハロ交換は collective 安全
+!----------------------------------------------------------------------
+module subroutine drift_prepare(p, g, b, s, sx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_boundary), intent(in) :: b
+  type(t_state), intent(inout) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer :: ig, n, i, j
+  integer :: bx(1:4)
+  integer, allocatable :: ub(:,:)       ! 表ごとの、使う群の範囲を合わせた範囲
+
+  allocate(ub(1:4, 1:size(sx%dsd)))
+  do n = 1, size(sx%dsd)
+    ub(:,n) = [huge(1), -huge(1), huge(1), -huge(1)]
+  end do
+  do ig = 1, size(s%dfn, 3)
+    if (.not. s%df_on(ig)) cycle
+    call par_halo_cell(s%dfn(:,:,ig))
+    if (b%nstage > 0) call stage_scalar_reset(g, b, s%gv, s%dfn(:,:,ig), s%h, .false., dcp%jsh, dcp%jeh, .false., &
+                                              s%dfx(:,:,ig))
+    ! 自帯の範囲(m_drifters が前のステップの終わりに求めた)に、隣の帯の 1 行ずつを足して、1 セル広げる
+    bx = s%df_box(:,ig)
+    do j = dcp%js - 1, dcp%je + 1, dcp%je - dcp%js + 2
+      if (j < dcp%jsh .or. j > dcp%jeh) cycle
+      do i = dcp%ish, dcp%ieh
+        if (s%dfn(i,j,ig) /= 0.0) bx = [min(bx(1), i), max(bx(2), i), min(bx(3), j), max(bx(4), j)]
+      end do
+    end do
+    if (bx(1) <= bx(2)) then
+      bx = [max(bx(1) - 1, 1), min(bx(2) + 1, g%nx), max(bx(3) - 1, dcp%js), min(bx(4) + 1, dcp%je)]
+      n = sx%kdsd(ig)
+      if (n > 0) ub(:,n) = [min(ub(1,n), bx(1)), max(ub(2,n), bx(2)), min(ub(3,n), bx(3)), max(ub(4,n), bx(4))]
+    end if
+    s%df_box(:,ig) = bx
+  end do
+  do n = 1, size(sx%dsd)
+    if (ub(1,n) <= ub(2,n)) call disp_prepare(p, g, s, sx%dsd(n), box=ub(:,n))
+  end do
+  deallocate(ub)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 漂流物の見込みの数を運ぶ(連続式が使った流量で、ほかの物質と同じカーネル。§264)
+!   ステップの中でほかに s%dfn を読むものがないので、群ごとに運んだ値をその場で s%dfn へ戻す(作業配列 sx%dfn1 は全群で
+!   共用)。時刻 n の s%h・s%z を使うので complete より前に呼ぶ。水位規定セルへ流れ込んだ分は、系外へ出す(§30.9)
+!----------------------------------------------------------------------
+module subroutine drift_advect(p, g, b, s, sx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_boundary), intent(in) :: b
+  type(t_state), intent(inout) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer :: ig, n, i, j
+  integer :: bx(1:4)
+
+  do ig = 1, size(s%dfn, 3)
+    if (.not. s%df_on(ig)) cycle
+    bx = s%df_box(:,ig)
+    if (bx(1) > bx(2) .or. bx(3) > bx(4)) cycle        ! この帯には、流れている分がない
+    n = sx%kdsd(ig)
+    if (n > 0) then
+      call advect_scalar(p, g, s, sx, s%dfn(:,:,ig), sx%dfn1, xrow=s%dfx(:,:,ig), dcoef=s%df_diff(ig), &
+                         disp=sx%dsd(n), draft=s%df_draft(ig), box=bx)
+    else
+      call advect_scalar(p, g, s, sx, s%dfn(:,:,ig), sx%dfn1, xrow=s%dfx(:,:,ig), dcoef=s%df_diff(ig), &
+                         draft=s%df_draft(ig), box=bx)
+    end if
+    !$omp parallel do schedule(static) private(i, j) default(none) shared(bx, g, s, sx, ig)
+    do j = bx(3), bx(4)
+      do i = max(g%wx(1,j), bx(1)), min(g%wx(2,j), bx(2))
+        if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
+        s%dfn(i,j,ig) = sx%dfn1(i,j)
+      end do
+    end do
+    !$omp end parallel do
+    if (b%nstage > 0) call stage_scalar_reset(g, b, s%gv, s%dfn(:,:,ig), s%h, .false., dcp%js, dcp%je, .false., &
+                                              s%dfx(:,:,ig))
+  end do
 end subroutine
 
 
@@ -857,14 +1008,17 @@ end subroutine
 !   長さ)を同じ割合で縮める。起きたら最初の 1 度だけ警告し、終了時(m_swflow_enc_dispose)に数をまとめる。
 !   呼ぶのは m_swflow_enc_calc のステップの頭(ハロ交換の直後。この後の continuous がセルの流速を自帯だけ書き換える
 !   ので、移流の直前では帯の境界で新旧の流速が混ざる)。advect_scalar がリンクの両側の値を読むので、自帯と隣の 1 行を、
-!   交換ずみの h・u・v・vv から冗長に求める(追加の交換は不要)。毎ステップ求め直すので保存しない
+!   交換ずみの h・u・v・vv から冗長に求める(追加の交換は不要)。毎ステップ求め直すので保存しない。
+!   box(任意。漂流物。§264)を渡すと、その範囲とまわり 1 セルだけを求める(advect_scalar にも同じ範囲を渡す)
 !----------------------------------------------------------------------
-module subroutine disp_prepare(p, g, s, ds)
+module subroutine disp_prepare(p, g, s, ds, box)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   type(t_disp), intent(inout) :: ds
+  integer, intent(in), optional :: box(1:4)   ! 値を読むセルの範囲 (i1, i2, j1, j2。省略時は自帯の全体)
   integer :: i, j, nlim
+  integer :: ib1, ib2, jb1, jb2
   real :: hus, dt, dd, ex, ey, sxy, snum, smax, vh, sg
   real, parameter :: r56 = 5.0 / 6.0
   character(len=400) :: msg
@@ -872,11 +1026,21 @@ module subroutine disp_prepare(p, g, s, ds)
   sg = sqrt(p%gg)
   nlim = 0
   smax = 0.0
+  ib1 = 1
+  ib2 = g%nx
+  jb1 = max(dcp%jw1, dcp%js - 1)
+  jb2 = min(dcp%jw2, dcp%je + 1)
+  if (present(box)) then
+    ib1 = box(1) - 1
+    ib2 = box(2) + 1
+    jb1 = max(jb1, box(3) - 1)
+    jb2 = min(jb2, box(4) + 1)
+  end if
   !$omp parallel do schedule(dynamic) private(i, j, hus, dt, dd, ex, ey, sxy, snum, vh) &
   !$omp                               reduction(+:nlim) reduction(max:smax) &
-  !$omp   default(none) shared(dcp, g, s, p, ds, sct, sg)
-  do j = max(dcp%jw1, dcp%js - 1), min(dcp%jw2, dcp%je + 1)
-    do i = g%wx(1,j), g%wx(2,j)
+  !$omp   default(none) shared(dcp, g, s, p, ds, sct, sg, ib1, ib2, jb1, jb2)
+  do j = jb1, jb2
+    do i = max(g%wx(1,j), ib1), min(g%wx(2,j), ib2)
       ! 乾湿の移り変わりで前のステップの値が残らないように、毎回消す
       ds%w(:,i,j) = 0.0
       if (g%x(i,j) <= 0) cycle

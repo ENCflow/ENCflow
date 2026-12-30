@@ -6,7 +6,8 @@ When a tsunami arrives, ships without moorings drift with the flow in and out of
 aground in shallow water. This example computes an experiment in which a tsunami was sent into a 1:100 model of a bay with nine ships
 afloat (Heo et al. 2015)[^heo], and compares where the ships go. The ships are moved one by one in the flow computed by ENCflow, by
 [`drift_ships.py`](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships), a sample for the coupling through BMI. The same bay is
-also computed with the debris model of ENCflow, to see how moving ships one by one differs from carrying them as a volume.
+also computed with the debris model of ENCflow, to see how moving ships one by one differs from carrying them as a volume. Maps of the
+probability of the destination of one ship are also made with ENCflow alone.
 
 **Summary of the results**
 
@@ -30,6 +31,10 @@ also computed with the debris model of ENCflow, to see how moving ships one by o
 - **The debris model gives nearly the same result in CASE-1**, because the same flow carries the objects in both computations. In CASE-2
   the two part in the first backwash: of what starts in the circle on the other side, 59 % of the ships but only 35 % of the debris goes
   out to sea ([Difference from the debris model](#difference-from-the-debris-model)).
+- **ENCflow alone can map the probability of the destination of one ship.** With the default settings of the function for drifting objects
+  (`fn_drifters`), the probability of going out to sea from the circle on the other side is 49 % in CASE-2 (60 % in the experiment) and 48 %
+  in CASE-1 (93 % in the experiment). With coefficients of the spread from 2 to 50, the probability in CASE-1 changes widely, from 2 to 69 %,
+  so it has to be read as a range ([Probability maps with ENCflow alone](#probability-maps-with-encflow-alone)).
 - **The destination of a single ship cannot be told.** In the experiment, even two ships that start within 0.1 m of each other end 0.6–3.5
   m apart (60–350 m in the field).
 
@@ -44,6 +49,7 @@ also computed with the debris model of ENCflow, to see how moving ships one by o
 - [Sensitivity](#sensitivity)
 - [Difference from the debris model](#difference-from-the-debris-model)
 - [Maps of where ships go](#maps-of-where-ships-go)
+- [Probability maps with ENCflow alone](#probability-maps-with-encflow-alone)
 - [What the model does not represent, and its limits](#what-the-model-does-not-represent-and-its-limits)
 - [Source of the data and terms of use](#source-of-the-data-and-terms-of-use)
 - [Related documents](#related-documents)
@@ -124,6 +130,9 @@ to sea", so in the computation, too, a ship counts as "out to sea" once its cent
   the positions of the ships of `fleet`, spread over the water that the ship covers. The debris from A, B and C is computed in separate
   runs, so that its origin is known. All of it floats up in the first step. The draft of the debris is 1 cm. It stops at once where the
   water is shallower than that, and floats again where the water gets deeper.
+- **Probability maps** (function of ENCflow for drifting objects): The probability of one fishing boat is placed uniformly in the same three
+  circles as in `place` (radius 0.3 m). The draft is 1 cm. The area seaward of the line of the breakwater, the bay and the inner channel are
+  zones 1, 2 and 3, and what arrives in zone 1 ends there, to match the way the experiment was counted.
 
 Table 2. Input files.
 
@@ -136,6 +145,7 @@ Table 2. Input files.
 | `input/tank<case>/` | Terrain, mask, wave and gauges |
 | `input/<case>/ships.csv`, `walls.csv` | Ships, and rectangles that stop them. Passed to `drift_ships.py` |
 | `input/<case>/stock.txt` | Amount of debris placed for the debris model |
+| `input/<case>/zone.txt` | Zone numbers used for the probability maps |
 | `param_<case>.txt` | Settings of ENCflow, written by replacing lines of `param.txt` |
 
 ## Settings of the computation
@@ -158,12 +168,14 @@ listed at the top of the script.
   reproduce where the ships of CASE-1 go ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)).
 - **Debris model**: Debris is carried as a distribution of volume at the speed of the water. The size, heading and inertia of the ships
   and the contact between them are not included.
+- **Probability maps**: The probability that a ship is there is also carried at the speed of the water. In addition, it is spread by a
+  diffusion set as a multiple of friction velocity × depth. The size, heading and inertia of the ships are not included.
 
 ## How to run
 
 ```sh
 make                # link to the executable, and the input and settings of all cases
-make -j4 run        # 6 cases with ships and 12 with the debris model
+make -j4 run        # 6 cases with ships, 12 with the debris model and 2 with probability maps
 make -j4 sens       # sensitivity (eight cases; the two with a 2 cm grid take long)
 make figs           # figures (Japanese and English) and tables (printed on the screen in English)
 ```
@@ -457,9 +469,10 @@ counts.
   neighbouring rows caused by the grid (`f_scalar_flux = 1`,
   [rearranging the carrying discharge](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)), the shares change by up to 3 points
   and the mean positions by up to 0.08 m. The mean difference from the experiment changes by only 0.3 points.
-- **When to use which**: The debris model needs nothing but ENCflow (no Python) and suits large numbers of drifting objects when only
-  their overall spread matters. Use `drift_ships.py` to include the size, heading and moorings of a ship, or to see where a ship tends to
-  pass and to run aground.
+- **When to use which**: The debris model suits large amounts of debris, to see how the amount spreads and where it piles up. The
+  probability of the destinations of ships, cars and containers can be mapped with the
+  [function for drifting objects](#probability-maps-with-encflow-alone). Both need nothing but ENCflow (no Python). Use `drift_ships.py` to
+  include the size, heading and moorings of a ship, and sliding along the bed.
 
 ## Maps of where ships go
 
@@ -491,12 +504,75 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
   is not in them. Of the ships from C in CASE-1, 93 % went out to sea in the experiment, but none does on the map. Do not read the areas
   without colour as places that ships do not reach.
 
+## Probability maps with ENCflow alone
+
+![Areas in which ships from the three circles are likely to be after 60 s, and their ends in the experiment](figs/prob.webp)
+
+The function of ENCflow for [where drifting objects go](../../../docs/en/users_guide/drifters.md) (`fn_drifters`) carries the probability of
+one ship at the speed of the water, spreads it, and stops it where the water becomes shallower than the draft. It needs neither Python nor
+repeated runs. The settings are as follows.
+
+```
+&list_drifters
+  df_x = 6.39, 7.12, 6.35   ! centres of circles A, B and C (m)
+  df_y = 2.15, 3.71, 5.09
+  df_radius = 3*0.3         ! radius of the circles (m)
+  df_draft = 3*0.01         ! draft (m)
+  df_absorb = 3*1           ! ships that arrive in zone 1 (seaward of the line of the breakwater) end there
+  fn_dfzone = 'zone.txt'    ! zone numbers. 1 = out to sea, 2 = bay, 3 = inner channel
+/
+```
+
+`param_1_drifters.txt` and `param_2_drifters.txt` set these side by side for three coefficients of the spread `df_disp` (20, 2 and 50 times
+friction velocity × depth), which makes nine groups. One run computes all nine.
+
+The colours of the figure show where a ship that did not go out to sea is after 60 s: from the darkest, the smallest area in which it is with a
+probability of 50, 90 and 99 %.
+
+Table 11. Probability of the destination after 60 s (%), in the order out to sea / in the bay / inner channel. The last column is the
+probability of being aground at the end with the default spread.
+
+| Case | Circle of the start | Experiment | df_disp = 2 | 20 (default) | 50 | Aground |
+|---|---|---|---|---|---|---|
+| CASE-1 | A (behind the breakwater) | 23 / 77 / 0 | 7 / 92 / 1 | 36 / 59 / 5 | 50 / 44 / 7 | 0 |
+| | B (middle of the bay) | 34 / 63 / 3 | 0 / 71 / 29 | 17 / 52 / 32 | 32 / 40 / 28 | 0 |
+| | C (other side) | 93 / 7 / 0 | 2 / 98 / 0 | 48 / 43 / 9 | 69 / 21 / 10 | 0 |
+| CASE-2 | A (behind the breakwater) | 14 / 57 / 29 | 3 / 75 / 22 | 29 / 59 / 12 | 48 / 45 / 7 | 5 |
+| | B (middle of the bay) | 0 / 84 / 16 | 0 / 89 / 11 | 3 / 60 / 36 | 16 / 45 / 40 | 19 |
+| | C (other side) | 60 / 20 / 20 | 35 / 33 / 33 | 49 / 31 / 20 | 63 / 22 / 15 | 7 |
+
+- **This table does not confirm the default spread.** The default of 20 is a guide value that was chosen by comparison with this experiment. It
+  has not been compared with another experiment or with anything at full size.
+- **In the shallow case (CASE-2), the circles rank in the same order as in the experiment by the probability of going out to sea.** With the
+  default spread it is 49 % for C, 29 % for A and 3 % for B (60, 14 and 0 % in the experiment). The probability of entering the inner channel is
+  too high for B (36 %, against 16 % in the experiment) and too low for A (12 %, against 29 %).
+- **In the deep case (CASE-1) it does not agree.** The probability of going out to sea from C is 48 %, half the share in the experiment. For A it is
+  higher than in the experiment, and for B lower. Of the ships from B, 32 % enter the inner channel, where hardly any ship goes in the experiment
+  (3 %). The flow on the 4 cm grid gives a flow along the side wall towards the sea that is too weak
+  ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)), and a probability does not remove an error of the flow.
+- **The coefficient of the spread changes the answer widely.** From 2 to 50, the probability of going out to sea from C in CASE-1 grows from 2 to
+  69 %. Even with 50 it does not reach the 93 % of the experiment, while for A it is more than twice that of the experiment. This range is a guide
+  to how uncertain the answer is. Do not judge from one map alone; set about three coefficients side by side.
+
+  ![Probability maps of the ships from circle C in CASE-1 with coefficients of the spread of 2, 20 and 50](figs/prob_disp.webp)
+
+- **The difference from moving ships one by one is the spread.** In the 200 trials of Table 10, no more than 1 % of the ships go out to sea in
+  CASE-1. Whatever the starting point, the heading and the force coefficients, the ships follow the water to the same place. This function counts
+  the small errors of the computed flow as part of the spread, so it also gives a low probability to places that the computed flow alone does not
+  lead to.
+- **In some cells the spread was reduced.** Where friction velocity × depth is large, the spread with coefficients of 20 and 50 exceeds the limit
+  that can be solved with the time step of 0.008 s. ENCflow reduces the coefficient to the limit in those cells only, and shows a warning.
+  With half the time step (0.004 s), the shares of the destinations change by up to 1.0 point with a coefficient of 2 and up to 1.9 points with 20,
+  but by up to 9.2 points with 50 (from B in CASE-1, the probability of going out to sea rises from 32 to 41 %). With 50 it rises for every circle,
+  so the column for 50 in the table above is on the low side. Even with half the time step, some cells are still reduced.
+
 ## What the model does not represent, and its limits
 
 - **The destination of a single ship cannot be told.** In the experiment, too, ships that start close together end far apart. Use the
   results for the shares of many ships and for a rough idea of where ships tend to pass.
 - **The scatter of the computation is smaller than the real uncertainty.** For ships that do not run aground, the computed destination is
-  almost the same for any starting point nearby and any heading. The errors of the computed flow do not appear in `--trials`.
+  almost the same for any starting point nearby and any heading. The errors of the computed flow do not appear in `--trials`. The spread of
+  the function for drifting objects roughly allows for them, but its coefficient is a guide value chosen from this experiment alone.
 - **On the 4 cm grid, eddies and the flow along the side walls come out too weak.** The share of the ships that go out to sea without
   running aground is underestimated ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)). Even on a finer grid, the flow from the second
   inflow on still differs from that of the experiment. The friction of side walls is not included.
@@ -524,6 +600,8 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
 - [How to use the sample for drifting and moored ships](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) (columns of the
   CSV files, formulas of the forces, `--trials` and `--map`, what is not computed)
 - [test/bmi_drift, which compares the sample with theory](../../../test/bmi_drift/en/README.md)
+- [Chapter on where drifting objects go](../../../docs/en/users_guide/drifters.md) (settings and output of `fn_drifters`), and
+  [its test, test/drifters](../../../test/drifters/en/README.md)
 - [moored_ship: a ship moored in the flow of a tsunami](../../moored_ship/en/README.md) (the forces on a ship and the tension of its
   lines, compared with a model test)
 - [tsunami_debris: a basin experiment of boxes carried by a tsunami](../../tsunami_debris/en/README.md) (the debris model, and boxes moved

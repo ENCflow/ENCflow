@@ -149,7 +149,7 @@
 - [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
 - [00ec](handoff/00ec.md) セルより狭い川(`fn_width`)の、開いた辺での掃流砂の量(2026-12-27。利用者の判断待ち。developer.md §152.14)
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
-- [00ee](handoff/00ee.md) 漂流物の行き先を、確率の分布で出す機能(fn_drifters)を作るか(2026-12-30。利用者の判断待ち。docs/drifters_plan.md)
+- [00ee](handoff/00ee.md) 漂流物の行き先の確率(fn_drifters)の残り: main への取り込み、第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §264、docs/drifters_plan.md)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り

@@ -101,8 +101,10 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [流木](users_guide/driftwood.md)(&list_driftwood)— 流木化(水理的流失・侵食連行)・輸送・堆積、構造物での捕捉と集積による堰上げ(ラスタ場の概算) <details><summary>解説(1 件)</summary>
   - [流木モデルの解説](users_guide/driftwood_models.md) — 3 台帳の移送則・喫水・面積基準と材積収支・実務値の出典・構造物での捕捉と集積の抵抗
   </details>
-- [家屋破壊・瓦礫](users_guide/bldgdebris.md)(&list_bldgdebris)— 氾濫流・流木による木造家屋の破壊・瓦礫の輸送・堆積・空隙率への帰還(ラスタ場の概算) <details><summary>解説(2 件)</summary>
+- [家屋破壊・瓦礫](users_guide/bldgdebris.md)(&list_bldgdebris)— 氾濫流・流木による木造家屋の破壊・瓦礫の輸送・堆積・空隙率への帰還(ラスタ場の概算) <details><summary>解説(1 件)</summary>
   - [家屋破壊・瓦礫モデルの解説](users_guide/bldgdebris_models.md) — 破壊の判定とレート・空隙率への帰還・材積収支・閾値の文献対応・水からの遅れ
+  </details>
+- [漂流物の行き先の確率](users_guide/drifters.md)(&list_drifters)— 流された船・車・コンテナの行き先の確率の地図・座礁・区域に着く確率 <details><summary>解説(1 件)</summary>
   - [漂流物の行き先の解説](users_guide/drift_prediction.md) — 行き先を確率で出す方法・広がりの目安・結果を左右する条件・多数回の計算の使い方
   </details>
 - [氷河](users_guide/glacier.md)(&list_glacier)— 涵養・融解・氷体流動・底面滑動と氷河侵食・雪崩再配分
@@ -122,7 +124,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 935 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 950 パラメータの名前から章を引く
 - [検証の一覧](validation.md) — 解析解・実験・現地の観測との比較(合う所・合わない所・比べていないもの)
 
 ---
@@ -200,6 +202,7 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 | [木の流出と倒伏](users_guide/vegloss.md) | `fn_vegloss` | &list_vegloss(地理情報の `fn_vegdrag1` が必須) |
 | [流木](users_guide/driftwood.md) | `fn_driftwood` | &list_driftwood |
 | [家屋破壊・瓦礫](users_guide/bldgdebris.md) | `fn_bldgdebris` | &list_bldgdebris |
+| [漂流物の行き先の確率](users_guide/drifters.md) | `fn_drifters` | &list_drifters |
 | [水質](users_guide/wq.md) | `fn_wq` | &list_wq |
 | [土壌雨量指数](users_guide/swi.md) | `fn_swi` | &list_swi |
 | [鉛直不飽和浸透流出](users_guide/vz.md) | `fn_vz` | &list_vz(+ &list_vz_column / &list_vz_zone) |

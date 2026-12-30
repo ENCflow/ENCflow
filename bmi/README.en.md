@@ -473,6 +473,9 @@ formulas of the same design criteria.
   ideas behind this, and guide values for the ranges and the number of
   trials, are in
   [where drifting objects go, explained](../docs/en/users_guide/drift_prediction.md).
+  If only a map of the probability of the destinations is needed, ENCflow
+  alone can compute it without Python
+  ([Where drifting objects go](../docs/en/users_guide/drifters.md)).
 - **Where drifting ships go depends on the size of the grid.** Ships are
   carried by the eddies near breakwaters and shores and by the flow along the
   shore, and both come out too weak on a coarse grid. Comparing water levels

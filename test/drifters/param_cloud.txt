@@ -1,0 +1,67 @@
+!======================================================================
+! drifters / cloud: 格子と 22.5° の向きの一様流に置いた、円い雲
+!   水深 2 m・流速 1 m/s の一様流に、標準偏差 25 m の雲(1 隻の、いるかもしれない所の分布)を置く。雲の中心は水と同じ
+!   速さで動き、どの向きの分散も 2 K t ずつ増える。群を分けて、広がりの式の 2 つの項と、出発点の書き方を確かめる
+!======================================================================
+&list_sysparam
+  dt = 0.8
+  tt = 80
+  dt_disp = 20
+  dt_file = 20
+  dt_recrd = 20
+  f_govequation = 2         ! 運動波(勾配と摩擦の釣り合いだけ。全面が等流のままになる)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_drifters = '-'
+  dir_data = 'data_drifters'
+  dir_result = 'result_cloud'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 95
+  ny = 94
+  dx = 10.0
+  dy = 8.0
+  f_ztype = 1
+  fn_z = 'z_cloud.txt'      ! 流れの向きへ 3.57e-4 の勾配(make_drifters.py)
+  rn0 = 0.03
+/
+
+! 等流の水深と流速(1 m/s)。u は東、v は南が正
+&list_initial
+  f_htype = 0
+  h0 = 2.0
+  u0 = 0.92387953
+  v0 = -0.38268343
+/
+
+! 四方の辺から自由に流出(上流の辺の乱れが雲に届く前に終わる)
+&list_bound_edge
+  f_bc_n = 1
+  f_bc_s = 1
+  f_bc_e = 1
+  f_bc_w = 1
+/
+
+&list_drifters
+  fn_dfn(1) = 'n_cloud.txt'   ! 1: 広がりは既定(摩擦速度 × 水深の 20 倍)
+  df_draft(1) = 1.0
+  fn_dfn(2) = 'n_cloud.txt'   ! 2: 広がりなし(格子の数値拡散だけ)
+  df_draft(2) = 1.0
+  df_disp(2) = 0.0
+  fn_dfn(3) = 'n_cloud.txt'   ! 3: 一定の係数 3 m2/s だけ
+  df_draft(3) = 1.0
+  df_disp(3) = 0.0
+  df_diff(3) = 3.0
+  df_x(4) = 465.0             ! 4: 半径 40 m の円の中に、5 隻を一様に置く
+  df_y(4) = 372.0
+  df_radius(4) = 40.0
+  df_count(4) = 5.0
+  df_draft(4) = 1.5
+/
