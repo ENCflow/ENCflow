@@ -526,7 +526,7 @@ in Part I of the user's guide.
 | [Pumping-induced intrusion, salinization of wells](#uc-upconing) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Freshwater lenses (islands, barrier spits)](#uc-freshwater-lens) | [Fresh and salt water layers](salt.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md)<br>[freshlens_lab](../../../examples/freshlens_lab/en/README.md)<br>[test/freshlens](../../../test/freshlens/en/README.md) |
 | [Changes of freshwater lenses and coastal aquifers with sea-level rise](#uc-sea-level-rise) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md) |
-| [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
+| [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/saltwedge](../../../test/saltwedge/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Estuary barrages and salinization of nearby ground](#uc-barrage) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
 | [Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)](#uc-subsurface-dam) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Geographic information](geoinfo.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[subsurface_dam](../../../examples/subsurface_dam/en/README.md)<br>[test/gwsill](../../../test/gwsill/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md)<br>[test/gwwall](../../../test/gwwall/en/README.md) |
 | [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[subsurface_dam](../../../examples/subsurface_dam/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md)<br>[test/gwwall](../../../test/gwwall/en/README.md) |
@@ -569,8 +569,9 @@ in Part I of the user's guide.
 
 <a id="uc-salt-wedge"></a>**Salt-water wedges in estuaries**
 - f_salt_surf = 1 with river inflow (fresh water) and tide (salt water).
-- The quasi-steady position and response of the wedge are the target (no inertia of internal waves). The advective share
-  salt_alpha is effectively the calibration knob.
+- The thickness of the fresh water left at the mouth follows from the river discharge. The length of the wedge changes with
+  the roughness of the interface, salt_ni, so calibrate it on the observed position of the tip.
+- Not applicable to estuaries where a strong tide mixes the layers (partially or well mixed).
 
 <a id="uc-barrage"></a>**Estuary barrages blocking the salt-water wedge, and salinization of nearby ground**
 - f_salt_surf = 1 and f_salt_gw = 1. The barrage is a step in the terrain (crest above high tide = the normal state with the

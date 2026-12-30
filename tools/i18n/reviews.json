@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "0952384910c5b2dd71e5f29c6829445f2c0a8b01597af75f2db0c534e2bfcb49",
-      "target_sha256": "850762742d2538e9b2b04ae873913b76f850efa19db48d9b12e1d142d02fb56c",
+      "source_sha256": "882b8c0c90d6e7ec0c02bbf29fb1d6a754c430291e812479c20f029ccc900c05",
+      "target_sha256": "0092aba0f2313f02edd0f3a49add23b08c88395018fb8af17da843a307ad16e0",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "TRADEMARKS.md",
@@ -122,11 +122,11 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "8a4adc6fc7e899a2a2c8d503e0e94994560ca4be9729d7ae79dba882c0f98ad0",
-      "target_sha256": "ba9ee38b2e79b36e8a80f3ad13254e0e22ee47f16d786dd6bce4190c109f6082",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "a647b23aa62cd599a2e2f61699a9446e28eb5e8e63784399a27c4c97491b9d93",
+      "target_sha256": "7d01dbcc4fe66fad155d5dcfd9e130dbceb798e80f1babcbdc55492b8cd87d2d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/reading.md",
@@ -149,11 +149,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "9e498d6761a03d2ae77c94832fc9ad7f89d8f4fce6ad58775ecb51b196399f35",
-      "target_sha256": "84e6588cf439a201714708702f66626b511cb07718a073825ea2404565351711",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "f9eaa58f1517617bf761afec314a6c55794c33ceb5920a713b043a89b19148ee",
+      "target_sha256": "1556a222eff701358f51564103a9cbedad3623b5327940c7f9a48dd5c5914702",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -464,20 +464,20 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "440cfb74e5394417f1f741c69a7c3d7a2834021092861390ba6fed27a2d5e223",
-      "target_sha256": "a7b1031aca5df15d5a094379c5c3ae34db352225ab693fcaac2feff40308c17b",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "aa02ca5e63a638d1ddcc88bab1a299c861411712200a5841d846ce0ec524e7ae",
+      "target_sha256": "e1213b9703300f0c4c4e94ab61de677806bb6504a328eb2f6351f34ca36c0618",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/nest_models.md",
       "target": "docs/en/users_guide/nest_models.md",
-      "source_sha256": "abcad87c394d3557398100676d38e1174a0027481f349095e1223856a4cb0bdc",
-      "target_sha256": "82afac683e37bc8a3341f1fb60f24ccf9905737dcac7a2c86c0883d96d4d9afe",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "999d773037506564120ba4c24ca6107de32567f82ec638187cb05c1dcc71617d",
+      "target_sha256": "2fd6f25d9c45eff0afa1eca885de86b6b0760354ea0382f3698607530c3a60a8",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/nonhydrostatic.md",
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "34b19121819aaaabc506826cbb5078fa79e36918cb14e393bcd07087904b8e8d",
-      "target_sha256": "23e5ec0a8bcbcc4a595348f9306c440db004004b905207a1946b5e0d1dcf3855",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "62737c3a9914585d5857e2c0b21778d80bd8e1a86bbd48025d2ed89255b2b29c",
+      "target_sha256": "55560e2740be19376dd89aa4d9ae6390edf5f0a4086b13d7a97f1184819d6d1a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -563,20 +563,20 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "93ac9c2e8d59b0099e7d7e4183a67742d6a3bcb56ea0817a7ea9c587ab3d1e92",
-      "target_sha256": "851e8092523e73c3ae3495624c6868628a2f66cb7c302a1ec81b3b40154585f8",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "1bacfe9580f567a226b772269d91844aaca74901676e12cd1d638537d0115add",
+      "target_sha256": "4baa07294c0c428c2a881f4ee6683f739ea1d504bc568fef5dabf23d3db48707",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "1860f07f8c143ef0424639fd9b238830c95fbef41fc295b7e96be83e6cc03a5e",
-      "target_sha256": "d404c011ca6575982adc07d67b95f1f83573f61fed1bac7b43a4178bca55cef2",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "0ac5f8a127f28367d9d77cb303469a3fbc03b3e4f0eb16c4c716c2eb5bba90ff",
+      "target_sha256": "37c8d1d45e3f5a8710b65412568191d122f18d8c61bab2f7b4f483fd84ca27b7",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -671,11 +671,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0d0bebf10dff6a712bf23fc8d0b387a45e0ea6bc55721a30191cbd9f6776654f",
-      "target_sha256": "9da560343dcea90e6e661d1919afb6fd50c6f9786f1780ddd4d5617494021563",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "d9b30b6a94e134873387cd196cf39dd24ae0de680a2e1c197ef29721174fa64f",
+      "target_sha256": "a5c0c4dc8050728eab5d99d9dc8d99a9f331a8a22f07c91bd41bf587f2f3d51f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -752,11 +752,11 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "78506f401b54bb7da61e913fc29e24190620cb1cd83d3cadb88c1ad37d1dd638",
-      "target_sha256": "5c05b8d234da57ee001aeda2e90481c9e5183be51807c34887a8f566d1a47da7",
-      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
+      "source_sha256": "3a1d3c7884ce3b0f697b4d346f66c8d36cabcd6b03de4b89127d04166c89fc61",
+      "target_sha256": "9fd02766f8e63b80f3e5b1af87a6ba8f7b6c6c363b6c736915678ee408520352",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/windows.md",
@@ -932,11 +932,11 @@
     {
       "source": "examples/List_samples/list_salt.txt",
       "target": "examples/List_samples/en/list_salt.txt",
-      "source_sha256": "df7d72bff34b3355f884135a97b24c0e53a67ee616e9b9255fd27b52299ae2e5",
-      "target_sha256": "fc1a23da4af64c13188ec9eedaa59a3d459e74c30b8f7822137231e82bb49ee4",
-      "reviewer": "Claude (AI assistant); compared the changed part: the comment of f_salt_sill on thin walls",
+      "source_sha256": "ba7f766e65ce8a980deb5517981ad18bab879610f1b2a1c6de1c8d09329927c5",
+      "target_sha256": "60e95a2158a02501a426a0d8ba7cabd78e5ef7a97993e1725219cfb87f1341a6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/List_samples/list_seawall.txt",
@@ -7754,11 +7754,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f4c01ed2104d97011567f8517d7e2dc6a2644e53223fcd91633fd9a419bfebf1",
-      "target_sha256": "28c64d3ee90149e4c800b3fb07e8dac494154758328bd7876e499e861cb2c59a",
-      "reviewer": "Claude (Claude Code session; merge of main into the work branch: rows and sentences changed on either side compared with the source)",
+      "source_sha256": "d8f76cc14a37980d358981269986743497a9a1629102f92ea7be225dfdf0bfc8",
+      "target_sha256": "9fba8aed8c792ff5b29ae3c46c757e47b28b8db3a930936a2f704a5f69d8d3d6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/avalanche/README.md",
@@ -10301,11 +10301,11 @@
     {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
-      "source_sha256": "e4f33d57fb292cc5734e3a542bbaa7796636add7b463bf710ffeece2b86abedb",
-      "target_sha256": "6021e85a37c0034adb354bfd50ebc66d446c106cc4253acfbfc5a999de612bf2",
+      "source_sha256": "15c99410bd46c47a1abe913e2e562c77723dbe0a4722f009f24b6453b074bf3d",
+      "target_sha256": "fb5ff70ee3e843043a4b7f3c7ce6403869b2d988a920684ad0b99f7dd401679e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/nest_identity/figs/result.webp",
@@ -11084,29 +11084,29 @@
     {
       "source": "test/salt/README.md",
       "target": "test/salt/en/README.md",
-      "source_sha256": "eb6620a6e26cae040eed97d59dba402f52840344b5c85d8cc5dafa56bf7ce90a",
-      "target_sha256": "ae8ec884c63b279712f61a5b52a5f75fc3357eb57989f2022d75f9034aa3e941",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "d617df5604818c86b8d72223ee4de38d0910a1d4118fcda3bd4acbb29e9f2df8",
+      "target_sha256": "1fbc5240781a3703eeb37f2534d1a4c8b62a19ca5e21b21634ffbcd77ddd7df8",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/salt/figs/salt.webp",
       "target": "test/salt/en/figs/salt.webp",
-      "source_sha256": "9ae4d5ba9c15e5aa0206f5555b73432ba56652bdcbd10e0a69a5f81d4a1649a0",
-      "target_sha256": "1db51773f49d3e2fd908e94066583b2f49ad361117260959c3e3456f5dd0e242",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "cf75fffcbf920ba728333c7f6ce56516f38fe50a49f3f86bf78f07368774955a",
+      "target_sha256": "d6e9a86784010c037c53ade32b8c47ad20985edf8e21b4efcf8deb7631e7374e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/salt/figs/salt_exch.webp",
       "target": "test/salt/en/figs/salt_exch.webp",
-      "source_sha256": "6d90528c5579754bf66e269585439653e120cfc5dd8cfc58a287ed34501c79ea",
-      "target_sha256": "dbbeb2310dbf270290dee26864402b4738059e8ad1a8d7b66dd099c89f896851",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "a9fbf41b9acaaf8ae3caeb32f61695c3a237e3b160b3f5b12eed0adf1cc73fd3",
+      "target_sha256": "a2cc091cfa4ddde68b1a289a0343964a82dd2cfeebb04fe2c2dc4a1377482a6d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/salt/figs/setup.webp",
@@ -11120,29 +11120,29 @@
     {
       "source": "test/saltledger/README.md",
       "target": "test/saltledger/en/README.md",
-      "source_sha256": "27dbf0055cfc52d3bd4a1917c067cc88f9cad5d72e6156ed0d173c9c2fbfb1cb",
-      "target_sha256": "ade10d298aedf703b95b6e1b6f848b8257497c948e00b3e302655c5068d120ea",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "631b336cb3be78effe24ab1d4ffa52c71bd746b65893ea6a028a6bfc98fe1c5e",
+      "target_sha256": "722ef2aeaeefa4980ea323734b8ad58d0186edc7d6b13b451b1369b99692c055",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/saltledger/figs/result.webp",
       "target": "test/saltledger/en/figs/result.webp",
-      "source_sha256": "c94bd74c1d0df0d5bb1ce0bb370bf7f86bfb763a6ed886def8c487925d4af4e9",
-      "target_sha256": "d39236726d27d5c4d010ffe9bfc12066b62f0b0d121c24bfba0c7d5e60ce5c27",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "ae5fa373c59c6b7945aafdf86844fff323d56bfa815e2cbd61661d0cf75e8fab",
+      "target_sha256": "4cb147f84360fbebef267a0584c677d3f647a89a0cd999a39275d2b70ac42418",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/saltledger/figs/result_exch.webp",
       "target": "test/saltledger/en/figs/result_exch.webp",
-      "source_sha256": "578bdc56029962b33262091b079b774ea7577f3eaac0f17253e31aab2415ff6b",
-      "target_sha256": "9d2c22417c5167d503ef3bdc054641716e223fae63dfcf60a95807355f12e682",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "354fc9289bc9f2412f72511df90091de2c29b9356d192df2ad63a91e570a3881",
+      "target_sha256": "e6c7decc5c89659ca46bed9a7ed90109b5d3cde69faec02ba8e33689a2c56a3f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/saltledger/figs/setup.webp",
@@ -11152,6 +11152,33 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/saltwedge/README.md",
+      "target": "test/saltwedge/en/README.md",
+      "source_sha256": "00b5a6858650771ad64bb2db2bbd9ac27cac97f2a0e16311fc8043513f5b2465",
+      "target_sha256": "3204e7e08389a4a08171afc4e441fc24f35cd2646ce636c2f1a7a53ae2058f2f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts line by line)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "test/saltwedge/figs/saltwedge.svg",
+      "target": "test/saltwedge/en/figs/saltwedge.svg",
+      "source_sha256": "a7e058c2334c2d7f86d5a6dcd5b319311dc9592645a9e6debb9d664cf6f3d055",
+      "target_sha256": "a39afae3fce7959b9f77d11a7dff43148e21953926ecc62d30b0574b7377ef64",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts line by line)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "test/saltwedge/figs/setup.svg",
+      "target": "test/saltwedge/en/figs/setup.svg",
+      "source_sha256": "1fd9dda96a5460f00bb093e28e485800a1ab73ad658540cb06407b428f832a29",
+      "target_sha256": "051f087e3c815c7a5f3bb08721d4d378109669e96e4774bf5adccfeb11418ef3",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts line by line)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/scalarflux/README.md",

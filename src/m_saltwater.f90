@@ -21,7 +21,7 @@ module m_saltwater
   !   なり 2 zone の式に厳密一致)。地表は SWE が合計を動かし、塩水層は
   !     (c) swflow_enc のスカラー移流フック(分担率 α)による輸送
   !     (d) 底層の塩水の流れ(駆動水頭 Φs = η + εζ)。形は f_salt_current で選ぶ:
-  !         1 = 塩水層と淡水層の入れ替わりの流れ(局所慣性形。合成フルード数 G² <= 1 の上限を
+  !         1(既定)= 塩水層と淡水層の入れ替わりの流れ(局所慣性形。合成フルード数 G² <= 1 の上限を
   !             必ず掛ける。海域マスクとの辺でも流れる。surf_exchange。§263)。辺の流量を状態に
   !             持つので、方針 5(水平方向は SWE + 1 方程式の拡散まで)の例外にあたり、
   !             docs/policy.md の条件の内側で使う
@@ -274,7 +274,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   salt_rhof = 1000.0
   salt_rhos = 1025.0
   salt_alpha = 1.0
-  salt_ni = 0.025
+  salt_ni = 0.010           ! 底を這う塩水の、界面の Manning 粗度(5 つの河口・水路の、止まったくさびの長さの
+                            ! 観測に合わせた値。§263.8)
   salt_hss0 = 0.0
   fn_salt_hss0 = ""
   salt_hgs0 = 0.0
@@ -289,8 +290,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
                             ! 1 = 底層から先に、2 = 混合比で。§146)
   f_salt_sill = 0           ! 地下の塩水 zone の、帯水層の底の段の敷居(0 = なし、1 = 高い方の底より
                             ! 下の塩水を辺に通さない。§154)
-  f_salt_current = 0        ! 地表の底層の塩水の流れの形(0 = 拡散型、1 = 慣性と合成フルード数の上限を持ち、
-                            ! 海域マスクとの辺でも流れる形。§263)
+  f_salt_current = 1        ! 地表の底層の塩水の流れの形(1 = 慣性と合成フルード数の上限を持ち、海域マスクとの
+                            ! 辺でも流れる形、0 = 以前の拡散型。§263)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
   open(newunit=un, file=trim(p%fn_salt), status='old', action='read', iostat=ios)

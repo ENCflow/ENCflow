@@ -7,10 +7,11 @@
 This page explains how the [fresh and salt water chapter](salt.md) (fn_salt) approximates the relation between
 seawater and fresh water. It first covers what does not depend on the method of computation, the sharp interface and
 the Ghyben–Herzberg relation (§1) and the tidal response of coastal aquifers (§2), then the devices used to represent
-them on ENCflow's plane 2D, single-layer grid (§3–§10), the usage that follows from them (§11) and the limits (§12). The
+them on ENCflow's plane 2D, single-layer grid (§3–§10; the theory of salt wedges in river mouths is at the beginning of
+§4), the usage that follows from them (§11) and the limits (§12). The
 settings and how to read the outputs are on the chapter page. The implementation is in `src/m_saltwater.f90` (the
 subsurface lateral flow is shared with `src/m_gwflow_lateral.f90`); the history of the design and of its verification
-is in developer.md §47, §146, §149, §151, §154 and §196 (in Japanese).
+is in developer.md §47, §146, §149, §151, §154, §196 and §263 (in Japanese).
 
 **Key points**
 
@@ -23,18 +24,21 @@ is in developer.md §47, §146, §149, §151, §154 and §196 (in Japanese).
   phase that lags in proportion to distance (the solution of Jacob and Ferris). The decay and the lag are set by the
   same coefficient, so the diffusivity of the aquifer can be back-calculated from the amplitude ratio and the time lag
   at an observation well (the tidal method).
+- In a river mouth with a weak tide, salt water dives under the fresh water and stops where it balances the river flow (a
+  salt wedge). The thickness of the fresh water left at the mouth depends on the discharge alone; the length of the wedge
+  depends on the discharge and the friction at the interface.
 - ENCflow keeps the surface water depth and the subsurface storage as fresh + salt totals and tracks the thickness of
   the salt water at their bottom. The subsurface total flow is the lateral flow of the groundwater chapter itself, with
   only the buoyancy term of the salt water added. The surface salt layer moves by being carried by the flow and by
-  creeping along the bottom, and the surface–subsurface exchange and the transfer by structures split fresh and salt
-  water by rules (own simplification).
+  creeping along the bottom, and the latter is capped at the limit of a two-layer flow. The surface–subsurface exchange
+  and the transfer by structures split fresh and salt water by rules (own simplification).
 - Rules of thumb: resolve the radius of a freshwater lens with 10 cells or more, and spin up until the salt-water
   volume settles. Show salinization right below a river bed as a range with 1 and 2 of `f_salt_exch`, and calibrate a
   salt wedge in an estuary with `salt_ni` and `salt_alpha` on observations. The effective coast for the tide is the
   centre of the sea cell.
 - Limits: the interface is always sharp, and vertical flow, mixing of the layers and salinity are not represented. A
-  freshwater lens has an error of a few percent roughly proportional to the cell size, and sea cells stay entirely salt.
-  A cutoff wall is represented by a step in the base without leakage, or by the resistance of a thin wall.
+  freshwater lens has an error of a few percent roughly proportional to the cell size, and a salt wedge comes out about
+  1.5 cells too long. A cutoff wall is represented by a step in the base without leakage, or by the resistance of a thin wall.
 
 **Contents**
 
@@ -203,6 +207,56 @@ represented; [§12](#12-accuracy-and-limits)). To follow the salinity itself, us
 
 ## 4. Surface salt layer: carried by the flow and creeping along the bottom
 
+### A salt wedge in balance with the river flow
+
+![Salt wedge in a river mouth](../../figs/salt_wedge_en.svg)
+
+In a river mouth with a weak tide, seawater dives under the fresh water of the river and stops where it balances the
+river flow (a salt wedge). Take a river with a uniform depth $`H`$ and a flat bed, in which fresh water flows to the sea
+with the discharge $`q`$ per unit width over salt water at rest. The fresh water is $`h_1`$ thick and the salt water
+$`h_2`$ ($`h_1 + h_2 = H`$), and $`g' = \varepsilon g`$ (0.245 m/s² for seawater and fresh water).
+
+**Thickness of the fresh water left at the mouth.** In a two-layer flow, the limit at which waves on the interface can no
+longer travel upstream is set by the composite Froude number $`G`$[^armi86] ($`u_1`$ and $`u_2`$ are the velocities of the
+fresh and the salt water).
+
+```math
+G^2 = \frac{u_1^2}{g'h_1} + \frac{u_2^2}{g'h_2} = 1
+```
+
+The flow passes this limit at the mouth, where the river opens to the sea[^geyer11]. With the salt water at rest
+($`u_2 = 0`$, $`u_1 = q/h_1`$), the thickness of the fresh water left at the mouth depends on the discharge alone.
+
+```math
+h_{1c} = \left(\frac{q^2}{g'}\right)^{1/3}
+```
+
+The thickness of the fresh water offshore has no influence upstream of the mouth. When $`h_{1c}`$ exceeds the depth
+($`q > H\sqrt{g'H}`$), the salt water cannot enter the river.
+
+**Length of the wedge.** Inside the wedge, the slope of the interface, which pushes the salt water upstream, balances the
+friction at the interface and the slope of the water surface. With the friction at the interface given by a friction
+coefficient $`C_i`$, the length $`L`$ in a channel of width $`b`$ and depth $`H`$ carrying the discharge $`Q`$ can be
+estimated from the following equation[^schijf53].
+
+```math
+L = \frac{H}{20\,C_i}\left(F_i^{-2} - 10 + 15\,F_i^{2/3} - 6\,F_i^{4/3}\right),\qquad F_i = \frac{Q}{b\,H\sqrt{g'H}}
+```
+
+$`C_i`$ is of the order of 10⁻⁴–10⁻³ ((1–5)×10⁻⁴ in an analysis of a strongly stratified estuary[^geyer11]). The length
+varies strongly with the discharge. In a river 4 m deep and 120 m wide with $`C_i`$ = 10⁻³ it is 3.4 km at 100 m³/s and
+0.44 km at 200 m³/s (an estimate). Where the bed rises above the sea level, the wedge stops before that point.
+
+**Speed at which salt water dives under fresh water.** When a gate between salt water and fresh water is removed, the salt
+water advances along the bed and the fresh water along the surface, in opposite directions. Each layer is about half the
+depth thick, and in an ideal flow that loses no energy the front moves at $`0.5\sqrt{g'H}`$ (0.49 m/s in 4 m of
+water)[^benjamin68]. Experiments give values a few percent lower[^shin04].
+
+All of this assumes that fresh and salt water do not mix. In river mouths with a strong tide the interface breaks up, the
+layers mix, and the wedge does not keep its shape.
+
+### The surface salt layer in ENCflow
+
 ![The three rules of the surface salt layer](../../figs/salt_surface_en.svg)
 
 The momentum equations of the shallow-water flow are not changed. The salt layer $`h_{ss}`$ moves in the following
@@ -218,34 +272,99 @@ two ways.
   is entirely salt is also salt only in the fraction $`\alpha`$, so the remaining salt layer exceeds the depth and the
   excess disappears in the consistency clamp
   ([§10](#10-keeping-the-salt-water-volume-and-the-part-that-disappears)).
-- **Creeping along the bottom (bottom gravity current)**: even with a flat water surface, a tilted interface makes the
-  salt water creep toward the lower side. The driving head is $`\Phi_s = (z + h) + \varepsilon\,(z + h_{ss})`$, and
-  the discharge is of the Manning type with the interfacial roughness `salt_ni`,
-  $`q = (1/n_i)\,h_{se}^{5/3}\sqrt{|\Delta\Phi_s|/\Delta r}`$ (linearised where $`|\Delta\Phi_s|`$ is smaller than
-  `salt_eps_h`). Being a single equation of the diffusion type, it is advanced with a time step refined by adaptive
-  subcycling (capped at `salt_nsubmax`).
+- **Creeping along the bottom (bottom gravity current)**: a tilted interface makes the salt water creep toward the lower
+  side, and the same amount of fresh water returns the other way. The depth does not change. The driving head is
+  $`\Phi_s = (z + h) + \varepsilon\,(z + h_{ss})`$.
+
+**Equation of the flow along the bottom.** By default (`f_salt_current = 1`), each edge remembers the discharge $`q_x`$ per
+unit width in the direction in which the salt water moves, and advances it with the following equation ($`h_1`$ and
+$`h_2`$ are the thicknesses of fresh and salt water at the edge, $`H = h_1 + h_2`$, $`r`$ the distance along the edge and
+$`n_i`$ the roughness of the interface, `salt_ni`).
+
+```math
+\frac{\partial q_x}{\partial t} = -\,g\,h_2\,\frac{h_1}{H}\,\frac{\partial \Phi_s}{\partial r}
+\;-\; g\,\frac{h_1}{H}\,\frac{n_i^2\,|q_x|\,q_x}{h_2^{7/3}}
+```
+
+The first term on the right is the driving force and the second the friction at the interface, of the Manning type.
+$`h_1/H`$ expresses that the fresh layer is accelerated the other way as well. It applies the local inertial
+approximation of the shallow-water flow[^bates10] to the exchange flow of two layers; the combination is our own
+(developer.md §263, in Japanese).
+
+**Cap on the discharge.** The velocities of the layers follow from the depth-averaged velocity $`U`$ and $`q_x`$ as
+$`u_1 = U - q_x/h_1`$ and $`u_2 = U + q_x/h_2`$. A $`q_x`$ beyond $`G^2 \le 1`$ is held at the limit. This cap sets the
+thickness of the fresh water left at the mouth, so the thickness of the fresh water offshore does not have to be given.
+Internal bores and breaking are not solved.
+
+**Damping of waves on the interface.** When salt water suddenly starts to move in still water, waves that go up and down
+from cell to cell remain on the interface behind the advancing front (the local inertial approximation is known to become
+unstable easily where the friction is low[^almeida12]). To damp them, a term proportional to the rate at which the salt
+layer thickens is added to the $`\Phi_s`$ of the driving force ($`\Delta r`$ is the distance to the centre of the
+neighbouring cell).
+
+```math
+0.1\,\frac{\Delta r}{c}\,\varepsilon\,\frac{\partial h_{ss}}{\partial t},\qquad c = \tfrac{1}{2}\sqrt{g'H}
+```
+
+It becomes 0 once the thickness of the salt water stops changing, so the length and the shape of an arrested wedge are not
+affected. The coefficient 0.1 was chosen by trial runs and cannot be changed in the settings (our own;
+developer.md §263, in Japanese).
+
+**Difference from the theory.** From the condition that the salt water stands still ($`U h_2 + q_x = 0`$), the shape of the
+wedge in a river with a flat bed follows from the equation below ($`n`$ is the roughness of the bed; `salt_alpha` = 1). The
+length of the wedge is the distance obtained by integrating from $`h_2 = H - h_{1c}`$ at the mouth to 0.
+
+```math
+\varepsilon\,\frac{dh_2}{dx} = \left(\frac{q}{H}\right)^2\left[\frac{n_i^2}{h_2^{4/3}} + \frac{n^2}{H^{4/3}}\right]
+```
+
+Expressed as $`C_i`$, the friction at the interface is $`C_i = g\,n_i^2/h_2^{1/3}`$, and `salt_ni` = 0.01 corresponds to
+6×10⁻⁴ for 4 m of salt water. In the computations, the thickness of the fresh water at the mouth agrees with $`h_{1c}`$
+within 1 %, and the tip of the wedge lies about 1.5 cells upstream of this equation. The front of salt water released
+from a gate moves at $`0.40\sqrt{g'H}`$, 80 % of the ideal flow ([test/saltwedge](../../../test/saltwedge/en/README.md)).
+
+**Boundary with the sea.** The same flow acts on the edges with sea cells (the sea mask). A sea cell is taken as water that
+is entirely salt down to the ground of the neighbouring land cell, because the depth of the water column of a sea cell
+(`hsea0` of the tide) is an apparent value, not the depth of the sea bed.
 
 **Sill.** Only the salt water above the sill — the higher of the two ground elevations, or the crest of a levee or
 seawall virtual wall if there is one — crosses an edge by the gravity current. Even with salt water and fresh water on
 the two sides of a wall, the salt water does not cross while the interface is below the crest. The lowering of the
 crest over time by a breach is not followed by the gravity current (the salt water carried by the water through the
-breach passes by advection). The gravity current acts only between land cells, not toward sea cells (the sea mask).
-Salt water creeping along the bottom outside a river mouth appears only when the sea beyond the mouth is computed and
-its salt water is given as an initial value (fn_salt_hss0). Salt water enters that sea from offshore only while the
-depth-averaged flow is landward (for the effect on the length of the wedge, see [§11](#11-using-encflow)).
+breach passes by advection).
 
-**Caps on the receiving and sending sides.** A receiving cell takes salt water only up to its free capacity (depth − salt layer).
-The cap is counted on the total entering from several directions at once, so even when water that is entirely salt
-flows (storm-surge and tsunami inundation), the salt layer does not exceed the depth. In cells with a building
-porosity (fn_gv) and with a subgrid channel width (fn_width), the passage ratio of the edges and the width cap are
-counted in the same way as for the water. The limit by the stock of the sending cell is per edge, so when one cell
-sends to several edges at once the total can exceed its stock and the salt layer can become slightly negative (a
-negative value is not corrected by the consistency clamp and enters the volume of the ledger as it is; the outputs of
-the tests and examples checked contain no negative values; [handoff 00aq](../../handoff/00aq.md)).
+**Passage width.** The flow is divided over the edges in eight directions, and the passage width of an edge blocked by a
+bank, or by a sill higher than the salt surface, is returned to the neighbouring edges. The widths between the two banks
+add up to the width of the river for a river along the grid axes and for one at 45 degrees. For other directions they are
+a little smaller: at 15–35 degrees, 0.84–0.85 of the width for a river one cell wide, 0.94–0.96 for three cells and
+0.98–0.99 for ten.
 
-**Limits.** The inertia of internal waves and the mixing at the boundary of the layers (generation of brackish water)
-are not represented. The position of the tip of a salt wedge moves with `salt_ni` and `salt_alpha`, so applying the
-model to a real river needs calibration against observations.
+**Caps on the receiving and sending sides.** A receiving cell takes salt water only up to its free capacity (depth − salt
+layer), and a sending cell gives no more salt water than it holds. Both are counted on the total over all directions at
+once, so the salt layer stays between 0 and the depth even when water that is entirely salt flows (storm-surge and tsunami
+inundation). In cells with a building porosity (fn_gv) and with a subgrid channel width (fn_width), the passage ratio of
+the edges and the width cap are counted in the same way as for the water.
+
+**Channels with a cross-section shape.** In cells with a cross-section shape σ ([channel models](channel_models.md) §3) the
+thickness of the salt layer (the output `Hss` and the initial value `salt_hss0`) is the volume of the salt water divided by
+the plan area of the channel (the rectangular-equivalent thickness). The salt water fills the section from its lowest,
+narrow part, so the interface lies higher than this thickness. The bottom current uses the height of the interface for the
+head and the sill, and the cross-sectional area of the layers for the discharge and its cap (the area at an edge is the
+mean of the two cells, as in the shallow-water flow). In trial runs of a river one cell wide with a triangular section, in
+flows not strong enough to push the salt water out, the height of the salt water at the mouth agrees with the theory within
+2 %, and the length of the wedge approaches the theory as the grid is refined.
+
+**The form without inertia (`f_salt_current = 0`).** A single equation of the diffusion type with the discharge
+$`q_x = (1/n_i)\,h_{se}^{5/3}\sqrt{|\Delta\Phi_s|/\Delta r}`$ ($`h_{se}`$ is the thickness of the salt water above the
+sill; linearised where $`|\Delta\Phi_s|`$ is smaller than `salt_eps_h`, with the time step split into up to
+`salt_nsubmax` parts). It does not act toward sea cells and has no cap on the discharge, so it cannot represent a salt
+wedge in a river mouth (without a tide, no salt water enters the river). Use it to reproduce earlier results. Its limit on
+the sending side is per edge, so when one cell sends to several edges at once the salt layer can become slightly negative
+([handoff 00aq](../../handoff/00aq.md)).
+
+**Limits.** Internal bores and breaking, and the mixing at the boundary of the layers (generation of brackish water) are
+not represented. The length of a salt wedge depends on `salt_ni` and `salt_alpha`, so applying the model to a real river
+needs calibration against observations.
 
 ## 5. Subsurface salt zone: the total flow and the buoyancy term
 
@@ -455,9 +574,9 @@ capture band of a dam or lake goes to `lost_surf_m3`.
 
 ## 10. Keeping the salt-water volume, and the part that disappears
 
-The salt-water volume is conserved by each of advection, the gravity current, the subsurface lateral flow, the sea
+The salt-water volume is conserved by each of advection, the flow along the bottom, the subsurface lateral flow, the sea
 boundary, the exchange split and the transfer by structures (within relative 1e-13 in the closed-domain checks,
-schematic experiments C1 and C4 of [test/salt](../../../test/salt/en/README.md); the relative 3.0e-6 and 2.4e-5 lost in
+schematic experiments C1 and C4 of [test/salt](../../../test/salt/en/README.md); the relative 1.3e-5 and 2.4e-7 lost in
 C2 and C3 are the consistency clamp described below and match `lost_surf_m3` of the ledger to the digits of the CSV).
 Still, the salt water is part of the total, so when
 the total falls below the salt layer, the salt water has to be reduced (the **consistency clamp**; $`h_{ss} \le h`$,
@@ -504,33 +623,27 @@ restarted from a saved state with a changed sea mask, so run it from the beginni
 low side. For runs in which salinization right below the river bed matters, run both 1 and 2 and show the result as a
 range (example [estuary_barrage](../../../examples/estuary_barrage/en/README.md)).
 
-**Salt wedges in estuaries.** The position of the tip of the wedge moves with the interfacial roughness `salt_ni` and
-with the share carried by the flow, `salt_alpha`
-([§4](#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)). No check compares the position with
-an analytic solution, so calibrate it on observed positions of the salt wedge. The gravity current does not act toward
-sea cells, so to represent salt water creeping along the bottom outside a river mouth, compute the sea beyond the mouth
-and give its salt water as an initial value (fn_salt_hss0).
+**Salt wedges in river mouths.** The length of a wedge varies strongly with the discharge of the river, so first estimate it
+with the formula of [§4](#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom) and then choose the
+extent of the computation and the grid.
 
-In a channel of uniform width and depth with a weak tide, the length $`L`$ of a wedge held in balance by the river flow
-can be estimated from the following equation[^schijf53].
-
-```math
-L = \frac{h}{20\,C_i}\left(F_i^{-2} - 10 + 15\,F_i^{2/3} - 6\,F_i^{4/3}\right),\qquad F_i = \frac{Q}{b\,h\sqrt{\varepsilon g h}}
-```
-
-$`h`$ is the depth, $`b`$ the width of the river, $`Q`$ its discharge and $`C_i`$ the friction coefficient of the
-interface (of the order of 10⁻⁴–10⁻³). The wedge does not go beyond the point where the bed rises above the sea level.
-
-**The offshore boundary and the length of the wedge.** The computed wedge can be shorter than this estimate. In a real
-estuary, salt water comes in along the bottom in place of the water that leaves offshore in the upper layer. At the
-boundary with the sea mask this flow does not act, and salt water enters only while the depth-averaged flow is landward,
-so the computed sea is gradually diluted by the river water. In the example
-[estuary_barrage](../../../examples/estuary_barrage/en/README.md) (which computes 500 m of sea outside the mouth), the
-share of salt water in the computed sea falls to 50–60 %, and the wedge goes no farther than 1.0–1.8 km from the
-mouth. The estimated length is tens of kilometres even with $`C_i`$ = 10⁻³. In a trial with the gravity current also
-acting toward the sea mask (a modified program), the wedge reaches the upstream end of the 3 km river. With the sea mask
-placed directly outside the mouth, the wedge becomes shorter still (its tip stays 0–1.2 km from the mouth). Include the
-sea outside the mouth in the computation, and check with runs that move the sea mask how far the tip moves.
+- **Extent of the computation**: include the river farther upstream than the estimated length. If it is included up to
+  where the bed rises above the sea level, the wedge stops before that point. When salt water has reached the cells at the
+  upstream end where the discharge is given, the length of the wedge is set by the extent of the computation.
+- **Position of the sea mask**: whether the mask starts at the mouth or the sea outside the mouth is computed and the mask
+  lies beyond it, the length of the wedge hardly changes (2.5 % with the mask 480 m offshore in
+  [test/saltwedge](../../../test/saltwedge/en/README.md)), because the thickness of the fresh water left at the mouth is
+  set by the limit of the flow there. With the mask offshore, the fresh water in the cell at the mouth comes out about 6 %
+  thinner.
+- **Cell size**: the tip comes out about 1.5 cells too far upstream, so to represent the length of a wedge within 10 %,
+  resolve it with 15 cells or more. One cell across the river is possible, but in a river oblique to the grid three or more
+  are a good guide (passage width; §4).
+- **Calibration**: when the position of the tip has been observed, match it with `salt_ni`. Compared with 14 observations
+  at five river mouths and channels, `salt_ni` = 0.009 deviates by a factor of 1.6, and the value that fits single rivers
+  was 0.005–0.015 (a trial with flat beds and no tide; developer.md §263, in Japanese). How much the length changes with
+  `salt_ni` can be tried first in a small channel such as [test/saltwedge](../../../test/saltwedge/en/README.md).
+- **Tide**: the tip of a wedge moves by kilometres with the tide. Compare the positions at high and at low water
+  separately.
 
 **Passing the tide into groundwater.** The tide enters the aquifer only through the subsurface sea boundary, so the
 subsurface salt zone (f_salt_gw = 1) is needed. When comparing with the values of the tidal method
@@ -552,20 +665,21 @@ like) or through the advection of thin water
 |---|---|---|
 | sharp interface, immediate replacement | the transition zone (dispersion) and the fingering of heavy salt water are not represented | compare the interface with the middle of the transition zone. The volume of usable fresh water of low salinity comes out larger than in models that solve the mixing (about 6 times in analytic solutions of the same type; Tajima et al. 2022, cited by the example [freshlens_island](../../../examples/freshlens_island/en/README.md)). Salinization right below the river bed is on the high side ([§7](#7-exchange-between-the-surface-and-the-subsurface-f_salt_exch)) |
 | no vertical flow (Dupuit approximation) | the rise of the salt-water surface under a well (upconing) appears only as a change of thickness | coarse near wells and over distances comparable to the aquifer thickness. In a thick aquifer the lag of the tide can be overestimated ([§2](#2-tidal-response-of-coastal-aquifers)) |
-| no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented | match the position of the wedge by calibrating `salt_ni` and `salt_alpha` |
+| no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented. In estuaries with a strong tide (partially or well mixed), the shape of a wedge itself does not apply | match the length of the wedge by calibrating `salt_ni` and `salt_alpha` |
+| tip of a salt wedge | the thin tip spreads over the width of the cells and lies about 1.5 cells upstream of the theory. In a river at 45 degrees to the grid and 3 cells wide, a flow strong enough to push the salt water out (a depth-averaged velocity of 1.05 times $`\sqrt{g'H}`$) still leaves 0.47 m of salt water (a tenth of the depth) in the cell at the mouth (at most 0.02 m from 1.15 times on; none in a river along the grid, or at 45 degrees and one cell wide) | a wedge only a few cells long is coarse. Resolve a wedge with 15 cells or more ([§11](#11-using-encflow)) |
 | error from the grid | the gradient of the discharge potential of a freshwater lens has an error roughly proportional to the cell size. With the radius of a circular island resolved by 11 cells, the gradient is 2.75 % gentler than the exact solution (the curvature at the centre is smaller), and 5.76 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | the effective position of the staircase coastline lies slightly offshore of the nearest sea-cell centre (on the circular island, 1.023 with the radius to the centre of the outermost land cell taken as 1; the nearest sea-cell centre is at 1.004). The water table at the centre is therefore 1.1 % higher than the exact solution instead (2.6 % on the elliptical island). Allow for errors of a few percent in either direction ([test/freshlens](../../../test/freshlens/en/README.md)) |
-| sea cells are entirely salt | no upper layer of river water spreading offshore, and no flow of salt water creeping along the bottom toward sea cells ([§4](#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)) | the computed sea is diluted by the river water, and the salt wedge comes out on the short side. Check by moving the sea mask ([§11](#11-using-encflow)) |
+| sea cells are entirely salt | no upper layer of river water spreading offshore. A bay whose sea water is diluted as a whole (brackish) is not represented | the thickness of the fresh water left at the mouth follows from the discharge, so the length of a salt wedge is hardly affected ([§4](#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)). To look at the salt offshore, include the sea outside the mouth in the computation |
 | a cutoff wall is a cell with a raised base, or a thin wall | with a raised base, the leakage of the wall cannot be given and the thickness of the wall becomes the cell width. A wall that leaks is represented with the thin cutoff wall (f_gwwall) | with both, the resistance to flow over the crest depends on the grid size ([fresh/salt two-layer model](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill), [groundwater models](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1) §10) |
 | viscosity, concentration | the viscosity of seawater (about 1.075 times that of fresh water) and the concentration of salt by evaporation are not represented | follow the concentration with [water quality](wq.md) |
 | wells take fresh water first | wells pump fresh water first and have no screen depth | the time at which salt water starts to enter the well water does not come out ([handoff 00aq](../../handoff/00aq.md)) |
 | one rule for transfer by structures | `f_salt_struct` is common to all structures, and there is no type that draws from the top first (overflow weirs, skimmers) | for runs in which the intake height differs between structures, show a range with the two ends of the rule (1 and 2) |
 | tidal response | only an unconfined single-layer aquifer, with a vertical-cliff coast. The rise of the mean level due to a beach slope and the seepage face at low tide are not represented (when the assumptions of [§2](#2-tidal-response-of-coastal-aquifers) break down) | cannot be compared with the tidal response of confined aquifers or beach coasts ([test/gwtide](../../../test/gwtide/en/README.md)) |
-| forms without a check | no check compares the position of the salt wedge in an estuary, or the salt wedge of a coastal aquifer (Glover's solution), with an analytic solution. The ledger columns `in_edge_m3`, `out_edge_m3`, `out_stage_m3` and `out_sea_gw_m3` stay 0 in every configuration of the ledger check (test/saltledger), since no configuration passes those paths | calibrate the position of the wedge on observations. Read these ledger columns as values that no check has confirmed ([handoff 00c](../../handoff/00c.md), [00bf](../../handoff/00bf.md)) |
+| forms without a check | no check compares the salt wedge of a coastal aquifer with an analytic solution (Glover's solution). A salt wedge in a river mouth with a tide has not been compared with observed time series either. The ledger columns `in_edge_m3`, `out_edge_m3`, `out_stage_m3` and `out_sea_gw_m3` stay 0 in every configuration of the ledger check (test/saltledger), since no configuration passes those paths | read these ledger columns as values that no check has confirmed ([handoff 00c](../../handoff/00c.md), [00bf](../../handoff/00bf.md)) |
 
-In addition, in cells with a cross-section shape σ ([channel models](channel_models.md) §3), exchanges such as
-seepage distribute the salt layer as a rectangular-equivalent thickness, while the water level of the gravity current
-and the consistency clamp treat the salt layer as a height (left as our own simplification; the size of the mismatch
-has not been checked; [handoff 00aq](../../handoff/00aq.md)). If the sea mask is changed when restarting from a saved
+In addition, in cells with a cross-section shape σ ([channel models](channel_models.md) §3) the weight of the ponded salt
+layer ([§8](#8-the-weight-of-the-salt-layer-of-ponded-water)) takes the rectangular-equivalent thickness of the salt layer for its height and so comes
+out smaller than it should; the bottom current and the consistency clamp of the form without inertia
+(`f_salt_current = 0`) do the same ([handoff 00aq](../../handoff/00aq.md)). If the sea mask is changed when restarting from a saved
 state (turning land submerged by a sea-level rise into sea), the newly created sea cells do not get the water column
 of the tide, so run a calculation with a moving coastline from the beginning for each sea level
 ([handoff 00au](../../handoff/00au.md)).
@@ -579,6 +693,7 @@ Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-30 | the flow of the surface salt layer along the bottom was given inertia and a cap at the limit of a two-layer flow (`f_salt_current = 1`), and also acts toward sea cells. The default of the interface roughness `salt_ni` changed from 0.025 to 0.01 (§4) | runs using the surface salt layer. A salt wedge in a river mouth now reaches the length set by the discharge and the friction at the interface (before, no salt water at all entered a river without a tide, and with a tide the wedge was much too short). Salt water advancing in still water is slower (0.40 times $`\sqrt{g'H}`$ instead of 0.7–0.8 times). Runs in which seawater floods over the whole depth hardly change | `f_salt_current = 0` and `salt_ni = 0.025` | §263 |
 | 2026-12-21 | initial salt values for a layer that is not computed (`salt_hss0` and `fn_salt_hss0` with `f_salt_surf = 0`, `salt_hgs0` and `fn_salt_hgs0` with `f_salt_gw = 0`) stop the run at start-up | such runs stop. Before, underground the subsurface storage was increased by the salt water that is not computed, and at the surface that thickness stayed as an immobile salt layer in the output Hss and in `vol_surf_m3` of the ledger. Runs that give no such initial values are unchanged | | §196.1 |
 | 2026-12-21 | giving `fn_salt` on the legacy STG grid (`f_gridsystem = 1`) stops the run at start-up | such runs stop. Before, a run with the surface salt layer ended abnormally in the first step without saying why, and a run with the subsurface salt zone only ran without any check | | §7.6 |
 | 2026-12-01 | the weight of the salt layer of ponded water is added to the groundwater head (§8) | runs using both the surface and the subsurface salt layers. In the estuary barrage example, the inflow under the sea boundary became about 1/3, and the landward values changed by a few percent at most | | §151 |
@@ -606,5 +721,11 @@ The § numbers of the development record are sections of docs/developer.md.
 [^philip73]: Philip, J. R. (1973): Periodic nonlinear diffusion: an integral relation and its physical consequences. *Australian Journal of Physics*, 26(4), 513–520. (only the abstract has been checked; the text has not been checked)
 [^nielsen90]: Nielsen, P. (1990): Tidal dynamics of the water table in beaches. *Water Resources Research*, 26(9), 2127–2134. (only the bibliographic data have been checked; the text has not been checked)
 [^nielsen97]: Nielsen, P., Aseervatham, R., Fenton, J. D. and Perrochet, P. (1997): Groundwater waves in aquifers of intermediate depths. *Advances in Water Resources*, 20, 37–43. https://doi.org/10.1016/S0309-1708(96)00015-2
+[^armi86]: Armi, L. and Farmer, D. M. (1986): Maximal two-layer exchange through a contraction with barotropic net flow. *Journal of Fluid Mechanics*, 164, 27–51. https://doi.org/10.1017/S0022112086002458 (only the abstract has been checked)
+[^geyer11]: Geyer, W. R. and Ralston, D. K. (2011): The dynamics of strongly stratified estuaries. In *Treatise on Estuarine and Coastal Science*, 37–51. Academic Press. https://doi.org/10.1016/B978-0-12-374711-2.00206-0 (the critical condition at the mouth and the friction coefficient of the interface)
+[^benjamin68]: Benjamin, T. B. (1968): Gravity currents and related phenomena. *Journal of Fluid Mechanics*, 31(2), 209–248. https://doi.org/10.1017/S0022112068000133 (the text has not been checked; the speed of the front is taken from the description in [^shin04])
+[^shin04]: Shin, J. O., Dalziel, S. B. and Linden, P. F. (2004): Gravity currents produced by lock exchange. *Journal of Fluid Mechanics*, 521, 1–34. https://doi.org/10.1017/S002211200400165X (only the abstract has been checked)
+[^bates10]: Bates, P. D., Horritt, M. S. and Fewtrell, T. J. (2010): A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling. *Journal of Hydrology*, 387(1–2), 33–45. https://doi.org/10.1016/j.jhydrol.2010.03.027
+[^almeida12]: de Almeida, G. A. M., Bates, P., Freer, J. E. and Souvignet, M. (2012): Improving the stability of a simple formulation of the shallow water equations for 2-D flood modeling. *Water Resources Research*, 48(5), W05528. https://doi.org/10.1029/2011WR011570 (instability of the local inertial scheme where the friction is low, and modifications against it; the term used here has a different form. Only the abstract was checked)
 [^schijf53]: Schijf, J. B. and Schönfeld, J. C. (1953): Theoretical considerations on the motion of salt and fresh water. *Proceedings of the 5th IAHR Congress*, 321–333. (the text has not been checked; the equation is taken from Salt wedge estuaries in the Coastal Wiki, https://www.coastalwiki.org/wiki/Salt_wedge_estuaries, and agrees with a numerical integration of the underlying differential equation)
 [^sharqawy10]: Sharqawy, M. H., Lienhard V, J. H. and Zubair, S. M. (2010): Thermophysical properties of seawater: a review of existing correlations and data. *Desalination and Water Treatment*, 16, 354–380. (viscosity of seawater)

@@ -21,6 +21,8 @@
 (nest_fb = 0)/面積平均(1)/湿潤判定付き平均(2。既定)/2 + 保存修正(3)。
 時間比 r_t は任意の整数、任意の深さの多段。浮遊砂・水質・流木・瓦礫・塩水の
 水柱量と地下貯留(hg・hg2・hgc)は、親子の両方で有効なら自動的に交換されます。
+底を這う塩水の流れ(f_salt_current = 1)の流量も、nest_bc = 2・4 では親から帯へ
+渡ります。
 非静水圧(f_nonhydrostatic = 1)の子格子では、帯のセルが親の非静水圧ポテンシャル
 φ の既知セル(Dirichlet)になります(nest_nh。既定)。交換されるのは
 これらの量と φ だけです(nest_bc = 3 では追加の場は交換しません)。地形 z
@@ -42,7 +44,8 @@
 親の値を帯に与え、帯の内側は子の計算で進めます。`nest_nb=0` の自動設定は、
 移流スキーム1なら nb=2、2・3なら nb=3です(親と子で `f_opening_dynamic = 4`
 を使う計算では nb=4。流れが水質・浮遊砂などの物質を運ぶ計算では、それぞれ 1 広い。
-`f_scalar_flux = 0` なら広げない)。
+`f_scalar_flux = 0` なら広げない。底を這う塩水の流れ(`f_salt_current = 1`)を使う計算では、
+さらに 2 広い)。
 Flather方式の `nest_bc=3` は帯を持たず、`nest_nb` の指定を使いません。
 
 (b) 上段は、帯の子セル (1,4) の中心へ周囲の親セル中心から補間する例です。
@@ -225,7 +228,7 @@ object 部に `~grid<k>` を付けます(`surface_water~grid1__depth` = 格子 1
 
 ## 検証・例題
 
-- [test/nest_identity](../../test/nest_identity/): 比 1:1 の自己ネストの恒等テスト(帯の置換・双方向・Flather・非静水圧の各構成)。
+- [test/nest_identity](../../test/nest_identity/): 比 1:1 の自己ネストの恒等テスト(帯の置換・双方向・Flather・非静水圧・塩水層の各構成)。
 - [test/bmi_nest](../../test/bmi_nest/): BMI からのネスト系の受け入れ試験。
 - [examples/nest_reflect](../../examples/nest_reflect/): 比 3・5 の双方向ネストで界面を横切る波の検証(一様細格子との比較。README に図)。
 - [examples/monai_valley](../../examples/monai_valley/README.md): 狭い谷を駆け上がる津波の模型実験を、谷のまわりだけ細かい子格子で計算し、遡上高を計測と比べる例題。

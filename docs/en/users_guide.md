@@ -94,7 +94,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange, thin cutoff wall
   </details>
 - [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses, tidal propagation and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
-  - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, the surface salt layer and its gravity current, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
+  - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, salt wedges in river mouths, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
   </details>
 - [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) — creep, bedload and meandering, suspended load, hillslope erosion, debris flow, rockfall, moving bed layer, longshore drift, weathering, uplift, bedrock incision, dissolution <details><summary>Explanations (3)</summary>
   - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) — creep, bedload and mixed grain sizes, longshore transport, suspended sediment, hillslope erosion, dry-slope erosion, rockfall and talus, weathering and uplift, dissolution, bedrock incision, MORFAC
@@ -125,7 +125,7 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 935 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 936 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---
