@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/drifters.md",
       "target": "docs/en/users_guide/drifters.md",
-      "source_sha256": "ff8162f5653a1115313a44fb85c517851739da4ea4d3f114a63d49a13fb7cddc",
-      "target_sha256": "bbc899407d21bad35150359040f32cbc2884cb0562ff5338e2d6ceed5413efd8",
-      "reviewer": "Claude (Claude Code session; compared the whole Japanese and English text)",
+      "source_sha256": "ed3e94cb313f2d94e3fb32080b07a3fb977e7d8f4b900d29a1b0c184d30ca9dd",
+      "target_sha256": "2512604d7c876d9cdfc4301d2900d96682ab4977cbcd7e9f1b215c0e2e96623e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },

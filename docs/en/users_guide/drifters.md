@@ -313,6 +313,9 @@ without drifting objects saves its state, an old `drifters.dat` in the same plac
 - **The lag behind the water and the momentum of the objects are not included.** They move at exactly the speed of the water, both where the flow gets
   faster and where it gets slower. The heavier the object, the more its real motion differs
   ([guide values of the lag](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)).
+- **The difference between the flow near the surface and the depth-averaged flow is not included.** The objects move at the depth-averaged velocity,
+  so they move more slowly than in reality where the water near the surface runs faster. The fresh water that flows over a [salt wedge](salt.md) in a
+  river mouth is one example.
 - **Sliding along the bed and running up onto shallow ground by momentum are not included.** The objects do not pass an edge where the crossing depth
   is less than the draft, and stop where they are when the depth there falls below the draft.
 - **Size and heading are not included.** Objects pass channels and gaps under bridges that are narrower than the ship, if the water is deep enough.
