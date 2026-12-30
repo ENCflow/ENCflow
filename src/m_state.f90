@@ -701,6 +701,17 @@ subroutine m_state_init(s, p, g)
   ! 空文字のまま open して実行時エラーになる実バグの修正 2026-08-14)
   if (len_trim(p%fn_initial) > 0) call list_initial_read(p, list)
 
+  ! 周期境界(§269)では、格子の端を排水口とみなす窪地の充填と、写しの行をそろえる保証のない
+  ! user フックを併用しない
+  if (dcp%nwrap > 0) then
+    if (list%f_fill_depres > 0) then
+      call par_stop("list_initial: f_fill_depres cannot be combined with the periodic boundary")
+    end if
+    if (len_trim(list%f_user_routine) > 0) then
+      call par_stop("list_initial: f_user_routine cannot be combined with the periodic boundary")
+    end if
+  end if
+
   ! 解釈済み初期条件を構築する(層契約: list は生値のまま、解釈はここ)
   ts%ini%f_htype = list%f_htype
   ts%ini%f_uvtype = list%f_uvtype

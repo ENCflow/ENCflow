@@ -67,7 +67,7 @@
 submodule(m_swflow_enc) m_swflow_enc_nh
   use m_state, only : t_state
   use m_parallel, only : dcp, nproc, par_halo_cell, par_edge_merge, par_allreduce_max, &
-                         par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop, is_root
+                         par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop, is_root, par_image_row
   use m_util, only : itoa
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
@@ -232,10 +232,13 @@ module subroutine nh_init(p, g, b, s)
   do istage = 1, b%nstage
     do k = 1, b%stage(istage)%ncell
       i = b%stage(istage)%cell(1,k)
-      j = b%stage(istage)%cell(2,k)
-      do j2 = max(j - m, dcp%jsh), min(j + m, dcp%jeh)
-        do i2 = max(i - m, 1), min(i + m, g%nx)
-          nh_mod%fmask(i2,j2) = 1
+      do kk = -1, 1                           ! kk /= 0 は周期境界で 1 周期ずれたセル(§269)
+        j = par_image_row(b%stage(istage)%cell(2,k), kk)
+        if (j < 1) cycle
+        do j2 = max(j - m, dcp%jsh), min(j + m, dcp%jeh)
+          do i2 = max(i - m, 1), min(i + m, g%nx)
+            nh_mod%fmask(i2,j2) = 1
+          end do
         end do
       end do
     end do

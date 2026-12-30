@@ -76,7 +76,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Choosing the drag of trees and forests](users_guide/vegetation.md) — C_D·a from stand data, layer heights, choosing C_D, conversion from permeability K, submergence, porosity, forest-floor roughness, typical values
   </details>
 - [Initial conditions](users_guide/initial.md) (&list_initial) — depth, water level, depression filling, using a warmed-up field
-- [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) — edge boundaries, sources, prescribed stages, reach inflow
+- [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) — edge boundaries (free outflow, radiation, lateral Neumann, periodic), sources, prescribed stages, reach inflow
 - [Tide and sea surface](users_guide/tide.md) (&list_tide) — how the tide level is given, inundation by storm surge and rising tide, drainage at low tide
 - [Coastal wave field](users_guide/wavefield.md) (&list_wavefield) — shoaling, refraction, breaking and sheltering of offshore waves (phase-averaged), wave-driven flow and sediment transport, swash-zone transport, change of waves by currents <details><summary>Explanations (1)</summary>
   - [Coastal wave field explained](users_guide/wavefield_models.md) — wave action balance and the two-link upwind decomposition, refraction, breaking and friction, radiation stress and roller, change of waves by currents, sediment and the swash zone, the parts original to ENCflow

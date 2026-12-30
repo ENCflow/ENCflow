@@ -91,7 +91,7 @@ incident sides and the offshore waves in `&list_wavefield`.
   fn_wavefield = '-'
 /
 &list_wavefield
-  wf_bc_side = 1, 0, 2, 2   ! type of the sides W, E, N, S (0 absorbing / 1 incident / 2 lateral Neumann / 3 reflecting)
+  wf_bc_side = 1, 0, 2, 2   ! type of the sides W, E, N, S (0 absorbing / 1 incident / 2 lateral Neumann / 3 reflecting / 4 periodic)
   wf_hm0 = 1.5              ! offshore wave height (m; significant wave height H_m0 for random waves)
   wf_trep = 8.0             ! representative period (s)
   wf_dir = 0.0              ! direction of travel (deg; counterclockwise from the x axis = east, north = 90)
@@ -131,8 +131,10 @@ T_p is known, T_m−1,0 ≈ T_p/1.1 is a guide for a single-peaked spectrum (Eur
    enter obliquely from outside are missing and a shadow appears near the side (use it
    for sides with no sea outside, such as the back of a closed bay). Make sides that return
    the waves like a mirror, such as the side walls of a basin or the line of symmetry between
-   rip currents, reflecting (3) ([reflecting sides](#reflecting-sides-wf_bc_side--3)). The
-   landward side can be anything.
+   rip currents, reflecting (3) ([reflecting sides](#reflecting-sides-wf_bc_side--3)). For a coast
+   with a width along the shore, in runs where differences along the shore grow, as with bars and
+   collapsing cliffs, make the north and south sides periodic (4) ([periodic lateral sides](#making-the-lateral-sides-periodic-f_bc--4)).
+   The landward side can be anything.
 3. **Start with the default number of bins and breaking coefficients**, look at the
    results (Wh, Wa) and change them only if needed.
 4. **Check the results.** Look at the distributions Wh (wave height) and Wa (mean
@@ -167,7 +169,7 @@ below.
 | Shadow behind a breakwater or an island | As above, default spreading 20° | Wh, Wa (mean direction) |
 | Time-varying wave climate (preparing for morphology) | Series in `wf_val`, update interval `dt_wave`, `wf_clock = 1` for morphological time | `wavefield.csv` (ledger per update) |
 | Arrival of a wave front (advanced together with a tsunami or flood) | `wf_mode = 1` (unsteady), `f_wf_init = 0` | Time change of Wh |
-| Wave setup and longshore currents | `wf_flow = 2`; the left and right sides that cross the coast lateral Neumann for both waves and flow (`wf_bc_side` = 2, `f_bc_*` = 3) | E (water level), u, v (velocity), Wfx, Wfy (force) |
+| Wave setup and longshore currents | `wf_flow = 2`; the left and right sides that cross the coast lateral Neumann for both waves and flow (`wf_bc_side` = 2, `f_bc_*` = 3), or the north and south sides periodic (4 for both) | E (water level), u, v (velocity), Wfx, Wfy (force) |
 | Waves on river mouths, tidal currents and rip currents (blocking, steepening) | `f_wf_current = 1` (also `wf_flow = 2` for two-way coupling of waves and flow) | Wh, Wa, blocked in the ledger |
 | Longshore transport, beach erosion and recovery (bed change) | `wf_flow = 2` and `f_wfsed = 1` added to the bed load and suspended load of fn_geomorph | Z (bed level), Qby, Qsy (longshore transport; `f_wf_outdiag = 1`) |
 | Land building, rise of the shoreline (deltas, beach berms) | The row above plus the swash-zone transport `f_wfswash = 1` and the equilibrium foreshore slope `wfswash_tanbe` | Z |
@@ -216,12 +218,14 @@ Each outer side is one of the following (`wf_bc_side`, in the order of the sides
 | 1 incident | The offshore waves | Offshore side |
 | 2 lateral Neumann | The same waves as the cell inside the side (the same sea continues outside) | Left and right sides crossing the coast |
 | 3 reflecting | The waves of the cell at the position folded back across the side (the image), in the mirrored direction | Side walls of a basin, lines of symmetry |
+| 4 periodic | The waves that left through the opposite side (only for the pair of the north and south sides) | Part of a coast that continues for a long way ([periodic lateral sides](#making-the-lateral-sides-periodic-f_bc--4)) |
 | 0 absorbing | None | Sides with no sea outside, landward sides |
 
-Outgoing waves leave freely through any type of side except a reflecting side. At corners the
+Outgoing waves leave freely through any type of side except reflecting and periodic sides. At corners the
 type is chosen with the priority incident > lateral Neumann > absorbing, so even at the corner
 between an incident side and a lateral Neumann side the alongshore-uniform solution of a
-straight coast stays intact. Corners with a reflecting side are described in the next section.
+straight coast stays intact. Corners with a reflecting side are described in the next section. A
+periodic side has no corners at its ends; only the type of the west and east sides acts there.
 
 ### Reflecting sides (wf_bc_side = 3)
 
@@ -452,16 +456,50 @@ chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). param_wfsed
 examples/delta makes the north and south sides walls for the flow, like the wave case it is
 compared with (the flow along the shore turns offshore at the walls).
 
-For a strip a few cells wide with waves nearly normal to the shore, make the lateral sides of the
-flow walls (`f_bc_*` = 0, the default). The lateral sides of the waves can stay lateral Neumann
-(`wf_bc_side` = 2). With long-wave radiation (`f_bc_*` = 2) the level does not rise, but the water
-that the waves have piled up near the shore escapes sideways and carries sand away. In a trial of a
-storm with 2 m waves on a strip 4 cells wide, the sand lost in 7 hours was 18 m³/m with walls
-(17 m³/m on a strip one cell wide) and 118 m³/m with long-wave radiation. In a strong storm, though,
-walls also remove too much sand. In a trial of a storm with 3 m waves, a seaward flow of about 1 m/s
-formed along the walls, and the sand lost was 291 m³/m, 2.7 times that of a strip one cell wide
-(110 m³/m). When the initial bed has bumps of ±5 cm, the ratio reaches 1.3 after 14 hours even in a
-storm with 2 m waves. When the amount of sand lost matters, make the strip one cell wide.
+When differences along the shore grow during the run, as with bars, rip currents and collapsing
+cliffs, use the periodic sides described next.
+
+### Making the lateral sides periodic (f_bc = 4)
+
+For a coast that has a width along the shore, in runs where differences along the shore grow, make the
+north and south sides **periodic for both the waves and the flow (north and south of `wf_bc_side` = 4,
+`f_bc_n = f_bc_s = 4`)**. Waves, flow and sand that leave in the south enter in the north, so nothing is
+cut off at a side and no water keeps entering through it. Place the grid with the shore running
+north-south, and add copies of the 3 opposite rows at both ends of the grid data ([periodic boundary in the
+boundary-condition chapter](boundary.md#periodic-boundary-f_bc_n--f_bc_s--4)).
+
+```
+&list_bound_edge
+  f_bc_w = 2                ! offshore side
+  f_bc_n = 4
+  f_bc_s = 4
+/
+&list_wavefield
+  wf_bc_side = 1, 0, 4, 4   ! north and south are 4 for the waves as well
+  …
+/
+```
+
+The type of the lateral sides changes the amount of sand lost in a storm considerably. The table gives, for trials
+in which waves normal to the shore act for 14 hours on a strip of beach 4 cells (20 m) wide, the sand lost from the
+part shallower than 3 m (per metre of shore).
+
+| Lateral sides of the flow | Storm with 2 m waves | Same, bumps of ±5 cm on the initial bed | Storm with 3 m waves | Same, bumps of ±5 cm |
+|---|---|---|---|---|
+| (for comparison) section one cell wide | 32 m³ | — | 110 m³ | — |
+| Periodic (4) | 33 m³ | 34 m³ | 111 m³ | 114 m³ |
+| Walls (0) | 34 m³ | 42 m³ | 291 m³ | 307 m³ |
+| Lateral Neumann (3) | 32 m³ | 24 m³ | 144 m³ (water keeps entering from the side part way through) | stops after 3 hours |
+
+With walls, a seaward flow of about 1 m/s forms along the walls and carries too much sand away. The run does not stop
+and the level stays calm, so the results give no hint of it. With long-wave radiation (2), the water that the waves have
+piled up near the shore escapes sideways and carries sand away: 118 m³ in the first 7 hours of the storm with 2 m waves
+(17 m³ on a strip one cell wide). When only the shape of the cross-shore section matters, a strip one cell wide (with
+walls on the lateral sides) is enough.
+
+A periodic run represents a coast on which the same strip is repeated along the shore without end. The spacing of bars and
+rip currents is limited to the length of the strip divided by whole numbers, so make the strip long and check the result
+with a different length ([limits](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 
 ## Change of waves by currents (f_wf_current)
 
@@ -697,7 +735,7 @@ The parameters of `&list_wavefield`.
 | `wf_itmax` | 4 max(nx, ny) | Maximum number of quasi-steady iterations |
 | `wf_tol` | 1e-4 | Convergence criterion of the quasi-steady mode: the maximum change of wave height in one iteration / the offshore wave height (H_rms for random waves) |
 | `f_wf_init` | 1 | 1: compute the quasi-steady solution at the start / 0: start from calm (no waves) |
-| `wf_bc_side(1:4)` | 0, 0, 0, 0 | Type of the sides W, E, N, S. 0 absorbing / 1 incident / 2 lateral Neumann / 3 reflecting ([reflecting sides](#reflecting-sides-wf_bc_side--3)). **At least one incident side is required** |
+| `wf_bc_side(1:4)` | 0, 0, 0, 0 | Type of the sides W, E, N, S. 0 absorbing / 1 incident / 2 lateral Neumann / 3 reflecting ([reflecting sides](#reflecting-sides-wf_bc_side--3)) / 4 periodic (only the pair of the north and south sides; [periodic lateral sides](#making-the-lateral-sides-periodic-f_bc--4)). **At least one incident side is required** |
 | `wf_wavetype` | 1 | 1: random waves (height H_m0, probabilistic breaking) / 2: regular waves (height H, saturated breaking H ≤ γh; for verification) |
 | `wf_hm0`, `wf_trep`, `wf_dir` | — | Offshore waves (fixed values; required when `wf_val` is not used). `wf_trep` is the representative period (interpreted as T_m−1,0 for random waves) |
 | `wf_spread` | 20° (0° for regular waves) | Directional spreading σθ (0 = unidirectional; upper limit 48.8° = uniform over the half plane) |
@@ -796,7 +834,9 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   absorb waves.
 - **A lateral Neumann side** treats the same coast as continuing outside. If the topography
   changes alongshore near a side, or a structure touches a side, keep the area of interest
-  well away from the sides ([lateral boundaries](#lateral-boundaries-f_bc--3)).
+  well away from the sides ([lateral boundaries](#lateral-boundaries-f_bc--3)). In runs where
+  differences along the shore grow on the way, use periodic sides
+  ([periodic lateral sides](#making-the-lateral-sides-periodic-f_bc--4)).
 
 ### Waves and flow
 
@@ -866,9 +906,9 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   the flow differ between the rows, raise the level and stop the run (in a trial calculation with a
   width of 4 cells, a storm with waves 3 m high and bumps of ±5 cm on the initial bed, the level rose
   by 18 m and the run stopped after a little more than 3 hours;
-  [primer](coastal_sediment.md#encflow)). When the strip has to be wider, make the lateral sides of
-  the flow walls, but in a strong storm they remove too much sand
-  ([lateral boundaries](#lateral-boundaries-f_bc--3)).
+  [primer](coastal_sediment.md#encflow)). With walls on the lateral sides the run goes on, but in a
+  strong storm too much sand is removed. When the strip has to be wider, make the north and south
+  sides periodic ([periodic lateral sides](#making-the-lateral-sides-periodic-f_bc--4)).
 - **The suspended sediment leaving a very shallow cell is limited to what the cell holds.** Suspended
   sediment is carried by the Eulerian mean velocity, so where a shallow cell touches a deep one,
   sediment can leave the shallow cell against the direction of the water, and in one step more than
@@ -893,6 +933,8 @@ The following combinations stop the run at the start.
   resistance partition `f_taupart = 2`, `fluv_stepcap = 1` or `fluv_route = 1`
   ([action on sediment](#action-on-sediment-f_wfsed)).
 - The swash-zone transport (`f_wfswash`) with bedrock incision or mixed grain sizes.
+- A periodic side (`wf_bc_side` = 4) on only one of the north and south sides, or without periodic
+  sides of the flow (`f_bc_n = f_bc_s = 4`). It cannot be used on the west and east sides.
 
 ### Cost and convergence of the iteration
 
@@ -921,6 +963,9 @@ The following combinations stop the run at the start.
 - [test/wfsed](../../../test/wfsed/en/README.md): action on sediment (stirring, longshore
   transport compared with CERC, beach erosion and recovery, conservation of sediment, stirring by
   breaking turbulence).
+- [test/periodic](../../../test/periodic/en/README.md): periodic sides (the longshore current of oblique
+  waves and the movement of the sand do not depend on the place of the seam; a uniform coast agrees
+  with the run with lateral Neumann sides).
 - [test/wfswash](../../../test/wfswash/en/README.md): swash-zone transport (agreement with the
   formulas, equilibrium slope, runup limit, in front of a cliff).
 - [examples/delta](../../../examples/delta/en/README.md): a river delta exposed to waves, whose

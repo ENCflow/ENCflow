@@ -17,7 +17,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   use m_geoinfo, only : t_geoinfo
   use m_boundary, only : t_boundary, e_bc_neumann, e_side_w, e_side_e, e_side_n, e_side_s
   use m_state, only : t_state
-  use m_parallel, only : dcp, par_halo_cell, par_halo_edge, par_edge_merge, par_warn
+  use m_parallel, only : dcp, par_halo_cell, par_halo_edge, par_edge_merge, par_warn, par_image_row
   use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§182)
   implicit none
 
@@ -50,7 +50,7 @@ module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq,
   logical, intent(in) :: h_is_vh, use_cq
   integer, intent(in) :: jlo, jhi
   real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
-  integer :: n, k, i, j
+  integer :: n, k, i, j, im
   real :: v, cb, cnew, wf
   real(real64) :: dm
 
@@ -59,25 +59,27 @@ module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq,
     if (use_cq) cb = b%stage(n)%cq
     do k = 1, b%stage(n)%ncell
       i = b%stage(n)%cell(1,k)
-      j = b%stage(n)%cell(2,k)
-      if (j < jlo .or. j > jhi) cycle
-      v = max(hh(i,j), 0.0)
-      if (.not. h_is_vh .and. sct%have_sect) v = sect_v(v, sct%sdep(i,j), sct%sfl(i,j))
-      cnew = cb * v
-      if (present(xrow)) then
-        if (j >= dcp%js .and. j <= dcp%je) then
-          wf = 1.0
-          if (chn%have_width) wf = chn%wfrac(i,j)
-          dm = real(c(i,j) - cnew, real64) * real(gv(i,j), real64) * real(wf, real64) &
-               * real(g%dx, real64) * real(g%dy, real64)
-          if (dm > 0.0_real64) then
-            xrow(j,4) = xrow(j,4) + dm
-          else
-            xrow(j,5) = xrow(j,5) - dm
+      do im = -1, 1                           ! im /= 0 は周期境界の写しの行の同じセル(§269)
+        j = par_image_row(b%stage(n)%cell(2,k), im)
+        if (j < jlo .or. j > jhi) cycle
+        v = max(hh(i,j), 0.0)
+        if (.not. h_is_vh .and. sct%have_sect) v = sect_v(v, sct%sdep(i,j), sct%sfl(i,j))
+        cnew = cb * v
+        if (present(xrow)) then
+          if (j >= dcp%js .and. j <= dcp%je) then
+            wf = 1.0
+            if (chn%have_width) wf = chn%wfrac(i,j)
+            dm = real(c(i,j) - cnew, real64) * real(gv(i,j), real64) * real(wf, real64) &
+                 * real(g%dx, real64) * real(g%dy, real64)
+            if (dm > 0.0_real64) then
+              xrow(j,4) = xrow(j,4) + dm
+            else
+              xrow(j,5) = xrow(j,5) - dm
+            end if
           end if
         end if
-      end if
-      c(i,j) = cnew
+        c(i,j) = cnew
+      end do
     end do
   end do
 end subroutine

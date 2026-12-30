@@ -491,6 +491,7 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 |---|---|---|
 | amount of sand that piles up around a groin or a breakwater | A. `f_fluvial = 1`, `fluv_slope = 1`, `fn_wave`, `wave_lsm`, `f_repose = 1` | fast, because the waves are not solved. For amounts over months to years |
 | profile of a beach cut by a storm | B. `fn_wavefield`, `wf_flow = 2`, `f_wfsed = 1`, `f_fluvial = 1`, `f_suspend = 1`. A strip one cell wide, perpendicular to the shore | solves the return flow offshore. If the coast is uniform, the profile alone is enough |
+| a beach on which differences along the shore grow, such as bars, rip currents and collapsing cliffs | the same B with a width along the shore. The north and south sides are periodic for both the flow and the waves (`f_bc_n = f_bc_s = 4`, and 4 for the north and south of `wf_bc_side`) | water, sand and waves that leave in the south enter in the north, so the lateral sides do not change the results |
 | waves, currents and sand around a breakwater | the same B, used in plan | solves the shadow of the waves and the currents in the shadow. The bending of the waves into the shadow (diffraction) is not included |
 | land that forms at a river mouth | C. `f_fluvial = 1`, `fluv_bcfeed = 1`, `f_suspend = 1`, `f_bedfines = 1` (write `fines_la` too), `fluv_slope = 1`, `f_repose = 1`, `morfac`. Give the mud of the river with its concentration `inflow_cs` and its settling velocity `susp_wf` | the sand rolls and the mud is suspended. Sand that comes from upstream is needed, too. The pattern is in the [applications](geomorph_applications.md#2-river-mouth-deltas) |
 | river mouth with waves | add A to C (`wave_vmax` is needed). Instead of `fluv_bcfeed = 1`, fix the amount of river sand (`fluv_bcfeed = 0` and `inflow_qb`), and keep the river bed on the land from being eroded with a soil thickness of 0. To see the shadow of the waves and the stirring of mud by waves as well, add B instead of A | if as much sand as the flow can carry is fed in, more sand comes from the river the more the waves carry away from its mouth. A is light, but it carries mud in the same way as sand |
@@ -631,8 +632,8 @@ sand lost from the part shallower than 3 m (including the dry beach), per metre 
   high 10 days later. Above sea level only 1 m³/m of sand is lost. On a real beach the step would collapse, and the
   waves running up would cut the beach above it, too. The loss of beaches and dunes and the retreat of the shoreline
   (7 m in this trial calculation) are therefore underestimated.
-- **Make the strip one cell wide.** With a width of 4 cells, small differences between neighbouring cells grow along the
-  shore. If the lateral sides are set to "the same coast continues" (`f_bc_n = 3`, `f_bc_s = 3`), they do not push back
+- **To look at the shape of the profile, make the strip one cell wide.** With a width of 4 cells, small differences
+  between neighbouring cells grow along the shore. If the lateral sides are set to "the same coast continues" (`f_bc_n = 3`, `f_bc_s = 3`), they do not push back
   water that has started to come in, so water can keep entering through them, raise the level by several metres and stop
   the run. In a trial calculation of a storm with a wave height of 3 m and bumps of ±5 cm on the initial bed, the level
   rose by 18 m and the run stopped after a little more than 3 hours. With walls on the lateral sides (`f_bc_n = 0`,
@@ -640,6 +641,11 @@ sand lost from the part shallower than 3 m (including the dry beach), per metre 
   seaward flow forms along the walls and carries extra sand away. On a strip 4 cells wide the sand lost was 1.05 times that
   of a strip one cell wide in a storm with 2 m waves (1.3 times when the initial bed had bumps of ±5 cm), and 2.7 times in a
   storm with 3 m waves.
+- **When the strip has a width, make the north and south sides periodic** (`f_bc_n = 4`, `f_bc_s = 4`, and 4 for the north and
+  south of `wf_bc_side`). Water, sand and waves that leave in the south enter in the north. In the same two storms, the sand lost
+  on a strip 4 cells wide was 1.01 times that of a strip one cell wide (1.04–1.05 times with bumps of ±5 cm). Add copies of the 3
+  opposite rows at both ends of the grid data ([periodic lateral
+  sides](wavefield.md#making-the-lateral-sides-periodic-f_bc--4)).
 - **With the angle-of-repose avalanching (`f_repose = 1`), the step collapses.** It collapses until the slope to the
   next cell is 30°, and the sand above it is lost, too. With the coefficient 0.1, the amount of sand lost after the
   storm does not change, and 10 days later it only rises from 138 to 144 m³/m, but 32 m³/m of sand above sea level is

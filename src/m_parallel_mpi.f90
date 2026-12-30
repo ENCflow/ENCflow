@@ -30,6 +30,15 @@ module m_parallel
 !       do j = max(dcp%js, dcp%jw1+1), min(dcp%je, dcp%jw2-1)
 !     と書くこと(dcp%js+1 と書くと分割後にランク境界まで縮んでしまう)
 !
+! 周期境界(北と南の辺の組。developer.md §269):
+!   格子データの両端の dcp%nwrap 行は、反対側の行の写しである(入力の側で付ける)。この行は
+!   どのランクの担当帯にも入れず、担当帯に接する nhalo 行を、反対側の端の帯のハロとして交換する
+!   (両端のランクも互いに隣になり、ランクは環をなす)。
+!   計算の側から見ると、北と南の辺は「隣にもランクがある帯の端」になるので、カーネルは何も
+!   変えなくてよい。総和は担当帯の行だけを足す(写しの行は数えない)。rank0 への集約では、写しの
+!   行も反対側の行の値で埋める(出力と保存のファイルは、そのまま入力に使える)。
+!   周期でないとき(nwrap = 0)は、これらの処理をすべて読み飛ばす
+!
 ! 注意:
 !   - 既定 real のサイズはビルド時の PREC(make.inc)で変わるため、
 !     MPI データ型は MPI_REAL/MPI_REAL8 を直接書かず必ず MPI_WP を使う。
@@ -48,6 +57,7 @@ module m_parallel
    implicit none
    private
    public :: par_init, par_finalize
+   public :: par_set_wrap, par_copied_row, par_image_row
    public :: par_decomp_init
    public :: par_decomp_ctx_alloc, par_decomp_ctx_swap, par_decomp_ctx_dispose
    public :: par_info, par_warn, par_stop, par_abort
@@ -91,6 +101,8 @@ module m_parallel
       integer :: rank_n = -1     ! j+側の隣接ランク(なければ負)
       integer :: rank_s = -1     ! j-側の隣接ランク(なければ負)
       integer :: nhalo = 2       ! ハロ幅(セル行。移流項のステンシル幅2による)
+      integer :: nwrap = 0       ! 周期境界で、格子の北と南の端に付けた写しの行の数(0 = 周期でない。
+                                 !   par_set_wrap が決める。developer.md §269)
    end type t_decomp
 
    type(t_decomp), protected, save :: dcp
@@ -180,6 +192,38 @@ contains
       end block check_np
    end subroutine par_init
 
+   subroutine par_set_wrap(on)
+      ! 周期境界(北と南の辺の組)を使うかどうかを決める。格子データの読み込みより前
+      ! (m_geoinfo_init の前)に、インスタンスの初期化ごとに必ず呼ぶこと(使わないときも
+      ! 偽で呼び、前のインスタンスの値を消す)。
+      ! 写しの行の数は、ハロ幅 + 1。領域マスク x と海マスク sw は、ハロよりさらに 1 行外まで
+      ! 読むので(m_geoinfo_band_shrink)、ハロの分だけでは、計算が端の外を壁とみなす。
+      ! 格子の側の条件(行の数 >= 3 nwrap、両端の行に有効なセルがある)は m_geoinfo_init が検査する
+      logical, intent(in) :: on
+      dcp%nwrap = 0
+      if (on) dcp%nwrap = dcp%nhalo + 1
+   end subroutine par_set_wrap
+
+   pure logical function par_copied_row(j)
+      ! 行 j が周期境界の写しの行か(周期でなければ常に偽)。格子のサイズが要るので、
+      ! par_decomp_init より後に使う(境界・記録のセルの指定の検査用)
+      integer, intent(in) :: j
+      par_copied_row = dcp%nwrap > 0 .and. (j <= dcp%nwrap .or. j > dcp%ny_g - dcp%nwrap)
+   end function par_copied_row
+
+   pure integer function par_image_row(j, k)
+      ! 行 j を 1 周期ぶん北(k = -1)・南(k = 1)へ移した行。k = 0 は j 自身。格子の外に出るときと
+      ! 周期でないとき(k /= 0)は、どの行の範囲にも入らない負の値を返す。
+      ! 境界条件のセルの一覧(流入・水位規定・湧き出し)から、隣の帯の行(ハロ)も含めて目印を付ける
+      ! 所では、k = -1, 0, 1 の 3 つに付ける。ハロが写しの行に掛かるので、j だけでは継ぎ目の向こう側に
+      ! 目印が付かない(§269)
+      integer, intent(in) :: j, k
+      par_image_row = j
+      if (k == 0) return
+      if (dcp%nwrap > 0) par_image_row = j + k * (dcp%ny_g - 2 * dcp%nwrap)
+      if (dcp%nwrap == 0 .or. par_image_row < 1 .or. par_image_row > dcp%ny_g) par_image_row = -huge(1)
+   end function par_image_row
+
    subroutine par_decomp_init(nx, ny, jw1, jw2, iw1, iw2, rowwork, align)
       ! 領域分割の決定。格子サイズと有効窓の確定後
       ! (m_geoinfo_init の直後)に全ランクが揃って呼ぶこと(collective)。
@@ -204,7 +248,7 @@ contains
       dcp%ny_g = ny
       dcp%jw1 = jw1
       dcp%jw2 = jw2
-      nrows = jw2 - jw1 + 1
+      nrows = jw2 - jw1 + 1 - 2 * dcp%nwrap    ! 周期境界の写しの行はどのランクも担当しない
       ! 各帯は最低2行必要(ハロ交換が隣の隣を参照しない前提のため)
       if (nrows < 2 * nproc) then
          write(buf,'(a,i0,a,i0,a)') 'parallel: domain too small for ', nproc, &
@@ -231,6 +275,10 @@ contains
       dcp%jwh2 = min(ny, jw2 + dcp%nhalo)
       dcp%rank_s = nrank - 1                            ! nrank=0 では -1(隣なし)
       dcp%rank_n = merge(nrank + 1, -1, nrank < nproc - 1)
+      if (dcp%nwrap > 0) then                           ! 周期境界: 両端のランクも互いに隣(環)
+         dcp%rank_s = modulo(nrank - 1, nproc)
+         dcp%rank_n = modulo(nrank + 1, nproc)
+      end if
    end subroutine par_decomp_init
 
    subroutine par_decomp_ctx_alloc(n)
@@ -292,40 +340,43 @@ contains
       ! (残りランクに2行ずつ残す上限 jmax で頭打ち。実行可能性は
       ! nrows >= 2*nproc の事前検査で保証済み)
       integer, intent(in), optional :: rowwork(:)
-      integer(int64), allocatable :: cum(:)   ! cum(j) = 重みの累積和(jw1..j)
+      integer(int64), allocatable :: cum(:)   ! cum(j) = 重みの累積和(j1..j)
       integer(int64) :: total, target_r
       integer :: r, j, je, jmax, nrows, base, rem
+      integer :: j1, j2                       ! 分ける行の範囲(全域窓。周期境界では写しの行を除く)
       if (allocated(js_tab)) deallocate(js_tab)
       if (allocated(je_tab)) deallocate(je_tab)
       allocate(js_tab(0:nproc-1), je_tab(0:nproc-1))
 
       ! 既定: 行数の均等分割(余りは若いランクへ)
-      nrows = dcp%jw2 - dcp%jw1 + 1
+      j1 = dcp%jw1 + dcp%nwrap
+      j2 = dcp%jw2 - dcp%nwrap
+      nrows = j2 - j1 + 1
       base = nrows / nproc
       rem  = mod(nrows, nproc)
       do r = 0, nproc - 1
-         js_tab(r) = dcp%jw1 + r * base + min(r, rem)
+         js_tab(r) = j1 + r * base + min(r, rem)
          je_tab(r) = js_tab(r) + base - 1
          if (r < rem) je_tab(r) = je_tab(r) + 1
       end do
       if (.not. present(rowwork)) return
 
       ! 重み付き分割(int64: 全国級の総セル数×ランク数は int32 を超える)
-      allocate(cum(dcp%jw1-1:dcp%jw2))
-      cum(dcp%jw1-1) = 0
-      do j = dcp%jw1, dcp%jw2
+      allocate(cum(j1-1:j2))
+      cum(j1-1) = 0
+      do j = j1, j2
          cum(j) = cum(j-1) + max(rowwork(j), 0)
       end do
-      total = cum(dcp%jw2)
+      total = cum(j2)
       if (total <= 0) return             ! 有効セルなし: 均等分割のまま
 
-      j = dcp%jw1
+      j = j1
       do r = 0, nproc - 1
          js_tab(r) = j
          if (r == nproc - 1) then
-            je = dcp%jw2
+            je = j2
          else
-            jmax = dcp%jw2 - 2 * (nproc - 1 - r)  ! 残りランクに2行ずつ残す
+            jmax = j2 - 2 * (nproc - 1 - r)       ! 残りランクに2行ずつ残す
             target_r = (total * (r + 1)) / nproc
             je = min(j + 1, jmax)                 ! 各帯最低2行
             do while (je < jmax .and. cum(je) < target_r)
@@ -365,6 +416,17 @@ contains
       integer :: w, n1
       w  = dcp%nhalo
       n1 = size(a, 1)
+      if (dcp%nwrap > 0) then
+         ! 周期境界: 環なので、下の「同じ相手と送受信」では、全ランクが南の隣を待ち合って止まる。
+         ! 1 回ごとに環を一方向へ送る(ランク数 1 では自分に送る)
+         call MPI_Sendrecv(a(:, dcp%js:dcp%js+w-1),  n1*w, MPI_WP, dcp%rank_s, 11, &
+                           a(:, dcp%je+1:dcp%je+w),  n1*w, MPI_WP, dcp%rank_n, 11, &
+                           MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+         call MPI_Sendrecv(a(:, dcp%je-w+1:dcp%je),  n1*w, MPI_WP, dcp%rank_n, 12, &
+                           a(:, dcp%js-w:dcp%js-1),  n1*w, MPI_WP, dcp%rank_s, 12, &
+                           MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+         return
+      end if
       if (dcp%rank_s >= 0) then
          call MPI_Sendrecv(a(:, dcp%js:dcp%js+w-1),  n1*w, MPI_WP, dcp%rank_s, 11, &
                            a(:, dcp%js-w:dcp%js-1),  n1*w, MPI_WP, dcp%rank_s, 12, &
@@ -392,6 +454,15 @@ contains
       w = 1
       if (present(width)) w = width
       n = size(a, 1) * size(a, 2) * w
+      if (dcp%nwrap > 0) then              ! 周期境界: 環を一方向へ送る(par_halo_cell と同じ)
+         call MPI_Sendrecv(a(:, :, dcp%js:dcp%js+w-1),     n, MPI_WP, dcp%rank_s, 13, &
+                           a(:, :, dcp%je+1:dcp%je+w),     n, MPI_WP, dcp%rank_n, 13, &
+                           MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+         call MPI_Sendrecv(a(:, :, dcp%je-w:dcp%je-1),     n, MPI_WP, dcp%rank_n, 14, &
+                           a(:, :, dcp%js-1-w:dcp%js-2),   n, MPI_WP, dcp%rank_s, 14, &
+                           MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+         return
+      end if
       if (dcp%rank_s >= 0) then
          call MPI_Sendrecv(a(:, :, dcp%js:dcp%js+w-1),     n, MPI_WP, dcp%rank_s, 13, &
                            a(:, :, dcp%js-1-w:dcp%js-2),   n, MPI_WP, dcp%rank_s, 14, &
@@ -417,6 +488,10 @@ contains
       real :: buf(size(a, 1), size(a, 2))
       integer :: n, k
       n = size(a, 1) * size(a, 2)
+      if (dcp%nwrap > 0) then              ! 周期境界: 環を一方向へ送る(par_halo_cell と同じ)
+         call edge_merge_ring(a, take_s, take_n)
+         return
+      end if
       if (dcp%rank_s >= 0) then
          call MPI_Sendrecv(a(:, :, dcp%js-1), n, MPI_WP, dcp%rank_s, 15, &
                            buf,               n, MPI_WP, dcp%rank_s, 16, &
@@ -434,6 +509,27 @@ contains
          end do
       end if
    end subroutine par_edge_merge
+
+   subroutine edge_merge_ring(a, take_s, take_n)
+      ! par_edge_merge の周期境界版。両方の行を先に受け取ってから上書きする(ランク数 1 では
+      ! 行 js-1 と行 je が互いに相手になるので、受け取る前に上書きしない)
+      real, intent(inout) :: a(1:, dcp%ish-1:, dcp%jsh-1:)
+      logical, intent(in) :: take_s(:)
+      logical, intent(in) :: take_n(:)
+      real :: bs(size(a, 1), size(a, 2)), bn(size(a, 1), size(a, 2))
+      integer :: n, k
+      n = size(a, 1) * size(a, 2)
+      call MPI_Sendrecv(a(:, :, dcp%js-1), n, MPI_WP, dcp%rank_s, 15, &
+                        bn,                n, MPI_WP, dcp%rank_n, 15, &
+                        MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+      call MPI_Sendrecv(a(:, :, dcp%je),   n, MPI_WP, dcp%rank_n, 16, &
+                        bs,                n, MPI_WP, dcp%rank_s, 16, &
+                        MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+      do k = 1, size(a, 1)
+         if (take_s(k)) a(k, :, dcp%js-1) = bs(k, :)
+         if (take_n(k)) a(k, :, dcp%je)   = bn(k, :)
+      end do
+   end subroutine edge_merge_ring
 
    subroutine band_range(r, js_r, je_r)
       ! ランク r の担当帯を返す(境界表は par_decomp_init →
@@ -499,13 +595,13 @@ contains
       ! 通信型も MPI_WP でなく MPI_REAL8 固定。
       real(real64), intent(in) :: rowsum(dcp%js:)
       real(real64), intent(out) :: total
-      real(real64) :: buf(dcp%jw1:dcp%jw2)
+      real(real64) :: buf(dcp%jw1+dcp%nwrap:dcp%jw2-dcp%nwrap)   ! 周期境界の写しの行は足さない
       integer :: counts(0:nproc-1), displs(0:nproc-1)
       integer :: r, js_r, je_r
       do r = 0, nproc - 1
          call band_range(r, js_r, je_r)
          counts(r) = je_r - js_r + 1
-         displs(r) = js_r - dcp%jw1
+         displs(r) = js_r - (dcp%jw1 + dcp%nwrap)
       end do
       call MPI_Gatherv(rowsum, dcp%je - dcp%js + 1, MPI_REAL8, &
                        buf, counts, displs, MPI_REAL8, 0, MPI_COMM_WORLD)
@@ -537,7 +633,8 @@ contains
    subroutine par_gather_win(buf, a)
       ! 窓形バッファ (ish:ieh, jw1:jw2) への集約(出力用。§81)。
       ! rank0 の buf は窓形ちょうどで確保しておくこと(帯 js..je の行を
-      ! Gatherv で受ける。全ランクの帯が窓を過不足なく覆うので全行が埋まる)。
+      ! Gatherv で受ける。全ランクの帯が窓を過不足なく覆うので全行が埋まる。
+      ! 周期境界の写しの行は、受けたあとで反対側の行から埋める)。
       ! rank0 以外の buf は参照されないためサイズ1のダミーでよい
       real, intent(inout) :: buf(dcp%ish:, dcp%jw1:)
       real, intent(in) :: a(dcp%ish:, dcp%jsh:)
@@ -551,6 +648,7 @@ contains
       end do
       call MPI_Gatherv(a(:, dcp%js:dcp%je), counts(nrank), MPI_WP, &
                        buf, counts, displs, MPI_WP, 0, MPI_COMM_WORLD)
+      if (is_root .and. dcp%nwrap > 0) call wrap_rows(buf)
    end subroutine par_gather_win
 
    subroutine par_gather_win_i(buf, a)
@@ -567,6 +665,7 @@ contains
       end do
       call MPI_Gatherv(a(:, dcp%js:dcp%je), counts(nrank), MPI_INTEGER, &
                        buf, counts, displs, MPI_INTEGER, 0, MPI_COMM_WORLD)
+      if (is_root .and. dcp%nwrap > 0) call wrap_rows_i(buf)
    end subroutine par_gather_win_i
 
    subroutine par_gather_to_i(buf, a)
@@ -601,6 +700,7 @@ contains
       call MPI_Gatherv(a(:, :, dcp%js:dcp%je), counts(nrank), MPI_WP, &
                        buf, counts, displs, MPI_WP, 0, MPI_COMM_WORLD)
       if (is_root) buf(:, :, dcp%js-1) = a(:, :, dcp%js-1)
+      if (is_root .and. dcp%nwrap > 0) call wrap_edge_rows(buf)
    end subroutine par_gather_edge_win
 
    subroutine par_gather_edge_to(buf, a)
@@ -617,6 +717,40 @@ contains
       call par_gather_edge_win(wbuf, a)
       if (is_root) buf(:, dcp%ish-1:dcp%ieh, dcp%jw1-1:dcp%jw2) = wbuf
    end subroutine par_gather_edge_to
+
+   subroutine wrap_rows(buf)
+      ! 周期境界: 集約したバッファ(列, 行 1..ny。周期境界では窓も全行)の、両端の写しの行を
+      ! 反対側の行の値で埋める
+      real, intent(inout) :: buf(:, :)
+      integer :: k, nu
+      nu = dcp%ny_g - 2 * dcp%nwrap                    ! 写しでない行の数(= 1 周期)
+      do k = 1, dcp%nwrap
+         buf(:, k) = buf(:, k + nu)
+         buf(:, dcp%nwrap + nu + k) = buf(:, dcp%nwrap + k)
+      end do
+   end subroutine wrap_rows
+
+   subroutine wrap_rows_i(buf)
+      ! wrap_rows の整数版
+      integer, intent(inout) :: buf(:, :)
+      integer :: k, nu
+      nu = dcp%ny_g - 2 * dcp%nwrap
+      do k = 1, dcp%nwrap
+         buf(:, k) = buf(:, k + nu)
+         buf(:, dcp%nwrap + nu + k) = buf(:, dcp%nwrap + k)
+      end do
+   end subroutine wrap_rows_i
+
+   subroutine wrap_edge_rows(buf)
+      ! wrap_rows のエッジ版(エッジ行 0..ny。行 nwrap と行 ny-nwrap は同じエッジ行)
+      real, intent(inout) :: buf(1:, 1:, 0:)
+      integer :: k, nu
+      nu = dcp%ny_g - 2 * dcp%nwrap
+      do k = 1, dcp%nwrap
+         buf(:, :, k - 1) = buf(:, :, k - 1 + nu)
+         buf(:, :, dcp%nwrap + nu + k) = buf(:, :, dcp%nwrap + k)
+      end do
+   end subroutine wrap_edge_rows
 
    subroutine par_scatter_cell(buf, a)
       ! rank0 の全域バッファ buf(1:nx, 1:ny) を各ランクの帯+ハロ
@@ -662,6 +796,7 @@ contains
          call MPI_Recv(a, size(a), MPI_WP, 0, 21, MPI_COMM_WORLD, &
                        MPI_STATUS_IGNORE)
       end if
+      if (dcp%nwrap > 0) call par_halo_cell(a)       ! 周期境界: ハロは反対側の担当行の値にそろえる
    end subroutine scatter_cell_core
 
    subroutine par_scatter_cell_i(buf, a)

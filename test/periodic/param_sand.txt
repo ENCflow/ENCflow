@@ -1,0 +1,68 @@
+!======================================================================
+! periodic: 砂の床の閉じた池で、水の山が崩れて砂を動かす(掃流砂・浮遊砂・らせん流・安息角)
+!   4 辺から出入りするものはない(西と東は壁、南北は周期)。60 秒
+!   確認事項(Check_periodic.py shift sand、total sand):
+!   同じ格子データを 7 行だけ南へ回した計算(data_sand_s7)と、回し戻してビット単位で一致する
+!   水の量と、土砂の量(床の砂と浮遊砂の和)が変わらない
+!======================================================================
+&list_sysparam
+  dt = 0.1
+  t0 = 0
+  tt = 60
+  dt_disp = 10
+  dt_file = 10
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_data = 'data_sand_s0'
+  dir_result = 'result_sand_s0'
+  f_output_mode = 2         ! 32 bit の実数(行ごとにバイトで比べる)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_hs = 1
+  f_state_save = 1
+  dir_save = 'save_sand_s0'
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 22                   ! 独立な行 16 + 写しの行 6
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 5.0                 ! 動く砂の厚さ (m)
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h.txt'
+/
+
+&list_bound_edge
+  f_bc_w = 0
+  f_bc_e = 0
+  f_bc_n = 4                ! 周期(北と南の辺の組)
+  f_bc_s = 4
+/
+
+&list_geomorph
+  f_fluvial = 1
+  fluv_d50 = 0.001
+  fluv_slope = 1
+  fluv_porosity = 0.4
+  f_secflow = 1
+  f_suspend = 1
+  susp_d50 = 0.0002
+  f_repose = 1
+  repose_phi = 30.0
+/
+
+&list_enc
+/

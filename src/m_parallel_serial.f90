@@ -24,11 +24,20 @@ module m_parallel
 !     developer.md §79)。全域窓の端で1行縮めるループは
 !       do j = max(dcp%js, dcp%jw1+1), min(dcp%je, dcp%jw2-1)
 !     と書くこと(dcp%js+1 と書くと分割後にランク境界まで縮んでしまう)
+!
+! 周期境界(北と南の辺の組。developer.md §269。MPI 版と共通のルール):
+!   格子データの両端の dcp%nwrap 行は、反対側の行の写しである(入力の側で付ける)。この行は
+!   どのランクの担当帯にも入れず、担当帯に接する nhalo 行を、反対側の端の帯のハロとして交換する。
+!   計算の側から見ると、北と南の辺は「隣にもランクがある帯の端」になるので、カーネルは何も
+!   変えなくてよい。総和は担当帯の行だけを足す(写しの行は数えない)。rank0 への集約では、写しの
+!   行も反対側の行の値で埋める(出力と保存のファイルは、そのまま入力に使える)。
+!   周期でないとき(nwrap = 0)は、これらの処理をすべて読み飛ばす
 !=====================================================================
    use, intrinsic :: iso_fortran_env, only: output_unit, error_unit, real64
    implicit none
    private
    public :: par_init, par_finalize
+   public :: par_set_wrap, par_copied_row, par_image_row
    public :: par_decomp_init
    public :: par_decomp_ctx_alloc, par_decomp_ctx_swap, par_decomp_ctx_dispose
    public :: par_info, par_warn, par_stop, par_abort
@@ -70,6 +79,8 @@ module m_parallel
       integer :: rank_n = -1     ! j+側の隣接ランク(なければ負)
       integer :: rank_s = -1     ! j-側の隣接ランク(なければ負)
       integer :: nhalo = 2       ! ハロ幅(セル行。移流項のステンシル幅2による)
+      integer :: nwrap = 0       ! 周期境界で、格子の北と南の端に付けた写しの行の数(0 = 周期でない。
+                                 !   par_set_wrap が決める。developer.md §269)
    end type t_decomp
 
    type(t_decomp), protected, save :: dcp
@@ -88,6 +99,38 @@ contains
    subroutine par_init()
       ! 何もしない
    end subroutine par_init
+
+   subroutine par_set_wrap(on)
+      ! 周期境界(北と南の辺の組)を使うかどうかを決める。格子データの読み込みより前
+      ! (m_geoinfo_init の前)に、インスタンスの初期化ごとに必ず呼ぶこと(使わないときも
+      ! 偽で呼び、前のインスタンスの値を消す)。
+      ! 写しの行の数は、ハロ幅 + 1。領域マスク x と海マスク sw は、ハロよりさらに 1 行外まで
+      ! 読むので(m_geoinfo_band_shrink)、ハロの分だけでは、計算が端の外を壁とみなす。
+      ! 格子の側の条件(行の数 >= 3 nwrap、両端の行に有効なセルがある)は m_geoinfo_init が検査する
+      logical, intent(in) :: on
+      dcp%nwrap = 0
+      if (on) dcp%nwrap = dcp%nhalo + 1
+   end subroutine par_set_wrap
+
+   pure logical function par_copied_row(j)
+      ! 行 j が周期境界の写しの行か(周期でなければ常に偽)。格子のサイズが要るので、
+      ! par_decomp_init より後に使う(境界・記録のセルの指定の検査用)
+      integer, intent(in) :: j
+      par_copied_row = dcp%nwrap > 0 .and. (j <= dcp%nwrap .or. j > dcp%ny_g - dcp%nwrap)
+   end function par_copied_row
+
+   pure integer function par_image_row(j, k)
+      ! 行 j を 1 周期ぶん北(k = -1)・南(k = 1)へ移した行。k = 0 は j 自身。格子の外に出るときと
+      ! 周期でないとき(k /= 0)は、どの行の範囲にも入らない負の値を返す。
+      ! 境界条件のセルの一覧(流入・水位規定・湧き出し)から、隣の帯の行(ハロ)も含めて目印を付ける
+      ! 所では、k = -1, 0, 1 の 3 つに付ける。ハロが写しの行に掛かるので、j だけでは継ぎ目の向こう側に
+      ! 目印が付かない(§269)
+      integer, intent(in) :: j, k
+      par_image_row = j
+      if (k == 0) return
+      if (dcp%nwrap > 0) par_image_row = j + k * (dcp%ny_g - 2 * dcp%nwrap)
+      if (dcp%nwrap == 0 .or. par_image_row < 1 .or. par_image_row > dcp%ny_g) par_image_row = -huge(1)
+   end function par_image_row
 
    subroutine par_decomp_init(nx, ny, jw1, jw2, iw1, iw2, rowwork, align)
       ! 領域分割の決定。格子サイズと有効窓の確定後
@@ -108,14 +151,14 @@ contains
       dcp%ny_g = ny
       dcp%jw1 = jw1
       dcp%jw2 = jw2
-      dcp%js  = jw1
-      dcp%je  = jw2
-      dcp%jsh = max(1, jw1 - dcp%nhalo)
-      dcp%jeh = min(ny, jw2 + dcp%nhalo)
+      dcp%js  = jw1 + dcp%nwrap         ! 周期境界の写しの行(nwrap)は担当しない
+      dcp%je  = jw2 - dcp%nwrap
+      dcp%jsh = max(1, dcp%js - dcp%nhalo)
+      dcp%jeh = min(ny, dcp%je + dcp%nhalo)
       dcp%ish = max(1, iw1 - dcp%nhalo)
       dcp%ieh = min(nx, iw2 + dcp%nhalo)
-      dcp%jwh1 = dcp%jsh
-      dcp%jwh2 = dcp%jeh
+      dcp%jwh1 = max(1, jw1 - dcp%nhalo)
+      dcp%jwh2 = min(ny, jw2 + dcp%nhalo)
       dcp%rank_n = -1
       dcp%rank_s = -1
    end subroutine par_decomp_init
@@ -146,25 +189,43 @@ contains
    end subroutine par_decomp_ctx_dispose
 
    subroutine par_halo_cell(a)
-      ! セル配列の行ハロ交換。逐次では何もしない。
+      ! セル配列の行ハロ交換。逐次では、周期境界のときだけ、反対側の端の行を写す。
       real, intent(inout) :: a(dcp%ish:, dcp%jsh:)
-      if (size(a) > 0) continue
+      integer :: w
+      if (dcp%nwrap == 0) return
+      w = dcp%nhalo
+      a(:, dcp%js-w:dcp%js-1) = a(:, dcp%je-w+1:dcp%je)
+      a(:, dcp%je+1:dcp%je+w) = a(:, dcp%js:dcp%js+w-1)
    end subroutine par_halo_cell
 
    subroutine par_halo_edge(a, width)
-      ! エッジ配列の行ハロ交換(幅 width。既定 1)。逐次では何もしない。
+      ! エッジ配列の行ハロ交換(幅 width。既定 1)。逐次では、周期境界のときだけ、反対側の
+      ! 端の行を写す(行の対応は MPI 版と同じ: js-1 と je は同じエッジ行)。
       real, intent(inout) :: a(1:, dcp%ish-1:, dcp%jsh-1:)
       integer, intent(in), optional :: width
-      if (size(a) > 0) continue
-      if (present(width)) continue
+      integer :: w
+      if (dcp%nwrap == 0) return
+      w = 1
+      if (present(width)) w = width
+      a(:, :, dcp%js-1-w:dcp%js-2) = a(:, :, dcp%je-w:dcp%je-1)
+      a(:, :, dcp%je+1:dcp%je+w)   = a(:, :, dcp%js:dcp%js+w-1)
    end subroutine par_halo_edge
 
    subroutine par_edge_merge(a, take_s, take_n)
-      ! 界面エッジ行の成分補完。逐次では何もしない。
+      ! 界面エッジ行の成分補完。逐次では、周期境界のときだけ、同じエッジ行である js-1 と je の
+      ! 間で、相手の側が書いた成分を写す。
       real, intent(inout) :: a(1:, dcp%ish-1:, dcp%jsh-1:)
       logical, intent(in) :: take_s(:)
       logical, intent(in) :: take_n(:)
-      if (size(a) > 0 .and. size(take_s) > 0 .and. size(take_n) > 0) continue
+      real, allocatable :: bs(:, :), bn(:, :)
+      integer :: k
+      if (dcp%nwrap == 0) return
+      bs = a(:, :, dcp%je)               ! 南の隣(= 反対側の端の帯)が持つ、行 js-1 の値
+      bn = a(:, :, dcp%js-1)             ! 北の隣が持つ、行 je の値
+      do k = 1, size(a, 1)
+         if (take_s(k)) a(k, :, dcp%js-1) = bs(k, :)
+         if (take_n(k)) a(k, :, dcp%je)   = bn(k, :)
+      end do
    end subroutine par_edge_merge
 
    subroutine par_allreduce_max(vals)
@@ -207,6 +268,7 @@ contains
       real, intent(inout) :: buf(dcp%ish:, dcp%jw1:)
       real, intent(in) :: a(dcp%ish:, dcp%jsh:)
       buf(:, dcp%js:dcp%je) = a(:, dcp%js:dcp%je)
+      if (dcp%nwrap > 0) call wrap_rows(buf)
    end subroutine par_gather_win
 
    subroutine par_gather_win_i(buf, a)
@@ -214,6 +276,7 @@ contains
       integer, intent(inout) :: buf(dcp%ish:, dcp%jw1:)
       integer, intent(in) :: a(dcp%ish:, dcp%jsh:)
       buf(:, dcp%js:dcp%je) = a(:, dcp%js:dcp%je)
+      if (dcp%nwrap > 0) call wrap_rows_i(buf)
    end subroutine par_gather_win_i
 
    subroutine par_gather_to(buf, a)
@@ -222,6 +285,7 @@ contains
       real, intent(inout) :: buf(1:, 1:)
       real, intent(in) :: a(dcp%ish:, dcp%jsh:)
       buf(dcp%ish:dcp%ieh, dcp%js:dcp%je) = a(:, dcp%js:dcp%je)
+      if (dcp%nwrap > 0) call wrap_rows(buf)
    end subroutine par_gather_to
 
    subroutine par_gather_to_i(buf, a)
@@ -229,6 +293,7 @@ contains
       integer, intent(inout) :: buf(1:, 1:)
       integer, intent(in) :: a(dcp%ish:, dcp%jsh:)
       buf(dcp%ish:dcp%ieh, dcp%js:dcp%je) = a(:, dcp%js:dcp%je)
+      if (dcp%nwrap > 0) call wrap_rows_i(buf)
    end subroutine par_gather_to_i
 
    subroutine par_gather_edge_win(buf, a)
@@ -237,6 +302,7 @@ contains
       real, intent(inout) :: buf(1:, dcp%ish-1:, dcp%jw1-1:)
       real, intent(in) :: a(1:, dcp%ish-1:, dcp%jsh-1:)
       buf(:, :, dcp%js-1:dcp%je) = a(:, :, dcp%js-1:dcp%je)
+      if (dcp%nwrap > 0) call wrap_edge_rows(buf)
    end subroutine par_gather_edge_win
 
    subroutine par_gather_edge_to(buf, a)
@@ -244,7 +310,42 @@ contains
       real, intent(inout) :: buf(1:, 0:, 0:)
       real, intent(in) :: a(1:, dcp%ish-1:, dcp%jsh-1:)
       buf(:, dcp%ish-1:dcp%ieh, dcp%js-1:dcp%je) = a(:, :, dcp%js-1:dcp%je)
+      if (dcp%nwrap > 0) call wrap_edge_rows(buf)
    end subroutine par_gather_edge_to
+
+   subroutine wrap_rows(buf)
+      ! 周期境界: 集約したバッファ(列, 行 1..ny。周期境界では窓も全行)の、両端の写しの行を
+      ! 反対側の行の値で埋める
+      real, intent(inout) :: buf(:, :)
+      integer :: k, nu
+      nu = dcp%ny_g - 2 * dcp%nwrap                    ! 写しでない行の数(= 1 周期)
+      do k = 1, dcp%nwrap
+         buf(:, k) = buf(:, k + nu)
+         buf(:, dcp%nwrap + nu + k) = buf(:, dcp%nwrap + k)
+      end do
+   end subroutine wrap_rows
+
+   subroutine wrap_rows_i(buf)
+      ! wrap_rows の整数版
+      integer, intent(inout) :: buf(:, :)
+      integer :: k, nu
+      nu = dcp%ny_g - 2 * dcp%nwrap
+      do k = 1, dcp%nwrap
+         buf(:, k) = buf(:, k + nu)
+         buf(:, dcp%nwrap + nu + k) = buf(:, dcp%nwrap + k)
+      end do
+   end subroutine wrap_rows_i
+
+   subroutine wrap_edge_rows(buf)
+      ! wrap_rows のエッジ版(エッジ行 0..ny。行 nwrap と行 ny-nwrap は同じエッジ行)
+      real, intent(inout) :: buf(1:, 1:, 0:)
+      integer :: k, nu
+      nu = dcp%ny_g - 2 * dcp%nwrap
+      do k = 1, dcp%nwrap
+         buf(:, :, k - 1) = buf(:, :, k - 1 + nu)
+         buf(:, :, dcp%nwrap + nu + k) = buf(:, :, dcp%nwrap + k)
+      end do
+   end subroutine wrap_edge_rows
 
    subroutine par_scatter_cell(buf, a)
       ! rank0 の全域バッファ buf(1:nx, 1:ny) からの帯配布(gather の逆向き)。
@@ -253,6 +354,7 @@ contains
       real, intent(in) :: buf(1:, 1:)
       real, intent(inout) :: a(dcp%ish:, dcp%jsh:)
       a(:, dcp%jsh:dcp%jeh) = buf(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh)
+      if (dcp%nwrap > 0) call par_halo_cell(a)       ! 周期境界: ハロは反対側の担当行の値にそろえる
    end subroutine par_scatter_cell
 
    subroutine par_scatter_cell_i(buf, a)
@@ -269,6 +371,7 @@ contains
       real, intent(in) :: buf(dcp%ish:, dcp%jwh1:)
       real, intent(inout) :: a(dcp%ish:, dcp%jsh:)
       a(:, dcp%jsh:dcp%jeh) = buf(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh)
+      if (dcp%nwrap > 0) call par_halo_cell(a)       ! 周期境界(par_scatter_cell と同じ)
    end subroutine par_scatter_win
 
    subroutine par_scatter_edge(buf, a)

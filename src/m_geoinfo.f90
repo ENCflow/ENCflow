@@ -140,6 +140,7 @@ subroutine m_geoinfo_init(g, p)
   ! 未指定なら型のデフォルト値(すべて無効)のまま
   if (len_trim(p%fn_channel) > 0) call list_channel_read(p, chlist)
   call set_params(p, g, list)
+  if (dcp%nwrap > 0) call check_periodic(g, list)
   call set_veg_params(g, list)
 
   ! マスク類(x, sw, rw)は全ランクが全域(int)を構築する(窓を決めるのに
@@ -153,6 +154,9 @@ subroutine m_geoinfo_init(g, p)
   call read_mask(p, g, list)
   call calc_wxy(p, g)          ! 窓の確定(マスクから)
   if (g%wy(1) > g%wy(2)) call par_stop("geoinfo: no valid cell in the entire domain")
+  if (dcp%nwrap > 0 .and. (g%wy(1) > 1 .or. g%wy(2) < g%ny)) then
+    call par_stop("geoinfo: the periodic boundary needs cells inside the domain mask in the rows at both ends of the grid")
+  end if
   call allocate_window(g)
   call read_z(p, g, list)
   call read_rw(p, g, list)
@@ -221,7 +225,8 @@ end subroutine
 ! 計算対象セル数を数える(海域は除く)
 !   sw を全域添字で読むため、係数類の帯配布(scatter_coeffs)より前=
 !   m_geoinfo_init 内で実行すること。結果は t_geoinfo が保持し、
-!   m_state など後段はコピーして使う(大域値は全ランク同一)
+!   m_state など後段はコピーして使う(大域値は全ランク同一)。
+!   周期境界の写しの行(両端の nwrap 行)は数えない(§269)
 !----------------------------------------------------------------------
 subroutine count_valcells(p, g)
   type(t_sysparam), intent(in) :: p
@@ -229,7 +234,7 @@ subroutine count_valcells(p, g)
   integer :: i, j
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   g%n_valcells = 0
-  do j = 1, g%ny
+  do j = 1 + dcp%nwrap, g%ny - dcp%nwrap
     do i = 1, g%nx
       if (g%x(i,j) > 0 .and. g%sw(i,j) == 0) g%n_valcells = g%n_valcells + 1
     end do
@@ -428,6 +433,24 @@ end subroutine
 !======================================================================
 !========================== PRIVATE ROUTINES ==========================
 !======================================================================
+
+!----------------------------------------------------------------------
+! 周期境界(北と南の辺の組。§269)の前提の検査。両端の dcp%nwrap 行は反対側の行の写しなので、
+! その間に少なくとも nwrap 行が要る。user フックは、写しの行をそろえる保証がないので併用しない
+!----------------------------------------------------------------------
+subroutine check_periodic(g, list)
+  type(t_geoinfo), intent(in) :: g
+  type(t_list_geoinfo), intent(in) :: list
+  if (g%ny < 3 * dcp%nwrap) then
+    call par_stop("list_geoinfo: the periodic boundary needs ny >= "//itoa(3 * dcp%nwrap)//" ("// &
+                  itoa(dcp%nwrap)//" copied rows at each end and at least as many rows between them): " &
+                  //itoa(g%ny))
+  end if
+  if (len_trim(list%f_user_routine) > 0) then
+    call par_stop("list_geoinfo: f_user_routine cannot be combined with the periodic boundary")
+  end if
+end subroutine
+
 
 !----------------------------------------------------------------------
 ! パラメータファイル中の変数を地理情報構造体にセット
@@ -937,6 +960,16 @@ subroutine read_mask(p, g, list)
         end block
   end if
 
+  ! 周期境界(§269): 海から広げた領域は、格子の端の行では反対側の隣の行を見ていないので、
+  ! 写しの行を反対側の行の値でそろえる(ファイルから読んだだけのマスクは照合済みで変わらない)
+  block
+    integer :: k, nu
+    nu = g%ny - 2 * dcp%nwrap
+    do k = 1, dcp%nwrap
+      g%x(:,k) = g%x(:,k+nu)
+      g%x(:,dcp%nwrap+nu+k) = g%x(:,dcp%nwrap+k)
+    end do
+  end block
 
 contains
   ! 海域マスクから領域マスクを作る

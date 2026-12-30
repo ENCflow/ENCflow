@@ -40,7 +40,7 @@ module m_record
   use m_util, only : itoa, ftoa_fit
   use m_sysdep_util, only : sysdep_mkdir
   use list_record, only : t_list_record, list_record_read
-  use m_parallel, only : is_root, par_info, par_abort, dcp, par_reduce_points
+  use m_parallel, only : is_root, par_info, par_abort, dcp, par_reduce_points, par_copied_row
   use m_swflow_enc, only : opt, m_swflow_enc_edge_flux   ! 観測口(opt%have_edge_flux。§24.1/§24.2)
   implicit none
   private
@@ -234,6 +234,10 @@ subroutine set_probe
       write(msg, '("list_record: probe ",i0," is outside the domain:",2f15.2,2i7)') i, x, y, ix, iy
       call par_abort(trim(msg))
     end if
+    if (par_copied_row(iy)) then
+      write(msg, '("list_record: probe ",i0," is in the copied rows of the periodic boundary:",2f15.2,2i7)') i, x, y, ix, iy
+      call par_abort(trim(msg))
+    end if
     if (g%x(ix,iy) < 1) then
       write(msg, '("list_record: probe ",i0," is outside the valid area:",2f15.2,2i7)') i, x, y, ix, iy
       call par_abort(trim(msg))
@@ -332,6 +336,7 @@ subroutine set_flux
             i, x1, y1, ix1, iy1
       call par_abort(trim(msg))
     end if
+    call check_copied_row(i, iy0, iy1)
     if (g%x(ix0,iy0) < 1) then
       write(msg, '("record: point R of flux ",i0," is outside the valid area:",2f15.2,2i7)') &
             i, x0, y0, ix0, iy0
@@ -478,6 +483,18 @@ subroutine resolve_xy(x, y, xi, yi, ix, iy, absol)
 end subroutine
 
 !---------------------------------------------------------------------
+! 測線 i の両端の行が周期境界(§269)の写しの行なら止める(写しの行はどのランクも計算しない。
+! 1 周期を横切る測線は、写しでない最初の行から最後の行まで)
+!---------------------------------------------------------------------
+subroutine check_copied_row(i, iy0, iy1)
+  integer, intent(in) :: i, iy0, iy1
+  if (par_copied_row(iy0) .or. par_copied_row(iy1)) then
+    call par_abort("list_record: an end of flux "//itoa(i)//" is in the copied rows of the periodic boundary: rows " &
+                   //itoa(iy0)//", "//itoa(iy1))
+  end if
+end subroutine
+
+!---------------------------------------------------------------------
 ! セル (ix, iy) の中心の実座標(resolve_xy の逆。プローブ・測線の見出しと
 ! 案内の表示用。§163)
 !   x 東・y 北が正。地理参照があれば絶対座標(投影座標なら m、経緯度格子
@@ -529,6 +546,7 @@ subroutine set_flux_segment(i)
           i, x1, y1, ix1, iy1
     call par_abort(trim(msg))
   end if
+  call check_copied_row(i, iy0, iy1)
   if (g%x(ix0,iy0) < 1) then
     write(msg, '("record: point R of flux ",i0," resolves outside the valid area:",2f15.2,2i7)') &
           i, x0, y0, ix0, iy0

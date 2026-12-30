@@ -122,7 +122,8 @@ module m_wavefield
     real :: tol = 0.0                           ! 準定常の収束判定(波高の相対変化)
     integer :: finit = 1                        ! 1: 開始時に準定常解 / 0: 静穏から
     ! 境界・波の種類・係数
-    integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann / 3 反射)
+    integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann / 3 反射。
+                                                !   周期 = 4 は 2 として持つ。§269)
     logical :: refl = .false.                   ! 反射の辺がある(§90.27)
     integer :: wtype = 1                        ! 1: 不規則波 / 2: 規則波
     integer :: brk = 1                          ! 1: Baldock / 2: Janssen & Battjes
@@ -655,16 +656,29 @@ subroutine setup_params(wf, p, g, list)
   do k = 1, 4
     wf%bcside(k) = list%wf_bc_side(k)
     if (wf%bcside(k) == -9999) wf%bcside(k) = 0
-    if (wf%bcside(k) < 0 .or. wf%bcside(k) > 3) then
-      call par_stop("list_wavefield: wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann)" &
-                    // " or 3 (reflecting)")
+    if (wf%bcside(k) < 0 .or. wf%bcside(k) > 4) then
+      call par_stop("list_wavefield: wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann)," &
+                    // " 3 (reflecting) or 4 (periodic)")
     end if
   end do
   if (all(wf%bcside /= 1)) call par_stop("list_wavefield: give at least one incident side (wf_bc_side = 1)")
   wf%refl = any(wf%bcside == 3)
   call par_info("wavefield: boundary sides (W, E, N, S) = " // itoa(wf%bcside(1)) // ", " &
                 // itoa(wf%bcside(2)) // ", " // itoa(wf%bcside(3)) // ", " // itoa(wf%bcside(4)) &
-                // " (0 absorbing, 1 incident, 2 lateral Neumann, 3 reflecting)")
+                // " (0 absorbing, 1 incident, 2 lateral Neumann, 3 reflecting, 4 periodic)")
+  ! 周期の辺(§269)は北と南の組だけで、流れの辺の周期(f_bc_n = f_bc_s = 4)と必ず一緒に使う。
+  ! 折り返しは並列の層がするので、送り手・受け手の判定には側方 Neumann として渡す(両端の行は
+  ! どのランクも計算しないので、その辺の処理には当たらない)
+  if (any(wf%bcside(1:2) == 4)) then
+    call par_stop("list_wavefield: wf_bc_side = 4 (periodic) is available only for the north and south sides")
+  end if
+  if (any(wf%bcside(3:4) == 4) .or. dcp%nwrap > 0) then
+    if (any(wf%bcside(3:4) /= 4) .or. dcp%nwrap == 0) then
+      call par_stop("list_wavefield: the periodic boundary needs both wf_bc_side = 4 for the north and south sides" &
+                    // " and f_bc_n = f_bc_s = 4 in fn_boundary")
+    end if
+    wf%bcside(3:4) = 2
+  end if
   ! 反射の辺は側壁・対称の線を表すので、流れの辺も壁(f_bc_* = 0)のはず(§90.27)。壁でなくても
   ! 計算はできる(波だけを返す)ので警告にとどめる。namelist の値だけで決まるので表示は rank0 だけ
   ! (par_warn はランクごとに表示する。bcs は浅水流の init が先に作る)

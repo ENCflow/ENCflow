@@ -14,7 +14,7 @@ submodule(m_swflow_enc) m_swflow_enc_bc
   use m_boundary, only : t_boundary, e_bc_wall, e_bc_outflow, e_bc_radiation, &
                          e_bc_neumann, e_bc_inflow, e_side_w, e_side_e, e_side_n, e_side_s, &
                          dam_operate, dam_sink, dam_draw, e_struct_dam
-  use m_parallel, only : dcp, par_stop, par_allreduce_sumr, par_allreduce_maxi
+  use m_parallel, only : dcp, par_stop, par_allreduce_sumr, par_allreduce_maxi, par_image_row
   implicit none
 
   ! 境界条件の私有状態(f_bc_side, bt_cell, bc_eta_cell, infl_*)は親モジュールに置く
@@ -69,7 +69,10 @@ module subroutine bc_init(p, g, b)
     do m = 1, b%inflow(ifl)%ncell
       select case (b%inflow(ifl)%side(m))
         case (e_side_w, e_side_e)
-          bcs%bt_cell(b%inflow(ifl)%cell(2,m), b%inflow(ifl)%side(m)) = e_bc_inflow
+          do k = -1, 1                        ! k /= 0 は周期境界の写しの行(§269)
+            j = par_image_row(b%inflow(ifl)%cell(2,m), k)
+            if (j >= 1) bcs%bt_cell(j, b%inflow(ifl)%side(m)) = e_bc_inflow
+          end do
         case default
           bcs%bt_cell(b%inflow(ifl)%cell(1,m), b%inflow(ifl)%side(m)) = e_bc_inflow
       end select
@@ -760,7 +763,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
   logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽)
 
   integer :: i, j
-  integer :: ifl, m, k, sd, ie, je
+  integer :: ifl, m, k, sd, ie, je, im
   integer :: ncseg
   real :: qw, qwm, wsum, hmx, frw, alpha, h, hc, he, uve1, mne1
   logical :: blend, ini
@@ -900,51 +903,55 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
     end if
     do m = 1, ncseg
       i = b%inflow(ifl)%cell(1,m)
-      j = b%inflow(ifl)%cell(2,m)
       sd = b%inflow(ifl)%side(m)
-      select case (sd)
-        case (e_side_w, e_side_e)
-          if (j < dcp%js - 1 .or. j > dcp%je) cycle   ! スロット行=セル行
-        case default
-          if (j < dcp%js .or. j > dcp%je) cycle       ! 行の所有ランクのみ
-      end select
-      k = kn_side(sd)
-      ie = i + die(k)
-      je = j + dje(k)
-      ! 面エントリの単位幅流量(重み側は dry 面ゼロ、均等側と α で
-      ! ブレンド。α=0 なら qwm = qw に厳密に一致)と参照水深。
-      ! ブレンド時の h は共有ベクトルから引く(共有行の冗長書きが両ランク
-      ! でビット同値になる条件。dist=0 は従来どおりハロの s%h)
-      if (blend) then
-        h = bcs%infl_hseg(m)
-        if (h < p%dd) then
-          qwm = (1.0 - alpha) * qw
+      ! im /= 0 は、周期境界の写しの行の同じ面(§269)。共有行 js-1 が、継ぎ目の向こう側の流入セルの
+      ! 行に当たるとき、その面も冗長計算する。周期でなければ im = 0 だけが残る
+      do im = -1, 1
+        j = par_image_row(b%inflow(ifl)%cell(2,m), im)
+        select case (sd)
+          case (e_side_w, e_side_e)
+            if (j < dcp%js - 1 .or. j > dcp%je) cycle   ! スロット行=セル行
+          case default
+            if (j < dcp%js .or. j > dcp%je) cycle       ! 行の所有ランクのみ
+        end select
+        k = kn_side(sd)
+        ie = i + die(k)
+        je = j + dje(k)
+        ! 面エントリの単位幅流量(重み側は dry 面ゼロ、均等側と α で
+        ! ブレンド。α=0 なら qwm = qw に厳密に一致)と参照水深。
+        ! ブレンド時の h は共有ベクトルから引く(共有行の冗長書きが両ランク
+        ! でビット同値になる条件。dist=0 は従来どおりハロの s%h)
+        if (blend) then
+          h = bcs%infl_hseg(m)
+          if (h < p%dd) then
+            qwm = (1.0 - alpha) * qw
+          else
+            qwm = alpha * (b%inflow(ifl)%q * wgt_dist(h, b%inflow(ifl)%dist) / wsum) &
+                  + (1.0 - alpha) * qw
+          end if
         else
-          qwm = alpha * (b%inflow(ifl)%q * wgt_dist(h, b%inflow(ifl)%dist) / wsum) &
-                + (1.0 - alpha) * qw
+          qwm = qw
+          h = s%h(i,j)
         end if
-      else
-        qwm = qw
-        h = s%h(i,j)
-      end if
-      ! 受け口係数(直線区間の内部は 1.0 で従来と厳密に同じ)
-      if (bcs%infl_cfac(m,ifl) /= 1.0) qwm = qwm * bcs%infl_cfac(m,ifl)
-      ! エッジ水深: 内側セルの水深に、流入してくる流れの水深の床を敷く
-      ! (乾床・薄い層への流入で uv1 = q/he が発散しないように。ネスティングが
-      ! 水深も渡す事情の簡易代替。boundary_plan.md)。床は h_c(通過幅あたりの
-      ! q の限界水深)と、内側の近傍への河床勾配の Manning の等流水深 h_n の
-      ! 小さい方: 緩勾配(h_n >= h_c)では従来どおり h_c、それより急なら h_n
-      ! (流れの水深を超えない)。h_c だけの床は流入の等流のフルード数が通過幅の
-      ! 比(正方セルで 0.41)を超えると流れの水深を上回って流入セルの流速を抑え、
-      ! 出水で流入セルが削れ残る段差の種になった(developer.md §89.23・§89.25)
-      hc = (qwm**2 / p%gg)**(1.0 / 3.0)
-      he = max(h, min(hc, inflow_hn(g, s, i, j, k, qwm)), p%dv)
-      ! σ 有効時は断面積(矩形換算水深)で流速に換算する(§68.28)
-      if (sct%have_sect) he = max(sect_v(he, sct%sdep(i,j), sct%sfl(i,j)), p%dv)
-      uve1 = -qwm / he           ! 外向き正の負値=流入
-      mne1 = -qwm
-      sx%uv(ke(k), ie, je) = sign_e(k) * uve1
-      sx%mn1(ke(k), ie, je) = sign_e(k) * mne1
+        ! 受け口係数(直線区間の内部は 1.0 で従来と厳密に同じ)
+        if (bcs%infl_cfac(m,ifl) /= 1.0) qwm = qwm * bcs%infl_cfac(m,ifl)
+        ! エッジ水深: 内側セルの水深に、流入してくる流れの水深の床を敷く
+        ! (乾床・薄い層への流入で uv1 = q/he が発散しないように。ネスティングが
+        ! 水深も渡す事情の簡易代替。boundary_plan.md)。床は h_c(通過幅あたりの
+        ! q の限界水深)と、内側の近傍への河床勾配の Manning の等流水深 h_n の
+        ! 小さい方: 緩勾配(h_n >= h_c)では従来どおり h_c、それより急なら h_n
+        ! (流れの水深を超えない)。h_c だけの床は流入の等流のフルード数が通過幅の
+        ! 比(正方セルで 0.41)を超えると流れの水深を上回って流入セルの流速を抑え、
+        ! 出水で流入セルが削れ残る段差の種になった(developer.md §89.23・§89.25)
+        hc = (qwm**2 / p%gg)**(1.0 / 3.0)
+        he = max(h, min(hc, inflow_hn(g, s, i, j, k, qwm)), p%dv)
+        ! σ 有効時は断面積(矩形換算水深)で流速に換算する(§68.28)
+        if (sct%have_sect) he = max(sect_v(he, sct%sdep(i,j), sct%sfl(i,j)), p%dv)
+        uve1 = -qwm / he           ! 外向き正の負値=流入
+        mne1 = -qwm
+        sx%uv(ke(k), ie, je) = sign_e(k) * uve1
+        sx%mn1(ke(k), ie, je) = sign_e(k) * mne1
+      end do
     end do
   end do
 

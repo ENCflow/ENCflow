@@ -17,6 +17,7 @@ module list_boundary
 
   public :: t_list_boundary
   public :: list_boundary_read
+  public :: list_boundary_read_sides
   public :: nbsrcmax, nsrccmax, nsrcvmax
 
   integer, parameter :: maxpathlen = 256
@@ -33,7 +34,7 @@ module list_boundary
     logical :: present_edge = .false.              ! グループが存在したか
     integer :: f_bc_w = 0                          ! 西辺 (i=1)  0:不透過 1:自由流出 2:放射 3:側方 Neumann
     integer :: f_bc_e = 0                          ! 東辺 (i=nx)
-    integer :: f_bc_n = 0                          ! 北辺 (j=1: ラスタ上端)
+    integer :: f_bc_n = 0                          ! 北辺 (j=1: ラスタ上端)。4:周期(f_bc_s と組で指定)
     integer :: f_bc_s = 0                          ! 南辺 (j=ny)
     real :: bc_eta_w = -9999.0                     ! 放射境界の基準水位 (m)。
     real :: bc_eta_e = -9999.0                     !   -9999(未指定)なら初期条件
@@ -124,6 +125,29 @@ subroutine list_boundary_read(p, list)
   call read_stage(un, list)
   call read_inflow(un, list)
   close(un)
+
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 4 辺の境界条件型 (W, E, N, S) だけを、表示せずに先に読む。周期境界の有無は格子データを
+! 読む前に要る(§269)ので、本体の読み込み(list_boundary_read)とは別に呼ぶ。ファイルを
+! 開けないときは既定値を返し、停止は本体の読み込みに任せる
+!----------------------------------------------------------------------
+subroutine list_boundary_read_sides(p, f_bc)
+  type(t_sysparam), intent(in) :: p
+  integer, intent(out) :: f_bc(1:4)
+  type(t_list_boundary) :: list
+  integer :: un, ios
+
+  if (len_trim(p%fn_boundary) > 0) then
+    open(newunit=un, file=trim(p%fn_boundary), status='old', action='read', iostat=ios)
+    if (ios == 0) then
+      call read_edge(un, list)
+      close(un)
+    end if
+  end if
+  f_bc = [list%f_bc_w, list%f_bc_e, list%f_bc_n, list%f_bc_s]
 
 end subroutine
 

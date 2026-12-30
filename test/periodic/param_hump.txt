@@ -1,0 +1,63 @@
+!======================================================================
+! periodic: 水の山が、継ぎ目をまたいで崩れる(でこぼこの床の池。西と東は壁)
+!   移流項は既定(保存形・MUSCL)、拡散項はゼロ方程式。東の岸は初め乾いている。60 秒
+!   確認事項(Check_periodic.py shift hump、total hump):
+!   同じ格子データを 7 行だけ南へ回した計算(data_hump_s7)と、回し戻してビット単位で一致する
+!   水の量(計算する行の水深の和)が変わらない
+!======================================================================
+&list_sysparam
+  dt = 0.1
+  t0 = 0
+  tt = 60
+  dt_disp = 10
+  dt_file = 10
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  dir_data = 'data_hump_s0'
+  dir_result = 'result_hump_s0'
+  f_output_mode = 2         ! 32 bit の実数(行ごとにバイトで比べる)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_e = 1
+  f_out_qc = 1
+  f_out_qd = 1
+  f_out_ddd = 1
+  f_out_dda = 1
+  f_out_cn = 1
+  f_out_vvmax = 1
+  f_out_qqmax = 1
+  f_out_hmaxt = 1
+  f_state_save = 1
+  dir_save = 'save_hump_s0'
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 22                   ! 独立な行 16 + 写しの行 6
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h.txt'
+/
+
+&list_bound_edge
+  f_bc_w = 0
+  f_bc_e = 0
+  f_bc_n = 4                ! 周期(北と南の辺の組)
+  f_bc_s = 4
+/
+
+&list_enc
+  f_diffusion_term = 2      ! 渦動粘性(ゼロ方程式)
+/
