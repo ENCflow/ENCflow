@@ -79,7 +79,7 @@
 |---|---|---|---|---|---|
 | 海岸帯水層の塩水くさび | 0 / 1 | 1025 | 既往の塩水面(fn_salt_hgs0)か無塩 | f_gwlateral = 1、涵養(降雨 + Green-Ampt) | — |
 | 島の淡水レンズ(海面上昇の影響) | 0 / 1 | 1025 | 海面まで全層塩水 | 降雨 + Green-Ampt、f_gwlateral = 1、島の外を海域マスク + fn_tide | [freshlens_island](../../examples/freshlens_island/) |
-| 河口・感潮河川の塩水くさび | 1 / 0 | 1025(湾奥の汽水 1005〜1015) | 0 | fn_tide + 区間流入(河川流量) | [estuary_barrage](../../examples/estuary_barrage/) |
+| 河口・感潮河川の塩水くさび | 1 / 0 | 1025(湾奥の汽水 1005〜1015) | 0 | fn_tide + 区間流入(河川流量) | [estuary_barrage](../../examples/estuary_barrage/)、[test/saltwedge](../../test/saltwedge/) |
 | 河口堰と周辺地盤の塩水化 | 1 / 1 | 1025 | 海底下の帯水層に fn_salt_hgs0 | fn_tide + 区間流入 + Green-Ampt + f_gwlateral = 1 | [estuary_barrage](../../examples/estuary_barrage/) |
 | 高潮・津波の遡上海水の行き先 | 1 / 0 | 1025 | 0(計算する海には fn_salt_hss0 = 水深) | 潮位(高潮)か境界入射(津波)+ 海岸堤防 | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/) |
 | 干拓地・低平地の塩害(浸入と排水) | 1 / 1 | 1025 | 既往の塩水面(fn_salt_hgs0) | 排水ポンプ([構造物](structure.md))+ f_salt_struct = 1 | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/) |

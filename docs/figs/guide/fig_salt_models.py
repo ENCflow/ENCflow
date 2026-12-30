@@ -148,7 +148,7 @@ T = {
         'us_b': '河口の塩水くさび', 'us_b_k': 'f_salt_surf = 1、f_salt_gw = 0\n+ 潮位 fn_tide、河川の流入。salt_ni・salt_alpha で校正',
         'us_c': '遡上・浸水した海水の行き先', 'us_c_k': 'f_salt_surf = 1\n地下へも入るなら f_salt_gw = 1\n排水機場で汲むなら\nf_salt_struct = 1',
         'us_d': '河床・地表からの地盤の塩水化', 'us_d_k': 'f_salt_surf = 1、f_salt_gw = 1\nf_salt_exch = 1(幅を見るなら 2 も)',
-        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '例題 estuary_barrage(位置の検定はない)',
+        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '例題 estuary_barrage・検定 saltwedge',
         'us_ex_c': '例題 coastal_salinity_recovery', 'us_ex_d': '例題 estuary_barrage・検定 salt',
         'us_foot': '海域マスク fn_sw と潮位 fn_tide は、どの用途でも海を塩水の境界にするのに使う。',
         # 11. ledger
@@ -316,7 +316,7 @@ T = {
         'us_b': 'Salt wedge in an estuary', 'us_b_k': 'f_salt_surf = 1, f_salt_gw = 0\n+ tide fn_tide, river inflow; calibrate salt_ni, salt_alpha',
         'us_c': 'Where run-up or flood seawater goes', 'us_c_k': 'f_salt_surf = 1\nf_salt_gw = 1 if it also\nenters the ground\nf_salt_struct = 1 if pumping\nstations drain it',
         'us_d': 'Ground salinized from beds and flooded land', 'us_d_k': 'f_salt_surf = 1, f_salt_gw = 1\nf_salt_exch = 1 (also 2 for the range)',
-        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'example estuary_barrage (no check of the position)',
+        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'example estuary_barrage, test saltwedge',
         'us_ex_c': 'example coastal_salinity_recovery', 'us_ex_d': 'example estuary_barrage, test salt',
         'us_foot': 'The sea mask fn_sw and the tide fn_tide make the sea a salt-water boundary in every use.',
         'lg_title': 'Salt ledger salt.csv: volumes of surface and subsurface salt water and cumulative exchanges',

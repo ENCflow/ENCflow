@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "9b6f06b40c67bcc5f4a7b55d680d64b6d4e9b62fc9ef83b92804f015880616a0",
-      "target_sha256": "3ffcd22af6c11c926f1b0b4752edaeed181eeb3364aed557177170e2c4017d11",
-      "reviewer": "Claude (AI assistant; only the section number of the developer record changed from §263 to §266, in both files; the changed lines compared)",
+      "source_sha256": "72aa11d1b55cded2c02eb9d3b74dfc060011a0cdbfd3b2813d650db15200d4af",
+      "target_sha256": "532680bba2bb575e7219bf741411658112f9c6747fc5935ba3a375cca7f66d6e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
     },
