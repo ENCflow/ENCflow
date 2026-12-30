@@ -331,7 +331,7 @@ np = 1, 2, 4(A の回帰)、`-fcheck=all` のデバッグビルド(逐次と np 
   §6 海側境界、§7 地表と地下のやり取り、§8 湛水の塩水層の重さ、§10 塩水の体積)
 - developer.md §47(§47.2 ガードの単位、§47.3 検証記録、§47.5 交換の配分、§47.7 塩水 zone の評価の状態と組成、
   §47.8 重力流の敷居、§47.9 混合比)、§16.3(井戸の揚水による海水の引き込みの派生実験)、§16.6、§98、§114.4、§151、
-  §263(慣性を持つ底の流れの形)、[docs/swi_plan.md](../../docs/swi_plan.md)
+  §266(慣性を持つ底の流れの形)、[docs/swi_plan.md](../../docs/swi_plan.md)
 - [test/saltwedge](../saltwedge/README.md)(塩水が進む速さと、くさびの長さ)・[test/saltledger](../saltledger/README.md)・[test/freshlens](../freshlens/README.md)・[test/gwtide](../gwtide/README.md)・
   [test/gwsill](../gwsill/README.md)、例題 [estuary_barrage](../../examples/estuary_barrage/README.md)(f_salt_exch = 1・2 の幅)
 

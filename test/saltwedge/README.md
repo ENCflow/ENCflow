@@ -194,7 +194,7 @@ python3 Fig.py  # 図
 - [淡塩2層](../../docs/users_guide/salt.md) — 設定の説明
 - [淡塩2層モデルの解説 §4](../../docs/users_guide/salt_models.md#4-地表の塩水層-流れに乗る分と底を這う分) — 塩水くさびの理論と、地表の塩水層の式
 - [test/salt](../salt/README.md)・[test/saltledger](../saltledger/README.md) — 淡塩の受け渡しと、塩水の体積の台帳
-- docs/developer.md §263 — 設計と試算の記録
+- docs/developer.md §266 — 設計と試算の記録
 
 [^armi86]: Armi, L. and Farmer, D. M. (1986): Maximal two-layer exchange through a contraction with barotropic net flow. *Journal of Fluid Mechanics*, 164, 27–51. https://doi.org/10.1017/S0022112086002458(要旨だけを照合)
 [^benjamin68]: Benjamin, T. B. (1968): Gravity currents and related phenomena. *Journal of Fluid Mechanics*, 31(2), 209–248. https://doi.org/10.1017/S0022112068000133(本文は未照合。先端の速さは [^shin04] の説明による)

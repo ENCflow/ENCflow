@@ -5,7 +5,7 @@
 [淡塩2層](../../docs/users_guide/salt.md)の塩水の体積の台帳 `salt.csv` が閉じることと、塩水の出入りの経路を 1〜2 本に
 絞った 13 の小さな構成で、台帳の列と塩水の分布が経路ごとの解析値に合うことを確かめる検定です。経路は、海からの
 流入と流出、蒸発で縮む塩水層、構造物による地表の塩水層の転送 `f_salt_struct`、地表と地下の受け渡し、地下の海側境界と
-井戸の揚水、家屋の空隙率・サブグリッド河道幅のセルを流れる底の塩水です(developer.md §146・§148.7〜§148.9・§263)。
+井戸の揚水、家屋の空隙率・サブグリッド河道幅のセルを流れる底の塩水です(developer.md §146・§148.7〜§148.9・§266)。
 底の塩水の流れの 2 構成(lockgv・lockwf)は、以前の形(`f_salt_current = 0`)でも回して、同じ判定をします。
 reference は持たず、`Check_saltledger.py` が判定します。
 
@@ -370,7 +370,7 @@ CI が `./Run.sh`(逐次)と `./Run_MPI.sh 2` を回します。`Fig.py` は `Ru
   よる転送、§10 塩水の体積の保ち方と消える分)、[構造物](../../docs/users_guide/structure.md)
 - developer.md §146(§146.1 台帳、§146.2 `f_salt_struct`、§146.3 蒸発散の淡塩配分、§146.5 底層重力流の受け側の上限、
   §146.9 gvadj)、§148.7(地下の貯留の面積の基底)、§148.8(家屋の空隙率と重力流)、§148.9(河道幅と重力流)、
-  §263(慣性を持つ底の流れの形)、[handoff 00aq](../../docs/handoff/00aq.md)
+  §266(慣性を持つ底の流れの形)、[handoff 00aq](../../docs/handoff/00aq.md)
 - [test/salt](../salt/README.md)(淡塩2層の基本の規則)・[test/saltwedge](../saltwedge/README.md)(底の塩水の流れを理論と
   比べる)・[test/wqsalt](../wqsalt/README.md)、例題
   [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)(排水機場の `f_salt_struct = 1` と井戸の揚水)

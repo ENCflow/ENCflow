@@ -92,7 +92,7 @@ done
 if [ $tw_ok -eq 1 ]; then echo "nest_identity two-way: PASS"; else echo "nest_identity two-way: FAIL"; fail=1; fi
 # --- Phase 4 の選択肢の恒等: 保存修正(nest_fb = 3。比 1 では修正が厳密に 0)と
 #     場の表(chichibu + 地下水バケツ。hg を帯で与え置換で平均)。いずれもルートの
-#     最終状態が単独ランとバイト一致すること。wave_salt(地表の塩水層。§263.15)は、塩水の厚さと、底層の塩水の
+#     最終状態が単独ランとバイト一致すること。wave_salt(地表の塩水層。§266.15)は、塩水の厚さと、底層の塩水の
 #     流れが覚えている流量(辺とセル)も帯で渡す。帯は、スキーム 1 の 2 に、流れが運ぶ物質があるときの 1 と、底層の
 #     塩水の流れの 2 を足した 5。塩水の保存ファイル saltwater.dat も比べる ---
 rm -rf save_wave_fb3_* save_chichibu_fb3_* save_chichibu_gw_* save_wave_salt_*

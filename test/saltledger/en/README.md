@@ -9,7 +9,7 @@ closes, and that, in 13 small setups that each narrow the paths of salt water do
 salt-water distribution match the analytical value of each path. The paths are inflow from and outflow to the sea, a salt
 layer shrinking by evaporation, transfer of the surface salt layer by structures `f_salt_struct`, the hand-over between the
 surface and the subsurface, the subsurface sea boundary and well pumping, and salt water flowing along the bed through cells
-with a building porosity or a subgrid channel width (developer.md §146, §148.7–§148.9, §263). The two setups of the bottom
+with a building porosity or a subgrid channel width (developer.md §146, §148.7–§148.9, §266). The two setups of the bottom
 flow (lockgv, lockwf) are also run in the earlier form (`f_salt_current = 0`) and judged in the same way. There is no
 reference; `Check_saltledger.py` judges the results.
 
@@ -409,7 +409,7 @@ reference. The CI runs `./Run.sh` (serial) and `./Run_MPI.sh 2` on every push. `
   salt-water volume and the part that disappears), [structures](../../../docs/en/users_guide/structure.md)
 - developer.md §146 (§146.1 ledger, §146.2 `f_salt_struct`, §146.3 fresh/salt split of evapotranspiration, §146.5
   receiving-side limit of the bottom gravity current, §146.9 gvadj), §148.7 (area basis of the subsurface storage), §148.8
-  (building porosity and the gravity current), §148.9 (channel width and the gravity current), §263 (the form of the bottom
+  (building porosity and the gravity current), §148.9 (channel width and the gravity current), §266 (the form of the bottom
   flow with inertia) (in Japanese), [handoff 00aq](../../../docs/handoff/00aq.md) (in Japanese)
 - [test/salt](../../salt/en/README.md) (basic rules of the fresh/salt two-layer model),
   [test/saltwedge](../../saltwedge/en/README.md) (compares the bottom salt flow with theory),

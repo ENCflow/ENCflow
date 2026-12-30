@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""saltwedge の検定: 川の流れと釣り合って止まった塩水くさびと、止まった水の中を進む塩水を、理論と比べる(developer.md §263)。
+"""saltwedge の検定: 川の流れと釣り合って止まった塩水くさびと、止まった水の中を進む塩水を、理論と比べる(developer.md §266)。
 
   python3 Check_saltwedge.py [構成…]     既定はすべて(result_<構成>/ を読む)
 
@@ -43,7 +43,7 @@ import make_saltwedge as M
 
 # 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
 USAGE = """Check_saltwedge.py: checks of saltwedge: a salt wedge arrested by a river, and salt water advancing in
-still water, against theory (developer.md §263)
+still water, against theory (developer.md §266)
 
   python3 Check_saltwedge.py [case ...]     default: all cases (reads result_<case>/)
 """

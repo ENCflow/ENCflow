@@ -367,7 +367,7 @@ in the `-fcheck=all` debug build (bit-identity of serial and np = 2). `Fig.py` r
   §8 weight of the ponded salt layer, §10 salt-water volume)
 - developer.md §47 (§47.2 unit of the guards, §47.3 verification record, §47.5 split of the exchange, §47.7 state and
   composition used for the salt zone, §47.8 sill of the gravity current, §47.9 mixing ratio), §16.3 (derived experiment of
-  seawater drawn in by well pumping), §16.6, §98, §114.4, §151, §263 (the form of the bottom flow with inertia) (in
+  seawater drawn in by well pumping), §16.6, §98, §114.4, §151, §266 (the form of the bottom flow with inertia) (in
   Japanese), [docs/swi_plan.md](../../../docs/swi_plan.md) (in Japanese)
 - [test/saltwedge](../../saltwedge/en/README.md) (speed of advance and length of a wedge),
   [test/saltledger](../../saltledger/en/README.md), [test/freshlens](../../freshlens/en/README.md),

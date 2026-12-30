@@ -11,7 +11,7 @@ them on ENCflow's plane 2D, single-layer grid (§3–§10; the theory of salt we
 §4), the usage that follows from them (§11) and the limits (§12). The
 settings and how to read the outputs are on the chapter page. The implementation is in `src/m_saltwater.f90` (the
 subsurface lateral flow is shared with `src/m_gwflow_lateral.f90`); the history of the design and of its verification
-is in developer.md §47, §146, §149, §151, §154, §196 and §263 (in Japanese).
+is in developer.md §47, §146, §149, §151, §154, §196 and §266 (in Japanese).
 
 **Key points**
 
@@ -289,7 +289,7 @@ $`n_i`$ the roughness of the interface, `salt_ni`).
 The first term on the right is the driving force and the second the friction at the interface, of the Manning type.
 $`h_1/H`$ expresses that the fresh layer is accelerated the other way as well. It applies the local inertial
 approximation of the shallow-water flow[^bates10] to the exchange flow of two layers; the combination is our own
-(developer.md §263, in Japanese).
+(developer.md §266, in Japanese).
 
 **Cap on the discharge.** The velocities of the layers follow from the depth-averaged velocity $`U`$ and $`q_x`$ as
 $`u_1 = U - q_x/h_1`$ and $`u_2 = U + q_x/h_2`$. A $`q_x`$ beyond $`G^2 \le 1`$ is held at the limit. This cap sets the
@@ -308,7 +308,7 @@ neighbouring cell).
 
 It becomes 0 once the thickness of the salt water stops changing, so the length and the shape of an arrested wedge are not
 affected. The coefficient 0.1 was chosen by trial runs and cannot be changed in the settings (our own;
-developer.md §263, in Japanese).
+developer.md §266, in Japanese).
 
 **Difference from the theory.** From the condition that the salt water stands still ($`U h_2 + q_x = 0`$), the shape of the
 wedge in a river with a flat bed follows from the equation below ($`n`$ is the roughness of the bed; `salt_alpha` = 1). The
@@ -640,7 +640,7 @@ extent of the computation and the grid.
   are a good guide (passage width; §4).
 - **Calibration**: when the position of the tip has been observed, match it with `salt_ni`. Compared with 14 observations
   at five river mouths and channels, `salt_ni` = 0.009 deviates by a factor of 1.6, and the value that fits single rivers
-  was 0.005–0.015 (a trial with flat beds and no tide; developer.md §263, in Japanese). How much the length changes with
+  was 0.005–0.015 (a trial with flat beds and no tide; developer.md §266, in Japanese). How much the length changes with
   `salt_ni` can be tried first in a small channel such as [test/saltwedge](../../../test/saltwedge/en/README.md).
 - **Tide**: the tip of a wedge moves by kilometres with the tide. Compare the positions at high and at low water
   separately.
@@ -693,7 +693,7 @@ Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
-| 2026-12-30 | the flow of the surface salt layer along the bottom was given inertia and a cap at the limit of a two-layer flow (`f_salt_current = 1`), and also acts toward sea cells. The default of the interface roughness `salt_ni` changed from 0.025 to 0.01 (§4) | runs using the surface salt layer. A salt wedge in a river mouth now reaches the length set by the discharge and the friction at the interface (before, no salt water at all entered a river without a tide, and with a tide the wedge was much too short). Salt water advancing in still water is slower (0.40 times $`\sqrt{g'H}`$ instead of 0.7–0.8 times). Runs in which seawater floods over the whole depth hardly change | `f_salt_current = 0` and `salt_ni = 0.025` | §263 |
+| 2026-12-30 | the flow of the surface salt layer along the bottom was given inertia and a cap at the limit of a two-layer flow (`f_salt_current = 1`), and also acts toward sea cells. The default of the interface roughness `salt_ni` changed from 0.025 to 0.01 (§4) | runs using the surface salt layer. A salt wedge in a river mouth now reaches the length set by the discharge and the friction at the interface (before, no salt water at all entered a river without a tide, and with a tide the wedge was much too short). Salt water advancing in still water is slower (0.40 times $`\sqrt{g'H}`$ instead of 0.7–0.8 times). Runs in which seawater floods over the whole depth hardly change | `f_salt_current = 0` and `salt_ni = 0.025` | §266 |
 | 2026-12-21 | initial salt values for a layer that is not computed (`salt_hss0` and `fn_salt_hss0` with `f_salt_surf = 0`, `salt_hgs0` and `fn_salt_hgs0` with `f_salt_gw = 0`) stop the run at start-up | such runs stop. Before, underground the subsurface storage was increased by the salt water that is not computed, and at the surface that thickness stayed as an immobile salt layer in the output Hss and in `vol_surf_m3` of the ledger. Runs that give no such initial values are unchanged | | §196.1 |
 | 2026-12-21 | giving `fn_salt` on the legacy STG grid (`f_gridsystem = 1`) stops the run at start-up | such runs stop. Before, a run with the surface salt layer ended abnormally in the first step without saying why, and a run with the subsurface salt zone only ran without any check | | §7.6 |
 | 2026-12-01 | the weight of the salt layer of ponded water is added to the groundwater head (§8) | runs using both the surface and the subsurface salt layers. In the estuary barrage example, the inflow under the sea boundary became about 1/3, and the landward values changed by a few percent at most | | §151 |

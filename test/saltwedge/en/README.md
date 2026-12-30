@@ -215,7 +215,7 @@ python3 Fig.py en  # figures with English labels
 - [Fresh and salt water layers](../../../docs/en/users_guide/salt.md) — the settings
 - [§4 of the explanation of the fresh and salt water models](../../../docs/en/users_guide/salt_models.md#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom) — theory of the salt wedge and the equations of the surface salt layer
 - [test/salt](../../salt/en/README.md), [test/saltledger](../../saltledger/en/README.md) — exchange of fresh and salt water, and the ledger of the salt-water volume
-- docs/developer.md §263 (in Japanese) — records of the design and the trial runs
+- docs/developer.md §266 (in Japanese) — records of the design and the trial runs
 
 [^armi86]: Armi, L. and Farmer, D. M. (1986): Maximal two-layer exchange through a contraction with barotropic net flow. *Journal of Fluid Mechanics*, 164, 27–51. https://doi.org/10.1017/S0022112086002458 (only the abstract was checked)
 [^benjamin68]: Benjamin, T. B. (1968): Gravity currents and related phenomena. *Journal of Fluid Mechanics*, 31(2), 209–248. https://doi.org/10.1017/S0022112068000133 (the text was not checked; the speed of the front follows the description in [^shin04])

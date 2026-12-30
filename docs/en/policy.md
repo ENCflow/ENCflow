@@ -238,7 +238,7 @@ conditions.
   - (5) zero additional memory, CPU and communication when fn_wavefield is not specified, and
     bit-identical results with the existing references when disabled
 - **Inertia of the salt water flowing along the bed** (agreed 2026-12-29; the authoritative design
-  is docs/swi_plan.md and the record of the decision is §263): only for uses in which the movement
+  is docs/swi_plan.md and the record of the decision is §266): only for uses in which the movement
   of the salt water along the bed of the surface water is the object of study, such as the salt
   wedge in a river mouth, a local-inertia momentum equation with a discharge per cell edge as its
   state is allowed for the surface salt layer of the two-layer model of fresh and salt water

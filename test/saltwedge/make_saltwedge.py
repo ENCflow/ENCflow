@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/saltwedge の入力を書く。Run.sh・Run_MPI.sh が頭で呼ぶ。
 
-止まった塩水くさびの検定(developer.md §263)。構成の表は CASES にある。
+止まった塩水くさびの検定(developer.md §266)。構成の表は CASES にある。
 
   data_saltwedge/{z,x,sw}_<格子>.txt    地盤高・計算するセル・海域マスク(行列の並びは先頭行が北端)
   data_saltwedge/bound_<構成>.txt        上流端の区間流入(param の fn_boundary が読む)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# saltwedge: 川の流れと釣り合って止まった塩水くさびと、止まった水の中を進む塩水の検定(逐次実行。developer.md §263)
+# saltwedge: 川の流れと釣り合って止まった塩水くさびと、止まった水の中を進む塩水の検定(逐次実行。developer.md §266)
 #   ./Run.sh
 # make_saltwedge.py が param_river.txt から作る 12 構成と、param_lock.txt(ロック交換)を回し(互いに独立なので、コアの数だけ
 # 1 スレッドで同時に)、Check_saltwedge.py が理論と比べる。構成 rt2 は、rt1 が 5 時間で保存した状態から再開する。

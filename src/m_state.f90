@@ -310,7 +310,7 @@ module m_state
                                         ! 入れ替わりの流量 (m2/s。通過幅 1 m あたり。(1:4, ish-1:ieh,
                                         ! jsh-1:jeh)。辺の持ち方は swflow_enc の uv と同じ)。
                                         ! m_saltwater が確保・更新・保存し、ネスティングが帯で親から
-                                        ! 渡す(m_nest)。f_salt_current = 0 なら未確保。§263
+                                        ! 渡す(m_nest)。f_salt_current = 0 なら未確保。§266
     real, allocatable :: salt_cx(:,:)   ! 同、セルの入れ替わりの流量のベクトル (m2/s。帯+ハロ)
     real, allocatable :: salt_cy(:,:)
     real :: gw_dts = 0.0                ! 地下水の実効時間刻み (s。p%dt × 更新間隔。

@@ -52,7 +52,7 @@ module m_nest
   !   表面スカラー(水柱量。乾いたセルでは 0): hs, cq, hd, hbd, hss
   !   地下量(乾湿に無関係): hg, hg2, hgc
   !   底層の塩水の流れ(f_salt_current = 1)のセルのベクトル(乾いたセルでは 0): scx, scy。辺の流量 salt_q は、
-  !   uv・mn と並べて辺の量の 3 つ目として渡す(nqe = 3。§263.15)
+  !   uv・mn と並べて辺の量の 3 つ目として渡す(nqe = 3。§266.15)
   integer, parameter :: nfld_max = 10
   integer, parameter :: f_hs = 1, f_cq = 2, f_hd = 3, f_hbd = 4, f_hss = 5, f_hg = 6, f_hg2 = 7, f_hgc = 8, &
                         f_scx = 9, f_scy = 10
@@ -87,7 +87,7 @@ module m_nest
     integer :: ns = 0                 ! スポンジの幅(nest_bc = 4 のとき帯の内側。0 = なし)
     integer :: nfld = 0               ! 交換する追加場の数(場の表)
     integer :: fld(nfld_max) = 0      ! その id(f_*)
-    integer :: nqe = 2                ! 渡す辺の量の数(2 = uv・mn、3 = 底層の塩水の流れ salt_q も。§263.15)
+    integer :: nqe = 2                ! 渡す辺の量の数(2 = uv・mn、3 = 底層の塩水の流れ salt_q も。§266.15)
     integer :: nphi = 0               ! 窓に非静水圧の φ を載せるか(0/1。子が NH 有効で帯があるとき。§16)
     integer :: nest_nh = 1            ! 帯の φ(1: 親の φ の Dirichlet 既知セル, 0: 帯 + 余白を静水圧。§16)
     ! 置換する親セルの範囲(子の内部に完全に含まれるブロック。setup が確定)
@@ -341,7 +341,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     ! 風上側 2 本目のエッジの c も読むので、帯は 4 が必要
     ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)は、内部のセルに接するリンクの流量を、1 つ外のリンクの流量
     ! からも作るので、流れが運ぶ物質があるときは、どの場合も 1 セル広げる
-    ! 底層の塩水の流れ(f_salt_current = 1。§263.15)は、水の流れが 1 ステップ進んだ後の水深・塩水の厚さで計算し、
+    ! 底層の塩水の流れ(f_salt_current = 1。§266.15)は、水の流れが 1 ステップ進んだ後の水深・塩水の厚さで計算し、
     ! 内部のセルに接する帯のセルの、出入りの合計(そのまた隣のセルまで)も使うので、さらに 2 セル広げる(底層の流れの
     ! 分割が 1 回のとき。浅水流の時間刻みなら、ふつう 1 回)
     if (n%nest_bc == 3) then
