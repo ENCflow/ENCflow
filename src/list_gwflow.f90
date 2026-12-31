@@ -46,6 +46,7 @@ subroutine list_gwflow_read(p, list)
   type(t_sysparam), intent(in) :: p
   type(t_list_gwflow), intent(out) :: list
   integer :: un, ios
+  character(len=512) :: iom
 
   integer :: f_gwvertical
   integer :: f_gwlateral
@@ -74,8 +75,8 @@ subroutine list_gwflow_read(p, list)
 
   call par_info("reading list_gwflow in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow")
-  read(un, nml=list_gwflow, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow: cannot read namelist")
+  read(un, nml=list_gwflow, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow: cannot read namelist: "//trim(iom))
   close(un)
 
   list%f_gwvertical = f_gwvertical

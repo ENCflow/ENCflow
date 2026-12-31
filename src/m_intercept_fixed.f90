@@ -62,6 +62,7 @@ subroutine intercept_fixed_init(icf, p, g)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   integer :: un, ios
+  character(len=512) :: iom
   real :: ic_alpha
   character(len=256) :: fn_icalpha
   namelist /list_intercept_fixed/ ic_alpha, fn_icalpha
@@ -71,8 +72,8 @@ subroutine intercept_fixed_init(icf, p, g)
 
   call par_info("reading list_intercept_fixed in " // trim(p%fn_intercept))
   call nmlfile_open(un, p%fn_intercept, "list_intercept_fixed")
-  read(un, nml=list_intercept_fixed, iostat=ios)
-  if (ios /= 0) call par_stop("list_intercept_fixed: cannot read namelist")
+  read(un, nml=list_intercept_fixed, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_intercept_fixed: cannot read namelist: "//trim(iom))
   close(un)
 
   if (len_trim(fn_icalpha) > 0) then

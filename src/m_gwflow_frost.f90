@@ -70,6 +70,7 @@ subroutine gwflow_frost_init(fro, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: un, ios
+  character(len=512) :: iom
   real :: fro_fifull, fro_fmin, fro_tf, fro_ct, fro_swe0, fro_fimax, fro_fi0
   namelist /list_gwflow_frost/ fro_fifull, fro_fmin, fro_tf, fro_ct, &
                                fro_swe0, fro_fimax, fro_fi0
@@ -84,9 +85,9 @@ subroutine gwflow_frost_init(fro, p, g, s)
 
   call par_info("reading list_gwflow_frost in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_frost")
-  read(un, nml=list_gwflow_frost, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_frost: cannot read namelist " &
-                              // "(f_gwfrost=1 requires &list_gwflow_frost)")
+  read(un, nml=list_gwflow_frost, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_frost: cannot read namelist: "//trim(iom) &
+                              //" (f_gwfrost=1 requires &list_gwflow_frost)")
   close(un)
 
   ! 既定値(未指定 = 0 なら採用し、採用値を表示。developer.md §64)。
