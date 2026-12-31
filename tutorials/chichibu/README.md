@@ -702,6 +702,9 @@ ParaView を起動して、次の 4 つの操作だけでアニメーション�
 - 同じ流域で、地形の与え方・雨の損失・出口の条件・格子の細かさ・計算の方法を変えると、洪水がどう
   変わるか — 例題 [examples/chichibu_flood](../../examples/chichibu_flood/README.md)。このチュートリアルの
   計算を出発点に、結果の違いとその理由を読み解きます。
+- 降った雨が、地表と土の中のどの道を通って川の水になるか。それを計算でどう表すか —
+  入門 [降雨流出のしくみとモデル](../../docs/users_guide/runoff_guide.md)と、
+  [降雨流出の章](../../docs/users_guide/runoff.md)
 - 地下水のモデルの精緻化、粗度の分布の指定、川の幅を持たせた河道など —
   [ユーザーガイド](../../docs/users_guide.md)
 - 各機能の namelist の書き方 — [examples/List_samples/](../../examples/List_samples/)

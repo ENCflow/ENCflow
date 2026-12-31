@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/paddy.md. The Japanese file is the master copy.
 
-[Back to the User's Guide index](../users_guide.md)
+[Back to the User's Guide index](../users_guide.md) | [Rainfall-runoff chapter (choosing how to combine)](runoff.md)
 
 This feature computes **paddy-field storage** (rice paddies holding rainwater for a while inside their levees
 and releasing it slowly through their outlets) on the grid. It puts the storage of paddy fields and the

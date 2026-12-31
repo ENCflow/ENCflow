@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/swi.md. The Japanese file is the master copy.
 
-[Back to the User's Guide index](../users_guide.md)
+[Back to the User's Guide index](../users_guide.md) | [Rainfall-runoff chapter (when you compute discharge)](runoff.md)
 
 Computes the **Soil Water Index** (SWI) — the operational indicator
 used for sediment-disaster (landslide/debris-flow) early warning in

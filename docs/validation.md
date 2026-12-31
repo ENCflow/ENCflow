@@ -231,6 +231,7 @@
 
 - [chichibu_flood](../examples/chichibu_flood/README.md) — 実流域の洪水が、入力と設定でどう変わるか(観測と照合していない)
 - [source_area](../examples/source_area/README.md) — 山地の流域で、流出を生む範囲の広がりと縮み
+- [runoff_contrast](../examples/runoff_contrast/README.md) — 同じ流域・同じ雨で、土と土地利用だけを変えたときの流出の違い
 - [snowmelt_frost](../examples/snowmelt_frost/README.md) — 融雪と凍土による春の洪水の違い
 - [paddy_dam](../examples/paddy_dam/README.md) — 田んぼダムと低平地の内水氾濫
 - [paddy_basin](../examples/paddy_basin/README.md) — 傾いた流域の田んぼダムの効果(手引きの概算式とも並べる)

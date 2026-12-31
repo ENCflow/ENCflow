@@ -37,12 +37,12 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
+| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨流出](runoff.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[runoff_contrast](../../examples/runoff_contrast/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
 | [流出寄与域(谷の飽和域)の発達と縮小](#uc-source-area) | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | [source_area](../../examples/source_area/README.md)<br>[test/gwtani](../../test/gwtani/README.md)<br>[test/gwlateral](../../test/gwlateral/README.md) |
 | [山地斜面の降雨流出(鉛直不飽和浸透)](#uc-vz) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[test/vzcol](../../test/vzcol/README.md)<br>[test/vzzone](../../test/vzzone/README.md) |
 | [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
 | [田んぼダムの効果](#uc-paddy) | [水田貯留](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
-| [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
+| [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[runoff_contrast](../../examples/runoff_contrast/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
 | [湖と帯水層の交換・湖岸の地下水位](#uc-lake-aquifer) | [構造物](structure.md#湖水位の地下水頭強制dam_gw)+[地下水](gwflow.md) | [test/lake](../../test/lake/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
@@ -54,7 +54,9 @@
 **要点**
 
 <a id="uc-runoff"></a>**降雨流出(洪水流出解析)**
-- 浸透は Green-Ampt、地下の側方流は f_gwlateral = 1。
+- 地表だけ、しみ込みを引く、土の中の横の流れ(f_gwlateral = 1)、岩の層、縦の浸透(fn_vz)、貯留関数法(fn_sfm)のどれで表すかを、
+  [降雨流出の章](runoff.md#組み方を選ぶ)の表で選ぶ。しくみは[入門](runoff_guide.md)。
+- 流量が合うだけでは、どの組み方が正しいかは決まらない。土砂や水質へつなぐときは、水の道も確かめる([入門の 7 節](runoff_guide.md#physical))。
 
 <a id="uc-source-area"></a>**流出寄与域(谷の飽和域)の発達と縮小**
 - Green-Ampt と側方流(f_gwlateral = 1)。流域の出口は水位規定セル。飽和域は、地下貯留 Hg が土層の容量 sd × sy0 に

@@ -149,6 +149,7 @@
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
 - [00ee](handoff/00ee.md) 波浪場の土砂(`f_wfsed = 1`)の残り: 行の間の差が育つと、側方 Neumann の辺から水が入り続けて止まる件と、既定の係数では浜が戻らない件(2026-12-27。developer.md §263.5・§265.6)
 - [00eg](handoff/00eg.md) 土砂・地形変化の入門ページ群の参考文献のうち、原典を見ていないもの(2026-12-27。developer.md §263.6)
+- [00em](handoff/00em.md) 降雨流出の入門ページの参考文献のうち、本文を読んでいないもの(2026-12-31。developer.md §278.9)
 - [00el](handoff/00el.md) 適応的ルンゲクッタの途中の段が、海のセルと水位規定セルの水位を動かす(不具合。2026-12-31。例題 delta で発見。利用者の判断待ち)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)
 - [00ej](handoff/00ej.md) 洪水の流れに逆らって川を上る段波の先頭に、水が積み上がる尖りが残る(2026-12-31。例題 examples/estuary_compound で見つけた。developer.md §275.5)
