@@ -148,10 +148,12 @@ field (`f_wfsed = 1`) the routing becomes 0, so set `f_dry_head_cap = 2` there (
 example). morfac 100-200 for 1000-4000 h of morphological time (a 1000 m wide delta from
 a 30 m wide channel needs about 4000 h and 1e6 m3 of supply; the domain should
 extend 1500 m seaward and +-1300 m sideways). Expected behaviour: the more mud,
-the more ragged the shoreline, with lobes and the troughs of abandoned distributaries;
-the less mud, the closer the delta is to a semicircular fan. At the same volume of deposit
-the number of distributaries is nearly the same, and a bird-foot, with a few long
-distributaries reaching offshore, does not appear in the example (stage 2). The shape
+the narrower and deeper the distributaries; the less mud, the closer the delta is to a fan crossed by
+wide, shallow channels that run through to the front. In the example (stage 2), the area of the land
+and the rugosity of the shoreline were nearly the same with much and with little mud when the
+deposits had reached the same volume. With much mud the delta goes on to grow large, and finger-like
+protrusions line its edge under water. A bird-foot, with a few long distributaries reaching offshore,
+does not appear just by adding mud. The shape
 differs between realisations (the instability of the bifurcation amplifies round-off; among
 the 6 realisations of the example the volume of the deposit hardly changes, but the land area
 differs by 16 % and the maximum radius by 11 %), so argue with the statistics of several
@@ -168,11 +170,13 @@ offshore like branches (a shape close to a bird-foot). Resolve the distributarie
 the [tide level](tide.md) (fn_tide), and lower morfac so that the landform
 change in one tidal cycle stays small (as a compromise with the computing
 time, stages 6 and 7 of the example stop at 5 tidal cycles with morfac 24 and
-240 and do not meet this condition; lowering the morfac of stage 7 to 120 and
-60 changed the streaks stretching offshore and the amount of sand leaving
-through the north and south sides considerably). Make the sides crossing the
-coast lateral Neumann (f_bc = 3; when a low-tide channel reaches a side, sand
-leaves together with the river water). In a small basin, update the
+240 and do not meet this condition; when the morfac of stage 7 was lowered to 120 and 60,
+the volume of the deposit, the area of the land and the flats and the tidal exchange
+agreed within 20 % (the flats are wider the lower morfac is), but the course of the
+channels differed from run to run). Make the sides crossing the coast lateral Neumann
+(f_bc = 3) and keep them well away from the mouth (600 m in the example; in trials with
+the sides at 300 m, a low-tide channel reached a side and 2-38 % of the sand supply left).
+In a small basin, update the
 tide level every step (`dt_tiupdate` at or below the time step; the default update every minute can
 excite a natural oscillation; "Water bodies with short natural periods" in
 [tide level](tide.md#parameters-and-the-basis-of-their-defaults)).

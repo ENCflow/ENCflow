@@ -220,8 +220,8 @@ the table of Sec. 2, and the references in Sec. 4.
     [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md).
 - **DeltaRCM (river-mouth deltas)**: the reduced-complexity DeltaRCM suits regime exploration and many-realisation
   statistics; ENCflow suits problems where the flow dynamics matter.
-  - In common: both produce the regimes of river-mouth deltas (bifurcation at the mouth bar, channel switching, a
-    shoreline that is more ragged the more mud there is).
+  - In common: both produce the regimes of river-mouth deltas (bifurcation at the mouth bar, channel switching,
+    growth of lobes in different directions).
   - DeltaRCM: a reduced-complexity model that routes water by random walks and places sand and mud by rules. It suits
     the exploration of regimes and long-term statistics.
   - ENCflow: it produces the same regimes from the shallow-water equations and transport formulae
@@ -230,10 +230,11 @@ the table of Sec. 2, and the references in Sec. 4.
     sediment uses empirical formulae at the same level as other physics-based 2D models (Delft3D, CAESAR-Lisflood),
     and the fixation is phenomenological. The advantage lies where the flow dynamics matter (backwater, jets, coupling
     with discharge variation and other processes) and where coefficients must be transferable.
-  - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 2.5–5 hours
-    on 4 threads; examples/delta). The elongated channels that DeltaRCM produces for mud-rich deltas do not appear in
-    examples/delta just by adding mud (a shape close to them forms in a reference run where hardened banks are hardly
-    eroded).
+  - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 1.5–3.5 hours
+    on 4 threads; examples/delta). In DeltaRCM the shoreline becomes more ragged, and elongated
+    channels extend, the more mud there is. In examples/delta adding mud makes the edge under water more ragged, but
+    the rugosity of the land does not change and no elongated channels appear (a shape close to them forms in a
+    reference run where hardened banks are hardly eroded).
 - **OpenLISEM and RSR (rainfall runoff and mass flows side by side)**: few models solve rainfall runoff and mass flows
   in one run; besides ENCflow, practically only OpenLISEM (Hazard edition) does.
   - ENCflow: in the post-ashfall rain-triggered mudflow (examples/ashfall_lahar), the runoff computation drives the

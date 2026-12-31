@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "e185371c93b300c8edd74c6c05e37d5c2c037bd8742161115677038d3e57e200",
-      "target_sha256": "43eb315234c9a19d1256a8da76fb1c0bad3d227c291f5cd5599ead61deaba41b",
-      "reviewer": "Claude (Claude Code session; compared the changed passages in both languages: numbers, table cells and links)",
+      "source_sha256": "1f6c05a4129ed15c4dcdc789d36a3add98eb6d1eb9fd0a041fde669f37daf8e0",
+      "target_sha256": "57f786ee5adb373122dcc2ad0615f9380425cb4944754d3ed6edb2d9f93d2361",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },
@@ -257,9 +257,9 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "c16fcbfd22a8edbb97683aaedd56459f03956036bffa1a9edf1521bc73aa5d82",
-      "target_sha256": "fd5cb0976525a6965f669837d76689661c3fa6470551fdeebd4b2575726304e6",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
+      "source_sha256": "d0b1baf3a23b93dae544677b9170ce52bcd9fce4a694056f06965364eaf8986a",
+      "target_sha256": "7ca160632d77bbebdac741aef88e26f4ad03a2b0fda767d6f07783f0a33750f7",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },
@@ -428,20 +428,20 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "b16d9b0de9ea2d534e2132a3093e13d94981077bdb668c9a139385b627063ce1",
-      "target_sha256": "299c5035e8cd9ec588e31ac77e32177172f56c3f99dc41d1fb0de961ea34b3e5",
-      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
+      "source_sha256": "8ea637d954ad5b87d122e99ea6c0c09ece72957ef24e5b0f763ca889f645d963",
+      "target_sha256": "ea043936a2746864c6177a9989ccfeb84173f4d7981edf60fcbde581f2973938",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "e5f860eb49ffdf3e055b5ae5bbf478612d707724f755a25097b85a96ccbd2e87",
-      "target_sha256": "7871ea1ee161bdfc56153b18573aa28673d943d33bf169f5c9fa3723b12652c3",
-      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
+      "source_sha256": "40bae966b723d2fd8140d67333e1c3374725623429e460a86c13e83d4d9c12ed",
+      "target_sha256": "810518a36d2741a3bc4ab71803e64c00cf69bf8c072690ced064315fff285070",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/geomorph_guide.md",
@@ -3029,9 +3029,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "9426d6d69c984b61436e368f77eacf9187ab53763d41b42b2a6afebe6fa9abc1",
-      "target_sha256": "949ba53ae3370ceac2660630133bdec04e47e581ff9e69128e360a077a73a836",
-      "reviewer": "Claude (Claude Code session; compared the changed table rows, sentences and numbers of stage 6 and of the notes)",
+      "source_sha256": "29a2ab39c85c6989eee955aa25874323183ba449bd0eec8ea384d2904f54d0da",
+      "target_sha256": "0e57fdd370ece332e09cd63e9699f673ae896d992c97aec5eecaabb318f7ada3",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },
@@ -3092,20 +3092,20 @@
     {
       "source": "examples/delta/figs/sandmud.webp",
       "target": "examples/delta/en/figs/sandmud.webp",
-      "source_sha256": "313dce281d8b5d006ebc4cba94f89be69ac9a354b05ba66cb9b71ea039d3587e",
-      "target_sha256": "55aac47060dc530f8f561da8aa1f3054c2642e22536174c22326220246f0728c",
-      "reviewer": "Claude (Claude Code session; compared the labels of the two figures)",
+      "source_sha256": "c304cb8434757297163f0555db58a111dee07cf8a2074d84967ea0e4833fda81",
+      "target_sha256": "eb924395fe9c4ad359509ac78a0dc41a9dd339746ea27026deae0758fa0056c0",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/sandmud_timeseries.svg",
       "target": "examples/delta/en/figs/sandmud_timeseries.svg",
-      "source_sha256": "9a13e597cfdc4ba61692dcad2ee939b7af56614da92da34891887eaf0a1a9698",
-      "target_sha256": "81c9e753518f122ce35ea5293df92c0f0735e495d10b517c056f37a2775df305",
-      "reviewer": "Claude (Claude Code session; compared the labels of the two figures)",
+      "source_sha256": "fb4baba7e97365edeff4cf36b95ad1fc5dbb73292f11e209e58fedb62119ad4b",
+      "target_sha256": "e0609d6596af7d1830f8c1a0bc9e116673958a007cabcb4dd7ade6a42b9912b0",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/setup.webp",
@@ -3146,38 +3146,38 @@
     {
       "source": "examples/delta/figs/tidedom_cmp.webp",
       "target": "examples/delta/en/figs/tidedom_cmp.webp",
-      "source_sha256": "b66212e4066a7fbee3a42a80cd09a0c30fa858109a15de4b8d05b7311cf31870",
-      "target_sha256": "c6769174990c2ec4ee94e45f2a72b7a4b225e341960720f7ac476c21a509d602",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "source_sha256": "f775b49c2a1d80e58cfafbf85df4fbb5028958cb766d47d8a0ea6b32622dd9e4",
+      "target_sha256": "eb0c63fdfa34e0cd33dce25133dada28c81dd5b8dd4efdecc5d634ac86c20178",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/tidedom_morfac.webp",
       "target": "examples/delta/en/figs/tidedom_morfac.webp",
-      "source_sha256": "69193ed697e0d7fc50fa320dee16458fb6f16f04e684fe75d844beaab400cfa7",
-      "target_sha256": "b7fbbcdf29574dcc6d51baae997641f4f96bfdea406fb4af463334156cb0815c",
-      "reviewer": "Claude (Claude Code session; looked at both figures drawn from the same runs)",
+      "source_sha256": "5da56b1ce020835ab8446dcb41ba6d91e5fc905af9f1b91d92c2a6f13e83aa08",
+      "target_sha256": "962b482e95007e53c7c917f8dcff8ac9eed3880c2a2109b0228e014ba0036f17",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/tidedom_phases.webp",
       "target": "examples/delta/en/figs/tidedom_phases.webp",
-      "source_sha256": "7a01ac21ed4f0b52c0b5d29b2e4d346a60aaf73fd271501511724df1922ae9ab",
-      "target_sha256": "6dfb4800e767b49fab5c16d5d5b63c3bb196e365b62cb1b89aad4dc267688707",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "source_sha256": "f29666a71d80dd43b846cb838a1fa8c2d48b4ba198b1a6bf209cb2b6c3770cf3",
+      "target_sha256": "a2fbbe1c824eea02660091a4d6642db699a31917ada4c1ba7f25068851d4ba60",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/tidedom_series.svg",
       "target": "examples/delta/en/figs/tidedom_series.svg",
-      "source_sha256": "a32cde20c0a5ad322164f89c8c51e292b053e547d3ba45bb149c6d7cc76c9675",
-      "target_sha256": "1776afc71f7b90b4990476fd2669cbf7ee112f7bc77d42907f58a213b8c1cbe2",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "source_sha256": "a1e56cc7633125028644d93d3be993995eb88322467c5998eb2aa5bf4d754406",
+      "target_sha256": "1a929ecf5e4a4b079eb7fa651f1c8079a5fbf698331ad0762bef76c8fb0120ec",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/wave_cmp.webp",
