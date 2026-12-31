@@ -84,6 +84,15 @@
       "reviewed_on": "2026-12-24"
     },
     {
+      "source": "docs/figs/massflow_slidedmax.svg",
+      "target": "docs/figs/massflow_slidedmax_en.svg",
+      "source_sha256": "f7201791e4578efb264c5c2cec4cf8c3ae086d63fa9fcdd138267815ac803f38",
+      "target_sha256": "5df0d06d9187f5f865198b1c70bf97f2265e554b6313071444d834ffed5ae1a7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
       "source": "docs/figs/wq_dispersion.svg",
       "target": "docs/figs/wq_dispersion_en.svg",
       "source_sha256": "89a8fa5ebed55e7146e4b61f0a532add02690a537aa14f57769edea2915622ab",
@@ -2631,6 +2640,123 @@
       "reviewed_on": "2026-12-30"
     },
     {
+      "source": "examples/debris_dam/figs/breach_seq.webp",
+      "target": "examples/debris_dam/en/figs/breach_seq.webp",
+      "source_sha256": "b142589d33e683583100fa93374cd09ec83faab2c45e53f6faeac5c3d4eacef9",
+      "target_sha256": "847f2ff7a358393e91c84badeb3f2e3d7f19f24615b1cec344a3379b7f39de94",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/breach_sum.svg",
+      "target": "examples/debris_dam/en/figs/breach_sum.svg",
+      "source_sha256": "f3a3237dd08e64b8d024e35ddad8fb5116dfbdb1e7d4e10f331ce567f57d8507",
+      "target_sha256": "3737ef7cea31a9f33bf1157ee6b42097e4752e2130fef0acf79b338ebadc4797",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/conditions.svg",
+      "target": "examples/debris_dam/en/figs/conditions.svg",
+      "source_sha256": "69b9e17accef030a02ebf011eabaef0113723a1721d94aac539209ba52fcca1d",
+      "target_sha256": "0323d36a49ed24cc8fb186db25d670a21e4d8e1f0e5d3ff49622da9b4a8cc41b",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/fill.svg",
+      "target": "examples/debris_dam/en/figs/fill.svg",
+      "source_sha256": "5005729c63be3662430cc088f9d436fd0f89f43da066581e42210be152d50bdf",
+      "target_sha256": "3cdd0efa6724f8c58276485494dffdcf7cdc8423c5f7acf2c88bc433c440662d",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/formation.webp",
+      "target": "examples/debris_dam/en/figs/formation.webp",
+      "source_sha256": "a7a72c84787c853b180d943a7983d0e7a221343778e5a868e00608c6fb48ea86",
+      "target_sha256": "2548e5bcce0d8e347226efa834b6a83ec41961e19fe83b5c9816f77ac0e339d7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/hydro.svg",
+      "target": "examples/debris_dam/en/figs/hydro.svg",
+      "source_sha256": "be7581ba9ee8c3b0d9deab41de2ed7d0627852f5740c48baf2af040b7146820a",
+      "target_sha256": "a6d09593d2bf4d9d0cbdca881fe6c38b81218510b6206697b6c8466022e8c979",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/mixed.webp",
+      "target": "examples/debris_dam/en/figs/mixed.webp",
+      "source_sha256": "cbfbb16efed5f8068efc584a0530acb26253ab71b2def709c59be8543f731701",
+      "target_sha256": "354134a8e2c3a0473f4c2a860fe77c8356d802f24a0692c74a7598aa526d4c2e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/profile.svg",
+      "target": "examples/debris_dam/en/figs/profile.svg",
+      "source_sha256": "bc41c92a70cd7cdffd8990d5810a041c0c556923963df52449959586417d4988",
+      "target_sha256": "feeb15345294ad0f95619a7684db138054f7eebafd4f0822a06bacc0a1eed78e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/sequence.webp",
+      "target": "examples/debris_dam/en/figs/sequence.webp",
+      "source_sha256": "1689fa8f3b3dfd0f89191e6bc5e2eb95fd776c746be1c3e908715361cf0de432",
+      "target_sha256": "f8735b1a62a44ba3b1c23e84287ac30c0115562aa31fd9ec3a057f8e1208f635",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/series.svg",
+      "target": "examples/debris_dam/en/figs/series.svg",
+      "source_sha256": "f0874d60bdeacb7187d2dcecae7ff4c58b9ddd2f40d3d52845c14593dd48478b",
+      "target_sha256": "b2dfd9a4532840e4008c0beedd54728f9b173af8988e096d2d6f743e39777ac3",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/setup.webp",
+      "target": "examples/debris_dam/en/figs/setup.webp",
+      "source_sha256": "636eea1b2311e0cf9933e1058e90ee96f58d32876d09d728a9263f2cf05a93d2",
+      "target_sha256": "7527858b56d3d5e244e795c37f2c9390ecd8cc853948908e1e20b407f550f5c4",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/spread.svg",
+      "target": "examples/debris_dam/en/figs/spread.svg",
+      "source_sha256": "a8afcd1a07aa624cb2622371868b28f781ed2979a6c57f6bb4a76de265afc722",
+      "target_sha256": "a24614c275a33863e34810a483315a812b53578ba12e90aca750f33935b28e69",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/debris_dam/figs/village.webp",
+      "target": "examples/debris_dam/en/figs/village.webp",
+      "source_sha256": "3fe64770788c81a18d2344c56c53c1e817abf4687c1304a0853751d62400e226",
+      "target_sha256": "6601bb9617cdd8a218995ca61b3b78c275e31283d8aa1bfb7ca680af07f0eb88",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
       "source": "examples/debris_dam/formation.md",
       "target": "examples/debris_dam/en/formation.md",
       "source_sha256": "5e471bf3b115fac9d4b2af838cd6dede69ed286dedf3eed93eeb092030f46066",
@@ -2885,11 +3011,11 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "533e1a747e8f5ebf5a7da3b1e047fcabc7c22e7d198358c1a0a7f7569db045fd",
-      "target_sha256": "f59a270d65029bab054af810e9db927de047068472d60be2ae060c11fa434272",
-      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "source_sha256": "9426d6d69c984b61436e368f77eacf9187ab53763d41b42b2a6afebe6fa9abc1",
+      "target_sha256": "949ba53ae3370ceac2660630133bdec04e47e581ff9e69128e360a077a73a836",
+      "reviewer": "Claude (Claude Code session; compared the changed table rows, sentences and numbers of stage 6 and of the notes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/base_evolution.webp",
@@ -2975,29 +3101,29 @@
     {
       "source": "examples/delta/figs/tide_cmp.webp",
       "target": "examples/delta/en/figs/tide_cmp.webp",
-      "source_sha256": "4901dce397c9da4467c5cdac8ab077ff35724d3d2d3c14edd874938d94d4d017",
-      "target_sha256": "903e63aa92351fd89a339da5cea3196c0b23ac4d4bc6404d9dff8dd73d54ba12",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "source_sha256": "4238a6ebbbe0047157fc30cb5cbd934166b2cc29734f1bf8eef1432e8fb232da",
+      "target_sha256": "2baa83142866d4d782dedf0d4542f3fa4f4062d3d36e2949983d2d1b47d5b9cc",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/tide_phases.webp",
       "target": "examples/delta/en/figs/tide_phases.webp",
-      "source_sha256": "29654eca54054e2933e9b5593dd7788e01a0b62968bd60f57999afdc27e299da",
-      "target_sha256": "49007ae91a0aa71052b20f8395d998d1d2185ba8a2e777fcc2c9d36010e50c1a",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "source_sha256": "3db72aabaaa10cc1d10de9e0b77ba13389570a905567d4d5b2bb5e632030c23e",
+      "target_sha256": "46361995a7dbdf1bb00fb239cbb3fe2fcf2dd83fb5dddb355824adf5114a66c9",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/tide_series.svg",
       "target": "examples/delta/en/figs/tide_series.svg",
-      "source_sha256": "eb91827b23a7ce4ccf2472a9d8cb30666b610c2f379c2b029762a2c6b2730892",
-      "target_sha256": "7eaa6e2ed9150ae3c791ba8d4ee5c63a45e5a3465d2175e42deb182af37b51c9",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "source_sha256": "39560edbebc22d36d9e2139c9ba8ec116169438e9f3146fcab35669f606b5632",
+      "target_sha256": "c06b1d21185aaa29db090d88b6ab53d2d853c3379c670a1abd894cc7bfbbe7e8",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "examples/delta/figs/tidedom_cmp.webp",
@@ -4710,6 +4836,69 @@
       "reviewed_on": "2026-12-30"
     },
     {
+      "source": "examples/meander/figs/feed.webp",
+      "target": "examples/meander/en/figs/feed.webp",
+      "source_sha256": "07acb7c90c8a77d29080ee4e5ab7e1c874f7072783fe8ba379c1073c2255bc8c",
+      "target_sha256": "91c81b9f4e385d2b22a7124e8f5ba6f69606b358f6eb378d7648690ecb2023dd",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander/figs/fixation.webp",
+      "target": "examples/meander/en/figs/fixation.webp",
+      "source_sha256": "1686570988410be8d324ad358957e33332e7764ea81e1bffdd15f543e419bac6",
+      "target_sha256": "d3616bffb1ef0e2f2eed140199bada083ea13932d3a1621444eb6ed1fdb940cd",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander/figs/mechanism.svg",
+      "target": "examples/meander/en/figs/mechanism.svg",
+      "source_sha256": "865d6c48a380190c045fc94b18926e0db6531d7fa6245a7e9567e42aad9cd7e3",
+      "target_sha256": "1145736995e596fe76c95eff9b22d2e010e5ee6613cd9e2026942a95ccfd84fb",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander/figs/metrics.svg",
+      "target": "examples/meander/en/figs/metrics.svg",
+      "source_sha256": "6fc525427e77c50683a6fb3e6ee6e5b28304e4893a08f182f8dc207cfddf5fe0",
+      "target_sha256": "6d44de72ffae6815c38ac53d5024ee671df46619196ec58fcd80320afd0b9a01",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander/figs/planform.webp",
+      "target": "examples/meander/en/figs/planform.webp",
+      "source_sha256": "9fe8850b72720488ddaf740a4c8c814d1472a5b5005797caaeedea303c1969d5",
+      "target_sha256": "cb7c24bf8c17870d73863877caf4a45127a83dad0ce87616faa1f23d513ee820",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander/figs/sections.svg",
+      "target": "examples/meander/en/figs/sections.svg",
+      "source_sha256": "89b68bebb362de0b4ad22059f54002569fae19fe9c7ec186bf6d3f140d84d83e",
+      "target_sha256": "f89ff5ef6e014bdf358cfd8f1e15798b1c08479b7a593bab052a571394332ec2",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander/figs/setup.webp",
+      "target": "examples/meander/en/figs/setup.webp",
+      "source_sha256": "f141d8909c0546c624db1cf89711bc97cfa57026e627c1dd08ff4d600792585b",
+      "target_sha256": "0dc70cf0970731421aa2a15c57b3993a1051e6475d1df006a14d52dd772abed1",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
       "source": "examples/meander_cutoff/README.md",
       "target": "examples/meander_cutoff/en/README.md",
       "source_sha256": "983b99554985d591a3142d8da44014927faef97fe8494e9272090c4abf022d7c",
@@ -4717,6 +4906,51 @@
       "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
+    },
+    {
+      "source": "examples/meander_cutoff/figs/final_slump_fines.webp",
+      "target": "examples/meander_cutoff/en/figs/final_slump_fines.webp",
+      "source_sha256": "554ae3d371b4ecbd5623aff16510b5421c1100e5ab0e66ec60f348073b28527e",
+      "target_sha256": "67afa64afb6237e76d64b156cb5b87b8ebb7071d11d8d2d44f6b358213798d89",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander_cutoff/figs/mechanism.svg",
+      "target": "examples/meander_cutoff/en/figs/mechanism.svg",
+      "source_sha256": "5f816e733236bbef4ab6faca3fa11169cbf1c2021807227fe3b1e3feac822c2a",
+      "target_sha256": "a0e63d282ce6f07eb7bdaa3734bfebfbf224a9150f5a4ad4cac62148f264a32b",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander_cutoff/figs/sequence.webp",
+      "target": "examples/meander_cutoff/en/figs/sequence.webp",
+      "source_sha256": "04218d0fc70a76e2ecae6a4ad912e0f98c95e64855c503b3e02e5794234f3cf4",
+      "target_sha256": "2689633848e59180690a135fc72db7bf77470fc32a6d2aa6c3755bebe0b53c15",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander_cutoff/figs/setup.webp",
+      "target": "examples/meander_cutoff/en/figs/setup.webp",
+      "source_sha256": "93ac0cb3636e026c974c7dd32bdb9b490d93143f2bcc8880f6d6aadaa10a2e31",
+      "target_sha256": "edca720400955e5c7bd3371a6480f1a80206cbe8121e300cbf22d07b6bbb7c17",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
+    },
+    {
+      "source": "examples/meander_cutoff/figs/states.webp",
+      "target": "examples/meander_cutoff/en/figs/states.webp",
+      "source_sha256": "67844e45027b465ddb09ca57323f10ff8b6d5a9e708c365112bf7c4b7f42d0bf",
+      "target_sha256": "695e9158ccba128d5210a6e1906558f0b73ce5ab3e1d3239b6e4c5bdf356e96f",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-29"
     },
     {
       "source": "examples/mesa/README.md",
@@ -13627,240 +13861,6 @@
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
-    },
-    {
-      "source": "docs/figs/massflow_slidedmax.svg",
-      "target": "docs/figs/massflow_slidedmax_en.svg",
-      "source_sha256": "f7201791e4578efb264c5c2cec4cf8c3ae086d63fa9fcdd138267815ac803f38",
-      "target_sha256": "5df0d06d9187f5f865198b1c70bf97f2265e554b6313071444d834ffed5ae1a7",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/breach_seq.webp",
-      "target": "examples/debris_dam/en/figs/breach_seq.webp",
-      "source_sha256": "b142589d33e683583100fa93374cd09ec83faab2c45e53f6faeac5c3d4eacef9",
-      "target_sha256": "847f2ff7a358393e91c84badeb3f2e3d7f19f24615b1cec344a3379b7f39de94",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/breach_sum.svg",
-      "target": "examples/debris_dam/en/figs/breach_sum.svg",
-      "source_sha256": "f3a3237dd08e64b8d024e35ddad8fb5116dfbdb1e7d4e10f331ce567f57d8507",
-      "target_sha256": "3737ef7cea31a9f33bf1157ee6b42097e4752e2130fef0acf79b338ebadc4797",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/conditions.svg",
-      "target": "examples/debris_dam/en/figs/conditions.svg",
-      "source_sha256": "69b9e17accef030a02ebf011eabaef0113723a1721d94aac539209ba52fcca1d",
-      "target_sha256": "0323d36a49ed24cc8fb186db25d670a21e4d8e1f0e5d3ff49622da9b4a8cc41b",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/fill.svg",
-      "target": "examples/debris_dam/en/figs/fill.svg",
-      "source_sha256": "5005729c63be3662430cc088f9d436fd0f89f43da066581e42210be152d50bdf",
-      "target_sha256": "3cdd0efa6724f8c58276485494dffdcf7cdc8423c5f7acf2c88bc433c440662d",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/formation.webp",
-      "target": "examples/debris_dam/en/figs/formation.webp",
-      "source_sha256": "a7a72c84787c853b180d943a7983d0e7a221343778e5a868e00608c6fb48ea86",
-      "target_sha256": "2548e5bcce0d8e347226efa834b6a83ec41961e19fe83b5c9816f77ac0e339d7",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/hydro.svg",
-      "target": "examples/debris_dam/en/figs/hydro.svg",
-      "source_sha256": "be7581ba9ee8c3b0d9deab41de2ed7d0627852f5740c48baf2af040b7146820a",
-      "target_sha256": "a6d09593d2bf4d9d0cbdca881fe6c38b81218510b6206697b6c8466022e8c979",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/mixed.webp",
-      "target": "examples/debris_dam/en/figs/mixed.webp",
-      "source_sha256": "cbfbb16efed5f8068efc584a0530acb26253ab71b2def709c59be8543f731701",
-      "target_sha256": "354134a8e2c3a0473f4c2a860fe77c8356d802f24a0692c74a7598aa526d4c2e",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/profile.svg",
-      "target": "examples/debris_dam/en/figs/profile.svg",
-      "source_sha256": "bc41c92a70cd7cdffd8990d5810a041c0c556923963df52449959586417d4988",
-      "target_sha256": "feeb15345294ad0f95619a7684db138054f7eebafd4f0822a06bacc0a1eed78e",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/sequence.webp",
-      "target": "examples/debris_dam/en/figs/sequence.webp",
-      "source_sha256": "1689fa8f3b3dfd0f89191e6bc5e2eb95fd776c746be1c3e908715361cf0de432",
-      "target_sha256": "f8735b1a62a44ba3b1c23e84287ac30c0115562aa31fd9ec3a057f8e1208f635",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/series.svg",
-      "target": "examples/debris_dam/en/figs/series.svg",
-      "source_sha256": "f0874d60bdeacb7187d2dcecae7ff4c58b9ddd2f40d3d52845c14593dd48478b",
-      "target_sha256": "b2dfd9a4532840e4008c0beedd54728f9b173af8988e096d2d6f743e39777ac3",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/setup.webp",
-      "target": "examples/debris_dam/en/figs/setup.webp",
-      "source_sha256": "636eea1b2311e0cf9933e1058e90ee96f58d32876d09d728a9263f2cf05a93d2",
-      "target_sha256": "7527858b56d3d5e244e795c37f2c9390ecd8cc853948908e1e20b407f550f5c4",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/spread.svg",
-      "target": "examples/debris_dam/en/figs/spread.svg",
-      "source_sha256": "a8afcd1a07aa624cb2622371868b28f781ed2979a6c57f6bb4a76de265afc722",
-      "target_sha256": "a24614c275a33863e34810a483315a812b53578ba12e90aca750f33935b28e69",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/debris_dam/figs/village.webp",
-      "target": "examples/debris_dam/en/figs/village.webp",
-      "source_sha256": "3fe64770788c81a18d2344c56c53c1e817abf4687c1304a0853751d62400e226",
-      "target_sha256": "6601bb9617cdd8a218995ca61b3b78c275e31283d8aa1bfb7ca680af07f0eb88",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-30"
-    },
-    {
-      "source": "examples/meander/figs/feed.webp",
-      "target": "examples/meander/en/figs/feed.webp",
-      "source_sha256": "07acb7c90c8a77d29080ee4e5ab7e1c874f7072783fe8ba379c1073c2255bc8c",
-      "target_sha256": "91c81b9f4e385d2b22a7124e8f5ba6f69606b358f6eb378d7648690ecb2023dd",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander/figs/fixation.webp",
-      "target": "examples/meander/en/figs/fixation.webp",
-      "source_sha256": "1686570988410be8d324ad358957e33332e7764ea81e1bffdd15f543e419bac6",
-      "target_sha256": "d3616bffb1ef0e2f2eed140199bada083ea13932d3a1621444eb6ed1fdb940cd",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander/figs/mechanism.svg",
-      "target": "examples/meander/en/figs/mechanism.svg",
-      "source_sha256": "865d6c48a380190c045fc94b18926e0db6531d7fa6245a7e9567e42aad9cd7e3",
-      "target_sha256": "1145736995e596fe76c95eff9b22d2e010e5ee6613cd9e2026942a95ccfd84fb",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander/figs/metrics.svg",
-      "target": "examples/meander/en/figs/metrics.svg",
-      "source_sha256": "6fc525427e77c50683a6fb3e6ee6e5b28304e4893a08f182f8dc207cfddf5fe0",
-      "target_sha256": "6d44de72ffae6815c38ac53d5024ee671df46619196ec58fcd80320afd0b9a01",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander/figs/planform.webp",
-      "target": "examples/meander/en/figs/planform.webp",
-      "source_sha256": "9fe8850b72720488ddaf740a4c8c814d1472a5b5005797caaeedea303c1969d5",
-      "target_sha256": "cb7c24bf8c17870d73863877caf4a45127a83dad0ce87616faa1f23d513ee820",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander/figs/sections.svg",
-      "target": "examples/meander/en/figs/sections.svg",
-      "source_sha256": "89b68bebb362de0b4ad22059f54002569fae19fe9c7ec186bf6d3f140d84d83e",
-      "target_sha256": "f89ff5ef6e014bdf358cfd8f1e15798b1c08479b7a593bab052a571394332ec2",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander/figs/setup.webp",
-      "target": "examples/meander/en/figs/setup.webp",
-      "source_sha256": "f141d8909c0546c624db1cf89711bc97cfa57026e627c1dd08ff4d600792585b",
-      "target_sha256": "0dc70cf0970731421aa2a15c57b3993a1051e6475d1df006a14d52dd772abed1",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander_cutoff/figs/final_slump_fines.webp",
-      "target": "examples/meander_cutoff/en/figs/final_slump_fines.webp",
-      "source_sha256": "554ae3d371b4ecbd5623aff16510b5421c1100e5ab0e66ec60f348073b28527e",
-      "target_sha256": "67afa64afb6237e76d64b156cb5b87b8ebb7071d11d8d2d44f6b358213798d89",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander_cutoff/figs/mechanism.svg",
-      "target": "examples/meander_cutoff/en/figs/mechanism.svg",
-      "source_sha256": "5f816e733236bbef4ab6faca3fa11169cbf1c2021807227fe3b1e3feac822c2a",
-      "target_sha256": "a0e63d282ce6f07eb7bdaa3734bfebfbf224a9150f5a4ad4cac62148f264a32b",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander_cutoff/figs/sequence.webp",
-      "target": "examples/meander_cutoff/en/figs/sequence.webp",
-      "source_sha256": "04218d0fc70a76e2ecae6a4ad912e0f98c95e64855c503b3e02e5794234f3cf4",
-      "target_sha256": "2689633848e59180690a135fc72db7bf77470fc32a6d2aa6c3755bebe0b53c15",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander_cutoff/figs/setup.webp",
-      "target": "examples/meander_cutoff/en/figs/setup.webp",
-      "source_sha256": "93ac0cb3636e026c974c7dd32bdb9b490d93143f2bcc8880f6d6aadaa10a2e31",
-      "target_sha256": "edca720400955e5c7bd3371a6480f1a80206cbe8121e300cbf22d07b6bbb7c17",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
-    },
-    {
-      "source": "examples/meander_cutoff/figs/states.webp",
-      "target": "examples/meander_cutoff/en/figs/states.webp",
-      "source_sha256": "67844e45027b465ddb09ca57323f10ff8b6d5a9e708c365112bf7c4b7f42d0bf",
-      "target_sha256": "695e9158ccba128d5210a6e1906558f0b73ce5ab3e1d3239b6e4c5bdf356e96f",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-29"
     }
   ]
 }

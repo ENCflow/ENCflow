@@ -554,9 +554,9 @@ wfsed at 1500 h (the panels are arranged as in the final landform of base).
 
 ![Without and with tide](figs/tide_cmp.webp)
 
-Landform 1490 h (tide at the rising mean tide). Top: deposit thickness and shoreline. Bottom: classes
-of bed elevation (at or below the low-tide level −1 m, intertidal height −1 to +1 m, at or above the
-high-tide level +1 m). Left: without tide (notide); right: with tide (tide).
+Landform 1490 h (tide at the rising mean tide). Left pair: deposit thickness and shoreline. Right pair:
+classes of bed elevation (at or below the low-tide level −1 m, intertidal height −1 to +1 m, at or above
+the high-tide level +1 m). In each pair, left: without tide (notide); right: with tide (tide).
 
 tide adds an M2 tide with a range of 2 m to the same river (30 m³/s) and sediment as notide, the
 reference without tide. notide is baseqb with the north and south sides lateral Neumann as in tide;
@@ -564,13 +564,13 @@ the two differ only in the tide and in the landform acceleration (morfac 100 in 
 
 | Landform 1490 h | notide (without tide) | tide (with tide) |
 |---|---|---|
-| Deposit (bulk) | 175×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 111×10³ m³ = 83 % of the supply) | 139×10³ m³ (sand 53×10³ m³ = 82 % of the sand fed, mud 87×10³ m³ = 65 % of the supply) |
-| Sediment carried out by bedload through the north and south sides (solid) | 0 | 13.9×10³ m³ (sand amounting to 18 % of the feed, and mud moving with the sand) |
-| Extent of the sand body (sand 0.3 m or thicker): along the coast × offshore | 345 m × 172 m | 600 m (the full width of the domain) × 148 m |
-| Emerged land (depth below 0.05 m at mean tide) | 17.6×10³ m² | 6.8×10³ m² (mostly the island of the mouth bar; top at +0.56 m) |
-| Flats (dry at low tide, flooded at high tide) | — | 47.1×10³ m² |
+| Deposit (bulk) | 192×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 128×10³ m³ = 96 % of the supply) | 196×10³ m³ (sand 64×10³ m³ = all of the sand fed, mud 132×10³ m³ = 98 % of the supply) |
+| Sediment carried out by bedload through the north and south sides (solid) | 0 | 0 |
+| Extent of the sand body (sand 0.3 m or thicker): along the coast × offshore | 270 m × 192 m | 510 m × 238 m |
+| Emerged land (depth below 0.05 m at mean tide) | 17.8×10³ m² | 5.5×10³ m² (mostly the island of the mouth bar; top at +0.68 m) |
+| Flats (dry at low tide, flooded at high tide) | — | 64.9×10³ m² |
 | Discharge at the mouth (last cycle) | 30 m³/s | 29.4–30.6 m³/s (never reversed) |
-| Tidal discharge in and out of the flats πP/T (P = water volume over the flats at high tide) | — | 5.6 m³/s (19 % of the river) |
+| Tidal discharge in and out of the flats πP/T (P = water volume over the flats at high tide) | — | 7.7 m³/s (26 % of the river) |
 
 (Totals of `python3 plot_results.py tidecmp` and the ledger at the end of the run (sediment that left
 through the north and south sides). The split into sand and mud is from the final bed elevation Z and
@@ -579,44 +579,42 @@ sine, a measure for this example.)
 
 - **The outlet of the river changes between high and low tide**: at high tide the river water passes
   over the submerged bar and spreads offshore. As the tide falls, the bar in front of the mouth (top at
-  +0.56 m) emerges as an island; the river flow splits on both sides of it and runs north and south
-  along the coast. The split differs from cycle to cycle: at the low tide of the fourth cycle it is 2 to
-  the south against 1 to the north, and at the low tide of the last cycle nearly all of the river water
-  turns south and flows at 0.7–0.8 m/s on average through a channel 70–100 m wide (bed around −1.3 m).
+  +0.68 m) emerges as an island and the river flow splits on both sides of it. The two channels run
+  along the coast for about 100 m, one to the north and one to the south, then turn offshore through the
+  deposit and reach the sea (at most 1.9 m/s at the low tide of the last cycle). The water is shared
+  almost equally (60 m from the mouth, the north channel takes 50–61 % at the low tides of the second
+  to fifth cycles); the places where the channels turn offshore and their courses beyond that change
+  from cycle to cycle.
 - **The deposit spreads along the coast**: the flow running along the coast at every low tide carries
-  sand, so the sand body spreads over the full width of the domain, and a little under 20 % of the sand
-  fed leaves through the north and south sides (treated as if the same coast continued outside). This
-  sand left in the 4th and 5th tidal cycles (almost none before that): once the sand spreading along the
-  coast had reached the sides, the water running along the coast at low tide (at most 0.9 m/s in the
-  rows of the sides) carried it out. The amount leaving through the sides changes greatly depending on
-  whether a low-tide channel reaches a side ("Sides crossing the coast" under "Notes"). At mean tide
-  only the island of the mouth bar and the two sides of the mouth are land, but at low tide 47.1×10³ m²
-  of flats appear.
+  sand, so the sand body extends 510 m along the coast, more than in notide without tide (270 m). In
+  the first cycle the channels run directly in front of the coast and spread the sand to the north and
+  south; from the second cycle on it also spreads offshore. At mean tide 5.5×10³ m² are land,
+  30 % of notide. Instead, 65×10³ m² of flats appear at low tide.
 - **Still river-dominated**: the channel is narrow and its banks are higher than high tide, so little
-  water is stored by the tide upstream of the mouth, and the discharge at the mouth stays at 29–31 m³/s
-  without reversing. The tidal discharge in and out of the flats is also 19 % of the river. Even on the
-  rising tide, only 2–9 % of the cells of the channels that carry the river water at low tide flow
-  landward (faster than 0.05 m/s; third to fifth tidal cycles), and the tidal current in the basin is
-  about 0.05 m/s (0.10 m/s at most), short of the speed at which sand starts to move (about 0.25–0.3 m/s
-  for depths of 1–2 m, from the critical dimensionless shear stress 0.05). tide is a tide-influenced,
-  river-dominated delta: the tide changes the shape through the rise and fall of the water level (by
-  moving the outlet of the river and changing the strength of the backwater) more than through tidal
-  currents.
+  water is stored by the tide upstream of the mouth, and the discharge at the mouth stays at 29.4–30.6
+  m³/s without reversing. The tidal discharge in and out of the flats is also 26 % of the river. Even
+  on the rising tide, only 2–13 % of the cells of the channels that carry the river water at low tide
+  flow landward (faster than 0.05 m/s; third to fifth tidal cycles), and the tidal current in the basin
+  is about 0.05 m/s (0.07 m/s at most in the last cycle), short of the speed at which sand starts to
+  move (about 0.25–0.3 m/s for depths of 1–2 m, from the critical dimensionless shear stress 0.05).
+  tide is a tide-influenced, river-dominated delta: the tide changes the shape through the rise and fall
+  of the water level (by moving the outlet of the river and changing the strength of the backwater) more
+  than through tidal currents.
 - **The channel at low tide**: even when the sea falls to −1 m at low tide, the water level of the
-  channel just inside the mouth stays at −0.57 m (set by the water level of the flow paths beyond the
+  channel just inside the mouth stays at −0.58 m (set by the water level of the flow paths beyond the
   mouth), and the flow there speeds up to 1.8 m/s (0.5 m/s at high tide). Computations with Delft3D
   also show that at low tide the water surface of the river is drawn down towards the mouth and the flow
   accelerates there (Leonardi et al. 2013). The sand that settles in the river channel under the backwater
   of high tide (0.6 m thick on average over the channel) is washed out by the fast flow from the ebb to
   low tide.
-- **The channel along the coast**: the channel along the coast through which the river flows at low tide
-  probably results from the coast of this example being a vertical step that cannot be eroded (land at
-  +1.5 m, bed −1.2 m in front of it). Real tidal coasts are gently sloping flats, and the river reaches
-  the sea through channels cut into the flats (no comparison with a gently sloping coast has been made).
+- **The channels along the coast**: the channels run directly in front of the coast probably because the
+  coast of this example is a vertical step that cannot be eroded (land at +1.5 m, bed −1.2 m in front of
+  it). Real tidal coasts are gently sloping flats, and the river reaches the sea through channels cut
+  into the flats (no comparison with a gently sloping coast has been made).
 
 ![Flow in the last cycle](figs/tide_phases.webp)
 
-Flow in the last tidal cycle of tide (landform 1192–1490 h). From the top left: flood (mean tide),
+Flow in the last tidal cycle of tide (landform 1192–1490 h). From the left: flood (mean tide),
 high tide, ebb (mean tide), low tide. Colour is the speed, arrows the direction of the flow, and tan
 the dry areas.
 
@@ -936,10 +934,9 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   deposit, emerged land and so on are compared at the frames of the rising mean tide.
 - **The tidal strip**: the tide is given on a strip of sea mask in the easternmost 3 columns. Suspended
   sediment that reaches the strip leaves the system, and bedload stops at its edge. The strip is 540 m
-  away even from the tip of the sand body of tidedom, which reaches furthest offshore, but in the check
-  with morfac 60 (stage 7) the channel that grows offshore reached the strip at the end of the sixth
-  tidal cycle. The apparent water-column thickness of the strip `hsea0` matches the basin depth (2 m;
-  tide_m2.txt made by make_init.py).
+  away even from the tip of the sand body of tidedom, which reaches furthest offshore. The apparent
+  water-column thickness of the strip `hsea0` matches the basin depth (2 m; tide_m2.txt made by
+  make_init.py).
 - **How the tide level is given**: the tide level is updated every step (`dt_tiupdate = 0.005` min =
   0.3 s, not more than the time step), and the tide table `tival` is given every 4.5 min (tide_m2.txt
   made by make_init.py). The natural period of this basin is 10–18 min (835 m long, 1–3 m deep); with
@@ -947,19 +944,22 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   seiche), and a back-and-forth flow twice the tidal current (0.06 m/s) remains in front of the strip
   (the [tide level](../../../docs/en/users_guide/tide.md#parameters-and-the-basis-of-their-defaults)
   chapter of the user's guide).
-- **Sides crossing the coast**: in the tidal cases the river flow runs around along the coast at every
-  low tide and the deposit spreads along the coast, so the north and south sides are lateral Neumann
-  (`f_bc_n`, `f_bc_s = 3`; the same coast continues outside). With walls, the deposit would hit the
-  walls. The references (notide, smallq) use the same sides. The lateral Neumann sides let the river water and
-  sediment that ran along the coast leave as they are (at the low tide of the last cycle of tide most of
-  the river water leaves through the north and south sides), and depending on the time of the tide they
-  also pass part of the tidal exchange. Offshore of the delta the flow across the sides is 0.03 m/s or
-  less and moves no sediment. When a low-tide channel reaches a side along the coast, sand leaves together
-  with the river water. The amount is set by whether the channel reaches the side and differs from run to
-  run (18 % of the sand fed by landform 1490 h in tide of stage 6; by landform 8942 h in stage 7, 38 % in
-  tidedom, 2 % in the check with morfac 120 and 28 % in the check with morfac 60). The domain of this
-  example extends 300 m north and south of the mouth; widening it to the north and south may reduce the
-  amount leaving through the sides (not checked).
+- **Sides crossing the coast**: in the tidal cases the river water at low tide can turn along the coast, and the
+  deposit spreads along the coast, so the north and south sides are lateral Neumann (`f_bc_n`, `f_bc_s = 3`; the
+  same coast continues outside). The reference cases (notide and smallq) use the same sides. These sides let the
+  river water and the sediment that reach them leave as they are, so they are placed 600 m from the mouth. In none
+  of the runs of stages 6 and 7 does sand leave through them. In trials with the sides 300 m from the mouth (other
+  settings, such as the routing of the bed load, also differ), a low-tide channel reached a side and 2–38 % of the
+  sand supply left.
+- **Corners between the tidal strip and the north and south sides**: in tide, a strong flow that does not exist in
+  reality grows at these corners during the flood of the second cycle (up to 1.5 m/s; up to 190 m³/s of water
+  crosses the two sides together). It comes from a defect of the computation that makes the velocity along the shore
+  uneven from row to row in the column next to the sea cells that give the tide level ("Constraints and notes" of
+  the [tide chapter](../../../docs/en/users_guide/tide.md#constraints-and-notes)). The corners are about 1 km from
+  the mouth, and no sediment reaches them. When the second cycle was computed again with a test program without this
+  defect, the edges of the sand lobes moved by a few cells and the bed elevation changed by more than 0.1 m in places
+  (1.0 m at most), but the volume of the deposit, the extent of the sand body, the area of the flats, the tidal
+  exchange and the velocity in the low-tide channels differed by 3 % or less.
 
 ![Differences between realizations](figs/ensemble.webp)
 

@@ -540,7 +540,7 @@ def tidecmp():
             cls[sea & (z <= -TIDE_A)] = 0; cls[sea & (z > -TIDE_A) & (z < TIDE_A)] = 1; cls[sea & (z >= TIDE_A)] = 2
             im2 = ax.imshow(cls, extent=ex, cmap=ListedColormap(["#9ecae1", "#f1c55e", "#7a5c2e"]), vmin=-0.5, vmax=2.5)
             ax.contour(xx, yy, z, levels=[0.0], colors="k", linewidths=0.5, linestyles=":")
-            ax.set_title(T("%s: 地盤高の区分(点線 = 0 m)", "%s: bed elevation classes (dotted = 0 m)") % lab, fontsize=9.5)
+            ax.set_title(T("%s: 地盤高の区分(点線 = 0 m)", "%s: bed elevation classes\n(dotted = 0 m)") % lab, fontsize=9.5)
             for a in (axs[col], axs[2 + col]):
                 a.set_xlim(0, 700); a.set_xlabel("x (m)")
             print("%-8s frame %d: deposit %.0f m3 (sand %.0f, mud %.0f), land(h<0.05) %.0f m2, advance %.0f m, "
@@ -567,7 +567,7 @@ def morfac_check():
     if not all(os.path.exists(os.path.join("result_%s" % c, "Z%04d.txt" % (TIDE_PH * cyc[m]))) for c, m in cases):
         print("skip tidedom_morfac.webp (results missing or still running)")
         return
-    fig, axs = plt.subplots(1, 3, figsize=(13.5, 5.4), constrained_layout=True, sharey=True)
+    fig, axs = plt.subplots(1, 3, figsize=(12.0, 7.4), constrained_layout=True, sharey=True)
     for ax, (c, m) in zip(axs, cases):
         rdir, nf = "result_%s" % c, TIDE_PH * cyc[m]
         z0, z, h = (np.loadtxt(os.path.join(rdir, p)) for p in ("Z0000.txt", "Z%04d.txt" % nf, "H%04d.txt" % nf))
@@ -575,7 +575,7 @@ def morfac_check():
         im = ax.imshow(z - z0, extent=[0, nx_ * dx, ny_ * dx, 0], cmap="RdBu_r", vmin=-2, vmax=2)
         ax.contour((np.arange(nx_) + 0.5) * dx, (np.arange(ny_) + 0.5) * dx, h, levels=[0.05], colors="k", linewidths=0.6)
         ax.set_title(T("morfac %d(潮 %d 周期)", "morfac %d (%d tidal cycles)") % (m, cyc[m]), fontsize=11)
-        ax.set_xlabel("x (m)")
+        ax.set_xlim(0, 700); ax.set_xlabel("x (m)")
         mt = tide_metrics(rdir, "param_tidedom.txt", nf=nf)
         print("morfac %3d frame %d: deposit %.0f m3 (sand %.0f, mud %.0f), land(h<0.05) %.0f m2, sand body(>0.3 m) along %.0f m x "
               "across %.0f m, flats %.0f m2, pi*P/T = %.2f m3/s"
