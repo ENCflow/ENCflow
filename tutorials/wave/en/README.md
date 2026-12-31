@@ -52,6 +52,14 @@ ls                            # you can see en, Makefile and Plot_wave.plt
 ls en                         # look inside en: param_step1.txt to param_step4.txt
 ```
 
+- From `#` on, the rest of a command line is an explanation. You do not have
+  to type it. If pasting a whole line gives an error on macOS, make the
+  setting in
+  [section 1.1 of the installation guide](../../../docs/en/install.md#11-installing-the-required-tools).
+- For a long name, type the beginning and press the `Tab` key, and the rest is
+  filled in. The `↑` key brings back the commands you typed before
+  ([Do not type long names in full](../../../docs/en/windows.md#do-not-type-long-names-in-full)).
+
 If you put ENCflow somewhere other than your home directory, read
 `~/ENCflow` as that place. Things now look like this. "← you are here"
 marks the place where you are (only what you need now is shown).

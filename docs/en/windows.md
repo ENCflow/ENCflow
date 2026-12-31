@@ -188,6 +188,10 @@ Whenever you move to another place, always type these three as one set.
 | 2 | `pwd` | Check **the place**: did you arrive where you wanted? |
 | 3 | `ls` | Check **the contents**: what is there? |
 
+From `#` on, the rest of a command line is an explanation. You do not have
+to type it. On the lines with `pwd`, `# → …` is the place that should be
+shown.
+
 **(1) Install the software you need.** For this one, it does not matter
 where you are.
 
@@ -378,6 +382,48 @@ The terminal forgets where you were when you close it. The next time you
 open it, first move with `cd` to the place where you want to continue,
 and check with `pwd` and `ls` before you start.
 
+### Do not type long names in full
+
+A place written from `~` is long to type. But you do not have to type all
+of it. **Type the beginning and press the `Tab` key, and the rest is filled
+in** (this is called completion). `Tab` is at the left edge of the keyboard,
+to the left of `Q`. Try it in this order.
+
+| You type | The screen shows |
+|---|---|
+| `cd ~/E`, then `Tab` | `cd ~/ENCflow/` |
+| next `tu`, then `Tab` | `cd ~/ENCflow/tutorials/` |
+| next `w`, then `Tab` | `cd ~/ENCflow/tutorials/wave/` |
+| `Enter` | You move into `wave` (check with `pwd` and `ls`) |
+
+**Only names that are really there are filled in.** So `Tab` does more than
+save typing: it also checks the place while you type.
+
+- **When nothing is filled in, or it stops partway**: press `Tab` once or
+  twice more, and see whether candidates are listed. For `cd ~/ENCflow/t`
+  three are listed: `test/`, `tools/` and `tutorials/`. When you see the
+  list, type one or two more letters and press `Tab` again.
+- **When still nothing appears**: nothing there begins with that name. Look
+  again at what you typed. Capital and small letters are different, so
+  `cd ~/e` gives nothing. If the letters are right, check the place with
+  `pwd` and `ls`.
+
+**You do not have to type an earlier command again either.** Each time you
+press the `↑` key, one earlier command appears (pressing `P` while you hold
+the `Ctrl` key does the same, and the `↓` key goes back to the later ones).
+It does not run until you press `Enter`, so you can change it first. Use the
+`cd` you have just typed again, with only the destination changed.
+
+1. Press `↑` until the line `cd ~/ENCflow/tutorials/wave` appears
+2. Delete from the end with the `Backspace` key, back to
+   `cd ~/ENCflow/tutorials/`
+3. Type `c` and press `Tab`: it becomes `cd ~/ENCflow/tutorials/chichibu/`
+4. Move with `Enter`, and check with `pwd` and `ls`
+
+To change the middle of a line, move there with `←` and `→`. When a typing
+mistake gives `No such file or directory`, you can also bring the line back
+with `↑` and correct only the part that is wrong.
+
 ### When you are told it does not exist, check the place
 
 Most of the errors you see when you begin to use ENCflow only mean that
@@ -504,12 +550,11 @@ preparation is needed. Always use the first three as one set.
 | `make install` | Build (compile) | run in src/ |
 | `./Run.sh` | Run a script | in each test/ case |
 | `./encflow param.txt` | Run ENCflow directly | |
-| `Tab` key | Complete a partially typed file name | essential technique |
-| `↑` key | Recall the previous command | essential technique |
+| `Tab` key | Fill in the rest of a name you began to type | type `cd ~/E` and press it |
+| `↑` key | Bring back an earlier command (`Ctrl+P` does the same) | change it and use it again |
 
-Completion with `Tab` also checks the place for you. If you type part of a
-name and press `Tab` and nothing follows, there is nothing of that name
-where you are.
+You will use these last two keys all the time
+([Do not type long names in full](#do-not-type-long-names-in-full)).
 
 ## Exchanging files with the Windows side
 

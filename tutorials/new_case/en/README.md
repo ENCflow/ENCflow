@@ -101,15 +101,36 @@ leads to mistakes when you type commands.
 
 ### Copy the parameter file
 
+Copy the parameter file that you used in Step 5 of chichibu with `cp`. `cp FROM TO` is the command that copies the first
+file and makes a file with the second name.
+
+The first name is long: `~/ENCflow/tutorials/chichibu/en/param_step5.txt`. **But you do not have to type all of it.**
+Type the beginning and press the `Tab` key, and the rest is filled in. Type in this order.
+
+| You type | The screen shows |
+|---|---|
+| `cp ~/E`, then `Tab` | `cp ~/ENCflow/` |
+| next `tu`, then `Tab` | `cp ~/ENCflow/tutorials/` |
+| next `c`, then `Tab` | `cp ~/ENCflow/tutorials/chichibu/` |
+| next `en/p`, then `Tab` | `cp ~/ENCflow/tutorials/chichibu/en/param_step` |
+| next `5`, then `Tab` | `cp ~/ENCflow/tutorials/chichibu/en/param_step5.txt` (with a blank after it) |
+| next `param.txt`, then `Enter` | The file is copied |
+
+It stops partway in the fourth row because six files begin with `param_step`. If you press `Tab` once or twice more here,
+the six are listed. When you see the list, type `5` and go on. **Only names that are really there are filled in.** If
+nothing appears however often you press it, you have mistyped, or nothing with that name is there
+([Do not type long names in full](../../../docs/en/windows.md#do-not-type-long-names-in-full)).
+
+The finished line is the first one below. Check the result with `ls`.
+
 ```bash
 cp ~/ENCflow/tutorials/chichibu/en/param_step5.txt param.txt   # copy the settings of Step 5 of chichibu
 ls                                                             # param.txt has appeared
 ```
 
-`cp FROM TO` is the command that copies the first file and makes a file with the second name. If you write only a
-name, such as `param.txt`, the file is made in the place where you are. The original stays where it was. If you keep the
-original unchanged, you can compare with it whenever you are lost. (The first two lines of the copy say that the file is
-a translation. They are comments, so leave them as they are.)
+If you write only a name, such as `param.txt`, the file is made in the place where you are. The original stays where it
+was. If you keep the original unchanged, you can compare with it whenever you are lost. (The first two lines of the copy
+say that the file is a translation. They are comments, so leave them as they are.)
 
 ### Fail on purpose, and learn what is missing
 
@@ -131,6 +152,10 @@ ln -s ~/ENCflow/bin/encflow .   # make the link; the final . means "in the place
 ls                              # encflow has appeared
 ./encflow param.txt
 ```
+
+You do not have to type the third line again. Each time you press the `↑` key, one earlier command appears, so press it
+until you see `./encflow param.txt` (three times here), and then press `Enter`. Pressing `P` while you hold the `Ctrl` key
+does the same.
 
 ```text
 main: working directory: /home/taro/ENCflow/work/mycase
@@ -270,9 +295,10 @@ cp ~/ENCflow/tutorials/new_case/Plot_compare.plt .    # copy the script that plo
 gnuplot -c Plot_compare.plt 4 result result_rain      # plot the discharge at transect 4 for both
 ```
 
-A window with the graph opens. When you have looked at it, press Enter in the terminal to close it. If you add
-`compare.png` at the end, you get an image file in the place where you are instead of a window. Use it when you put the
-graph into a report.
+A window with the graph opens. When you have looked at it, press Enter in the terminal to close it. If you bring the same
+line back with the `↑` key and add `compare.png` at the end, so that it reads
+`gnuplot -c Plot_compare.plt 4 result result_rain compare.png`, you get an image file in the place where you are
+instead of a window. Use it when you put the graph into a report.
 
 ![Step 2: discharge at transect 4 before and after halving the rain](figs/step2_compare.png)
 
@@ -355,13 +381,25 @@ pwd                                                  # → .../ENCflow/work/vall
 ls                                                   # shows nothing (empty)
 ln -s ~/ENCflow/bin/encflow .                        # the link to the executable
 cp ~/ENCflow/work/mycase/param.txt .                 # the parameter file of the first case
+```
+
+`cp FROM .` means "copy it into the place where I am, with the same name".
+
+Next, copy three scripts from `tutorials/new_case`. The three lines differ only in the last file name, so once you have
+typed one, change it to get the next.
+
+1. Type the first line below, using the `Tab` key
+2. Bring the line back with the `↑` key
+3. Delete from the end with the `Backspace` key (the `delete` key on macOS), back to `cp ~/ENCflow/tutorials/new_case/`
+4. Type `Plot_c` and press `Tab`: it becomes `Plot_compare.plt`. Then type `.` and press `Enter`
+5. In the same way as 2 to 4, get `Plot_grid.plt` from `Plot_g` and copy it too
+
+```bash
 cp ~/ENCflow/tutorials/new_case/make_valley.py .     # the script that makes the terrain
 cp ~/ENCflow/tutorials/new_case/Plot_compare.plt .   # the script that plots the discharge
 cp ~/ENCflow/tutorials/new_case/Plot_grid.plt .      # the script that draws a map
 ls                                                   # five files are there
 ```
-
-`cp FROM .` means "copy it into the place where I am, with the same name".
 
 ```text
 ~/ENCflow/work/
@@ -637,7 +675,7 @@ other ways, see ["Python environment" in the bmi tutorial](../../bmi/en/README.m
 ## When it does not work
 
 First look at the line at the very top, `main: working directory:`. **If you are not in the place you thought, the place is
-all you have to correct.** Move there with `cd` and type the same line again.
+all you have to correct.** Move there with `cd` and type the same line again (the `↑` key brings it back).
 
 If the place is right, look for the line that begins with `ERROR:`, `ABORT:` or `Fortran runtime error:`. That one line
 says why it stopped. The lines after it, `#0`, `#1` and so on, are for developers who trace the cause; you do not have to

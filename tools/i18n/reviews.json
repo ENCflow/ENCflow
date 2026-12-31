@@ -95,8 +95,8 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "554a90e754a11d97060bc749ec92446483239a33a238a8b33ae69202bb7b0671",
-      "target_sha256": "8912641c8dd1bc92c730e2c6a91696215edcac511d6d2dfac8745881b4803d81",
+      "source_sha256": "72c9461d1ff16b3631dacbfa2ec41de943cb9c49ed02fe23e71ae740be9019a8",
+      "target_sha256": "f6ec7f561057d66e4388190612c9342d6df9319cbf7692987275376503057fb1",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -833,8 +833,8 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "f674c36124f9b3874a4a4cc044749d572aa0e132eed08c82ab7d0498b1070466",
-      "target_sha256": "a75548cf625da0c6e79fcb9332473b68d21a405edc4fb90fc2c291cf1d032b96",
+      "source_sha256": "73f2bb54ae5efec66f63250a469a35bfe50ad114bc327129970b1cb2ec02edec",
+      "target_sha256": "67dfb48af7efbe1ce0bb0aa848d6ab361c3d8c87fbe9ce70e4db2d9235a986af",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -13640,8 +13640,8 @@
     {
       "source": "tutorials/new_case/README.md",
       "target": "tutorials/new_case/en/README.md",
-      "source_sha256": "bc24da4ea36846b60269a74ef5725b09ecc00a74880b9f74b0114243b272c559",
-      "target_sha256": "554c84afe5458025a64b8f8843ce6e3222e01ae895219a89927ae0d24470eb4a",
+      "source_sha256": "3cb23e4a118d365361556159b2c451229b212f4e3917a8cd6a8370a4ca40df76",
+      "target_sha256": "e1efa5490967cb898f57c27d6f95e84297ba19274917028789a6a4d9c537ae8c",
       "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -13703,8 +13703,8 @@
     {
       "source": "tutorials/wave/README.md",
       "target": "tutorials/wave/en/README.md",
-      "source_sha256": "dea8b41ac356df6d447329d9ed1dace5e594e796071721efd7e6de01d1fefabe",
-      "target_sha256": "50bf4baedf5e2f0fa326740b8befd5010f6afc78129626ea3d2f08c9d96d3441",
+      "source_sha256": "0f7deda9a60e5ad7e3b9d8b7a0f169b5e998e016f765fc3d146cf49e17612406",
+      "target_sha256": "e2ea1f280652badb259f5b2c978cc260afd9a43eb4246e6712a246f8837feb61",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"

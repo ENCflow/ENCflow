@@ -94,14 +94,35 @@ Windows(WSL)では `explorer.exe .`、macOS では `open .` と打つと、空�
 
 ### パラメータファイルを写す
 
+秩父の Step 5 で使ったパラメータファイルを、`cp` で写します。`cp 元 先` は、元のファイルを写して、先の名前の
+ファイルを作るコマンドです。
+
+元の名前は、`~/ENCflow/tutorials/chichibu/param_step5.txt` と長くなります。**けれども、全部を打つ必要は
+ありません。** 途中まで打って `Tab` キーを押すと、続きが補われます。次の順に打ってください。
+
+| 打つもの | 画面に出るもの |
+|---|---|
+| `cp ~/E` と打って `Tab` | `cp ~/ENCflow/` |
+| 続けて `tu` と打って `Tab` | `cp ~/ENCflow/tutorials/` |
+| 続けて `c` と打って `Tab` | `cp ~/ENCflow/tutorials/chichibu/` |
+| 続けて `p` と打って `Tab` | `cp ~/ENCflow/tutorials/chichibu/param_step` |
+| 続けて `5` と打って `Tab` | `cp ~/ENCflow/tutorials/chichibu/param_step5.txt`(後ろの空白も入る) |
+| 続けて `param.txt` と打って `Enter` | 写し終わる |
+
+4 行目が途中で止まるのは、`param_step` で始まるファイルが 6 つあるからです。ここで、もう 1〜2 回 `Tab` を押すと、その
+6 つが並びます。並んだら、`5` を打って先へ進みます。**補われるのは、そこに本当にある名前だけです。** 何度押しても何も
+出ないときは、打ち間違いか、その名前のものがそこにないかのどちらかです
+([長い名前は、全部打たない](../../docs/windows.md#長い名前は全部打たない))。
+
+打ち終わった形は、次の 1 行目です。`ls` で確かめてください。
+
 ```bash
 cp ~/ENCflow/tutorials/chichibu/param_step5.txt param.txt   # 秩父の Step 5 の設定を写す
 ls                                                          # param.txt が増えている
 ```
 
-`cp 元 先` は、元のファイルを写して、先の名前のファイルを作るコマンドです。`param.txt` のように名前だけを
-書くと、いまいる場所にできます。元のファイルは、もとの場所にそのまま残ります。見本を書き換えずに残して
-おけば、分からなくなったときに、いつでも見比べられます。
+`param.txt` のように名前だけを書くと、いまいる場所にできます。元のファイルは、もとの場所にそのまま残ります。見本を
+書き換えずに残しておけば、分からなくなったときに、いつでも見比べられます。
 
 ### わざと失敗して、足りないものを知る
 
@@ -124,6 +145,10 @@ ln -s ~/ENCflow/bin/encflow .   # リンクを作る。最後の . は「いま�
 ls                              # encflow が増えている
 ./encflow param.txt
 ```
+
+3 行目は、打ち直さなくてもかまいません。`↑` キーを押すたびに、前に打ったコマンドが 1 つずつ出てくるので、
+`./encflow param.txt` が出るまで(ここでは 3 回)押して、`Enter` を押します。`Ctrl` キーを押しながら `P` を押しても
+同じです。
 
 ```text
 main: working directory: /home/taro/ENCflow/work/mycase
@@ -263,8 +288,9 @@ cp ~/ENCflow/tutorials/new_case/Plot_compare.plt .    # 結果を重ねて描く
 gnuplot -c Plot_compare.plt 4 result result_rain      # 測線 4 の流量を重ねる
 ```
 
-グラフの窓が開きます。見終わったら、ターミナルで Enter を押すと閉じます。最後に `compare.png` と書き
-足すと、窓の代わりに、いまいる場所に画像のファイルができます。レポートに貼るときに使ってください。
+グラフの窓が開きます。見終わったら、ターミナルで Enter を押すと閉じます。`↑` キーで同じ行を出し、最後に
+`compare.png` を足して `gnuplot -c Plot_compare.plt 4 result result_rain compare.png` とすると、窓の代わりに、いまいる
+場所に画像のファイルができます。レポートに貼るときに使ってください。
 
 ![Step 2: 雨を半分にした前と後の、測線 4 の流量](figs/step2_compare.png)
 
@@ -345,13 +371,25 @@ pwd                                                  # → .../ENCflow/work/vall
 ls                                                   # 何も表示されない(空)
 ln -s ~/ENCflow/bin/encflow .                        # 実行ファイルへのリンク
 cp ~/ENCflow/work/mycase/param.txt .                 # 1 つ目のケースのパラメータファイル
+```
+
+`cp 元 .` は、「いまいる場所に、同じ名前で写す」という意味です。
+
+続けて、`tutorials/new_case` から、スクリプトを 3 つ写します。最後のファイル名だけが違う行が 3 つ続くので、
+1 つ打ったら、次は前の行を直して使います。
+
+1. 下の 1 行目を、`Tab` キーを使って打つ
+2. `↑` キーで、いまの行をもう一度出す
+3. `Backspace` キー(macOS では `delete` キー)で後ろから消して、`cp ~/ENCflow/tutorials/new_case/` まで戻す
+4. `Plot_c` と打って `Tab` を押すと、`Plot_compare.plt` になる。続けて `.` を打って、`Enter` を押す
+5. 2〜4 と同じようにして、`Plot_g` から `Plot_grid.plt` も写す
+
+```bash
 cp ~/ENCflow/tutorials/new_case/make_valley.py .     # 地形を作るスクリプト
 cp ~/ENCflow/tutorials/new_case/Plot_compare.plt .   # 流量のグラフを描くスクリプト
 cp ~/ENCflow/tutorials/new_case/Plot_grid.plt .      # 地図を描くスクリプト
 ls                                                   # 5 つのファイルが並ぶ
 ```
-
-`cp 元 .` は、「いまいる場所に、同じ名前で写す」という意味です。
 
 ```text
 ~/ENCflow/work/
@@ -613,7 +651,7 @@ make                                                            # 実行ファ�
 ## うまくいかないとき
 
 はじめに、いちばん上の `main: working directory:` の行を見ます。**いまいる場所が、思っていた場所と違っていれば、
-直すのは場所だけです。** `cd` で移動して、もう一度、同じ行を打ちます。
+直すのは場所だけです。** `cd` で移動して、もう一度、同じ行を打ちます(`↑` キーで出せます)。
 
 場所が合っていれば、`ERROR:`・`ABORT:`・`Fortran runtime error:` のどれかで始まる行を探します。止まった理由は、
 その 1 行に書いてあります。その下に続く `#0`、`#1` … の行は、開発者が原因を調べるためのもので、読まなくて
