@@ -76,7 +76,7 @@ There are 19 configurations (parameter files) (the item numbers refer to the sec
 | Frozen forcing (whole, half) | `param_fullz.txt`, `param_halfz.txt` | 600 s of the flow alone under the wave forcing of the start (`f_wf_current = 0`, `dt_wave` = 1e5 s) | 11 |
 | Unsteady, restart | `param_unst.txt`, `param_rt1.txt`, `param_rt2.txt` | the basin in the unsteady mode (`wf_mode = 1`, from calm) for 600 s; rt1 runs to 240 s and saves, rt2 restarts and runs to 600 s | 12 |
 | Warning | `param_warn.txt` | the channel with the north flow side lateral Neumann (`f_bc_n = 3`) instead of a wall | 13 |
-| Stop | `param_bad.txt` | `wf_bc_side = 1, 4, 3, 3` (4 is not a side type) | 14 |
+| Stop | `param_bad.txt` | `wf_bc_side = 1, 5, 3, 3` (5 is not a side type) | 14 |
 
 ## Theory
 

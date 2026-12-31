@@ -1,0 +1,87 @@
+!======================================================================
+! periodic: でこぼこの斜面を流れる水(雨・粗度・建物・樹木の分布と、境界のセルの一覧)
+!   東の辺は自由流出、西の辺は長波放射。流入の区間(西の辺)・水位を規定するセル・湧き出しのセルは、どれも継ぎ目を
+!   またぐ。200 秒
+!   確認事項(Check_periodic.py shift rain):
+!   同じ格子データを 7 行だけ南へ回した計算(data_rain_s7)と、回し戻してビット単位で一致する
+!======================================================================
+&list_sysparam
+  dt = 0.1
+  t0 = 0
+  tt = 200
+  dt_disp = 40
+  dt_file = 40
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_precip = '-'
+  dir_data = 'data_rain_s0'
+  dir_result = 'result_rain_s0'
+  f_output_mode = 2         ! 32 bit の実数(行ごとにバイトで比べる)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_e = 1
+  f_out_pre = 1
+  f_out_qc = 1
+  f_out_qd = 1
+  f_out_vvmax = 1
+  f_state_save = 1
+  dir_save = 'save_rain_s0'
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 22                   ! 独立な行 16 + 写しの行 6
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 1
+  fn_rn = 'rn.txt'
+  fn_gv = 'gv.txt'          ! 建物の開口率
+  fn_bb = 'bb.txt'          ! 建物の大きさ (m)
+  fn_vegdrag1 = 'cd.txt'    ! 樹木の抗力
+  fn_vegtop1 = 'vt.txt'
+/
+
+&list_initial
+/
+
+&list_bound_edge
+  f_bc_w = 2                ! 長波放射(流入の区間のほかの行)
+  f_bc_e = 1                ! 自由流出
+  f_bc_n = 4                ! 周期(北と南の辺の組)
+  f_bc_s = 4
+/
+
+&list_bound_inflow
+  fn_inflow_cell(1) = 'inflow.txt'
+  inflow_val(1:2,1,1) = 0, 0.5       ! 流入量 (m3/s)
+  inflow_val(1:2,2,1) = 9999, 0.5
+  inflow_dist(1) = 1                 ! 水深で配る
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'stage.txt'
+  stage_eta(1) = 0.6                 ! 水位 (m)
+/
+
+&list_bound_source
+  fn_src_cell(1) = 'source.txt'
+  src_val(1:2,1,1) = 0, 0.2          ! 湧き出し (m3/s)
+  src_val(1:2,2,1) = 9999, 0.2
+/
+
+&list_precip
+  prtype = 2                ! 一様な時系列 × 分布
+  fn_prmap = 'pr.txt'
+  dt_mapunit = 60
+  prval(1:2,1) = 0, 60
+  prval(1:2,2) = 9999, 60
+/
+
+&list_enc
+/

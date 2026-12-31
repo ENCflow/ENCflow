@@ -267,16 +267,16 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
 | setup | Maximum set-down difference (i ≤ 94; breaking starts at i = 96) | 0.081 mm | 0.97 mm |
 | setup | K in the surf zone (12 cells; Bowen 0.1858) | 0.1766 to 0.1834 | 0.1709 to 0.1932 |
 | flat | Difference from the closed form / integral ratio | 0.87 % (i = 117) / 0.9863 | 2 % / ±2 % |
-| flat | Relative cross-shore residual / max u ÷ max u_S | 2.76e-4 / 4.0e-7 ÷ 0.0336 | 1e-2 / 1 % |
+| flat | Relative cross-shore residual / max u ÷ max u_S | 2.77e-4 / 4.0e-7 ÷ 0.0336 | 1e-2 / 1 % |
 | mask | Maximum difference from flat: water level / u / v / wave height | 3.7e-9 m / 2.3e-10 / 3.0e-8 m/s / 1.2e-7 m | 1e-6 |
 | long | Maximum v / difference from the closed form / integral ratio | 0.2241 m/s / 2.89 % (i = 89) / 1.0020 | — / 5 % / ±2 % |
 | base | Maximum v / difference from the closed form / integral ratio | 0.2289 m/s / 2.78 % (i = 90) / 1.0003 | — / 5 % / ±2 % |
 | base | Shift of the force peak and centroid / residual of the roller budget | +1 cell, +7.0 m / 0.00 % | > 0, 3 m / 1 % |
 | cur | Difference from the closed form / integral ratio / roller budget | 2.76 % / 1.0003 / 0.01 % | 5 % / ±2 % / 1 % |
-| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.72e-3 / 2.4e-7 | 1e-4 to 0.05 / 1e-6 |
+| cur | Maximum relative change of the wave height / ledger residual ÷ inflow | 1.71e-3 / 1.8e-7 | 1e-4 to 0.05 / 1e-6 |
 | diff | Integral ratio / peak reduction / spread | 0.9986 / 3.6 % / +5.5 % | ±2 % / 1 to 20 % / 2 % |
-| mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 2.9e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
-| rot, rotdiff | Water-level difference / v difference | 4.10e-6, 8.08e-6 m / 1.00e-4, 9.25e-5 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
+| mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 3.3e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
+| rot, rotdiff | Water-level difference / v difference | 2.07e-6, 1.1e-13 m / 4.66e-5, 4.6e-13 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
 
 - The four regression files agree with the reference in every digit, the six restart files and the 12 distributions at the
   time of the restart are identical byte for byte, and `wf_flow = 3` stops.
@@ -295,9 +295,9 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
   is weak in this configuration.
 - The diffusion term (diff) and the breaking mixing (mix) lower the peak current by 3.6 % and 3.2 % and widen the profile
   by 5.5 % and 3.7 %. The maximum ν_w of mix is 0.54 m²/s in the surf zone (i = 94, $`D_b`$ 75 % of its maximum).
-- The row differences on the beach are 0.06 % (long), 0.11 % (base) and 0.09 % (cur) of the maximum v (tolerance 1 %).
-  Among the row differences and the rotated-grid differences, the smallest margin is the v difference of rot, at 0.44 of its
-  tolerance.
+- The row differences on the beach are 0.06 % (long), 0.10 % (base) and 0.09 % (cur) of the maximum v (tolerance 1 %).
+  Among the row differences and the rotated-grid differences, the smallest margin is the water-level row difference of diff,
+  at 0.23 of its tolerance.
 
 ![Results: corner of the side where the shore is made of uncomputed cells, and the current next to the shore](figs/result_mask.svg)
 

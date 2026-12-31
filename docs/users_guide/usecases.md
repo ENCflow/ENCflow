@@ -687,7 +687,7 @@
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
 | [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)(+[水質](wq.md)) | [tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_harbor](../../examples/tsunami_harbor/README.md)<br>[test/suspbeta](../../test/suspbeta/README.md) |
 | [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md)<br>[test/wfreflect](../../test/wfreflect/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md) |
-| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md) |
+| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[test/periodic](../../test/periodic/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md) |
 | [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [離岸流(沿岸砂州の溝・波状の汀線)](#uc-rip) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[拡散項](diffusion.md) | [rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [沿岸漂砂・浜の侵食と回復](#uc-coastal-sediment) | [沿岸の波浪場](wavefield.md#土砂への作用f_wfsed)+[土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wfsed](../../test/wfsed/README.md)<br>[test/wfswash](../../test/wfswash/README.md) |
@@ -754,13 +754,13 @@
 
 <a id="uc-waves"></a>**海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤や島の陰)**
 - 沖は「解く海」(通常セルと初期水位 f_htype = 2)。沖の辺を入射(wf_bc_side = 1)、海岸に交わる左右の辺を側方 Neumann
-  (2)にする。沖の波は wf_hm0・wf_trep・wf_dir(・wf_spread)か時系列 wf_val。
+  (2)か、北と南の組なら周期(4)にする。沖の波は wf_hm0・wf_trep・wf_dir(・wf_spread)か時系列 wf_val。
 - 位相平均・代表周期 1 個・方向ビン(XBeach の定常モード・SnapWave と同じ階層)。回折・風による発達はなく、反射は
   外縁の辺の全反射(wf_bc_side = 3。水槽の側壁・対称の線)だけ。
 
 <a id="uc-setup"></a>**波によるセットアップ・沿岸流・戻り流れ**
 - [海岸の波高・波向](#uc-waves)の構成に wf_flow = 2(外力、GLM の Stokes 輸送、波・流れの摩擦)。左右の辺は波・流れとも側方
-  Neumann(流れは f_bc_* = 3)。出力の流速は Lagrangian 平均(底面の流れは u − Wsx)。
+  Neumann(流れは f_bc_* = 3)か、北と南を周期(どちらも 4)。出力の流速は Lagrangian 平均(底面の流れは u − Wsx)。
 - 波による水平の混合は既定でなし(wf_break_visc で加えられる)。方向分散 0 の波は砕波帯より沖に偽の外力が出る
   (方向分散を与える。向きのそろった波の水槽の実験と比べるなら、ビン wf_ntheta を増やす)。
 - 沿岸流が波の力と釣り合うまでに、水深 1〜4 m で数分〜20 分、数百 m〜1 km かかる([解説](wavefield_models.md#67-沿岸流が波の力と釣り合うまでの時間と距離))。
@@ -774,12 +774,13 @@
 <a id="uc-rip"></a>**離岸流(沿岸砂州の溝・波状の汀線の湾入部)**
 - [波によるセットアップ・沿岸流](#uc-setup)の構成に、溝で切った砂州か波状の汀線の地形を与える。岸沿いの辺を流れの壁と波浪場の反射の辺(wf_bc_side = 3)にすると、離岸流と離岸流の間の対称の線になる。流れが波を変える双方向の結合は f_wf_current = 1 と、沖の縞を止める背景粘性(f_diffusion_term = 2・p_diffusion_nu)。
 - 結合の仕方で離岸流の速さが変わる(野外の規模の例題は片方向の結合が双方向の 2 倍近く、水槽の実験は双方向が 6〜19 % 速い)。水槽の実験と比べると、離岸流の速さは双方向の結合で計測の 6〜9 割、片方向で 6〜8 割。規則波の飽和の砕波は谷と溝の波高を高く見積もる。波群による脈動は出ない。
-- 流れの壁は鏡映の線にならない([test/wfreflect](../../test/wfreflect/README.md))。対称の線で切った半分の領域は、広い領域との差を確かめてから使う(例題の片方向の結合では流速の差が rms で 1 % ほど)。
+- 流れの壁は鏡映の線にならない([test/wfreflect](../../test/wfreflect/README.md))。対称の線で切った半分の領域は、広い領域との差を確かめてから使う(例題の片方向の結合では流速の差が rms で 1 % ほど)。溝が等間隔に並ぶ海岸なら、間隔の整数倍の長さを切り取り、北と南を[周期の辺](boundary.md#周期境界f_bc_n--f_bc_s--4)にしてもよい。
 
 <a id="uc-coastal-sediment"></a>**沿岸漂砂・浜の侵食と回復(波浪場による漂砂)**
-- wf_flow = 2 の構成に、掃流砂・浮遊砂と f_wfsed = 1。左右の辺は側方 Neumann(土砂も勾配 0)。沿岸漂砂量は Qby・Qsy の
+- wf_flow = 2 の構成に、掃流砂・浮遊砂と f_wfsed = 1。左右の辺は側方 Neumann(土砂も勾配 0)か、北と南を周期。沿岸漂砂量は Qby・Qsy の
   岸沖方向の積分(f_wf_outdiag = 1)。汀線より上への積み上げは遡上域の輸送 f_wfswash = 1(平衡勾配 wfswash_tanbe)。しくみは[入門](coastal_sediment.md)。
-- 岸沖の断面だけなら幅 1 セルにする。数セルの幅の帯では、流れの左右の辺を壁にする([側方の境界](wavefield.md#側方の境界f_bc--3))。
+- 岸沖の断面だけなら幅 1 セルにする。幅を持たせるなら、北と南の辺を流れも波も周期にする。壁では、強い嵐で砂が余計に減り、側方
+  Neumann では、岸に沿う違いが育つと水が入り続けることがある([側方を周期にする](wavefield.md#側方を周期にするf_bc--4))。
 - 攪拌は既定で軌道流速だけ(砕波の乱れは f_wfsed_turb)。侵食と回復の釣り合いは wfsed_facsk・wfsed_facas に敏感(校正の
   量)。fn_wave の沿岸漂砂とは排他。
 

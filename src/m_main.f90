@@ -5,7 +5,8 @@ module m_main
   use m_tide, only : t_tide, m_tide_init, m_tide_calc, m_tide_dispose
   use m_saltwater, only : t_saltwater, m_saltwater_init, m_saltwater_calc, &
                           m_saltwater_record, m_saltwater_dispose
-  use m_boundary, only : t_boundary, m_boundary_init, m_boundary_set_etaref, m_boundary_set_stage_start, &
+  use m_boundary, only : t_boundary, m_boundary_periodic, m_boundary_init, m_boundary_set_etaref, &
+                         m_boundary_set_stage_start, &
                          m_boundary_dispose, m_boundary_makebdc, &
                          m_boundary_dam_seed, m_boundary_dam_record, m_boundary_struct_record, &
                          m_boundary_dam_gwcheck, m_boundary_dam_gwforce, &
@@ -274,6 +275,10 @@ subroutine init_instance(fn_param, align)
     end if
     ! 結果を保存するディレクトリを作成してパラメータファイルを保存
     call init_resultdir(p)
+
+    ! 周期境界(北と南の辺の組。§272)の有無を、格子データを読む前に決める(写しの行の照合と、
+    ! 帯分割で写しの行を除くのに要る)
+    call par_set_wrap(m_boundary_periodic(p, ninst > 1))
 
     ! モジュールを初期化
     ! ==== 初期化ゾーン1: マスク類(x,sw,rw)は全ランク全域、地形 z は全ランク

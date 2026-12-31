@@ -139,6 +139,7 @@ with short periods (4 and 6 hours) that grow in shallow water and the lag of the
 | Uniform flow along levees, seawalls and paddy ridges (walls on cell boundaries) | Manning's formula | Discharge within 0.011 %, rows next to a wall included, whatever the water behind it. With `f_wall_length = 0`, 0.77–0.82 times in the land rows next to a wall | [test/uniflow](../../test/uniflow/en/README.md) |
 | Uniform flow that crosses open (lateral Neumann) edges obliquely | Analytical solution of a flow that decays by bed friction alone | Velocity within 2e-8 m/s, depth unchanged. The head of water leaving a column of prescribed level is 0.021 m too high | [test/stageside](../../test/stageside/en/README.md) |
 | Open edge that no valid cell reaches, mouth of a pond, grid of one row | Water at rest, independence of the direction of the mouth, water balance | Depth and velocity do not move, and the same amount remains for every direction of the mouth. Water balance within 1e-7. The amount leaving the mouth is not compared | [test/openside](../../test/openside/en/README.md) |
+| Flow and long wave across a periodic boundary that joins the north and south edges | Analytical solution of a flow that decays by bed friction alone, linear standing long wave | Velocity within a relative 3.1e-8, level of the standing wave within 0.6 % of its amplitude. Rotating the grid rows does not change the results | [test/periodic](../../test/periodic/en/README.md) |
 | Uniform flow in a river with sloping banks, 4–5 cells wide | Manning's formula (sum over the depths) | Discharge 0.94–1.02 times with a flat bed, 0.67–0.92 times with sloping banks (depth 5–17 % larger). 0.79–0.99 times with the settings that match the edge depth | [test/rivsect](../../test/rivsect/en/README.md) |
 | Lateral inflow into a one-cell-wide channel | Ordinary differential equation of spatially varied flow | Depth 0.998–1.000 times. Artificial head loss at a 90° bend 0.000 m | [test/bendloss](../../test/bendloss/en/README.md) |
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
@@ -402,7 +403,7 @@ offshore. Littoral drift agrees with an empirical relation in order of magnitude
 | Reflection of waves | Analytical solution of a vertical wall, independent computation (another solution method) | Within 2.4e-8 m and 6.3e-8 m. Coupled with currents, velocities computed on half of the domain differ from the full domain by 11–19 % | [test/wfreflect](../../test/wfreflect/en/README.md) |
 | Wave set-down, set-up and longshore current | Formulas of Longuet-Higgins and Stewart and of Bowen et al., momentum balance | Set-down 0.17 %, slope of the set-up 0.95–0.99 times, longshore current within 0.9–2.9 % of its maximum | [test/wfcurrent](../../test/wfcurrent/en/README.md) |
 | Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.2e-7 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
-| Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 6e-7 (turbulence at the bed 1.2e-5) | [test/wfsed](../../test/wfsed/en/README.md) |
+| Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 6e-7 (turbulence at the bed 9.3e-6) | [test/wfsed](../../test/wfsed/en/README.md) |
 | Sand transport in the swash zone | Formulas of Larson et al. (2004) and others | 4.9e-15 (within 2.6e-7 for a shoreline at 45° to the grid) | [test/wfswash](../../test/wfswash/en/README.md) |
 | Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.80 times. Reversing the direction of the sand transport gives the exact mirror image | [test/wave_shore](../../test/wave_shore/en/README.md) |
 
@@ -534,8 +535,8 @@ Examples that have nothing to compare with yet.
 
 ## 9. Driftwood and debris of buildings
 
-The backwater of jammed driftwood, the clogging of culverts, and where and when trees are lost to the flow agree with the formulas they
-assume. Compared with flume experiments on the backwater of driftwood jams, the default coefficients fit jams formed by wood that arrives
+The backwater of jammed driftwood, the clogging of culverts, where and when trees are lost to the flow, and the probability distribution
+of ships adrift agree with the formulas they assume. Compared with flume experiments on the backwater of driftwood jams, the default coefficients fit jams formed by wood that arrives
 together with branches and leaves, but give too low a rise for jams packed as a box and too high a rise for jams of arriving logs only.
 Compared with a wave-basin experiment of boxes carried by a tsunami, the debris arrives earlier than the boxes while they move onshore (the
 inertia of the bodies is not included) and moves at almost the same speed while they return offshore. When the boxes are moved one by one

@@ -1,9 +1,10 @@
 module m_fileio
   use, intrinsic :: iso_fortran_env, only: real32, int8, int16, int32, int64
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
   use m_geotiff, only : gtif_read, gtif_read_window, gtif_write, gtif_write_window, t_gtif_info
   use m_georef, only : t_georef, t_esri_hdr, georef_hdr_name, georef_parse_hdr
   use m_util, only : itoa
-  use m_parallel, only : par_abort
+  use m_parallel, only : par_abort, dcp
 
   implicit none
   private
@@ -156,6 +157,7 @@ subroutine fileio_read_matrix_int(fname, nx, ny, a, e_fmt)
       call read_textmatrix_int(un, nx, ny, a)
       close(un)
   end select
+  if (dcp%nwrap > 0) call check_copied_rows_int(fname, ny, 1, a)
 
 end subroutine
 
@@ -189,6 +191,7 @@ subroutine fileio_read_window_int(fname, nx, ny, i1, i2, j1, j2, a, e_fmt)
       call read_textwindow_int(un, nx, i1, i2, j1, j2, a)
       close(un)
   end select
+  if (dcp%nwrap > 0 .and. j1 == 1 .and. j2 == ny) call check_copied_rows_int(fname, ny, i1, a)
 end subroutine
 
 
@@ -210,6 +213,66 @@ subroutine fileio_read_window_real(fname, nx, ny, i1, i2, j1, j2, a, e_fmt)
       call read_textwindow_real(un, nx, i1, i2, j1, j2, a)
       close(un)
   end select
+  if (dcp%nwrap > 0 .and. j1 == 1 .and. j2 == ny) call check_copied_rows_real(fname, ny, i1, a)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 周期境界(北と南の辺の組。developer.md §272)のとき、読んだ格子データ(全部の行)の両端の
+! 写しの行(dcp%nwrap 行ずつ)が反対側の行と同じかを照合し、違えば止める(写しを付け忘れた入力を
+! 黙って使わない)。値は厳密に比べ、欠測(NaN)どうしは同じとみなす。帯の行だけを読むデータ
+! (降雨分布)は照合しない(写しの行の雨は、どのランクも使わない)
+!----------------------------------------------------------------------
+subroutine check_copied_rows_real(fname, ny, i1, a)
+  character(len=*), intent(in) :: fname
+  integer, intent(in) :: ny, i1
+  real, intent(in) :: a(i1:, 1:)
+  integer :: k, i, jc, jo
+  do k = 1, 2 * dcp%nwrap
+    call copied_row_pair(ny, k, jc, jo)
+    do i = i1, ubound(a, 1)
+      if (a(i,jc) == a(i,jo)) cycle
+      if (ieee_is_nan(a(i,jc)) .and. ieee_is_nan(a(i,jo))) cycle
+      call abort_copied_row(fname, jc, jo, i)
+    end do
+  end do
+end subroutine
+
+
+subroutine check_copied_rows_int(fname, ny, i1, a)
+  character(len=*), intent(in) :: fname
+  integer, intent(in) :: ny, i1
+  integer, intent(in) :: a(i1:, 1:)
+  integer :: k, i, jc, jo
+  do k = 1, 2 * dcp%nwrap
+    call copied_row_pair(ny, k, jc, jo)
+    do i = i1, ubound(a, 1)
+      if (a(i,jc) /= a(i,jo)) call abort_copied_row(fname, jc, jo, i)
+    end do
+  end do
+end subroutine
+
+
+! 写しの行 jc と、写しの元の行 jo の組(k = 1..nwrap は北の端、nwrap+1..2 nwrap は南の端)
+subroutine copied_row_pair(ny, k, jc, jo)
+  integer, intent(in) :: ny, k
+  integer, intent(out) :: jc, jo
+  if (k <= dcp%nwrap) then
+    jc = k
+    jo = jc + (ny - 2 * dcp%nwrap)
+  else
+    jc = ny - 2 * dcp%nwrap + k
+    jo = jc - (ny - 2 * dcp%nwrap)
+  end if
+end subroutine
+
+
+subroutine abort_copied_row(fname, jc, jo, i)
+  character(len=*), intent(in) :: fname
+  integer, intent(in) :: jc, jo, i
+  call par_abort("fileio: the periodic boundary (f_bc_n = f_bc_s = 4) needs copies of the opposite rows in the " &
+                 //itoa(dcp%nwrap)//" rows at each end of the grid, but row "//itoa(jc)//" differs from row " &
+                 //itoa(jo)//" at column "//itoa(i)//": "//trim(fname))
 end subroutine
 
 
@@ -548,6 +611,7 @@ subroutine fileio_read_matrix_real(fname, nx, ny, a, e_fmt)
       call read_textmatrix_real(un, nx, ny, a)
       close(un)
   end select
+  if (dcp%nwrap > 0) call check_copied_rows_real(fname, ny, 1, a)
 
 end subroutine
 

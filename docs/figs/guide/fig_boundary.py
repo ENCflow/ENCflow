@@ -9,7 +9,9 @@ x ≤ 0・sw > 0 のセルを飛ばし、bc_open_face が枠内の x = 0 への�
 nodata の流域(出口は水位規定 η = −999)、(c) 海域マスクが枠に接する(海の水位は潮位)。
 boundary_types(図 3): 型 0〜3 の振る舞いの縦断の模式図。put_bc_faces(型 1 の段落ちと流出だけの max、型 2 の偏差に
 比例する透過、乾いた境界セルの流束 0)と put_neumann_face(型 3 の鏡像)に合わせる。
-boundary_cells(図 4): セルに与える 3 つの条件の違い(boundary_h の湧き出し・吸い込みと水位規定、init_inflow・bc_init の
+boundary_periodic(図 4): 型 4(周期)。(a) 両端に付ける 3 行の写し(m_parallel の dcp%nwrap)、(b) 南の辺から出た
+流れが北の辺から入ること、(c) 計算が表す、同じ地形が続く海岸。
+boundary_cells(図 5): セルに与える 3 つの条件の違い(boundary_h の湧き出し・吸い込みと水位規定、init_inflow・bc_init の
 区間流入、m_swflow_enc_scalar の境界から入る水の濃度)。
 色はセルに与える条件(B・C・D)だけに使い、辺の型は線の形と文字で区別する。図の番号は boundary.md の順。データ不要。
 """
@@ -88,7 +90,7 @@ T1 = {'ja': {
  'arr': '矢印', 'out': '外へ出る向き', 'in': '内へ入る向き',
  'notes': ['矢印は流れが許される向きを示し、流量の大きさや計算結果ではありません。',
            '辺の型が働くのは、格子の枠に接する有効で海でないセルの外側の面だけです(図 2)。型ごとの振る舞いは図 3、'
-           'B・C・D の違いは図 4 にあります。',
+           'B・C・D の違いは図 5 にあります。',
            '4 つの型と 3 つのセル条件を 1 枚に描くための配置で、本文の入力例とは別です。'],
  'foot': '模式図。ENC の 8 方向の面は描いていません。'},
  'en': {
@@ -107,7 +109,7 @@ T1 = {'ja': {
  'arr': 'Arrows', 'out': 'out of the domain', 'in': 'into the domain',
  'notes': ['The arrows show the directions in which flow is allowed, not discharges or computed results.',
            'An edge type acts only on the outer faces of valid non-sea cells that touch the grid frame (Figure 2). '
-           'Figure 3 shows how each type behaves, and Figure 4 the differences between B, C and D.',
+           'Figure 3 shows how each type behaves, and Figure 5 the differences between B, C and D.',
            'The layout puts the four types and the three cell conditions in one picture. It is not the input '
            'example of the text.'],
  'foot': 'Schematic. The eight face directions of ENC are not drawn.'}}
@@ -498,7 +500,119 @@ def build_types(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 4 セルに与える 3 つの条件
+# ---------------------------------------------------------------- 図 4 周期境界
+F_N, F_S = '#bfe3d6', '#f3dfae'        # 北の端の 3 行・南の端の 3 行(とその写し)
+LAND, LAND2 = '#e6dcc4', '#f3eee1'     # 陸(計算する帯・繰り返しの帯)
+SEA2 = '#e3eefa'
+
+TP = {'ja': {
+ 'a': '(a) 格子の行', 'b': '(b) 南の辺から出て、北の辺から入る', 'c': '(c) 計算が表すもの',
+ 'copy_n': '南の 3 行の写し', 'copy_s': '北の 3 行の写し', 'comp': '計算する行\n(N 行)', 'ny': 'ny = N + 6 行',
+ 'out': '南へ出ると…', 'in': '…同じ所で北から入る', 'seam': '北の辺と南の辺は、同じ 1 本の線(継ぎ目)です。',
+ 'band': '計算する帯', 'rep': '同じ帯の\n繰り返し', 'sea': '海', 'land': '陸', 'groyne': '突堤',
+ 'la': '計算するのは、写しを除いた N 行だけです。', 'na': '写しは、計算の始まりに反対側の行と照合します。計算の間は、プログラムが写し直します。',
+ 'lb': '水だけでなく、土砂・波・浮遊砂の濃度も、同じように続きます。',
+ 'nb': '継ぎ目の所の計算は、ほかの行とまったく同じです。',
+ 'lc': '同じ地形が、岸に沿って限りなく続きます。', 'nc': '突堤が 1 本の地形は、等間隔に並ぶ突堤の列になります。',
+ 'foot': '模式図。斜線は写しの行です。'},
+ 'en': {
+ 'a': '(a) Grid rows', 'b': '(b) Out in the south, in from the north', 'c': '(c) What the run represents',
+ 'copy_n': 'copies of the\n3 southern rows', 'copy_s': 'copies of the\n3 northern rows', 'comp': 'computed rows\n(N rows)', 'ny': 'ny = N + 6 rows',
+ 'out': 'out in the south ...', 'in': '... in from the north,\nat the same place', 'seam': 'The north side and the south side are one and the same line (the seam).',
+ 'band': 'computed strip', 'rep': 'the same strip\nrepeated', 'sea': 'sea', 'land': 'land', 'groyne': 'groyne',
+ 'la': 'Only the N rows without the copies are computed.',
+ 'na': 'The copies are checked against the opposite rows at the start. During the run the program renews them.',
+ 'lb': 'Not only water but also sediment, waves and the concentration of suspended sediment carry on in the same way.',
+ 'nb': 'The computation at the seam is exactly the same as in any other row.',
+ 'lc': 'The same terrain continues along the shore without end.',
+ 'nc': 'Terrain with one groyne becomes a row of groynes at equal spacing.',
+ 'foot': 'Schematic. Hatching marks the copied rows.'}}
+
+
+def build_periodic(lang):
+    t = TP[lang]
+    fig, ax = canvas(900)
+    px = [48, 636, 1224]
+    for k, x in zip('abc', px):
+        text(ax, x, 30, t[k], 11.6, weight='bold')
+    y0, H = 84, 384
+    # (a) 格子の行: 写し 3 + 計算 10 + 写し 3
+    cs, nx, nu, nw = 24, 9, 10, 3
+    x0, W = px[0] + 20, 9 * 24
+    fill = lambda k: F_N if k < nw else F_S if k >= nu - nw else 'white'
+    for j in range(nu + 2 * nw):
+        k = (j - nw) % nu
+        copied = j < nw or j >= nu + nw
+        for i in range(nx):
+            rect(ax, x0 + i * cs, y0 + j * cs, cs, cs, fill(k), RULE, .8, zorder=1)
+        if copied:
+            rect(ax, x0, y0 + j * cs, W, cs, 'none', '#8d8a80', 0, zorder=2, hatch='///')
+    for j in (nw, nu + nw):
+        line(ax, [(x0 - 10, y0 + j * cs), (x0 + W + 10, y0 + j * cs)], INK, 2.2, z=8)
+    xa = x0 + W
+    mid = lambda j: y0 + (j + .5) * cs
+    # 南の 3 行 → 北の写し(近い線)、北の 3 行 → 南の写し(遠い線)
+    for dx, js, jd in ((26, nu + nw - 2, 1), (52, nw + 1, nu + nw + 1)):
+        line(ax, [(xa + 4, mid(js)), (xa + dx, mid(js)), (xa + dx, mid(jd))], MUTED, 1.2, z=9)
+        arrow(ax, [(xa + dx, mid(jd)), (xa + 3, mid(jd))], MUTED, 1.2, size=10, z=9)
+    text(ax, xa + 66, mid(1), t['copy_n'], 9.4, va='center')
+    text(ax, xa + 66, mid(nu + nw + 1), t['copy_s'], 9.4, va='center')
+    text(ax, xa + 66, mid(nw + nu / 2 - .5), t['comp'], 9.4, va='center')
+    text(ax, x0 + W / 2, y0 + H + 10, t['ny'], 9.2, MUTED, ha='center', va='top')
+    # (b) 南の辺を横切る流れ。計算する行だけを描く
+    x0, W = px[1] + 30, 280
+    rect(ax, x0, y0 + 40, W, H - 80, 'white', 'none', 0, zorder=1)
+    yt, yb = y0 + 40, y0 + H - 40
+    for i in range(1, 7):
+        line(ax, [(x0 + i * 40, yt), (x0 + i * 40, yb)], RULE, .7, z=2)
+    for j in range(1, 8):
+        line(ax, [(x0, yt + j * 38), (x0 + W, yt + j * 38)], RULE, .7, z=2)
+    xm = x0 + 130
+    a = np.linspace(0, np.pi, 60)
+    poly(ax, [(xm - 74 * np.cos(v), yb - 78 * np.sin(v)) for v in a], WATER, z=3)      # 南の辺に接する半分
+    poly(ax, [(xm - 74 * np.cos(v), yt + 78 * np.sin(v)) for v in a], WATER, z=3)      # 続き(北の辺)
+    line(ax, [(xm - 74 * np.cos(v), yb - 78 * np.sin(v)) for v in a], BLUE, 1.3, z=4)
+    line(ax, [(xm - 74 * np.cos(v), yt + 78 * np.sin(v)) for v in a], BLUE, 1.3, z=4)
+    arrow(ax, [(xm, yb - 46), (xm, yb + 34)], BLUE, 2.2, size=13, z=11)
+    arrow(ax, [(xm, yt - 34), (xm, yt + 46)], BLUE, 2.2, size=13, z=11)
+    for y in (yt, yb):
+        line(ax, [(x0 - 10, y), (x0 + W + 10, y)], INK, 2.2, z=8)
+    for x in (x0, x0 + W):
+        line(ax, [(x, yt), (x, yb)], MUTED, 1.2, z=7)
+    text(ax, x0 + W + 22, yb + 8, t['out'], 9.4, va='center')
+    text(ax, x0 + W + 22, yt - 8, t['in'], 9.4, va='center')
+    # (c) 同じ帯が続く海岸
+    x0, W, hb = px[2] + 30, 300, 112
+    ys = y0 + 24
+    shore = lambda y: x0 + 170 + 16 * np.sin(2 * np.pi * (y - ys) / hb) + 7 * np.sin(4 * np.pi * (y - ys) / hb + .8)
+    for b in range(3):
+        ya, yz = ys + b * hb, ys + (b + 1) * hb
+        yy = np.linspace(ya, yz, 60)
+        on = b == 1
+        poly(ax, [(x0, ya)] + [(shore(y), y) for y in yy] + [(x0, yz)], SEA if on else SEA2, z=1)
+        poly(ax, [(x0 + W, ya)] + [(shore(y), y) for y in yy] + [(x0 + W, yz)], LAND if on else LAND2, z=1)
+        line(ax, [(shore(y), y) for y in yy], BED if on else '#cdbf9f', 1.4 if on else 1.0, z=4)
+        rect(ax, x0 + 92, ya + hb * .62, 106, 8, INK if on else '#b9b3a8', 'none', 0, zorder=5)
+    for b in (1, 2):
+        line(ax, [(x0 - 10, ys + b * hb), (x0 + W + 10, ys + b * hb)], INK, 2.2, z=8)
+    for y in (ys - 14, ys + 3 * hb + 14):
+        text(ax, x0 + W / 2, y, '⋮', 12, MUTED, ha='center', va='center')
+    text(ax, x0 + 14, ys + hb + 10, t['sea'], 9.4, va='top')
+    text(ax, x0 + W - 14, ys + hb + 10, t['land'], 9.4, ha='right', va='top')
+    text(ax, x0 + 86, ys + hb * 1.62 + 4, t['groyne'], 9.2, ha='right', va='center')
+    text(ax, x0 + W + 22, ys + 1.5 * hb, t['band'], 9.4, va='center', weight='bold')
+    text(ax, x0 + W + 22, ys + .5 * hb, t['rep'], 9.4, MUTED, va='center')
+    text(ax, x0 + W + 22, ys + 2.5 * hb, t['rep'], 9.4, MUTED, va='center')
+    y = y0 + H + 46
+    ye = []
+    for c, x in zip('abc', px):
+        v = mparagraph(ax, x, y, t['l' + c], 500, 9.6)
+        ye.append(mparagraph(ax, x, v + 8, t['n' + c], 500, 9.6, MUTED))
+    fit_height(fig, ax, footer(ax, max(ye) + 18, t['foot']))
+    return fig
+
+
+# ---------------------------------------------------------------- 図 5 セルに与える 3 つの条件
 T4 = {'ja': {
  'a': '(a) B 内部ソース', 'b': '(b) C 水位規定', 'c': '(c) D 区間流入',
  'q2': '$Q/2$', 'eta': '$\\eta$', 'grad': '水位差から計算', 'empty': 'η = −999: 常に空(排水口)',
@@ -631,5 +745,6 @@ def draw(lang):
         out.append(export(build_families(lang), 'boundary_families', lang))
         out.append(export(build_where(lang), 'boundary_where', lang))
         out.append(export(build_types(lang), 'boundary_types', lang))
+        out.append(export(build_periodic(lang), 'boundary_periodic', lang))
         out.append(export(build_cells(lang), 'boundary_cells', lang))
     return out[-1]

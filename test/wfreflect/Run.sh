@@ -9,7 +9,7 @@
 # Check_wfreflect.py の検定のみ(reference 非依存)。param_rt1 →
 # param_rt2 の再開の継続が通し計算(param_unst)と wavefield.dat・state.dat・Wh9998 でバイト一致する
 # こと、param_warn(流れの辺が壁でない)が警告を出して水路と同じ波高になること、param_bad
-# (wf_bc_side = 4)が停止することを確かめる
+# (wf_bc_side = 5。辺の型にない値)が停止することを確かめる
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES=${FILES:-"Log.txt wavefield.csv Wh0001.txt"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
@@ -52,10 +52,10 @@ echo "  ok   the run with the warning gives the same wave field as the channel"
 
 rm -rf result_bad
 if ./encflow param_bad.txt > Screen_bad.log 2>&1; then
-    echo "ERROR: param_bad should stop (wf_bc_side = 4)" >&2; exit 1
+    echo "ERROR: param_bad should stop (wf_bc_side = 5)" >&2; exit 1
 fi
-grep -q "wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann) or 3 (reflecting)" Screen_bad.log \
+grep -q "wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann), 3 (reflecting) or 4 (periodic)" Screen_bad.log \
     || { echo "ERROR: param_bad stopped for another reason" >&2; exit 1; }
-echo "  ok   wf_bc_side = 4 stops"
+echo "  ok   wf_bc_side = 5 stops"
 
 echo "=== wfreflect verification PASS ==="

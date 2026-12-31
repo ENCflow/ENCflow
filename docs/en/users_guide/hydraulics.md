@@ -7,7 +7,7 @@
 This page gives the discharge formulas and the basis of their coefficients
 for the [internal hydraulic structures](structure.md) (pumps, culverts,
 diversions, dams), the [boundary conditions](boundary.md) (free outflow,
-long-wave radiation, segment inflow) and the levee overtopping of the
+long-wave radiation, lateral Neumann, periodic, segment inflow) and the levee overtopping of the
 [channel chapter](channel.md). The implementation is in
 `src/m_boundary_structure.f90` (structures), `src/m_swflow_enc_bc.f90`
 (edge boundaries and inflow) and `src/m_swflow_enc_channel.f90` (levee
@@ -532,6 +532,34 @@ ratio). (a) Projection of the critical velocity of free outflow onto the three o
 $`\max(\hat{\mathbf{d}}\cdot\mathbf{n}_k, 0)`$, and for still water the total is the cell width Δ. (b) Radiation:
 outflow above the reference level, inflow below it. (c) Mirror cells of the side Neumann condition (an east edge).
 
+**Periodic (type 4).** Used for the pair of the north and south edges. The same field is taken to repeat without end at every
+north-south length $`L`$ of the computed rows.
+
+```math
+f(x,\ y + L,\ t) = f(x,\ y,\ t)
+```
+
+$`f`$ stands for every computed quantity: the water level, the velocity, the sediment concentration, the bed level, the wave energy
+and so on. There is no boundary equation; the northernmost row and the southernmost row are joined by the same equations as
+neighbouring rows inside. Since there is no edge, no wave is reflected there and no water enters or leaves. With walls on the west and
+east edges the total volumes of water and sediment do not change. In return, the wavelengths of patterns along the shore are limited to
+$`L`$ divided by whole numbers, and no pattern longer than $`L`$ appears. Patterns that grow by themselves, such as disturbances of a
+longshore current, may behave differently depending on $`L`$[^allen96], so compare with a run of a different length. For computations of
+coasts, XBeach has a boundary based on the same idea (`cyclic`)[^xbeach-lat].
+
+The computation of a cell reads at most the 2 neighbouring rows. In a parallel run (MPI) the grid is divided into strips of rows, and each
+strip is computed after receiving 2 rows on either side from the neighbouring strips. The periodic boundary uses this structure: the copied
+rows at both ends of the grid take the place of the rows received from a neighbouring strip. Whenever strips exchange rows, the copies are
+rewritten with the values of the opposite rows, so the rows at the ends go through the same procedures as the rows inside, and the result at
+the seam does not differ from that of any other row, rounding included ([test/periodic](../../../test/periodic/en/README.md) checks this by
+bitwise agreement with runs whose grid rows are rotated). Three copied rows are needed so that quantities that depend on the neighbours,
+such as the passage widths, are found correctly at the start for the 2 rows that the computation reads. Totals and ledgers are summed over
+the computed rows only.
+
+It can be used with functions that compute from neighbouring rows only (flow, sediment, waves and so on). Combined with functions that
+exchange between distant rows, or whose behaviour at the seam has not been checked, such as channel networks, structures and groundwater,
+the run stops at start-up ([boundary conditions chapter](boundary.md#periodic-boundary-f_bc_n--f_bc_s--4)).
+
 **Segment inflow (type D).** The total discharge $`Q`$ of the segment is
 distributed over the open faces:
 
@@ -618,7 +646,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | dam_qout_val / dam_h_val (and fn_*) | — | release / water-level time series (replaying records, §4) | **given** operation records |
 | dam_hq_rule / dam_ori_* / dam_qmax | — | natural-regulation rating / orifice / square-root law (dam_qmax is the release cap in mode 2) | **given** the orifice $`c_e`$ default 0.5 is the culvert value |
 | dam_tadashigaki | min + 0.9(surcharge − min) | start level of the emergency ramp | **customary value** practical placeholder |
-| f_bc_w/e/n/s | 0 | type of the edge boundary (§5) | **method** 0: wall, 1: free outflow (critical drop), 2: radiation, 3: lateral Neumann |
+| f_bc_w/e/n/s | 0 | type of the edge boundary (§5) | **method** 0: wall, 1: free outflow (critical drop), 2: radiation, 3: lateral Neumann, 4: periodic (only the pair of the north and south edges) |
 | bc_eta_* | derived from the initial state | reference level of the radiation | **derived** explicit value > e0 of f_htype=2 > initial level of each boundary cell; the last gives exactly zero radiation flux at t = 0 cell by cell. On restart it is derived again from the restored state ([Suspend and restart](restart.md)) |
 | inflow_dist | 0 | distribution of the segment inflow (§5) | **method** 2 = Manning conveyance[^chow59]; use 2 for river cross-sections, and 0 when the water surface near the inlet swings from bank to bank |
 
@@ -652,6 +680,7 @@ with `bank_cw` (§1); for seawalls they are fixed.
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | uniform flow and sine wave from prescribed levels | use of prescribed-level boundaries |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | total segment inflow with sediment | ledger closure of the inflow |
 | [test/nest_identity](../../../test/nest_identity/en/README.md) | Flather versus radiation boundary | both agree for a still parent grid |
+| [test/periodic](../../../test/periodic/en/README.md) | periodic boundary | agrees with theory for a flow slowed by friction and for a standing wave, agrees in every bit with runs whose grid rows are rotated, conserves the volumes of water and sediment |
 | [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3 | radiation boundary | transmission and reflection of waves |
 
 ## 8. Changes that altered results (for comparing with earlier versions)
@@ -694,6 +723,8 @@ The § numbers of the development record are sections of docs/developer.md.
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop and broad-crested weir, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)
 [^engquist77]: Engquist, B. and Majda, A. (1977): Absorbing boundary conditions for the numerical simulation of waves. *Mathematics of Computation*, 31(139), 629–651. (The family of local absorbing boundary conditions and its application to the wave equation and the linearized shallow-water equations. Bibliographic data checked; the text not consulted. The reflection coefficient in §5 comes from the derivation given there.)
+[^allen96]: Allen, J. S., Newberger, P. A. and Holman, R. A. (1996): Nonlinear shear instabilities of alongshore currents on plane beaches. *Journal of Fluid Mechanics*, 310, 181–213. doi:10.1017/S0022112096001772 (in shallow-water computations that are periodic along the shore, the disturbances of the longshore current behave differently when the length of the domain equals the wavelength of the fastest-growing wave and when it is much longer; checked in the abstract, main text not checked)
+[^xbeach-lat]: Deltares: *XBeach manual*, Lateral boundary conditions. https://xbeach.readthedocs.io/en/latest/xbeach_manual.html (the options for the lateral sides `neumann`, `wall`, `no_advec` and `neumann_v`, and `cyclic`, which joins the two sides)
 [^takahashi90]: Takahashi, T., Nakagawa, H. and Nomura, I. (1990): Simulation method on inundation in an underground space due to intrusion of overland flood flows. *Disaster Prevention Research Institute Annuals*, Kyoto University, 33(B-2), 427–442 (in Japanese). http://hdl.handle.net/2433/72272 (the street and the underground mall solved on 2D shallow-water grids, joined at the stairs by the step-drop flux; the travel time and the acceleration on the stairs are neglected)
 [^toda04]: Toda, K., Oyagi, R., Inoue, K. and Mabata, S. (2004): Inundation process in underground space during urban floods (in Japanese: 都市水害時の地下空間の浸水過程について). *Disaster Prevention Research Institute Annuals*, Kyoto University, 47(B), 293–302. http://hdl.handle.net/2433/129236 (a pond model giving the inflow from the ground to the underground and from upper to lower floors by the step-drop formula, μ = 0.544)
 [^ishigaki05]: Ishigaki, T., Toda, K., Baba, Y., Inoue, K., Nakagawa, H., Yoshida, Y. and Tagawa, H. (2005): Hydraulic experiments on evacuation from underground spaces with full-scale models of stairs and doors (in Japanese: 実物大階段およびドア模型を用いた地下空間からの避難に関する水理実験). *Disaster Prevention Research Institute Annuals*, Kyoto University, 48(B), 639–646. http://hdl.handle.net/2433/26543 (q = 1.980 h^1.621 on a full-scale stair 1 m wide with 20 steps)

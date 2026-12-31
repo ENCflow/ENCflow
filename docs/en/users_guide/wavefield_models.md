@@ -252,10 +252,11 @@ Each outer side is one of the following.
 | 1 incident | Bin energy of the offshore waves | Offshore side |
 | 2 lateral Neumann | Value of the cell inside the boundary | Left and right sides crossing the coast (the same sea continues outside; the same idea as the lateral boundaries of XBeach) |
 | 3 reflecting | Value of the mirrored bin of the cell at the position folded back across the side (the image) | Side walls of a basin, lines of symmetry |
+| 4 periodic | Value of the cell in the row at the opposite end | Part of a coast that continues for a long way. Only for the pair of the north and south sides ([hydraulics](hydraulics.md#5-edge-boundaries) §5) |
 | 0 absorbing | 0 | Sides with no sea outside, landward sides |
 
 Each link has one sender, so energy is not injected twice at corners. Outgoing waves leave freely
-except through reflecting sides. For a virtual sender at a corner (outside the grid in both x and y),
+except through reflecting sides. Waves that leave through a periodic side enter the row at the opposite end. For a virtual sender at a corner (outside the grid in both x and y),
 the type of side is chosen with the priority incident > lateral Neumann > absorbing (**original**; the
 area outside the corner of an incident side is regarded as offshore waves, which keeps the
 alongshore-uniform solution of a straight coast intact). The virtual senders and the corner are
@@ -477,6 +478,13 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   slope across the side is 0. Nothing pushes back a flow that has started to enter through the side, and
   in a flow that is non-uniform alongshore, water can keep entering and the inflow can grow ([limits in the
   boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+- **Wave force**: the part that comes from the gradient normal to the side is left out of the force
+  (§6.1) on the boundary faces: $`-\partial S_{xy}/\partial y`$ and $`-\partial S_{yy}/\partial y`$ at a
+  north or south side, $`-\partial S_{xx}/\partial x`$ and $`-\partial S_{xy}/\partial x`$ at a west or
+  east side. On an interior face the surface slope takes up this part. On a boundary face the surface
+  slope in that direction is taken as 0, so if the part were kept, a force with nothing to balance it
+  would keep pushing water through the side. The force that drives the longshore current
+  ($`-\partial S_{xy}/\partial x`$ at a north or south side) stays.
 - **Diffusion term**: the diffusion of cells touching the side is computed with the neighbours outside
   replaced by mirror cells, and the boundary face adds the mean of the diffusion of its own cell and of
   the mirror cell.
@@ -484,8 +492,13 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   (the MUSCL reconstruction also reads the mirror values outside the grid), and bed load takes the flux
   of the face one cell inward along the side normal.
 
+On a coast where differences along the shore grow during the run, the north and south sides are made periodic for both the flow and
+the waves instead. A periodic side only reads the row at the opposite end as the neighbouring row and has no formula of its own
+([hydraulics](hydraulics.md#5-edge-boundaries) §5; how to choose is in the
+[coastal wave field chapter](wavefield.md#making-the-lateral-sides-periodic-f_bc--4)).
+
 For the longshore current on the beach of test/wfcurrent, all rows including the boundary rows agree
-to 0.06–0.11% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
+to 0.06–0.10% of the maximum velocity. Among the forms not adopted, copying the velocity and flux of a
 boundary face from the face one cell inward diverges through a positive feedback between the water
 level and the flux of the boundary rows. Copying the advection term of a boundary face from the face
 one cell inward can let the inflow keep strengthening at the inflow side of a flow that is non-uniform
@@ -1003,6 +1016,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wfdoppler](../../../test/wfdoppler/en/README.md) | Change of waves by currents | Compares the wave action flux on opposing and following currents with an independently solved dispersion relation. Also checks the position of blocking and the ledger, and a river-mouth jet that stops the waves from propagating up the river |
 | [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | Compares the transport and equilibrium concentration under stirring with independently assembled formulas of Soulsby (1997), u_a with Ruessink et al. (2012), and longshore transport with CERC. Also checks the direction of erosion and recovery, conservation of sediment, the stirring by breaking turbulence and the limit on the outgoing suspended load |
 | [test/wfswash](../../../test/wfswash/en/README.md) | Swash-zone transport | Compares the amount of one bed update with the formulas of Larson et al. (2004) and Larson & Wamsley (2007). Also checks no change at the equilibrium slope, the runup limit, a 45° shoreline, the cliff front and conservation of sediment |
+| [test/periodic](../../../test/periodic/en/README.md) | Periodic sides | The longshore current of oblique waves and the movement of the sand stay the same in every bit when the grid rows are rotated (when the place of the seam changes). A uniform coast agrees with the run with lateral Neumann sides |
 | [examples/delta](../../../examples/delta/en/README.md) | A river delta (wfsed) | A morphological run of 1500 h combining the wave field, process-based sediment transport, swash-zone transport and background viscosity, and the comparison with and without the swash-zone transport |
 | [examples/longshore_lab](../../../examples/longshore_lab/en/README.md) | Large-basin experiments on longshore currents | Compares the cross-shore distributions of the longshore current, wave height and mean water level with the measurements. Also looks at the momentum budget and at the time and distance the current needs to reach balance (§6.7) |
 
@@ -1071,6 +1085,7 @@ sediment, with zero overhead when disabled.
 | One kernel, two modes (§4.3) | the Jacobi-type update shared by the quasi-steady mode with local pseudo time steps and the unsteady mode in physical time (original combination) | bit-identical results regardless of rank and thread counts | bit identity of np = 1, 2, 4 in test/wfshoal and five other cases, unst of test/wfshoal |
 | Corners of boundaries, absorbing cells (§4.4) | virtual senders at corners take incident > lateral Neumann > absorbing; building-porosity and sub-grid channel cells are absorbing cells (the number of each is printed at the start); sea cells are outside the domain | keeps the uniformity of a straight coast; makes unsupported combinations explicit as absorbing cells | test/wfshoal (alongshore uniformity) |
 | Reflecting sides (§4.4) | the sender outside the side replaced by the value of the mirrored bin of the image cell folded back across the side and the rate of the mirrored link (the method of images applied to the two-link decomposition); folding at corners, images for the gradients, the ledger column reflected | full reflection of waves at side walls and lines of symmetry without loss of energy; a symmetric domain can be halved for the wave field | test/wfreflect (sweep solution, analytical solution of a vertical wall, closure of the ledger, agreement of half of a symmetric bathymetry with the whole, agreement with a grid rotated by 90°) |
+| Periodic sides (§4.4, §6.6) | the row at the opposite end is read as the neighbouring row; no formula of its own | part of a coast that continues for a long way is solved without the influence of lateral sides | test/periodic (independence of the place of the seam) |
 | Projection of the force onto faces (§6.1) | the cell-centre force averaged over the two cells, projected onto the face and divided by the mean depth of the two cells | axis and diagonal faces obey the same balance and no false circulation arises; the force does not switch with the sign of the velocity | test/wfcurrent (per-face discrete balance, agreement with a grid rotated by 90°) |
 | Lateral Neumann sides (§6.6) | mirror cells give the momentum equation, the advection control volume, the diffusion and the sediment inflow of boundary faces with the same formulas as interior faces | the same coast is treated as continuing outside: the longshore current passes through the side, and an inflow that has started is not pushed back | test/wfcurrent, test/wfsed (alongshore uniformity) |
 | Combination of the eddy viscosity (§6.4) | the sum with the background viscosity | how XBeach combines them is unchecked; the same treatment as the existing breaking eddy viscosity | mix of test/wfcurrent |
@@ -1102,6 +1117,7 @@ The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-30 | On the boundary faces of a lateral Neumann side of the flow (`f_bc_*` = 3), the part of the wave force that comes from the gradient normal to the side is left out (§6.6) | Only runs in which the wave force acts on the flow (`wf_flow` ≥ 1) and a lateral Neumann side is used. On a beach uniform alongshore, up to 0.03 mm in the water level and 0.1 mm/s in the velocity (test/wfcurrent). Larger where the bed near the side varies alongshore (up to 2.2 cm in the water level, 2.7 cm in the bed level and 0.4 m/s in the velocity at the collapsing bluff of test/wfsed). On a coastal strip a few cells wide, runs stop less often because of water that keeps entering through the side, but they still can ([limits in the boundary-condition chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)) | §271 |
 | 2026-12-28 | When suspended sediment is carried with a flux different from the water (`f_wfsed = 1`, `susp_secflow = 1`), the amount leaving a cell in one step is scaled down to what the cell holds. The amount entering from beyond a lateral Neumann side (`f_bc_*` = 3) is also limited to what the cell along the side holds (§8.4) | Only runs in which a very shallow cell next to a deep one gave more suspended sediment than it held. Before, cells with a negative amount of suspended sediment formed and could grow in pairs with positive ones (in storm trials of a beach profile with the angle-of-repose collapse, the run stopped midway, or the sediment on the sea bed ended at 88 times its initial amount). Runs without the message `limited to what the cell holds` at the end do not change (only runs with cells along a lateral Neumann side that are shallower than `dd` and still hold suspended sediment may change without the message) | §265 |
 | 2026-12-27 | In a run started from a saved state (`f_state_restore` = 1 or 2), the distribution of the roller energy `Wr` is written with the saved values from the first output on ([suspend and restart](restart.md)) | Only the output `Wr` of runs that solve the roller (`wf_flow` ≥ 1, `f_wf_roller = 1`) and write it (`f_wf_outdiag = 1`), when started from a saved state. Before, 0 was written until the next update of the waves (`dt_wave`) in the quasi-steady mode (`wf_mode = 2`), and only in the output at the start time in the unsteady mode. The computation of waves, flow and sediment and the saved files do not change | §90.30 |
 

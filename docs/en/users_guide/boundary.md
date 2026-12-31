@@ -11,7 +11,7 @@ Combine the following **four groups** as needed in the file specified by
 
 | Family | Group | Where it acts and what it prescribes |
 |---|---|---|
-| A Edge boundaries | &list_bound_edge | Type of each outer grid edge (0 wall / 1 free outflow / 2 long-wave radiation / 3 lateral Neumann) |
+| A Edge boundaries | &list_bound_edge | Type of each outer grid edge (0 wall / 1 free outflow / 2 long-wave radiation / 3 lateral Neumann / 4 periodic) |
 | B Internal sources | &list_bound_source | Total Q(t) for a valid cell set; positive for injection, negative for extraction |
 | C Prescribed water level | &list_bound_stage | Set depths in a valid cell set from the prescribed level η |
 | D Segment inflow | &list_bound_inflow | Non-negative total Q(t) through the outer normal faces of edge cells |
@@ -20,6 +20,7 @@ Combine the following **four groups** as needed in the file specified by
 
 - [Just try it (minimal input)](#just-try-it-minimal-input)
 - [Edge boundaries (&list_bound_edge)](#edge-boundaries-list_bound_edge)
+- [Periodic boundary (f_bc_n = f_bc_s = 4)](#periodic-boundary-f_bc_n--f_bc_s--4)
 - [Differences among the three cell conditions](#differences-among-the-three-cell-conditions)
 - [Internal sources (&list_bound_source)](#internal-sources-list_bound_source)
 - [Prescribed water level cells (&list_bound_stage)](#prescribed-water-level-cells-list_bound_stage)
@@ -33,7 +34,7 @@ settings **keeps the default walls**. Segment inflow overrides the
 specified outer normal faces, so part of the west edge can admit flow even
 with `f_bc_w = 0`. Internal works such as pumps and culverts belong to the
 separate `fn_structure` file ([structures](structure.md)). The equations
-of free outflow, long-wave radiation, lateral Neumann and the segment-inflow distribution
+of free outflow, long-wave radiation, lateral Neumann, the periodic boundary and the segment-inflow distribution
 are in [Hydraulics of structures and boundaries](hydraulics.md) §5.
 
 Cell sets and time series for B, C and D can be written directly in the
@@ -83,13 +84,14 @@ are added)
 | Catchment rainfall runoff | 0 (default) | rainfall | stage_eta = -999 at the outlet cell (complete drain) | Edge boundaries do not act on catchment terrain surrounded by nodata (Figure 2) |
 | River flood inundation | 0 (the downstream edge may be 1) | segment inflow Q(t), inflow_dist=2 | prescribed level (time series) or free outflow at the downstream end; for a rating curve, `div_rule` of a [diversion](structure.md#diversions-list_struct_diversion) | Specific discharge guide: annual maximum 1-5, design flood 5-20 m³/s/km² (catchments of 10-100 km²) |
 | Tsunami | 2 (long-wave radiation) on the seaward edges | a hump of water placed offshore (initial level, fn_hinit), or a long wave of constant height made by a raised reference level `bc_eta_w` ([edge boundaries](#edge-boundaries-list_bound_edge)) | 2 | Inland edges 0 or 1. If prescribed water level cells give the waveform, they also reflect the wave that returns from the coast ([limits](#what-it-cannot-do-and-the-limits-of-accuracy)) |
+| Part of a coast that continues for a long way | 4 (periodic) in the north and south, 2 offshore, 0 on land | the waves are in the [coastal wave field](wavefield.md) | the offshore edge | The grid data need copies of the opposite rows at both ends ([periodic boundary](#periodic-boundary-f_bc_n--f_bc_s--4)) |
 | Storm surge | - | the sea is fn_tide ([tide](tide.md)) | same | Edge boundaries do not act on sea-mask cells (nothing happens even when a sea cell touches the grid frame; the sea level is forced by the tide) |
 | Pluvial (urban) flooding | 0 | rainfall | drainage pumps ([structures](structure.md)); sewers via the [conduit layer](gwflow.md) | Omitting the outlet drains out of the domain |
 | Dam break, bore | 0 | initial level (fn_hinit) | downstream edge 1 | Check the initial Cn_max |
 
 ## Edge boundaries (&list_bound_edge)
 
-Free outflow (critical-depth drop), long-wave radiation (Sommerfeld, Flather) and lateral Neumann (mirror cells): [supplement](hydraulics.md#5-edge-boundaries).
+Free outflow (critical-depth drop), long-wave radiation (Sommerfeld, Flather), lateral Neumann (mirror cells) and periodic edges: [supplement](hydraulics.md#5-edge-boundaries).
 
 Assigns a boundary condition type to each of the four outer edges
 (west = i=1, east = i=nx, north = j=1, south = j=ny; row order is north
@@ -122,13 +124,15 @@ the sea mask, whose level the tide gives; it acts on an edge where land cells to
 | 1 free outflow | outflow only. Advancing flow leaves at its own speed, and standing water drains over a drop | outflow of flood flows advancing over dry ground |
 | 2 long-wave radiation | flows in or out in proportion to the deviation from the reference level. Still water gives zero flux; a drawdown flows in | propagation of tsunamis, storm surges and waves |
 | 3 lateral Neumann | treats the same topography and flow as continuing beyond the frame; both inflow and outflow are allowed | the left and right sides that cross a coast (longshore currents pass through; [coastal wave field](wavefield.md#lateral-boundaries-f_bc--3)) |
+| 4 periodic | whatever leaves through the south edge enters through the north edge, and the other way round. Only for the pair of the north and south edges | part of a coast, or of a long channel or slope, that continues for a long way ([periodic boundary](#periodic-boundary-f_bc_n--f_bc_s--4)) |
 
 ![Behavior of types 0 to 3: still water, flow or waves heading out, and flow from outside the frame](../../figs/boundary_types_en.svg)
 
 **Figure 3:** Behavior of each type (schematic longitudinal sections). Rows are the types and columns the situations
 (still water, flow or waves heading out, flow from outside the frame into the domain). Type 1 drains even still water over
 a drop, type 2 responds only to the deviation from the reference level $`\eta_{ref}`$, and type 3 takes the outside of
-the frame as a mirror. The shapes of the water surface and the lengths of the arrows are illustrative.
+the frame as a mirror. The shapes of the water surface and the lengths of the arrows are illustrative. Type 4 (periodic)
+is in Figure 4.
 
 - The reference water level of type 2 is determined in the following
   order of precedence. (1) An explicit `bc_eta_w/e/n/s` (uniform value;
@@ -178,17 +182,90 @@ the frame as a mirror. The shapes of the water surface and the lengths of the ar
 
 **Outputs for this section**: no outflow ledger; read it as the decrease of S in the log and the Q of a transect along the edge. Check reflection at a radiation boundary with a probe level ([Output and monitoring](#output-and-monitoring)).
 
+## Periodic boundary (f_bc_n = f_bc_s = 4)
+
+With the periodic boundary, the water, sediment and waves that leave through the south edge enter through the north edge, and
+what leaves through the north edge enters through the south edge (Figure 4). Use it to compute a part of a coast, or of a long
+channel or slope, that continues for a long way, without the influence of side edges. It is available only for the pair of the
+north and south edges, so place the grid with the shore or the flow running north-south.
+
+```
+&list_bound_edge
+  f_bc_w = 2                ! west (offshore): long-wave radiation
+  f_bc_e = 0                ! east (land): wall
+  f_bc_n = 4                ! north and south form a pair and become periodic
+  f_bc_s = 4
+/
+```
+
+With the [coastal wave field](wavefield.md), set the north and south types of the wave edges `wf_bc_side` to 4 as well. If only
+one of them is 4, the run stops at start-up.
+
+![Periodic boundary: copied rows at both ends of the grid, flow that leaves in the south and enters in the north, a coast that repeats the same terrain](../../figs/boundary_periodic_en.svg)
+
+**Figure 4:** Periodic boundary (schematic). (a) Grid rows. Copies of the 3 opposite rows are added at both ends of the rows to
+be computed. (b) A flow that crosses the south edge continues from the north edge. (c) What the run represents. The same terrain
+continues along the shore without end. Terrain with one groyne becomes a row of groynes at equal spacing.
+
+**Preparing the grid data.** Give the grid with copies of the 3 opposite rows at its north end and at its south end. If N rows
+are to be computed, `ny = N + 6`. Add the copies in the same way to all the grid data: terrain, domain mask, initial depth,
+roughness and so on. With numpy this can be written as follows.
+
+```python
+import numpy as np
+a = np.fromfile('z0.bil', dtype='<f4').reshape(-1, nx)     # the N rows to compute (row 1 is the north end)
+np.vstack([a[-3:], a, a[:3]]).tofile('z.bil')              # 3 southern rows + N rows + 3 northern rows
+```
+
+- Rows 4 to `ny` − 3 are computed. The program prints the ranges of the copied rows and of the computed rows at start-up.
+- If a copied row differs from the opposite row, the program names the file and the place and stops. Only for rain maps are the
+  values of the copied rows not used; a difference there does not stop the run.
+- The north end and the south end of the computed rows are neighbours. Make the terrain so that no step or kink appears there.
+- At least 3 computed rows are needed (`ny` of 9 or more).
+- Place the cells of the boundary cell lists, the probes and the ends of the transects in the computed rows. In a copied row they
+  stop the run at start-up. A segment inflow or a prescribed water level that spans the north-end row and the south-end row is
+  treated as a set of neighbouring cells.
+- Real coordinates (probes and transects given in real coordinates, and georeferencing) refer to the grid that includes the copied
+  rows. The origin of the local coordinates is the outer corner of the copied rows at the south end. When you use a georeferenced
+  `.hdr`, set the number of rows to `ny` and move the coordinate of the north end 3 rows to the north.
+- The output fields include the copied rows (the same values as the opposite rows). Leave the copied rows out when you compute
+  a total or a mean yourself. S in the log and the ledgers are values of the computed rows only.
+
+**Choosing the type of the side edges.** Where a flow along the shore crosses an edge, as on the side edges that cross a coast,
+lateral Neumann (type 3) and walls (type 0) are candidates besides the periodic boundary (type 4).
+
+| Type | Suited for | Points to note |
+|---|---|---|
+| 4 periodic | Part of a coast that continues for a long way. Runs in which differences along the shore grow on the way, such as bars, rip currents and collapsing cliffs | The run represents the same terrain repeated without end. Check that the result does not change with the length of the strip |
+| 3 lateral Neumann | Runs that stay uniform along the shore near the edges. Coasts with a single groyne or river mouth | When differences along the shore grow near an edge, water may keep entering ([limits](#what-it-cannot-do-and-the-limits-of-accuracy)) |
+| 0 wall | Cross-shore sections one cell wide. Places without a flow along the shore | No longshore current flows. In a strong storm a flow toward the sea develops along the walls |
+
+**What can be used together.** Shallow-water and non-hydrostatic flow on the ENC grid, what the terrain file gives (levees,
+seawalls, buildings, trees, domain mask, sea mask), rainfall, tide, the boundary cells of this page, measurements, sediment and
+landform change (`fn_geomorph`) and the coastal wave field (`fn_wavefield`).
+
+**What cannot be used together.** Any of the following stops the run at start-up with the reason.
+
+- Functions: `fn_structure`, `fn_channel`, `fn_gwflow`, `fn_intercept`, `fn_evap`, `fn_meteo`, `fn_snow`, `fn_glacier`, `fn_wq`,
+  `fn_salt`, `fn_swi`, `fn_paddy`, `fn_wave`, `fn_vegloss`, `fn_driftwood`, `fn_drifters`, `fn_bldgdebris`, `fn_vz`, `fn_sfm`,
+  `fn_bedmotion`, `fn_lavaflow`
+- Settings: the STG grid (`f_gridsystem = 1`), [nesting](nest.md), the filling of depressions (`f_fill_depres`), user-written
+  routines (`f_user_routine`)
+
+**Outputs for this section**: check the range of the computed rows in the start-up message
+`boundary: periodic in the north-south direction: …` ([Output and monitoring](#output-and-monitoring)).
+
 ## Differences among the three cell conditions
 
 Internal sources (B), prescribed water levels (C) and segment inflows (D) are all conditions given to a set of cells, but
-they put water in differently (Figure 4). Use an internal source to add or remove water without a direction, a prescribed
+they put water in differently (Figure 5). Use an internal source to add or remove water without a direction, a prescribed
 water level to fix the level and leave the exchange to the level difference with the surroundings, and a segment inflow
 to bring in a directed flow from outside the frame. All of them are placed on valid cells (x > 0) and cannot be placed on
 the sea cells of the sea mask (the run stops at start-up).
 
 ![Three conditions given to cells: internal source, prescribed water level and segment inflow](../../figs/boundary_cells_en.svg)
 
-**Figure 4:** Three conditions given to cells (schematic). (a) An internal source divides the total discharge equally
+**Figure 5:** Three conditions given to cells (schematic). (a) An internal source divides the total discharge equally
 among its cells and adds it without a direction (momentum). (b) A prescribed water level sets the depth to
 $`\max(\eta - z, 0)`$ every step, and the exchange with the surroundings is computed from the level difference; a cell
 with η = −999 is an always-empty drain. (c) A segment inflow brings in a directed flow through the outer faces of frame
@@ -426,7 +503,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - A [transect](record.md) just downstream of a segment inflow or an
   internal source returns the given discharge as Q (a check of the
   distribution). Outflow through an edge is measured by a transect placed
-  along the edge.
+  along the edge. What passes through a periodic boundary can be measured by a transect
+  along the northernmost computed row (row 4).
 - On prescribed-level cells the probe `h` and `z + h` equal the given
   level.
 
@@ -468,6 +546,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/wfcurrent](../../../test/wfcurrent/en/README.md): check that a wave-driven longshore current passes through
   lateral Neumann edges and that the results do not change with the orientation of the boundaries and the grid or with the way
   the shore is represented.
+- [test/periodic](../../../test/periodic/en/README.md): check of the periodic boundary. It compares a flow slowed by friction and
+  a standing wave with theory, and checks that rotating the grid rows does not change the results in any bit, that the water
+  and sediment volumes are kept, and that a uniform coast agrees with the run with lateral Neumann edges.
 - [test/wqbound](../../../test/wqbound/en/README.md): check that a water-level cell acts as outside water for water-quality substances (it passes on the substance that flows in without storing it, and backflow brings in water at the boundary concentration).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `flather` configuration compares a nested boundary driven by a still-water parent with a stand-alone radiation boundary.
 - [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
@@ -506,10 +587,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   slowly. In a trial on a calm, flat sea (4 m deep) with type 3 on one side, a wall on the opposite side 20 m away
   and an initial inflow of 0.1 m/s, water was still entering after 30 minutes and the level stayed 0.5–0.7 m high (with
   long-wave radiation in place of type 3, the flow stops within a minute). On a coast whose bed is moved by waves, the inflow
-  can grow when both lateral edges are type 3. In the trials, 4 and 8 cells wide, the level rose by about 10 m and the runs
-  stopped with a Courant number above 1. With a width of 4 cells, the level began to rise while the bed still differed between
-  the rows by only 1 to 2 cm. Keep the reach where the bed changes much away from the edge. For a narrow cross-shore strip, make
-  the lateral edges walls (type 0; [coastal wave field chapter](wavefield.md#lateral-boundaries-f_bc--3)). Also check that the
+  can grow when both lateral edges are type 3. In trials with storm waves, on a strip of beach 4 cells wide (with bumps of ±5 cm
+  on the initial bed) and at a collapsing bluff 8 cells wide, the level rose by 18–20 m in some of the runs, which stopped with
+  a Courant number above 1. Keep the reach where the bed changes much away from the edge. Compute a cross-shore profile one cell
+  wide; when a strip has to be wider, make the north and south edges [periodic](#periodic-boundary-f_bc_n--f_bc_s--4) (type 4).
+  With periodic edges, the same storm strips and bluffs all run to the end, and the level moves by no more than 0.3 m
+  ([coastal wave field chapter](wavefield.md#lateral-boundaries-f_bc--3)). Also check that the
   water level (E) and S(m) on the screen (the domain-mean storage depth) do not grow with water that the input does not supply.
 - **Where a levee or seawall meets a lateral Neumann (type 3) edge obliquely, the overflow in the row at the edge differs from
   that further inside**: outside the edge the wall is taken to continue normal to the edge. In a trial with a levee at 45°, the
@@ -526,6 +609,14 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   either. Keep the reach in which you look at differences of this size away from the edge. The old advection scheme
   (`f_advection_scheme = 1`) takes the advection term as 0 in the cells at the edge, and the difference is far larger (1 m/s
   in velocity in a trial on a similar beach).
+- **The periodic boundary (type 4) is only for the pair of the north and south edges**: the west and east edges cannot be periodic.
+  The north end and the south end of the computed rows join as they are, so terrain with a mean slope in the north-south direction
+  (a channel that keeps falling downstream, for example) would have a step between the two ends and cannot be represented.
+- **With the periodic boundary (type 4), the length of the strip can affect the result**: patterns along the shore can appear only
+  with spacings of the strip length divided by a whole number. The spacing and strength of patterns that grow by themselves, such as
+  bars, rip currents and eddies, may change with the length of the strip[^allen96]. Compare with a run twice as long, and use a
+  length at which the values you want do not change. Turbid water that leaves in the south comes back from the north, so the
+  boundary does not suit runs that follow how something moves away from its source either.
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).
@@ -584,10 +675,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   boundary concentration for water quality only).
 - **What has been verified**: the tests in [tests and examples](#tests-and-examples) check the distribution, sediment and
   feed of segment inflow (inflowadv, uniflow, sedinflow, sedfeed), that free outflow passes a uniform flow (uniflow), that
-  an alongshore flow passes lateral Neumann edges (stageside, wfcurrent), the exchange of substances at prescribed water
-  level cells (wqbound) and the agreement of a nested boundary with long-wave radiation when the parent is still
+  an alongshore flow passes lateral Neumann edges (stageside, wfcurrent), that the seam of the periodic boundary is treated
+  like any other row (periodic), the exchange of substances at prescribed water level cells (wqbound) and the agreement of a nested boundary with long-wave radiation when the parent is still
   (nest_identity). No test measures how much waves are reflected at long-wave radiation or lateral Neumann edges.
 
 ## References
 
 The sources of the models, formulas and default values used in this chapter are collected in the references of [Hydraulics of structures and boundaries](hydraulics.md#references).
+
+[^allen96]: Allen, J. S., Newberger, P. A. and Holman, R. A. (1996): Nonlinear shear instabilities of alongshore currents on plane beaches. *Journal of Fluid Mechanics*, 310, 181–213. doi:10.1017/S0022112096001772 (in shallow-water computations that are periodic along the shore, the disturbances of the longshore current behave differently when the length of the domain equals the wavelength of the fastest-growing wave and when it is much longer; checked in the abstract, main text not checked)

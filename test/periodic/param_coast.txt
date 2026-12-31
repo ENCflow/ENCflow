@@ -1,0 +1,86 @@
+!======================================================================
+! periodic: 沿岸に一様でない海岸(斜めの入射波・沿岸流・砂の移動・遡上域の輸送)
+!   西の辺から 25 度の斜めの波(H_m0 = 1 m)。流れの西の辺は長波放射。波の南北の辺も周期(wf_bc_side = 4)。300 秒
+!   確認事項(Check_periodic.py shift coast):
+!   同じ格子データを 7 行だけ南へ回した計算(data_coast_s7)と、回し戻してビット単位で一致する
+!   180 秒で保存して再開した計算が、通しの計算とバイト単位で一致する(Run.sh)
+!======================================================================
+&list_sysparam
+  dt = 0.2
+  t0 = 0
+  tt = 300
+  dt_disp = 60
+  dt_file = 60
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  fn_geomorph = '-'
+  dir_data = 'data_coast_s0'
+  dir_result = 'result_coast_s0'
+  f_output_mode = 2         ! 32 bit の実数(行ごとにバイトで比べる)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_e = 1
+  f_out_hs = 1
+  f_state_save = 1
+  dir_save = 'save_coast_s0'
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 22                   ! 独立な行 16 + 写しの行 6
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 10.0
+/
+
+&list_initial
+  f_htype = 2
+  e0 = 0.0
+/
+
+&list_bound_edge
+  f_bc_w = 2
+  f_bc_e = 0                ! 陸の側
+  f_bc_n = 4                ! 周期(北と南の辺の組)
+  f_bc_s = 4
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 4, 4   ! 入射(1)・吸収(0)・周期(4)の順に W, E, N, S
+  wf_hm0 = 1.0
+  wf_trep = 7.0
+  wf_dir = 25.0
+  wf_ntheta = 24
+  dt_wave = 60
+  wf_flow = 2
+  f_wf_roller = 1
+  f_wf_current = 1
+/
+
+&list_geomorph
+  morfac = 5.0
+  f_fluvial = 1
+  fluv_d50 = 0.0002
+  fluv_bcfeed = 1
+  f_suspend = 1
+  susp_d50 = 0.0002
+  f_repose = 1
+  f_wfsed = 1
+  f_wfsed_turb = 1
+  wfsed_facsk = 0.1
+  wfsed_facas = 0.1
+  f_wfswash = 1
+  wfswash_tanbe = 0.1
+/
+
+&list_enc
+/

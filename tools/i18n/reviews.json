@@ -149,8 +149,8 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "6cbc374296cfbeed5b352dd34868a3568ea072a81067485d518abec500e02ade",
-      "target_sha256": "9c91b828cbb281ed93171b0f87b28686cc5a5b4af4a49bf3a73ab9938f83946d",
+      "source_sha256": "f219d6bf37fda8108aa9fddd727adb533adf1d6e8769f173967a8e52c316085d",
+      "target_sha256": "bffb0ccaa175053afe3002a2cdfba5a281e8f6f9c7c1e74cbdbf0ff74acfe8d0",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -221,11 +221,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "f8d85b8a22a442012ffaa32ad4efae9358a0c9cbb23f0710ad77f037a6530250",
-      "target_sha256": "5983160f77bc833557cd81e389bcb1cc7250f11c102e55dac1aee91cea958194",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on lateral Neumann edges, walls and the strip width side by side, with their numbers and links)",
+      "source_sha256": "e63c12da66d58e3cb40861db71b2e0896cc4c44f6bbdcfa4bece9aea878ca926",
+      "target_sha256": "e5b148c0eff5e2c8ef8051845fcaa1b0659dfc88e1f5415b512f5a3ebdff36c5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -248,11 +248,11 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "c3b812a38aefed65269d2b4700b7508d26f565da2330e6993621ee853f357dfc",
-      "target_sha256": "33cee9e39e75d83280b37e780e87ea2094df225e4f011270fcae729b87f8478e",
-      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
+      "source_sha256": "c032a27b93bd7c567d7766363bf936cba80421d04b2dc28cef29df7e53d17602",
+      "target_sha256": "785f548557b107632e51166566c4ba839f74716c218e325ec7916508bef26a31",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -464,11 +464,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "2c2047b4ca54c69f9c1b11d8f618350849b2dd981f3e74a94cc0135685766197",
-      "target_sha256": "70665740b7bbe0807a020762ba4d2fd590adb9f7c8513b144b86a3214ff393e1",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on lateral Neumann edges, walls and the strip width side by side, with their numbers and links)",
+      "source_sha256": "4458da2d451969b756fad7584c4ef6d8d26937d800503ea38f4f1d867176441a",
+      "target_sha256": "9e0a43e7a8e5d5e84e33f5edb6fcc20c1aa2382b9066824529d7b6e9b5d61298",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -743,8 +743,8 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "f3b590862bf00290dd6bce11ee67f4d4eebde9de26dd60907e9be6983ac9e29b",
-      "target_sha256": "b26f04bc264db443c25f48dd0a3fbe7e3bde609cf0d05189e9114dd307adaa87",
+      "source_sha256": "d39ca0ec6e4c107d0c197f1b620d813658f771a7cb6a9f9567142d162e81f8ce",
+      "target_sha256": "b4d95eca5acd108fae35fa54cdfff5aa50feabb5a07cc31cd5d1fea4f3c24d1d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -788,20 +788,20 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "c017a867117c48d873560b3e1984d9a8bd1a23080d2f16ccc15f0cd6545ec60b",
-      "target_sha256": "1dae4b7a49604c5d347b9e8e07dc65b89a815d8effc4e9f98edc7fd7c2d91ab6",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on lateral Neumann edges, walls and the strip width side by side, with their numbers and links)",
+      "source_sha256": "146474311f1ab0d7ebf55243173539ab6cb26b116f125d5e4534c9071c804fbf",
+      "target_sha256": "fbb38a55bffbce1ae143740c1721922bcb30291599bd12aaa3f3be9717a4ec80",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "619cefad440e357ec258af96dc3160ec94d652461876ec5cc464df7c8a183aef",
-      "target_sha256": "830fd324f7e038bd0b11501eaeed4234cd97a30c58662f781e2e0da7341c7171",
-      "reviewer": "Claude (Claude Code session; compared the entries on lateral Neumann edges and narrow coastal strips side by side)",
+      "source_sha256": "ad0e78462a07312735b3e07b8ce7815015ed98392241b47210a26680fc9867dd",
+      "target_sha256": "314f4e228b4d32fb8d6e7b31ab802ee36bc2e1d274a9bd6c66739b6cc39c6475",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -824,8 +824,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "348a3df5c3aee64d63128f7e1e6236473e5dcd9da908e1d481d9ae6c6699b9b0",
-      "target_sha256": "01e9484f4cea416096393884b2ce79a7c071cec7029689baf5c0f8d10235459f",
+      "source_sha256": "50a8ad88391797bce4e914229dda52ef3257ada24f0e7b4e45f20cf92c243648",
+      "target_sha256": "e4f28f61976f2241f938274c790e072a29dc73236cb89c05c32047eeaff219a5",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -860,11 +860,11 @@
     {
       "source": "examples/List_samples/list_boundary.txt",
       "target": "examples/List_samples/en/list_boundary.txt",
-      "source_sha256": "1951b0e6e19094c0881481a6acc463cc7a2c25e044887c67d64736def52ce2f1",
-      "target_sha256": "cf247a4f269fd8d4ef18b8b1915a03f2297753da095d59107b8025e65d2ebaf9",
-      "reviewer": "Claude (Claude Code session; comments on sed_rn, f_suspbeta and susp_ck written in both languages in the same work and compared; values unchanged)",
+      "source_sha256": "6dd9f8a667f35e404ed32cd554989a0a54ade4d5227c59f44678fddd3eadfb1b",
+      "target_sha256": "cb7539781197ad6ef460b632abb8692124a315f8feb78f035b22eddde34dc668",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/List_samples/list_channel.txt",
@@ -1112,11 +1112,11 @@
     {
       "source": "examples/List_samples/list_wavefield.txt",
       "target": "examples/List_samples/en/list_wavefield.txt",
-      "source_sha256": "096941ed363db49f52cd8538a181ed99b6abc60d7ccad6d76f80b7ff8256ceb9",
-      "target_sha256": "315ba514434ef9b5d68ac8d8f17c325df9ac1f0104436aeac1ac913ca2247fd9",
-      "reviewer": "Claude (Claude Code session; the comment on wf_bc_side gained the type 3 (reflecting) in both files; only comments changed, the values and the active state checked to be the same)",
+      "source_sha256": "1d3f3113b308a341230aa257081461aa45fb8915be54c04c6e3810c7f987a3cb",
+      "target_sha256": "4448c4bcc3dd6f9695e01cf04f31b922f0206e38e634c13b25c6ff8a252b1d1a",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "examples/List_samples/list_wq.txt",
@@ -7853,8 +7853,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "eda77dabe8a019e18f47bf3c4c7929b19ecc2b0b58e591f9f7c1dc8316c6b93a",
-      "target_sha256": "1959c8c8ce508dbf2cdc97a096f242350b73d50254afa2fc2977000b01042501",
+      "source_sha256": "6002306e7e5b6880182faed6f567e0f7a10d699fbd63ad60526709827c0eaaee",
+      "target_sha256": "8bee8d206466ea0fd0ffeaae71f94b46588b5be2069822b04d8c7bab2f92e85c",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-30"
@@ -10893,6 +10893,15 @@
       "reviewed_on": "2026-12-04"
     },
     {
+      "source": "test/periodic/README.md",
+      "target": "test/periodic/en/README.md",
+      "source_sha256": "cb7114092b522f4d8282c32c50bfb03ab70deb789b064699bdaf13b3377f1c6c",
+      "target_sha256": "7006e5535dc0c1f20be85aca9709e779b093dbe3cb20a0d4031085ec5fd11479",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-30"
+    },
+    {
       "source": "test/petmelt/README.md",
       "target": "test/petmelt/en/README.md",
       "source_sha256": "ccbe678bc19bfa634b4ca762e9ebdc565c6cfbfea81a71575140e1704fb054a5",
@@ -12848,38 +12857,38 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "7887314f6c3838c20236e42a759bd70f9ec2ccf11c811a8bd011039a7a165e9d",
-      "target_sha256": "b79e17f864240a4d25aa9a880c000b09526e8af608afcfe373867700b9c397e1",
-      "reviewer": "Claude (AI assistant); compared the changed parts: which CI job runs the case",
+      "source_sha256": "c7aa2f255724e71319bff96bbc8f1619b54884ba01fe904519e19a754f7426a6",
+      "target_sha256": "07145724f51fcc1ec1f0644a23280f39a0a464765697cb6ee6c15301be9548b4",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfcurrent/figs/result_current.webp",
       "target": "test/wfcurrent/en/figs/result_current.webp",
-      "source_sha256": "b1005d45777dd9b1484b21060b5b42b9b413e25e887b9e4cee00245994882275",
-      "target_sha256": "58d2f0fcb8aa734785e1bb4a31f17ca90375487920e2c775a1f620332cd244b5",
-      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
+      "source_sha256": "8a1bb47f6c49833993fd9f7ae2d84b69fc1c14869840d37d26509adae61157ef",
+      "target_sha256": "79accb5b62a9d2a1f46758d9598a8ada805f28bbc603c90e1b493d35613ee6fc",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfcurrent/figs/result_mask.svg",
       "target": "test/wfcurrent/en/figs/result_mask.svg",
-      "source_sha256": "b8b1c205a4f4c6078937c8ffac80591d25f680973bae7a3a98f760547b27c100",
-      "target_sha256": "816370ee94622b9c7331183f4d63f0b71c0a4c60cb0f27df69e3ed717c958b77",
-      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
+      "source_sha256": "6563d24bac8c5dda4479cd5f5eabb5f604b73f14d2f8b2ff849d4347fbc8e942",
+      "target_sha256": "f1b6094cf99df598904d0ddb95fc314cb09e38efb5cca7a04bbb50ffafdcb1a4",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfcurrent/figs/result_setup.webp",
       "target": "test/wfcurrent/en/figs/result_setup.webp",
-      "source_sha256": "d94c65792eaefe02c3ee7ecdc07ef8846d885147d98158e9cc88c5eb3f7fd48e",
-      "target_sha256": "66aa1871320c9ce6124ebab1716d6cce8f201a5d411e4f0232801433fdf47d62",
-      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
+      "source_sha256": "ba0bdf059fd124dc29d1ccf6c1d1ea4ac2bf6b00db67fd7d6c8d32d97d7b0450",
+      "target_sha256": "07966b691c9386eb11a5f8fc6b21c05c340a14ef4b9d54de873293e764ae9288",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfcurrent/figs/setup.webp",
@@ -12938,11 +12947,11 @@
     {
       "source": "test/wfreflect/README.md",
       "target": "test/wfreflect/en/README.md",
-      "source_sha256": "d21bf145d9ebc358647f080a327a0b4183d159786c369ea863de85cbcf701b69",
-      "target_sha256": "89b957475ce54a44505a9b0efb71ee3a88f0e474f2939899b6051d539e3451dd",
-      "reviewer": "Claude (Claude Code session; the same sentence changed in the limitations of both files: the flow has no mirror boundary type and adding one is on hold, with the link to open item 00bs; compared sentence by sentence)",
+      "source_sha256": "6ab5d58c9ac6bff1f4bffbfe3533cbbc6e51bb0710d75df33532f4ba09e3c383",
+      "target_sha256": "8768684487e0fbf3c66e5259c29b53dab30273bfccc094c7e77206852bd1937e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfreflect/figs/result_coupled.webp",
@@ -12992,20 +13001,20 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "84efe343a1c66acac93985072d665e9c3bd4041d79c6f45608854155a9641bca",
-      "target_sha256": "e1cea1b3d7a7d5c02ec3953ce4f79d59d3813efbe33829c0a456b71ce8b379fc",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "98bfe0469db1b62cb4707b93227f40e54fa512b989343b2bd8002cb6974ddf7e",
+      "target_sha256": "4d26d1e209c07eab1115efa0853612238eee083711f81878854909c373dcb847",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfsed/figs/result_beach.webp",
       "target": "test/wfsed/en/figs/result_beach.webp",
-      "source_sha256": "2496a24acf61301f178c0241b3807f88dbf3bb4f35176e22c677587d1c8f915b",
-      "target_sha256": "daf8e7663eb489ba1f699a9b3b17071f7d2431b431356c78d682c33ac1446c0f",
+      "source_sha256": "55237603d04550bd97386c2fee1dc207852c29fb6df199730513ec34a2d350ca",
+      "target_sha256": "be223748c4783bb36285fdf903952532c44d1b4d8c938a4d22f49b1a8f766a8a",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfsed/figs/result_bluff.webp",
@@ -13019,11 +13028,11 @@
     {
       "source": "test/wfsed/figs/result_formula.webp",
       "target": "test/wfsed/en/figs/result_formula.webp",
-      "source_sha256": "5142d44947cc88adf1f5575960bc0c53b98f4ad0d3f8a39760f8ca3f72c7b46e",
-      "target_sha256": "ff601483a4d05a69752e9dae45c454a19fdf5fdb69f19f6a89dfb4abe518f405",
+      "source_sha256": "aac0dfc0839882f4b71498f5e3f805ccd14a74463ade1bcd4725de2890b983b0",
+      "target_sha256": "7fb7886feac2ddc7da10c41f0514fa4c4964e4edccf9e128efbf91f347fb8abe",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-30"
     },
     {
       "source": "test/wfsed/figs/result_shore.webp",
