@@ -86,7 +86,7 @@ function open_old_text(fname) result(un)
   if (ios /= 0) call par_abort("fileio: cannot open text file "//trim(fname)//": "//trim(iom))
 end function
 
-! テキストの表を、大きさを確かめてから開く(先頭に位置づけて返す。§271.2)
+! テキストの表を、大きさを確かめてから開く(先頭に位置づけて返す。§274.2)
 function open_text_table(fname, nx, ny) result(un)
   character(len=*), intent(in) :: fname
   integer, intent(in) :: nx, ny
@@ -123,7 +123,7 @@ function open_new_stream(fname) result(un)
 end function
 
 !----------------------------------------------------------------------
-! テキストの表が nx 列 × ny 行の数の並びかを、値を読む前に確かめる(developer.md §271.2)。
+! テキストの表が nx 列 × ny 行の数の並びかを、値を読む前に確かめる(developer.md §274.2)。
 !   並びの読み(read(un,*))は、つぎの間違いを、どれも黙って通す:
 !   - 1 行の値が nx より多い(余りを捨てる)・ny 行の後にも行がある(読まない)。表の北西の一部を読む
 !   - 空のセル(コンマが続く所)。値を入れずに飛ばすので、1 行北の値が残る

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/inputcheck の計算と検定: 設定ファイルの最後の改行・テキストの表の検査・いまいる場所の表示(developer.md §271)。
+"""test/inputcheck の計算と検定: 設定ファイルの最後の改行・テキストの表の検査・いまいる場所の表示(developer.md §274)。
 
   python3 Check_inputcheck.py <起動のコマンド ...>
     例: Check_inputcheck.py ./encflow、Check_inputcheck.py mpirun -np 2 ./encflow_mpi
@@ -33,7 +33,7 @@ import make_input as M
 
 # 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
 USAGE = """Check_inputcheck.py: runs and checks of test/inputcheck: settings files without a line break at the end, the
-check of the text tables, and the line with the working directory (developer.md §271)
+check of the text tables, and the line with the working directory (developer.md §274)
 
   python3 Check_inputcheck.py <launch command ...>
     e.g. Check_inputcheck.py ./encflow, Check_inputcheck.py mpirun -np 2 ./encflow_mpi

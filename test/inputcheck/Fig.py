@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/inputcheck の図: 設定ファイルの最後の改行と、テキストの表の検査(developer.md §271)。
+"""test/inputcheck の図: 設定ファイルの最後の改行と、テキストの表の検査(developer.md §274)。
 
   python3 Fig.py        → figs/setup.svg(配置と表の書きかた)・figs/silent.svg(確かめずに読んだ標高)・
                           figs/storage.svg(水量の増え方)

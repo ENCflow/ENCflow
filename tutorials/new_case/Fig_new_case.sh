@@ -6,7 +6,7 @@
 # Plot_grid.plt で行い、ラベルの言語だけを lang で切り替える。計算済みの結果があれば、計算を飛ばして
 # 描画だけを行う(計算し直すときは、wrk_mycase・wrk_valley を消してから実行する)。
 # ../chichibu の param_step5.txt か標高のデータを変えたときは、param_rain.txt・param_valley.txt(日英)と
-# 本文の数字も直す(developer.md §270.6)。
+# 本文の数字も直す(developer.md §273.6)。
 set -eu
 cd "$(dirname "$0")"
 here=$(pwd)
