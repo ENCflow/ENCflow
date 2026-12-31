@@ -239,8 +239,8 @@ For the change of a gravel bed, the following input is all you need.
 ```
 
 A group `&list_…` is read only if `&list_sysparam` has the `fn_…` line for it (`&list_geoinfo` is read without one).
-No message tells you when the line is missing. If a change of settings changes nothing in the result, look for this
-line first.
+When the line is missing, `… is not read, because fn_… is not written …` appears on the screen at start-up, and the run
+goes on without that group. If a change of settings changes nothing in the result, look for this message first.
 
 To narrow down which `f_…` to choose, first settle the following three points with the yardsticks of section 3.
 

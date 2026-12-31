@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "d6f5ace1a7a4a6efa613b99fd199c1f58c9b11b83f575ffb665a9df0aba678f8",
-      "target_sha256": "6ccc1034f5deaa76d7965128efa02286864d4ba566cc097b7adf93879a22a923",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "6fbbde47969386735adaae9470e56bde72c3f9ff695d1d502ca12d546af1bbb5",
+      "target_sha256": "b3971ef17e83b8881ea57f41dec3b181288cc367ea0fb8c63854996930bbbb71",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },
@@ -230,8 +230,8 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "7162590542e43741f13a5faf802ce354fa38588ca059a3cdf4b2c8ef66763d57",
-      "target_sha256": "fb1606762db946ae3c70dc9390b25822cb1969bef9bc04c7c0a52dea167cfbc4",
+      "source_sha256": "ca73f20067e041fcf493ae506fd0d9ef689b476b5a227317622cf8063481688c",
+      "target_sha256": "9cd82a347e41a971964a7e7df96cf482efb7701ea584705da7efc880f3dbeac6",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/geomorph_guide.md",
       "target": "docs/en/users_guide/geomorph_guide.md",
-      "source_sha256": "4958f4d022924034ff417985c0d10cacd6f42613b4e056d2ec7172afdcf47daa",
-      "target_sha256": "da543f897a7ba8632466b94bd0cc71b17999dc93d794807d6eb8081dd6178a94",
-      "reviewer": "Claude (Claude Code session; compared side by side the blocks changed for the recomputed examples and the rerun trials, after merging main dafd6acf)",
+      "source_sha256": "bec970d943024e379ea994191f3efb35a7f28c5aea9fd08041bfbe08e071f9c6",
+      "target_sha256": "dbcececc663db93c5cbdff13f0f79add2d49cfb60f5bcf55f0e6c101890ff63b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -491,8 +491,8 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "fb0940526dd0b0a5cb2e7696b342db6c5c8647e66eb67ba04dc3653e0dfa8aff",
-      "target_sha256": "0c40fad7bf30d8caca598dd63463b13e929b02efcdde033d2b2c770a1d6f45a9",
+      "source_sha256": "46e89dc31caf10c655751b19713a57f3e8c70af6bf8d968e6e80d708e63d8c8b",
+      "target_sha256": "ec67ec702dc7bd266e193c76ebc3b0f74ba5854227376feecac48b5cd6a3ffda",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -7934,8 +7934,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "ef61f17a1f4fbb5153a001b2a59223667c587c4b70d8ffdc8cbe6cdc582f0c53",
-      "target_sha256": "181a04df3c15ec288fc703560b8ce8d2d8e68a3af13d3c8f5533eb440a39c70b",
+      "source_sha256": "66ace3b895fa19b0fea23fd5e779cea2511673503a89122cb87ec1fa05f26e9d",
+      "target_sha256": "51bf2cc7b1127d1343d7f209959d19ff569a66caa2ce9bdd92a71ec025ae963a",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -10391,9 +10391,9 @@
     {
       "source": "test/inputcheck/README.md",
       "target": "test/inputcheck/en/README.md",
-      "source_sha256": "83f6db515b1c0e8e8e134af60b8fa25cb3e84a9b6d559bfaeb24f93a3df2f22a",
-      "target_sha256": "ef5a5f4a31c97dac1b83fff24a48a5cec7ca9c7ba5eebf29447c991774d1fb8f",
-      "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
+      "source_sha256": "5f54282ee6df61c2e0d0b822347732ec9d4bbb758b93a7e1fe0c02ff73546110",
+      "target_sha256": "585da5dab42fa56de8772d39d2e22e52bac2b2ee761f2049d227030f63a73dd8",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },
@@ -13721,9 +13721,9 @@
     {
       "source": "tutorials/new_case/README.md",
       "target": "tutorials/new_case/en/README.md",
-      "source_sha256": "b6e335508048fe0397ae9c136fde20b5deeace8d8d8bd89dbb1deec86ff63553",
-      "target_sha256": "30e485f25a8e642c98bfd98c8dea2a9c8c1eb16a1028e93533a396ea7279ed71",
-      "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
+      "source_sha256": "200e1ae9a32d4ff4b5d920df80fdbf184db49f7db0473968777b12fc50b99ca0",
+      "target_sha256": "8415bd641bf26f296cf45d8e9ae07814e750d070fd47f1512289d10126807db9",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },

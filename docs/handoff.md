@@ -152,7 +152,6 @@
 - [00eg](handoff/00eg.md) 土砂・地形変化の入門ページ群の参考文献のうち、原典を見ていないもの(2026-12-27。developer.md §263.6)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)
 - [00ej](handoff/00ej.md) 洪水の流れに逆らって川を上る段波の先頭に、水が積み上がる尖りが残る(2026-12-31。例題 examples/estuary_compound で見つけた。developer.md §275.5)
-- [00ef](handoff/00ef.md) パラメータファイルに書いた `&list_*` が、対応する `fn_*` がないために読まれなくても、何も知らせない(2026-12-27。developer.md §263.9)
 - [00eh](handoff/00eh.md) 漂流物の行き先の確率(fn_drifters)の残り: 第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §267、docs/drifters_plan.md)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
