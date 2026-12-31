@@ -100,6 +100,7 @@ ls                           # encflow と param_step1.txt があることを確
 ```
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/chichibu
 reading list_sysparam in param_step1.txt
 reading list_geoinfo in param_step1.txt
  reading data_chichibu/Chichibu_200m_basin.txt

@@ -109,12 +109,14 @@ ls . en                      # check that encflow and en/param_step1.txt are the
 place where you are**. So the same line does not work in another place.
 
 The computation finishes in a few tens of seconds, and a display like
-the following appears (execution environment lines such as
-`number of threads` will vary with your machine). Lines that start with
-`swflow_enc:` or `swflow:` appear too; they tell you which computational
-methods are used, and this document leaves them out.
+the following appears (the user name `taro` in the first line and
+execution environment lines such as `number of threads` will vary with
+your machine). Lines that start with `swflow_enc:` or `swflow:` appear
+too; they tell you which computational methods are used, and this
+document leaves them out.
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/wave
 reading list_sysparam in en/param_step1.txt
 reading list_geoinfo in en/param_step1.txt
 reading list_initial in en/param_step1.txt
@@ -134,6 +136,10 @@ time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:08.00 100.0%    1.0210   4.0%      0    0.1400    1.1963    0.5766
 main: program terminated normally
 ```
+
+The `working directory` in the first line is **the place where you are**.
+It is the same place as the one shown by the `pwd` you typed before.
+ENCflow writes this line first every time you run it.
 
 The columns of the table mean the following.
 

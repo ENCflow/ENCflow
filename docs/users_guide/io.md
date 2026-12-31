@@ -99,8 +99,8 @@ ENCflow は、値を読む前に個数を数え、**`nx` 列 × `ny` 行に合�
 
 | 起きていること | 表示(`nx = 40`・`ny = 20` の例) |
 |---|---|
-| 列の数が `nx` と違う。題や見出しの行、数字の途中の空白(`10. 34`)でも起きる | `fileio: line 1 of z.txt has 60 values, but nx = 40` |
-| 行の数が `ny` と違う | `fileio: z.txt has 41 rows, but ny = 20` |
+| 列の数が `nx` と違う。題の行、数字の途中の空白(`10. 34`)でも起きる | `fileio: line 1 of z.txt has 60 values, but nx = 40` |
+| 行の数が `ny` と違う。列の見出しの行を残したときも、1 行多くなって起きる | `fileio: z.txt has 41 rows, but ny = 20` |
 | 空のセルがある(コンマが続いている) | `fileio: line 5 of z.txt has an empty cell at column 3` |
 | 数でない文字がある | `fileio: cannot read row 3 of z.txt (file truncated or malformed): Bad real number in item 4 of list input` |
 | `/` がある(日付や分数) | `fileio: line 2 of z.txt has a slash (/), which is not part of a number` |

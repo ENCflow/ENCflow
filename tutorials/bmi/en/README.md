@@ -202,6 +202,7 @@ python3 step1_hello.py              # with B--D (venv / conda / OS packages)
 ```
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/bmi
 reading list_sysparam in param.txt
 reading list_geoinfo in param.txt
  ...

@@ -445,7 +445,7 @@ LTO とアーカイバの対応関係など)は [developer.md](developer.md) の
 
 ## 7. トラブルシューティング
 
-**`No such file or directory` や `No targets specified and no makefile found` と表示される**
+**`No such file or directory`、`cannot open …: no such file`、`No targets specified and no makefile found` と表示される**
 ほとんどは、いる場所が違うだけです。いまいる場所に、そのファイルがありません。`pwd` でいまいる場所を、`ls` で
 そこにあるものを確かめ、`cd ~/ENCflow/test/wave` のように `~` から書いて移動してから、やり直してください
 ([Windows での使い方の「ない」と言われたら](windows.md#ないと言われたら場所を確かめる))。場所は合っていて

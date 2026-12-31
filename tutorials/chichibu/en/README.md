@@ -110,6 +110,7 @@ ls . en                      # check that encflow and en/param_step1.txt are the
 ```
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/chichibu
 reading list_sysparam in en/param_step1.txt
 reading list_geoinfo in en/param_step1.txt
  reading data_chichibu/Chichibu_200m_basin.txt

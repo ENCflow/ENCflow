@@ -120,8 +120,8 @@ where the mistake is.
 
 | What is wrong | Message (example with `nx = 40` and `ny = 20`) |
 |---|---|
-| The number of columns differs from `nx`. A line with a title or headings, or a space inside a number (`10. 34`), also causes this | `fileio: line 1 of z.txt has 60 values, but nx = 40` |
-| The number of rows differs from `ny` | `fileio: z.txt has 41 rows, but ny = 20` |
+| The number of columns differs from `nx`. A line with a title, or a space inside a number (`10. 34`), also causes this | `fileio: line 1 of z.txt has 60 values, but nx = 40` |
+| The number of rows differs from `ny`. A line of column headings left in the file also causes this, because it counts as one more row | `fileio: z.txt has 41 rows, but ny = 20` |
 | There is an empty cell (two commas in a row) | `fileio: line 5 of z.txt has an empty cell at column 3` |
 | There are characters that are not a number | `fileio: cannot read row 3 of z.txt (file truncated or malformed): Bad real number in item 4 of list input` |
 | There is a `/` (a date or a fraction) | `fileio: line 2 of z.txt has a slash (/), which is not part of a number` |

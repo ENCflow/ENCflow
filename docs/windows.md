@@ -379,12 +379,25 @@ ENCflow を使い始めた頃に見るエラーの多くは、いる場所が違
 |---|---|
 | `cd: tutorials/wave: No such file or directory` | いまいる場所の中に、`tutorials/wave` がない |
 | `./encflow: No such file or directory` | いまいる場所に、`encflow` がない |
-| `Cannot open file 'param_step1.txt': No such file or directory` | いまいる場所に、`param_step1.txt` がない |
+| `cannot open param_step1.txt: no such file` | いまいる場所に、`param_step1.txt` がない |
 | `make: *** No targets specified and no makefile found.  Stop.` | いまいる場所に、`make` の手順書(`Makefile`)がない |
 
 `No such file or directory` は、「そのようなファイルやディレクトリは
 ない」という意味です。PC のどこにもない、ではなく、**いまいる場所から
-見て**ない、ということです。次の順で直します。
+見て**ない、ということです。
+
+ENCflow は、動き始めると、いまいる場所を最初の行に表示します。ENCflow が
+ファイルを探すのは、この場所です。
+
+```text
+main: working directory: /home/taro/ENCflow/test/wave
+reading list_sysparam in param_step1.txt
+ERROR: list_sysparam: cannot open param_step1.txt: no such file
+STOP 1
+```
+
+この例では、`tutorials` の中の `wave` にいるつもりで、`test` の中の `wave`
+にいます。名前は同じでも、`param_step1.txt` はありません。次の順で直します。
 
 1. `pwd` で、いまいる場所を見る
 2. 違っていたら、`cd ~/ENCflow/tutorials/wave` のように、`~` から書いて

@@ -133,15 +133,21 @@ ls                              # encflow has appeared
 ```
 
 ```text
+main: working directory: /home/taro/ENCflow/work/mycase
 reading list_sysparam in param.txt
 reading list_geoinfo in param.txt
 ERROR: geoinfo: failed to probe GeoTIFF: cannot open GeoTIFF: data_chichibu/Chichibu_200m_cond.tif
 STOP 1
 ```
 
-This time it started, and then stopped with a line that begins with `ERROR:`. It says that it cannot open
-`data_chichibu/Chichibu_200m_cond.tif`. `dir_data = "data_chichibu"` in `param.txt` means "the `data_chichibu`
-**inside the place where I am**". When you copy a parameter file, the data do not come with it. Copy the data too.
+This time it started, and then stopped with a line that begins with `ERROR:`. **The `working directory` in the first line
+is the place where you are** (instead of `taro` you see your own user name). ENCflow writes this line first every time you
+run it.
+
+The `ERROR:` line says that it cannot open `data_chichibu/Chichibu_200m_cond.tif`. `dir_data = "data_chichibu"` in
+`param.txt` means "the `data_chichibu` **inside the place where I am**". Join it to the first line, and you see the place
+where it looked: `/home/taro/ENCflow/work/mycase/data_chichibu`. When you copy a parameter file, the data do not come with
+it. Copy the data too.
 
 ```bash
 cp -R ~/ENCflow/tutorials/chichibu/data_chichibu .   # -R copies a directory with everything in it
@@ -400,9 +406,12 @@ numbers: the elevation of each cell.
 
 As long as it is a table of numbers, you can make it in any way you like. If you change the numbers at the top of
 `make_valley.py`, you get a valley of another size or slope. A table made with a spreadsheet such as Excel and saved as
-"CSV (Comma delimited)" or "Text (Tab delimited)" can be read too. "CSV UTF-8 (Comma delimited)", whose name looks almost
-the same, puts an invisible mark at the beginning of the file and cannot be read. A table with a header line above the
-numbers cannot be read either, so keep nothing but the numbers.
+"CSV (Comma delimited)" or "Text (Tab delimited)" can be read too. The `.xlsx` file that you get when you simply save, and
+a file saved as "CSV UTF-8 (Comma delimited)", whose name looks almost the same, cannot be read.
+
+**Put nothing but numbers in the table.** If there is a line of headings, a cell left empty or a space inside a number,
+ENCflow stops before the computation begins and shows what does not fit
+([Rules for text tables](../../../docs/en/users_guide/io.md#rules-for-text-tables)).
 
 ### Replace every setting that belongs to the terrain
 
@@ -435,9 +444,8 @@ In Chichibu the catchment outlet was inside the computed area, so you specified 
 continues to the east end of the area. `f_bc_e = 1` lets the water that reaches the east edge flow out as it is. Edges
 that you do not write remain walls that let no water through.
 
-> **Always end the file with a line break.** If you see one empty line below the last `/`, it is all right. Without a
-> line break after the `/`, this `&list_bound_edge` is not read. There is no error: the valley has no outlet, and the
-> water keeps collecting.
+> **Do not forget the closing `/`.** Without the `/`, or if `&list_bound_edge` is misspelt, these three lines are not read.
+> There is no error: the valley has no outlet, and the water keeps collecting.
 
 Change the rain too, to one that is easy to check by hand. Make the three `prval` lines of `&list_precip` as follows. Rain
 of 50 mm/h keeps falling at the same strength for 3 hours (180 minutes) and stops at 181 minutes.
@@ -509,9 +517,10 @@ The windows open one at a time. Close the first with Enter before you type the n
   discharge becomes negative.
 - The water gathers on the valley floor and is deeper downstream, as you would expect from the terrain.
 
-If `nx` or `ny` in the parameter file is smaller than the table in the file, there is no error. The cells on the east side
-or the south side are cut off, and the computation goes on. The only ways to notice it are to look at the map like this
-and to compare with the hand calculation below.
+If the number of values in the table does not agree with `nx` and `ny`, ENCflow stops before the computation begins. But it
+cannot recognize **a table that has the right number of values and the wrong contents**. A table that is upside down, or
+one with heights in centimetres, is computed as it is. The only ways to notice it are to look at the map like this and to
+compare with the hand calculation below.
 
 This map also helps you decide where to put the probes and transects of your own case. When you move the mouse over the
 window, the column number and the row number of that place appear at the lower left of the window. They have decimals, so
@@ -627,23 +636,29 @@ other ways, see ["Python environment" in the bmi tutorial](../../bmi/en/README.m
 
 ## When it does not work
 
-If you get a long message, scroll back and look for the line that begins with `ERROR:`, `ABORT:` or
-`Fortran runtime error:`. That one line says why it stopped. The lines after it, `#0`, `#1` and so on, are for developers
-who trace the cause; you do not have to read them.
+First look at the line at the very top, `main: working directory:`. **If you are not in the place you thought, the place is
+all you have to correct.** Move there with `cd` and type the same line again.
+
+If the place is right, look for the line that begins with `ERROR:`, `ABORT:` or `Fortran runtime error:`. That one line
+says why it stopped. The lines after it, `#0`, `#1` and so on, are for developers who trace the cause; you do not have to
+read them.
 
 | Part of the message | Meaning and what to do |
 |---|---|
 | `./encflow: No such file or directory` | There is no `encflow` where you are. Check the place with `pwd`; if it is right, `ln -s ~/ENCflow/bin/encflow .` |
-| `Cannot open file 'param.txt': No such file or directory` | That parameter file is not where you are. Check with `pwd` and `ls` |
+| `cannot open param.txt: no such file` | That parameter file is not where you are. Check with `pwd` and `ls` |
 | `cannot open GeoTIFF: data_…`<br>`cannot open text file data_…` | The input data are not there. Look inside, for example with `ls data_valley`, and check the spelling of `dir_data` and of the file name |
 | `not a TIFF (bad byte-order mark)` | It tried to read a text elevation file as GeoTIFF. Set `f_input_mode = 1` |
 | `nx is missing or invalid` | The terrain is text, but `nx` and `ny` are not written |
 | `Cannot match namelist object name …`<br>`Equal sign must follow namelist object name …` | A mistake in the parameter file. Look near the characters shown at the end. Common causes are spelling mistakes, full-width (Japanese) characters (spaces, digits, `”` and `＝`), and a file name without `"` around it |
-| `namelist not terminated with / or &end`<br>`failed to read namelist: End of file`<br>`cannot read namelist` | The group named on the same line (such as `list_precip`) has no closing `/`, or the name of the group is misspelt. It also appears when the file does not end with a line break |
+| `namelist not terminated with / or &end`<br>`failed to read namelist: End of file`<br>`cannot read namelist` | The group named on the same line (such as `list_precip`) has no closing `/`, or the name of the group is misspelt |
 | `probe 2 is outside the domain`<br>`point R of flux 2 is outside the domain` | Cell numbers of probes or transects of the previous terrain are still there, and they are outside the present grid |
 | `group 1 cell (239,19) is outside the domain` | The outlet of the previous terrain (`&list_bound_stage`) is still there |
-| `cannot read row 21 of …: End of file` | `nx` or `ny` is larger than the table in the file. A number may also be missing in the middle of a row |
-| `cannot read row 1 of …: Bad real number in item 1 …` | There is something other than a number in the elevation file. After `row` comes the row number, after `item` the position from the left. If both are 1, there is a header line above the numbers, or the mark that "CSV UTF-8" puts at the beginning. Delete the header; save a CSV file again as "CSV (Comma delimited)" |
+| `line 1 of … has 60 values, but nx = 80`<br>`… has 41 rows, but ny = 50` | The number of values in the table does not agree with `nx` and `ny`. See whether `nx` and `ny` of the previous terrain are still there. If they are right, correct the table. The number after `line` is the row: a number is missing in it, or there is a space inside a number. In line 1, a title of the table may still be there |
+| `… has 42 rows, but ny = 41` | There is one row too many. Often a line of headings is still above the numbers |
+| `line 21 of … has an empty cell at column 1` | A table made with a spreadsheet has a cell left empty. The number after `column` is the position from the left |
+| `cannot read row 21 of …: Bad real number in item 5 …` | The table contains something other than a number. After `row` comes the row number, after `item` the position from the left |
+| `… starts with a byte order mark (BOM)` | The file was saved as "CSV UTF-8 (Comma delimited)". Save it again as "CSV (Comma delimited)" |
 | `f_output_mode requests GeoTIFF output but …` | GeoTIFF cannot be written for a terrain without position information. Set `f_output_mode = 1` |
 | `Courant number exceeds 1.0` | Water is collecting somewhere and getting deep, or the time step `dt` is too large. If `h_max` keeps growing, check the outlet of the water |
 | `cannot find result/… from …` | The file to plot is not there. What follows `from` is the place where you are. If the place is right, check that the computation did not stop on the way |
@@ -653,9 +668,9 @@ Even if it does not stop, the settings are not read the way you meant in the fol
 
 | What you see | What to check |
 |---|---|
-| The discharge at the outlet stays 0 and `h_max` keeps growing | Is the line `fn_boundary = "-"` there? Is `&list_bound_edge` spelt correctly? Does the file end with a line break? |
+| The discharge at the outlet stays 0 and `h_max` keeps growing | Is the line `fn_boundary = "-"` there? Is `&list_bound_edge` spelt correctly? Is there a `/` at its end? |
 | There are no `probes` and `fluxes` in `result/` | Is the line `fn_record = "-"` in `&list_sysparam`? |
-| The east side or the south side of the map is missing | Are `nx` and `ny` smaller than the table in the file? |
+| North and south are exchanged on the map | Is the first row of the table the northernmost? |
 | The previous results are gone | Did you run without changing `dir_result`? |
 | `diff` shows every line as different | The program you edited with changed the form of the line breaks. It does not affect the computation |
 

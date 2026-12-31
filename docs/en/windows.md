@@ -387,12 +387,25 @@ you are in the wrong place.
 |---|---|
 | `cd: tutorials/wave: No such file or directory` | There is no `tutorials/wave` inside the place where you are |
 | `./encflow: No such file or directory` | There is no `encflow` where you are |
-| `Cannot open file 'param_step1.txt': No such file or directory` | There is no `param_step1.txt` where you are |
+| `cannot open param_step1.txt: no such file` | There is no `param_step1.txt` where you are |
 | `make: *** No targets specified and no makefile found.  Stop.` | There is no instruction file for `make` (`Makefile`) where you are |
 
 `No such file or directory` does not mean that the file is nowhere on the
-PC. It means that it is not there **as seen from where you are**. Fix it
-in this order.
+PC. It means that it is not there **as seen from where you are**.
+
+When ENCflow starts, it shows the place where you are in its first line.
+This is where ENCflow looks for files.
+
+```text
+main: working directory: /home/taro/ENCflow/test/wave
+reading list_sysparam in param_step1.txt
+ERROR: list_sysparam: cannot open param_step1.txt: no such file
+STOP 1
+```
+
+In this example you think you are in the `wave` inside `tutorials`, but
+you are in the `wave` inside `test`. The name is the same, but there is no
+`param_step1.txt` there. Fix it in this order.
 
 1. See where you are with `pwd`
 2. If it is the wrong place, move with the place written from `~`, as in

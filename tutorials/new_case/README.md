@@ -126,15 +126,20 @@ ls                              # encflow が増えている
 ```
 
 ```text
+main: working directory: /home/taro/ENCflow/work/mycase
 reading list_sysparam in param.txt
 reading list_geoinfo in param.txt
 ERROR: geoinfo: failed to probe GeoTIFF: cannot open GeoTIFF: data_chichibu/Chichibu_200m_cond.tif
 STOP 1
 ```
 
-今度は動き始めてから、`ERROR:` の行を出して止まりました。`data_chichibu/Chichibu_200m_cond.tif` を
-開けない、と言っています。`param.txt` の `dir_data = "data_chichibu"` は、「**いまいる場所の中の**
-`data_chichibu`」という意味です。パラメータファイルを写しても、データは付いてきません。データも写します。
+今度は動き始めてから、`ERROR:` の行を出して止まりました。**1 行目の `working directory` は、いまいる場所です**
+(`taro` の所は、あなたのユーザー名になります)。ENCflow は、動かすたびに、この行を最初に出します。
+
+`ERROR:` の行は、`data_chichibu/Chichibu_200m_cond.tif` を開けない、と言っています。`param.txt` の
+`dir_data = "data_chichibu"` は、「**いまいる場所の中の** `data_chichibu`」という意味です。1 行目とつなげると、
+探した場所は `/home/taro/ENCflow/work/mycase/data_chichibu` だと分かります。パラメータファイルを写しても、データは
+付いてきません。データも写します。
 
 ```bash
 cp -R ~/ENCflow/tutorials/chichibu/data_chichibu .   # -R は、ディレクトリを中身ごと写す指定
@@ -390,8 +395,12 @@ ls data_valley               # z_valley.txt ができている
 
 数字の表なら、作りかたは何でもかまいません。`make_valley.py` の先頭の数字を変えれば、大きさや傾きの違う
 谷になります。Excel などの表計算ソフトで作り、「CSV (コンマ区切り)」か「テキスト (タブ区切り)」で保存した
-ものも読めます。名前のよく似た「CSV UTF-8 (コンマ区切り)」は、先頭に目に見えない印が付いて、読めません。
-数字の上に見出しの行があるときも読めないので、数字だけの表にしておきます。
+ものも読めます。ふつうの保存でできる `.xlsx` のファイルと、名前のよく似た「CSV UTF-8 (コンマ区切り)」で保存した
+ファイルは、読めません。
+
+**表に入れるのは、数字だけです。** 見出しの行や、空のままのセル、数字の途中の空白があると、ENCflow は計算を始める
+前に止まり、どこが合わないかを表示します
+([テキストの表の決まり](../../docs/users_guide/io.md#テキストの表の決まり))。
 
 ### 地形に結び付いた設定を、全部替える
 
@@ -424,9 +433,8 @@ ls data_valley               # z_valley.txt ができている
 続いています。`f_bc_e = 1` は、東(east)の辺に届いた水が、そのまま外へ出ていくようにする設定です。書かない辺は、
 水を通さない壁のままです。
 
-> **ファイルの最後は、必ず改行で終わらせてください。** 最後の `/` の下に、何も書いていない行が 1 行見えていれば
-> 大丈夫です。`/` の後に改行がないと、この `&list_bound_edge` は読まれません。エラーは出ずに、出口のない谷に
-> なって、水が溜まり続けます。
+> **終わりの `/` を忘れないでください。** `/` がないときや、`&list_bound_edge` のつづりを間違えたときは、この 3 行は
+> 読まれません。エラーは出ずに、出口のない谷になって、水が溜まり続けます。
 
 雨も、答え合わせのしやすいものに替えます。`&list_precip` の `prval` の 3 行を、次のようにします。50 mm/h の
 雨が、強さを変えずに 3 時間(180 分)降り続け、181 分に止みます。
@@ -497,9 +505,9 @@ gnuplot -c Plot_grid.plt result/H0004.txt    # 2 時間後の水深(30 分ごと
   左の岸へ引きます。逆に引くと、流量が負の値になります。
 - 水が谷底に集まり、下流ほど深くなっています。地形から考えたとおりです。
 
-パラメータファイルの `nx` や `ny` が、ファイルの中の数字の並びより小さくても、エラーにはなりません。東側や
-南側のセルが切り捨てられたまま、計算が進みます。気付くには、このように地図を見るか、次の手計算と比べるしか
-ありません。
+数字の個数が `nx`・`ny` と合わない表なら、ENCflow は計算を始める前に止まります。けれども、**個数が合っていて、
+中身が違う表**は、見分けられません。北と南が逆の表や、高さをセンチメートルで書いた表も、そのまま計算します。
+気付くには、このように地図を見るか、次の手計算と比べるしかありません。
 
 自分のケースでプローブや測線を置く場所を決めるときも、この地図が使えます。窓の上でマウスを動かすと、窓の
 左下に、その場所の列の番号と行の番号が出ます。小数で出るので、四捨五入してください。
@@ -604,23 +612,29 @@ make                                                            # 実行ファ�
 
 ## うまくいかないとき
 
-長い表示が出たら、上に戻って、`ERROR:`・`ABORT:`・`Fortran runtime error:` のどれかで始まる行を探します。
-止まった理由は、その 1 行に書いてあります。その下に続く `#0`、`#1` … の行は、開発者が原因を調べるためのもので、
-読まなくてかまいません。
+はじめに、いちばん上の `main: working directory:` の行を見ます。**いまいる場所が、思っていた場所と違っていれば、
+直すのは場所だけです。** `cd` で移動して、もう一度、同じ行を打ちます。
+
+場所が合っていれば、`ERROR:`・`ABORT:`・`Fortran runtime error:` のどれかで始まる行を探します。止まった理由は、
+その 1 行に書いてあります。その下に続く `#0`、`#1` … の行は、開発者が原因を調べるためのもので、読まなくて
+かまいません。
 
 | 表示の一部 | 意味と、直しかた |
 |---|---|
 | `./encflow: No such file or directory` | いまいる場所に `encflow` がない。`pwd` で場所を確かめ、合っていれば `ln -s ~/ENCflow/bin/encflow .` |
-| `Cannot open file 'param.txt': No such file or directory` | いまいる場所に、そのパラメータファイルがない。`pwd` と `ls` で確かめる |
+| `cannot open param.txt: no such file` | いまいる場所に、そのパラメータファイルがない。`pwd` と `ls` で確かめる |
 | `cannot open GeoTIFF: data_…`<br>`cannot open text file data_…` | 入力データがない。`ls data_valley` のように中を見て、`dir_data` とファイルの名前のつづりを確かめる |
 | `not a TIFF (bad byte-order mark)` | テキストの標高を、GeoTIFF として読もうとしている。`f_input_mode = 1` にする |
 | `nx is missing or invalid` | テキストの地形なのに、`nx` と `ny` を書いていない |
 | `Cannot match namelist object name …`<br>`Equal sign must follow namelist object name …` | パラメータファイルの書き間違い。後ろに出ている文字の近くを見る。つづりの間違い、全角の文字(空白・数字・`”`・`＝`)、ファイル名を囲む `"` の付け忘れが多い |
-| `namelist not terminated with / or &end`<br>`failed to read namelist: End of file`<br>`cannot read namelist` | 同じ行に出る名前(`list_precip` など)のグループに、終わりの `/` がないか、グループの名前のつづりが違う。ファイルの最後が改行で終わっていないときにも出る |
+| `namelist not terminated with / or &end`<br>`failed to read namelist: End of file`<br>`cannot read namelist` | 同じ行に出る名前(`list_precip` など)のグループに、終わりの `/` がないか、グループの名前のつづりが違う |
 | `probe 2 is outside the domain`<br>`point R of flux 2 is outside the domain` | 前の地形のプローブや測線の番号が残っていて、いまの格子の外にある |
 | `group 1 cell (239,19) is outside the domain` | 前の地形の出口(`&list_bound_stage`)が残っている |
-| `cannot read row 21 of …: End of file` | `nx` か `ny` が、ファイルの中の数字の並びより大きい。行の途中の数字が欠けていることもある |
-| `cannot read row 1 of …: Bad real number in item 1 …` | 標高のファイルに、数字でないものがある。`row` の後ろが行の番号、`item` の後ろが左からの番号。どちらも 1 なら、数字の上に見出しの行があるか、「CSV UTF-8」で保存したときに付く印が原因。見出しは消し、CSV は「CSV (コンマ区切り)」で保存し直す |
+| `line 1 of … has 60 values, but nx = 80`<br>`… has 41 rows, but ny = 50` | 表の中の数字の個数と、`nx`・`ny` が合わない。前の地形の `nx`・`ny` が残っていないかを見る。`nx`・`ny` が正しければ、表の方を直す。`line` の後ろが行の番号で、その行の数字が欠けているか、数字の途中に空白がある。1 行目なら、表の題が残っていることもある |
+| `… has 42 rows, but ny = 41` | 行が 1 つ多い。数字の上に、見出しの行が残っていることが多い |
+| `line 21 of … has an empty cell at column 1` | 表計算ソフトで作った表に、空のままのセルがある。`column` の後ろが、左からの番号 |
+| `cannot read row 21 of …: Bad real number in item 5 …` | 表に、数字でない文字がある。`row` の後ろが行の番号、`item` の後ろが左からの番号 |
+| `… starts with a byte order mark (BOM)` | 「CSV UTF-8 (コンマ区切り)」で保存した。「CSV (コンマ区切り)」で保存し直す |
 | `f_output_mode requests GeoTIFF output but …` | 位置の情報がない地形では、GeoTIFF を書き出せない。`f_output_mode = 1` にする |
 | `Courant number exceeds 1.0` | 水がどこかに溜まって深くなっているか、時間刻み `dt` が大きすぎる。`h_max` が増え続けていれば、水の出口を確かめる |
 | `cannot find result/… from …` | 図を描くファイルがない。`from` の後ろに出ているのが、いまいる場所。合っていれば、計算が途中で止まっていないかを確かめる |
@@ -630,9 +644,9 @@ make                                                            # 実行ファ�
 
 | 様子 | 確かめる所 |
 |---|---|
-| 出口の流量がずっと 0 で、`h_max` が増え続ける | `fn_boundary = "-"` の行があるか。`&list_bound_edge` のつづりは正しいか。ファイルの最後が改行で終わっているか |
+| 出口の流量がずっと 0 で、`h_max` が増え続ける | `fn_boundary = "-"` の行があるか。`&list_bound_edge` のつづりは正しいか。その終わりに `/` があるか |
 | `result/` に `probes` と `fluxes` ができない | `&list_sysparam` に `fn_record = "-"` の行があるか |
-| 地図の東側や南側が足りない | `nx` と `ny` が、ファイルの中の数字の並びより小さくないか |
+| 地図の北と南が逆になっている | 表の 1 行目が、いちばん北になっているか |
 | 前の結果がなくなった | `dir_result` を変えずに計算していないか |
 | `diff` が、全部の行を違うと表示する | 編集に使ったソフトが、改行の形式を変えた。計算には影響しない |
 

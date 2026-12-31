@@ -472,7 +472,7 @@ Sec. 1-3.
 
 ## 7. Troubleshooting
 
-**It prints `No such file or directory` or `No targets specified and no makefile found`**
+**It prints `No such file or directory`, `cannot open …: no such file` or `No targets specified and no makefile found`**
 In most cases you are only in the wrong place: the file is not there where you are. Check where you are with `pwd`
 and what is there with `ls`, move with the place written from `~`, as in `cd ~/ENCflow/test/wave`, and try again
 ([When you are told it does not exist, in Using ENCflow on Windows](windows.md#when-you-are-told-it-does-not-exist-check-the-place)).
