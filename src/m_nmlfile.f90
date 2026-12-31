@@ -73,13 +73,13 @@ subroutine copy_with_newline(un, fname, group)
                   //"at the end of the file); a temporary copy could not be made: "//trim(iom))
   end if
   do
+    n = 0
     read(un, '(a)', advance='no', size=n, iostat=ios) buf
     if (ios == 0) then                       ! 行の途中(長い行を buf の長さずつ読んでいる)
       write(ut, '(a)', advance='no') buf(1:n)
-    else if (is_iostat_eor(ios)) then        ! 行の終わり
+    else                                     ! 行の終わりか、ファイルの終わり(改行のない最後の行を終わらせる)
       write(ut, '(a)') buf(1:n)
-    else
-      exit
+      if (.not. is_iostat_eor(ios)) exit
     end if
   end do
   close(un)

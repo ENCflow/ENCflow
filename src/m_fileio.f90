@@ -154,11 +154,10 @@ subroutine check_text_table(un, fname, nx, ny)
   inside = .false.; digits = .false.; sep = .true.
   midline = .false.; last = .false.
   do while (.not. last)
+    k = 0
     read(un, '(a)', advance='no', size=k, iostat=ios) buf      ! 長い行は lbuf 字ずつ
-    if (ios /= 0 .and. .not. is_iostat_eor(ios)) then
-      if (.not. midline) exit
-      last = .true.; k = 0                   ! 長さが lbuf の倍数の最後の行に、改行がない。ここが行の終わり
-    end if
+    last = (ios /= 0 .and. .not. is_iostat_eor(ios))           ! ファイルの終わり。改行のない最後の行が残っていれば、
+    if (last .and. k == 0 .and. .not. midline) exit            ! ここをその行の終わりとして数える
     if (nline == 0 .and. nv == 0 .and. k >= 3) then
       if (buf(1:3) == bom) then
         call par_abort("fileio: "//trim(fname)//" starts with a byte order mark (BOM); save it as plain text " &
