@@ -110,7 +110,8 @@ only numbers, in `nx` columns by `ny` rows. The left is west and the first row i
 text editor and a CSV file saved from a spreadsheet such as Excel can both be read as they are.
 
 - Spaces, tabs or commas separate the numbers. Any number of spaces may follow one another.
-- Titles, column headings, columns of coordinates and units cannot be written in the file.
+- Titles, column headings, columns of coordinates and units cannot be written in the file. Neither can notes to the right
+  of the table or below it, because the number of values would no longer match.
 - Empty lines are skipped. Extra commas at the end of a line, and a last line without a line break, are fine.
 - A repeated value can be written as `5*10.0` (five times 10.0). One row of the grid may be written over several lines
   of the file.
@@ -494,7 +495,7 @@ tables of [Measurement](record.md#changes-that-altered-results-for-comparing-wit
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2026-12-31 | The run stops before reading the values if a text table is not `nx` columns by `ny` rows, or has an empty cell or a `/` ([Rules for text tables](#rules-for-text-tables)) | Runs that read only the north-western part of a larger table, and runs that read a table with an empty cell or a `/`. Before, they went on without a message, and an empty cell and the cells after a `/` took the value one row to the north | §271.2 |
+| 2026-12-31 | The run stops before reading the values if a text table is not `nx` columns by `ny` rows, or has an empty cell or a `/` ([Rules for text tables](#rules-for-text-tables)) | Runs that read only the north-western part of a larger table, runs that read a table with notes to the right of it or below it, and runs that read a table with an empty cell or a `/`. Before, they went on without a message: notes were skipped, and an empty cell and the cells after a `/` took the value one row to the north | §271.2 |
 | 2026-12-31 | The last group is read even if a settings file does not end with a line break ([How to read a parameter file](../users_guide.md#how-to-read-a-parameter-file)) | Runs built with gfortran whose settings file has no line break after the last `/`. Before, if the last group was one that may be left out (boundary conditions, internal hydraulic structures, levee breaches), its settings were ignored without a message. With other groups the run stopped with an error | §271.1 |
 | 2026-12-17 | The `t(s)` of `FILENUMBER.csv` is written wider with 3 decimals when it does not fit the width of 15 ([Output file scheme](#output-file-scheme)) | `FILENUMBER.csv` of times of 1×10¹¹ s (about 3170 years) or more. Before, `t(s)` was `***************`. The output of times that fit the width does not change | §160.5 |
 | 2026-12-02 | The time string in `Log.txt`, on the screen and in the second column of `FILENUMBER.csv` is written in other formats of the same width of 12 characters from 1000 hours (`hhhhhh:mm:ss`, `hhhhhhhhh:mm`, hours only) ([Output file scheme](#output-file-scheme)) | `Log.txt`, the screen and `FILENUMBER.csv` of times of 1000 hours or more. Before, the hours field was `***` from 1000 hours (`***:00:00.00`), and from about 68 years the minutes and seconds fields were `**` too. The output below 1000 hours does not change | §160 |
