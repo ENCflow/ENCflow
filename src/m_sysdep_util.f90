@@ -1,6 +1,6 @@
 module m_sysdep_util
   use, intrinsic :: iso_fortran_env, only : output_unit
-  use m_parallel, only : is_root, par_abort
+  use m_parallel, only : is_root, par_abort, par_barrier
   implicit none
   private
 
@@ -53,13 +53,17 @@ end subroutine
 ! 1 行で示す(developer.md §271.3)
 !   言語標準には、これを得る手続きがない。環境変数 PWD は、シェルを通さない起動
 !   (Python の cwd=、make -C など)で実際の場所と違うので使わず、シェルの pwd に聞く。
-!   表示だけなので、失敗しても止めない
+!   表示だけなので、失敗しても止めない。
+!   全ランクがそろって呼ぶ。rank0 が出し終わるまでほかのランクを待たせる(先に進んだランクが入力の間違いを
+!   見つけて par_abort で全体を止めると、いちばん要るときに、この行が出ないまま終わる)
 !----------------------------------------------------------------------
 subroutine sysdep_show_cwd()
   integer :: i, j
-  if (.not. is_root) return
-  flush(output_unit)                 ! ここまでの出力を先に出す(シェルの出力と順を入れ替えない)
-  call execute_command_line('printf ''main: working directory: %s\n'' "$(pwd)"', exitstat=i, cmdstat=j)
+  if (is_root) then
+    flush(output_unit)               ! ここまでの出力を先に出す(シェルの出力と順を入れ替えない)
+    call execute_command_line('printf ''main: working directory: %s\n'' "$(pwd)"', exitstat=i, cmdstat=j)
+  end if
+  call par_barrier()
 end subroutine
 
 
