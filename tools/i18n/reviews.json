@@ -230,11 +230,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "e63c12da66d58e3cb40861db71b2e0896cc4c44f6bbdcfa4bece9aea878ca926",
-      "target_sha256": "e5b148c0eff5e2c8ef8051845fcaa1b0659dfc88e1f5415b512f5a3ebdff36c5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "6c69ebacfc8392b80bc810d637d531c391c6de209b8a5460f3622680482dde72",
+      "target_sha256": "818995016fcb2d4e3883d631c62363ac942e12bf6daf7cc1298d10c050108c64",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "c1e7f5b256d17014911c7c4eb873e5744646267b3b82a9b7bd32865a5578a916",
-      "target_sha256": "fc1a686d9cdb223fa6fbb094844d363e0b86845cd06eeb127383b2cd86abc0f8",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "1a075d00f938bbe51cb56cfa826c26272f0b3b6db64d8723df4976bd5d66981a",
+      "target_sha256": "7e0544b83ac8f98984112b279bdbf01fdbed04d1633c58d1770946516765fb96",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -725,11 +725,11 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "39fcdad3184ca38305bbb7a237b5a0054eed311ce5554249ce8e6a14a2dfdba1",
-      "target_sha256": "65124bcf717ea2134e3576aa89764571674d1a517b8be103e58bed0b96593f80",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the sentence on the tide across a leaking cutoff wall",
+      "source_sha256": "ffb3fe33ee809934aef5ab94fa3f127a26cc6ce23f5d219dead8120cb877a915",
+      "target_sha256": "acd786e10793e9b1bd62b2a4b4b96550ea9d9ebd3b4740cfd546fb4bbb147f62",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/time.md",
