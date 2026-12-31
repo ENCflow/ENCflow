@@ -141,21 +141,72 @@ The parameter file alone does not run yet. Run it and see what is missing.
 ```
 
 ```text
-./encflow: No such file or directory
+bash: ./encflow: No such file or directory
 ```
 
-`./encflow` means "the `encflow` **in the place where I am**". There is none here yet. The executable itself is in
-`~/ENCflow/bin/`, so make a link that points to it and run again. In wave and chichibu, `make` made this link for you.
+You are told that there is no `./encflow` (macOS shows `zsh: no such file or directory: ./encflow`). `./encflow` means "the
+`encflow` **in the place where I am**". There is none here yet. The real one is in `~/ENCflow/bin/`. Instead of copying it,
+make a **link** that points to it, in the place where you are.
 
 ```bash
 ln -s ~/ENCflow/bin/encflow .   # make the link; the final . means "in the place where I am"
-ls                              # encflow has appeared
+ls -l                           # show more about each file, one per line (l is a small letter L)
+```
+
+```text
+total 8
+lrwxrwxrwx 1 taro taro   30 Dec 31 10:05 encflow -> /home/taro/ENCflow/bin/encflow
+-rw-r--r-- 1 taro taro 7960 Dec 31 10:02 param.txt
+```
+
+With `-l`, `ls` shows more than the names: the size (`30` and `7960`, in bytes) and the date and time of the last change.
+The `rwxrwxrwx` and `taro` on the left tell who may read and write the file, and who owns it. You do not need them here.
+Your numbers and times may differ.
+
+### A link is a signpost to the real file
+
+The line of `encflow` differs from the line of `param.txt` in two ways.
+
+- **The first letter is `l`**: the mark of a link. An ordinary file has `-`, and a directory has `d`
+- **There is a `->` after the name**: what follows it is the place of the real file
+
+All that a link (a symbolic link) holds is the place of the real file. The program is not in it. The size `30` is the
+number of characters in `/home/taro/ENCflow/bin/encflow`. When you type `./encflow`, the link is followed to that place
+and the real one runs. It is similar to a shortcut in Windows. In wave and chichibu, `make` made this link for you.
+
+```text
+~/ENCflow/
+├── bin/
+│   └── encflow                 the real file; there is only one
+└── work/
+    └── mycase/                 ← you are here
+        ├── encflow             a link that points to the real one above
+        └── param.txt           a copy, a separate file from the original
+```
+
+You copied `param.txt`, but made a link to `encflow`. The difference is whether you are going to change it.
+
+- **What you change, you copy**: when you open a link and change it, the real file changes. If `param.txt` were a link,
+  the file of the tutorial would change with it
+- **What you use without changing it, you link**: there is only one real file, so when you update ENCflow and build it
+  again, every case runs the new version (if you want to keep the version you used for a computation, you can also
+  [copy it](../../../docs/en/install.md#34-run-your-computations-anywhere))
+
+Deleting a link does not delete the real file. The other way round, if you delete the real file, or move `ENCflow`
+somewhere else, the link leads nowhere. If `ls` shows `encflow` but running it gives `No such file or directory`, look at
+what follows `->` with `ls -l`, and check that the real file is there.
+
+### Run it again, and learn what is missing next
+
+Now that `encflow` is there, run it again.
+
+```bash
 ./encflow param.txt
 ```
 
-You do not have to type the third line again. Each time you press the `↑` key, one earlier command appears, so press it
-until you see `./encflow param.txt` (three times here), and then press `Enter`. Pressing `P` while you hold the `Ctrl` key
-does the same.
+You do not have to type this line again. Each time you press the `↑` key, one earlier command appears, so press it until
+you see `./encflow param.txt` (three times here), and then press `Enter`. Pressing `P` while you hold the `Ctrl` key does
+the same.
 
 ```text
 main: working directory: /home/taro/ENCflow/work/mycase
@@ -172,7 +223,7 @@ run it.
 The `ERROR:` line says that it cannot open `data_chichibu/Chichibu_200m_cond.tif`. `dir_data = "data_chichibu"` in
 `param.txt` means "the `data_chichibu` **inside the place where I am**". Join it to the first line, and you see the place
 where it looked: `/home/taro/ENCflow/work/mycase/data_chichibu`. When you copy a parameter file, the data do not come with
-it. Copy the data too.
+it. In your own computations you will replace the data as well, so copy them too.
 
 ```bash
 cp -R ~/ENCflow/tutorials/chichibu/data_chichibu .   # -R copies a directory with everything in it
@@ -683,7 +734,8 @@ read them.
 
 | Part of the message | Meaning and what to do |
 |---|---|
-| `./encflow: No such file or directory` | There is no `encflow` where you are. Check the place with `pwd`; if it is right, `ln -s ~/ENCflow/bin/encflow .` |
+| `./encflow: No such file or directory`<br>`no such file or directory: ./encflow` | There is no `encflow` where you are. Check the place with `pwd`; if it is right, `ln -s ~/ENCflow/bin/encflow .`. If `ls` shows `encflow` and you still get this, the real file is not where the link points. Look at what follows `->` with `ls -l` |
+| `ln: … File exists` | A link of the same name is already there. Look at what follows `->` with `ls -l`; if it is right, go on |
 | `cannot open param.txt: no such file` | That parameter file is not where you are. Check with `pwd` and `ls` |
 | `cannot open GeoTIFF: data_…`<br>`cannot open text file data_…` | The input data are not there. Look inside, for example with `ls data_valley`, and check the spelling of `dir_data` and of the file name |
 | `not a TIFF (bad byte-order mark)` | It tried to read a text elevation file as GeoTIFF. Set `f_input_mode = 1` |

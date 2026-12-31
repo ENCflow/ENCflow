@@ -651,6 +651,7 @@ Minimal explanations of the words used in this and later documents.
 | Current directory | The place where you are in the terminal, also called the working directory. `pwd` shows it |
 | Home directory | Your own directory. Abbreviated `~` (its real path is `/home/username`). Type just `cd` to go back to it |
 | Extension | The part at the end of a file name that tells its kind, such as `.txt` or `.docx` |
+| Link (symbolic link) | A kind of signpost that holds only the place of the real file. It is similar to a shortcut in Windows. `ls -l` shows where it points ([explanation](../../tutorials/new_case/en/README.md#a-link-is-a-signpost-to-the-real-file)) |
 | Terminal | The screen (black window) where you operate the computer by typing commands. It is what appears when you open Ubuntu in WSL |
 | CUI / GUI | Interacting with the computer by **typed text**, as in the terminal, is called a CUI (character user interface); operating by **mouse clicks**, as in Explorer, is a GUI. In this guide's style, computations are done in the CUI, while viewing/editing files and visualization may be done in the GUI |
 | Command | A one-line instruction typed into the terminal, executed with Enter ([cheat sheet](#these-are-all-the-commands-you-need-cheat-sheet)) |

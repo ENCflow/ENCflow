@@ -133,20 +133,70 @@ ls                                                          # param.txt が増�
 ```
 
 ```text
-./encflow: No such file or directory
+bash: ./encflow: No such file or directory
 ```
 
-`./encflow` は、「**いまいる場所にある** `encflow`」という意味です。ここには、まだありません。本体は
-`~/ENCflow/bin/` にあるので、そこを指すリンクを作って、もう一度実行します。wave と chichibu では、
-`make` がこのリンクを作っていました。
+「`./encflow` は、ありません」と言われました(macOS では、`zsh: no such file or directory: ./encflow` と表示されます)。
+`./encflow` は、「**いまいる場所にある** `encflow`」という意味です。ここには、まだありません。本体は `~/ENCflow/bin/` に
+あります。写すのではなく、本体を指す**リンク**を、いまいる場所に作ります。
 
 ```bash
 ln -s ~/ENCflow/bin/encflow .   # リンクを作る。最後の . は「いまいる場所に」
-ls                              # encflow が増えている
+ls -l                           # 1 行に 1 つずつ、くわしく表示する(l は、エルの小文字)
+```
+
+```text
+total 8
+lrwxrwxrwx 1 taro taro   30 Dec 31 10:05 encflow -> /home/taro/ENCflow/bin/encflow
+-rw-r--r-- 1 taro taro 7500 Dec 31 10:02 param.txt
+```
+
+`ls` に `-l` を付けると、名前のほかに、大きさ(`30` と `7500`。単位はバイト)と、最後に書き換えた日時も表示されます。
+左の `rwxrwxrwx` や `taro` は、だれが読み書きできるかと、持ち主です。ここでは使いません。数と日時は、違っていて
+かまいません。
+
+### リンクは、本体の場所を書いた道しるべ
+
+`encflow` の行は、`param.txt` の行と、次の 2 つが違います。
+
+- **最初の字が `l`** — リンクの印です。ふつうのファイルは `-`、ディレクトリは `d` です
+- **名前の後ろに `->`** — その右が、本体のある場所です
+
+リンク(シンボリックリンク)に入っているのは、本体のある場所だけです。プログラムは入っていません。大きさの `30` は、
+`/home/taro/ENCflow/bin/encflow` の字数です。`./encflow` と打つと、書いてある場所をたどって、本体が動きます。
+Windows のショートカットに似ています。wave と chichibu では、`make` がこのリンクを作っていました。
+
+```text
+~/ENCflow/
+├── bin/
+│   └── encflow                 本体。1 つだけある
+└── work/
+    └── mycase/                 ← いまここ
+        ├── encflow             リンク。上の本体を指す
+        └── param.txt           写し。もとのファイルとは、別のファイル
+```
+
+`param.txt` は写したのに、`encflow` をリンクにしたのは、このあと書き換えるかどうかが違うからです。
+
+- **書き換えるものは、写す** — リンクを開いて書き換えると、本体が変わります。`param.txt` をリンクにすると、教材の
+  ファイルまで変わってしまいます
+- **書き換えずに使うものは、リンクにする** — 本体が 1 つなので、ENCflow を新しくしてビルドし直せば、どのケースでも
+  新しい版が動きます(計算に使った版を残したいときは、
+  [写す方法](../../docs/install.md#34-自分の計算はどこで実行してもよい)もあります)
+
+リンクを消しても、本体は消えません。反対に、本体を消したり、`ENCflow` を別の場所へ移したりすると、リンクは行き先を
+失います。`ls` で `encflow` が見えるのに、動かすと `No such file or directory` と表示されたら、`ls -l` で `->` の右を見て、
+そこに本体があるかを確かめてください。
+
+### もう一度動かして、次に足りないものを知る
+
+`encflow` がそろったので、もう一度動かします。
+
+```bash
 ./encflow param.txt
 ```
 
-3 行目は、打ち直さなくてもかまいません。`↑` キーを押すたびに、前に打ったコマンドが 1 つずつ出てくるので、
+この行は、打ち直さなくてもかまいません。`↑` キーを押すたびに、前に打ったコマンドが 1 つずつ出てくるので、
 `./encflow param.txt` が出るまで(ここでは 3 回)押して、`Enter` を押します。`Ctrl` キーを押しながら `P` を押しても
 同じです。
 
@@ -164,7 +214,7 @@ STOP 1
 `ERROR:` の行は、`data_chichibu/Chichibu_200m_cond.tif` を開けない、と言っています。`param.txt` の
 `dir_data = "data_chichibu"` は、「**いまいる場所の中の** `data_chichibu`」という意味です。1 行目とつなげると、
 探した場所は `/home/taro/ENCflow/work/mycase/data_chichibu` だと分かります。パラメータファイルを写しても、データは
-付いてきません。データも写します。
+付いてきません。データも、自分の計算では差し替えていくものなので、写します。
 
 ```bash
 cp -R ~/ENCflow/tutorials/chichibu/data_chichibu .   # -R は、ディレクトリを中身ごと写す指定
@@ -659,7 +709,8 @@ make                                                            # 実行ファ�
 
 | 表示の一部 | 意味と、直しかた |
 |---|---|
-| `./encflow: No such file or directory` | いまいる場所に `encflow` がない。`pwd` で場所を確かめ、合っていれば `ln -s ~/ENCflow/bin/encflow .` |
+| `./encflow: No such file or directory`<br>`no such file or directory: ./encflow` | いまいる場所に `encflow` がない。`pwd` で場所を確かめ、合っていれば `ln -s ~/ENCflow/bin/encflow .`。`ls` で `encflow` が見えるのに出るときは、リンクの行き先に本体がない。`ls -l` で `->` の右を確かめる |
+| `ln: … File exists` | 同じ名前のリンクが、もうある。`ls -l` で `->` の右を確かめ、合っていれば次へ進む |
 | `cannot open param.txt: no such file` | いまいる場所に、そのパラメータファイルがない。`pwd` と `ls` で確かめる |
 | `cannot open GeoTIFF: data_…`<br>`cannot open text file data_…` | 入力データがない。`ls data_valley` のように中を見て、`dir_data` とファイルの名前のつづりを確かめる |
 | `not a TIFF (bad byte-order mark)` | テキストの標高を、GeoTIFF として読もうとしている。`f_input_mode = 1` にする |

@@ -340,7 +340,8 @@ ls                                # check that encflow and the param.txt you mad
   `tutorials/` you can no longer tell them from the files that were
   there from the start.
 - **Link (recommended)**: after a rebuild (`make install`), the new
-  executable is used automatically.
+  executable is used automatically. `ls -l` shows where a link points
+  ([A link is a signpost to the real file](../../tutorials/new_case/en/README.md#a-link-is-a-signpost-to-the-real-file)).
 - **Copy**: a copy is better when you want to freeze the executable
   used for a computation at a specific version (freezing
   reproducibility in long-term projects). To keep the whole version,

@@ -95,8 +95,8 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "72c9461d1ff16b3631dacbfa2ec41de943cb9c49ed02fe23e71ae740be9019a8",
-      "target_sha256": "f6ec7f561057d66e4388190612c9342d6df9319cbf7692987275376503057fb1",
+      "source_sha256": "af7c063c801d5ca58afe2e6a13eb2d7de22fb32369feccc8977e1cf05d78c612",
+      "target_sha256": "605a8fa30d83b29899ca6b707ebec80bccac437dbb1ad7fc3f9baee750dcd7dc",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -833,8 +833,8 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "73f2bb54ae5efec66f63250a469a35bfe50ad114bc327129970b1cb2ec02edec",
-      "target_sha256": "67dfb48af7efbe1ce0bb0aa848d6ab361c3d8c87fbe9ce70e4db2d9235a986af",
+      "source_sha256": "d9a98d9f27260fe9c604c70348ed35394259e7802125788ce9f25524ac48ddbd",
+      "target_sha256": "9dc3f3cb0331d23cedd04d9d3f3b5455e5f9c9d9b632d0fea017906fdd328a28",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -13640,8 +13640,8 @@
     {
       "source": "tutorials/new_case/README.md",
       "target": "tutorials/new_case/en/README.md",
-      "source_sha256": "3cb23e4a118d365361556159b2c451229b212f4e3917a8cd6a8370a4ca40df76",
-      "target_sha256": "e1efa5490967cb898f57c27d6f95e84297ba19274917028789a6a4d9c537ae8c",
+      "source_sha256": "b6e335508048fe0397ae9c136fde20b5deeace8d8d8bd89dbb1deec86ff63553",
+      "target_sha256": "30e485f25a8e642c98bfd98c8dea2a9c8c1eb16a1028e93533a396ea7279ed71",
       "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
