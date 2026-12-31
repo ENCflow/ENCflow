@@ -318,8 +318,10 @@ parentheses, time h) and runoff volume 10³ m³
 - [docs/en/users_guide/structure.md](../../../docs/en/users_guide/structure.md) — dams and lakes (mode 3 with an orifice)
 - [docs/en/users_guide/gwflow.md](../../../docs/en/users_guide/gwflow.md) — maps of the Green-Ampt infiltration capacity and the lateral flow
 - [docs/en/users_guide/usecases.md](../../../docs/en/users_guide/usecases.md) — use cases (storage and infiltration facilities, green infrastructure)
+- [docs/en/users_guide/runoff_guide.md](../../../docs/en/users_guide/runoff_guide.md) — primer on rainfall-runoff (land use and the paths of rain)
 - [test/gwmound](../../../test/gwmound/en/README.md) — verification of the groundwater mound
 - [examples/paddy_basin](../../paddy_basin/en/README.md) — peak cut of a catchment by paddy-field dams (storage in paddies)
+- [examples/runoff_contrast](../../runoff_contrast/en/README.md) — the same catchment and the same rain with only the soil and the land use changed
 - developer.md §162 (record of this example, in Japanese)
 
 ## References

@@ -511,6 +511,9 @@ can check this by changing the rain in the settings and running `run_cases.sh`.
 - [examples/source_area](../../source_area/en/README.md) — an example that computes, on a headwater catchment cut out
   of the Chichibu terrain, how rain passes through the soil layer and comes out into the rivers where the valleys are
   saturated; it also compares this with surface flow only
+- The [Rainfall-runoff chapter](../../../docs/en/users_guide/runoff.md) and its
+  [primer](../../../docs/en/users_guide/runoff_guide.md) — the paths by which rain reaches the river, and the choices
+  other than a model with surface flow only
 - [test/chichibu](../../../test/chichibu/en/README.md), [test/chichibu_cond](../../../test/chichibu_cond/en/README.md)
   — regression cases of the same catchment (100 m grid)
 - [Advection schemes](../../../docs/en/users_guide/advection.md),

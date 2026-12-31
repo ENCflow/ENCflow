@@ -242,6 +242,7 @@ Examples that have nothing to compare with yet.
 
 - [chichibu_flood](../../examples/chichibu_flood/en/README.md) — How a flood of a real catchment changes with the inputs and settings (not checked against observations)
 - [source_area](../../examples/source_area/en/README.md) — Growth and shrinkage of the runoff source area of a mountain catchment
+- [runoff_contrast](../../examples/runoff_contrast/en/README.md) — How runoff differs when only the soil and the land use change (same catchment, same rain)
 - [snowmelt_frost](../../examples/snowmelt_frost/en/README.md) — Spring floods with snowmelt and frozen ground
 - [paddy_dam](../../examples/paddy_dam/en/README.md) — Paddy-field dams and inland flooding of a lowland
 - [paddy_basin](../../examples/paddy_basin/en/README.md) — Effect of paddy-field dams in a sloping basin (also set beside the estimation formula of the guide)

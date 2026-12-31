@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/vz.md. The Japanese file is the master copy.
 
-[Back to the User's Guide index](../users_guide.md)
+[Back to the User's Guide index](../users_guide.md) | [Rainfall-runoff chapter (choosing how to combine)](runoff.md) | [Primer on rainfall-runoff](runoff_guide.md#twoviews)
 
 This feature computes the rainfall-runoff response of mountain hillslopes from
 **vertical unsaturated infiltration** (how the pressure of water infiltrating
@@ -52,6 +52,17 @@ drainage through water pathways near the boundary between soil and bedrock
 suppresses changes of the groundwater level, so that vertical unsaturated
 infiltration governs the runoff response[^tani2023]. Where this premise does not
 hold (large lateral delays or deep losses), the results cannot be used as they are.
+
+**In the classification of runoff models, this is a semi-distributed, physically
+based model** (a classification made for ENCflow). Cells with the same soil and
+the same rain are solved together as one column, and the differences between
+cells are expressed by the depth at which the column is read (the soil depth).
+Inside the column, a law of flow (the Richards equation) is solved with
+coefficients that can be measured in soil tests. Only the vertical is solved with
+a law, however; in the lateral direction there is the assumption of "no delay". If
+the whole catchment is made one zone with a uniform soil depth, the model is used
+as a lumped one. The difference from models that represent the runoff delay by
+lateral flow is explained in the [primer](runoff_guide.md#twoviews).
 
 The feature is connected with the shallow water flow and the channels, so that
 mountains can be VZ zones while channels and floodplains are solved as surface
@@ -571,7 +582,10 @@ S_e for ψ = −1 cm to −100 m, and the largest ratio of K where K_r ≥ 10⁻
   is put on a single column (the trial default; `make vz`), and the lag of the
   drainage at each depth is compared with the slope lag of the run that produces the
   delay by lateral flow in the soil, and converted to the overland-flow roughness with
-  the same lag (the equivalent roughness).
+  the same lag (the equivalent roughness). All the slopes of the catchment are also made
+  VZ zones, with the drainage handed to the channel cells found from the terrain
+  (`make vzbasin`), and the discharge at the outlet is compared
+  ([Supplement 4](../../../examples/source_area/en/README.md#supplement-4-applying-vz-runoff-to-the-catchment)).
 - The results are bit-identical regardless of the number of MPI processes (every
   rank computes the columns identically, and only the owning rank adds to an
   outlet).

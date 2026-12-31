@@ -277,6 +277,7 @@ differs by less than 0.001 mm in stage A and by 0.004 mm or less in stage B, and
 - [docs/en/users_guide/gwflow.md](../../../docs/en/users_guide/gwflow.md) — infiltration suppression by frozen ground (f_gwfrost) and lateral flow in the soil
 - [docs/en/users_guide/gwflow_models.md](../../../docs/en/users_guide/gwflow_models.md) — equations of the freezing index and the reduction factor (§8)
 - [docs/en/users_guide/forcing_models.md](../../../docs/en/users_guide/forcing_models.md) — degree-day method (§4)
+- [docs/en/users_guide/runoff_guide.md](../../../docs/en/users_guide/runoff_guide.md) — primer on rainfall-runoff (how the paths of water differ with climate and land)
 - [test/frost](../../../test/frost/en/README.md) — analytical verification of infiltration suppression by frozen ground
 - developer.md §159 (record of this example; Japanese only)
 

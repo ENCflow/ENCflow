@@ -15,7 +15,8 @@ dynamic wave by default. Equations do appear, but the notation is
 explained from the start and no knowledge of fluid mechanics is assumed.
 How the equations are solved on the grid is described in
 [ENC grid and time integration](encgrid.md) and
-[Advection schemes](advection.md).
+[Advection schemes](advection.md). The paths by which rain becomes river
+water are explained in the [primer on rainfall-runoff](runoff_guide.md).
 
 If you are in a hurry, [the figure of section 3](#terms), [the table of
 section 6](#wave-models) and [section 9](#encflow) are enough.
