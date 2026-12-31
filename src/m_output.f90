@@ -261,8 +261,10 @@ subroutine output_state(o, p, g, s, k)
       if (allocated(s%wvkb)) call output_matrix(o, p, g, "Wkb", s%wvkb, k)
     end if
   end if
-  ! t(s) は幅 15 で書き、収まらないとても長い時刻は小数 3 桁の最小幅で書く(ftoa_fit。§160.5)
+  ! t(s) は幅 15 で書き、収まらないとても長い時刻は小数 3 桁の最小幅で書く(ftoa_fit。§160.5)。1 行書くたびに
+  ! ディスクへ出す(途中で止めた計算でも、分布を書き終えた番号が一覧に残る。§277)
   if (is_root) write(o%un_fnolist, '(i5,a,a,a,a,a,i10)') k, ",", s%ctime, ",", ftoa_fit(s%t, 'f15.3'), ",", s%it
+  if (is_root) flush(o%un_fnolist)
 end subroutine
 
 
@@ -373,6 +375,7 @@ subroutine output_summary(o, p, g, s, k)
     end block
   end if
   if (is_root) write(o%un_fnolist, '(i5,a,a,a,a,a,i10)') k, ",", s%ctime, ",", ftoa_fit(s%t, 'f15.3'), ",", s%it
+  if (is_root) flush(o%un_fnolist)
 end subroutine
 
 
