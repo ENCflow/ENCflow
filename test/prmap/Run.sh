@@ -29,6 +29,8 @@ rm -rf result_long_steps
 if ./encflow param_long_steps.txt > Screen_long_steps.log 2>&1; then
     echo "ERROR: param_long_steps should stop at start-up (see Screen_long_steps.log)" >&2; exit 1
 fi
+# long_rec と同じ計算を途中で強制終了し、分布の番号の一覧と記録が残るかを見る(developer.md §277)
+"$sdir/run_stop.sh" KILL ./encflow || exit 1
 # 分布ファイルの検査で止まる構成(陸のセルの負の値・リストにないファイル・リストの途中の空行。developer.md §200.2。
 # 雨と一緒に読む固定遮断率・最大貯留量・気温の分布の陸のセルの NaN。§169.8)
 stops="p2_neg p3_neg p3_nofile p3_blank ica_nan ics_nan temp_nan"
@@ -38,7 +40,7 @@ for tag in $stops; do
         echo "ERROR: param_$tag should stop (see Screen_$tag.log)" >&2; exit 1
     fi
 done
-python3 "$sdir/Check_prmap.py" $tags p3_many restart restart_ic restart_p1 restart_p2 long_steps $stops || exit 1
+python3 "$sdir/Check_prmap.py" $tags p3_many restart restart_ic restart_p1 restart_p2 long_steps stop_rec $stops || exit 1
 
 rm -rf result_serial && mkdir result_serial
 for tag in $tags p3_many p3_restart p3_ic_restart p1_hold_restart p2_hold_restart; do cp result_$tag/Log.txt result_serial/Log_$tag.txt; done

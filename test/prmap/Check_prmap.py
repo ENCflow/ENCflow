@@ -64,6 +64,11 @@
 #   記録の全行が計算の終わりまで出ること(以前は換算があふれて窓が 1 ステップ目で閉じ、どちらも出なかった)。
 #   long_steps は総ステップ数 (tt - t0) / dt = 2.2e9 が上限を超えるので、開始時に止まること(画面の記録の
 #   メッセージ。終了コードが 0 でないことは Run.sh・Run_MPI.sh が確かめる。以前は 1 ステップも回さずに正常終了した)。
+#   stop_rec は long_rec の終わりの時刻だけを遠くへ延ばした計算で、run_stop.sh が Log.txt の 11 分の行の後に止める。
+#   FILENUMBER.csv とプローブ・測線・ダム・カルバートの CSV の始めの部分が long_rec のものとバイト一致し、Log.txt の
+#   最後の行の時刻より前の分布と記録が全部残ること(developer.md §277。以前は約 8 KB たまるまでディスクに出ず、
+#   止めると一覧が空で、記録は最後の数十行が消えた)。
+import math
 import os
 import sys
 
@@ -114,6 +119,9 @@ REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv"
              ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
 # 出力の窓のステップ換算を確かめる構成(tt / dt が既定の整数の上限を超える。§160.6): tag: dt_file (s)
 WINDOW = {"long_rec": 600.0}
+# 途中で止める構成(run_stop.sh。§277): tag: (最後まで回した同じ設定の構成, dt_disp, dt_file, dt_recrd (s),
+# 待った Log.txt の行の数(11 分まで))
+STOPPED = {"stop_rec": ("long_rec", 60.0, 600.0, 10.0, 12)}
 # 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§200.2・§169.8)。p3_neg は
 # 2 枚目のフレームを読むとき(30 分)、temp_nan は気温の地図を読む最初のステップに止まり、ほかは開始時に止まる
 # (STOP_WHEN)。遮断の 2 つは rank 0 だけが見つけて止めるので、行の先頭が逐次は「ABORT: 」、MPI は
@@ -319,6 +327,54 @@ def check_records(tag, t0, tt, dtr, check):
               f"{'' if len(wants) == 1 else f' and {len(wants) - 1} more'}; Qmax {c[4].strip()}), and no * in the file")
 
 
+def check_stopped(tag, check):
+    """途中で止めた計算に残った FILENUMBER.csv と記録(developer.md §277)。
+
+    1 つのステップの中では、Log.txt の行、分布のファイル、FILENUMBER.csv の行、記録の行の順に書き、どの行もその場で
+    ディスクへ出す。どこで止めても、Log.txt の最後の行の時刻 tl より前の分布と記録は残っている。"""
+    full, dtd, dtf, dtr, nwait = STOPPED[tag]
+
+    def lines(path):
+        # 改行まで書かれた行(止めた瞬間に書きかけだった行は除く)
+        if not os.path.exists(path):
+            return []
+        with open(path) as f:
+            return [ln for ln in f if ln.endswith("\n")]
+
+    def data(ls):
+        return [ln for ln in ls if not ln.startswith("#")]
+
+    log = [ln for ln in lines(f"result_{tag}/Log.txt") if len(ln.split()) > 1 and ln.split()[1].endswith("%")]
+    tl = (len(log) - 1) * dtd                    # 最後の行の時刻(計算の始めから。s)
+    scr = open(f"Screen_{tag}.log").read() if os.path.exists(f"Screen_{tag}.log") else ""
+    check(len(log) >= nwait and "program terminated" not in scr and not os.path.exists(f"result_{tag}/summary.csv"),
+          f"the run was stopped part-way ({len(log)} rows in Log.txt, the last {tl / 60:g} min after the start; "
+          f"no summary.csv, which is written at the end of a run)")
+
+    # 分布の番号の一覧: 0 からの連番で、tl より前の分布が全部載り、始めの部分が最後まで回した計算と同じ。載っている
+    # 番号の分布のファイルは、最後まで書かれている
+    fn = "FILENUMBER.csv"
+    a, b = lines(f"result_{tag}/{fn}"), lines(f"result_{full}/{fn}")
+    b = [ln for ln in b if ln.startswith("#") or int(ln.split(",")[0]) < 9000]     # 9998・9999 は終わりの出力
+    nos = [int(ln.split(",")[0]) for ln in data(a)]
+    need = math.ceil(tl / dtf)
+    whole = 0
+    for k in nos:
+        m = [ln.split() for ln in lines(f"result_{tag}/H{k:04d}.txt")]
+        whole += len(m) == 8 and all(len(c) == 4 for c in m)
+    check(len(b) > 1 and a[:len(b)] == b and nos == list(range(len(nos))) and len(nos) >= need and whole == len(nos),
+          f"{fn}: {len(nos)} rows (at least {need} rasters precede the last row of Log.txt), the first "
+          f"{len(data(b))} byte-identical to {full}; {whole} of the listed raster files H are complete")
+
+    # 記録: 始めの部分が最後まで回した計算のファイルの全体(見出しと全行)とバイト一致し、tl より前の行が全部ある
+    need = int(round(tl / dtr))
+    for fcsv, *_ in REC_FILES:
+        a, b = lines(f"result_{tag}/{fcsv}"), lines(f"result_{full}/{fcsv}")
+        check(len(data(b)) > 1 and a[:len(b)] == b and len(data(a)) >= need,
+              f"{fcsv}: {len(data(a))} rows (at least {need} precede the last row of Log.txt), the header and the "
+              f"first {len(data(b))} rows byte-identical to {full}")
+
+
 def main(tags):
     nfail = 0
 
@@ -374,6 +430,10 @@ def main(tags):
                       f"FILENUMBER.csv: with tt / dt = {tt / dt:.3g} > 2^31 - 1, the raster outputs before the "
                       f"summary are No. {', '.join(map(str, nos))} (expected {', '.join(map(str, want))}; "
                       f"the end of the output window is capped at the largest step number)")
+            continue
+        if tag in STOPPED:
+            print(f"== prmap {tag} (stopped part-way; what is left in result_{tag})")
+            check_stopped(tag, check)
             continue
         if tag in STOPS:
             when = STOP_WHEN.get(tag, "at start-up")
@@ -485,7 +545,7 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    known = list(CASES) + list(RESTARTS) + list(LONG) + list(STOPS)
+    known = list(CASES) + list(RESTARTS) + list(LONG) + list(STOPPED) + list(STOPS)
     args = sys.argv[1:] or known
     bad = [a for a in args if a not in known]
     if bad:

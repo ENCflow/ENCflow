@@ -64,6 +64,7 @@ additional duration.
 ```
   f_state_restore = 1       ! restarting-side run: continue from save/
   tt = 172800.0             ! (extend the end time if prolonging)
+  dir_result = "result2"    ! keep apart from the results of the previous interval (in the same directory, the earlier rows of the list and the records are lost)
 ```
 
 - Keep `t0` and `dt` as at save time; mismatches stop the run. Also retain
@@ -228,9 +229,15 @@ other scenario.
 `qcum` are not saved.** They are recomputed within the restored run; maxima
 also include its initial restored state. `9999` describes that run, not the
 whole computation from before the save. Post-process outputs from all intervals
-when whole-run statistics are needed. If reusing `dir_result`, retain the
-previous interval’s outputs: fixed slots such as `0000`, `9998`, and `9999`
-are replaced by the new run’s outputs.
+when whole-run statistics are needed.
+
+**Use a separate `dir_result` for each interval.** A restart with the same
+`dir_result` empties `FILENUMBER.csv`, `Log.txt` and the record CSV files
+(probes, transects and so on) at its start and writes them anew, so the rows of
+the previous interval are lost. The distributions with fixed numbers such as
+`0000`, `9998` and `9999` and `summary.csv` are replaced by those of the new run
+as well. Only the distributions whose numbers continue (such as `H0001` in
+mode 1) remain.
 
 Restore checks the format version, grid counts, real precision, and field
 count, and checks for the required private files. **These checks do not detect

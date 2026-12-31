@@ -149,6 +149,12 @@ The `working directory` in the first line is **the place where you are**.
 It is the same place as the one shown by the `pwd` you typed before.
 ENCflow writes this line first every time you run it.
 
+You cannot type the next command while the computation is running. To
+give it up part-way, hold the `Ctrl` key (the `control` key on macOS) and
+press `C`. `^C` appears, the computation stops, and you can type again.
+These are the keys of "copy" on Windows, so take care not to press them
+to copy text from the screen while a computation is running.
+
 The columns of the table mean the following.
 
 | column | meaning |

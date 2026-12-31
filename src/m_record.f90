@@ -813,6 +813,7 @@ subroutine m_record_probe(r, p, s)
       write(un, afmt, advance='no') 1000.0 * wk(iw_dm,ipb)   ! mm
     end if
     write(un, *)
+    flush(un)   ! 1 行ごとにディスクへ出す(途中で止めた計算でも、止める直前の記録まで残る。§277)
     if (wk(iw_qq,ipb) > r%probe(ipb)%qmax) then
       r%probe(ipb)%tp = s%t / 60.
       r%probe(ipb)%qmax = wk(iw_qq,ipb)
@@ -958,6 +959,7 @@ subroutine m_record_flux(r, p, s)
       write(un, afmt, advance='no') real(r%flux(ifl)%lcum)
     end if
     write(un, *)
+    flush(un)   ! 1 行ごとにディスクへ出す(§277)
     if (q > r%flux(ifl)%qmax) then
       r%flux(ifl)%tp = s%t / 60.
       r%flux(ifl)%qmax = q
