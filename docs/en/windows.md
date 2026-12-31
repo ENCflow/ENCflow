@@ -437,7 +437,7 @@ If you make your own files inside `test/` or `tutorials/`, you can no
 longer tell them from the files that were there from the start. `work/`
 is the place for you: updating ENCflow does not change it. You practise
 how to make your first case in
-[tutorial 4: new_case](../../tutorials/new_case/en/README.md), after wave
+[tutorial 3: new_case](../../tutorials/new_case/en/README.md), after wave
 and chichibu.
 
 When you ask an AI agent for a computation, **give the place** too: "make

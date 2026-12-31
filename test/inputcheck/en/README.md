@@ -191,6 +191,6 @@ The screen output of each run is kept in `logs/`.
 - [Input and output formats — Rules for text tables](../../../docs/en/users_guide/io.md#rules-for-text-tables)
 - [User's Guide — How to read a parameter file](../../../docs/en/users_guide.md#how-to-read-a-parameter-file) and
   [Running a computation](../../../docs/en/users_guide.md#running-a-computation)
-- [Tutorial 4: make your own case](../../../tutorials/new_case/en/README.md) (making a table by hand and correcting mistakes)
+- [Tutorial 3: make your own case](../../../tutorials/new_case/en/README.md) (making a table by hand and correcting mistakes)
 - [test/prmap](../../prmap/en/README.md) (rainfall maps are used at the right times)
 - The record of the design is in [developer.md §274](../../../docs/developer/274.md) (in Japanese)

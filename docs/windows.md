@@ -428,7 +428,7 @@ STOP 1
 `test/` や `tutorials/` の中に自分のファイルを作ると、もとからあるものと
 区別が付かなくなります。`work/` は、ENCflow を更新しても変わらない、
 あなたのための場所です。最初のケースの作り方は、wave と chichibu を
-終えた後に、[チュートリアル 4: new_case](../tutorials/new_case/README.md)で
+終えた後に、[チュートリアル 3: new_case](../tutorials/new_case/README.md)で
 練習します。
 
 AI エージェントに計算を頼むときも、「`~/ENCflow/work/mycase` に作って」と

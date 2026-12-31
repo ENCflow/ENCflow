@@ -324,7 +324,7 @@ ls                                # encflow と、自分で作った param.txt �
   Segmentation fault で止まることがあります —
   [7章](#7-トラブルシューティング))。
 
-自分のケースを作る手順は、[チュートリアル 4: new_case](../tutorials/new_case/README.md)が
+自分のケースを作る手順は、[チュートリアル 3: new_case](../tutorials/new_case/README.md)が
 順を追って説明します。パラメータファイルの書き方は[チュートリアル](../tutorials/wave/README.md)
 と[ユーザーガイド](users_guide.md)へ。
 

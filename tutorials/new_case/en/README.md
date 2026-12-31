@@ -2,7 +2,7 @@
 
 [日本語](../README.md)
 
-# Tutorial 4: new_case -- making your own case
+# Tutorial 3: new_case -- making your own case
 
 In [wave](../../wave/en/README.md) and [chichibu](../../chichibu/en/README.md) you ran parameter files that were
 prepared for you, in places that were prepared for you. Here **you make the place of your own computation yourself,
@@ -707,6 +707,8 @@ From here, the following will help.
 
 - Finding the features and the examples to use from the phenomenon --
   [use-case guide](../../../docs/en/users_guide/usecases.md)
+- Running computations from Python and coupling ENCflow with other models (only if you need it) --
+  [tutorial 4: bmi](../../bmi/en/README.md)
 - Looking up the meaning of a setting and the basis of its default -- [users guide](../../../docs/en/users_guide.md)
 - Reading how the results differ with the settings in the Chichibu catchment --
   [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V 字形の谷の標高を作り、data_valley/z_valley.txt に書く(チュートリアル 4: new_case の Step 3)。
+"""V 字形の谷の標高を作り、data_valley/z_valley.txt に書く(チュートリアル 3: new_case の Step 3)。
 
 使い方(ケースのディレクトリで):
     python3 make_valley.py

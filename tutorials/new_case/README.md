@@ -1,4 +1,4 @@
-# チュートリアル 4: new_case — 自分のケースを作る
+# チュートリアル 3: new_case — 自分のケースを作る
 
 [wave](../wave/README.md) と [chichibu](../chichibu/README.md) では、用意された場所で、用意された
 パラメータファイルを動かしました。ここでは、**自分の計算の場所を自分で作り、設定と地形を自分の手で
@@ -680,6 +680,7 @@ AI エージェントに任せるときも、手順は同じです。**場所を
 ここから先は、次のものが参考になります。
 
 - 現象から、使う機能と例題を探す — [用途集](../../docs/users_guide/usecases.md)
+- Python から計算を動かす、ほかのモデルとつなぐ(必要な方だけ) — [チュートリアル 4: bmi](../bmi/README.md)
 - 設定の意味と、既定値の根拠を調べる — [ユーザーガイド](../../docs/users_guide.md)
 - 秩父の流域で、設定による結果の違いを読み解く — [examples/chichibu_flood](../../examples/chichibu_flood/README.md)
 

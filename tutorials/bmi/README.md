@@ -1,4 +1,4 @@
-# チュートリアル 3: bmi — Python から ENCflow を操る
+# チュートリアル 4: bmi — Python から ENCflow を操る
 
 ENCflow を **Python のプログラムの中から**起動し、好きなところで止めて
 水深を取り出し、雨を外から与える — その操作口が

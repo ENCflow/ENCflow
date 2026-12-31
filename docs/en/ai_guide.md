@@ -210,7 +210,7 @@ instruction to the agent also stays short at every stage:
 
 Go through these steps -- copy, change one thing and compare, replace the
 terrain and check -- once with your own hands too, in
-[tutorial 4: new_case](../../tutorials/new_case/en/README.md). You will
+[tutorial 3: new_case](../../tutorials/new_case/en/README.md). You will
 then notice when the agent skips a check on the way.
 
 ## Rules the agent must follow (important)

@@ -179,6 +179,6 @@ python3 Fig.py    # 図を描き直す(numpy・matplotlib を使う)
 - [入出力の形式 — テキストの表の決まり](../../docs/users_guide/io.md#テキストの表の決まり)
 - [ユーザーガイド — パラメータファイルの読み方](../../docs/users_guide.md#パラメータファイルの読み方)・
   [実行の流れ](../../docs/users_guide.md#実行の流れ)
-- [チュートリアル 4: 自分のケースを作る](../../tutorials/new_case/README.md)(表を手で作り、間違いを直す練習)
+- [チュートリアル 3: 自分のケースを作る](../../tutorials/new_case/README.md)(表を手で作り、間違いを直す練習)
 - [test/prmap](../prmap/README.md)(降水の分布を、正しい時刻に使うこと)
 - 設計の記録は [developer.md §274](../../docs/developer/274.md)

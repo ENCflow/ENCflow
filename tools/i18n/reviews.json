@@ -40,11 +40,11 @@
     {
       "source": "docs/ai_guide.md",
       "target": "docs/en/ai_guide.md",
-      "source_sha256": "70af7e9adbe3be28ec505604fec767b078435bbd828dfbfd154f234bec56c162",
-      "target_sha256": "a0a14a4266856f9e2c94e12c05200fa5e991fb816a07ea1a570c05db0a9dc5d1",
+      "source_sha256": "ab7c495921ed25e4d847fb07262916cbd172ac86c67e8d480f295983e94c1412",
+      "target_sha256": "4c54b2db292a8991dca4abe5038d8401e8699680067bfda60ac190a1b801df7e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/colab_quickstart.ipynb",
@@ -95,8 +95,8 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "f99f78ba8c017fc63ef70272813670fca64c12b93dfd02d537f48687ac3e47df",
-      "target_sha256": "243fb7ed5c9fe1e1a6ccf37b900dab312cee94bed3c66462ebaefdbd8ccdc7c6",
+      "source_sha256": "554a90e754a11d97060bc749ec92446483239a33a238a8b33ae69202bb7b0671",
+      "target_sha256": "8912641c8dd1bc92c730e2c6a91696215edcac511d6d2dfac8745881b4803d81",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -140,11 +140,11 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "7c37f1e097bf818426398aea108c487232e543631a7c76ddf8cdb9970dfcb99d",
-      "target_sha256": "d3aa27aad03e496ab22525adac48ce2b810bd10567d79178cace8612f5d7fd61",
+      "source_sha256": "b04819c9017e059742cbb3582deff3189885c3bd097dfdf985f38bb1b2290740",
+      "target_sha256": "25a18400330a66c9e1a5638d928f26d0cb0599c510eb6870ff61a7b1f9a86980",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide.md",
@@ -833,8 +833,8 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "f11b8b431c17d06889c8e886a88861f743da6831c38f555951494da1bcad12da",
-      "target_sha256": "cbcc8d6ef024d73fc346361bc3018c9384d8e2cd6a3722cc9ae29e79c0802095",
+      "source_sha256": "f674c36124f9b3874a4a4cc044749d572aa0e132eed08c82ab7d0498b1070466",
+      "target_sha256": "a75548cf625da0c6e79fcb9332473b68d21a405edc4fb90fc2c291cf1d032b96",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -10310,8 +10310,8 @@
     {
       "source": "test/inputcheck/README.md",
       "target": "test/inputcheck/en/README.md",
-      "source_sha256": "e863a9c00265e4cab068c1b064e6dd497016c1d3969d5ec4bd95e81522cbbda0",
-      "target_sha256": "9e7cb2c6e0d69baf141d7282af49e53113bde16550a01793a5f63a91d437d0ab",
+      "source_sha256": "83f6db515b1c0e8e8e134af60b8fa25cb3e84a9b6d559bfaeb24f93a3df2f22a",
+      "target_sha256": "ef5a5f4a31c97dac1b83fff24a48a5cec7ca9c7ba5eebf29447c991774d1fb8f",
       "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -13379,17 +13379,17 @@
     {
       "source": "tutorials/README.md",
       "target": "tutorials/en/README.md",
-      "source_sha256": "3598beb12cf22f64f0fbf4025b575f8073415cc5ddb48f047f4f16ea6dd805fe",
-      "target_sha256": "000398b69a6b09151085c42b8b5bf8e55fd246c94ab1603a15e1d65b19eb93f4",
+      "source_sha256": "8cc0bf7c99ab98acde7645c03ff49582f06d93345c7c6ed997310833560872c3",
+      "target_sha256": "d0a24a61445209cfcff12b2fc878ee666e47cf10ee32c85ac6da45f2afe88947",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "tutorials/bmi/README.md",
       "target": "tutorials/bmi/en/README.md",
-      "source_sha256": "0dd14ec4a0f114cf81a92fe43a55330d7bfe5f2e6895c97549209f0b748f85d3",
-      "target_sha256": "cb0788eb6b7ae751126324563459304e93ab8de352e19ea8579414fd1a64cc5d",
+      "source_sha256": "a3ef59c8f1844821cb43ca428fa78708de0b0ed418db267793909b95260574dd",
+      "target_sha256": "3c51cf336171fd1eb4e0e559f24daf91512285511130a15e7d59930a7eeac24b",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -13424,8 +13424,8 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "7aa96b09c5b08c1937e83063604d6b71225f0599123a7ab90931a44b2981ef14",
-      "target_sha256": "bfb9961a0120ef0685cad9c2beb8748a189a7edd76320e92648ebbf3c988d471",
+      "source_sha256": "43b882ce3829a753740980a6aa0d93281452ba8c227514a7672325144a16ef4c",
+      "target_sha256": "2107a33e7f44e158ab9db1ab57b8a062b1a40b4d8dbe27fd2a3e50bc12a7a580",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
@@ -13640,9 +13640,9 @@
     {
       "source": "tutorials/new_case/README.md",
       "target": "tutorials/new_case/en/README.md",
-      "source_sha256": "13b388564ba7b1313d42987c2402a012e881cecf2e22022b52573ac3d41c425e",
-      "target_sha256": "48c87c0ec77522c05d12e8b2b3f81f861944fc4f506ea541444bd02f9be44a82",
-      "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text in order in a fresh clone)",
+      "source_sha256": "bc24da4ea36846b60269a74ef5725b09ecc00a74880b9f74b0114243b272c559",
+      "target_sha256": "554c84afe5458025a64b8f8843ce6e3222e01ae895219a89927ae0d24470eb4a",
+      "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },
