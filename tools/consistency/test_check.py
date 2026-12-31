@@ -2629,10 +2629,42 @@ class NmlfileTest(unittest.TestCase):
         self.assertEqual(self.errors("src/m_a.f90", quoted), ([], ["info: 0 source file(s) read a settings file"]))
         self.assertEqual(self.errors("test/a/a.f90", NML_READER.replace("  use m_nmlfile, only : nmlfile_open\n", ""))[0], [])
 
+    def test_read_without_iomsg_is_reported(self):
+        errors, _ = self.errors("src/list_a.f90", NML_READER.replace(", iomsg=iom", ""))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertTrue(errors[0].startswith("src/list_a.f90:7: reads the namelist list_a without iomsg"), errors)
+
+    def table(self, rows, reader=NML_READER.replace("(un, fn,", "(un, p%fn_a,")):
+        """表の行と、読む所を 1 つ(list_a を fn_a のファイルから)持つリポジトリの報告"""
+        root = Path(tempfile.mkdtemp())
+        write(root, "src/m_nmlfile.f90", "module m_nmlfile\n" + "".join(f"  {r}, &\n" for r in rows) + "end module\n")
+        write(root, "src/m_sysparam.f90", "namelist /list_sysparam/ dt, &   ! fn_z\n    fn_a, fn_b\n")
+        write(root, "src/list_a.f90", reader)
+        return check.check_nmlfile(root)
+
+    def test_table_of_the_groups(self):
+        old = 't_group("list_boundary", "fn_b")'                       # 前の版の名前は、読む所がなくてよい
+        good = 't_group("list_a", "fn_a")'
+        self.assertEqual(self.table([good, old]),
+                         ([], ["info: 1 source file(s) read a settings file", "info: 2 group name(s) in the table of src/m_nmlfile.f90"]))
+        for rows, want in (([old], "src/list_a.f90:7: reads the namelist list_a, but the table"),
+                           ([good, 't_group("list_b", "fn_b")'], "src/m_nmlfile.f90:3: nothing reads the group list_b"),
+                           (['t_group("list_a", "fn_b")'], 'src/m_nmlfile.f90:2: list_a has "fn_b", but src/list_a.f90:7 reads it'),
+                           (['t_group("list_a", "")'], 'src/m_nmlfile.f90:2: list_a has "", but src/list_a.f90:7 reads it'),
+                           ([good, 't_group("list_boundary", "fn_z")'], "src/m_nmlfile.f90:3: fn_z is not a variable of")):
+            errors, _ = self.table(rows)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertTrue(errors[0].startswith(want), errors)
+
+    def test_group_read_from_a_file_that_is_not_named_by_a_fn_variable(self):
+        errors, _ = self.table(['t_group("list_a", "")'], NML_READER)      # utils の設定ファイルなど
+        self.assertEqual(errors, [])
+
     def test_real_repository_is_clean(self):
         errors, notes = check.check_nmlfile(Path(__file__).resolve().parents[2])
         self.assertEqual(errors, [])
         self.assertGreater(int(re.search(r"\d+", notes[0]).group()), 40)
+        self.assertGreater(int(re.search(r"\d+", notes[1]).group()), 50)
 
 
 if __name__ == "__main__":
