@@ -257,8 +257,8 @@
     {
       "source": "docs/users_guide/coastal_waves.md",
       "target": "docs/en/users_guide/coastal_waves.md",
-      "source_sha256": "cc824736bd4e58bc9aaa22b990e3db7142911f90e4e406544a3af3c9865f9cf0",
-      "target_sha256": "c04294115e7ef122b9dd8a617a944f84ba7afa33e3c36d6adaeeecaff7a9f188",
+      "source_sha256": "08e1d0568adb0afd2e7e6f68f1095cbb2de7b11cbd6643b545718586c9c57679",
+      "target_sha256": "57d797b65d60a2cbf9c7ac69bd347c2e8f891b5b273e97c96384933cfb6e2f70",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"

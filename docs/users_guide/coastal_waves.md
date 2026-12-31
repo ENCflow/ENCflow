@@ -689,6 +689,7 @@ ENCflow は、[8 節](#methods)の 1 番目と 3 番目を、同じマス目の�
 
 初めて動かすなら、短く終わるものから始めます。[test/wfshoal](../../test/wfshoal/README.md)(浅い所で高くなる波)は 20 秒、[tsunami_town](../../examples/tsunami_town/README.md)(津波が町へ
 流れ込む)は 4 スレッドで 20 秒、[coastal_compound_flood](../../examples/coastal_compound_flood/README.md) は 4 スレッドで 1 ケース 2 分ほどです。
+自分の海岸や河口を計算するときは、いちばん近い例題を自分の場所へ写し、1 つずつ変えていきます([チュートリアル 3](../../tutorials/new_case/README.md#秩父以外のケースから始める))。
 
 ### この計算に残る限界
 

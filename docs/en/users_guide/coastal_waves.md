@@ -825,6 +825,8 @@ lines are the highest levels and the dashed lines the levels just before the tsu
 If this is your first run, start with those that finish quickly. [test/wfshoal](../../../test/wfshoal/en/README.md) (waves that grow in
 shallow water) takes 20 seconds, [tsunami_town](../../../examples/tsunami_town/en/README.md) (a tsunami flowing into a town) 20 seconds with
 4 threads, and [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) about 2 minutes per case with 4 threads.
+To compute a coast or a river mouth of your own, copy the nearest example to a place of your own and change one thing at a time
+([Tutorial 3](../../../tutorials/new_case/en/README.md#starting-from-a-case-other-than-chichibu)).
 
 ### Limits that remain in this computation
 
