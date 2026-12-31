@@ -44,7 +44,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Time-step design policy](users_guide/timestep_policy.md) — why mainly explicit with a fixed step, relation to variable steps and sub-cycling, solving the equations accurately vs reproducing the phenomenon (intermediate to advanced)
   </details>
 - [Coordinate systems](users_guide/coordinates.md) — absolute vs. local coordinates, EPSG, geographic (lat-lon) grids
-- [Input and output formats](users_guide/io.md) — output locations and file names, text / bil / GeoTIFF, output file organization, a run stopped part-way, screen display columns
+- [Input and output formats](users_guide/io.md) — output locations and file names, text / bil / GeoTIFF, output file organization, ending a run early, screen display columns
 - [Writing user routines](users_guide/user_routines.md) — giving topography and initial conditions in code (procedure, index contract, pitfalls)
 - [Suspend and restart](users_guide/restart.md) — state files, time continuation, use as initial conditions
 - [Nesting (multi-level grids)](users_guide/nest.md) (fn_nest, &list_nest) — child grids solved inside a parent grid in the same run (multi-level, two-way, Flather radiation, non-hydrostatic band) <details><summary>Explanations (1)</summary>
@@ -375,10 +375,14 @@ distribution files (`H0001.txt` etc.), the computation log `Log.txt`,
 and a copy of the parameters used. The file naming scheme and formats
 are collected in the [input and output chapter](users_guide/io.md).
 
-To give up a run part-way, press `Ctrl+C` (hold the `Ctrl` key and press
-`C`). The distributions and the records up to that moment remain, but the
-distributions of the maxima (`H9999.txt` etc.) do not, because they are
-written only at the end of a run
+To end a run early and use the results up to that moment, type
+`touch result/stop.txt` in another terminal. The run ends within about a
+second, after writing the distributions of the maxima (`H9999.txt` etc.).
+The command also appears on the screen at the start of the run
+([Ending a run early](users_guide/io.md#ending-a-run-early)).
+`Ctrl+C` (hold the `Ctrl` key and press `C`) stops a run as well, but then
+only the distributions and the records up to that moment remain, not the
+distributions of the maxima
 ([When a run is stopped part-way](users_guide/io.md#when-a-run-is-stopped-part-way)).
 
 When a computation stops midway, ENCflow identifies the cause and

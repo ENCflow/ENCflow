@@ -694,9 +694,10 @@ prepare and the settings it goes with.
   step half as long, so the computation takes about eight times as long.
 - **You need not wait for the end of a long run to check it.** While the run is in progress, open another terminal and move
   to the same place, and you can plot the results up to that moment. When you notice a mistake, hold the `Ctrl` key and
-  press `C` to stop the run, correct the mistake and start again. The distributions and the records of the probes and
-  transects up to just before the stop remain in `result/`, but the distributions of the maxima (`H9999.txt`) do not
-  ([When a run is stopped part-way](../../../docs/en/users_guide/io.md#when-a-run-is-stopped-part-way)).
+  press `C` to stop the run, correct the mistake and start again. If the results look right but you cannot wait for the
+  end, type `touch result/stop.txt` in the other terminal. The run ends within about a second, after writing the
+  distributions of the maxima up to that moment (`H9999.txt`). With `Ctrl` + `C` the distributions of the maxima are lost
+  ([Ending a run early](../../../docs/en/users_guide/io.md#ending-a-run-early)).
 - **Agreeing with a hand calculation and agreeing with the real river are two different things.** Until you compare with
   the observed discharge of a real flood or with the height of flood marks, even results that look plausible cannot be
   relied on. In the Chichibu catchment, changing only the way the height of the river bed is given changes the peak

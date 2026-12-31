@@ -837,11 +837,14 @@ Allow for this when reading wave heights along a bank.
 
 - **Restrictions**: the correction cannot be combined with debris flow (`f_debris`), nor with the two-way exchange of
   paddy storage (`f_pd_exchange = 1`) or resolved paddy plots (`fn_pd_plot`) (the run stops at start-up).
-- **Restart**: the private state of the correction is not saved at a restart. The default configuration keeps no state
-  between steps and is not affected; with the following four, the first step after restoring differs from an
-  uninterrupted run: the bottom-acceleration term (`f_nh_bottom = 1`; the acceleration is taken as 0), breaking
-  criterion 1 (no history), the advective terms (`f_nh_advection = 1`; no extrapolation with the previous step) and the
-  breaking eddy viscosity (`nh_break_visc > 0`; no $`\nu_b`$) ([Restart](restart.md)).
+- **Restart**: the private state of the correction is not saved at a restart. With the following four, the first step
+  after restoring differs from an uninterrupted run: the bottom-acceleration term (`f_nh_bottom = 1`; the acceleration is
+  taken as 0), breaking criterion 1 (no history), the advective terms (`f_nh_advection = 1`; no extrapolation with the
+  previous step) and the breaking eddy viscosity (`nh_break_visc > 0`; no $`\nu_b`$)
+  ([Restart](restart.md#agreement-with-an-uninterrupted-run)). The other configurations keep no state between steps.
+  However, when the width of the margin along forced boundaries is automatic (`nh_bc_margin = 0`, the default), it is set
+  again from the largest depth at the time of the restart. If the width changes, the run differs from an uninterrupted run
+  from then on, so when agreement is required, write the width shown on the screen of the first run into `nh_bc_margin`.
 - **Nesting**: with `nest_nh = 1` (the default) the band of a child grid receives the parent's $`\phi`$ as Dirichlet
   values, and with `nest_nh = 0` it is hydrostatic ($`\phi = 0`$) ([Nesting](nest.md); the parent–child identity test
   is the nh configuration of [test/nest_identity](../../../test/nest_identity/en/README.md), and

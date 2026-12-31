@@ -81,6 +81,30 @@ additional duration.
   absolute step number, so after restart the tide is updated at the same
   steps as in an uninterrupted run and the round trip is bitwise identical.
 
+### Continuing a run that was ended early
+
+A run that was [ended early with the signal file](io.md#ending-a-run-early) can be continued if it was started with
+`f_state_save = 1`. Change only the following two lines of the settings file and start again. Leave `tt` as it is.
+
+```
+  f_state_restore = 1       ! continue from the state at the early end
+  dir_result = "result2"    ! keep it apart from the results of the first part
+```
+
+The run goes on from the step after the early end to the original end time `tt`. The continued run can be ended early and
+continued again in the same way (change `dir_result` each time).
+
+The distributions of the maxima (`H9999` etc.) are kept for each part separately. For the maximum of the whole, take the
+larger value in each cell. For text distributions the following command does this (an example that makes `H9999_all.txt` from
+the `H9999.txt` of `result/` and `result2/`; type it on one line).
+
+```bash
+paste result/H9999.txt result2/H9999.txt | awk '{n = NF/2; for (i = 1; i <= n; i++) printf "%s%s", ($i > $(i+n) ? $i : $(i+n)), (i < n ? " " : "\n")}' > H9999_all.txt
+```
+
+For GeoTIFF and bil distributions, the raster calculator of a GIS does the same. For the times of the maxima (`Ht9999` etc.),
+use the value of the part that has the larger maximum. The maxima in `summary.csv` are those of each part as well.
+
 ### Agreement with an uninterrupted run
 
 Mode 1 is designed for bitwise agreement with an uninterrupted run when using
@@ -112,6 +136,22 @@ claim about statistics, entire logs, or every combination of features.
   runs without $`\nu_b`$, and the run does not agree with an uninterrupted run
   if any cell carried the eddy viscosity at the saved time
   ([nonhydrostatic](nonhydrostatic.md) §6).
+- With `nh_bc_margin = 0` (the default), the width of the hydrostatic margin
+  along forced boundaries in nonhydrostatic runs is set from the largest depth
+  at the start of the run. A restart sets it again from the largest depth of the
+  saved state, so if the width changes, the run no longer agrees with an
+  uninterrupted run (in one verification case it changed from 8 to 9 cells, and
+  the depth differed by up to 0.15 mm after 5 steps). When agreement is
+  required, write the width shown on the screen of the first run
+  (`forced-boundary cells kept hydrostatic … margin 8 cells`) into
+  `nh_bc_margin` and use it in both runs ([nonhydrostatic](nonhydrostatic.md) §4).
+- The longshore transport by waves (`f_wave_longshore = 1`, the default of
+  landform change with `fn_wave`) does not save the exposure to the waves (how
+  far the offshore waves reach). After a restart the exposure starts from 0 and
+  spreads to the shore again by one cell per landform update. The transport is
+  too small until then, so the bed differs from an uninterrupted run (by up to
+  3 cm at the end of the run in one verification case; [landform
+  change](geomorph.md)).
 - The crest of levees, the elevation to which a breach lowers the crest and the
   datum of the depth of the section shape are built again at the start of a
   restart from the input (`fn_z` and the settings of the levee and the
@@ -229,7 +269,8 @@ other scenario.
 `qcum` are not saved.** They are recomputed within the restored run; maxima
 also include its initial restored state. `9999` describes that run, not the
 whole computation from before the save. Post-process outputs from all intervals
-when whole-run statistics are needed.
+when whole-run statistics are needed
+([how to combine the maxima](#continuing-a-run-that-was-ended-early)).
 
 **Use a separate `dir_result` for each interval.** A restart with the same
 `dir_result` empties `FILENUMBER.csv`, `Log.txt` and the record CSV files
@@ -254,6 +295,7 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 
 ## Tests and examples
 
+- [test/stopfile](../../../test/stopfile/en/README.md): a run that was ended early with the signal file and then continued agrees with an uninterrupted run, and the maximum depth and speed are the larger of the two parts (serial and MPI).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `restart` configuration saves and resumes parent/child grids, checking identity after restart and log agreement with an uninterrupted run.
 - [test/driftwood](../../../test/driftwood/en/README.md) and [test/bldgdebris](../../../test/bldgdebris/en/README.md): byte comparison of saved states from a split run (`param_rt1.txt` → `param_rt2.txt`) and an uninterrupted run, including module-private state.
 - [test/drifters](../../../test/drifters/en/README.md): for the probabilities of where drifting objects go, runs saved and restarted while ships are aground and while they are reaching a zone are compared byte for byte with the saved state of the straight runs. A configuration that saves a warm-up of the flow alone and adds the drifting objects at the start of the next run (`param_fork.txt`) is included.

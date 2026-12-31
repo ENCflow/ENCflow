@@ -325,6 +325,28 @@ style (queue names, time limits, loading modules and so on), so follow the centr
 scheduler the idea is the same: keep the ranks on a node × the cores per rank at or below the cores of the node,
 and set `OMP_NUM_THREADS` to the cores per rank.
 
+### Ending a run before the time limit
+
+Jobs on a shared computer have a time limit. A run that is stopped at the limit leaves neither the distributions of the
+maxima nor a state from which it can be continued. If the [signal file](io.md#ending-a-run-early) is placed before the limit,
+the run ends early and both are kept. In the following example the limit is 24 hours and the signal is placed 23 hours and
+30 minutes (84,600 seconds) after the start.
+
+```bash
+( sleep 84600; touch result/stop.txt ) &      # place the signal 30 minutes before the limit
+timer=$!
+srun --cpus-per-task=$SLURM_CPUS_PER_TASK ./encflow_mpi param.txt
+status=$?
+kill $timer 2>/dev/null                       # no signal if the run ended first
+exit $status
+```
+
+With `f_state_save = 1` in the settings file, the next job can
+[continue the run](restart.md#continuing-a-run-that-was-ended-early). Use the `dir_result` of the settings file in place of
+`result`. The 30 minutes are a rough allowance for one step of the computation and for writing the last output and the
+state. The script was checked in the shell of one computer with `mpirun` in place of `srun`. It has not been checked under a
+job scheduler.
+
 ### The test scripts Run_MPI.sh
 
 Before calling mpirun, the test scripts `./Run_MPI.sh N` read the shared settings `test/Scripts/mpi_env.sh`, which

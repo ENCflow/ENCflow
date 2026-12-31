@@ -305,6 +305,26 @@ srun --cpus-per-task=$SLURM_CPUS_PER_TASK ./encflow_mpi param.txt
 ランク数 × ランクあたりのコア数をノードのコア数以下にし、`OMP_NUM_THREADS` をランクあたりのコア数にする
 という考え方は同じです。
 
+### 制限時間の前に切り上げる
+
+共同利用の計算機のジョブには、計算時間の上限があります。上限に達して止められた計算には、最大値の分布も、続きを計算するための
+状態も残りません。上限より前に[合図のファイル](io.md#計算を途中で切り上げる)を置くようにしておくと、計算は切り上がって、
+どちらも残ります。次は、上限が 24 時間のジョブで、始めてから 23 時間 30 分(84,600 秒)に合図を置く例です。
+
+```bash
+( sleep 84600; touch result/stop.txt ) &      # 上限の 30 分前に合図を置く
+timer=$!
+srun --cpus-per-task=$SLURM_CPUS_PER_TASK ./encflow_mpi param.txt
+status=$?
+kill $timer 2>/dev/null                       # 計算が先に終わったら、合図は置かない
+exit $status
+```
+
+設定ファイルで `f_state_save = 1` にしておくと、次のジョブで
+[続きを計算](restart.md#切り上げた計算の続きを計算する)できます。`result` は、設定ファイルの `dir_result` に合わせます。30 分は、
+1 ステップの計算と、終わりの出力・状態の保存にかかる時間に、余裕を足した目安です。この書きかたは、`srun` を `mpirun` に替えて、
+1 台の計算機のシェルで確かめました。ジョブスケジューラの上では確かめていません。
+
 ### テストの Run_MPI.sh
 
 テストの `./Run_MPI.sh N` は、mpirun の前に共通の設定 `test/Scripts/mpi_env.sh` を読み、スレッド数とコアへの固定を
