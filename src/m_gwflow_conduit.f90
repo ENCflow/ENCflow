@@ -86,6 +86,7 @@ module m_gwflow_conduit
   use m_fileio, only : fileio_read_matrix
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_halo_cell, &
                          par_gather_to, par_scatter_cell, par_sum_rows
   use m_util, only : param_default
@@ -187,8 +188,7 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts, soil1)
   gwc_nsubmax = 100                         ! サブサイクル数の上限(§46.5 (4))
 
   call par_info("reading list_gwflow_conduit in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_conduit: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_conduit")
   read(un, nml=list_gwflow_conduit, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_conduit: cannot read namelist")
   close(un)

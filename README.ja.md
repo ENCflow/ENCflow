@@ -244,7 +244,7 @@ OS は Linux / macOS / WSL を想定しています。詳細は
 ## 使い方を学ぶ
 
 1. [インストール](docs/install.md) — make install 一発です
-2. [チュートリアル](docs/tutorial.md) — 最小例から実地形の流域計算まで
+2. [チュートリアル](docs/tutorial.md) — 最小例から実地形の流域計算、自分のケースの作り方まで
 3. [ユーザーガイド](docs/users_guide.md) — 全設定項目のリファレンス
 4. [examples/](examples/) — 設定ファイルのサンプル集
 5. [test/](test/) — 検証済みの例題。回帰テストを兼ねています

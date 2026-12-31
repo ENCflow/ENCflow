@@ -1,0 +1,71 @@
+!======================================================================
+! examples/estuary_compound — ケース ts_all: 満潮と洪水の日に、津波が川を上る
+!   param.txt と同じ浜と川を、上流へ 6 km まで延ばす。海面を 1 m 高く(満潮)、川に洪水(400 m³/s)を流して 60 分おき、
+!   沖の端の水位を、10 分かけて 2 m 上げて戻す(津波の 1 つの山)。
+!   満潮・洪水を外したケースの param_ts*.txt は、make_init.py が、このファイルの行を差し替えて書く。README を参照
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 配置格子
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 7200                 ! 120 分。津波は 60 分から
+  dt_disp = 600
+  dt_file = 600
+  dt_recrd = 1              ! 計測点の記録の間隔 (s)。最大の水位は、この記録の 1 分間の平均から読む(README)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_record = '-'
+  dir_data = 'data'
+  dir_result = 'result_ts_all'
+  f_check_cfl = 1
+  f_output_mode = 2
+  f_out_e = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+&list_geoinfo
+  nx = 680                  ! 東西 6,800 m(沖 800 m、陸と川 6,000 m)
+  ny = 80
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_river_dx10.txt' ! 岸は、津波があふれない高さ(8 m)にしてある
+  f_rntype = 0
+  rn0 = 0.025
+/
+&list_initial
+  f_htype = 3               ! 水位の分布を与えて始める
+  fn_hinit = 'e_ts_all_dx10.txt'            ! 始めの水面。洪水のあるケースの川の水面は、1 次元の式で求めた形
+/
+&list_bound_stage
+  fn_stage_cell(1) = 'cells_sea_dx10.txt'
+  fn_stage_val(1) = 'level_ts_all.txt'      ! 沖の水位「時刻 (分) 水位 (m)」
+/
+&list_bound_inflow
+  fn_inflow_cell(1) = 'cells_river_dx10.txt'
+  inflow_val(:,1,1) =  0,   0.0             ! 洪水: 時刻 (分)、流量 (m³/s)
+  inflow_val(:,2,1) = 10, 400.0
+/
+&list_enc
+  f_diffusion_term = 2
+  p_diffusion_nu = 0.05
+/
+&list_record
+  pbxytype = 1
+  pbxy(:,1)  =  805.0, 405.0 ! 河口
+  pbxy(:,2)  = 1305.0, 405.0 ! 河口から 500 m 上流(以下、500 m ごとに 5.5 km まで)
+  pbxy(:,3)  = 1805.0, 405.0
+  pbxy(:,4)  = 2305.0, 405.0
+  pbxy(:,5)  = 2805.0, 405.0
+  pbxy(:,6)  = 3305.0, 405.0
+  pbxy(:,7)  = 3805.0, 405.0
+  pbxy(:,8)  = 4305.0, 405.0
+  pbxy(:,9)  = 4805.0, 405.0
+  pbxy(:,10) = 5305.0, 405.0
+  pbxy(:,11) = 5805.0, 405.0
+  pbxy(:,12) = 6305.0, 405.0
+  flxytype = 1              ! 河口から 250 m 上流で、川を横切る測線(海へ向かう流量が正)
+  flxy(:,1) = 1055.0, 480.0, 1055.0, 320.0
+/

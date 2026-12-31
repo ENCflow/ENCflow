@@ -59,6 +59,8 @@ results are bitwise identical to before.
 An elementary account of where the hydrostatic assumption breaks down is
 in the primer, under
 [Limits of the hydrostatic approximation](shallow_water.md#hydrostatic).
+The difference between deep-water, intermediate and long waves is explained
+in the [primer on waves and currents on the coast](coastal_waves.md#deep-shallow).
 
 ### Numerical versus physical dispersion
 

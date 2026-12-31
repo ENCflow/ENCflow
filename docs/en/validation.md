@@ -79,7 +79,7 @@ An overview of what has been compared.
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water, salt wedge in a river mouth | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour, through a forest and up a narrow valley, a dune eroded by a tsunami in a large flume, run-up of a tsunami on an island (field) |
-| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
+| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, level at a river mouth during a flood with a storm surge, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees, probability of ships adrift, lag, collisions and mooring lines of boxes and ships moved one by one | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami, models of a ship moored in the back-and-forth flow of a tsunami and of ships adrift in a bay |
@@ -389,7 +389,8 @@ Examples that have nothing to compare with yet.
 ## 6. Coastal waves, currents and littoral drift
 
 The transformation of waves, and the changes of level and longshore currents they cause, agree with theory or independent computations
-within a few per cent. For rip currents in an experiment the order of the trials by strength is right and the speed is 60–90 % of the
+within a few per cent. The river level during a flood with a storm surge agrees with theory too, but there is nothing to compare with
+when high waves or a tsunami are added. For rip currents in an experiment the order of the trials by strength is right and the speed is 60–90 % of the
 measured one. For the longshore current in an experiment, the computation of the whole basin, given the pumped flow, gives
 0.82–1.06 times the measured velocity in the surf zone, while the computation as an endless beach spreads the current too far
 offshore. Littoral drift agrees with an empirical relation in order of magnitude only.
@@ -405,6 +406,7 @@ offshore. Littoral drift agrees with an empirical relation in order of magnitude
 | Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.2e-7 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
 | Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 6e-7 (turbulence at the bed 9.3e-6) | [test/wfsed](../../test/wfsed/en/README.md) |
 | Sand transport in the swash zone | Formulas of Larson et al. (2004) and others | 4.9e-15 (within 2.6e-7 for a shoreline at 45° to the grid) | [test/wfswash](../../test/wfswash/en/README.md) |
+| River level upstream of the mouth during a flood with a storm surge | One-dimensional equation of gradually varied flow | Within 0.02 m. The results with high waves or a tsunami added have nothing to compare with | [estuary_compound](../../examples/estuary_compound/en/README.md) |
 | Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.80 times. Reversing the direction of the sand transport gives the exact mirror image | [test/wave_shore](../../test/wave_shore/en/README.md) |
 
 ### Compared with experiments and field observations
@@ -667,7 +669,7 @@ Examples that have nothing to compare with yet.
 ## 12. Nesting, external coupling, and input and output
 
 For nested grids, coupling with external programs (BMI) and file input and output, the checks are that the same computation gives the same
-result and that values are passed on unchanged.
+result, that values are passed on unchanged and that mistakes in the input stop the run.
 
 ### Compared with analytical solutions and theory
 
@@ -692,6 +694,7 @@ Cases that only check conservation or a property.
 - [test/bmi_dam](../../test/bmi_dam/en/README.md) — Dam releases given from outside equal those given as a time series
 - [test/river_flowline](../../test/river_flowline/en/README.md) — The pre-processing that moves a channel mask onto the flow lines of the elevation rebuilds the same masks
 - [test/recordxy](../../test/recordxy/en/README.md) — Coordinates in the headers of the records equal those of the cell centres
+- [test/inputcheck](../../test/inputcheck/en/README.md) — Mistakes in settings files and tables are found and stop the run, and every correct way of writing them gives the same results
 
 ## References
 

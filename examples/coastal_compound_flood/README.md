@@ -345,6 +345,8 @@ python3 plot_results.py   # figs/*.png と数表(引数 en で英語版を en/fi
 - [docs/users_guide/tide.md](../../docs/users_guide/tide.md)・[docs/users_guide/geoinfo.md](../../docs/users_guide/geoinfo.md) — 潮位と海域マスク、防潮堤(`seawall0`)
 - [docs/users_guide/structure.md](../../docs/users_guide/structure.md) — ポンプ(管路から汲む `f_pump_src = 1`)
 - [docs/users_guide/wq.md](../../docs/users_guide/wq.md) — 管路連続体層との連携(`wq_gwc_conc`)
+- [docs/users_guide/coastal_waves.md](../../docs/users_guide/coastal_waves.md) — 入門「沿岸の波と流れ」。洪水・高潮・高波・津波の重なり
+- [examples/estuary_compound](../estuary_compound/) — 1 つの河口に、洪水・高潮・高波・津波を重ねる例題
 - [examples/sewer_hybrid](../sewer_hybrid/) — 幹線と枝管網を 1 つの管路連続体層で表す模式実験。
   [test/coastal_drain](../../test/coastal_drain/) — 海域吐口と管路から汲む機場の検証
 - 設計の記録は developer.md §125

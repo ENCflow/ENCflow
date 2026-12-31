@@ -352,6 +352,12 @@ inflow volume is not preserved in that cell's budget.
   and collect still more (1.3 m per hour in a trial calculation of the outlet of a river). At a downstream end through
   which sand should leave, use the long-wave radiation of an [edge boundary](#edge-boundaries-list_bound_edge)
   (`f_bc_* = 2`, with the outside water level in `bc_eta_*`; [primer](river_sediment.md#encflow)).
+- To give the **sea level at the offshore end** (a storm surge, a high tide or a tsunami), make the end column of a solved
+  sea the stage cells. When to use this and when the sea mask is described in the
+  [primer on waves and currents on the coast](coastal_waves.md#encflow), and settings that overlap a flood, a storm surge,
+  high waves and a tsunami at a river mouth are in the example
+  [estuary_compound](../../../examples/estuary_compound/en/README.md). A column of stage cells reflects the long waves that
+  travel out to sea.
 - **Stage cells cannot be placed on sea-mask (fn_sw) cells** (the same
   holds for internal sources and inflow segments; the run is stopped at
   initialisation with an error). The level of a sea cell is forced by the

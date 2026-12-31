@@ -32,6 +32,7 @@ module m_gwflow_frost
   use m_meteo, only : t_meteo, meteo_temp_set, meteo_temp_cell
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, &
                          par_gather_to, par_scatter_cell
   use m_util, only : param_default
@@ -82,8 +83,7 @@ subroutine gwflow_frost_init(fro, p, g, s)
   fro_fi0 = 0.0
 
   call par_info("reading list_gwflow_frost in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_frost: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_frost")
   read(un, nml=list_gwflow_frost, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_frost: cannot read namelist " &
                               // "(f_gwfrost=1 requires &list_gwflow_frost)")

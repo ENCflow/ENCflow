@@ -78,7 +78,8 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Initial conditions](users_guide/initial.md) (&list_initial) — depth, water level, depression filling, using a warmed-up field
 - [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) — edge boundaries (free outflow, radiation, lateral Neumann, periodic), sources, prescribed stages, reach inflow
 - [Tide and sea surface](users_guide/tide.md) (&list_tide) — how the tide level is given, inundation by storm surge and rising tide, drainage at low tide
-- [Coastal wave field](users_guide/wavefield.md) (&list_wavefield) — shoaling, refraction, breaking and sheltering of offshore waves (phase-averaged), wave-driven flow and sediment transport, swash-zone transport, change of waves by currents <details><summary>Explanations (1)</summary>
+- [Coastal wave field](users_guide/wavefield.md) (&list_wavefield) — shoaling, refraction, breaking and sheltering of offshore waves (phase-averaged), wave-driven flow and sediment transport, swash-zone transport, change of waves by currents <details><summary>Explanations (2)</summary>
+  - [Waves and currents on the coast](users_guide/coastal_waves.md) — deep-water waves, long waves and those in between, currents made by breaking waves, tides, storm surges and tsunamis, river mouths, why overlapping hazards do not simply add up (primer)
   - [Coastal wave field explained](users_guide/wavefield_models.md) — wave action balance and the two-link upwind decomposition, refraction, breaking and friction, radiation stress and roller, change of waves by currents, sediment and the swash zone, the parts original to ENCflow
   </details>
 - [Internal hydraulic structures](users_guide/structure.md) (&list_struct_pump/culvert/diversion/dam) — pumps, culverts, diversions, dams and lakes, several floors such as underground malls, rivers crossing at different levels <details><summary>Explanations (1)</summary>
@@ -252,6 +253,15 @@ A parameter file is a text file in Fortran **namelist format**.
   with an error**. When a parameter has been renamed in a version
   update, the same mechanism detects it and the error message points
   you to the new name.
+- **Check the spelling of the group names and the closing `/`**. A group
+  whose name is misspelt is treated as if it had not been written (with
+  gfortran, so is the last group of a file when its closing `/` is
+  missing). For most groups the run then stops with the error
+  `failed to read namelist` or `cannot read namelist`, but groups that may
+  be left out (`&list_bound_*` for boundary conditions, `&list_struct_*` for
+  internal hydraulic structures and `&list_channel_breach` for levee
+  breaches) are **ignored without any message**.
+- The last group is read even if the file does not end with a line break.
 - Error messages and runtime output are in English (we prioritize the
   ability of users worldwide to search and ask about them; Japanese
   explanations are the documentation's job).
@@ -303,7 +313,23 @@ You run ENCflow by giving it a single parameter file. To set up the
 executable, just place a link to `bin/encflow` (or a copy of it) in
 the directory where you want to compute -- it works anywhere
 ([installation guide Sec. 3.4](install.md#34-run-your-computations-anywhere)).
-The screen shows the configuration loading progress, followed by
+
+The first line on the screen is **where you are** (the directory in which
+you started the program).
+
+```text
+main: working directory: /home/taro/ENCflow/work/valley
+reading list_sysparam in param.txt
+```
+
+The name of the parameter file, and the places of the input data and the
+results written in it (`dir_data`, `dir_result` and so on), are relative
+to this directory unless they begin with `/`. When a run stops with
+`cannot open …`, look at this line first and check that you are where you
+think you are. The path may contain your user name, so take care when you
+show your screen to others (the line is not written to the log `Log.txt`).
+
+Next come the configuration loading progress and
 monitoring columns such as time, conserved quantity S, Runge-Kutta
 application rate, and Courant number (how to read the columns:
 [tutorial Step 1](../../tutorials/wave/en/README.md#running);
@@ -358,6 +384,7 @@ choose the features together with an explanation of how the phenomena work.
 | [Run-up of storm surges and tsunamis](users_guide/usecases.md#uc-surge-runup) | [Tide and sea surface](users_guide/tide.md) |
 | [Fault tsunamis and coastal uplift and subsidence](users_guide/usecases.md#uc-fault-tsunami) | [Prescribed bed motion](users_guide/bedmotion.md) + [Boundary conditions](users_guide/boundary.md) |
 | [Coastal wave height and direction](users_guide/usecases.md#uc-waves) | [Coastal wave field](users_guide/wavefield.md) |
+| [River mouths where a flood, a storm surge and high waves overlap](users_guide/usecases.md#uc-estuary-compound) | [Boundary conditions](users_guide/boundary.md) + [Coastal wave field](users_guide/wavefield.md) |
 | [Sea-water intrusion into aquifers and its retreat](users_guide/usecases.md#uc-intrusion) | [Fresh and salt water layers](users_guide/salt.md) + [Groundwater](users_guide/gwflow.md) |
 | [Pollutant runoff, first flush](users_guide/usecases.md#uc-first-flush) | [Water quality](users_guide/wq.md) |
 | [Rain-induced landslides → debris flows → inundation](users_guide/usecases.md#uc-landslide-debris) | [Sediment and landform change](users_guide/geomorph.md) + [Groundwater](users_guide/gwflow.md) |

@@ -4,6 +4,7 @@ module list_meteo
   ! 既定値決定など)は m_meteo の init が行う(developer.md §12, §29)
   ! ==========================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -80,8 +81,7 @@ subroutine list_meteo_read(p, list)
   prec_zref = list%prec_zref
 
   call par_info("reading list_meteo in "//trim(p%fn_meteo))
-  open(newunit=un, file=trim(p%fn_meteo), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_meteo: cannot open "//trim(p%fn_meteo)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_meteo, "list_meteo")
   read(un, nml=list_meteo, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_meteo: cannot read namelist: "//trim(iom))
   close(un)

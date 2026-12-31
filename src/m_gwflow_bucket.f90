@@ -29,6 +29,7 @@ module m_gwflow_bucket
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state, sect_cell, sect_dvh, wfr_of, gw_room_h
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp
   use m_util, only : param_default
   implicit none
@@ -69,8 +70,7 @@ subroutine gwflow_bucket_init(gwb, p, g, s)
   gw_capacity = 0.0
 
   call par_info("reading list_gwflow_bucket in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_bucket: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_bucket")
   read(un, nml=list_gwflow_bucket, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_bucket: cannot read namelist")
   close(un)

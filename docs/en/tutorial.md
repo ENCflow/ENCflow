@@ -27,9 +27,13 @@ first read sections 2 and 4 of [Using ENCflow on Windows](windows.md)
 |---|---|---|
 | 1 | [wave -- waves spreading over still water](../../tutorials/wave/en/README.md) | First run and reading the output / structure of the parameter file / time step and accuracy, the adaptive Runge-Kutta method / boundary conditions / the nature of walls on the ENC grid |
 | 2 | [chichibu -- rain falling on a real-terrain catchment](../../tutorials/chichibu/en/README.md) | Real terrain data (DEM, masks) and depression removal / GeoTIFF input and output / channel mask and roughness / recording (probes, transects) / rainfall interception, subsurface infiltration and the water balance / boundary conditions at the catchment outlet / 3D visualization (animation) with ParaView |
-| 3 | [bmi -- driving ENCflow from Python](../../tutorials/bmi/en/README.md) | Introduction to BMI (CSDMS Basic Model Interface). Setting up Python (uv and others) / start and finish / advancing time / reading the state and array orientation / plotting with Matplotlib and live display / supplying rain from outside (set) / overriding the roughness coefficient |
+| 3 | [new_case -- making your own case](../../tutorials/new_case/en/README.md) | Making your own place (work/) / copying a similar case and running it as it is / changing one setting and comparing with the previous results / the settings to replace when you replace the terrain / checking with a map and by hand / what to prepare when you compute real land / reading the errors |
+| 4 | [bmi -- driving ENCflow from Python](../../tutorials/bmi/en/README.md) | Introduction to BMI (CSDMS Basic Model Interface). Setting up Python (uv and others) / start and finish / advancing time / reading the state and array orientation / plotting with Matplotlib and live display / supplying rain from outside (set) / overriding the roughness coefficient |
 
-**We ask everyone to try 1 and 2.** **3 (bmi) is unnecessary for most
+**We ask everyone to try 1 and 2.** **When you are ready to start your own
+computation, go on to 3 (new_case).** Starting from a copy of a tutorial,
+you practise the procedure up to changing the settings, replacing the
+terrain and checking the results. **4 (bmi) is unnecessary for most
 people**: read it only if you want to couple ENCflow with other models or
 programs, or to read and write state variables and parameters from outside
 while the computation is running (it uses Python, but it starts from setting
@@ -79,7 +83,9 @@ or if you do not know which feature to use, read
 (also a primer: the phenomena from the mountains to the sea and how to choose
 the features; it leads on to five primers, one per family of phenomena).
 
-To assemble your own case, the "just try it (minimal input)" sections
+To assemble your own case, follow the procedure of
+[tutorials/new_case](../../tutorials/new_case/en/README.md) and begin by copying
+a similar case. For how to write the settings, the "just try it (minimal input)" sections
 of [Geographic information](users_guide/geoinfo.md),
 [Initial conditions](users_guide/initial.md),
 [Boundary conditions](users_guide/boundary.md) and
@@ -99,7 +105,7 @@ the basis of the defaults, detailed settings).
 | [Parallel execution](users_guide/parallel.md) | [Ranks, threads and core binding](users_guide/parallel_run.md) |
 | [Shallow water computation](users_guide/swflow.md) | [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) (primer), [Eight and four neighbours](users_guide/connectivity.md) (primer), [ENC grid and time integration](users_guide/encgrid.md), [Choosing the diagonal share d](users_guide/diagratio.md), [Passage-width adjustment](users_guide/passage_width.md), [Steep-slope gravity correction](users_guide/steep_slope.md), [Overflow and free overfall](users_guide/overflow.md), [Advection](users_guide/advection.md), [One-cell-wide channels and the upwind donors of the advection term](users_guide/advection_donor.md), [The cap on the edge depth toward higher ground](users_guide/dry_head_cap.md), [The lag of a flood front advancing over dry ground](users_guide/front_lag.md), [Numerical diffusion by diagonal-edge fluxes](users_guide/diagonal_diffusion.md), [Non-hydrostatic correction](users_guide/nonhydrostatic.md), [Diffusion](users_guide/diffusion.md) |
 | [Geographic information](users_guide/geoinfo.md) | [Choosing the drag of trees and forests](users_guide/vegetation.md) |
-| [Coastal wave field](users_guide/wavefield.md) | [Coastal wave field explained](users_guide/wavefield_models.md) |
+| [Coastal wave field](users_guide/wavefield.md) | [Waves and currents on the coast](users_guide/coastal_waves.md) (primer), [Coastal wave field explained](users_guide/wavefield_models.md) |
 | [Structures](users_guide/structure.md), [Boundary conditions](users_guide/boundary.md), [Channels](users_guide/channel.md) | [Hydraulic laws of structures and boundaries](users_guide/hydraulics.md) |
 | [Channels](users_guide/channel.md) | [Channels explained](users_guide/channel_models.md) |
 | [Rainfall and meteorology](users_guide/forcing.md) | [Rainfall and meteorology models](users_guide/forcing_models.md) |
@@ -140,13 +146,15 @@ The three easily confused directories are used as follows.
 
 Make your own cases in **work/**, not inside these three, so that your
 files do not get mixed with the files that were there from the start
-(`work/` is your own place, which git does not track).
+(`work/` is your own place, which git does not track). You practise how to
+make them in [tutorial 3](../../tutorials/new_case/en/README.md).
 
 ```text
 ~/ENCflow/
 ├── tutorials/          for learning
 │   ├── wave/           for tutorial 1, move here and work
-│   └── chichibu/       for tutorial 2, move here and work
+│   ├── chichibu/       for tutorial 2, move here and work
+│   └── new_case/       explains tutorial 3; you work in work/ below
 ├── examples/           sample configuration files and examples with real data
 ├── test/               regression tests for development
 │   ├── wave/           the same name as tutorials/wave, but another case

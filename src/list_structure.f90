@@ -18,6 +18,7 @@ module list_structure
   ! グループ不在は正常(その型なし。present_* が偽のまま)。
   ! 構文エラー(iostat>0)は par_stop。
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -166,12 +167,9 @@ subroutine list_structure_read(p, list)
   type(t_sysparam), intent(in) :: p
   type(t_list_structure), intent(inout) :: list
   integer :: un
-  integer :: ios
 
   call par_info("reading structure lists in "//trim(p%fn_structure))
-
-  open(newunit=un, file=trim(p%fn_structure), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_structure: cannot open file "//trim(p%fn_structure))
+  call nmlfile_open(un, p%fn_structure, "list_structure")
   call read_pump(un, list)
   call read_culvert(un, list)
   call read_diversion(un, list)

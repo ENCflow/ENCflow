@@ -9,9 +9,11 @@ and swell) on the same grid and in the same time evolution as the shallow water 
 Offshore waves (height, period, direction of travel, directional spreading) enter from
 the outer sides of the domain, and the model computes shoaling (the change of wave
 height with depth), refraction (bending towards shallower water), breaking, bottom
-friction and the shadows behind breakwaters and islands. How waves carry sand, and how to
-choose the features for it, is explained in the primer [Sediment on coasts and at river
-mouths](coastal_sediment.md).
+friction and the shadows behind breakwaters and islands. The kinds of waves, the water level and
+the currents that breaking waves make, and their overlap with floods, storm surges and tsunamis
+are explained in the primer [Waves and currents on the coast](coastal_waves.md). How waves carry
+sand, and how to choose the features for it, is explained in the primer [Sediment on coasts and
+at river mouths](coastal_sediment.md).
 
 **Contents**
 
@@ -190,7 +192,9 @@ below.
 - **To combine the change of waves by currents with the wave-driven flow**
   (`f_wf_current = 1` and `wf_flow = 2`): add a small background viscosity
   (`f_diffusion_term = 2`, `p_diffusion_nu` = 0.05 m²/s or so;
-  [grid-scale stripes offshore and background viscosity](#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)).
+  [grid-scale stripes offshore and background viscosity](#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)),
+  and shorten the update interval to about `dt_wave = 60`
+  ([interval at which the waves are solved again, and numerical swaying](#interval-at-which-the-waves-are-solved-again-and-numerical-swaying-with-wf_flow)).
 - **To combine with morphology**: use the quasi-steady mode (default) and match the update
   interval `dt_wave` to how fast the wave climate changes. To give the offshore wave series
   in morphological time, use `wf_clock = 1` (MORFAC; [sediment and morphology](geomorph.md)).
@@ -544,6 +548,25 @@ the river-mouth jet hardly change (−1%). When the run is continued until the d
 of hydraulic time), however, weak stripes (up to 0.04 m/s in velocity) appear in the quiet water beside
 it. In long runs, check that no stripes have appeared in the velocity field.
 
+### Interval at which the waves are solved again, and numerical swaying (with wf_flow)
+
+When waves and flow act on each other both ways, make the update interval `dt_wave` shorter than
+its default of 3600 s (about 60 s as a guide). In the quasi-steady mode the waves are solved with the
+flow at the time of the update, and the same force then pushes the flow until the next update. When
+the interval is long, the flow overshoots under that force, the waves change a lot at the next update,
+and waves and flow swing to and fro from one update to the next.
+
+In the example [estuary_compound](../../../examples/estuary_compound/en/README.md#checks-with-changed-settings)
+(waves against the jet of a river mouth, Δx = 10 m), with `dt_wave = 300` the water level at the mouth
+swayed with a period of 10 minutes, twice the interval, growing towards the end of the run (range
+0.09 m), and eddies that do not exist in reality lined up beside the jet. With `dt_wave = 60` the run
+settled in about 40 minutes, and the range over the last 20 minutes was 0.002 m. Although the interval
+is 1/5, the total number of iterations was only 1.2 times as large, because once the flow has settled an
+update ends after a few iterations. On a 20 m grid the swaying stayed at 0.006 m even with 300 s.
+
+Before reading values, check that the time series of the water level or the velocity shows no swaying
+with a period of twice `dt_wave`.
+
 ### Cost and convergence
 
 With a current, the dispersion relation and the decomposition of the transport are recomputed
@@ -731,7 +754,7 @@ The parameters of `&list_wavefield`.
 | `f_wavefield` | 1 | 0 disables it temporarily while keeping it written |
 | `wf_ntheta` | 40 | Number of directional bins (a multiple of 8, 8–360). Bin width 360°/N_θ (default 9°). The axis and diagonal directions lie on bin centres |
 | `wf_mode` | 2 | 1: unsteady (advanced every step in physical time) / 2: quasi-steady (the steady solution is computed every `dt_wave`) |
-| `dt_wave` | 3600 s | Update interval of the quasi-steady mode (rounded to an integer multiple of the time step `dt`) |
+| `dt_wave` | 3600 s | Update interval of the quasi-steady mode (rounded to an integer multiple of the time step `dt`). Shorten it to about 60 s when waves and flow act on each other both ways ([reason](#interval-at-which-the-waves-are-solved-again-and-numerical-swaying-with-wf_flow)) |
 | `wf_itmax` | 4 max(nx, ny) | Maximum number of quasi-steady iterations |
 | `wf_tol` | 1e-4 | Convergence criterion of the quasi-steady mode: the maximum change of wave height in one iteration / the offshore wave height (H_rms for random waves) |
 | `f_wf_init` | 1 | 1: compute the quasi-steady solution at the start / 0: start from calm (no waves) |
@@ -980,12 +1003,17 @@ The following combinations stop the run at the start.
   longshore current driven by oblique waves (Hamilton and Ebersole 2001), computed both as an endless
   beach and as the whole basin whose pumps recirculate the flow; the longshore current, wave height
   and mean water level are compared with the measurements.
+- [examples/estuary_compound](../../../examples/estuary_compound/en/README.md): a flood, a storm surge
+  and high waves overlapped at one river mouth: waves against the flow of the flood, waves entering a
+  river deepened by the surge, the rise of the water level at the mouth, and the swaying caused by the
+  interval at which the waves are solved again.
 - Format examples: [examples/List_samples/en/list_wavefield.txt](../../../examples/List_samples/en/list_wavefield.txt)
 - For test/wfshoal, wfshadow, wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the
   results with MPI np = 1, 2 and 4 are bit-identical to the serial reference. test/wfswash only
   checks agreement with MPI np = 1 (np ≤ 4). Among the examples, the whole-basin computation of
-  longshore_lab was confirmed to be byte-identical to the serial run with np = 2 and 4 (its first 60 s);
-  the MPI results of the others (delta, rip_current, rip_current_lab) are not checked.
+  longshore_lab (its first 60 s) and the computation of estuary_compound on a 20 m grid (its first
+  5 minutes) were confirmed to be byte-identical to the serial run with np = 2 and 4; the MPI results of
+  the others (delta, rip_current, rip_current_lab) are not checked.
   The details of what each case checks are in the
   [explanation](wavefield_models.md#11-verification-cases).
 

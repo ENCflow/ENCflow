@@ -6,7 +6,10 @@
 
 Gives a time series of tide level (sea surface elevation) to sea
 cells, to compute coastal flooding by storm surge or rising tide, and
-drainage toward low tide. Enable it with `fn_tide`.
+drainage toward low tide. Enable it with `fn_tide`. How tides, storm
+surges and tsunamis work, and when to use a sea that is only given a
+level or a sea that is solved, is explained in the primer
+[Waves and currents on the coast](coastal_waves.md#encflow).
 
 **Contents**
 
@@ -224,7 +227,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   abruptly, lets the level of the sea cells move with the flux in its
   intermediate stages
   ([ENC grid](encgrid.md#61-explicit-euler-and-the-adaptive-runge-kutta-scheme)
-  §6.1; [handoff 00ej](../../handoff/00ej.md)). With `f_adaptive_runge = 0`
+  §6.1; [handoff 00el](../../handoff/00el.md)). With `f_adaptive_runge = 0`
   in `&list_enc` the bias falls to 0.01 m/s or less, but when the flow
   changes abruptly (a bore, for example), compare the result with a run
   with a smaller time step. Do not read the velocities just inside the sea

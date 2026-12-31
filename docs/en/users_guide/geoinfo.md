@@ -61,7 +61,7 @@ columns west to east ([input/output](io.md), [coordinates](coordinates.md)).
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| nx, ny | -- | number of grid cells (mandatory) |
+| nx, ny | -- | number of grid cells (mandatory): the columns and rows of a text table ([rules](io.md#rules-for-text-tables)) |
 | dx, dy | -- | grid spacing (m) |
 | lx, ly | -- | domain size (m) |
 | epsg | 0 | EPSG code of the grid's coordinate system ([coordinates chapter](coordinates.md)) |

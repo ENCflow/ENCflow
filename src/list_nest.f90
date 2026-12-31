@@ -5,6 +5,7 @@
 !
 !**********************************************************************
 module list_nest
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -40,8 +41,7 @@ subroutine list_nest_read(fn, list)
   nest_nh = list%nest_nh
 
   call par_info("reading list_nest in "//trim(fn))
-  open(newunit=un, file=trim(fn), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_nest: cannot open "//trim(fn)//": "//trim(iom))
+  call nmlfile_open(un, fn, "list_nest")
   read(un, nml=list_nest, iostat=ios, iomsg=iom)
   if (ios > 0) call par_stop("list_nest: failed to read namelist: "//trim(iom))
   close(un)

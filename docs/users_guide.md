@@ -74,7 +74,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填・ウォームアップした場の利用
 - [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界(自由流出・放射・側方 Neumann・周期)・ソース・水位規定・区間流入
 - [潮位・海面](users_guide/tide.md)(&list_tide)— 潮位の与え方・高潮と上げ潮の浸水・干潮への排水
-- [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・遮蔽(位相平均)・波による流れと漂砂・遡上域の輸送・流れによる波の変化 <details><summary>解説(1 件)</summary>
+- [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・遮蔽(位相平均)・波による流れと漂砂・遡上域の輸送・流れによる波の変化 <details><summary>解説(2 件)</summary>
+  - [沿岸の波と流れ](users_guide/coastal_waves.md) — 深海波・浅海波・長波の違い・砕けた波が作る流れ・潮と高潮と津波・河口・重なりが足し算と違う理由(入門)
   - [沿岸の波浪場の解説](users_guide/wavefield_models.md) — 作用量平衡と 2 リンク分解の風上法・屈折・砕波と摩擦・放射応力とローラー・流れによる波の変化・漂砂と遡上域・独自の部分
   </details>
 - [内部水理構造物](users_guide/structure.md)(&list_struct_pump/culvert/diversion/dam)— ポンプ・カルバート・分水・ダム・湖沼・地下街などの複数の階・川の立体交差 <details><summary>解説(1 件)</summary>
@@ -239,6 +240,14 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 - **存在しない(綴りを間違えた)パラメータ名はエラーで停止します**。
   バージョン更新でパラメータが改名された場合も同じ仕組みで検出され、
   エラーメッセージが移行先を案内します。
+- **グループの名前の綴りと、終わりの `/` を確かめてください**。名前の
+  綴りを間違えたグループは、書かれていないものとして扱われます(gfortran
+  では、ファイルの最後のグループに終わりの `/` がないときも同じです)。
+  多くのグループでは、`failed to read namelist` や `cannot read namelist` の
+  エラーで停止しますが、書かなくてもよいグループ(境界条件の
+  `&list_bound_*`、内部水理構造物の `&list_struct_*`、破堤の
+  `&list_channel_breach`)は、**メッセージなしに無視されます**。
+- ファイルの最後に改行がなくても、最後のグループまで読みます。
 - エラーメッセージ・実行時表示は英語です(世界中の利用者が検索・質問
   できることを優先しています。日本語の解説はドキュメントが担います)。
 
@@ -283,9 +292,23 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 パラメータファイルを1つ与えて実行します。実行ファイルは計算したい
 ディレクトリに `bin/encflow` へのリンクを張る(またはコピーする)
 だけで、どこでも動きます
-([インストールガイド 3.4 節](install.md#34-自分の計算はどこで実行してもよい))。画面には設定の読み込み
-状況に続いて、時刻・保存量 S・ルンゲクッタ適用率・クーラン数などの
-監視列が表示されます(列の読み方は
+([インストールガイド 3.4 節](install.md#34-自分の計算はどこで実行してもよい))。
+
+画面の最初の行は、**いまいる場所**(プログラムを起動したディレクトリ)です。
+
+```text
+main: working directory: /home/taro/ENCflow/work/valley
+reading list_sysparam in param.txt
+```
+
+パラメータファイルの名前と、その中に書いた入力データ・結果の置き場所
+(`dir_data`・`dir_result` など)は、`/` で始まらないかぎり、この場所から
+たどります。`cannot open …` で止まったら、まずこの行を見て、思った場所に
+いるかを確かめてください。場所にはユーザー名が入ることがあるので、画面を
+人に見せるときは気を付けてください(ログ `Log.txt` には書きません)。
+
+続いて、設定の読み込み状況と、時刻・保存量 S・ルンゲクッタ適用率・
+クーラン数などの監視列が表示されます(列の読み方は
 [チュートリアル Step 1](../tutorials/wave/README.md#実行)、
 列の選択は f_disp_\* — [入出力の章](users_guide/io.md) 参照)。
 
@@ -333,6 +356,7 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 | [高潮・津波の遡上](users_guide/usecases.md#uc-surge-runup) | [潮位・海面](users_guide/tide.md) |
 | [断層による津波と沿岸の隆起・沈降](users_guide/usecases.md#uc-fault-tsunami) | [規定底面運動](users_guide/bedmotion.md)+[境界条件](users_guide/boundary.md) |
 | [海岸の波高・波向の分布](users_guide/usecases.md#uc-waves) | [沿岸の波浪場](users_guide/wavefield.md) |
+| [洪水・高潮・高波が重なる河口](users_guide/usecases.md#uc-estuary-compound) | [境界条件](users_guide/boundary.md)+[沿岸の波浪場](users_guide/wavefield.md) |
 | [帯水層への海水浸入・後退](users_guide/usecases.md#uc-intrusion) | [淡塩2層](users_guide/salt.md)+[地下水](users_guide/gwflow.md) |
 | [汚濁負荷の流出・ファーストフラッシュ](users_guide/usecases.md#uc-first-flush) | [水質](users_guide/wq.md) |
 | [降雨による斜面崩壊 → 土石流 → 氾濫](users_guide/usecases.md#uc-landslide-debris) | [土砂・地形変化](users_guide/geomorph.md)+[地下水](users_guide/gwflow.md) |

@@ -104,6 +104,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [tsunami_deposit/](tsunami_deposit/) | 津波が砂浜と海底の砂・泥を低地に積もらせる断面で、海岸堤防と海岸林が堆積の量と範囲をどう減らすかを見る | 掃流砂 f_fluvial + 浮遊砂 f_suspend、砂粒の粗度 sed_rn、沈降の係数 f_suspbeta、海岸堤防 fn_seaside・fn_seawall、樹木・樹林の抵抗 fn_vegdrag1、水質の物質で表す泥(沈降 wq_vs・洗い出し wq_wash_kf)、初期水位の分布 fn_hinit、長波放射 f_bc_w |
 | [tsunami_treeloss/](tsunami_treeloss/) | 津波で海岸林の林床が掘れて木が倒れ、流される過程を計算し、波の高さと林床の状態で残る木がどう変わるかを見る | 木の流出と倒伏 fn_vegloss(根の強さ vl_mcrit・根の深さ fn_vl_droot)、幹の後流の乱れ fn_vegturb、樹木・樹林の抵抗 fn_vegdrag1、掃流砂 f_fluvial + 浮遊砂 f_suspend、流木 fn_driftwood、長波の放射条件と基準水位 f_bc_w = 2・bc_eta_w |
 | [tsunami_mangrove/](tsunami_mangrove/) | マングローブの模型林が津波を弱める水理実験(Tomiczek ら 2020)で、林の背後の水深と建物の力を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1〜3・fn_vegtop1〜3(根と幹の 3 層)、領域マスク(建物の模型)、水位規定セル &list_bound_stage、自由流出 f_bc_e、プローブ |
+| [estuary_compound/](estuary_compound/) | 1 つの河口で洪水・高潮・高波・津波を重ね、水位と波が、1 つずつの足し算とどう違うかを見る | 浅水流(解く海 f_htype、水位規定セル &list_bound_stage、区間流入 &list_bound_inflow)、沿岸の波浪場 fn_wavefield(波の外力 wf_flow、流れによる波の変化 f_wf_current、砕波による水平混合 wf_break_visc)、初期水位の分布 fn_hinit |
 | [rip_current/](rip_current/) | 沿岸砂州の溝と波状の汀線の湾入部に立つ離岸流を、波と流れの片方向・双方向の結合で比べる | 沿岸の波浪場 fn_wavefield(波の外力 wf_flow、流れによる波の変化 f_wf_current、砕波による水平混合 wf_break_visc、反射の辺 wf_bc_side)、背景粘性 f_diffusion_term |
 | [rip_current_lab/](rip_current_lab/) | 溝のある沿岸砂州の水槽実験(Haller ら 2002)を計算し、離岸流の速さと波高・平均水位を計測と比べる | 沿岸の波浪場 fn_wavefield(規則波 wf_wavetype、波の外力 wf_flow、流れによる波の変化 f_wf_current、反射の辺 wf_bc_side)、背景粘性 f_diffusion_term |
 | [longshore_lab/](longshore_lab/) | 斜めの波が起こす沿岸流の水槽実験(Hamilton・Ebersole 2001)を計算し、流速・波高・水位を計測と比べる | 沿岸の波浪場 fn_wavefield(波の外力 wf_flow、砕波による水平混合 wf_break_visc、方向ビン wf_ntheta、側方 Neumann の辺 wf_bc_side)、水槽のポンプの循環(区間流入 &list_bound_inflow と負の内部ソース &list_bound_source) |
@@ -164,6 +165,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波の段波 → 平らな面に並んだ箱が浮いて流される → 奥の砕石の手前で止まる → 引き波で沖へ戻る(水槽実験の計測との比較。計算の瓦礫は水と同じ速さで動くので、岸へ向かう間は箱より早く着き、戻る間の速さは合う。BMI で箱を 1 個ずつ動かすと、岸へ向かう動きが合う): [tsunami_debris/](tsunami_debris/)。
 - 津波の引き波 → 係留された船が桟橋から離れ、綱が張る → 押し波で桟橋へ戻る(模型実験の計測との比較。綱が破断荷重を超えるかどうかはほぼ合い、張力は小さく出る。弱い綱なら切れて流される): [moored_ship/](moored_ship/)。
 - 津波 → 湾を出入りする流れ → 係留されていない船の漂流 → 沖への流出・浅い所への座礁(模型実験の計測との比較。船が座礁する浅い条件では行き先の傾向が合い、座礁しない深い条件では沖へ出る船が大きく不足する): [drifting_ships/](drifting_ships/)。
+- 洪水と高潮 → 川の水面の傾きが緩み、水位は足し算より低くなる → 高潮で深くなった浜と河口へ高い波が入る → 砕波が河口の水位を上げる(洪水と満潮で深くなった川では、津波が弱まらずに奥まで上り、こちらは足し算より高くなる): [estuary_compound/](estuary_compound/)。
 - 波の砕波 → 岸沿いの平均水位の上がり方の違い → 溝・湾入部へ集まる沿岸方向の流れ → 離岸流 → 流れに逆らう波の高まりと砕波が離岸流を押し戻す(波と流れの結合の選び方で離岸流の速さが大きく違う。水槽実験の計測との比較): [rip_current/](rip_current/)、[rip_current_lab/](rip_current_lab/)。
 - 斜めに寄せる波の砕波 → 岸に沿う力 → 沿岸流 → 底面の摩擦との釣り合い(大型水槽の実験の計測との比較。どこまでも続く海浜として計算すると沖へ広がりすぎ、水槽の両端とポンプごと計算すると計測に近づく): [longshore_lab/](longshore_lab/)。
 - ダムの決壊 → 峡谷を抜ける急な出水 → 平野への広がり → 川に沿って下るうちに小さくなる洪水(現地の到達時刻・水位・浸水範囲の記録との比較): [teton_dam/](teton_dam/)。

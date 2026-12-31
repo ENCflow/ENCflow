@@ -408,6 +408,8 @@ details of the main text were not checked).
 - [docs/en/users_guide/tide.md](../../../docs/en/users_guide/tide.md), [docs/en/users_guide/geoinfo.md](../../../docs/en/users_guide/geoinfo.md) — tide and sea mask, seawall (`seawall0`)
 - [docs/en/users_guide/structure.md](../../../docs/en/users_guide/structure.md) — pumps (drawing from the conduits, `f_pump_src = 1`)
 - [docs/en/users_guide/wq.md](../../../docs/en/users_guide/wq.md) — coupling with the conduit continuum layer (`wq_gwc_conc`)
+- [docs/en/users_guide/coastal_waves.md](../../../docs/en/users_guide/coastal_waves.md) — the primer "Waves and currents on the coast": how floods, storm surges, high waves and tsunamis combine
+- [examples/estuary_compound](../../estuary_compound/en/README.md) — an example that overlaps a flood, a storm surge, high waves and a tsunami at one river mouth
 - [examples/sewer_hybrid](../../sewer_hybrid/en/README.md) — a schematic run with a trunk and a branch network in one conduit continuum layer.
   [test/coastal_drain](../../../test/coastal_drain/en/README.md) — verification of the sea outfall and the pumping station drawing from the conduits
 - The design record is developer.md §125 (in Japanese)

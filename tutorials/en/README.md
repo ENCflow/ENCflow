@@ -13,13 +13,18 @@ for prerequisites.
 |---|---|---|
 | 1 | [wave](../wave/en/README.md) | First run, parameter files, time step and boundary conditions |
 | 2 | [chichibu](../chichibu/en/README.md) | Real terrain data, rainfall runoff, recording, water balance and visualization |
-| 3 | [bmi](../bmi/en/README.md) | Driving ENCflow from Python (BMI): start, advance time, read the state, live plotting, supplying rain and roughness from outside |
+| 3 | [new_case](../new_case/en/README.md) | Making your own case: make a place and copy, change one setting and compare, replace the terrain and check by hand |
+| 4 | [bmi](../bmi/en/README.md) | Driving ENCflow from Python (BMI): start, advance time, read the state, live plotting, supplying rain and roughness from outside |
 
 **We ask everyone to try 1 (wave) and 2 (chichibu).** These two cover
 how ENCflow is used from end to end: preparing the input, running, and
 reading the results.
 
-**3 (bmi) is unnecessary for most people.** Ordinary use (write a parameter
+**When you are ready to start your own computation, go on to 3 (new_case).**
+Starting from a copy of a tutorial, you practise the procedure for making
+your own case.
+
+**4 (bmi) is unnecessary for most people.** Ordinary use (write a parameter
 file, run, read the result files) does not involve the BMI. Read it only if
 you want to couple ENCflow with other models or programs, or to read and
 write state variables and parameters from outside while the computation is
@@ -35,7 +40,8 @@ with `pwd` and what is there with `ls`.
 ├── tutorials/          the tutorials (this page)
 │   ├── wave/           for 1, move here and work
 │   ├── chichibu/       for 2, move here and work
-│   └── bmi/            for 3, move here and work
+│   ├── new_case/       explains 3; you work in work/ below
+│   └── bmi/            for 4, move here and work
 ├── test/               regression tests (with cases of the same names, wave and chichibu)
 ├── examples/           examples by phenomenon
 └── work/               where you make your own cases (not there at first; make it with mkdir)

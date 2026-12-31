@@ -556,7 +556,7 @@ move, so only the recomputed edges feel a force from a level difference that
 does not exist, and the velocity in the column next to these cells can become
 uneven (a defect; for the symptoms and how to avoid them see the
 [tide chapter](tide.md#constraints-and-notes), for the proposed correction
-[handoff 00ej](../../handoff/00ej.md)).
+[handoff 00el](../../handoff/00el.md)).
 
 ### 6.2 First-order accuracy in time (waves on a current)
 

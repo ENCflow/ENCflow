@@ -4,6 +4,7 @@ module list_swi
   ! 共通契約)。タンクモデルの定数は全国一律の原式固定(namelist に
   ! しない — developer.md §19.8・§49)
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -37,8 +38,7 @@ subroutine list_swi_read(p, list)
   swi0 = list%swi0
 
   call par_info("reading list_swi in " // trim(p%fn_swi))
-  open(newunit=un, file=trim(p%fn_swi), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_swi: cannot open " // trim(p%fn_swi))
+  call nmlfile_open(un, p%fn_swi, "list_swi")
   read(un, nml=list_swi, iostat=ios)
   if (ios /= 0) call par_stop("list_swi: cannot read namelist")
   close(un)

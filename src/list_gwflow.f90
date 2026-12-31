@@ -4,6 +4,7 @@ module list_gwflow
   ! 各モデル固有の設定グループ(&list_gwflow_bucket 等)は、選択された
   ! モデルの init が同じファイルから自分で読む(このモジュールは関知しない)
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -72,8 +73,7 @@ subroutine list_gwflow_read(p, list)
   gw_sat0 = list%gw_sat0
 
   call par_info("reading list_gwflow in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow")
   read(un, nml=list_gwflow, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow: cannot read namelist")
   close(un)
