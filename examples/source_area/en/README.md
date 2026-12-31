@@ -86,6 +86,13 @@ computational method and more.
   that downslope drainage through preferential pathways is fast. The soil of the column is that
   of another experimental site, so this is a rough comparison
   ([Relation to vertical unsaturated infiltration (VZ)](#relation-to-vertical-unsaturated-infiltration-vz)).
+- **With no downslope delay at all, vertical unsaturated infiltration alone gives almost the same
+  runoff at the outlet**: when all the slopes of the catchment are solved with VZ runoff, with the
+  same soil depth of 0.5 m and with the soil values left as measured in soil tests, the hydrograph
+  coincides with the process run with a fit of 0.99. The lateral conductivity of the process run,
+  36000 mm/h, is 180 times the infiltration capacity of its soil (200 mm/h). The same runoff can
+  be explained by entirely different contents. The two separate when the rain is made three times
+  as heavy ([Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment)).
 - **The storage function method, which treats the catchment as a single tank, matches the lag
   but not the rise**: a tank with the same storage as the process run (storage S and runoff q
   related by S = K·q^0.6) has a lag of 5.3 hours (5.1 hours in the process run) and fits of
@@ -125,6 +132,7 @@ computational method and more.
 - [Supplement: equivalent roughness and the soil conductivity](#supplement-equivalent-roughness-and-the-soil-conductivity)
 - [Supplement 2: what the lateral saturated conductivity of a single layer is equivalent to](#supplement-2-what-the-lateral-saturated-conductivity-of-a-single-layer-is-equivalent-to)
 - [Supplement 3: how can pre-event water (old water) be explained?](#supplement-3-how-can-pre-event-water-old-water-be-explained)
+- [Supplement 4: applying VZ runoff to the catchment](#supplement-4-applying-vz-runoff-to-the-catchment)
 - [What this model does not represent (differences from the real phenomenon)](#what-this-model-does-not-represent-differences-from-the-real-phenomenon)
 - [Notes](#notes)
 - [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
@@ -311,6 +319,7 @@ cells of the extracted catchment. (c) Rainfall.
 | Sweep (25 cases) | `param_sweep_<case>.txt` (made by `sweep.py` from the three above) | No infiltration with slope roughness 0.6, 1, 2, 3, 5, 10, 30; no infiltration as a diffusion wave with roughness 0.3, 3, 10; vertical infiltration only with roughness 3; the process run with slope roughness 1, as a diffusion wave, with lateral conductivity 3600, 10000 and 100000 mm/h, with soil depth 1 m, with layer 2 (a layer of small specific yield below a soil with lateral conductivity 3600 mm/h), with that layer 2 made 20 m instead of 5 m thick and made 20 m thick with the specific yield lowered from 0.02 to 0.005, and as a single layer with 1/10 the lateral saturated conductivity and effective porosity and 10 times the soil depth; the process run and no infiltration (roughness 0.3, 1, 3) with the rain raised to 30 mm/h (rainfall in `param_rain30.txt`, dt = 2 s) |
 | Soil column of VZ runoff (2 cases) | `param_vz.txt`, `param_vz_r30.txt` | The terrain of the catchment is not used; the same rain (10 mm/h and 30 mm/h) is put on a single reference column of VZ runoff. The soil is the trial default of VZ runoff (the soil of Tatsunokuchi-yama of Tani (2023)). For the comparison in the [supplement](#relation-to-vertical-unsaturated-infiltration-vz) |
 | Tanks of the storage function method (2 cases) | `param_sfm.txt`, `param_sfm_r30.txt` | The terrain of the catchment is not used; the same rain (10 mm/h and 30 mm/h) is put on four tanks of the storage function method. K, P and the lag time are determined from the "relation between storage and runoff" of the process run and of the VZ soil column and from the split of the lag. For the comparison in the [supplement](#relation-to-the-storage-function-method) |
+| VZ runoff applied to the catchment (4 cases) | `param_vzbasin_<case>.txt` (made by `vzbasin.py` from `param.txt`) | All the slopes are zones of VZ runoff, and the water leaving the base of the soil is moved without delay to the channel cell at the end of its flow path. Soil depths of 0.5 m and 0.35 m, with rain of 10 mm/h and 30 mm/h. [Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment) |
 
 ## How to run
 
@@ -321,6 +330,7 @@ make run                  # the three basic cases, one after another
 make sweep                # the 25 sweep cases, one after another
 make vz                   # the 2 soil-column cases of VZ runoff (for the supplement; about 1 minute)
 make sfm                  # the 2 tank cases of the storage function method (for the supplement; a few seconds)
+make vzbasin              # the 4 cases of VZ runoff applied to the catchment (Supplement 4)
 python3 plot_results.py   # figs/*.png and tables (argument en writes English figures to en/figs/)
 ```
 
@@ -339,7 +349,10 @@ made from the cases that are. The figures and tables of the VZ soil column and o
 the storage function method appear after `make vz` and `make sfm` (they do not use the
 catchment inputs, so they can be run before the other cases; the conversion to a roughness
 uses the no-infiltration results of the sweep, and the comparison with the tanks uses the
-results of the process run and of the VZ soil column).
+results of the process run and of the VZ soil column). The four cases of VZ runoff applied to the
+catchment take about 15–40 minutes each with 1 thread and four cases side by side
+(`make -j 4 vzbasin OMP_NUM_THREADS=1`). Their figure and table also use the process run with a
+rain of 30 mm/h (`process_r30` of the sweep).
 
 ## Results
 
@@ -1040,8 +1053,8 @@ conductivity of this example, and the "no downslope delay" of VZ runoff assign t
 the water inside the slope to different places, but they have in common that the response
 travels fast in the downslope direction. VZ runoff in ENCflow cannot be combined with
 groundwater (`fn_gwflow`), so no run combines vertical unsaturated infiltration with the
-lateral flow in the soil. Nor is VZ runoff applied to this catchment to compare the
-hydrographs at the outlet.
+lateral flow in the soil. Runs that apply VZ runoff to this catchment and compare the
+hydrographs at the outlet are in [Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment).
 
 ### Relation to the storage function method
 
@@ -1321,7 +1334,7 @@ calibrated value or make the ratio to a measurable value a separate parameter.
 | Calibration of a dual-permeability model (Hopp et al. 2020) | When a three-dimensional dual-permeability model was calibrated at the catchment scale, the saturated conductivity of the macropore domain became close to that of the matrix, and the model did not outperform a single-domain model |
 
 This table relies on abstracts, model documentation and search excerpts; the full texts were
-not checked.
+not checked (only for the application of RRI were the values checked in the full text).
 
 - **The values of this example are within the range used in practice**: the 36000–
   100000 mm/h (0.01–0.03 m/s) of this example is an order of magnitude below the values of
@@ -1585,6 +1598,124 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   (`fn_gwflow`), so vertical unsaturated infiltration and the lateral flow of layer 2 cannot be
   linked in one computation.
 
+## Supplement 4: applying VZ runoff to the catchment
+
+[Relation to vertical unsaturated infiltration (VZ)](#relation-to-vertical-unsaturated-infiltration-vz)
+compared the drainage of a single soil column with the output of the slopes in the process run.
+This section solves all the slopes of the catchment with VZ runoff and compares the runoff at the
+outlet (`make vzbasin`). The process run produces the whole slope delay with lateral flow in the
+soil. VZ runoff produces the whole of it with vertical unsaturated infiltration and takes the
+downslope transfer as having no delay. Two runs that produce the delay in opposite ways are thus
+compared on the same terrain, with the same rain and the same channels.
+
+### Settings of VZ runoff
+
+- **Destination**: the flow path is followed down from each slope cell, and the first channel cell
+  it reaches is the destination of the water of that cell. The water of the 13,150 slope cells
+  enters 678 channel cells.
+- **Zones**: the destination channel cells are grouped 90 at a time, starting from the downstream
+  end, into 8 zones (one zone can hand its water to at most 99 cells). Within a zone, the water
+  leaving the base of the soil is shared among the channel cells in proportion to the number of
+  slope cells that drain to each of them.
+- **Soil column**: all the zones share one column, because the soil and the rain are the same
+  everywhere. The soil values are the trial default of VZ runoff (the soil of Tatsunokuchi-yama of
+  Tani (2023); saturated conductivity 180 mm/h) and are not fitted to this catchment.
+- **Soil depth**: 0.5 m, the same as in the process run, and a thinner 0.35 m. Both are uniform
+  over the catchment.
+- **Channels**: the same as in the process run. Rain falling on a channel cell becomes channel
+  water at once.
+
+Groundwater (`fn_gwflow`) is not used, so neither a lateral conductivity nor an effective porosity
+appears.
+
+### Runoff at the outlet
+
+![VZ runoff applied to the catchment, and the runoff of the process run](figs/vz_basin.svg)
+
+Runoff at the outlet in the second storm. Black is the process run, the red-purple lines are VZ
+runoff (from the lighter: soil depths of 0.35 m and 0.5 m), and grey is the rain.
+
+| Rain (mm/h) | Run | Time runoff exceeds 1 mm/h (h) | Time it reaches nine tenths of the rain (h) | Peak (mm/h) | Runoff in 48 hours (mm) | Lag from the rain to the outlet (h) | Fit |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 10 | process run | 3.8 / 2.8 | 5.3 / 5.3 | 9.99 / 9.99 | 114.9 / 119.9 | 5.4 / 5.1 | — |
+| 10 | VZ runoff, soil depth 0.35 m | 2.8 / 2.8 | 3.7 / 3.8 | 9.95 / 9.95 | 119.3 / 119.5 | 4.4 / 4.4 | 0.89 / 0.95 |
+| 10 | VZ runoff, soil depth 0.5 m | 3.7 / 3.7 | 4.7 / 4.7 | 9.95 / 9.95 | 118.4 / 119.5 | 5.6 / 5.5 | 0.99 / 0.99 |
+| 30 | process run | 2.0 / 1.5 | 3.3 / 3.3 | 29.99 / 29.99 | 355.0 / 359.8 | 3.1 / 3.0 | — |
+| 30 | VZ runoff, soil depth 0.35 m | 1.3 / 1.3 | 1.8 / 1.8 | 29.81 / 29.81 | 358.0 / 357.9 | 2.0 / 2.0 | 0.89 / 0.92 |
+| 30 | VZ runoff, soil depth 0.5 m | 1.7 / 1.5 | 2.2 / 2.2 | 29.81 / 29.81 | 357.1 / 357.9 | 2.5 / 2.5 | 0.94 / 0.96 |
+
+Values are first storm / second storm, and times are from the start of the rain. The "lag" is the
+difference of the centroids of the rain and of the runoff at the outlet over the 48 hours of one
+storm. The fit is against the process run with the same rain.
+
+- **With no downslope delay at all, the runoff at the outlet is almost the same**: with a rain of
+  10 mm/h, VZ runoff with a soil depth of 0.5 m coincides with the process run with a fit of 0.99.
+  The lateral conductivity of the process run, 36000 mm/h, was chosen so that the speed of the
+  storm runoff comes close to the empirical flood concentration time; on the VZ side no value was
+  fitted. The two coincide because their delays happen to be of similar length for this rain, which
+  is no evidence for which of the two contents is right.
+- **It changes with the soil depth**: with 0.35 m the runoff comes about 1 hour earlier and the fit
+  falls to 0.89 and 0.95. Without knowing the soil depth one cannot even say whether it agrees.
+- **VZ runoff differs little between dry and wet soil**: the process run rises 1 hour earlier in
+  the second storm, because water of the first storm is still in the valleys and the rain falling
+  there comes out at once. The soil of VZ runoff returns, 36 hours after the rain, to a wetness
+  close to that before the first storm, so the two rises are the same.
+- **They separate under heavy rain**: with 30 mm/h of rain, the lag from the rain to the outlet shrinks from
+  5.4 to 3.1 hours in the process run and from 5.6 to 2.5 hours in the VZ runoff with a soil depth of
+  0.5 m. It shrinks more in the VZ runoff, which reaches 90 % of the rain a little over 1 hour earlier
+  than the process run. The fit drops to 0.94 and 0.96. In the relation between storage and drainage of
+  the soil column the exponent P is as small as 0.17 (0.6 for the tank of
+  [Relation to the storage function method](#relation-to-the-storage-function-method)), so the lag
+  shrinks more the heavier the rain. If there are records of floods of different sizes, this gives a
+  clue for telling the two apart.
+- **The amount of water in the soil differs**: just before the second storm the soil of the process
+  run holds 4 mm and the soil of VZ runoff (0.5 m deep) 142 mm (of which 115 mm is the residual
+  water content; the value of the process run counts only the water that drains). The water to mix
+  with exceeds the storm runoff (120 mm), so this does not contradict water that was there before
+  the rain being pushed out first ([Supplement 3](#vertical-route-inside-a-wet-soil-layer)).
+
+### What a large lateral conductivity is evidence for
+
+For the speed of storm runoff in the process run to come close to the empirical flood concentration
+time, the lateral conductivity has to be about 36000 mm/h
+([Supplement](#supplement-equivalent-roughness-and-the-soil-conductivity)). In examples where a
+single-layer model was fitted to observed discharge the value also becomes large (180000–720000
+mm/h in a dam catchment in Hokkaido; Yano & Igo 2021). Together with the result of this section, the
+following can be said.
+
+- **It is indirect evidence that the downslope movement is not flow through the soil matrix**: the
+  conductivity of the soil matrix does not give this speed. A single conductivity then stands for
+  water passing through preferential pathways, for a pressure wave travelling through a layer with
+  a small specific yield, or for a downslope delay that is simply small. Tani and co-authors, who take
+  the vertical view, also represent the effect of preferential pathways by a large saturated
+  conductivity in their computations
+  ([Supplement 2](#supplement-2-what-the-lateral-saturated-conductivity-of-a-single-layer-is-equivalent-to)).
+- **For soils that conduct water well the difference is smaller**: the saturated conductivity that
+  Tani (2023) used for the soil of a granite mountain in Shiga Prefecture (Kiryu) is 6840 mm/h. It
+  differs from the value of the process run by a factor of 5, and from those of the dam catchment in
+  Hokkaido by a factor of 26 or more.
+- **The fitted value can be read as a lower bound of the downslope speed** (as long as the length of
+  the slopes and the effective porosity are as in the computation): a single-layer model puts the
+  whole slope delay on lateral flow. If vertical infiltration also delays the water, the
+  share left for the lateral flow is smaller, and the lateral flow has to be faster still. The
+  limit is VZ runoff, with the lateral delay set to zero.
+- **It does not show that the delay arises in the vertical**: a lateral conductivity fitted to
+  discharge does not settle where the rest of the delay arises. What supports the vertical view is
+  observation of the water pressure in the soil and of the age of the water (Tani 2023; Tani et al.
+  2026). A coarse grid, which makes slopes longer, also raises the fitted value.
+
+### Limits of this comparison
+
+- **A catchment with delay in both the vertical and the lateral cannot be represented**: VZ runoff
+  in ENCflow cannot be combined with groundwater.
+- **The lateral speed is not a result of the solution**: no delay is an assumption. The pathways
+  being unable to drain a very heavy rain cannot be represented.
+- **The soil values are those of another mountain**: the agreement is a result for this soil, this
+  soil depth and this rain.
+- **Values within a zone are averages**: the channel cells of one zone receive water at the same
+  time in fixed shares. In these runs, where the soil and its depth are uniform, this is the same as
+  the drainage of the individual cells.
+
 ## What this model does not represent (differences from the real phenomenon)
 
 - **The soil is a uniform schematic layer**: the soil depth of 0.5 m, the effective porosity of
@@ -1604,7 +1735,9 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   by this treatment. The feature that solves vertical unsaturated flow
   ([VZ runoff](../../../docs/en/users_guide/vz.md)) cannot be combined with groundwater
   (`fn_gwflow`); for a comparison with a soil column calculation alone see the
-  [supplement](#relation-to-vertical-unsaturated-infiltration-vz). Tani et al. (2026) argue
+  [supplement](#relation-to-vertical-unsaturated-infiltration-vz), and for runs that solve all the
+  slopes with VZ runoff see
+  [Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment). Tani et al. (2026) argue
   that in wet steep hillslopes this vertical unsaturated flow governs the storm response; the
   process run of this example has the equivalent conductivity of lateral flow stand in for
   that delay as well
@@ -1729,6 +1862,11 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   `vz_sigma`) and the initial condition (`vz_q0_mmh`); without it the trial default is used
   ([VZ runoff](../../../docs/en/users_guide/vz.md)). `param_vz_r30.txt`, for a rain of
   30 mm/h, reads the grid and the VZ runoff settings from `param_vz.txt`.
+- `CASES` in `vzbasin.py` ([Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment)): one
+  line adds a case with another soil depth or rain. To change the soil values, add
+  `&list_vz_column` to `VZ` in `vzbasin.py`, not to the generated `param_vzbasin_<case>.txt`. For
+  another catchment, the zones and outlets can be made in the same way from the elevations, the
+  mask and the channel mask that `make_catchment.py` writes.
 - `param_sfm.txt` (the tanks of the storage function method;
   [Relation to the storage function method](#relation-to-the-storage-function-method) in the
   supplement): `sfm_k` (the storage coefficient K) and `sfm_p` (the exponent P; 0.6 if not

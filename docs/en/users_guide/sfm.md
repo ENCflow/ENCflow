@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/sfm.md. The Japanese file is the master copy.
 
-[Back to the User's Guide index](../users_guide.md)
+[Back to the User's Guide index](../users_guide.md) | [Rainfall-runoff chapter (choosing how to combine)](runoff.md)
 
 This feature computes the rainfall-runoff response of mountains and small catchments
 with the **storage function method** (a method that regards a catchment as one tank and
@@ -39,7 +39,8 @@ catchment into two parameters K and P, and it does not represent where in the
 catchment the runoff arises. K and P are calibrated with observations for each
 catchment. A series of studies by Tani discusses that the relation between storage and
 runoff of the storage function approximates the vertical infiltration in the soil layer
-of hillslopes (the relation to VZ runoff). Because the zones are connected to the
+of hillslopes (the relation to VZ runoff; [section 6 of the primer](runoff_guide.md#models)).
+Because the zones are connected to the
 shallow water flow and the channels, mountains can be solved as storage function zones
 and the channels and the floodplain as surface flow. Cells not made into a zone (zone
 number 0) behave as before. If the zones do not overlap with those of VZ, some zones

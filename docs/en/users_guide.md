@@ -88,12 +88,19 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Channels](users_guide/channel.md) (&list_channel) — levees, channel width, making the channel mask, cross-section shape, breach <details><summary>Explanations (1)</summary>
   - [Channels explained](users_guide/channel_models.md) — crest and opening correction of the virtual walls, plan-area fraction of the subgrid width, equivalent depth of the section shape σ, breach crest
   </details>
+- [Rainfall-runoff](users_guide/runoff.md) — choosing how to combine rainfall losses, flow through the soil and overland flow, minimal inputs, order of calibration, options that cannot be combined <details><summary>Explanations (1)</summary>
+  - [How rain becomes runoff, and how models represent it](users_guide/runoff_guide.md) — paths from rain to river, effects of climate, geology and land use, lumped and distributed models, what "physically based" means, choosing a model (primer)
+  </details>
 - [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) — precipitation, interception, air temperature and elevation corrections, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
   - [Rainfall and meteorology models explained](users_guide/forcing_models.md) — interception models, elevation corrections of temperature and precipitation, Hamon and Thornthwaite potential evapotranspiration, rain–snow partition and degree-day snowmelt
   </details>
 - [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange, cutoff walls <details><summary>Explanations (1)</summary>
   - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange, thin cutoff wall
   </details>
+- [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) — the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (Tani 2023)
+- [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) — rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; can be combined with VZ)
+- [Paddy-field storage and paddy-field dams](users_guide/paddy.md) (&list_paddy) — storage of paddy fields and the discharge laws of their outlets, tanks on the area fraction and resolved plots, how runoff changes with the adoption ratio
+- [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
 - [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses, tidal propagation and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
   - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, salt wedges in river mouths, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
   </details>
@@ -127,10 +134,6 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md) — how advection, diffusion and dispersion differ, how a substance mixes in a river, choice of the coefficients, estimate of the peak concentration, numerical diffusion (primer)
   - [Water-quality models](users_guide/wq_models.md) — first-order decay, settling and Kd partitioning, transport via groundwater, buildup and washoff, reservoirs and sewer surcharge, mixing and dispersion, evaporative concentration, precipitation and dissolution
   </details>
-- [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
-- [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) — the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (Tani 2023)
-- [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) — rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; can be combined with VZ)
-- [Paddy-field storage and paddy-field dams](users_guide/paddy.md) (&list_paddy) — storage of paddy fields and the discharge laws of their outlets, tanks on the area fraction and resolved plots, how runoff changes with the adoption ratio
 - [Measurement](users_guide/record.md) (&list_record) — probes, flux transects, summary output, post-hoc measurement from distributed output
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
@@ -414,7 +417,7 @@ choose the features together with an explanation of how the phenomena work.
 
 | What you want to do | Chapters |
 |---|---|
-| [Rainfall-runoff (flood runoff analysis)](users_guide/usecases.md#uc-runoff) | [Rainfall and weather](users_guide/forcing.md) + [Groundwater](users_guide/gwflow.md) |
+| [Rainfall-runoff (flood runoff analysis)](users_guide/usecases.md#uc-runoff) | [Rainfall-runoff](users_guide/runoff.md) + [Rainfall and weather](users_guide/forcing.md) + [Groundwater](users_guide/gwflow.md) |
 | [River flood inundation (fluvial)](users_guide/usecases.md#uc-river-flood) | [Geographic information](users_guide/geoinfo.md) + [Boundary conditions](users_guide/boundary.md) (+ [Channels](users_guide/channel.md), [Structures](users_guide/structure.md)) |
 | [Levee breach flooding](users_guide/usecases.md#uc-levee-breach) | [Channels](users_guide/channel.md), or [Prescribed bed motion](users_guide/bedmotion.md) |
 | [Pluvial flooding with sewer drainage and surcharge](users_guide/usecases.md#uc-sewer) | [Groundwater](users_guide/gwflow.md) |

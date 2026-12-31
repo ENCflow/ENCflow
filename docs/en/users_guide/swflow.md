@@ -25,6 +25,8 @@ The equations and the basis of the defaults are on these explanation pages.
 - The meaning of each term of the shallow water equations and the differences between the dynamic wave, local
   inertia, the diffusion wave and the kinematic wave: the primer
   [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md)
+- How to combine a computation that routes rain (rainfall-runoff), and the roughness used on slopes:
+  [Rainfall-runoff chapter](runoff.md)
 
 **Contents**
 

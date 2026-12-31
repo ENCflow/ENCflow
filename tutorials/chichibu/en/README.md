@@ -743,6 +743,9 @@ help.
   condition, the grid resolution and the computational method are changed -- the example
   [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md). Starting from the computations of this
   tutorial, it reads the differences in the results and their reasons.
+- By which paths, over the ground and through the soil, rain becomes river water, and how a computation represents them --
+  the primer [How rain becomes runoff, and how models represent it](../../../docs/en/users_guide/runoff_guide.md) and the
+  [Rainfall-runoff chapter](../../../docs/en/users_guide/runoff.md)
 - Refining the groundwater model, distributed roughness, channels with a width, and more --
   [users guide](../../../docs/en/users_guide.md)
 - How to write the namelists of each feature -- [examples/List_samples/en/](../../../examples/List_samples/en/)

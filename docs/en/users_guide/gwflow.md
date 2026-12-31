@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/gwflow.md. The Japanese file is the master copy.
 
-[Back to the User's Guide index](../users_guide.md)
+[Back to the User's Guide index](../users_guide.md) | [Rainfall-runoff chapter (choosing how to combine)](runoff.md)
 
 Handles infiltration, storage, lateral flow, and exfiltration by
 shallow groundwater. Enable it with `fn_gwflow`, choose the models in
@@ -11,7 +11,9 @@ specific setting groups in the same file (groups for unused models may
 remain in the file and are ignored - A/B comparisons only require
 switching the selectors).
 The equations, the basis of the defaults and the references of every model
-are in [Groundwater models](gwflow_models.md).
+are in [Groundwater models](gwflow_models.md). Which models to combine in a
+rainfall-runoff computation is chosen in the
+[Rainfall-runoff chapter](runoff.md).
 
 **Contents**
 

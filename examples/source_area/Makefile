@@ -7,7 +7,8 @@
 #   make vz       VZ 流出の土壌柱の計算(雨 10 mm/h と 30 mm/h の 2 ケース。流域の入力は使わず、
 #                 1 分ほどで終わる。追補の比較用)
 #   make sfm      貯留関数法のタンクの計算(同じく 2 ケース。数秒。追補の比較用)
-#   make clean    リンクと生成物を削除する
+#   make vzbasin  VZ 流出を流域の斜面の全部に当てはめた 4 ケース(vzbasin.py が設定を作る。追補 4)を順に計算する
+#   make clean   リンクと生成物を削除する
 
 TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
@@ -49,6 +50,11 @@ vz: links
 sfm: links
 	@$(MAKE) --no-print-directory $(addprefix run-,$(SFMCASES))
 
+# VZ 流出を流域に当てはめる(追補 4)。設定 param_vzbasin_*.txt は vzbasin.py inputs が毎回作り直す
+vzbasin: all
+	python3 vzbasin.py inputs
+	@$(MAKE) --no-print-directory $$(python3 vzbasin.py targets)
+
 run-process:
 	./encflow param.txt | tee Screen_process.log
 
@@ -59,6 +65,6 @@ install: all
 
 clean:
 	rm -rf result_* data
-	rm -f encflow encflow_mpi a.out Screen*.log param_sweep_*.txt
+	rm -f encflow encflow_mpi a.out Screen*.log param_sweep_*.txt param_vzbasin_*.txt
 
-.PHONY: all links inputs run sweep vz sfm install clean
+.PHONY: all links inputs run sweep vz sfm vzbasin install clean

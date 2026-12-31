@@ -435,6 +435,8 @@ ENCflow が既定にしているのは、校正パラメータを増やさない
 - [tutorials/chichibu](../../tutorials/chichibu/README.md) — 同じ流域で、計算の組み立てを一つずつ学ぶ教材
 - [examples/source_area](../source_area/README.md) — 雨が土層を通って、谷の飽和した所から川に出る過程を、秩父の
   地形から切り出した源流域で計算する例題。地表の流れだけで代えたときとの比較もある
+- [降雨流出の章](../../docs/users_guide/runoff.md)と、その[入門](../../docs/users_guide/runoff_guide.md) — 雨が川に出るまでの道と、
+  地表の流れだけで表すモデルのほかの選びかた
 - [test/chichibu](../../test/chichibu/README.md)・[test/chichibu_cond](../../test/chichibu_cond/README.md) —
   同じ流域の回帰テスト(100 m 格子)
 - [移流項のスキーム](../../docs/users_guide/advection.md)、[通過幅の調整](../../docs/users_guide/passage_width.md)、

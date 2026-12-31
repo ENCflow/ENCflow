@@ -14,7 +14,8 @@ part of one stream, in which rock turns into soil and the soil is carried downhi
 words such as "weathering", "creep", "rill", "incision" and "balance" refer to, where each of them matters, and how
 each is handled on a computer. At the end we look at how ENCflow computes them.
 
-The conditions under which sand and gravel move on the bed of a river are explained in the [primer on river
+How much of the rain runs over the ground is explained in the [primer on rainfall-runoff](runoff_guide.md), the
+conditions under which sand and gravel move on the bed of a river in the [primer on river
 sediment](river_sediment.md), and wet slopes that collapse as a mass in the [primer on slope failures and debris
 flows](debris_flow.md). How to write the settings is described in the [sediment and landform
 chapter](geomorph.md#hillslope-creep-f_creep), and the equations and the basis of the default values in the

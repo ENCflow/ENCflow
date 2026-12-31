@@ -2,13 +2,15 @@
 
 > English mirror of docs/users_guide/forcing.md. The Japanese file is the master copy.
 
-[Back to the User's Guide index](../users_guide.md) | [Rainfall and meteorology models explained](forcing_models.md)
+[Back to the User's Guide index](../users_guide.md) | [Rainfall-runoff chapter (choosing how to combine)](runoff.md) | [Rainfall and meteorology models explained](forcing_models.md)
 
 This chapter covers the five features that drive the hydrologic computation (precipitation, rainfall interception,
 the meteorological forcing field, evapotranspiration, and snowpack and snowmelt). Enable the needed features with
 `fn_*` and satisfy their temperature, calendar and other dependencies when combining them. The equations of each
 model, the basis of the defaults and the limits are in
-[Rainfall and meteorology models explained](forcing_models.md).
+[Rainfall and meteorology models explained](forcing_models.md). How to combine the parts of a computation that goes
+from rain to river discharge (losses, flow through the soil, overland flow) is chosen in the
+[Rainfall-runoff chapter](runoff.md).
 
 **Contents**
 
