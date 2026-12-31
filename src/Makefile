@@ -42,7 +42,7 @@ LIBOBJS	= m_main.o m_sysparam.o m_geoinfo.o m_precip.o m_tide.o m_boundary.o \
 	  list_sysparam.o list_geoinfo.o list_channel.o list_precip.o list_geomorph.o list_gwflow.o \
 	  list_intercept.o list_evap.o list_meteo.o list_wq.o list_driftwood.o list_vegloss.o list_bldgdebris.o list_drifters.o list_snow.o list_glacier.o list_lavaflow.o list_bedmotion.o list_swi.o list_vz.o list_sfm.o list_paddy.o list_wavefield.o \
 	  list_initial.o list_record.o list_tide.o list_wave.o list_boundary.o list_structure.o list_enc.o \
-	  m_ffactor.o m_vegdrag.o user_geoinfo.o user_initial.o m_sysdep_util.o m_fileio.o m_restart.o m_georef.o \
+	  m_ffactor.o m_vegdrag.o user_geoinfo.o user_initial.o m_sysdep_util.o m_nmlfile.o m_fileio.o m_restart.o m_georef.o \
 	  m_geotiff.o m_geotiff_codec.o m_geotiff_inflate.o m_util.o
 
 OBJS	= main.o $(LIBOBJS)
@@ -140,83 +140,83 @@ m_geomorph_dissol.o: m_geomorph.o m_sysdep_util.o m_util.o m_fileio.o $(PAR_OBJ)
 m_geomorph_wave.o: m_geomorph.o m_swflow_enc.o m_util.o $(PAR_OBJ)
 m_geomorph_swash.o: m_geomorph.o m_swflow_enc.o m_util.o $(PAR_OBJ)
 m_geomorph_rockinc.o: m_geomorph.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o m_swflow_enc.o
-list_geomorph.o: m_sysparam.o $(PAR_OBJ)
+list_geomorph.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_gwflow.o: m_sysparam.o list_gwflow.o m_state.o m_geoinfo.o m_gwflow_bucket.o \
 	m_gwflow_greenampt.o m_gwflow_lateral.o m_gwflow_layer2.o m_gwflow_conduit.o \
 	m_gwflow_pump.o m_gwflow_frost.o m_gwflow_bed.o m_gwflow_wall.o m_meteo.o m_util.o $(PAR_OBJ)
-m_gwflow_bed.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_util.o $(PAR_OBJ)
-m_gwflow_wall.o: m_sysparam.o m_state.o m_geoinfo.o m_gwflow_lateral.o m_fileio.o m_util.o $(PAR_OBJ)
+m_gwflow_bed.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_util.o m_nmlfile.o $(PAR_OBJ)
+m_gwflow_wall.o: m_sysparam.o m_state.o m_geoinfo.o m_gwflow_lateral.o m_fileio.o m_util.o m_nmlfile.o $(PAR_OBJ)
 m_gwflow_frost.o: m_sysparam.o m_state.o m_geoinfo.o m_meteo.o \
-	m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
+	m_sysdep_util.o m_util.o m_nmlfile.o $(PAR_OBJ) m_restart.o
 m_gwflow_pump.o: m_sysparam.o m_state.o m_geoinfo.o m_boundary.o m_gwflow_layer2.o \
-	m_util.o $(PAR_OBJ)
+	m_util.o m_nmlfile.o $(PAR_OBJ)
 m_gwflow_conduit.o: m_sysparam.o m_state.o m_geoinfo.o m_gwflow_lateral.o \
-	m_gwflow_layer2.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
+	m_gwflow_layer2.o m_fileio.o m_sysdep_util.o m_util.o m_nmlfile.o $(PAR_OBJ) m_restart.o
 m_saltwater.o: m_sysparam.o m_state.o m_geoinfo.o m_gwflow_lateral.o \
-	m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o m_swflow_enc.o
+	m_fileio.o m_sysdep_util.o m_util.o m_nmlfile.o $(PAR_OBJ) m_restart.o m_swflow_enc.o
 m_gwflow_layer2.o: m_sysparam.o m_state.o m_geoinfo.o m_gwflow_lateral.o \
-	m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-m_gwflow_bucket.o: m_sysparam.o m_state.o m_geoinfo.o m_util.o $(PAR_OBJ)
-m_gwflow_greenampt.o: m_sysparam.o m_state.o m_geoinfo.o m_util.o m_fileio.o $(PAR_OBJ)
-m_gwflow_lateral.o: m_sysparam.o m_state.o m_geoinfo.o m_util.o $(PAR_OBJ)
-list_gwflow.o: m_sysparam.o $(PAR_OBJ)
+	m_sysdep_util.o m_util.o m_nmlfile.o $(PAR_OBJ) m_restart.o
+m_gwflow_bucket.o: m_sysparam.o m_state.o m_geoinfo.o m_util.o m_nmlfile.o $(PAR_OBJ)
+m_gwflow_greenampt.o: m_sysparam.o m_state.o m_geoinfo.o m_util.o m_fileio.o m_nmlfile.o $(PAR_OBJ)
+m_gwflow_lateral.o: m_sysparam.o m_state.o m_geoinfo.o m_util.o m_nmlfile.o $(PAR_OBJ)
+list_gwflow.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_evap.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_intercept.o m_meteo.o \
 	list_evap.o m_util.o $(PAR_OBJ)
-list_evap.o: m_sysparam.o $(PAR_OBJ)
+list_evap.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_meteo.o: m_sysparam.o m_geoinfo.o m_boundary.o list_meteo.o m_fileio.o \
 	m_util.o $(PAR_OBJ)
-list_meteo.o: m_sysparam.o $(PAR_OBJ)
+list_meteo.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_wq.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o list_wq.o \
 	m_gwflow_conduit.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_wq.o: m_sysparam.o $(PAR_OBJ)
+list_wq.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_driftwood.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o \
 	list_driftwood.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_driftwood.o: m_sysparam.o $(PAR_OBJ)
+list_driftwood.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_vegloss.o: m_sysparam.o m_geoinfo.o m_state.o m_vegdrag.o list_vegloss.o m_fileio.o \
 	m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_vegloss.o: m_sysparam.o $(PAR_OBJ)
+list_vegloss.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_bldgdebris.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o m_driftwood.o \
 	list_bldgdebris.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_bldgdebris.o: m_sysparam.o $(PAR_OBJ)
+list_bldgdebris.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_drifters.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o list_drifters.o \
 	m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_drifters.o: m_sysparam.o $(PAR_OBJ)
+list_drifters.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_snow.o: m_sysparam.o m_geoinfo.o m_state.o m_meteo.o m_swflow_enc.o list_snow.o \
 	m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_snow.o: m_sysparam.o $(PAR_OBJ)
+list_snow.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_swi.o: m_sysparam.o m_geoinfo.o m_state.o list_swi.o list_intercept.o \
 	m_sysdep_util.o $(PAR_OBJ) m_restart.o
-list_swi.o: m_sysparam.o $(PAR_OBJ)
+list_swi.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_vzflow.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o list_vz.o m_vzflow_column.o \
 	m_zonerunoff.o m_sysdep_util.o m_util.o $(PAR_OBJ)
 m_zonerunoff.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o \
 	m_fileio.o m_util.o $(PAR_OBJ)
 m_vzflow_column.o:
-list_vz.o: m_sysparam.o $(PAR_OBJ)
+list_vz.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_sfm.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o list_sfm.o m_zonerunoff.o \
 	m_sysdep_util.o m_util.o $(PAR_OBJ)
-list_sfm.o: m_sysparam.o $(PAR_OBJ)
+list_sfm.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_paddy_law.o:
 m_paddy.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o list_paddy.o m_zonerunoff.o m_paddy_law.o \
 	m_fileio.o m_restart.o m_sysdep_util.o m_util.o m_swflow_enc.o $(PAR_OBJ)
-list_paddy.o: m_sysparam.o $(PAR_OBJ)
+list_paddy.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_wavefield.o: m_sysparam.o m_geoinfo.o m_state.o m_swflow_enc.o list_wavefield.o \
 	m_restart.o m_sysdep_util.o m_util.o $(PAR_OBJ)
-list_wavefield.o: m_sysparam.o $(PAR_OBJ)
+list_wavefield.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_glacier.o: m_sysparam.o m_geoinfo.o m_state.o m_meteo.o m_swflow_enc.o list_glacier.o \
 	m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o m_flow8.o
-list_glacier.o: m_sysparam.o $(PAR_OBJ)
+list_glacier.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_lavaflow.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_meteo.o list_lavaflow.o \
 	m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o m_flow8.o
 m_flow8.o: m_geoinfo.o $(PAR_OBJ)
-list_lavaflow.o: m_sysparam.o $(PAR_OBJ)
+list_lavaflow.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_bedmotion.o: m_sysparam.o m_geoinfo.o m_state.o list_bedmotion.o m_fileio.o m_util.o $(PAR_OBJ)
-list_bedmotion.o: m_sysparam.o $(PAR_OBJ)
+list_bedmotion.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_intercept.o: m_sysparam.o list_intercept.o m_state.o m_geoinfo.o m_intercept_fixed.o \
 	m_intercept_initloss.o m_util.o $(PAR_OBJ)
-m_intercept_fixed.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_util.o $(PAR_OBJ)
-m_intercept_initloss.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
-list_intercept.o: m_sysparam.o $(PAR_OBJ)
+m_intercept_fixed.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_util.o m_nmlfile.o $(PAR_OBJ)
+m_intercept_initloss.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_sysdep_util.o m_util.o m_nmlfile.o $(PAR_OBJ) m_restart.o
+list_intercept.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 m_tide.o: m_sysparam.o list_tide.o m_geoinfo.o m_state.o m_fileio.o m_util.o $(PAR_OBJ)
 m_boundary.o: m_sysparam.o m_geoinfo.o m_state.o list_boundary.o list_geomorph.o m_util.o m_gwflow_conduit.o m_sedform.o $(PAR_OBJ)
 m_boundary_structure.o: m_boundary.o list_structure.o m_state.o m_util.o m_gwflow_conduit.o \
@@ -239,17 +239,17 @@ m_swflow_enc_restart.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_state.o m_sysd
 	m_restart.o $(PAR_OBJ)
 m_swflow_enc_channel.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_state.o \
 	list_channel.o m_util.o m_boundary.o $(PAR_OBJ) m_paddy_law.o
-list_sysparam.o: $(PAR_OBJ)
-list_geoinfo.o: m_sysparam.o $(PAR_OBJ)
-list_channel.o: m_sysparam.o $(PAR_OBJ)
-list_precip.o: m_sysparam.o $(PAR_OBJ)
-list_tide.o: m_sysparam.o $(PAR_OBJ)
-list_wave.o: m_sysparam.o $(PAR_OBJ)
-list_initial.o: m_sysparam.o $(PAR_OBJ)
-list_record.o: m_sysparam.o $(PAR_OBJ)
-list_boundary.o: m_sysparam.o list_geomorph.o $(PAR_OBJ)
-list_structure.o: m_sysparam.o $(PAR_OBJ)
-list_enc.o: m_sysparam.o $(PAR_OBJ)
+list_sysparam.o: m_nmlfile.o $(PAR_OBJ)
+list_geoinfo.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_channel.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_precip.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_tide.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_wave.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_initial.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_record.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_boundary.o: m_sysparam.o list_geomorph.o m_nmlfile.o $(PAR_OBJ)
+list_structure.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
+list_enc.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
 user_geoinfo.o: m_sysparam.o m_geoinfo.o $(PAR_OBJ)
 user_initial.o: m_sysparam.o m_state.o m_geoinfo.o $(PAR_OBJ)
 m_output.o: m_sysparam.o m_geoinfo.o m_state.o m_swflow_enc.o m_fileio.o m_georef.o m_util.o $(PAR_OBJ)
@@ -259,10 +259,11 @@ m_georef.o: m_util.o $(PAR_OBJ)
 m_geotiff.o: m_geotiff_codec.o m_geotiff_inflate.o
 m_ffactor.o: m_util.o $(PAR_OBJ)
 m_vegdrag.o: m_geoinfo.o
-list_nest.o: $(PAR_OBJ)
+list_nest.o: m_nmlfile.o $(PAR_OBJ)
 m_nest.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o list_nest.o m_util.o $(PAR_OBJ)
 m_util.o: $(PAR_OBJ)
 m_sysdep_util.o: $(PAR_OBJ)
+m_nmlfile.o: $(PAR_OBJ)
 
 # 並列層は今のところ他モジュールに依存しない
 #   通信を使うモジュールが増えたら「m_xxx.o: ... $(PAR_OBJ)」を追記すること

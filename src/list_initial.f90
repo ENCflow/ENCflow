@@ -1,5 +1,6 @@
 module list_initial
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -70,7 +71,7 @@ subroutine list_initial_read(p, list)
   fn_hinit = list%fn_hinit
 
   call par_info("reading list_initial in "//trim(p%fn_initial))
-  open(newunit=un, file=trim(p%fn_initial), status='old')
+  call nmlfile_open(un, p%fn_initial, "list_initial")
   read(un, nml=list_initial, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_initial: failed to read namelist: "//trim(iom))
   close(un)

@@ -44,6 +44,7 @@ module m_intercept_initloss
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
   use m_util, only : param_default
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, par_abort, dcp, is_root, &
                        par_scatter_cell, par_gather_to
   implicit none
@@ -95,8 +96,7 @@ subroutine intercept_initloss_init(ici, p, g)
   fn_icalpha_full = ""
 
   call par_info("reading list_intercept_initloss in " // trim(p%fn_intercept))
-  open(newunit=un, file=trim(p%fn_intercept), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_intercept_initloss: cannot open " // trim(p%fn_intercept))
+  call nmlfile_open(un, p%fn_intercept, "list_intercept_initloss")
   read(un, nml=list_intercept_initloss, iostat=ios)
   if (ios /= 0) call par_stop("list_intercept_initloss: cannot read namelist")
   close(un)

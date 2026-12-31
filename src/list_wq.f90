@@ -4,6 +4,7 @@ module list_wq
   ! 系列の変換など)は m_wq の init が行う(developer.md §12, §30)
   ! ==========================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -200,8 +201,7 @@ subroutine list_wq_read(p, list)
   wq_stage_series = -9999.0
 
   call par_info("reading list_wq in "//trim(p%fn_wq))
-  open(newunit=un, file=trim(p%fn_wq), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_wq: cannot open "//trim(p%fn_wq)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_wq, "list_wq")
   read(un, nml=list_wq, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_wq: cannot read namelist: "//trim(iom))
   close(un)

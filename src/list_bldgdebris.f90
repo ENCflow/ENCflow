@@ -4,6 +4,7 @@ module list_bldgdebris
   ! 有効判定など)は m_bldgdebris の init が行う(developer.md §12, §63)
   ! ======================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -96,9 +97,7 @@ subroutine list_bldgdebris_read(p, list)
   f_bdgv = list%f_bdgv
 
   call par_info("reading list_bldgdebris in "//trim(p%fn_bldgdebris))
-  open(newunit=un, file=trim(p%fn_bldgdebris), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_bldgdebris: cannot open "//trim(p%fn_bldgdebris) &
-                              //": "//trim(iom))
+  call nmlfile_open(un, p%fn_bldgdebris, "list_bldgdebris")
   read(un, nml=list_bldgdebris, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_bldgdebris: cannot read namelist: "//trim(iom))
   close(un)

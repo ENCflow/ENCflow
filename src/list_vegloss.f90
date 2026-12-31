@@ -6,6 +6,7 @@ module list_vegloss
   !                   失われた木がその場に残す抵抗の割合
   ! 未指定の番兵は実数 −9999。グループ不在は全番兵のまま(init が判定)。
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -53,8 +54,7 @@ subroutine list_vegloss_read(p, list)
   vl_resid = list%vl_resid
 
   call par_info("reading list_vegloss in " // trim(p%fn_vegloss))
-  open(newunit=un, file=trim(p%fn_vegloss), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_vegloss: cannot open " // trim(p%fn_vegloss))
+  call nmlfile_open(un, p%fn_vegloss, "list_vegloss")
   read(un, nml=list_vegloss, iostat=ios, iomsg=msg)
   if (ios > 0) call par_stop("list_vegloss: cannot read namelist: " // trim(msg))
   close(un)

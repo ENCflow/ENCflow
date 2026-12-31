@@ -252,15 +252,15 @@ A parameter file is a text file in Fortran **namelist format**.
   with an error**. When a parameter has been renamed in a version
   update, the same mechanism detects it and the error message points
   you to the new name.
-- **End the file with a line break** (so that you see one empty line
-  below the last `/`). With gfortran, if there is no line break after the
-  last `/`, that group is treated as if it had not been written. The same
-  happens when the name of a group is misspelt. For most groups the run
-  then stops with the error `failed to read namelist` or
-  `cannot read namelist`, but groups that may be left out (`&list_bound_*` for
-  boundary conditions, `&list_struct_*` for internal hydraulic structures
-  and `&list_channel_breach` for levee breaches) are **ignored without any
-  message**.
+- **Check the spelling of the group names and the closing `/`**. A group
+  whose name is misspelt is treated as if it had not been written (with
+  gfortran, so is the last group of a file when its closing `/` is
+  missing). For most groups the run then stops with the error
+  `failed to read namelist` or `cannot read namelist`, but groups that may
+  be left out (`&list_bound_*` for boundary conditions, `&list_struct_*` for
+  internal hydraulic structures and `&list_channel_breach` for levee
+  breaches) are **ignored without any message**.
+- The last group is read even if the file does not end with a line break.
 - Error messages and runtime output are in English (we prioritize the
   ability of users worldwide to search and ask about them; Japanese
   explanations are the documentation's job).

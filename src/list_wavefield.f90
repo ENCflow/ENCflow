@@ -7,6 +7,7 @@ module list_wavefield
   !                     (段 W2: 外力・GLM・波・流れの摩擦・ローラー)
   ! 未指定の番兵は実数 −9999、整数 −9999。グループ不在は全番兵のまま(init が判定)。
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -99,8 +100,7 @@ subroutine list_wavefield_read(p, list)
   f_wf_current = list%f_wf_current
 
   call par_info("reading list_wavefield in " // trim(p%fn_wavefield))
-  open(newunit=un, file=trim(p%fn_wavefield), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_wavefield: cannot open " // trim(p%fn_wavefield))
+  call nmlfile_open(un, p%fn_wavefield, "list_wavefield")
   read(un, nml=list_wavefield, iostat=ios, iomsg=msg)
   if (ios > 0) call par_stop("list_wavefield: cannot read namelist: " // trim(msg))
   close(un)

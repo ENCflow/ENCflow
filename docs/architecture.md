@@ -137,6 +137,7 @@ main.f90 ─ m_main.f90(組み立て・時間ループ・終了処理。複数�
   │
   └─ 基盤層(どこからでも使う道具)
        m_fileio(text/bil 行列 I/O・RLE) m_restart(save/restore の集約+RLE。§83)
+       m_nmlfile(設定ファイルを開く入口。§4.8)
        m_geotiff + _codec + _inflate(自前 GeoTIFF)
        m_georef(座標参照)  m_ffactor(摩擦テーブル)  m_util / m_sysdep_util
        user_geoinfo / user_initial(理想化実験用フック)

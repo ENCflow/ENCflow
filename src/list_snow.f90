@@ -4,6 +4,7 @@ module list_snow
   ! (developer.md §12, §31)
   ! ==========================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -49,8 +50,7 @@ subroutine list_snow_read(p, list)
   fn_snow_swe0 = list%fn_snow_swe0
 
   call par_info("reading list_snow in "//trim(p%fn_snow))
-  open(newunit=un, file=trim(p%fn_snow), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_snow: cannot open "//trim(p%fn_snow)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_snow, "list_snow")
   read(un, nml=list_snow, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_snow: cannot read namelist: "//trim(iom))
   close(un)

@@ -7,6 +7,7 @@ module list_sfm
   !                    (配列。区画番号で添字。出口と基底流の指定は &list_vz_zone と同じ形)
   ! 未指定の番兵は実数 −9999、整数 −9999。グループ不在は全番兵のまま(init が判定)。
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -87,8 +88,7 @@ subroutine list_sfm_read(p, list)
   fn_sfm_base = list%fn_sfm_base
 
   call par_info("reading list_sfm in " // trim(p%fn_sfm))
-  open(newunit=un, file=trim(p%fn_sfm), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_sfm: cannot open " // trim(p%fn_sfm))
+  call nmlfile_open(un, p%fn_sfm, "list_sfm")
   read(un, nml=list_sfm, iostat=ios, iomsg=msg)
   if (ios > 0) call par_stop("list_sfm: cannot read namelist: " // trim(msg))
   rewind(un)

@@ -50,6 +50,7 @@ module m_gwflow_greenampt
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state, sect_cell, sect_dvh, wfr_of, gw_room_h
   use m_fileio, only : fileio_read_matrix
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_scatter_cell, par_allreduce_max
   use m_util, only : param_default
   implicit none
@@ -95,8 +96,7 @@ subroutine gwflow_greenampt_init(ga, p, g, s)
   fn_gw_psif = ""
 
   call par_info("reading list_gwflow_greenampt in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_greenampt: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_greenampt")
   read(un, nml=list_gwflow_greenampt, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_greenampt: cannot read namelist")
   close(un)

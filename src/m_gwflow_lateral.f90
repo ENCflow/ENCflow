@@ -170,6 +170,7 @@ module m_gwflow_lateral
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, gw_infil_fac, gw_room_h
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, par_halo_cell, par_allreduce_max
   use m_util, only : param_default
   implicit none
@@ -572,8 +573,7 @@ subroutine read_lateral_list(p, gw_ksh_mmh, gw_eps, gw_diagratio, f_gw_opening, 
   f_gw_opening = 1                         ! 塞がれた斜めの配分の振り替え(1: あり = 既定、0: なし。§16.6)
 
   call par_info("reading list_gwflow_lateral in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_lateral: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_lateral")
   read(un, nml=list_gwflow_lateral, iostat=ios)
   if (present(found)) then
     found = (ios == 0)

@@ -2583,5 +2583,48 @@ class CountsTest(unittest.TestCase):
         self.assertEqual(errors[1], "README.md: not found")
 
 
+NML_READER = """\
+module list_a
+  use m_nmlfile, only : nmlfile_open
+contains
+subroutine list_a_read(fn)
+  namelist /list_a/ aa
+  call nmlfile_open(un, fn, "list_a")
+  read(un, nml=list_a, iostat=ios, iomsg=iom)
+end subroutine
+end module
+"""
+
+
+class NmlfileTest(unittest.TestCase):
+    def errors(self, name, body):
+        root = Path(tempfile.mkdtemp())
+        write(root, name, body)
+        return check.check_nmlfile(root)
+
+    def test_reader_that_uses_the_module_passes(self):
+        self.assertEqual(self.errors("src/list_a.f90", NML_READER), ([], ["info: 1 source file(s) read a settings file"]))
+
+    def test_plain_open_is_reported_with_line(self):
+        body = NML_READER.replace("  use m_nmlfile, only : nmlfile_open\n", "  ! use m_nmlfile\n") \
+                         .replace("read(un, nml=list_a,", "READ (un, &\n    & NML = list_a,")
+        for name in ("src/list_a.f90", "utils/a/a.f90", "bmi/a.f90"):
+            errors, _ = self.errors(name, body)
+            self.assertEqual(len(errors), 1, name)
+            self.assertTrue(errors[0].startswith(f"{name}:7: reads the namelist list_a but does not use m_nmlfile"), errors)
+
+    def test_own_header_comments_strings_and_test_programs_are_not_counted(self):
+        header = NML_READER.replace("  use m_nmlfile, only : nmlfile_open\n", "") + "write(un, nml=list_a)\n"
+        self.assertEqual(self.errors("src/m_state.f90", header)[0], [])
+        quoted = "print *, 'read(un, nml=list_a)'   ! read(un, nml=list_a)\nend\n"
+        self.assertEqual(self.errors("src/m_a.f90", quoted), ([], ["info: 0 source file(s) read a settings file"]))
+        self.assertEqual(self.errors("test/a/a.f90", NML_READER.replace("  use m_nmlfile, only : nmlfile_open\n", ""))[0], [])
+
+    def test_real_repository_is_clean(self):
+        errors, notes = check.check_nmlfile(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+        self.assertGreater(int(re.search(r"\d+", notes[0]).group()), 40)
+
+
 if __name__ == "__main__":
     unittest.main()

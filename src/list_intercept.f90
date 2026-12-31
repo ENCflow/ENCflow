@@ -4,6 +4,7 @@ module list_intercept
   ! 各モデル固有の設定グループ(&list_intercept_fixed 等)は、選択された
   ! モデルの init が同じファイルから自分で読む(このモジュールは関知しない)
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -33,8 +34,7 @@ subroutine list_intercept_read(p, list)
   f_icmodel = list%f_icmodel
 
   call par_info("reading list_intercept in " // trim(p%fn_intercept))
-  open(newunit=un, file=trim(p%fn_intercept), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_intercept: cannot open " // trim(p%fn_intercept))
+  call nmlfile_open(un, p%fn_intercept, "list_intercept")
   read(un, nml=list_intercept, iostat=ios)
   if (ios /= 0) call par_stop("list_intercept: cannot read namelist")
   close(un)

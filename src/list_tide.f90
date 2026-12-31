@@ -1,6 +1,7 @@
 !======================================================================
 module list_tide
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -65,7 +66,7 @@ subroutine list_tide_read(p, list)
 
   !---- 設定ファイルを読み込む ----
   call par_info("reading list_tide in "//trim(p%fn_tide))
-  open(newunit=un, file=trim(p%fn_tide), status='old')
+  call nmlfile_open(un, p%fn_tide, "list_tide")
   read(un, nml=list_tide, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_tide: failed to read namelist: "//trim(iom))
   close(un)

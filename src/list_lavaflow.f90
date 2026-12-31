@@ -4,6 +4,7 @@ module list_lavaflow
   ! 組み立て、相互依存の検査)は m_lavaflow の init が行う(developer.md §12)
   ! ==========================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -109,8 +110,7 @@ subroutine list_lavaflow_read(p, list)
   lv_val = -9999.0
 
   call par_info("reading list_lavaflow in "//trim(p%fn_lavaflow))
-  open(newunit=un, file=trim(p%fn_lavaflow), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_lavaflow: cannot open "//trim(p%fn_lavaflow)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_lavaflow, "list_lavaflow")
   read(un, nml=list_lavaflow, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_lavaflow: cannot read namelist: "//trim(iom))
   close(un)

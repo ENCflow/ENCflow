@@ -32,6 +32,7 @@ module m_intercept_fixed
   use m_state, only : t_state
   use m_fileio, only : fileio_read_matrix
   use m_util, only : param_default
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, par_abort, dcp, is_root, &
                        par_scatter_cell
   implicit none
@@ -69,8 +70,7 @@ subroutine intercept_fixed_init(icf, p, g)
   fn_icalpha = ""
 
   call par_info("reading list_intercept_fixed in " // trim(p%fn_intercept))
-  open(newunit=un, file=trim(p%fn_intercept), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_intercept_fixed: cannot open " // trim(p%fn_intercept))
+  call nmlfile_open(un, p%fn_intercept, "list_intercept_fixed")
   read(un, nml=list_intercept_fixed, iostat=ios)
   if (ios /= 0) call par_stop("list_intercept_fixed: cannot read namelist")
   close(un)

@@ -149,11 +149,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "f45b9ca24a5d82a4579ef7394e069793f50deac0792124db5ad93c777ffdd873",
-      "target_sha256": "4cc79bec53e6e8cca8012383f11b3949829b18169615d6bcad689288a316f2ef",
+      "source_sha256": "085a80333eaf6125ebf40c4b79270286e469bece6a068cf57debda4ae40d535a",
+      "target_sha256": "c81957d28a60795bcb958c968fa5fb49675766e7f9987731caeafea0ffa3ced2",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "b013ff23a0bbeca9826823480dbc93eec32359496aa6dab10dc00aa2d46fe852",
-      "target_sha256": "e11aba9ac2bf5564b81db6ed8a7a64e3e6e7a5825c6092a74474a3ba6e74c557",
-      "reviewer": "Claude (Claude Code session; compared the changed parts, numbers and links)",
+      "source_sha256": "243cea61bf55bb78dd4933510bb0958e0f9d805cacfec6c655873b362aa9aab1",
+      "target_sha256": "314a290128d02849d95058b5660e1dd1a6db55317f2e74a3b64a08600edffae6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/landscape.md",
