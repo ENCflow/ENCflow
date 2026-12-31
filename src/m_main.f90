@@ -48,7 +48,7 @@ module m_main
                      nest_restrict, nest_reflux_parent, nest_reflux_child, nest_summary, nest_dispose
   use m_output, only : t_output, output_init, output_dispose, output_chk_geoinfo, output_state, output_summary
   use m_util, only : itoa
-  use m_sysdep_util, only : sysdep_mkdir, sysdep_copy_to_dir
+  use m_sysdep_util, only : sysdep_mkdir, sysdep_copy_to_dir, sysdep_show_cwd
   use m_parallel
 
   implicit none
@@ -258,6 +258,9 @@ subroutine init_instance(fn_param, align)
 
   ! MPIを初期化(複数インスタンスでは 2 回目以降は何もしない)
   call par_init()
+
+  ! 相対パスの起点を最初に示す(ネストの子格子では繰り返さない)
+  if (kcur == 1) call sysdep_show_cwd()
 
   associate (p => enc%p, g => enc%g, pr => enc%pr, ti => enc%ti, &
              sl => enc%sl, b => enc%b, s => enc%s, r => enc%r, &

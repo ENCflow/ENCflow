@@ -1,10 +1,12 @@
 module m_sysdep_util
+  use, intrinsic :: iso_fortran_env, only : output_unit
   use m_parallel, only : is_root, par_abort
   implicit none
   private
 
   public :: sysdep_mkdir
   public :: sysdep_copy_to_dir
+  public :: sysdep_show_cwd
 
 contains
 
@@ -43,6 +45,21 @@ subroutine sysdep_copy_to_dir(filename, dirname)
     if (i /= 0) call par_abort("sysdep: cannot copy "//trim(filename)//" to "//trim(dirname)// &
                                "; check that the file exists")
   end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! いまいるディレクトリ(設定ファイル・データ・結果の相対パスの起点)を、標準出力に
+! 1 行で示す(developer.md §271.3)
+!   言語標準には、これを得る手続きがない。環境変数 PWD は、シェルを通さない起動
+!   (Python の cwd=、make -C など)で実際の場所と違うので使わず、シェルの pwd に聞く。
+!   表示だけなので、失敗しても止めない
+!----------------------------------------------------------------------
+subroutine sysdep_show_cwd()
+  integer :: i, j
+  if (.not. is_root) return
+  flush(output_unit)                 ! ここまでの出力を先に出す(シェルの出力と順を入れ替えない)
+  call execute_command_line('printf ''main: working directory: %s\n'' "$(pwd)"', exitstat=i, cmdstat=j)
 end subroutine
 
 

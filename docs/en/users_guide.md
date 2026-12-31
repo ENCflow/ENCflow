@@ -312,7 +312,23 @@ You run ENCflow by giving it a single parameter file. To set up the
 executable, just place a link to `bin/encflow` (or a copy of it) in
 the directory where you want to compute -- it works anywhere
 ([installation guide Sec. 3.4](install.md#34-run-your-computations-anywhere)).
-The screen shows the configuration loading progress, followed by
+
+The first line on the screen is **where you are** (the directory in which
+you started the program).
+
+```text
+main: working directory: /home/taro/ENCflow/work/valley
+reading list_sysparam in param.txt
+```
+
+The name of the parameter file, and the places of the input data and the
+results written in it (`dir_data`, `dir_result` and so on), are relative
+to this directory unless they begin with `/`. When a run stops with
+`cannot open …`, look at this line first and check that you are where you
+think you are. The path may contain your user name, so take care when you
+show your screen to others (the line is not written to the log `Log.txt`).
+
+Next come the configuration loading progress and
 monitoring columns such as time, conserved quantity S, Runge-Kutta
 application rate, and Courant number (how to read the columns:
 [tutorial Step 1](../../tutorials/wave/en/README.md#running);

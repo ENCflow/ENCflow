@@ -149,8 +149,8 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "085a80333eaf6125ebf40c4b79270286e469bece6a068cf57debda4ae40d535a",
-      "target_sha256": "c81957d28a60795bcb958c968fa5fb49675766e7f9987731caeafea0ffa3ced2",
+      "source_sha256": "790d9b8a216a7ee8868326340b91cebdd8751592c829f926f8b85f0bee49c2cd",
+      "target_sha256": "55049f829fa2d6289c72e064c3fa81f07ba232fa5ecd2849eff5d2e9e9f9733f",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
