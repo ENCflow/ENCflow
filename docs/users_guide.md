@@ -268,7 +268,7 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 | `… is outside the groups and is not read` | 設定が、グループの終わりの `/` より後ろにある。または、グループの始まりの `&` がないか、全角の `＆` になっている。メモなら `!` を付ける |
 | `put only one & …`<br>`put a half-width space or a line break …` | `&` を 2 つ書いた。または、グループの名前の直後に、全角の空白などの余分な文字がある |
 | `… is written twice …` | 同じ名前のグループが 2 つある。読まれるのは 1 つ目だけなので、1 つにまとめる |
-| `Cannot match namelist object name …`<br>`Equal sign must follow …`<br>`Bad … for namelist object …` | グループの中の書き間違い。後ろに出る語の近くに、変数の名前の綴り違い、`=` や引用符の抜け、`!` のないメモ、全角の文字、多すぎる値がないかを見る(この 3 つは gfortran の文で、コンパイラによって違う) |
+| `Cannot match namelist object name …`<br>`Equal sign must follow …`<br>`Bad …` | グループの中の書き間違い。後ろに出る語の近くに、変数の名前の綴り違い、`=` や引用符の抜け、`!` のないメモ、全角の文字、多すぎる値がないかを見る(この 3 つは gfortran の文で、コンパイラによって違う) |
 | `End of file` | `ERROR:` の後ろに出る名前のグループが、ファイルにない |
 
 見つけられるのは、書きかたの間違いだけです。**次のものは知らせません**。

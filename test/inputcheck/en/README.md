@@ -216,8 +216,8 @@ These are the messages for the 16 mistakes in the tables (the part after `fileio
   the table to find what to correct.
 - Mistakes in tables that are read at the start stop the run before the computation begins. The second rainfall map is read
   during the run (just before 60 s), so the computation goes that far.
-- With 1, 2 and 4 ranks, `Run_MPI.sh` also passes all 46 items, and the result files are identical byte for byte with those
-  of the serial runs.
+- With 1, 2 and 4 ranks, `Run_MPI.sh` also passes all 46 items, and the result files of the runs that reach the end are
+  identical byte for byte with those of the serial runs.
 
 ## Limits
 

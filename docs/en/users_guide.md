@@ -284,7 +284,7 @@ line and `param.txt` the name of the file.
 | `… is outside the groups and is not read` | A setting stands behind the `/` that ends the group, or the `&` at the beginning of a group is missing or is a full-width `＆`. If it is a note, put a `!` in front of it |
 | `put only one & …`<br>`put a half-width space or a line break …` | Two `&` were written, or an extra character such as a full-width space stands right after the name of the group |
 | `… is written twice …` | There are two groups with the same name. Only the first one is read, so combine them into one |
-| `Cannot match namelist object name …`<br>`Equal sign must follow …`<br>`Bad … for namelist object …` | A mistake inside a group. Near the word shown at the end, look for a misspelt variable, a missing `=` or quotation mark, a note without `!`, a full-width character, or too many values (these three are the words of gfortran and differ between compilers) |
+| `Cannot match namelist object name …`<br>`Equal sign must follow …`<br>`Bad …` | A mistake inside a group. Near the word shown at the end, look for a misspelt variable, a missing `=` or quotation mark, a note without `!`, a full-width character, or too many values (these three are the words of gfortran and differ between compilers) |
 | `End of file` | The group named after `ERROR:` is not in the file |
 
 Only mistakes in the way of writing can be found. **The following are not
