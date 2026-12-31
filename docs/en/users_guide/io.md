@@ -16,6 +16,7 @@ results are written and the file names is summarised in the first section.
 - [Input format (f_input_mode)](#input-format-f_input_mode)
 - [Output format (f_output_mode)](#output-format-f_output_mode)
 - [Output file scheme](#output-file-scheme)
+- [When a run is stopped part-way](#when-a-run-is-stopped-part-way)
 - [How state variables are written](#how-state-variables-are-written)
 - [Screen and log display columns (f_disp_\*)](#screen-and-log-display-columns-f_disp_)
 - [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
@@ -329,6 +330,46 @@ views, time-animated water surfaces, and draping of satellite imagery
 If outputting many GeoTIFFs for an animation makes the data volume a
 concern, see the post-processing compression note in
 [the output format section](#output-format-f_output_mode).
+
+## When a run is stopped part-way
+
+A run in progress stops when you press `Ctrl+C` (hold the `Ctrl` key and press `C`; on macOS it is the `control` key) in
+the terminal where it runs. The same holds for a parallel run under `mpirun`. A run in the background (`&`, `nohup`) is
+stopped by giving its process number to `kill`. What remains is the same in every case, also when the terminal is closed
+or when the time limit of a shared computer ends the run.
+
+| What remains (up to the moment of the stop) | What does not (written only at the end of a run) |
+|---|---|
+| `Log.txt` | distributions of the final state (`H9998` etc.) |
+| numbered distributions (`H0001` etc.) and the list of their numbers `FILENUMBER.csv` | summaries such as maxima and their times (`H9999` etc.) |
+| the records every `dt_recrd` (CSV files of probes, transects, dams, discharges of structures, water quality and so on) | the measurement summary `summary.csv` |
+| copies of the settings files, `X0000`, `Z0000` | the saved state for a restart (`f_state_save = 1`) |
+
+Every row of `Log.txt`, `FILENUMBER.csv` and the record CSV files is sent to the disk as soon as it is written. A number is
+entered in `FILENUMBER.csv` only after the distributions of that number have been written. The results of a stopped run, and
+those of a run still in progress (seen from another terminal), can therefore be plotted in the usual way. Do not use
+distributions whose number is not in `FILENUMBER.csv`; they may be incomplete.
+
+- **Watch out for the `9998`, `9999` and `summary.csv` of an earlier run**. When an earlier run into the same `dir_result`
+  went to its end, these files are still there and belong to that run. To avoid taking them for the maxima of the stopped
+  run, look at the dates of the files, or use a separate `dir_result` for each run.
+- **To keep the results of a stopped run, move them before you start again**. A run started with the same `dir_result`
+  empties `Log.txt`, `FILENUMBER.csv` and the record CSV files and writes them anew. Rename the directory, or change the
+  `dir_result` of the next run.
+- **When you need the maxima, shorten `tt` and run again**. With `tt` set before the time of the stop, the `9999` files up to
+  `tt` are written. Taking the maximum over the numbered distributions misses a maximum that fell between two outputs
+  (`dt_file`).
+- **A run cannot be continued from where it was stopped**. The state is saved only at the end of a run. Divide a long run into
+  sections from the start ([Suspend and Restart](restart.md)).
+
+When a run stops by itself because the Courant number is exceeded (the screen shows `Courant number exceeds`), it goes
+through the end of a run, so the `9998`, `9999` and `summary.csv` up to the time of the stop are written (and with
+`f_state_save = 1` the state is saved too). When a run stops midway with an `ERROR:` message, what remains is the same as in
+the table. After a power cut or a crash of the computer, the last part that the OS has not yet written to the disk may be
+missing.
+
+[test/prmap](../../../test/prmap/en/README.md) checks, for a serial run and for MPI, that a run stopped part-way leaves its
+list and records up to the moment just before the stop.
 
 ## How state variables are written
 

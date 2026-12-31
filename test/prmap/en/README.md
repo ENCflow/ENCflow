@@ -20,14 +20,16 @@ that frames are read the same way from bil and GeoTIFF, that a list with more fi
 the adopted values are shown, that the time column of Log.txt and FILENUMBER.csv in long runs stays 12 characters wide without overflowing, that the numeric time columns of FILENUMBER.csv, the probe, transect, dam and culvert files and summary.csv
 keep their decimals for times that do not fit the width, and that the regular outputs and the records continue to the end
 of the run even when `tt / dt` exceeds the largest default integer, while a setting whose number of steps exceeds it stops
-at start-up (no reference is used). The settings are in the chapter [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#precipitation-list_precip)
+at start-up, and that FILENUMBER.csv and the CSV files of the records keep their rows up to the moment just before a run is
+stopped by force (no reference is used). The settings are in the chapter [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#precipitation-list_precip)
 (interception in [Rainfall interception](../../../docs/en/users_guide/forcing.md#rainfall-interception-list_intercept) of the same chapter),
-the time column in [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme), and the output window in
+the time column and what remains [when a run is stopped part-way](../../../docs/en/users_guide/io.md#when-a-run-is-stopped-part-way)
+in [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme), and the output window in
 [Time management](../../../docs/en/users_guide/time.md#display-and-output-intervals).
 
 The largest relative difference of S over the 21 configurations is 4.0e−10 or less, in every case within the rounding of the
 14 digits shown in Log.txt. That is 9 orders of magnitude away from the difference a mix-up of units would give (×24, ×60
-or the inverse; a relative difference of 0.96 or more). All 115 items of the check pass.
+or the inverse; a relative difference of 0.96 or more). All 121 items of the check pass.
 
 **Contents**
 
@@ -121,7 +123,10 @@ positive and negative; the dam and the culvert are there only to write their CSV
 balance are not checked). long_rec uses `dt` = 1 s, so `tt / dt` = 7.2×10⁹ exceeds the largest default integer
 $`2^{31} - 1`$ (about 2.15 billion), and it also checks the conversion of the output window into steps (§160.6). long_steps
 is a setting whose number of steps `(tt − t0) / dt` = 2.2×10⁹ exceeds the limit, and it checks that the run stops at
-start-up (nothing is computed).
+start-up (nothing is computed). stop_rec is long_rec with only the end time `tt` moved 100 million s later. `run_stop.sh`
+stops it once the rows of Log.txt have reached 11 minutes (the serial run by force (SIGKILL), the MPI run by the
+termination signal (SIGTERM) to mpirun), and the FILENUMBER.csv and the records left behind are compared with those of
+long_rec, which runs to its end.
 
 | Configuration | Time step and period | Output | Formats that appear |
 |---|---|---|---|
@@ -129,6 +134,7 @@ start-up (nothing is computed).
 | `long_y` | 1-million-hour steps over 1.2 billion hours | Log.txt every 1 million hours, rasters every 100 million hours | `hhh:mm:ss.ss` (0 hours), `hhhhhhhhh:mm` (from 1 million hours), `hhhhhhhhhhhh` (from 1 billion hours; hours only); `t(s)` in the minimal width from 1×10¹¹ s |
 | `long_rec` | 1-s steps over 10 minutes from 2 million hours (`t0` = 7.2e9 s; `tt / dt` = 7.2e9) | Log.txt every minute, rasters every 10 minutes, records of the probe (cell (2, 4)), the transect (the 8 cells of column 2 from north to south; westward is positive), the dam (lake (1, 8), release (4, 1)) and the culvert ((1, 1) → (4, 8)) every 10 s | `hhhhhhhhh:mm`; the `t(min)` of the records and the `t(hour)` and `t(min)` of summary.csv in the minimal width |
 | `long_steps` | 1-s steps over 2.2 billion s from 0 (2.2e9 steps; beyond the limit) | none (stops at start-up) | — |
+| `stop_rec` | the same as long_rec; `tt` is 100 million s later, and the run is stopped part-way after the 11-minute row of Log.txt | the same as long_rec | (formats not compared) |
 
 ## Theory
 
@@ -305,6 +311,12 @@ number of steps reaches the limit stops at start-up (§160.6).
 The end of the window is `tt` by default, and in long_rec $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ exceeds the
 limit.
 
+Within one step the run writes the row of Log.txt, the rasters, the row of FILENUMBER.csv and the rows of the record CSV
+files in this order, and it sends every row to the disk as soon as it is written (§277). Whenever the run is stopped, all
+rasters and records before the time $`t_L`$ of the last row of Log.txt therefore remain. If the rows were not sent out at
+once but left to the run-time library, which writes them in blocks (8 KB with gfortran), the part not yet sent out would be
+lost when the run is stopped (up to about 49 rows of the probe CSV and 178 rows of FILENUMBER.csv).
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`i`$, $`N`$ | step number, number of steps up to time $`t_N`$ | — |
@@ -327,12 +339,15 @@ limit.
 | $`t_0`$, $`t_{\mathrm{end}}`$ | start time (`t0`; 7.2e9 s in long_rec, 0 in the others), end time of the run (`tt`) | s |
 | $`\Delta t_{\mathrm{rec}}`$, $`t_k`$ | recording interval (`dt_recrd`; 10 s in long_rec), time $`t_0 + k\,\Delta t_{\mathrm{rec}}`$ of record row $`k`$ | s |
 | $`F_{w.d}(x)`$ | $`x`$ written with width $`w`$ and $`d`$ decimals (in the minimal width with $`d`$ decimals when it does not fit) | — |
+| $`t_L`$ | time of the last row of Log.txt of the run stopped part-way (stop_rec) | s |
+| $`N_{\mathrm{file}}`$, $`N_{\mathrm{rec}}`$ | number of rows of FILENUMBER.csv, number of data rows of a record CSV left by stop_rec | — |
 
 ## Pass criteria
 
-After the 41 runs (for long_steps and the 7 input-check configurations that stop, the exit code shows that they stop),
-`Run.sh` passes the 33 configurations, `restart`, `restart_ic`, `restart_p1` and `restart_p2` to `Check_prmap.py`, and the
-case passes when all of the following 115 items hold (any failure gives exit code 1). No reference is used.
+After the 42 runs (for long_steps and the 7 input-check configurations that stop, the exit code shows that they stop, and
+stop_rec is stopped part-way), `Run.sh` passes the 34 configurations, `restart`, `restart_ic`, `restart_p1` and `restart_p2`
+to `Check_prmap.py`, and the case passes when all of the following 121 items hold (any failure gives exit code 1). No
+reference is used.
 
 **1. End time** (22 configurations, including p3_mask). The time $`t_{\mathrm{last}}`$ of the last row of Log.txt is the end of the run.
 
@@ -468,6 +483,21 @@ frame, temp_nan at the first step, when it reads the temperature map, and the ot
 | ics_nan | `list_intercept_initloss: fn_icsmax has a negative or NaN value at cell      3      4         NaN` |
 | temp_nan | `ERROR: list_meteo: data_prmap/temp_nan.txt has 1 land cells with NaN or values below absolute zero` … |
 
+**12. A run stopped part-way** (stop_rec; 6 items). (a) The run was stopped part-way (Log.txt has 12 or more data rows, the
+screen record has no message of a normal end, and summary.csv, which is written at the end of a run, does not exist).
+(b) The numbers in FILENUMBER.csv run from 0 without a gap, the number of rows $`N_{\mathrm{file}}`$ is at least the number
+of rasters before $`t_L`$, the rows of numbers 0 and 1 are byte-identical to those of long_rec, and the `H` file of every
+number listed is complete (8 rows of 4 values). (c)–(f) The number of data rows $`N_{\mathrm{rec}}`$ in the CSV files of the
+probe, the transect, the dam and the culvert is at least the number of records before $`t_L`$, and the header and the first
+61 rows are byte-identical to the whole file of long_rec. A row that was being written at the moment of the stop (a last
+row without a line end) is not counted.
+
+```math
+N_{\mathrm{file}} \ge \left\lceil \frac{t_L - t_0}{\Delta t_{\mathrm{file}}} \right\rceil,
+\qquad
+N_{\mathrm{rec}} \ge \frac{t_L - t_0}{\Delta t_{\mathrm{rec}}}
+```
+
 ## Results
 
 ![Results: depth and theory, relative differences and tolerance, output Pr, save and restart](figs/result.webp)
@@ -592,6 +622,11 @@ do not fit.
   output of number 1 (step 600), and all 61 record rows are written. long_steps stops at start-up with
   `ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number 2147483647; …` (exit
   code 1).
+- A run stopped part-way: the time of the stop differs from run to run. In one serial example Log.txt ended with 20 rows (19
+  minutes), FILENUMBER.csv kept 2 rows and each record 119 rows (the lower limits are 2 and 114). With code that does not
+  send the rows out at once, FILENUMBER.csv is empty (0 bytes) and the last part of the records is missing as well, and item
+  12 failed in all of 287 serial runs that were stopped. With the code that does, all of 288 runs passed (developer.md
+  §277.4).
 - Unfavourable point: a row that does not fit widens its column, so the `t(s)` column of the FILENUMBER.csv of long_y has a
   different width on the row of number 0 and on the rows from number 1. Splitting at the commas gives the values with all
   their digits, but cutting out the column at fixed character positions does not work.
@@ -633,6 +668,12 @@ do not fit.
 - The output window is checked only for the case where the conversion of its default end `tt` exceeds the limit. Explicit
   large `st_*`, `et_*` or output intervals beyond the limit (capped by the same conversion), and a run with a number of
   steps just below the limit, are not included.
+- The check of a run stopped part-way stops only the program. A power cut or a crash of the computer (the part the OS has not
+  yet written to the disk) is not checked. The other records such as water quality, evapotranspiration and driftwood (which
+  are sent out row by row in the same way) are not in this configuration either. If only one kind of record stopped being
+  sent out at once, a single run could miss it, depending on the moment of the stop (in the 287 stops with code that does
+  not send the rows out at once, the item failed in 84 % of the runs for the probe, 88 % for the culvert, 93 % for the dam,
+  95 % for the transect and 100 % for FILENUMBER.csv).
 - The MPI job of the CI does not compare Log.txt with the serial run (How to run section). Running `Run_MPI.sh` after
   `Run.sh` locally makes the comparison.
 
@@ -640,13 +681,13 @@ do not fit.
 
 ```
 make
-./Run.sh            # serial (41 runs + check; a few seconds of elapsed time)
+./Run.sh            # serial (42 runs + check; a few seconds of elapsed time)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2; N ≤ 4 since there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 into figs/ (English version: python3 Fig.py en into en/figs/)
 ```
 
-There is no comparison with a reference. `Run.sh` judges pass or fail with items 1–11 of `Check_prmap.py` and copies the
-serial Log.txt files to `result_serial/`. `Run_MPI.sh N` runs the same 41 runs with N ranks and applies the same check, and
+There is no comparison with a reference. `Run.sh` judges pass or fail with items 1–12 of `Check_prmap.py` and copies the
+serial Log.txt files to `result_serial/`. `Run_MPI.sh N` runs the same 42 runs with N ranks and applies the same check, and
 when `result_serial/` exists it compares the Log.txt of the 29 runs (the 25 configurations, p3_restart, p3_ic_restart,
 p1_hold_restart and p2_hold_restart) byte for byte
 with the serial copies (a difference is a failure). The CI on every push (ci.yml) runs the serial `Run.sh` and the MPI
@@ -661,13 +702,15 @@ Fig.py reads the results of `Run.sh`.
 | `param_ica_nan.txt`, `param_ics_nan.txt`, `param_temp_nan.txt` | the 3 configurations that stop at NaN in a distribution read together with the rain (fixed interception rate, maximum storage of the initial loss, air temperature) |
 | `param_long_h.txt`, `param_long_y.txt`, `param_long_rec.txt` | the 3 configurations for the time column (no rain) |
 | `param_long_steps.txt` | the configuration whose number of steps exceeds the limit and stops at start-up (item 9) |
+| `param_stop_rec.txt` | the configuration that is stopped part-way (item 12; only `tt` and `dir_result` differ from long_rec) |
 | `data_prmap/` | `prmap.txt` (24 mm in all cells), `maplist.txt` and `f1.txt`–`f3.txt` (6, 12 and 0 mm in all cells); for p3_mask `mask.txt` and `sw.txt` (domain mask and sea mask), `maplist_mask.txt` and `m1.txt`–`m3.txt` (6, 12 and 3 mm on land); for the input checks `prmap_nan.txt`, `prmap_neg.txt`, `n1.txt`, `neg2.txt`, `b1`–`b3.bil` (with `.hdr`), `g1`–`g3.tif`, `maplist_{nan,neg,nofile,blank,bil,gtif,many}.txt`, `icalpha_nan.txt`, `icsmax_nan.txt`, `temp_nan.txt` and `tempmap_nan.txt` |
 | `make_frames.py` | makes the map files and lists of the input checks (they are committed, so normally there is no need to run it) |
-| `Run.sh`, `Run_MPI.sh` | the 41 runs and the check, copies of the serial Log.txt and the comparison with MPI |
-| `Check_prmap.py` | the check (items 1–11) |
+| `Run.sh`, `Run_MPI.sh` | the 42 runs and the check, copies of the serial Log.txt and the comparison with MPI |
+| `run_stop.sh` | starts stop_rec and stops it part-way (called by `Run.sh` and `Run_MPI.sh`) |
+| `Check_prmap.py` | the check (items 1–12) |
 | `Fig.py` | Figures 1–3 |
-| `result_<configuration>/` | Log.txt and rasters such as H; `*_rr` and p3_ic also Pr0000–Pr0006, p3_mask also Pr0000–Pr0006 and X0000, long_h, long_y and long_rec also FILENUMBER.csv, and long_rec also `probes/`, `fluxes/`, `dams/`, `structures/` and summary.csv for the check |
-| `Screen_<configuration>.log` | screen records (item 4 looks for the lines of the adopted values and the input checks, items 9 and 11 for the stop messages) |
+| `result_<configuration>/` | Log.txt and rasters such as H; `*_rr` and p3_ic also Pr0000–Pr0006, p3_mask also Pr0000–Pr0006 and X0000, long_h, long_y, long_rec and stop_rec also FILENUMBER.csv, long_rec and stop_rec also `probes/`, `fluxes/`, `dams/` and `structures/`, and long_rec also summary.csv for the check |
+| `Screen_<configuration>.log` | screen records (item 4 looks for the lines of the adopted values and the input checks, items 9 and 11 for the stop messages, and item 12 checks that there is no message of a normal end) |
 | `save/` | the state p3_save saved at 2700 s (read by p3_restart) |
 | `save_ic/` | the state p3_ic_save saved at 2700 s (read by p3_ic_restart) |
 | `save_hold1/`, `save_hold2/` | the states p1_hold_save and p2_hold_save saved at 2700 s (read by p1_hold_restart and p2_hold_restart) |
@@ -683,13 +726,14 @@ Fig.py reads the results of `Run.sh`.
   the conversion of output intervals and windows into steps in [Display and output intervals](../../../docs/en/users_guide/time.md#display-and-output-intervals)
 - [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme) — output Pr, the time column of FILENUMBER.csv and Log.txt, and the numeric time columns;
   the formats of map files (text, bil, GeoTIFF) in [Input format](../../../docs/en/users_guide/io.md#input-format-f_input_mode)
+- [When a run is stopped part-way](../../../docs/en/users_guide/io.md#when-a-run-is-stopped-part-way) — what remains and what does not
 - [Measurement](../../../docs/en/users_guide/record.md) — columns of the probe and transect CSV files and summary.csv
 - [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#output-and-monitoring) — columns of the dam CSV and the discharge ledgers of structures
 - [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) — time axis of a restart and agreement with the uninterrupted run
 - developer.md §88 (specification §88.1, relation to `dt_prupdate` §88.4, runoff rate and output Pr §88.5, the last time
   of a series §88.6), §7 (the current frame is read again on a restart; the check of a restart with interception and of the
   number of interception applications in §7.7; the rain at the start of a restart built at the time of the last update in
-  §7.8), §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6)
-  and §200.2 (cells that get rain, checks and reading of map files)
+  §7.8), §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6),
+  §200.2 (cells that get rain, checks and reading of map files) and §277 (every row is sent to the disk as it is written)
 - A check of the same unit convention: configurations 3, 3' and 3'' of [test/tide](../../tide/en/README.md) (interval
   `dt_timaplist_c` of the list of tide maps)

@@ -1,0 +1,71 @@
+!======================================================================
+! prmap stop_rec: 途中で止めた計算でも、分布の番号の一覧と記録が、止める直前まで残ること(developer.md §277)
+!   param_long_rec.txt と、終わりの時刻 tt と結果のディレクトリだけが違う。終わりは 1 億ステップ先なので、計算が
+!   自分で終わることはない。run_stop.sh が、Log.txt の行が 11 分まで進んだところで止める(逐次は強制終了、MPI は
+!   mpirun への終了の合図)。Check_prmap.py が、残った FILENUMBER.csv と、プローブ・測線・ダム・カルバートの CSV を、
+!   最後まで回した long_rec のものと比べる
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 1.0
+  t0 = 7.2e9                ! 200 万時間(1.2 億分)
+  tt = 7.3e9                ! その 1 億 s 後(ここまで進む前に止める)
+  dt_disp = 60
+  dt_file = 600
+  dt_recrd = 10
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_record = '-'
+  fn_structure = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_stop_rec'
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.1
+  f_uvtype = 0
+  u0 = 0.05                 ! 東向きの初めの流れ(プローブと測線に流量を出す)
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_record
+  pbxytype = 0
+  pbxy(:,1) = 2, 4
+  flxytype = 0
+  flxy(:,1) = 2, 1, 2, 8
+/
+
+!----------------------------------------------------------------------
+! 構造物: ダムの CSV(dams/dam0001.csv)と流量の台帳(structures/culvert0001.csv)を書かせるためのもの
+!----------------------------------------------------------------------
+&list_struct_dam
+  dam_in_cell(:,1,1) = 1, 8        ! 湖面セル(南西の角)
+  dam_out_cell(:,1,1) = 4, 1       ! 放流セル(北東の角)
+  dam_hv(:,1,1) = 0.0, 0.0         ! 貯水位 H (m) と容量 V (m3) の表
+  dam_hv(:,2,1) = 1.0, 100.0
+  f_dam_mode(1) = 1                ! 一定量放流
+  dam_q0(1) = 0.001                ! 放流量 (m3/s)
+  dam_hlim(1) = 0.1                ! 制限水位 (m)
+  dam_h_init(1) = 0.1              ! 初めの貯水位 (m)
+/
+
+&list_struct_culvert
+  culv_in_cell(:,1,1)  = 1, 1      ! 北西の角
+  culv_out_cell(:,1,1) = 4, 8      ! 南東の角
+  culv_width(1)  = 0.1             ! 断面幅 (m)
+  culv_height(1) = 0.1             ! 断面高 (m)
+  culv_zin(1)  = 0.0               ! 敷高 (m)
+  culv_zout(1) = 0.0
+/
