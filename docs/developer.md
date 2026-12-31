@@ -158,7 +158,7 @@
 ### 入力と前処理
 
 - 現行: policy.md の方針 11・12。[地理情報](users_guide/geoinfo.md)・[入出力の形式](users_guide/io.md)・[座標系の管理](users_guide/coordinates.md)・[初期条件](users_guide/initial.md)(窪地充填の水位と排水口の規則は [§199](developer/199.md))。GeoTIFF の入出力と座標管理(m_geotiff・m_georef)の設計・決定・検証の記録は [docs/geotiff_plan.md](geotiff_plan.md) の §8〜§10 が正本(開発記録の節は持たない)
-- 記録: [§40](developer/040.md)(土地利用からのマスク生成)・[§41](developer/041.md)(f_rntype = 2 の廃止と「物理量は直接与える」)・[§88](developer/088.md)・[§35.40](developer/035.md)(地理情報の章に、領域マスクの決まり方と窓・ため池の貯留の出入り・海岸堤防の置き方と水理モードの図を足し、土層の要否を表にした)・[§199](developer/199.md)(初期条件の窪地充填 f_fill_depres を優先度付きの充填にし、格子の端・計算の外・海を排水口にした。2・3 で排水口に届かない河道は止める。検定 test/filldep)・[§271.1](developer/271.md)(最後に改行がない設定ファイルも、最後のグループまで読む)・[§271.2](developer/271.md)(テキストの表が nx 列 × ny 行でないとき・空のセルや `/` があるときは、値を読む前に止める)
+- 記録: [§40](developer/040.md)(土地利用からのマスク生成)・[§41](developer/041.md)(f_rntype = 2 の廃止と「物理量は直接与える」)・[§88](developer/088.md)・[§35.40](developer/035.md)(地理情報の章に、領域マスクの決まり方と窓・ため池の貯留の出入り・海岸堤防の置き方と水理モードの図を足し、土層の要否を表にした)・[§199](developer/199.md)(初期条件の窪地充填 f_fill_depres を優先度付きの充填にし、格子の端・計算の外・海を排水口にした。2・3 で排水口に届かない河道は止める。検定 test/filldep)・[§271.1](developer/271.md)(最後に改行がない設定ファイルも、最後のグループまで読む)・[§271.2](developer/271.md)(テキストの表が nx 列 × ny 行でないとき・空のセルや `/` があるときは、値を読む前に止める。検定 test/inputcheck は §271.4)
 
 ### ネスティング
 

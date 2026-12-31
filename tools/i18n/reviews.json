@@ -824,11 +824,11 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "348a3df5c3aee64d63128f7e1e6236473e5dcd9da908e1d481d9ae6c6699b9b0",
-      "target_sha256": "01e9484f4cea416096393884b2ce79a7c071cec7029689baf5c0f8d10235459f",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "3c9fe7d3c84527fd3dd60dfcf255e5103a4104bb4ef507a9ccf0528315075cb9",
+      "target_sha256": "a47eaff996ed91fad3e277f77990537b324dfa7b36466f2b965f415607b069b2",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/windows.md",
@@ -7853,11 +7853,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "eda77dabe8a019e18f47bf3c4c7929b19ecc2b0b58e591f9f7c1dc8316c6b93a",
-      "target_sha256": "1959c8c8ce508dbf2cdc97a096f242350b73d50254afa2fc2977000b01042501",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "c42e3a69f3e2f041f675c715d6594abf5b9deda889976a755e0049e3ce3eba41",
+      "target_sha256": "cf146969b4141478325ebe3badf8ca5a2bae8963cc6ea27adbd840bde65e1f0e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "test/avalanche/README.md",
@@ -10306,6 +10306,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/inputcheck/README.md",
+      "target": "test/inputcheck/en/README.md",
+      "source_sha256": "760a5e86cfc6aac6fd3636fdcef03d22ec79eff425f2d0272ff6e476369cf842",
+      "target_sha256": "be6b0e6c18f3394ce89df4e7ab8e7b3f45bb473ac1172ac2115bb1c4b4be4da4",
+      "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "test/kdpart/README.md",
