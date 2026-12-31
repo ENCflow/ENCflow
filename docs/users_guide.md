@@ -74,7 +74,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填・ウォームアップした場の利用
 - [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界(自由流出・放射・側方 Neumann・周期)・ソース・水位規定・区間流入
 - [潮位・海面](users_guide/tide.md)(&list_tide)— 潮位の与え方・高潮と上げ潮の浸水・干潮への排水
-- [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・遮蔽(位相平均)・波による流れと漂砂・遡上域の輸送・流れによる波の変化 <details><summary>解説(1 件)</summary>
+- [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・遮蔽(位相平均)・波による流れと漂砂・遡上域の輸送・流れによる波の変化 <details><summary>解説(2 件)</summary>
+  - [沿岸の波と流れ](users_guide/coastal_waves.md) — 深海波・浅海波・長波の違い・砕けた波が作る流れ・潮と高潮と津波・河口・重なりが足し算と違う理由(入門)
   - [沿岸の波浪場の解説](users_guide/wavefield_models.md) — 作用量平衡と 2 リンク分解の風上法・屈折・砕波と摩擦・放射応力とローラー・流れによる波の変化・漂砂と遡上域・独自の部分
   </details>
 - [内部水理構造物](users_guide/structure.md)(&list_struct_pump/culvert/diversion/dam)— ポンプ・カルバート・分水・ダム・湖沼・地下街などの複数の階・川の立体交差 <details><summary>解説(1 件)</summary>
@@ -355,6 +356,7 @@ reading list_sysparam in param.txt
 | [高潮・津波の遡上](users_guide/usecases.md#uc-surge-runup) | [潮位・海面](users_guide/tide.md) |
 | [断層による津波と沿岸の隆起・沈降](users_guide/usecases.md#uc-fault-tsunami) | [規定底面運動](users_guide/bedmotion.md)+[境界条件](users_guide/boundary.md) |
 | [海岸の波高・波向の分布](users_guide/usecases.md#uc-waves) | [沿岸の波浪場](users_guide/wavefield.md) |
+| [洪水・高潮・高波が重なる河口](users_guide/usecases.md#uc-estuary-compound) | [境界条件](users_guide/boundary.md)+[沿岸の波浪場](users_guide/wavefield.md) |
 | [帯水層への海水浸入・後退](users_guide/usecases.md#uc-intrusion) | [淡塩2層](users_guide/salt.md)+[地下水](users_guide/gwflow.md) |
 | [汚濁負荷の流出・ファーストフラッシュ](users_guide/usecases.md#uc-first-flush) | [水質](users_guide/wq.md) |
 | [降雨による斜面崩壊 → 土石流 → 氾濫](users_guide/usecases.md#uc-landslide-debris) | [土砂・地形変化](users_guide/geomorph.md)+[地下水](users_guide/gwflow.md) |

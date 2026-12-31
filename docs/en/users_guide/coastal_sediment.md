@@ -15,7 +15,9 @@ and goes out. The page explains, in order, what words such as "longshore drift",
 we look at how ENCflow computes them.
 
 The condition for sand to start moving, and the difference between rolling and suspended sand, are used here as
-explained in the [primer on river sediment](river_sediment.md). How to write the settings is described in the
+explained in the [primer on river sediment](river_sediment.md). The motion of the water itself, that is, the kinds of
+waves and their overlap with storm surges, floods and tsunamis, is explained more fully in the
+[primer on waves and currents on the coast](coastal_waves.md). How to write the settings is described in the
 [sediment and landform chapter](geomorph.md#wave-driven-longshore-transport-fn_wave) and in the [coastal wave field
 chapter](wavefield.md). The equations and the basis of the default values are in the [explanation of sediment
 transport](sediment.md#wave-driven-longshore-transport-fn_wave) and in the [explanation of the wave field

@@ -1,0 +1,76 @@
+!======================================================================
+! examples/estuary_compound — ケース all: 洪水・高潮・高波が、1 つの河口で重なる
+!   勾配 1/50 の浜(西が沖、東が陸)に、幅 100 m の川が注ぐ。沖の端の水位を高潮の高さ(1.5 m)に保ち、川の上流の端から
+!   洪水(400 m³/s)を、沖から高波(有義波高 3 m、周期 10 s)を入れる。洪水・高潮・波の作る水位と流れは、同じ浅水方程式で
+!   解く。波は砕けて水位を上げ、流れを作り(wf_flow = 2)、川の流れは、向かってくる波を変える(f_wf_current = 1)。
+!   外力を 1 つずつ外したケースと、設定を変えたケースの param_<ケース>.txt は、make_init.py が、このファイルの行を差し替えて書く。
+!   津波のケースは param_ts_all.txt。README を参照
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 配置格子
+  dt = 0.5                  ! 時間刻み (s)。沖の水深 13.5 m の長波の速さ 11.5 m/s で CFL ≈ 0.6
+  t0 = 0
+  tt = 5400                 ! 90 分。はじめの 70 分で川の揺れが収まるのを待ち、最後の 20 分を平均する
+  dt_disp = 600             ! 画面表示の間隔 (s)
+  dt_file = 300             ! 分布の出力の間隔 (s)
+  dt_recrd = 10             ! 計測点の記録の間隔 (s)
+  fn_geoinfo = '-'          ! 以下 '-' は、このファイルの中の namelist を読む
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_wavefield = '-'        ! 高波(このファイルの末尾の &list_wavefield)
+  fn_record = '-'
+  dir_data = 'data'         ! 地形とセルの一覧(make_init.py が書く)
+  dir_result = 'result_all'
+  f_check_cfl = 1           ! CFL 数の監視
+  f_output_mode = 2         ! bil で出力(plot_results.py が読む)
+  f_out_e = 1               ! 水位
+  f_out_u = 1               ! 流速(wf_flow = 2 では、水が運ばれる速さ)
+  f_out_v = 1
+/
+&list_geoinfo
+  nx = 250                  ! 東西 2,500 m(沖 800 m、陸と川 1,700 m)
+  ny = 80                   ! 南北 800 m
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_storm_dx10.txt' ! 海底・浜・川を合わせた地盤高(ふだんの海面が 0 m)
+  f_rntype = 0
+  rn0 = 0.025               ! マニングの粗度
+/
+&list_initial
+  f_htype = 2               ! 水位を与えて始める: 水深 = max(e0 − z, 0)
+  e0 = 1.5                  ! 始めから、海も川も高潮の高さにしておく(途中で上げると、川の水が長く揺れる)
+/
+&list_bound_stage
+  fn_stage_cell(1) = 'cells_sea_dx10.txt'   ! 沖の端の 1 列のセル
+  stage_eta(1) = 1.5                        ! 高潮で上がった海面 (m)。時刻とともに変えるなら stage_val
+/
+&list_bound_inflow
+  fn_inflow_cell(1) = 'cells_river_storm_dx10.txt'   ! 川の上流の端のセル
+  inflow_val(:,1,1) =  0,   0.0             ! 洪水: 時刻 (分)、川の全幅の流量 (m³/s)
+  inflow_val(:,2,1) = 10, 400.0
+/
+&list_enc
+  wf_break_visc = 1.0       ! 砕ける波の乱れが、流れを横に混ぜる強さ M(XBeach の既定と同じ 1)
+  f_diffusion_term = 2      ! 流れが作る混合と、小さな背景の混合
+  p_diffusion_nu = 0.05     ! 背景の混合 (m²/s)。波と流れを両方向に結ぶときの、ユーザーガイドの推奨
+/
+&list_record
+  pbxytype = 1              ! 計測点を、南西の端からの距離 (m) で書く
+  pbxy(:,1) =  805.0, 405.0 ! 河口(ふだんの汀線の位置)
+  pbxy(:,2) = 1305.0, 405.0 ! 河口から 0.5 km 上流
+  pbxy(:,3) = 1805.0, 405.0 ! 1 km
+  pbxy(:,4) = 2305.0, 405.0 ! 1.5 km
+  flxytype = 1              ! 河口から 250 m 上流で、川を横切る測線(海へ向かう流量が正)
+  flxy(:,1) = 1055.0, 480.0, 1055.0, 320.0
+/
+&list_wavefield
+  wf_bc_side = 1, 0, 2, 2   ! 西: 波を入れる / 東: 吸収 / 北・南: 外にも同じ海岸が続く
+  wf_hm0 = 3.0              ! 沖の端(水深 12 m)での有義波高 (m)
+  wf_trep = 10.0            ! 代表周期 (s)
+  wf_dir = 0.0              ! 波の進む向き(0 = 東。岸へまっすぐ)。向きのばらつきは既定の 20°
+  dt_wave = 60              ! 波を解き直す間隔 (s)。その時刻の水深と流速を使う。300 s では、波と流れが揺れる(ケース all_dt300)
+  wf_flow = 2               ! 波の押す力・波が運ぶ水・波で強まる底の摩擦を、流れに加える
+  f_wf_current = 1          ! 流れが波を変える(ケース all_1way では 0)
+/

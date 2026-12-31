@@ -68,7 +68,7 @@
 
   ! solution method
   !wf_mode = 2              ! 1: unsteady (every step in physical time) / 2: quasi-steady (every dt_wave; default)
-  !dt_wave = 3600.0         ! update interval of the quasi-steady mode (s)
+  !dt_wave = 3600.0         ! update interval of the quasi-steady mode (s); about 60 s when waves and flow act on each other
   !wf_tol = 1.0e-4          ! quasi-steady convergence criterion (relative change of wave height in one iteration)
   !wf_itmax = 1000          ! maximum number of quasi-steady iterations (default 4 max(nx, ny))
   !f_wf_init = 1            ! 1: quasi-steady solution at the start / 0: start from calm (to watch a front in the unsteady mode)

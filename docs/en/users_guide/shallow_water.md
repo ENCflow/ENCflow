@@ -684,7 +684,9 @@ If the wavelength is more than 20 times the depth, the error is 2 % or
 less. This is the rule of thumb for what may be called "shallow water"
 or a "long wave". Changes of the water surface in floods and inundation,
 the tide and tsunamis in the open ocean are well within this range. Wind
-waves and swell are not, except very close to the shore.
+waves and swell are not, except very close to the shore. The kinds of
+waves in the sea, and what happens to them near the shore, are described in
+the [primer on waves and currents on the coast](coastal_waves.md).
 
 ![Dispersion relation: phase-speed ratio versus kH](../../../test/nhwave/en/figs/dispersion.webp)
 
