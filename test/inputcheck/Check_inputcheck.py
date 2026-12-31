@@ -10,16 +10,17 @@
      1b. 水量の増え方が、湧き出し・ポンプ・雨の差に一致する(任意のグループの設定が効いている)。
          平均の水深 S が、どの表示の時刻でも S0 + ((Qs − Qp) / A + r) t と 1e-4 m 以内(Log.txt は小数 4 桁)
      1c. 湧き出しとポンプのグループを書かない計算(set_ignored)は S0 + r t になる(黙って無視されれば見分けられる)
-  2. テキストの表(27 本)
+  2. テキストの表(28 本)
      2a. 正しい書きかた 12 通りは、どれも結果のファイルが空白区切り(space)とバイト一致する。space の Z0000・X0000 は、
          書いた標高とマスクに一致する(空白区切りの降水の分布が正しく読めることは test/prmap が確かめる)
      2b. 間違い 16 通りは、終了コード 1 で、間違いの場所と中身を示す文(make_input.py の STOP)を出して止まり、
          最初の出力(H0001)まで進まない
-  3. いまいる場所の表示(4 本と、上のすべて)
+  3. いまいる場所の表示(5 本と、上のすべて)
      3a. どの計算でも、場所の行が 1 回だけ出る。逐次ではそれが最初の行
      3b. 空白を含むディレクトリ・シンボリックリンクをたどった先(シェルの pwd と同じ道。mpirun が実際の場所に
          直していれば、その場所)・シェルを通さない起動(環境変数 PWD が別の場所のまま)で、起動した場所と一致する
-     3c. 設定ファイルの名前を間違えると、終了コード 1 で、エラーの文は 1 行だけ(バックトレースを出さない)
+     3c. 設定ファイルの名前を間違えると(起動のときと、param.txt の中の fn_initial)、終了コード 1 で、エラーの文は
+         1 行だけ(cp の文とバックトレースを出さない)
 CI のランナーで回すので標準ライブラリだけで書く(developer.md §10)。
 """
 import filecmp
@@ -181,10 +182,17 @@ def check_place():
             ('where_noshell', d, False, (real,), 'started without a shell (PWD still names another directory)')):
         rc, lines = run(name, 'param.txt', cwd, via_shell)
         judge(rc == 0 and check_where(name, lines, *places), '3b %s: exit code %d' % (label, rc))
-    rc, lines = run('typo', 'parm.txt')
-    want = 'ERROR: list_sysparam: cannot open parm.txt: no such file'
-    judge(rc == 1 and lines.count(want) == 1 and not any('acktrace' in ln or ln.startswith('#') for ln in lines)
-          and check_where('typo', lines, HERE), '3c a mistyped settings file name: exit code %d, "%s", no backtrace' % (rc, want))
+    d = M.OUT + '/typo'
+    os.makedirs(d, exist_ok=True)
+    text = M.read(M.OUT + '/space/param.txt').replace("result_space", "result_typo")
+    M.write(d + '/param.txt', text.replace("fn_initial = '-'", "fn_initial = 'initail.txt'"))
+    for name, param, want, label in (
+            ('typo', 'parm.txt', 'list_sysparam: cannot open parm.txt: no such file', 'a mistyped settings file name'),
+            ('typo_in', d + '/param.txt', 'sysdep: cannot open initail.txt: no such file', 'a mistyped name inside it')):
+        rc, lines = run(name, param)
+        extra = [ln for ln in lines if 'acktrace' in ln or ln.startswith(('#', 'cp:'))]
+        judge(rc == 1 and lines.count('ERROR: ' + want) == 1 and not extra and check_where(name, lines, HERE),
+              '3c %s: exit code %d, "ERROR: %s", one line' % (label, rc, want))
 
 
 def main():

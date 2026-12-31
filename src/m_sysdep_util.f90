@@ -1,6 +1,6 @@
 module m_sysdep_util
   use, intrinsic :: iso_fortran_env, only : output_unit
-  use m_parallel, only : is_root, par_abort, par_barrier
+  use m_parallel, only : is_root, par_stop, par_abort, par_barrier
   implicit none
   private
 
@@ -31,20 +31,23 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! ファイルをディレクトリにコピー(失敗時の停止とコマンドの長さは sysdep_mkdir と同じ)
+! 設定ファイルをディレクトリにコピー(失敗時の停止とコマンドの長さは sysdep_mkdir と同じ)
+!   ないファイルは、読むとき(m_nmlfile)と同じ 1 行の ERROR で止める。設定ファイルは全ランクが読むので、判定は
+!   全ランクで同じ(par_stop。developer.md §271.1)
 !----------------------------------------------------------------------
 subroutine sysdep_copy_to_dir(filename, dirname)
   character(len=*), intent(in) :: filename
   character(len=*), intent(in) :: dirname
   character(:), allocatable :: command
   integer :: i
+  logical :: ex
+  if (len_trim(filename) == 0) return
+  inquire(file=trim(filename), exist=ex)
+  if (.not. ex) call par_stop("sysdep: cannot open "//trim(filename)//": no such file")
   if (.not. is_root) return
-  if (len_trim(filename) > 0) then
-    command = "cp -f "//trim(filename)//" "//trim(dirname)
-    call execute_command_line(command, exitstat=i)
-    if (i /= 0) call par_abort("sysdep: cannot copy "//trim(filename)//" to "//trim(dirname)// &
-                               "; check that the file exists")
-  end if
+  command = "cp -f "//trim(filename)//" "//trim(dirname)
+  call execute_command_line(command, exitstat=i)
+  if (i /= 0) call par_abort("sysdep: cannot copy "//trim(filename)//" to "//trim(dirname))
 end subroutine
 
 

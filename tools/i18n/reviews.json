@@ -230,11 +230,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "7075b7210519b8082352ac2d6632f805d94a5582f7c14026415d89d151a7595a",
-      "target_sha256": "706f8d4c362000d547e2d26c61b6fe24f32e5abe1989ba2e13001691a6691738",
-      "reviewer": "Claude (Claude Code session; after merging main into this branch, every changed paragraph, list item, table row and setting block printed side by side and compared in both languages; numbers also compared by script)",
+      "source_sha256": "7162590542e43741f13a5faf802ce354fa38588ca059a3cdf4b2c8ef66763d57",
+      "target_sha256": "fb1606762db946ae3c70dc9390b25822cb1969bef9bc04c7c0a52dea167cfbc4",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/channel_models.md",
@@ -10310,8 +10310,8 @@
     {
       "source": "test/inputcheck/README.md",
       "target": "test/inputcheck/en/README.md",
-      "source_sha256": "bfc62943e2bf57895f30067b1c3b10a85ed288e6e27f75dbbd69f44cc844cddb",
-      "target_sha256": "48941f243b7ae6f629e7dfa5885cbca3b4b97309e81b25266207aca17b6fd594",
+      "source_sha256": "fdcd68e156a593b0013d9bf4031d398c68b10bc78227d243fd2b5f6977588cf9",
+      "target_sha256": "10bf1ca4485cd64a1318515a96ca136657da1e039fc3672e0e9d4f1e4e7bd3ff",
       "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
