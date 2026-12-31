@@ -1313,6 +1313,13 @@ it and become land (stage 4 of the example [delta](../../../examples/delta/en/RE
 stirring the mud and keeping it from settling are represented by the wave-field
 transport `f_wfsed`.
 
+**Restart**: the exposure is not saved. After a [restart](restart.md#agreement-with-an-uninterrupted-run)
+from a saved state it starts from 0 and spreads to the shore again by one cell per
+update. The transport is too small until then, so the bed of the continued run differs
+from that of an uninterrupted run. With the longshore-transport settings of
+[test/bedmix](../../../test/bedmix/en/README.md) (`param_ls1.txt`) the bed at the end of
+the run differed by up to 3 cm.
+
 **Relation to the sea mask**: the cells of the sea mask (fn_sw) are neither a wave
 source nor part of the surf zone (exposure 0), and no longshore transport enters
 or leaves them. In the depth smoothing that takes the shoreline orientation, the

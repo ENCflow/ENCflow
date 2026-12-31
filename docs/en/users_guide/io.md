@@ -16,6 +16,7 @@ results are written and the file names is summarised in the first section.
 - [Input format (f_input_mode)](#input-format-f_input_mode)
 - [Output format (f_output_mode)](#output-format-f_output_mode)
 - [Output file scheme](#output-file-scheme)
+- [Ending a run early](#ending-a-run-early)
 - [When a run is stopped part-way](#when-a-run-is-stopped-part-way)
 - [How state variables are written](#how-state-variables-are-written)
 - [Screen and log display columns (f_disp_\*)](#screen-and-log-display-columns-f_disp_)
@@ -331,12 +332,64 @@ If outputting many GeoTIFFs for an animation makes the data volume a
 concern, see the post-processing compression note in
 [the output format section](#output-format-f_output_mode).
 
+## Ending a run early
+
+To end a run before its end time and use the results up to that moment, send it a signal instead of stopping it with
+`Ctrl+C`. The signal is an empty file called `stop.txt` in the result directory (`dir_result`). The run looks for this file
+once a second. When it finds it, it stops computing at that step and does the same final work as when it has reached `tt`:
+it writes the distributions of the final state (`H9998` etc.), the maxima up to that moment and their times (`H9999` etc.)
+and `summary.csv`, and with `f_state_save = 1` also the state for a restart. The results are the same as those of a run whose
+`tt` was set to that time from the beginning.
+
+Open a terminal other than the one where the run is in progress, move to the directory where you started the run, and type
+
+```bash
+touch result/stop.txt
+```
+
+`touch` is a command that makes an empty file. The command to type also appears on the screen at the start of the run, right
+above the table, with the place of the file taken from `dir_result`. When the run has found the signal, the screen shows the
+following lines and the signal file is gone. In a large computation where one step takes several seconds, the run ends when
+that step is finished.
+
+```text
+main: found result/stop.txt; ending the run at 0:31:06.00 (step 311 of 3600)
+main: saving the state in save/; to continue later, set f_state_restore = 1 and another dir_result
+main: program terminated normally
+```
+
+**If you have only one terminal**, start the run in the background (put `&` at the end of the line), and you can type `touch`
+in the same terminal. With a serial run you can also do it after the start: suspend the run with `Ctrl+Z`, type
+`touch result/stop.txt`, and return to the run with `fg`; it then ends at once. Do not use `Ctrl+Z` with a run under `mpirun`
+(with Open MPI 4.1, where we tried it, the run stayed suspended and the terminal did not come back).
+
+**To be able to continue the run**, start it with `f_state_save = 1`. A run started with 0 cannot be continued after it has
+been ended early (the screen says so when it ends). How to continue it, and how to combine the maxima, is described in
+[Suspend and Restart](restart.md#continuing-a-run-that-was-ended-early).
+
+- **A signal is used up by one run**. If the run ends by itself before it sees the signal and `stop.txt` is left, the next
+  run removes the file at its start and says so. A `stop.txt` that has something in it is not removed, because it may be a
+  file of yours; the run then stops before it starts computing.
+- **The name `stop.txt` cannot be used for a settings file or for the log (`fn_log`)**. The copies of the settings files and
+  the log are placed in `dir_result`, where they could not be told apart from the signal. The run stops before it starts if
+  the name is used.
+- **With nested grids ([Nesting](nest.md)), put the file in the `dir_result` of the parent**. All grids end at the same time.
+- **It does not help when the power fails or the run is killed**. If a run is stopped before it has found the signal, what
+  remains is shown in the table of the next section. For sending the signal before the time limit of a shared computer, see
+  [Ranks, threads and core binding](parallel_run.md#ending-a-run-before-the-time-limit).
+- A run driven through BMI does not look for the signal, because the program that drives it decides when it ends.
+- This has been checked on the disk of one computer with parallel runs of up to 8 ranks and with two nested grids
+  ([test/stopfile](../../../test/stopfile/en/README.md)). It has not been tried with a parallel run over several computers or
+  on a network disk.
+
 ## When a run is stopped part-way
 
-A run in progress stops when you press `Ctrl+C` (hold the `Ctrl` key and press `C`; on macOS it is the `control` key) in
+A run in progress also stops when you press `Ctrl+C` (hold the `Ctrl` key and press `C`; on macOS it is the `control` key) in
 the terminal where it runs. The same holds for a parallel run under `mpirun`. A run in the background (`&`, `nohup`) is
-stopped by giving its process number to `kill`. What remains is the same in every case, also when the terminal is closed
-or when the time limit of a shared computer ends the run.
+stopped by giving its process number to `kill`. In both cases the maxima up to that moment are lost and the run cannot be
+continued. If you want to use the results, [end the run with the signal](#ending-a-run-early) instead of stopping it. The
+following table shows what remains. It is the same when the terminal is closed or when the time limit of a shared computer
+ends the run.
 
 | What remains (up to the moment of the stop) | What does not (written only at the end of a run) |
 |---|---|
@@ -359,8 +412,8 @@ distributions whose number is not in `FILENUMBER.csv`; they may be incomplete.
 - **When you need the maxima, shorten `tt` and run again**. With `tt` set before the time of the stop, the `9999` files up to
   `tt` are written. Taking the maximum over the numbered distributions misses a maximum that fell between two outputs
   (`dt_file`).
-- **A run cannot be continued from where it was stopped**. The state is saved only at the end of a run. Divide a long run into
-  sections from the start ([Suspend and Restart](restart.md)).
+- **A run cannot be continued from where it was stopped**. The state is saved only at the end of a run and when a run is ended
+  early with the signal.
 
 When a run stops by itself because the Courant number is exceeded (the screen shows `Courant number exceeds`), it goes
 through the end of a run, so the `9998`, `9999` and `summary.csv` up to the time of the stop are written (and with

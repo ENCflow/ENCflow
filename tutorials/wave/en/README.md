@@ -132,6 +132,7 @@ main: number of processes: 1
 main: number of threads: 4
 main: real precision: 64 bit
 main: number of valid cells: 122500
+main: to end this run early and keep the maximum maps: touch result/stop.txt
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    1.0210   0.0%      0    0.1549    1.9996    0.0000
   0:00:01.00  12.5%    1.0210   7.8%      0    0.1618    1.9995    0.8670
@@ -153,7 +154,10 @@ You cannot type the next command while the computation is running. To
 give it up part-way, hold the `Ctrl` key (the `control` key on macOS) and
 press `C`. `^C` appears, the computation stops, and you can type again.
 These are the keys of "copy" on Windows, so take care not to press them
-to copy text from the screen while a computation is running.
+to copy text from the screen while a computation is running. The line
+`to end this run early …` right above the table shows the command to type
+when you want to end a long run early and keep its results. This run ends
+soon, so you do not need it now.
 
 The columns of the table mean the following.
 
