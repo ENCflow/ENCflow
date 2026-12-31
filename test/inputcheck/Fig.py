@@ -82,7 +82,7 @@ def setup():
            (T('大きさの違い', 'wrong size'), T('nx = 8(表は 10 列)、ny = 6(表は 8 行) など',
                                           'nx = 8 (10 columns), ny = 6 (8 rows) and others'))]
     y = 11.9
-    for head, rows, color, mark in ((T('正しい書きかた(11 通り)の例: どれも同じ結果になる', 'Correct ways (11), for example: all give the same results'),
+    for head, rows, color, mark in ((T('正しい書きかた(12 通り)の例: どれも同じ結果になる', 'Correct ways (12), for example: all give the same results'),
                                      good, F.SERIES[2], 'o'),
                                     (T('間違い(16 通り)の例: 間違えた所を示して止まる', 'Mistakes (16), for example: the run stops and shows the place'),
                                      bad, F.SERIES[7], 'x')):

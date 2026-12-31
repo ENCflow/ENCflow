@@ -146,14 +146,19 @@ subroutine check_text_table(un, fname, nx, ny)
   integer :: lfirst, nfirst                  ! いまの格子の行が始まったファイルの行と、その行の値の数
   integer :: nrep                            ! 数字だけが続いているときの、その値(繰り返しの数かもしれない)
   logical :: inside, digits, sep             ! 値の途中・その値がまだ数字だけ・直前が区切り(行の頭か、コンマ)
+  logical :: midline, last                   ! 行の途中まで読んだ・ファイルの終わりに達した
 
   allocate(character(lbuf) :: buf)
   nline = 0; nrow = 0
   nv = 0; lfirst = 0; nfirst = 0; nrep = 0
   inside = .false.; digits = .false.; sep = .true.
-  do
+  midline = .false.; last = .false.
+  do while (.not. last)
     read(un, '(a)', advance='no', size=k, iostat=ios) buf      ! 長い行は lbuf 字ずつ
-    if (ios /= 0 .and. .not. is_iostat_eor(ios)) exit
+    if (ios /= 0 .and. .not. is_iostat_eor(ios)) then
+      if (.not. midline) exit
+      last = .true.; k = 0                   ! 長さが lbuf の倍数の最後の行に、改行がない。ここが行の終わり
+    end if
     if (nline == 0 .and. nv == 0 .and. k >= 3) then
       if (buf(1:3) == bom) then
         call par_abort("fileio: "//trim(fname)//" starts with a byte order mark (BOM); save it as plain text " &
@@ -197,7 +202,8 @@ subroutine check_text_table(un, fname, nx, ny)
           end if
       end select
     end do
-    if (ios == 0) cycle                      ! 行の途中
+    midline = (ios == 0)
+    if (midline) cycle
     nline = nline + 1
     inside = .false.
     if (nv > 0 .and. lfirst == 0) then

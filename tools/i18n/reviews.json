@@ -10310,8 +10310,8 @@
     {
       "source": "test/inputcheck/README.md",
       "target": "test/inputcheck/en/README.md",
-      "source_sha256": "760a5e86cfc6aac6fd3636fdcef03d22ec79eff425f2d0272ff6e476369cf842",
-      "target_sha256": "be6b0e6c18f3394ce89df4e7ab8e7b3f45bb473ac1172ac2115bb1c4b4be4da4",
+      "source_sha256": "bfc62943e2bf57895f30067b1c3b10a85ed288e6e27f75dbbd69f44cc844cddb",
+      "target_sha256": "48941f243b7ae6f629e7dfa5885cbca3b4b97309e81b25266207aca17b6fd594",
       "reviewer": "Claude (AI assistant; wrote both texts and compared them line by line; ran the commands of each text)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"

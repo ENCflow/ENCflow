@@ -5,14 +5,14 @@
 [日本語](../README.md)
 
 This test checks how ENCflow deals with mistakes that easily happen in settings files written by hand and in tables
-exported from a spreadsheet. With 34 short runs it looks at three things.
+exported from a spreadsheet. With 35 short runs it looks at three things.
 
 - A settings file that does not end with a line break is read up to its last group.
 - When a text table is not `nx` columns by `ny` rows, or has an empty cell, the run stops and the message shows where the
   mistake is. A correct table gives the same results in whatever way it is written.
 - The place where the program was started (the current directory) appears on the first line of the screen.
 
-All 34 runs behave as expected. The results of the 11 correct ways of writing the tables do not differ by a single byte,
+All 35 runs behave as expected. The results of the 12 correct ways of writing the tables do not differ by a single byte,
 and all 16 mistakes stop the run with a message that shows where they are. There is one exception in the wording: a table
 that still has a line of column headings is reported as having the wrong number of rows, not as having headings.
 
@@ -47,12 +47,12 @@ of the elevation table written in correct ways and with mistakes. ⏎ marks the 
 | Runs of the settings files | Source 8 m³/s, pump 2 m³/s (out of the domain), rain 360 mm/h. The settings are split into 7 files |
 | Runs of the tables | Elevation (real numbers), domain mask (integers) and 2 rainfall maps (read one at a time during the run) |
 
-The 34 runs form four groups. `make_input.py` writes the input into `data_inputcheck/`.
+The 35 runs form four groups. `make_input.py` writes the input into `data_inputcheck/`.
 
 | Group | Runs | What they are |
 |---|---|---|
 | Settings files | 3 | The original settings `set`, a copy `set_nonl` with only the last line break of the 7 files removed, and a copy `set_ignored` without the groups of the source and the pump |
-| Correct tables | 11 | Single blanks, aligned columns, tabs, CSV, CSV with CRLF line ends, an extra comma at the end of each line, rows wrapped after every 4 values, exponents, repeated values written as `5*10.0`, empty lines, no line break after the last row |
+| Correct tables | 12 | Single blanks, aligned columns, tabs, CSV, CSV with CRLF line ends, an extra comma at the end of each line, rows wrapped after every 4 values, exponents, repeated values written as `5*10.0`, empty lines, no line break after the last row, lines of exactly 65,536 characters (long lines are read in pieces of this length) without a line break after the last row |
 | Tables with a mistake | 16 | 5 wrong sizes, 6 mistakes in line 3 of the elevation table, a title, headings, a BOM, one column too many in the domain mask, and one row missing in the second rainfall map (table in the results section) |
 | The line with the place | 4 | A directory name with a blank, the target of a symbolic link, a start without a shell, and a mistyped settings file name |
 
@@ -86,7 +86,7 @@ them.
 
 ## Criteria
 
-`Check_inputcheck.py` makes the 34 runs, checks 40 items and stops if any of them fails (exit code 1).
+`Check_inputcheck.py` makes the 35 runs, checks 41 items and stops if any of them fails (exit code 1).
 
 **1. The last line break of settings files**
 
@@ -103,14 +103,14 @@ The tolerance of 1b and 1c is 10⁻⁴ m, because the log gives the depth to 4 d
 
 **2. Text tables**
 
-- 2a. For the 11 correct ways, the exit code is 0 and all result files are identical byte for byte with those of `space`
+- 2a. For the 12 correct ways, the exit code is 0 and all result files are identical byte for byte with those of `space`
   (separated by single blanks). The elevations and the mask that `space` read (Z0000 and X0000) are the values written.
 - 2b. For the 16 mistakes, the exit code is 1, the message that shows the place of the mistake appears (table in the results
   section), and the first output (H0001) is not written.
 
 **3. The line with the current directory**
 
-- 3a. In all 34 runs the line `main: working directory: …` appears exactly once. In serial runs it is the first line.
+- 3a. In all 35 runs the line `main: working directory: …` appears exactly once. In serial runs it is the first line.
 - 3b. For a directory name with a blank, the target of a symbolic link and a start without a shell (the environment variable
   PWD still names another place), the place shown is the place where the program was started. For the link it is the same
   path as the shell's `pwd` (or the real path, if `mpirun` changed to it before starting the program).
@@ -132,9 +132,9 @@ rain, and the settings without the two groups (■) on the line for the rain alo
 | 1a with and without the line break | all 12 files identical |
 | 1b `set_nonl` | 1.5970 m after 120 s (theory 1.5970 m); no difference at the seven times (4 decimals printed) |
 | 1c `set_ignored` | 1.5070 m after 120 s (theory 1.5070 m); likewise no difference |
-| 2a 11 correct ways | all the same results; elevations and mask as written |
+| 2a 12 correct ways | all the same results; elevations and mask as written |
 | 2b 16 mistakes | all stop and show the place of the mistake (table below) |
-| 3 the line with the place | correct in all 34 runs; the mistyped name stops with a one-line error |
+| 3 the line with the place | correct in all 35 runs; the mistyped name stops with a one-line error |
 
 These are the messages for the 16 mistakes (the part after `fileio:`, without the directory names).
 
@@ -161,7 +161,7 @@ These are the messages for the 16 mistakes (the part after `fileio:`, without th
   the table to find what to correct.
 - Mistakes in tables that are read at the start stop the run before the computation begins. The second rainfall map is read
   during the run (just before 60 s), so the computation goes that far.
-- With 1, 2 and 4 ranks, `Run_MPI.sh` also passes all 40 items, and the result files are identical byte for byte with those
+- With 1, 2 and 4 ranks, `Run_MPI.sh` also passes all 41 items, and the result files are identical byte for byte with those
   of the serial runs.
 
 ## Limits

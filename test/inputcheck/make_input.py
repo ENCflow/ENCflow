@@ -21,6 +21,7 @@ OUT = 'data_inputcheck'
 NX, NY = 10, 8
 SETTINGS = ('param.txt', 'geoinfo.txt', 'initial.txt', 'precip.txt', 'boundary.txt', 'structure.txt', 'record.txt')
 NL, CRLF = '\n', '\r\n'
+LBUF = 65536                     # src/m_fileio.f90 の check_text_table が、長い行を 1 度に読む文字数
 
 
 def z0(i, j):
@@ -96,6 +97,8 @@ OK = [
      lambda rows: join(rows, ' ', NL + NL) + NL),
     ('nonl', ('最後の行に改行がない', 'no line break at the end of the last row'),
      lambda rows: join(rows).rstrip(NL)),
+    ('long', ('1 行がちょうど 65,536 文字で、最後の行に改行がない', 'lines of exactly 65,536 characters, no line break at the end'),
+     lambda rows: NL.join(' '.join(r[:-1]).ljust(LBUF - len(r[-1])) + r[-1] for r in rows)),
 ]
 
 
