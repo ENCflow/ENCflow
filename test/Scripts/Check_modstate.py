@@ -39,8 +39,9 @@ ALLOWED = {
     "m_parallel_mpi.f90": {"nrank": "X", "nproc": "X", "is_root": "X", "dcp": "B",
                             "js_tab": "B", "je_tab": "B", "MPI_WP": "X", "owns_mpi": "X", "par_init_done": "X",
                             "dcp_ctx": "X"},
-    # m_main のインスタンス格納(encs(:))と選択(enc => encs(kcur))
-    "m_main.f90": {"encs": "X", "enc": "X", "ninst": "X", "kcur": "X", "nest": "X"},
+    # m_main のインスタンス格納(encs(:))と選択(enc => encs(kcur))。watch_stop・stop_clock は、合図のファイルで計算を
+    # 切り上げるための状態(計算全体で 1 つ。developer.md §279.3)
+    "m_main.f90": {"encs": "X", "enc": "X", "ninst": "X", "kcur": "X", "nest": "X", "watch_stop": "X", "stop_clock": "X"},
     # list_* の namelist 作業配列(読み込み時の一時領域。読んだ直後に型へ写す)
     "list_boundary.f90": {"src_cell": "X", "src_val": "X", "stage_cell": "X", "stage_val": "X",
                           "inflow_cell": "X", "inflow_val": "X", "inflow_cs": "X", "inflow_qs": "X",
