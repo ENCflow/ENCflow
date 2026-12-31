@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "613acb59ca08b433cfdf57eab65306f257be3a6f8a0a965a736391f27a9e1a11",
-      "target_sha256": "234e4b29cc901b63aa8c7f9db2a0e8cf073c81eef3eda3a317f71304135b9270",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "4703a317af45d74d0e7c2a1c1c1cedc5932d373cb7162f0b114781a21b9b5a41",
+      "target_sha256": "715650b0c328eca5f46c07382a3032a1a58bbb01ba945e0af8d2419852090e68",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-31"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -482,8 +482,8 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "243cea61bf55bb78dd4933510bb0958e0f9d805cacfec6c655873b362aa9aab1",
-      "target_sha256": "314a290128d02849d95058b5660e1dd1a6db55317f2e74a3b64a08600edffae6",
+      "source_sha256": "710656000127a5739e373f07389c42ede694f8d82a14df06c5d682f82bc73fff",
+      "target_sha256": "dbca674a300dea9a92dda8754d17d5c1c02b74048653c399ba918b8a5bc6eeb2",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"

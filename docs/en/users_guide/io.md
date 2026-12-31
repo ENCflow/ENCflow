@@ -63,7 +63,7 @@ directories to preserve results from separate runs.
 
 | Value | Format |
 |---|---|
-| 1 (default) | matrix text (whitespace-separated) |
+| 1 (default) | matrix text ([rules](#rules-for-text-tables)) |
 | 2 | bil (raw binary + ESRI hdr) |
 | 4 | GeoTIFF |
 
@@ -90,18 +90,55 @@ directories to preserve results from separate runs.
   mask (the rows and columns containing valid cells, plus two cells), and
   only that window is read from the file. bil reads just the window's
   rows by position and GeoTIFF decodes only the strips/tiles overlapping
-  the window, so reading time also scales with the window. Text input has
-  to be parsed, every column, down to the last row of the window, so a
-  nation-scale text raster takes long just to read (with GDAL:
+  the window, so reading time also scales with the window. A text file is
+  always read as a whole, because the size of the table is checked first,
+  so a nation-scale text raster takes long just to read (with GDAL:
   `gdal_translate -of EHdr -ot Float32 in.txt out.bil` or
   `gdal_translate -of GTiff in.txt out.tif`). The masks (domain, sea,
   channel) are read in full because the window is derived from them
-  (integers). The precipitation distributions (`prtype` = 2, 3) are also
-  read by each rank only over its own part. The air temperature
+  (integers). With bil and GeoTIFF, the precipitation distributions
+  (`prtype` = 2, 3) are also read by each rank only over its own part. The air temperature
   distributions (`fn_tempmap`), the interception distributions, the initial
   snow water equivalent (`fn_snow_swe0`) and the initial glacier ice
   thickness (`fn_glacier_hi0`) are read over the full domain by rank 0 and
   distributed, so the whole file is read.
+
+### Rules for text tables
+
+A table read with `f_input_mode = 1` (elevation, masks, precipitation distributions and so on) is a text file that holds
+only numbers, in `nx` columns by `ny` rows. The left is west and the first row is the northern edge. A file written in a
+text editor and a CSV file saved from a spreadsheet such as Excel can both be read as they are.
+
+- Spaces, tabs or commas separate the numbers. Any number of spaces may follow one another.
+- Titles, column headings, columns of coordinates and units cannot be written in the file.
+- Empty lines are skipped. Extra commas at the end of a line, and a last line without a line break, are fine.
+- A repeated value can be written as `5*10.0` (five times 10.0). One row of the grid may be written over several lines
+  of the file.
+
+ENCflow counts the values before it reads them and **stops if they are not `nx` columns by `ny` rows**. The message shows
+where the mistake is.
+
+| What is wrong | Message (example with `nx = 40` and `ny = 20`) |
+|---|---|
+| The number of columns differs from `nx`. A line with a title or headings, or a space inside a number (`10. 34`), also causes this | `fileio: line 1 of z.txt has 60 values, but nx = 40` |
+| The number of rows differs from `ny` | `fileio: z.txt has 41 rows, but ny = 20` |
+| There is an empty cell (two commas in a row) | `fileio: line 5 of z.txt has an empty cell at column 3` |
+| There are characters that are not a number | `fileio: cannot read row 3 of z.txt (file truncated or malformed): Bad real number in item 4 of list input` |
+| There is a `/` (a date or a fraction) | `fileio: line 2 of z.txt has a slash (/), which is not part of a number` |
+| The file was saved from Excel as "CSV UTF-8" | `fileio: z.txt starts with a byte order mark (BOM); save it as plain text or CSV without the mark …` |
+
+`line` counts the lines of the file (empty ones too), and `row` counts the rows of the grid.
+
+- The table is not always what has to be corrected. The run also stops here when you replace the terrain and forget to
+  change `nx` and `ny`.
+- You cannot read only the north-western part of a large table by making `nx` and `ny` smaller. Cut the part out beforehand.
+- Tables read during the run (such as the precipitation distribution of each time) are checked when their time comes.
+- For displacement files with a window (`i1 j1 ni nj` in [Prescribed bed motion](bedmotion.md)), `nx` and `ny` in the
+  message are the size of the window, `ni` and `nj`.
+- GeoTIFF, and bil with an hdr, also stop when the size differs. bil without an hdr stops only when values are missing.
+
+**Only the number of values is checked.** A table that is upside down, or in other units, is read and the run goes on. Make
+a map of Z0000, the ground elevation written at the start of the run, and check its orientation and values.
 
 ## Output format (f_output_mode)
 
@@ -457,6 +494,7 @@ tables of [Measurement](record.md#changes-that-altered-results-for-comparing-wit
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-31 | The run stops before reading the values if a text table is not `nx` columns by `ny` rows, or has an empty cell or a `/` ([Rules for text tables](#rules-for-text-tables)) | Runs that read only the north-western part of a larger table, and runs that read a table with an empty cell or a `/`. Before, they went on without a message, and an empty cell and the cells after a `/` took the value one row to the north | §271.2 |
 | 2026-12-31 | The last group is read even if a settings file does not end with a line break ([How to read a parameter file](../users_guide.md#how-to-read-a-parameter-file)) | Runs built with gfortran whose settings file has no line break after the last `/`. Before, if the last group was one that may be left out (boundary conditions, internal hydraulic structures, levee breaches), its settings were ignored without a message. With other groups the run stopped with an error | §271.1 |
 | 2026-12-17 | The `t(s)` of `FILENUMBER.csv` is written wider with 3 decimals when it does not fit the width of 15 ([Output file scheme](#output-file-scheme)) | `FILENUMBER.csv` of times of 1×10¹¹ s (about 3170 years) or more. Before, `t(s)` was `***************`. The output of times that fit the width does not change | §160.5 |
 | 2026-12-02 | The time string in `Log.txt`, on the screen and in the second column of `FILENUMBER.csv` is written in other formats of the same width of 12 characters from 1000 hours (`hhhhhh:mm:ss`, `hhhhhhhhh:mm`, hours only) ([Output file scheme](#output-file-scheme)) | `Log.txt`, the screen and `FILENUMBER.csv` of times of 1000 hours or more. Before, the hours field was `***` from 1000 hours (`***:00:00.00`), and from about 68 years the minutes and seconds fields were `**` too. The output below 1000 hours does not change | §160 |
