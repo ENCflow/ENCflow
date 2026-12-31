@@ -28,6 +28,7 @@ subroutine list_swi_read(p, list)
   type(t_sysparam), intent(in) :: p
   type(t_list_swi), intent(out) :: list
   integer :: un, ios
+  character(len=512) :: iom
 
   integer :: f_swi
   real :: swi0(1:3)
@@ -39,8 +40,8 @@ subroutine list_swi_read(p, list)
 
   call par_info("reading list_swi in " // trim(p%fn_swi))
   call nmlfile_open(un, p%fn_swi, "list_swi")
-  read(un, nml=list_swi, iostat=ios)
-  if (ios /= 0) call par_stop("list_swi: cannot read namelist")
+  read(un, nml=list_swi, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_swi: cannot read namelist: "//trim(iom))
   close(un)
 
   list%f_swi = f_swi

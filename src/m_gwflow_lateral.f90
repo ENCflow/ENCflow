@@ -565,6 +565,7 @@ subroutine read_lateral_list(p, gw_ksh_mmh, gw_eps, gw_diagratio, f_gw_opening, 
   integer, intent(out) :: f_gw_opening
   logical, intent(out), optional :: found    ! 与えればグループは任意(なければ既定値のまま .false.)
   integer :: un, ios
+  character(len=512) :: iom
   namelist /list_gwflow_lateral/ gw_ksh_mmh, gw_eps, gw_diagratio, f_gw_opening
 
   gw_ksh_mmh = 0.0
@@ -574,12 +575,12 @@ subroutine read_lateral_list(p, gw_ksh_mmh, gw_eps, gw_diagratio, f_gw_opening, 
 
   call par_info("reading list_gwflow_lateral in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_lateral")
-  read(un, nml=list_gwflow_lateral, iostat=ios)
+  read(un, nml=list_gwflow_lateral, iostat=ios, iomsg=iom)
   if (present(found)) then
     found = (ios == 0)
-    if (ios > 0) call par_stop("list_gwflow_lateral: cannot read namelist")
+    if (ios > 0) call par_stop("list_gwflow_lateral: cannot read namelist: "//trim(iom))
   else
-    if (ios /= 0) call par_stop("list_gwflow_lateral: cannot read namelist")
+    if (ios /= 0) call par_stop("list_gwflow_lateral: cannot read namelist: "//trim(iom))
   end if
   close(un)
 

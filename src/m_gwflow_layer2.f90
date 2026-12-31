@@ -77,6 +77,7 @@ subroutine gwflow_layer2_init(gl2, lat, p, g, s, dts)
   type(t_state), intent(inout) :: s
   real, intent(in) :: dts
   integer :: un, ios, i, j
+  character(len=512) :: iom
   real :: gw2_depth, gw2_sy, gw2_infil_mmh, gw2_ksh_mmh, gw2_sat0
   namelist /list_gwflow_layer2/ gw2_depth, gw2_sy, gw2_infil_mmh, gw2_ksh_mmh, gw2_sat0
 
@@ -88,8 +89,8 @@ subroutine gwflow_layer2_init(gl2, lat, p, g, s, dts)
 
   call par_info("reading list_gwflow_layer2 in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_layer2")
-  read(un, nml=list_gwflow_layer2, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_layer2: cannot read namelist")
+  read(un, nml=list_gwflow_layer2, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_layer2: cannot read namelist: "//trim(iom))
   close(un)
 
   ! 既定値(未指定 = 0 なら採用し、採用値を表示。developer.md §64)。

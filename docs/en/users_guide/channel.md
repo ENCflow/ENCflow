@@ -699,8 +699,8 @@ the number of the site).
 | Message | Cause |
 |---|---|
 | `sysdep: cannot open …: no such file` | the file named in fn_channel is not found from the current directory |
-| `list_channel: failed to read namelist: …` | an error in writing &list_channel (spelling, type, separators) |
-| `list_channel_breach: failed to read namelist: …` | an error in writing &list_channel_breach (a missing &list_channel_breach is not an error) |
+| `list_channel: failed to read namelist: …` | an error inside &list_channel (the spelling of a variable, type, separators). If `End of file` follows, &list_channel is not in the file |
+| `list_channel_breach: failed to read namelist: …` | an error inside &list_channel_breach (a missing &list_channel_breach is not an error) |
 | `list_channel: the channel hydraulics model (fn_channel) is not supported with STG (f_gridsystem=1); remove fn_channel to run STG` | fn_channel was written on the legacy STG grid |
 | `list_channel: specify only one of fn_bank and bank0` | both a distribution and a uniform value of the levee were written |
 | `list_channel: levee (fn_bank / bank0) requires fn_rw (channel mask) in list_geoinfo` | a levee was written without a channel mask |

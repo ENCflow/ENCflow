@@ -215,7 +215,11 @@ nmlfile: 設定ファイル(namelist)を読む Fortran(src/・utils/・bmi/ の 
   モジュール m_nmlfile を use しているかを調べる(open を直接書くと、最後の行が改行で終わらない設定ファイルで、任意の
   グループが黙って無視される。developer.md §4.8)。自分で書く namelist(`write(…, nml=名前)`。再開データの見出し)は数えない。
   src/list_*.f90 は namelist を読むだけのモジュール(§12)なので、`open(` の文が 1 つでもあれば報告する(use していても、
-  別の手続きに open を直接書けば同じことが起きる)。
+  別の手続きに open を直接書けば同じことが起きる)。m_nmlfile は、表(NML_TABLE の `t_group("名前", "fn_*")`)にない名前の
+  グループが書いてある設定ファイルで止まるので、読むグループが全部その表にあること、表に読む所のない名前がない
+  こと(前の版の名前 NML_OLD を除く)、表の fn_* が &list_sysparam の変数で、そのグループを読む所が開くファイル
+  (`nmlfile_open(un, p%fn_*, …)`)と同じことも調べる(§276)。読みに `iomsg=` がないものも報告する(つづりを間違えた変数の
+  名前が、エラーに出ない)。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -3521,22 +3525,30 @@ NML_DIRS = ("src/", "utils/", "bmi/")           # 利用者の設定ファイル
 NML_MODULE = "m_nmlfile"                        # 設定ファイルを開くモジュール(公開は nmlfile_open)
 NML_LIST = re.compile(r"^src/list_\w+\.f90$")    # namelist を読むだけのモジュール(ほかのファイルを開かない)
 PLAIN_OPEN = re.compile(r"\bopen\s*\(")
+NML_TABLE = "src/m_nmlfile.f90"                 # 設定ファイルに書けるグループの表を持つファイル
+NML_GROUP = re.compile(r't_group\("(\w+)", "(\w*)"\)')
+NML_KEY = re.compile(r"\bnmlfile_open\s*\(\s*\w+\s*,\s*\w+%(fn_\w+)")
+NML_SYSPARAM = re.compile(r"^namelist\s*/\s*list_sysparam\s*/(.*)$")
+NML_OLD = {"list_boundary", "list_bound_pump"}  # 前の版の名前。読まずに、list_boundary が移行先を示して止まる
+NML_ALWAYS = {"list_geoinfo"}                   # fn_* を書かなくても読むので、表の fn_* が空欄のもの
 
 
 def check_nmlfile(root: Path) -> tuple[list[str], list[str]]:
     errors, notes = [], []
     readers = 0
+    groups: dict[str, tuple[str, set[str]]] = {}         # 読むグループ → (最初に読む所, そのファイルが開く fn_*)
+    sysparam: set[str] = set()                           # &list_sysparam の変数
     for rel in fortran_files(root):
         if not rel.startswith(NML_DIRS):
             continue
         source = text(root / rel)
         statements = numbered_statements(source.split("\n"))
-        found = [(no, *m.groups()) for no, st in statements for m in NML_IO.finditer(st)]
-        own = {name for _no, io, name in found if io == "write"}
-        reads = [(no, name) for no, io, name in found if io == "read" and name not in own]
+        found = [(no, st, *m.groups()) for no, st in statements for m in NML_IO.finditer(st)]
+        own = {name for _no, _st, io, name in found if io == "write"}
+        reads = [(no, st, name) for no, st, io, name in found if io == "read" and name not in own]
         readers += bool(reads)
         if reads and NML_MODULE not in fortran_modules(source)[2]:
-            no, name = reads[0]
+            no, _st, name = reads[0]
             errors.append(f"{rel}:{no}: reads the namelist {name} but does not use {NML_MODULE}; open settings files "
                           f"with nmlfile_open, which also reads a file that does not end with a line break "
                           f"(developer.md §4.8)")
@@ -3544,8 +3556,41 @@ def check_nmlfile(root: Path) -> tuple[list[str], list[str]]:
             errors += [f"{rel}:{no}: opens a settings file with a plain open; use nmlfile_open, which also reads a "
                        f"file that does not end with a line break (developer.md §4.8)"
                        for no, st in statements if PLAIN_OPEN.search(st)]
+        errors += [f"{rel}:{no}: reads the namelist {name} without iomsg; add it to the read and to the message, or a "
+                   f"misspelled variable is not named (developer.md §4.8)"
+                   for no, st, name in reads if not re.search(r"\biomsg\s*=", st)]
+        keys = {m.group(1) for _no, st in statements for m in NML_KEY.finditer(st)}
+        for no, _st, name in reads:
+            groups.setdefault(name, (f"{rel}:{no}", keys))
+        for _no, st in statements:
+            m = NML_SYSPARAM.match(st)
+            sysparam |= set(re.findall(r"\w+", m.group(1))) if m else set()
     notes.append(f"info: {readers} source file(s) read a settings file")
+    if (root / NML_TABLE).exists():
+        table = {m.group(1): (m.group(2), no) for no, line in enumerate(text(root / NML_TABLE).split("\n"), 1)
+                 for m in NML_GROUP.finditer(line)}
+        errors += nmlfile_table(table, groups, sysparam)
+        notes.append(f"info: {len(table)} group name(s) in the table of {NML_TABLE}")
     return errors, notes
+
+
+def nmlfile_table(table: dict[str, tuple[str, int]], groups: dict[str, tuple[str, set[str]]],
+                  sysparam: set[str]) -> list[str]:
+    """設定ファイルに書けるグループの表 {名前: (fn_*, 行)} と、読む所・&list_sysparam の変数の食い違い"""
+    errors = [f"{where}: reads the namelist {name}, but the table of {NML_TABLE} does not have it, so a settings file "
+              f'with that group stops; add t_group("{name}", "fn_*") (developer.md §4.8)'
+              for name, (where, _keys) in groups.items() if name not in table]
+    for name, (key, no) in table.items():
+        where, keys = groups.get(name, ("", set()))
+        if not where and name not in NML_OLD:
+            errors.append(f"{NML_TABLE}:{no}: nothing reads the group {name}; remove it from the table, or the group "
+                          f"is accepted and ignored (developer.md §4.8)")
+        if keys and key not in keys and name not in NML_ALWAYS:
+            errors.append(f'{NML_TABLE}:{no}: {name} has "{key}", but {where} reads it from the file of '
+                          f"{' / '.join(sorted(keys))} (developer.md §4.8)")
+        if key and key not in sysparam:
+            errors.append(f"{NML_TABLE}:{no}: {key} is not a variable of &list_sysparam (developer.md §4.8)")
+    return errors
 
 
 def main(argv=None) -> int:

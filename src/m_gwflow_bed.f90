@@ -87,6 +87,7 @@ subroutine gwflow_bed_init(gwb, p, g, s, mode)
   type(t_state), intent(inout) :: s
   integer, intent(in) :: mode       ! 1: 上限形(形 A)、2: 漏水係数形(形 B。§157)
   integer :: un, ios, i, j
+  character(len=512) :: iom
   integer :: ncnt(2)
   real :: gwbed_k_mmh, gwbed_leak_1d
   character(len=1024) :: fn_gwbed_k, fn_gwbed_leak
@@ -103,8 +104,8 @@ subroutine gwflow_bed_init(gwb, p, g, s, mode)
 
   call par_info("reading list_gwflow_bed in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_bed")
-  read(un, nml=list_gwflow_bed, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_bed: cannot read namelist")
+  read(un, nml=list_gwflow_bed, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_bed: cannot read namelist: "//trim(iom))
   close(un)
 
   ! 河道マスクが必須(init 時の g%rw は全域形。判定は全ランク同一)

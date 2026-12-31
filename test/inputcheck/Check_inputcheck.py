@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""test/inputcheck の計算と検定: 設定ファイルの最後の改行・テキストの表の検査・いまいる場所の表示(developer.md §274)。
+"""test/inputcheck の計算と検定: 設定ファイルの最後の改行と書き間違い・テキストの表の検査・いまいる場所の表示
+(developer.md §274・§276)。
 
   python3 Check_inputcheck.py <起動のコマンド ...>
     例: Check_inputcheck.py ./encflow、Check_inputcheck.py mpirun -np 2 ./encflow_mpi
@@ -15,12 +16,18 @@
          書いた標高とマスクに一致する(空白区切りの降水の分布が正しく読めることは test/prmap が確かめる)
      2b. 間違い 16 通りは、終了コード 1 で、間違いの場所と中身を示す文(make_input.py の STOP)を出して止まり、
          最初の出力(H0001)まで進まない
-  3. いまいる場所の表示(5 本と、上のすべて)
+  3. いまいる場所の表示(5 本と、ほかのすべて)
      3a. どの計算でも、場所の行が 1 回だけ出る。逐次ではそれが最初の行
      3b. 空白を含むディレクトリ・シンボリックリンクをたどった先(シェルの pwd と同じ道。mpirun が実際の場所に
          直していれば、その場所)・シェルを通さない起動(環境変数 PWD が別の場所のまま)で、起動した場所と一致する
      3c. 設定ファイルの名前を間違えると(起動のときと、param.txt の中の fn_initial)、終了コード 1 で、エラーの文は
          1 行だけ(cp の文とバックトレースを出さない)
+  4. 設定ファイルの書き間違い(25 本。MPI では MPI_RUNS の 4 本だけ。どのランクも同じファイルを同じように読むため)
+     4a. 正しい書きかた 8 通りは、どれも結果のファイルが元の計算(set)とバイト一致し、読まれないグループの知らせを出さない
+     4b. 間違い 15 通りは、終了コード 1 で、間違いの場所と中身を示す文(make_input.py の SET_STOP)を 1 行だけ出して
+         止まり、最初の出力(H0000)まで進まない
+     4c. fn_boundary がないと、そのグループが読まれないことを 1 行で知らせて、計算は続ける。fn_boundary = '' と書いて
+         あれば知らせない。どちらも結果のファイルは同じで、湧き出しの分だけ水量が少ない
 CI のランナーで回すので標準ライブラリだけで書く(developer.md §10)。
 """
 import filecmp
@@ -32,8 +39,8 @@ import sys
 import make_input as M
 
 # 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
-USAGE = """Check_inputcheck.py: runs and checks of test/inputcheck: settings files without a line break at the end, the
-check of the text tables, and the line with the working directory (developer.md §274)
+USAGE = """Check_inputcheck.py: runs and checks of test/inputcheck: settings files without a line break at the end or with
+mistakes, the check of the text tables, and the line with the working directory (developer.md §274 and §276)
 
   python3 Check_inputcheck.py <launch command ...>
     e.g. Check_inputcheck.py ./encflow, Check_inputcheck.py mpirun -np 2 ./encflow_mpi
@@ -43,9 +50,11 @@ check of the text tables, and the line with the working directory (developer.md 
 HERE = os.getcwd()
 WHERE = 'main: working directory: '
 AREA = 100.0                         # セルの面積 (m2)
+POND = M.NX * M.NY * AREA            # 池の面積 (m2)
 E0 = 12.0                            # 初期水位 (m)
 QS, QP, RAIN = 8.0, 2.0, 1.0e-4      # 湧き出し・ポンプ (m3/s)、雨 360 mm/h (m/s)
 TOL = 1.0e-4                         # 平均の水深の許容 (m)。Log.txt は小数 4 桁
+MPI_RUNS = ('set_one', 'set_name', 'set_word', 'set_nofn')      # 4 のうち、MPI でも回すもの
 
 nbad = 0
 nrun = 0
@@ -110,6 +119,14 @@ def table(path):
         return [[float(x) for x in ln.split()] for ln in f]
 
 
+def storage_error(d, rate):
+    """平均の水深の、理論の直線 S0 + rate t からの最大のずれ (m)。記録が 7 つなければ 9.9"""
+    s0 = E0 - sum(M.z0(i, j) for i in range(1, M.NX + 1) for j in range(1, M.NY + 1)) / (M.NX * M.NY)
+    sim = log_storage(d)
+    dev = max(abs(s - (s0 + rate * t)) for t, s in sim) if len(sim) == 7 else 9.9
+    return dev, 'S(120 s) = %.4f m (theory %.4f), max deviation %.1e m' % (sim[-1][1] if sim else 0.0, s0 + rate * 120.0, dev)
+
+
 def check_settings():
     print('1. settings files without a line break at the end')
     for name, param in (('set', 'param.txt'), ('set_nonl', M.OUT + '/set_nonl/param.txt'),
@@ -121,13 +138,9 @@ def check_settings():
             return
     judge(same_results('result_set', 'result_set_nonl'), '1a all %d result files identical with and without the last'
           ' line breaks' % len(outputs('result_set')))
-    area = M.NX * M.NY * AREA
-    s0 = E0 - sum(M.z0(i, j) for i in range(1, M.NX + 1) for j in range(1, M.NY + 1)) / (M.NX * M.NY)
-    for tag, d, rate in (('1b', 'result_set_nonl', (QS - QP) / area + RAIN), ('1c', 'result_set_ignored', RAIN)):
-        sim = log_storage(d)
-        dev = max([abs(s - (s0 + rate * t)) for t, s in sim] or [9.9])
-        judge(len(sim) == 7 and dev <= TOL, '%s %s: S(120 s) = %.4f m (theory %.4f), max deviation %.1e m'
-              % (tag, d, sim[-1][1] if sim else 0.0, s0 + rate * 120.0, dev))
+    for tag, d, rate in (('1b', 'result_set_nonl', (QS - QP) / POND + RAIN), ('1c', 'result_set_ignored', RAIN)):
+        dev, text = storage_error(d, rate)
+        judge(dev <= TOL, '%s %s: %s' % (tag, d, text))
 
 
 def check_tables():
@@ -195,6 +208,40 @@ def check_place():
               '3c %s: exit code %d, "ERROR: %s", one line' % (label, rc, want))
 
 
+def check_mistakes():
+    print('4. mistakes in the settings files')
+
+    def runs(cases):
+        """(名前, 英語の説明, 残り, 終了コード, 画面の行)"""
+        for name, label, *rest in cases:
+            if SERIAL or name in MPI_RUNS:
+                rc, lines = run(name, '%s/%s/param.txt' % (M.OUT, name))
+                check_where(name, lines, HERE)
+                yield name, label[1], rest, rc, lines
+
+    def notices(lines):              # MPI では、先頭が WARNING (rank 0): になる。出すのは rank 0 だけ
+        return [ln.replace('WARNING (rank 0):', 'WARNING:', 1) for ln in lines if ln.startswith('WARNING') and 'is not read' in ln]
+
+    for name, label, _, rc, lines in runs(M.SET_OK):
+        judge(rc == 0 and same_results('result_set', 'result_' + name) and not notices(lines),
+              '4a %-13s %s: exit code %d, same results' % (name, label, rc))
+    for name, label, (file, _, _, message), rc, lines in runs(M.SET_STOP):
+        err = [ln for ln in lines if ln.startswith('ERROR: ')]
+        if isinstance(message, str):
+            ok = err == ['ERROR: ' + message.format(f='%s/%s/%s' % (M.OUT, name, file))]
+        else:
+            ok = len(err) == 1 and err[0].startswith('ERROR: ' + message[0]) and message[1] in err[0]
+        judge(rc == 1 and ok and not os.path.exists('result_%s/H0000.txt' % name),
+              '4b %-13s %s: exit code %d, "%s"' % (name, label, rc, ' | '.join(err).replace('%s/%s/' % (M.OUT, name), '')))
+    for name, label, (_, noticed), rc, lines in runs(M.SET_NOTE):
+        param = '%s/%s/param.txt' % (M.OUT, name)
+        want = 'WARNING: list_sysparam: &list_bound_source (line %d of %s) is not read, because fn_boundary is not written in ' \
+               '&list_sysparam' % (M.read(param).splitlines().index('&list_bound_source') + 1, param)
+        dev, text = storage_error('result_' + name, -QP / POND + RAIN)
+        judge(rc == 0 and notices(lines) == ([want] if noticed else []) and dev <= TOL,
+              '4c %-13s %s: exit code %d, %s, %s' % (name, label, rc, '%d notice(s)' % len(notices(lines)), text))
+
+
 def main():
     shutil.rmtree('logs', ignore_errors=True)
     os.makedirs('logs')
@@ -204,6 +251,7 @@ def main():
     check_settings()
     check_tables()
     check_place()
+    check_mistakes()
     judge(nplace == nrun, '3a the line appears once in %d of the %d runs%s'
           % (nplace, nrun, ', as the first line' if SERIAL else ''))
     if nbad:

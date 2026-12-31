@@ -521,8 +521,8 @@ ls data_valley               # z_valley.txt ができている
 続いています。`f_bc_e = 1` は、東(east)の辺に届いた水が、そのまま外へ出ていくようにする設定です。書かない辺は、
 水を通さない壁のままです。
 
-> **終わりの `/` を忘れないでください。** `/` がないときや、`&list_bound_edge` のつづりを間違えたときは、この 3 行は
-> 読まれません。エラーは出ずに、出口のない谷になって、水が溜まり続けます。
+> **終わりの `/` を忘れないでください。** `/` は、「このグループはここまで」という印です。`/` がないときや、
+> `&list_bound_edge` のつづりを間違えたときは、ENCflow は計算を始める前に止まり、間違えた行の番号を表示します。
 
 雨も、答え合わせのしやすいものに替えます。`&list_precip` の `prval` の 3 行を、次のようにします。50 mm/h の
 雨が、強さを変えずに 3 時間(180 分)降り続け、181 分に止みます。
@@ -715,8 +715,13 @@ make                                                            # 実行ファ�
 | `cannot open GeoTIFF: data_…`<br>`cannot open text file data_…` | 入力データがない。`ls data_valley` のように中を見て、`dir_data` とファイルの名前のつづりを確かめる |
 | `not a TIFF (bad byte-order mark)` | テキストの標高を、GeoTIFF として読もうとしている。`f_input_mode = 1` にする |
 | `nx is missing or invalid` | テキストの地形なのに、`nx` と `ny` を書いていない |
+| `there is no group named &list_…` | グループの名前のつづりが違う。`did you mean` の後ろに、近い名前が出る |
+| `… has no / at its end` | そのグループの終わりに `/` がない。`full-width character` と続けば、`/` が全角になっている |
+| `the quotation mark is not closed` | ファイル名などを囲む `"` の、後ろの方がない |
+| `a / outside quotation marks ends the group …` | 値の中に `/` がある。`1/10` は `0.1` と書き、ファイル名は `"` で囲む |
+| `… is outside the groups and is not read` | 設定が、グループの終わりの `/` より後ろにある。または、グループの始まりの `&` がないか、全角になっている |
 | `Cannot match namelist object name …`<br>`Equal sign must follow namelist object name …` | パラメータファイルの書き間違い。後ろに出ている文字の近くを見る。つづりの間違い、全角の文字(空白・数字・`”`・`＝`)、ファイル名を囲む `"` の付け忘れが多い |
-| `namelist not terminated with / or &end`<br>`failed to read namelist: End of file`<br>`cannot read namelist` | 同じ行に出る名前(`list_precip` など)のグループに、終わりの `/` がないか、グループの名前のつづりが違う |
+| `failed to read namelist: End of file` | 同じ行に出る名前(`list_precip` など)のグループが、パラメータファイルにない |
 | `probe 2 is outside the domain`<br>`point R of flux 2 is outside the domain` | 前の地形のプローブや測線の番号が残っていて、いまの格子の外にある |
 | `group 1 cell (239,19) is outside the domain` | 前の地形の出口(`&list_bound_stage`)が残っている |
 | `line 1 of … has 60 values, but nx = 80`<br>`… has 41 rows, but ny = 50` | 表の中の数字の個数と、`nx`・`ny` が合わない。前の地形の `nx`・`ny` が残っていないかを見る。`nx`・`ny` が正しければ、表の方を直す。`line` の後ろが行の番号で、その行の数字が欠けているか、数字の途中に空白がある。1 行目なら、表の題が残っていることもある |
@@ -733,8 +738,9 @@ make                                                            # 実行ファ�
 
 | 様子 | 確かめる所 |
 |---|---|
-| 出口の流量がずっと 0 で、`h_max` が増え続ける | `fn_boundary = "-"` の行があるか。`&list_bound_edge` のつづりは正しいか。その終わりに `/` があるか |
-| `result/` に `probes` と `fluxes` ができない | `&list_sysparam` に `fn_record = "-"` の行があるか |
+| 画面のはじめに `WARNING: … is not read, because fn_… is not written …` と出る | そのグループの設定を使わずに計算している。使うなら、`&list_sysparam` に `fn_… = "-"` の行を足す |
+| 出口の流量がずっと 0 で、`h_max` が増え続ける | 上の `WARNING:` に `fn_boundary` と出ていないか。`&list_bound_edge` があるか。`f_bc_e` は、水が出ていく辺のものか |
+| `result/` に `probes` と `fluxes` ができない | 上の `WARNING:` に `fn_record` と出ていないか。`&list_record` があるか |
 | 地図の北と南が逆になっている | 表の 1 行目が、いちばん北になっているか |
 | 前の結果がなくなった | `dir_result` を変えずに計算していないか |
 | `diff` が、全部の行を違うと表示する | 編集に使ったソフトが、改行の形式を変えた。計算には影響しない |

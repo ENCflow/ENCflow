@@ -106,8 +106,9 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
   なら英語の文を別に置く。図の文字は日英の組(T(ja, en))で、図と端末の両方に使うラベルは (ja, en) の組にして端末は英語を
   使う。呼び出し側がファイルへ向ける標準出力の行には `# stdout=file` と書く。tools/consistency/check.py の console が CI で
   検査する(§4.7)。
-- 利用者の設定ファイル(namelist)は、`open` を直接書かず、m_nmlfile の `nmlfile_open` で開く(最後に改行がないファイルで、書かなくてもよい
-  グループが黙って無視されるのを防ぐ)。tools/consistency/check.py の nmlfile が CI で検査する(§4.8)。
+- 利用者の設定ファイル(namelist)は、`open` を直接書かず、m_nmlfile の `nmlfile_open` で開く(読む前に書き間違いを調べ、書いた設定が
+  黙って無視されるのを防ぐ)。グループを足すときは m_nmlfile の表 `groups` に 1 行足し(表にない名前のグループがあると止まるため)、読みには
+  `iomsg` を付けて停止の文に入れる。tools/consistency/check.py の nmlfile が CI で検査する(§4.8)。
 - `par_warn` は呼んだランクごとに表示する。全ランクで同じ値(namelist・格子・allreduce の結果)だけで決まる警告は
   `if (is_root)` の中で呼び、帯ごとに値が違う台帳・回数は全ランクが出す(§4.4)。
 - 静的データは3ゾーンのライフサイクル(初期化=全域、時間ループ=帯)。

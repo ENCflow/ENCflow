@@ -263,7 +263,7 @@ list_nest.o: m_nmlfile.o $(PAR_OBJ)
 m_nest.o: m_sysparam.o m_geoinfo.o m_state.o m_boundary.o m_swflow_enc.o list_nest.o m_util.o $(PAR_OBJ)
 m_util.o: $(PAR_OBJ)
 m_sysdep_util.o: $(PAR_OBJ)
-m_nmlfile.o: $(PAR_OBJ)
+m_nmlfile.o: m_util.o $(PAR_OBJ)
 
 # 並列層は今のところ他モジュールに依存しない
 #   通信を使うモジュールが増えたら「m_xxx.o: ... $(PAR_OBJ)」を追記すること

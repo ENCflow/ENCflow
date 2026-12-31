@@ -137,7 +137,7 @@ main.f90 ─ m_main.f90(組み立て・時間ループ・終了処理。複数�
   │
   └─ 基盤層(どこからでも使う道具)
        m_fileio(text/bil 行列 I/O・RLE) m_restart(save/restore の集約+RLE。§83)
-       m_nmlfile(設定ファイルを開く入口。§4.8)
+       m_nmlfile(設定ファイルを開く入口。読む前に書き間違いを調べる。§4.8)
        m_geotiff + _codec + _inflate(自前 GeoTIFF)
        m_georef(座標参照)  m_ffactor(摩擦テーブル)  m_util / m_sysdep_util
        user_geoinfo / user_initial(理想化実験用フック)
@@ -380,7 +380,8 @@ boundary_h と m_gwflow_pump が同じ記録場の列 6 へ積む(wq.csv の out
    手続きポインタ成分**(t_swflow の init/calc/post/dispose が見本)。
    加算的なプロセス群(geomorph の各過程)は**独立フラグの重ね合わせ**。
 3. list_* には namelist を読むコードだけを書く。範囲検査・単位換算・
-   導出は m_*_init で(§12)。
+   導出は m_*_init で(§12)。グループの名前は、m_nmlfile の表に 1 行足す
+   (§4.8)。
 4. 実装契約(反対称フラックス・e の回復・owner-compute・柱状換算・
    私有 save)は m_gwflow_bucket のヘッダ 5 箇条に従う。
 5. 検証は CLAUDE.md の規律で: 等価変換 = ULP=0、機能追加 = 無効時に

@@ -87,6 +87,7 @@ subroutine gwflow_pump_init(gp, gl2, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: un, ios
+  character(len=512) :: iom
   real :: gwp_q0(1:npmax)
   integer :: gwp_layer(1:npmax)
   character(len=1024) :: fn_gwp_cell(1:npmax), fn_gwp_val(1:npmax)
@@ -106,9 +107,9 @@ subroutine gwflow_pump_init(gp, gl2, p, g, s)
 
   call par_info("reading list_gwflow_pump in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_pump")
-  read(un, nml=list_gwflow_pump, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_pump: cannot read namelist " &
-                              // "(f_gwpump=1 requires &list_gwflow_pump)")
+  read(un, nml=list_gwflow_pump, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_pump: cannot read namelist: "//trim(iom) &
+                              //" (f_gwpump=1 requires &list_gwflow_pump)")
   close(un)
 
   ! 井戸番号は 1 から連続(&list_bound_source と同じ規約)

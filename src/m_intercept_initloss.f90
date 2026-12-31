@@ -83,6 +83,7 @@ subroutine intercept_initloss_init(ici, p, g)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   integer :: un, ios
+  character(len=512) :: iom
   real :: ic_smax_mm, ic_alpha_fill, ic_alpha_full
   character(len=256) :: fn_icsmax, fn_icalpha_fill, fn_icalpha_full
   namelist /list_intercept_initloss/ ic_smax_mm, fn_icsmax, ic_alpha_fill, ic_alpha_full, &
@@ -97,8 +98,8 @@ subroutine intercept_initloss_init(ici, p, g)
 
   call par_info("reading list_intercept_initloss in " // trim(p%fn_intercept))
   call nmlfile_open(un, p%fn_intercept, "list_intercept_initloss")
-  read(un, nml=list_intercept_initloss, iostat=ios)
-  if (ios /= 0) call par_stop("list_intercept_initloss: cannot read namelist")
+  read(un, nml=list_intercept_initloss, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_intercept_initloss: cannot read namelist: "//trim(iom))
   close(un)
 
   if (len_trim(fn_icsmax) > 0) then
