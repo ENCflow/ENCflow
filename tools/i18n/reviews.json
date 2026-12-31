@@ -6251,9 +6251,9 @@
     {
       "source": "examples/source_area/README.md",
       "target": "examples/source_area/en/README.md",
-      "source_sha256": "638e145ebc0d1b5a1ab70e2f8bffe4e44d237299e3105e39432a750b513f7148",
-      "target_sha256": "493e298cf6d5d8331f23ad9e35a41f718fd547225f3d383cbfee53ad83a99aea",
-      "reviewer": "Claude (Claude Code session; compared the changed passages in both languages: numbers, table cells and links)",
+      "source_sha256": "8c4af5c011a1772e9afe53f4a6c37ce91597feb06fa41cb76cae6f146cfd9d05",
+      "target_sha256": "ca0d9c9228fe59bfcb111c25fd1cd1dfedb100f8deaeeefe2bc574aa07871b7a",
+      "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2026-12-31"
     },

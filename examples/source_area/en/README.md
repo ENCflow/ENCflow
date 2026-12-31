@@ -1650,9 +1650,10 @@ storm. The fit is against the process run with the same rain.
 
 - **With no downslope delay at all, the runoff at the outlet is almost the same**: with a rain of
   10 mm/h, VZ runoff with a soil depth of 0.5 m coincides with the process run with a fit of 0.99.
-  The lateral conductivity of the process run, 36000 mm/h, was chosen to match the speed of storm
-  runoff; on the VZ side no value was fitted. The two coincide because their delays happen to be of
-  similar length for this rain, which is no evidence for which of the two contents is right.
+  The lateral conductivity of the process run, 36000 mm/h, was chosen so that the speed of the
+  storm runoff comes close to the empirical flood concentration time; on the VZ side no value was
+  fitted. The two coincide because their delays happen to be of similar length for this rain, which
+  is no evidence for which of the two contents is right.
 - **It changes with the soil depth**: with 0.35 m the runoff comes about 1 hour earlier and the fit
   falls to 0.89 and 0.95. Without knowing the soil depth one cannot even say whether it agrees.
 - **VZ runoff differs little between dry and wet soil**: the process run rises 1 hour earlier in
