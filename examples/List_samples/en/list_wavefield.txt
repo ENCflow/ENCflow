@@ -46,10 +46,12 @@
   ! temporary deactivation (0 with fn_wavefield still written = completely inactive)
   f_wavefield = 1
 
-  ! type of the outer sides W, E, N, S (0: absorbing / 1: incident / 2: lateral Neumann / 3: reflecting). Default all 0.
+  ! type of the outer sides W, E, N, S (0: absorbing / 1: incident / 2: lateral Neumann / 3: reflecting / 4: periodic). Default all 0.
   ! For a straight coast, set the offshore side to 1 and the left and right sides crossing the coast to 2
   ! (the same sea continues outside). Side walls of a basin and lines of symmetry are 3 (the waves at the
-  ! position folded back across the side return in the mirrored direction; make the flow side a wall)
+  ! position folded back across the side return in the mirrored direction; make the flow side a wall).
+  ! On a coast where differences along the shore grow, set north and south to 4 (periodic; f_bc_n and
+  ! f_bc_s of &list_bound_edge are 4 as well)
   wf_bc_side = 1, 0, 2, 2
 
   ! offshore waves (fixed values)
@@ -82,7 +84,7 @@
   !wf_hmin = 0.1            ! minimum depth of a wave cell (m)
 
   ! action on the flow (stage W2). When used, make the left and right sides
-  ! that cross the coast f_bc_* = 3 (lateral Neumann) in &list_bound_edge
+  ! that cross the coast f_bc_* = 3 (lateral Neumann), or north and south 4 (periodic), in &list_bound_edge
   !wf_flow = 0              ! 0: no action (default) / 1: wave force only / 2: wave force + GLM Stokes transport + wave-current friction (recommended)
   !f_wf_roller = 1          ! 1: roller energy balance (with wf_flow >= 1; default 1)
   !wf_beta = 0.1            ! dissipation coefficient beta of the roller

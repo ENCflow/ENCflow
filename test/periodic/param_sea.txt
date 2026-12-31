@@ -1,0 +1,65 @@
+!======================================================================
+! periodic: 海のセルの潮位と、海岸堤防の越流(陸には樹木がある)
+!   潮位が 4 分で 0 m から 1.6 m まで上がり、堤防を越えた水が陸へ入る。400 秒
+!   確認事項(Check_periodic.py shift sea):
+!   同じ格子データを 7 行だけ南へ回した計算(data_sea_s7)と、回し戻してビット単位で一致する
+!======================================================================
+&list_sysparam
+  dt = 0.2
+  t0 = 0
+  tt = 400
+  dt_disp = 80
+  dt_file = 80
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_tide = '-'
+  dir_data = 'data_sea_s0'
+  dir_result = 'result_sea_s0'
+  f_output_mode = 2         ! 32 bit の実数(行ごとにバイトで比べる)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_e = 1
+  f_out_vvmax = 1
+  f_state_save = 1
+  dir_save = 'save_sea_s0'
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 22                   ! 独立な行 16 + 写しの行 6
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  fn_sw = 'sw.txt'          ! 海のセル
+  fn_seaside = 'side.txt'   ! 海岸堤防(海の側のマスクと、天端の標高)
+  fn_seawall = 'wall.txt'
+  fn_vegdrag1 = 'cd.txt'    ! 樹木の抗力
+/
+
+&list_initial
+/
+
+&list_bound_edge
+  f_bc_w = 0
+  f_bc_e = 0
+  f_bc_n = 4                ! 周期(北と南の辺の組)
+  f_bc_s = 4
+/
+
+&list_tide
+  titype = 2
+  tival(1:2,1) = 0, 0.0
+  tival(1:2,2) = 4, 1.6
+  tival(1:2,3) = 9999, 1.6
+  dt_tiupdate = 0.1
+/
+
+&list_enc
+/

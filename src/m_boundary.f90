@@ -1,7 +1,8 @@
 module m_boundary
   ! 境界条件のデータ供給層(スキーム非依存。docs/boundary_plan.md)。
-  !   - 辺境界(edge): 計算領域外縁4辺の境界条件型(不透過/自由流出/長波放射)。
-  !     適用(離散化)は m_swflow_XX 側(ENC は boundary_uvmn)。
+  !   - 辺境界(edge): 計算領域外縁4辺の境界条件型(不透過/自由流出/長波放射/側方 Neumann/周期)。
+  !     適用(離散化)は m_swflow_XX 側(ENC は boundary_uvmn)。周期(北と南の組)だけは、並列の層の
+  !     ハロの折り返しで実現する(§272。m_boundary_periodic)
   !     方角と添字の正本: 西= i=1、東= i=nx、北= j=1(ラスタ上端)、
   !     南= j=ny(m_georef の北西隅原点・行順に一致)
   !   - 内部ソース(source): 湧き出し・吸い込み(複数。セル集合+
@@ -33,11 +34,11 @@ module m_boundary
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
-  use m_parallel, only : par_stop, par_warn, is_root, dcp, &
+  use m_parallel, only : par_stop, par_warn, par_info, is_root, dcp, par_copied_row, &
                        par_allreduce_sumr, par_allreduce_maxi
   use m_util, only : itoa
   use m_sedform, only : t_ceqpar, sed_ceq, sed_cbar_river, sed_beta_prof    ! 区間流入の平衡濃度給砂(§84.9)
-  use list_boundary, only : t_list_boundary, list_boundary_read, &
+  use list_boundary, only : t_list_boundary, list_boundary_read, list_boundary_read_sides, &
                             nbsrcmax, nsrccmax, nsrcvmax
   use list_geomorph, only : nbmixmax         ! 混合粒径の粒径階の上限(区間流入の給砂の粒径階。§84.19)
   use m_gwflow_conduit, only : t_gwcond      ! 機場の管路取水が参照する管路層の状態(型のみ)
@@ -45,6 +46,7 @@ module m_boundary
   private
 
   public :: t_boundary
+  public :: m_boundary_periodic
   public :: m_boundary_init
   public :: m_boundary_set_etaref
   public :: m_boundary_set_stage_start
@@ -60,7 +62,7 @@ module m_boundary
   public :: m_boundary_dam_count, m_boundary_dam_has_ext, m_boundary_dam_get   ! BMI 用(§133)
   public :: m_boundary_dam_set_target, m_boundary_dam_cell
   public :: dam_operate, dam_sink, dam_draw, e_struct_dam, e_struct_culvert
-  public :: e_bc_wall, e_bc_outflow, e_bc_radiation, e_bc_neumann, e_bc_inflow
+  public :: e_bc_wall, e_bc_outflow, e_bc_radiation, e_bc_neumann, e_bc_periodic, e_bc_inflow
   public :: e_ext_none, e_ext_nest
   public :: e_side_w, e_side_e, e_side_n, e_side_s
   ! 共有補助手続き(submodule m_boundary_structure も使う)。private のままだと
@@ -75,6 +77,9 @@ module m_boundary
   integer, parameter :: e_bc_radiation = 2 ! 長波放射(津波向け: 水位偏差を透過)
   integer, parameter :: e_bc_neumann = 3   ! 側方 Neumann(沿岸流向け: 境界の法線方向の水位・
                                            !   地盤の勾配 0 で境界面の運動方程式を解く。§90)
+  integer, parameter :: e_bc_periodic = 4  ! 周期(北と南の辺の組だけ。§272)。並列の層が両端の行を
+                                           !   折り返すので、離散化の層には不透過として渡す
+                                           !   (btype には入らない)
   integer, parameter :: e_bc_inflow = 9    ! 流量規定面(区間流入。面単位の内部型。
                                            !   f_bc_* の値としては指定不可。利用者向けの
                                            !   型番号と衝突しない値に置く)
@@ -442,6 +447,65 @@ contains
 !======================================================================
 
 !----------------------------------------------------------------------
+! 周期境界(北と南の辺の組。f_bc_n = f_bc_s = 4。§272)を使うかを返す
+!   写しの行(dcp%nwrap)は格子データを読む前に決まっている必要があるので、m_main が
+!   m_geoinfo_init より前に呼ぶ(境界条件の本体 m_boundary_init は格子の確定の後)。型の検証は
+!   init_edge が行う。周期のときは、反対側の行を正しく見ることを確かめた機能(test/periodic)
+!   だけを通し、ほかの機能の設定ファイルがあれば止める(それぞれの機能の中の設定の一部は、
+!   その機能の init が dcp%nwrap を見て止める)
+!----------------------------------------------------------------------
+function m_boundary_periodic(p, multi) result(yes)
+  type(t_sysparam), intent(in) :: p
+  logical, intent(in) :: multi           ! 複数インスタンス(ネストなど)か
+  logical :: yes
+  integer :: f_bc(1:4)
+  character(:), allocatable :: names
+
+  call list_boundary_read_sides(p, f_bc)
+  yes = f_bc(e_side_n) == e_bc_periodic .and. f_bc(e_side_s) == e_bc_periodic
+  if (.not. yes) return
+
+  if (p%f_gridsystem /= 0) then
+    call par_stop("list_bound_edge: the periodic boundary requires the ENC grid system (f_gridsystem=0)")
+  end if
+  if (multi .or. len_trim(p%fn_nest) > 0) then
+    call par_stop("list_bound_edge: the periodic boundary cannot be combined with nesting or multiple instances")
+  end if
+  names = ""
+  call add_name(p%fn_structure, "fn_structure")
+  call add_name(p%fn_channel, "fn_channel")
+  call add_name(p%fn_wave, "fn_wave")
+  call add_name(p%fn_gwflow, "fn_gwflow")
+  call add_name(p%fn_intercept, "fn_intercept")
+  call add_name(p%fn_evap, "fn_evap")
+  call add_name(p%fn_meteo, "fn_meteo")
+  call add_name(p%fn_wq, "fn_wq")
+  call add_name(p%fn_snow, "fn_snow")
+  call add_name(p%fn_glacier, "fn_glacier")
+  call add_name(p%fn_lavaflow, "fn_lavaflow")
+  call add_name(p%fn_bedmotion, "fn_bedmotion")
+  call add_name(p%fn_salt, "fn_salt")
+  call add_name(p%fn_swi, "fn_swi")
+  call add_name(p%fn_driftwood, "fn_driftwood")
+  call add_name(p%fn_drifters, "fn_drifters")
+  call add_name(p%fn_vegloss, "fn_vegloss")
+  call add_name(p%fn_bldgdebris, "fn_bldgdebris")
+  call add_name(p%fn_vz, "fn_vz")
+  call add_name(p%fn_sfm, "fn_sfm")
+  call add_name(p%fn_paddy, "fn_paddy")
+  if (len(names) > 0) then
+    call par_stop("list_bound_edge: the periodic boundary (f_bc_n = f_bc_s = 4) does not support:"//names)
+  end if
+
+contains
+  subroutine add_name(fn, name)
+    character(len=*), intent(in) :: fn, name
+    if (len_trim(fn) > 0) names = names//" "//name
+  end subroutine
+end function
+
+
+!----------------------------------------------------------------------
 ! 境界条件の読み込み・検証・位置解決(初期化ゾーン2: 全域マスク前提)
 !----------------------------------------------------------------------
 subroutine m_boundary_init(b, p, g)
@@ -457,7 +521,7 @@ subroutine m_boundary_init(b, p, g)
     call list_boundary_read(p, list)
 
     !--- 辺境界 ---
-    call init_edge(b, list)
+    call init_edge(b, g, list)
 
     !--- 内部ソース(湧き出し・吸い込み) ---
     call init_source(b, p, g, list)
@@ -874,8 +938,9 @@ end subroutine
 !----------------------------------------------------------------------
 ! 辺境界の解釈と検証
 !----------------------------------------------------------------------
-subroutine init_edge(b, list)
+subroutine init_edge(b, g, list)
   type(t_boundary), intent(inout) :: b
+  type(t_geoinfo), intent(in) :: g
   type(t_list_boundary), intent(in) :: list
   character(len=1), parameter :: side_name(1:4) = ['w', 'e', 'n', 's']
   integer :: bt(1:4)
@@ -888,11 +953,28 @@ subroutine init_edge(b, list)
   bt(e_side_n) = list%f_bc_n
   bt(e_side_s) = list%f_bc_s
   do sd = 1, 4
-    if (bt(sd) < e_bc_wall .or. bt(sd) > e_bc_neumann) then
-      call par_stop("list_bound_edge: f_bc_"//side_name(sd) &
-                    //" must be 0(wall), 1(free outflow), 2(radiation) or 3(lateral Neumann): "//itoa(bt(sd)))
+    if (bt(sd) < e_bc_wall .or. bt(sd) > e_bc_periodic) then
+      call par_stop("list_bound_edge: f_bc_"//side_name(sd)//" must be 0(wall), 1(free outflow), " &
+                    //"2(radiation), 3(lateral Neumann) or 4(periodic): "//itoa(bt(sd)))
     end if
   end do
+  ! 周期(§272)は北と南の辺の組だけ。折り返しは並列の層がするので、離散化の層には不透過として
+  ! 渡す(両端の行はどのランクも計算しないので、辺の面の処理には当たらない)
+  if (bt(e_side_w) == e_bc_periodic .or. bt(e_side_e) == e_bc_periodic) then
+    call par_stop("list_bound_edge: 4 (periodic) is available only for the pair of the north and south " &
+                  //"sides (f_bc_n = f_bc_s = 4), not for f_bc_w and f_bc_e")
+  end if
+  if ((bt(e_side_n) == e_bc_periodic) .neqv. (bt(e_side_s) == e_bc_periodic)) then
+    call par_stop("list_bound_edge: f_bc_n and f_bc_s must both be 4 for the periodic boundary: " &
+                  //itoa(bt(e_side_n))//", "//itoa(bt(e_side_s)))
+  end if
+  if (bt(e_side_n) == e_bc_periodic) then
+    bt(e_side_n) = e_bc_wall
+    bt(e_side_s) = e_bc_wall
+    call par_info("boundary: periodic in the north-south direction: rows 1-"//itoa(dcp%nwrap)//" and " &
+                  //itoa(g%ny - dcp%nwrap + 1)//"-"//itoa(g%ny)//" are copies, the computed rows are " &
+                  //itoa(dcp%nwrap + 1)//"-"//itoa(g%ny - dcp%nwrap)//" ("//itoa(g%ny - 2*dcp%nwrap)//" rows)")
+  end if
   b%edge%btype = bt
   b%edge%eta_man(e_side_w) = list%bc_eta_w
   b%edge%eta_man(e_side_e) = list%bc_eta_e
@@ -976,6 +1058,10 @@ subroutine init_source(b, p, g, list)
       if (i < 1 .or. i > g%nx .or. j < 1 .or. j > g%ny) then
         call par_stop("list_bound_source: source "//itoa(isrc)//" cell (" &
                       //itoa(i)//","//itoa(j)//") is outside the domain")
+      end if
+      if (par_copied_row(j)) then
+        call par_stop("list_bound_source: source "//itoa(isrc)//" cell (" &
+                      //itoa(i)//","//itoa(j)//") is in the copied rows of the periodic boundary")
       end if
       if (g%x(i,j) <= 0) then
         call par_stop("list_bound_source: source "//itoa(isrc)//" cell (" &
@@ -1079,6 +1165,10 @@ subroutine init_stage(b, p, g, list)
       if (i < 1 .or. i > g%nx .or. j < 1 .or. j > g%ny) then
         call par_stop("list_bound_stage: group "//itoa(istage)//" cell (" &
                       //itoa(i)//","//itoa(j)//") is outside the domain")
+      end if
+      if (par_copied_row(j)) then
+        call par_stop("list_bound_stage: group "//itoa(istage)//" cell (" &
+                      //itoa(i)//","//itoa(j)//") is in the copied rows of the periodic boundary")
       end if
       if (g%x(i,j) <= 0) then
         call par_stop("list_bound_stage: group "//itoa(istage)//" cell (" &
@@ -1442,6 +1532,10 @@ subroutine init_inflow(b, p, g, list)
       if (i < 1 .or. i > g%nx .or. j < 1 .or. j > g%ny) then
         call par_stop("list_bound_inflow: segment "//itoa(ifl)//" cell (" &
                       //itoa(i)//","//itoa(j)//") is outside the domain")
+      end if
+      if (par_copied_row(j)) then
+        call par_stop("list_bound_inflow: segment "//itoa(ifl)//" cell (" &
+                      //itoa(i)//","//itoa(j)//") is in the copied rows of the periodic boundary")
       end if
       if (g%x(i,j) <= 0) then
         call par_stop("list_bound_inflow: segment "//itoa(ifl)//" cell (" &

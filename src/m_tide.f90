@@ -121,9 +121,9 @@ subroutine m_tide_init(ti, p, g, s)
                   "recommended (the hsea0 water column supplies sea-driven flooding)")
   end if
 
-  ! 領域内の海セル(x>0 かつ sw>0)の存在検査(ゾーン1: マスクは全域)
+  ! 領域内の海セル(x>0 かつ sw>0)の存在検査(ゾーン1: マスクは全域。周期境界の写しの行は数えない)
   nsea = 0
-  do j = 1, g%ny
+  do j = 1 + dcp%nwrap, g%ny - dcp%nwrap
     do i = 1, g%nx
       if (g%x(i,j) > 0 .and. g%sw(i,j) > 0) nsea = nsea + 1
     end do

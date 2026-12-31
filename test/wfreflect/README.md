@@ -67,7 +67,7 @@
 | 外力を固定(全体・半分) | `param_fullz.txt`・`param_halfz.txt` | 開始時の波の外力のまま流れだけを 600 s(`f_wf_current = 0`、`dt_wave` = 1e5 s) | 11 |
 | 非定常・再開 | `param_unst.txt`・`param_rt1.txt`・`param_rt2.txt` | 水槽を非定常(`wf_mode = 1`、静穏から)で 600 s。rt1 で 240 s まで計算して保存し、rt2 で再開して 600 s まで | 12 |
 | 警告 | `param_warn.txt` | 水路で、流れの北の辺を壁でなく側方 Neumann(`f_bc_n = 3`)にする | 13 |
-| 停止 | `param_bad.txt` | `wf_bc_side = 1, 4, 3, 3`(4 は辺の型にない) | 14 |
+| 停止 | `param_bad.txt` | `wf_bc_side = 1, 5, 3, 3`(5 は辺の型にない) | 14 |
 
 ## 理論
 

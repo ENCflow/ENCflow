@@ -129,6 +129,7 @@
 | 堤防・海岸堤防・畦畔の壁に沿う一様な流れ | Manning の式 | 壁に接する行も流量が 0.011 % 以内で、壁の向こうの水によらない。`f_wall_length = 0` では壁に接する陸の行で 0.77〜0.82 倍 | [test/uniflow](../test/uniflow/README.md) |
 | 開いた辺(側方 Neumann)を斜めに横切る一様な流れ | 底の摩擦だけで減る流れの解析解 | 流速の差 2e-8 m/s 以内で、水深は変わらない。水位を与えたセルの列から流れ出す水の水頭は 0.021 m 高い | [test/stageside](../test/stageside/README.md) |
 | 有効なセルが届かない開いた辺、池の口、1 行だけの格子 | 静止した水、口の向きによらないこと、水の収支 | 水深・流速は動かず、口の向きを変えても同じ量が残る。水の収支は 1e-7 以内。口から出る量そのものは比べていない | [test/openside](../test/openside/README.md) |
+| 北と南の辺をつないだ周期境界を越える流れと長波 | 底の摩擦だけで減る流れの解析解、線形の長波の定常波 | 流速の差は相対 3.1e-8 以内、定常波の水位の差は振幅の 0.6 % 以内。格子の行を回しても結果は同じ | [test/periodic](../test/periodic/README.md) |
 | 岸が斜めの川の等流(横断 4〜5 セル) | Manning の式(水深ごとの和) | 流量は床が平らで 0.94〜1.02 倍、岸が斜めだと 0.67〜0.92 倍(水深 5〜17 % 深い)。エッジ水深をそろえる設定なら 0.79〜0.99 倍 | [test/rivsect](../test/rivsect/README.md) |
 | 1 セル幅の河道へ横から入る流れ | 空間変化流の常微分方程式 | 水深 0.998〜1.000 倍。90° の屈曲による余分な損失は 0.000 m | [test/bendloss](../test/bendloss/README.md) |
 | 段落ちの水面形と跳水の位置 | 限界流・不等流・跳水の 1 次元の理論 | 池の水深 ±1.2 %。落ちる手前の棚の上は 4〜10 % 深く、跳水は 50〜112 m(1〜2 セル)上流に立つ | [test/brink](../test/brink/README.md) |
@@ -385,7 +386,7 @@
 | 波の反射 | 直立壁の解析解・独立な計算(別の解き方) | 2.4e-8 m・6.3e-8 m 以内。流れと組み合わせると、領域を半分にした計算の流速が、全体の計算と 11〜19 % 違う | [test/wfreflect](../test/wfreflect/README.md) |
 | 波による水位の低下・上昇と沿岸流 | Longuet-Higgins・Stewart の式、Bowen らの式、運動量の釣り合い | 低下 0.17 %、上昇の勾配 0.95〜0.99 倍、沿岸流は最大の流速の 0.9〜2.9 % 以内 | [test/wfcurrent](../test/wfcurrent/README.md) |
 | 流れの上の波の変化 | 波の作用量の保存・波が進めなくなる流速 | 逆流 1.2e-7、順流 1.05e-4 | [test/wfdoppler](../test/wfdoppler/README.md) |
-| 波による砂の巻き上げと輸送 | 独立な計算(Soulsby 1997・Ruessink ら 2012 の式) | 6e-7 以内(底面の乱れは 1.2e-5) | [test/wfsed](../test/wfsed/README.md) |
+| 波による砂の巻き上げと輸送 | 独立な計算(Soulsby 1997・Ruessink ら 2012 の式) | 6e-7 以内(底面の乱れは 9.3e-6) | [test/wfsed](../test/wfsed/README.md) |
 | 波が打ち上がる範囲の砂の輸送 | Larson ら (2004) などの式 | 4.9e-15(格子に 45° の汀線は 2.6e-7 以内) | [test/wfswash](../test/wfswash/README.md) |
 | 汀線の凹凸の減衰と成長 | Ashton・Murray (2006) の線形理論 | 減衰の速さ 1.03 倍、成長の速さ 0.80 倍。砂の動く向きを左右入れ替えた結果は、鏡像と一致 | [test/wave_shore](../test/wave_shore/README.md) |
 

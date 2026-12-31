@@ -72,6 +72,7 @@ module m_wavefield
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
   use m_swflow_enc, only : chn, sct, bcs, e_bc_wall
+  use m_boundary, only : e_bc_neumann, e_side_w, e_side_e, e_side_n, e_side_s
   use list_wavefield, only : t_list_wavefield, list_wavefield_read, wf_nvalmax
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -121,7 +122,8 @@ module m_wavefield
     real :: tol = 0.0                           ! 準定常の収束判定(波高の相対変化)
     integer :: finit = 1                        ! 1: 開始時に準定常解 / 0: 静穏から
     ! 境界・波の種類・係数
-    integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann / 3 反射)
+    integer :: bcside(1:4) = 0                  ! W, E, N, S(0 吸収 / 1 入射 / 2 側方 Neumann / 3 反射。
+                                                !   周期 = 4 は 2 として持つ。§272)
     logical :: refl = .false.                   ! 反射の辺がある(§90.27)
     integer :: wtype = 1                        ! 1: 不規則波 / 2: 規則波
     integer :: brk = 1                          ! 1: Baldock / 2: Janssen & Battjes
@@ -265,6 +267,10 @@ subroutine m_wavefield_init(wf, p, g, s, multi)
   if (wf%flow >= 1) then
     allocate(s%wvfx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(s%wvfy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    if (bcs%have_neumann) then      ! 流れの側方 Neumann の辺の境界面で、力から除く分(§271)
+      allocate(s%wvgx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+      allocate(s%wvgy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    end if
     if (wf%flow >= 2) then
       allocate(s%wvus(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
       allocate(s%wvvs(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -650,16 +656,29 @@ subroutine setup_params(wf, p, g, list)
   do k = 1, 4
     wf%bcside(k) = list%wf_bc_side(k)
     if (wf%bcside(k) == -9999) wf%bcside(k) = 0
-    if (wf%bcside(k) < 0 .or. wf%bcside(k) > 3) then
-      call par_stop("list_wavefield: wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann)" &
-                    // " or 3 (reflecting)")
+    if (wf%bcside(k) < 0 .or. wf%bcside(k) > 4) then
+      call par_stop("list_wavefield: wf_bc_side must be 0 (absorbing), 1 (incident), 2 (lateral Neumann)," &
+                    // " 3 (reflecting) or 4 (periodic)")
     end if
   end do
   if (all(wf%bcside /= 1)) call par_stop("list_wavefield: give at least one incident side (wf_bc_side = 1)")
   wf%refl = any(wf%bcside == 3)
   call par_info("wavefield: boundary sides (W, E, N, S) = " // itoa(wf%bcside(1)) // ", " &
                 // itoa(wf%bcside(2)) // ", " // itoa(wf%bcside(3)) // ", " // itoa(wf%bcside(4)) &
-                // " (0 absorbing, 1 incident, 2 lateral Neumann, 3 reflecting)")
+                // " (0 absorbing, 1 incident, 2 lateral Neumann, 3 reflecting, 4 periodic)")
+  ! 周期の辺(§272)は北と南の組だけで、流れの辺の周期(f_bc_n = f_bc_s = 4)と必ず一緒に使う。
+  ! 折り返しは並列の層がするので、送り手・受け手の判定には側方 Neumann として渡す(両端の行は
+  ! どのランクも計算しないので、その辺の処理には当たらない)
+  if (any(wf%bcside(1:2) == 4)) then
+    call par_stop("list_wavefield: wf_bc_side = 4 (periodic) is available only for the north and south sides")
+  end if
+  if (any(wf%bcside(3:4) == 4) .or. dcp%nwrap > 0) then
+    if (any(wf%bcside(3:4) /= 4) .or. dcp%nwrap == 0) then
+      call par_stop("list_wavefield: the periodic boundary needs both wf_bc_side = 4 for the north and south sides" &
+                    // " and f_bc_n = f_bc_s = 4 in fn_boundary")
+    end if
+    wf%bcside(3:4) = 2
+  end if
   ! 反射の辺は側壁・対称の線を表すので、流れの辺も壁(f_bc_* = 0)のはず(§90.27)。壁でなくても
   ! 計算はできる(波だけを返す)ので警告にとどめる。namelist の値だけで決まるので表示は rank0 だけ
   ! (par_warn はランクごとに表示する。bcs は浅水流の init が先に作る)
@@ -2441,6 +2460,7 @@ subroutine flow_coupling(wf, p, g, s)
   real, allocatable :: sxx(:,:), sxy(:,:), syy(:,:)
   integer :: i, j, m, j1, j2
   real :: n, e, exx, exy, eyy, mx, my, ct, st, er_, fyn, h
+  logical :: sidx, sidy
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   call mean_dir_speed(wf, g)
@@ -2523,6 +2543,30 @@ subroutine flow_coupling(wf, p, g, s)
     end do
   end do
   !$omp end parallel do
+
+  ! 流れの側方 Neumann の辺に接するセル: 外力のうち、辺の法線方向の勾配による分。境界面の運動方程式
+  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§271)
+  if (allocated(s%wvgx)) then
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        call neumann_side(g, i, j, sidx, sidy)
+        if (.not. (sidx .or. sidy)) cycle
+        s%wvgx(i,j) = 0.0
+        s%wvgy(i,j) = 0.0
+        if (wf%cph(i,j) <= 0.0) cycle
+        if (sidx) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddx(sxx, i, j, 1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddx(sxy, i, j, -1.0)
+        end if
+        if (sidy) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddy(sxy, i, j, -1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddy(syy, i, j, 1.0)
+        end if
+      end do
+    end do
+    call par_halo_cell(s%wvgx)
+    call par_halo_cell(s%wvgy)
+  end if
   deallocate(sxx, sxy, syy)
 
   call par_halo_cell(s%wvfx)
@@ -2588,6 +2632,19 @@ contains
 
 end subroutine
 
+
+!----------------------------------------------------------------------
+! セル (i, j) が、流れの側方 Neumann の辺に接するか(sidx: 東西の辺、sidy: 南北の辺)
+!----------------------------------------------------------------------
+pure subroutine neumann_side(g, i, j, sidx, sidy)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j
+  logical, intent(out) :: sidx, sidy
+  sidx = (i == 1    .and. bcs%f_bc_side(e_side_w) == e_bc_neumann) .or. &
+         (i == g%nx .and. bcs%f_bc_side(e_side_e) == e_bc_neumann)
+  sidy = (j == 1    .and. bcs%f_bc_side(e_side_n) == e_bc_neumann) .or. &
+         (j == g%ny .and. bcs%f_bc_side(e_side_s) == e_bc_neumann)
+end subroutine
 
 !----------------------------------------------------------------------
 ! 勾配の差分の、反射の辺の外の隣(§90.27): 辺のセルの外の隣を、鏡像の値 v を持つ波浪セルと
@@ -3513,6 +3570,7 @@ subroutine flow_coupling_cur(wf, p, g, s)
   real, allocatable :: sxx(:,:), sxy(:,:), syy(:,:)
   integer :: i, j, m, j1, j2
   real :: n, e, exx, exy, eyy, eh, mx, my, ct, st, er_, fyn, h, kh, em
+  logical :: sidx, sidy
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   call mean_dir_speed_cur(wf, g)
@@ -3600,6 +3658,30 @@ subroutine flow_coupling_cur(wf, p, g, s)
     end do
   end do
   !$omp end parallel do
+
+  ! 流れの側方 Neumann の辺に接するセル: 外力のうち、辺の法線方向の勾配による分。境界面の運動方程式
+  ! (put_neumann_face)は、その向きの水位の勾配を 0 とするので、外力からもこの分を除く(§271)
+  if (allocated(s%wvgx)) then
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        call neumann_side(g, i, j, sidx, sidy)
+        if (.not. (sidx .or. sidy)) cycle
+        s%wvgx(i,j) = 0.0
+        s%wvgy(i,j) = 0.0
+        if (wf%cph(i,j) <= 0.0) cycle
+        if (sidx) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddx(sxx, i, j, 1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddx(sxy, i, j, -1.0)
+        end if
+        if (sidy) then
+          s%wvgx(i,j) = s%wvgx(i,j) - ddy(sxy, i, j, -1.0)
+          s%wvgy(i,j) = s%wvgy(i,j) + ddy(syy, i, j, 1.0)
+        end if
+      end do
+    end do
+    call par_halo_cell(s%wvgx)
+    call par_halo_cell(s%wvgy)
+  end if
   deallocate(sxx, sxy, syy)
 
   call par_halo_cell(s%wvfx)
@@ -3816,10 +3898,10 @@ subroutine save_state(wf, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  integer :: un, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb
+  integer :: un, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, grad
   real(real64) :: cum(nl), store0, cumblk, cumrfl
   namelist /wavefield_info/ version, nth, mode, cum, store0, flow, roller, ndiag, cumblk, state, sed, sedua, &
-                            visc, turb, cumrfl
+                            visc, turb, cumrfl, grad
 
   do m = 1, nl
     call par_sum_rows(wf%rcum(:, m), cum(m))
@@ -3848,6 +3930,7 @@ subroutine save_state(wf, p, g, s)
   sedua = merge(1, 0, allocated(s%wvua))
   visc = merge(1, 0, allocated(s%wvnub))
   turb = merge(1, 0, allocated(s%wvkb))
+  grad = merge(1, 0, allocated(s%wvgx))
   if (is_root) then
     call sysdep_mkdir(p%dir_save)
     open(newunit=un, file=trim(p%dir_save)//'/wavefield_info.txt', status='replace')
@@ -3882,6 +3965,10 @@ subroutine save_state(wf, p, g, s)
     call restart_write_cell(un, s%wvub0)
     call restart_write_cell(un, s%wvkb)
   end if
+  if (grad == 1) then
+    call restart_write_cell(un, s%wvgx)
+    call restart_write_cell(un, s%wvgy)
+  end if
   if (is_root) close(un)
 end subroutine
 
@@ -3893,11 +3980,11 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   logical, intent(out) :: have_diag, have_force
   character(:), allocatable :: fname
   logical :: found
-  integer :: un, ios, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, i, j
+  integer :: un, ios, m, version, nth, mode, flow, roller, ndiag, state, sed, sedua, visc, turb, grad, i, j
   real(real64) :: cum(nl), store0, cumblk, cumrfl
   real, allocatable :: tmp(:,:)
   namelist /wavefield_info/ version, nth, mode, cum, store0, flow, roller, ndiag, cumblk, state, sed, sedua, &
-                            visc, turb, cumrfl
+                            visc, turb, cumrfl, grad
 
   fname = trim(p%dir_save)//'/wavefield_info.txt'
   inquire(file=fname, exist=found)
@@ -3919,6 +4006,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   sedua = 0
   visc = 0
   turb = 0
+  grad = 0
   open(newunit=un, file=fname, status='old', action='read', iostat=ios)
   if (ios /= 0) call par_stop("wavefield: cannot open "//fname)
   read(un, nml=wavefield_info, iostat=ios)
@@ -4040,6 +4128,16 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
       call restart_read_cell(un, tmp)
     end if
   end if
+  ! 流れの側方 Neumann の辺の面で、力から除く分(§271)。保存時に無ければ、外力ごと求め直す
+  if (grad == 1) then
+    if (allocated(s%wvgx)) then
+      call restart_read_cell(un, s%wvgx)
+      call restart_read_cell(un, s%wvgy)
+    else
+      call restart_read_cell(un, tmp)
+      call restart_read_cell(un, tmp)
+    end if
+  end if
   if (is_root) close(un)
   deallocate(tmp)
   if (turb == 1 .and. .not. allocated(s%wvkb) .and. have_diag) then
@@ -4062,7 +4160,7 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
     call par_info("wavefield: the saved state has no export to sediment (f_wfsed); the diagnostics are recomputed")
     have_diag = .false.
   end if
-  have_force = (wf%flow >= 1 .and. flow >= wf%flow)
+  have_force = (wf%flow >= 1 .and. flow >= wf%flow .and. (grad == 1 .or. .not. allocated(s%wvgx)))
   if (wf%flow >= 1 .and. .not. have_force) then
     call par_info("wavefield: the saved state has no wave force for wf_flow = "//itoa(wf%flow) &
                   //"; it is recomputed from the restored wave field")
@@ -4077,6 +4175,10 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   if (have_force) then
     call par_halo_cell(s%wvfx)
     call par_halo_cell(s%wvfy)
+    if (allocated(s%wvgx)) then
+      call par_halo_cell(s%wvgx)
+      call par_halo_cell(s%wvgy)
+    end if
     if (wf%flow >= 2) then
       call par_halo_cell(s%wvus)
       call par_halo_cell(s%wvvs)

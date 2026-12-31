@@ -1,0 +1,3 @@
+# make_periodic.py が Run.sh・Run_MPI.sh の頭で書く格子データとセルの一覧、Run.sh が作る設定ファイル(生成物)
+data_*/
+wrk_*.txt
