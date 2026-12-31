@@ -240,11 +240,10 @@ def write_param(case):
     for k, v in extra.items():
         if k != "wq":
             rep[k] = v
-    drop = set()                       # 行ごと注釈に変えるキー(機能を外す)
-    if lag is None:
-        drop.add("fn_precip")
+    if lag is None:                    # 使わない機能は fn_* を空にする(&list_* は残るが、読まれない)
+        rep["fn_precip"] = "''"
     if not pump:
-        drop.add("fn_structure")
+        rep["fn_structure"] = "''"
     blocks = {"&list_tide": ["  tival(1:2,%d) = %4.0f, %.1f" % (k + 1, t, v)
                              for k, (t, v) in enumerate(tide_rows(surge))]}
     if lag is not None:
@@ -269,10 +268,6 @@ def write_param(case):
                     out += same
                 blocks[cur] = None
             continue
-        if key in drop:
-            out.append("  !" + line.lstrip().split("!")[0].rstrip() + "   ! このケースでは使わない")
-            done.add(key)
-            continue
         if key == "fn_record" and extra.get("wq"):
             out += [line, "  fn_wq = '-'               ! 水質(下水道から噴出した水に濃度 1 を付けて追う)"]
             continue
@@ -284,7 +279,7 @@ def write_param(case):
                 line = "%-27s ! 基本ケースは %s" % (line, old)
             done.add(key)
         out.append(line)
-    missing = (set(rep) | drop) - done
+    missing = set(rep) - done
     if missing:
         sys.exit("param.txt has no line for %s (case %s)" % (sorted(missing), case))
     if extra.get("wq"):

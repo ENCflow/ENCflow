@@ -533,8 +533,8 @@ In Chichibu the catchment outlet was inside the computed area, so you specified 
 continues to the east end of the area. `f_bc_e = 1` lets the water that reaches the east edge flow out as it is. Edges
 that you do not write remain walls that let no water through.
 
-> **Do not forget the closing `/`.** Without the `/`, or if `&list_bound_edge` is misspelt, these three lines are not read.
-> There is no error: the valley has no outlet, and the water keeps collecting.
+> **Do not forget the closing `/`.** The `/` is the mark that says "this group ends here". Without the `/`, or if
+> `&list_bound_edge` is misspelt, ENCflow stops before the computation starts and shows the number of the line.
 
 Change the rain too, to one that is easy to check by hand. Make the three `prval` lines of `&list_precip` as follows. Rain
 of 50 mm/h keeps falling at the same strength for 3 hours (180 minutes) and stops at 181 minutes.
@@ -740,8 +740,13 @@ read them.
 | `cannot open GeoTIFF: data_…`<br>`cannot open text file data_…` | The input data are not there. Look inside, for example with `ls data_valley`, and check the spelling of `dir_data` and of the file name |
 | `not a TIFF (bad byte-order mark)` | It tried to read a text elevation file as GeoTIFF. Set `f_input_mode = 1` |
 | `nx is missing or invalid` | The terrain is text, but `nx` and `ny` are not written |
+| `there is no group named &list_…` | The name of the group is misspelt. A similar name follows `did you mean` |
+| `… has no / at its end` | There is no `/` at the end of that group. If `full-width character` follows, the `/` is a full-width (Japanese) one |
+| `the quotation mark is not closed` | The second `"` around a file name or another string is missing |
+| `a / outside quotation marks ends the group …` | There is a `/` inside a value. Write `0.1` for `1/10`, and put file names between `"` |
+| `… is outside the groups and is not read` | A setting stands behind the `/` that ends the group, or the `&` at the beginning of a group is missing or is a full-width one |
 | `Cannot match namelist object name …`<br>`Equal sign must follow namelist object name …` | A mistake in the parameter file. Look near the characters shown at the end. Common causes are spelling mistakes, full-width (Japanese) characters (spaces, digits, `”` and `＝`), and a file name without `"` around it |
-| `namelist not terminated with / or &end`<br>`failed to read namelist: End of file`<br>`cannot read namelist` | The group named on the same line (such as `list_precip`) has no closing `/`, or the name of the group is misspelt |
+| `failed to read namelist: End of file` | The group named on the same line (such as `list_precip`) is not in the parameter file |
 | `probe 2 is outside the domain`<br>`point R of flux 2 is outside the domain` | Cell numbers of probes or transects of the previous terrain are still there, and they are outside the present grid |
 | `group 1 cell (239,19) is outside the domain` | The outlet of the previous terrain (`&list_bound_stage`) is still there |
 | `line 1 of … has 60 values, but nx = 80`<br>`… has 41 rows, but ny = 50` | The number of values in the table does not agree with `nx` and `ny`. See whether `nx` and `ny` of the previous terrain are still there. If they are right, correct the table. The number after `line` is the row: a number is missing in it, or there is a space inside a number. In line 1, a title of the table may still be there |
@@ -758,8 +763,9 @@ Even if it does not stop, the settings are not read the way you meant in the fol
 
 | What you see | What to check |
 |---|---|
-| The discharge at the outlet stays 0 and `h_max` keeps growing | Is the line `fn_boundary = "-"` there? Is `&list_bound_edge` spelt correctly? Is there a `/` at its end? |
-| There are no `probes` and `fluxes` in `result/` | Is the line `fn_record = "-"` in `&list_sysparam`? |
+| `WARNING: … is not read, because fn_… is not written …` near the top of the screen | The run does not use the settings of that group. To use them, add the line `fn_… = "-"` to `&list_sysparam` |
+| The discharge at the outlet stays 0 and `h_max` keeps growing | Does the `WARNING:` above name `fn_boundary`? Is `&list_bound_edge` there? Is `f_bc_e` the edge where the water should leave? |
+| There are no `probes` and `fluxes` in `result/` | Does the `WARNING:` above name `fn_record`? Is `&list_record` there? |
 | North and south are exchanged on the map | Is the first row of the table the northernmost? |
 | The previous results are gone | Did you run without changing `dir_result`? |
 | `diff` shows every line as different | The program you edited with changed the form of the line breaks. It does not affect the computation |

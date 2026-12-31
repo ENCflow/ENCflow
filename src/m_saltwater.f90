@@ -247,6 +247,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   type(t_gwlat), intent(inout) :: lat    ! gwflow の側方系の幾何(共有・冪等初期化。m_gwflow が所有)
   type(t_latlayer), intent(in) :: lay1   ! 層1の側方係数(同一媒体の K_sh・sy)
   integer :: un, ios, i, j
+  character(len=512) :: iom
   logical :: lat_active
   real :: sdmax(1), sum_ldr, dt_lim
   character(len=256) :: msg
@@ -296,8 +297,8 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
   call nmlfile_open(un, p%fn_salt, "list_salt")
-  read(un, nml=list_salt, iostat=ios)
-  if (ios /= 0) call par_stop("list_salt: cannot read namelist")
+  read(un, nml=list_salt, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_salt: cannot read namelist: "//trim(iom))
   close(un)
 
   ! --- 検証(範囲・整合) ---

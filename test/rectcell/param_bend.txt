@@ -13,6 +13,7 @@
   fn_initial = '-'
   fn_boundary = '-'
   fn_enc = '-'
+  fn_channel = ''           ! 川幅(&list_channel)は、_river の構成だけで読む(make_rectcell.py が '-' に変える)
   dir_data = 'data_bend_4x2'
   dir_result = 'result_bend'
   f_output_mode = 2         ! 分布は float32(.bil)
@@ -38,7 +39,7 @@
   fn_hinit = 'h0.txt'       ! 等流の水深
 /
 
-! 川幅をセルより狭くする構成(_river)だけで使う(fn_channel を書いたときに読む)
+! 川幅をセルより狭くする構成(_river)だけで使う(fn_channel = '-' のときに読む)
 &list_channel
   fn_width = 'width.txt'
 /

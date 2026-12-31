@@ -558,6 +558,7 @@ subroutine list_geomorph_read(p, list)
   type(t_sysparam), intent(in) :: p
   type(t_list_geomorph), intent(out) :: list
   integer :: un, ios
+  character(len=512) :: iom
 
   real :: dt_geomorph
   real :: morfac
@@ -904,8 +905,8 @@ subroutine list_geomorph_read(p, list)
 
   call par_info("reading list_geomorph in " // trim(p%fn_geomorph))
   call nmlfile_open(un, p%fn_geomorph, "list_geomorph")
-  read(un, nml=list_geomorph, iostat=ios)
-  if (ios /= 0) call par_stop("list_geomorph: cannot read namelist")
+  read(un, nml=list_geomorph, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_geomorph: cannot read namelist: "//trim(iom))
   close(un)
 
   list%dt_geomorph = dt_geomorph

@@ -26,6 +26,7 @@ subroutine list_intercept_read(p, list)
   type(t_sysparam), intent(in) :: p
   type(t_list_intercept), intent(out) :: list
   integer :: un, ios
+  character(len=512) :: iom
 
   integer :: f_icmodel
 
@@ -35,8 +36,8 @@ subroutine list_intercept_read(p, list)
 
   call par_info("reading list_intercept in " // trim(p%fn_intercept))
   call nmlfile_open(un, p%fn_intercept, "list_intercept")
-  read(un, nml=list_intercept, iostat=ios)
-  if (ios /= 0) call par_stop("list_intercept: cannot read namelist")
+  read(un, nml=list_intercept, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_intercept: cannot read namelist: "//trim(iom))
   close(un)
 
   list%f_icmodel = f_icmodel

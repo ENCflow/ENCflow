@@ -143,6 +143,7 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts, soil1)
   logical, intent(in) :: soil1           ! 層1が土層系(sd, sy0)で動く(Green-Ampt・側方・層2の
                                          ! どれかが有効 = m_gwflow_init が土層厚を確保した。leak_layer=1 の前提)
   integer :: un, ios, i, j
+  character(len=512) :: iom
   real :: sy2
   real, allocatable :: dens(:,:), wksy(:,:), wkslot(:,:)
   character(len=256) :: msg
@@ -189,8 +190,8 @@ subroutine gwflow_conduit_init(gwc, lat, gl2, p, g, s, dts, soil1)
 
   call par_info("reading list_gwflow_conduit in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_conduit")
-  read(un, nml=list_gwflow_conduit, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_conduit: cannot read namelist")
+  read(un, nml=list_gwflow_conduit, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_conduit: cannot read namelist: "//trim(iom))
   close(un)
 
   ! --- 検証(範囲・整合。list_* は読むだけ、解釈と検証はここ。§12) ---

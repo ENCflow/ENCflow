@@ -60,6 +60,7 @@ subroutine gwflow_bucket_init(gwb, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: un, ios
+  character(len=512) :: iom
   real :: gw_infil_mmh, gw_capacity
   namelist /list_gwflow_bucket/ gw_infil_mmh, gw_capacity
 
@@ -71,8 +72,8 @@ subroutine gwflow_bucket_init(gwb, p, g, s)
 
   call par_info("reading list_gwflow_bucket in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_bucket")
-  read(un, nml=list_gwflow_bucket, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_bucket: cannot read namelist")
+  read(un, nml=list_gwflow_bucket, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_bucket: cannot read namelist: "//trim(iom))
   close(un)
 
   ! 既定値(未指定 = 0 なら採用し、採用値を表示。developer.md §64)

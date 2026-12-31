@@ -83,6 +83,7 @@ subroutine gwflow_greenampt_init(ga, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: un, ios, i, j
+  character(len=512) :: iom
   real :: gw_ksv_mmh, gw_psif
   real :: nseal(1)
   character(len=1024) :: fn_gw_ksv, fn_gw_psif
@@ -97,8 +98,8 @@ subroutine gwflow_greenampt_init(ga, p, g, s)
 
   call par_info("reading list_gwflow_greenampt in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_greenampt")
-  read(un, nml=list_gwflow_greenampt, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_greenampt: cannot read namelist")
+  read(un, nml=list_gwflow_greenampt, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_greenampt: cannot read namelist: "//trim(iom))
   close(un)
 
   ! 一様スカラーは未指定(0)なら既定を採用し(developer.md §64)、

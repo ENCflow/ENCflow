@@ -101,6 +101,7 @@ subroutine gwflow_wall_init(gww, glt, lay1, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: un, ios
+  character(len=512) :: iom
   character(len=1024) :: fn_gwwall_zone, fn_gwwall_leak, fn_gwwall_crest
   real :: gwwall_leak_1d, gwwall_crest
   integer, allocatable :: zid(:,:)              ! 番号(帯+ハロ)
@@ -115,8 +116,8 @@ subroutine gwflow_wall_init(gww, glt, lay1, p, g, s)
 
   call par_info("reading list_gwflow_wall in " // trim(p%fn_gwflow))
   call nmlfile_open(un, p%fn_gwflow, "list_gwflow_wall")
-  read(un, nml=list_gwflow_wall, iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_wall: cannot read namelist")
+  read(un, nml=list_gwflow_wall, iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_gwflow_wall: cannot read namelist: "//trim(iom))
   close(un)
 
   if (len_trim(fn_gwwall_zone) == 0) then

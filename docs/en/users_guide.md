@@ -178,8 +178,10 @@ such as rainfall, add its `fn_XXX` entry to `&list_sysparam`.
 - Settings in a **separate file**: `fn_XXX="filename"`
 
 Settings written in `&list_XXX` are read only if the matching `fn_XXX` is given
-(`&list_geoinfo` is the exception). No message tells you when it is missing, so
-if a change of settings changes nothing in the result, check `fn_XXX` first.
+(`&list_geoinfo` is the exception). When the `fn_XXX` line is missing, one line at
+start-up says so (`WARNING: … &list_XXX … is not read, because fn_XXX is not written …`),
+and the run goes on without those settings. To switch a feature off and keep its
+settings, write `fn_XXX=""`. The line does not appear then.
 
 ![Start small and add features as needed](../figs/config_structure_en.svg)
 
@@ -253,18 +255,47 @@ A parameter file is a text file in Fortran **namelist format**.
   with an error**. When a parameter has been renamed in a version
   update, the same mechanism detects it and the error message points
   you to the new name.
-- **Check the spelling of the group names and the closing `/`**. A group
-  whose name is misspelt is treated as if it had not been written (with
-  gfortran, so is the last group of a file when its closing `/` is
-  missing). For most groups the run then stops with the error
-  `failed to read namelist` or `cannot read namelist`, but groups that may
-  be left out (`&list_bound_*` for boundary conditions, `&list_struct_*` for
-  internal hydraulic structures and `&list_channel_breach` for levee
-  breaches) are **ignored without any message**.
+- **Mistakes in the groups stop the run too, before the computation starts,
+  and the message shows the line of the mistake**: a misspelt group name, a
+  missing `/` at the end, a setting written outside the groups, and so on
+  ([Messages about mistakes](#messages-about-mistakes)).
+- Write explanations and notes behind a `!`. Text outside the groups is not
+  read, so it does not need a `!`, but text in the form `name = value` is
+  taken for a setting in the wrong place and stops the run.
+- Close the quotation marks of a string on the same line.
 - The last group is read even if the file does not end with a line break.
 - Error messages and runtime output are in English (we prioritize the
   ability of users worldwide to search and ask about them; Japanese
   explanations are the documentation's job).
+
+### Messages about mistakes
+
+When a settings file has one of the following mistakes, the run stops before
+the computation starts and shows a line such as
+`ERROR: list_sysparam: line 12 of param.txt: …`. `line 12` is the number of the
+line and `param.txt` the name of the file.
+
+| Part of the message | Mistake and how to correct it |
+|---|---|
+| `there is no group named &list_…` | The name of the group is misspelt. If there is a similar name, it follows `did you mean` |
+| `… has no / at its end` | The closing `/` is missing. If `full-width character` follows, the `/` is a full-width one |
+| `the quotation mark is not closed` | A quotation mark is not closed on the same line |
+| `a / outside quotation marks ends the group …` | A `/` outside quotation marks ends the group. Write `0.1` for `1/10`, put file names and dates in quotation marks, and write units (`m3/s`) behind a `!` |
+| `… is outside the groups and is not read` | A setting stands behind the `/` that ends the group, or the `&` at the beginning of a group is missing or is a full-width `＆`. If it is a note, put a `!` in front of it |
+| `put only one & …`<br>`put a half-width space or a line break …` | Two `&` were written, or an extra character such as a full-width space stands right after the name of the group |
+| `… is written twice …` | There are two groups with the same name. Only the first one is read, so combine them into one |
+| `Cannot match namelist object name …`<br>`Equal sign must follow …`<br>`Bad …` | A mistake inside a group. Near the word shown at the end, look for a misspelt variable, a missing `=` or quotation mark, a note without `!`, a full-width character, or too many values (these three are the words of gfortran and differ between compilers) |
+| `End of file` | The group named after `ERROR:` is not in the file |
+
+Only mistakes in the way of writing can be found. **The following are not
+reported**.
+
+- Wrong values (units, orders of magnitude, places). Look at
+  [Z0000 and the amount of water in the output](users_guide/io.md) after the run.
+- A `&list_XXX` left in the original file while `fn_XXX` names another file, and
+  groups that the chosen model does not use.
+- Groups whose name ends with `_` and a number, such as `&list_precip_1`. You can
+  keep settings that you do not use in this way.
 
 ### How to read the basis of a default
 

@@ -60,6 +60,7 @@ MAIN = [c for c in list(STORM) + list(TSUNAMI) if c not in CHECK]
 NOTE = {                       # 差し替えた行の注釈
     ("e0", "0.0"): "! 始めの水面(ふだんの海面)",
     ("stage_eta(1)", "0.0"): "! ふだんの海面 (m)",
+    ("fn_wavefield", "''"): "! 高波を入れない(末尾の &list_wavefield は読まれない)",
     ("wf_break_visc", "0.0"): "! 砕ける波の乱れによる混合を入れない",
     ("f_wf_current", "0"): "! 流れは波を変えない",
     ("dt_wave", "300"): "! 波を解き直す間隔 (s)。all は 60",
@@ -171,7 +172,8 @@ def write_param(case):
         sub.update({"e0": "%.1f" % sea, "stage_eta(1)": "%.1f" % sea})
         sub.update(STORM[case][4])
         if not wave:
-            drop |= {"fn_wavefield", "wf_break_visc"}
+            sub["fn_wavefield"] = "''"
+            drop |= {"wf_break_visc"}
     else:
         name = case.replace("_dx20", "")
         sub.update({"fn_hinit": "'e_%s_%s.txt'" % (name, tag), "fn_stage_val(1)": "'level_%s.txt'" % name})
