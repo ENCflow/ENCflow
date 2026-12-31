@@ -120,6 +120,7 @@ main: number of processes: 1
 main: number of threads: 4
 main: real precision: 64 bit
 main: number of valid cells: 17885
+main: to end this run early and keep the maximum maps: touch result/stop.txt
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    0.0000   0.0%      0    0.0000    0.0000    0.0000
   0:30:00.00   8.3%    0.0487  97.7%      0    0.1910    1.2871    4.0483

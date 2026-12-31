@@ -1,0 +1,48 @@
+!======================================================================
+! stopfile: ネストの親(ルート)
+!   池と雨は param.txt と同じ。中ほどに子格子(param_child.txt)を置く(nest.txt)。合図のファイルは、この格子の dir_result に置く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 1.0
+  t0 = 0
+  tt = 1.0e8
+  dt_disp = 60
+  dt_file = 120
+  dt_recrd = 10
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  fn_nest = 'nest.txt'
+  dir_result = 'result_root'
+  dir_save = 'save_root'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_out_vv = 1
+  f_out_vvmax = 1
+  f_out_hmaxt = 1
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 1.0
+  f_uvtype = 0
+  u0 = 0.3
+  v0 = 0.1
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 16
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.01
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 120.0   ! (min, mm/h)
+/

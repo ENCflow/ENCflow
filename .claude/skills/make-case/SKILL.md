@@ -46,6 +46,8 @@ description: 現象の記述から ENCflow の実験ケース(パラメータ+�
 4. **実行する**: bin/encflow が無い・古い場合は `cd src && make install`
    (コンテナや新環境では `make clean` から)。ケースのディレクトリで
    `../../bin/encflow param.txt` 相当を実行する。
+   長い計算を途中で終わらせるときは、プロセスを止めずに、別に `touch <dir_result>/stop.txt` を打つ
+   (そこまでの最大値と集計が残る。docs/users_guide/io.md の「計算を途中で切り上げる」)。
 5. **検証する**: 作って終わりにしない。
    - Log の S 列(水収支)が入力(降雨量・初期水量・取水量等)と
      整合するか概算で照合する

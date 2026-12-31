@@ -670,7 +670,8 @@ Examples that have nothing to compare with yet.
 ## 12. Nesting, external coupling, and input and output
 
 For nested grids, coupling with external programs (BMI) and file input and output, the checks are that the same computation gives the same
-result, that values are passed on unchanged and that mistakes in the input stop the run.
+result, that values are passed on unchanged, that mistakes in the input stop the run and that a run ended early gives the same results
+as a run up to that moment.
 
 ### Compared with analytical solutions and theory
 
@@ -696,6 +697,7 @@ Cases that only check conservation or a property.
 - [test/river_flowline](../../test/river_flowline/en/README.md) — The pre-processing that moves a channel mask onto the flow lines of the elevation rebuilds the same masks
 - [test/recordxy](../../test/recordxy/en/README.md) — Coordinates in the headers of the records equal those of the cell centres
 - [test/inputcheck](../../test/inputcheck/en/README.md) — Mistakes in settings files and tables are found and stop the run, and every correct way of writing them gives the same results
+- [test/stopfile](../../test/stopfile/en/README.md) — A run ended early with the signal file gives the same results as a run whose end time was set to that moment, and it can be continued
 
 ## References
 
