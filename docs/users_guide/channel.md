@@ -596,7 +596,7 @@ fn_rn(f_rntype=1)に河道セルごとの n を入れてください(掘り込�
 
 | 表示 | 原因 |
 |---|---|
-| `list_channel: cannot open fn_channel: …` | fn_channel のファイルを開けない |
+| `sysdep: cannot open …: no such file` | fn_channel に書いた名前のファイルが、いまいる場所から見つからない |
 | `list_channel: failed to read namelist: …` | &list_channel の書き方の誤り(綴り・型・区切り) |
 | `list_channel_breach: failed to read namelist: …` | &list_channel_breach の書き方の誤り(&list_channel_breach がないのは誤りではない) |
 | `list_channel: the channel hydraulics model (fn_channel) is not supported with STG (f_gridsystem=1); remove fn_channel to run STG` | 旧互換の STG 格子で fn_channel を書いた |

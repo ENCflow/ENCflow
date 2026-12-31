@@ -6,6 +6,7 @@
 !======================================================================
 module list_wave
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -77,8 +78,7 @@ subroutine list_wave_read(p, list)
   wave_bslp = list%wave_bslp
 
   call par_info("reading list_wave in "//trim(p%fn_wave))
-  open(newunit=un, file=trim(p%fn_wave), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_wave: cannot open "//trim(p%fn_wave)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_wave, "list_wave")
   read(un, nml=list_wave, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_wave: failed to read namelist: "//trim(iom))
   close(un)

@@ -1,0 +1,5 @@
+! 一様な雨
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 360       ! (時刻 min, 雨量強度 mm/h)
+/

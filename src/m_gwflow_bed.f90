@@ -60,6 +60,7 @@ module m_gwflow_bed
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
   use m_fileio, only : fileio_read_matrix
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_scatter_cell, par_allreduce_sumi
   use m_util, only : itoa, rtoa
   implicit none
@@ -101,8 +102,7 @@ subroutine gwflow_bed_init(gwb, p, g, s, mode)
   fn_gwbed_leak = ""
 
   call par_info("reading list_gwflow_bed in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_bed: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_bed")
   read(un, nml=list_gwflow_bed, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_bed: cannot read namelist")
   close(un)

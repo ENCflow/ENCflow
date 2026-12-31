@@ -8,6 +8,7 @@ module list_channel
   !   解釈・検証・構築は消費側の init(m_geoinfo: 天端 zbank の構築 /
   !   m_swflow_enc: 水理モードの束縛)が行う。list_* は読むだけ(§12)
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -104,8 +105,7 @@ subroutine list_channel_read(p, list)
   p_sect_m = list%p_sect_m
 
   call par_info("reading list_channel in "//trim(p%fn_channel))
-  open(newunit=un, file=trim(p%fn_channel), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_channel: cannot open fn_channel: "//trim(iom))
+  call nmlfile_open(un, p%fn_channel, "list_channel")
   read(un, nml=list_channel, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_channel: failed to read namelist: "//trim(iom))
   call read_breach(un, list)

@@ -7,6 +7,7 @@ module list_evap
   ! 減率パラメータは廃止 — 指定すると namelist 読込エラーになる)
   ! ======================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -71,8 +72,7 @@ subroutine list_evap_read(p, list)
   evap_hglim = list%evap_hglim
 
   call par_info("reading list_evap in "//trim(p%fn_evap))
-  open(newunit=un, file=trim(p%fn_evap), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_evap: cannot open fn_evap ("//trim(p%fn_evap)//"): "//trim(iom))
+  call nmlfile_open(un, p%fn_evap, "list_evap")
   read(un, nml=list_evap, iostat=ios, iomsg=iom)
   if (ios /= 0) then
     call par_stop("list_evap: failed to read namelist: "//trim(iom) &

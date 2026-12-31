@@ -39,6 +39,7 @@ program fault2disp
   use m_fileio, only : fileio_read_matrix, e_fmt_txt, e_fmt_bil, e_fmt_gtif
   use m_georef, only : t_georef, georef_hdr_name, georef_read_hdr
   use m_geotiff, only : t_gtif_info, gtif_inquire
+  use m_nmlfile, only : nmlfile_open
   implicit none
   integer, parameter :: dp = kind(1.0d0)
   integer, parameter :: nsegmax = 50
@@ -100,10 +101,7 @@ program fault2disp
     stop
   end if
 
-  open(newunit=un, file=trim(arg), status='old', action='read', iostat=ios, iomsg=iom)
-  if (ios /= 0) then
-    print '(a)', "fault2disp: cannot open "//trim(arg)//": "//trim(iom); stop 1
-  end if
+  call nmlfile_open(un, trim(arg), "list_fault2disp")
   read(un, nml=list_fault2disp, iostat=ios, iomsg=iom)
   if (ios /= 0) then
     print '(a)', "fault2disp: cannot read namelist list_fault2disp: "//trim(iom); stop 1

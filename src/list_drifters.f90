@@ -6,6 +6,7 @@ module list_drifters
   ! ======================================================================
   use iso_fortran_env, only : real64
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -77,9 +78,7 @@ subroutine list_drifters_read(p, list)
   f_df_out = list%f_df_out
 
   call par_info("reading list_drifters in "//trim(p%fn_drifters))
-  open(newunit=un, file=trim(p%fn_drifters), status='old', action='read', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_drifters: cannot open "//trim(p%fn_drifters) &
-                              //": "//trim(iom))
+  call nmlfile_open(un, p%fn_drifters, "list_drifters")
   read(un, nml=list_drifters, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_drifters: cannot read namelist: "//trim(iom))
   close(un)

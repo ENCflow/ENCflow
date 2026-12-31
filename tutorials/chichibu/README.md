@@ -100,6 +100,7 @@ ls                           # encflow と param_step1.txt があることを確
 ```
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/chichibu
 reading list_sysparam in param_step1.txt
 reading list_geoinfo in param_step1.txt
  reading data_chichibu/Chichibu_200m_basin.txt
@@ -696,6 +697,8 @@ ParaView を起動して、次の 4 つの操作だけでアニメーション�
 データを準備し、いちばん簡単な計算から始めて、計測、物理過程の追加、境界条件、3D の可視化へと進み
 ました。ここから先は、次のものが参考になります。
 
+- 自分のケースを作る手順 — [チュートリアル 3: new_case](../new_case/README.md)。Step 5 の設定を自分の場所に
+  写すところから始めて、設定を変え、地形を差し替えます。
 - 同じ流域で、地形の与え方・雨の損失・出口の条件・格子の細かさ・計算の方法を変えると、洪水がどう
   変わるか — 例題 [examples/chichibu_flood](../../examples/chichibu_flood/README.md)。このチュートリアルの
   計算を出発点に、結果の違いとその理由を読み解きます。

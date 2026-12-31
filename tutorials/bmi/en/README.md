@@ -2,7 +2,7 @@
 
 [日本語](../README.md)
 
-# Tutorial 3: bmi -- driving ENCflow from Python
+# Tutorial 4: bmi -- driving ENCflow from Python
 
 Start ENCflow **from inside a Python program**, stop it wherever you like,
 pull out the water depth, feed rain in from outside -- the doorway for all
@@ -202,6 +202,7 @@ python3 step1_hello.py              # with B--D (venv / conda / OS packages)
 ```
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/bmi
 reading list_sysparam in param.txt
 reading list_geoinfo in param.txt
  ...

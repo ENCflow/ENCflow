@@ -1,6 +1,7 @@
 !======================================================================
 module list_record
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   use iso_fortran_env, only : real64
   implicit none
@@ -75,7 +76,7 @@ subroutine list_record_read(p, list)
 
   !---- 設定ファイルを読み込む ----
   call par_info("reading list_record in "//trim(p%fn_record))
-  open(newunit=un, file=trim(p%fn_record), status='old')
+  call nmlfile_open(un, p%fn_record, "list_record")
   read(un, nml=list_record, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_record: failed to read namelist: "//trim(iom))
   close(un)

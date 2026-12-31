@@ -27,9 +27,13 @@ first read sections 2 and 4 of [Using ENCflow on Windows](windows.md)
 |---|---|---|
 | 1 | [wave -- waves spreading over still water](../../tutorials/wave/en/README.md) | First run and reading the output / structure of the parameter file / time step and accuracy, the adaptive Runge-Kutta method / boundary conditions / the nature of walls on the ENC grid |
 | 2 | [chichibu -- rain falling on a real-terrain catchment](../../tutorials/chichibu/en/README.md) | Real terrain data (DEM, masks) and depression removal / GeoTIFF input and output / channel mask and roughness / recording (probes, transects) / rainfall interception, subsurface infiltration and the water balance / boundary conditions at the catchment outlet / 3D visualization (animation) with ParaView |
-| 3 | [bmi -- driving ENCflow from Python](../../tutorials/bmi/en/README.md) | Introduction to BMI (CSDMS Basic Model Interface). Setting up Python (uv and others) / start and finish / advancing time / reading the state and array orientation / plotting with Matplotlib and live display / supplying rain from outside (set) / overriding the roughness coefficient |
+| 3 | [new_case -- making your own case](../../tutorials/new_case/en/README.md) | Making your own place (work/) / copying a similar case and running it as it is / changing one setting and comparing with the previous results / the settings to replace when you replace the terrain / checking with a map and by hand / what to prepare when you compute real land / reading the errors |
+| 4 | [bmi -- driving ENCflow from Python](../../tutorials/bmi/en/README.md) | Introduction to BMI (CSDMS Basic Model Interface). Setting up Python (uv and others) / start and finish / advancing time / reading the state and array orientation / plotting with Matplotlib and live display / supplying rain from outside (set) / overriding the roughness coefficient |
 
-**We ask everyone to try 1 and 2.** **3 (bmi) is unnecessary for most
+**We ask everyone to try 1 and 2.** **When you are ready to start your own
+computation, go on to 3 (new_case).** Starting from a copy of a tutorial,
+you practise the procedure up to changing the settings, replacing the
+terrain and checking the results. **4 (bmi) is unnecessary for most
 people**: read it only if you want to couple ENCflow with other models or
 programs, or to read and write state variables and parameters from outside
 while the computation is running (it uses Python, but it starts from setting
@@ -79,7 +83,9 @@ or if you do not know which feature to use, read
 (also a primer: the phenomena from the mountains to the sea and how to choose
 the features; it leads on to five primers, one per family of phenomena).
 
-To assemble your own case, the "just try it (minimal input)" sections
+To assemble your own case, follow the procedure of
+[tutorials/new_case](../../tutorials/new_case/en/README.md) and begin by copying
+a similar case. For how to write the settings, the "just try it (minimal input)" sections
 of [Geographic information](users_guide/geoinfo.md),
 [Initial conditions](users_guide/initial.md),
 [Boundary conditions](users_guide/boundary.md) and
@@ -140,13 +146,15 @@ The three easily confused directories are used as follows.
 
 Make your own cases in **work/**, not inside these three, so that your
 files do not get mixed with the files that were there from the start
-(`work/` is your own place, which git does not track).
+(`work/` is your own place, which git does not track). You practise how to
+make them in [tutorial 3](../../tutorials/new_case/en/README.md).
 
 ```text
 ~/ENCflow/
 ├── tutorials/          for learning
 │   ├── wave/           for tutorial 1, move here and work
-│   └── chichibu/       for tutorial 2, move here and work
+│   ├── chichibu/       for tutorial 2, move here and work
+│   └── new_case/       explains tutorial 3; you work in work/ below
 ├── examples/           sample configuration files and examples with real data
 ├── test/               regression tests for development
 │   ├── wave/           the same name as tutorials/wave, but another case

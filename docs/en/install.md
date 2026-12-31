@@ -44,9 +44,10 @@ Follow 1.1–1.4 in order to get the first example running.
 Commands act at **the place where you are** (the current directory). The same command fails when you are somewhere
 else. So, after you move with `cd`, check where you are with `pwd` and what is there with `ls` as you go along. In
 the directory trees, "← you are here" marks the place where you are at that point (the trees show only what you need
-now). If folders (directories) and places are new to you, we recommend reading sections
-[2](windows.md#2-every-file-has-a-place) and [4](windows.md#4-move-around-checking-where-you-are) of Using ENCflow
-on Windows first, even if you do not use Windows.
+now). From `#` on, the rest of a command line is an explanation, and you do not have to type it (on the lines with
+`pwd`, `# -> …` is the place that should be shown). If folders (directories) and places are new to you, we recommend
+reading sections [2](windows.md#2-every-file-has-a-place) and [4](windows.md#4-move-around-checking-where-you-are) of
+Using ENCflow on Windows first, even if you do not use Windows.
 
 ### 1.1 Installing the required tools
 
@@ -64,6 +65,16 @@ the next command if the previous one succeeded"). Right after Ubuntu is installe
 out of date, and without `apt update`, `apt install` may fail to find the packages or to download them.
 
 **macOS** (Homebrew):
+
+First, type only the following line and press Enter. It is a setting that makes the shell skip everything from `#` on, as
+an explanation. Typing it once is enough: it stays in effect when you open the terminal again.
+
+```bash
+printf '\nsetopt interactive_comments\n' >> ~/.zshrc && setopt interactive_comments
+```
+
+Without this setting, zsh, the standard shell of macOS, reads the explanation as a part of the command. That is why
+pasting a line of this document as it is gives an error such as `pwd: too many arguments`. Then install gfortran.
 
 ```bash
 brew install gcc    # gfortran ships with gcc
@@ -329,7 +340,8 @@ ls                                # check that encflow and the param.txt you mad
   `tutorials/` you can no longer tell them from the files that were
   there from the start.
 - **Link (recommended)**: after a rebuild (`make install`), the new
-  executable is used automatically.
+  executable is used automatically. `ls -l` shows where a link points
+  ([A link is a signpost to the real file](../../tutorials/new_case/en/README.md#a-link-is-a-signpost-to-the-real-file)).
 - **Copy**: a copy is better when you want to freeze the executable
   used for a computation at a specific version (freezing
   reproducibility in long-term projects). To keep the whole version,
@@ -340,7 +352,9 @@ ls                                # check that encflow and the param.txt you mad
   a silent Segmentation fault —
   [Sec. 7](#7-troubleshooting)).
 
-For how to write parameter files, see the
+[Tutorial 3: new_case](../../tutorials/new_case/en/README.md) explains the
+procedure for making your own case step by step. For how to write
+parameter files, see the
 [tutorial](../../tutorials/wave/en/README.md) and the
 [user's guide](users_guide.md).
 
@@ -470,12 +484,16 @@ Sec. 1-3.
 
 ## 7. Troubleshooting
 
-**It prints `No such file or directory` or `No targets specified and no makefile found`**
+**It prints `No such file or directory`, `cannot open …: no such file` or `No targets specified and no makefile found`**
 In most cases you are only in the wrong place: the file is not there where you are. Check where you are with `pwd`
 and what is there with `ls`, move with the place written from `~`, as in `cd ~/ENCflow/test/wave`, and try again
 ([When you are told it does not exist, in Using ENCflow on Windows](windows.md#when-you-are-told-it-does-not-exist-check-the-place)).
 If the place is right and only `./encflow` is missing, run `make` there to create the link
 ([3.1](#31-what-gets-created-where)).
+
+**On macOS, pasting a line of this document gives `too many arguments` or another error**
+The explanation after the command (from `#` on) is being read as a part of the command. Type the macOS setting of
+[1.1](#11-installing-the-required-tools) once, or type only the part before `#`.
 
 **`gfortran: command not found`**
 The compiler is not installed. Install it with the commands in

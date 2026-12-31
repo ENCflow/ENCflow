@@ -41,6 +41,7 @@ ENCflow のインストールは「Fortran コンパイラを用意して `make 
 コマンドは、**いまいる場所**(カレントディレクトリ)で働きます。同じコマンドでも、いる場所が違うと失敗します。
 そこで、`cd` で場所を移ったら、`pwd` でいまいる場所を、`ls` でそこにあるものを確かめながら進めます。
 ディレクトリの図の「← いまここ」が、そのときにいる場所です(図には、いま使うものだけを抜き出しています)。
+コマンドの後ろの `#` から先は説明なので、打つ必要はありません(`pwd` の行の `# → …` は、表示されるはずの場所です)。
 フォルダー(ディレクトリ)や場所の考えかたに慣れていない方には、Windows 以外の方にも、Windows での使い方の
 [②](windows.md#-ファイルには場所がある)と[④](windows.md#-いまいる場所を確かめながら動く)を先に読むことを勧めます。
 
@@ -60,6 +61,16 @@ sudo apt update && sudo apt install -y git gfortran make
 `apt update` をしないと、`apt install` がパッケージを見つけられなかったり、取得に失敗したりすることがあります。
 
 **macOS**(Homebrew):
+
+先に、次の 1 行だけを打って、Enter を押してください。コマンドの後ろの `#` から先を、説明として読み飛ばすようにする設定です。
+1 度だけ打てば、ターミナルを開き直しても効きます。
+
+```bash
+printf '\nsetopt interactive_comments\n' >> ~/.zshrc && setopt interactive_comments
+```
+
+macOS の標準のシェル(zsh)は、この設定がないと、説明までコマンドの一部として読みます。この文書の行をそのまま貼り付けたときに、
+`pwd: too many arguments` のようなエラーになるのは、そのためです。続けて、gfortran を入れます。
 
 ```bash
 brew install gcc    # gfortran は gcc に同梱されています
@@ -315,7 +326,8 @@ ls                                # encflow と、自分で作った param.txt �
   分けて置きます。`test/` や `tutorials/` の中に作ると、もとからある
   ファイルと区別が付かなくなります。
 - **リンク(推奨)**: 再ビルド(`make install`)すると自動的に新しい
-  実行ファイルが使われます。
+  実行ファイルが使われます。どこを指しているかは `ls -l` で分かります
+  ([リンクは、本体の場所を書いた道しるべ](../tutorials/new_case/README.md#リンクは本体の場所を書いた道しるべ))。
 - **コピー**: 計算に使った実行ファイルをその時点の版で固定したいとき
   (長期プロジェクトでの再現性の凍結)にはコピーが向きます。ソース・文書も
   含めて版ごと残すなら、[8.3](#83-いまの版を残して新しい版を取得する)の方法を使います。
@@ -324,7 +336,8 @@ ls                                # encflow と、自分で作った param.txt �
   Segmentation fault で止まることがあります —
   [7章](#7-トラブルシューティング))。
 
-パラメータファイルの書き方は[チュートリアル](../tutorials/wave/README.md)
+自分のケースを作る手順は、[チュートリアル 3: new_case](../tutorials/new_case/README.md)が
+順を追って説明します。パラメータファイルの書き方は[チュートリアル](../tutorials/wave/README.md)
 と[ユーザーガイド](users_guide.md)へ。
 
 ## 4. MPI ハイブリッド版のビルド
@@ -444,11 +457,15 @@ LTO とアーカイバの対応関係など)は [developer.md](developer.md) の
 
 ## 7. トラブルシューティング
 
-**`No such file or directory` や `No targets specified and no makefile found` と表示される**
+**`No such file or directory`、`cannot open …: no such file`、`No targets specified and no makefile found` と表示される**
 ほとんどは、いる場所が違うだけです。いまいる場所に、そのファイルがありません。`pwd` でいまいる場所を、`ls` で
 そこにあるものを確かめ、`cd ~/ENCflow/test/wave` のように `~` から書いて移動してから、やり直してください
 ([Windows での使い方の「ない」と言われたら](windows.md#ないと言われたら場所を確かめる))。場所は合っていて
 `./encflow` だけがないときは、そこで `make` を実行するとリンクが張られます([3.1](#31-どこに何ができるか))。
+
+**macOS で、この文書の行を貼り付けると `too many arguments` などのエラーになる**
+コマンドの後ろの説明(`#` から先)まで、コマンドの一部として読まれています。[1.1](#11-必要なツールをインストールする)の
+macOS の設定を 1 度だけ打つか、`#` より前だけを打ってください。
 
 **`gfortran: command not found`**
 コンパイラが未インストールです。[1.1](#11-必要なツールをインストールする)のコマンドで

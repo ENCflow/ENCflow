@@ -41,6 +41,7 @@ module m_out2vtk
   use m_geotiff, only : t_gtif_info, gtif_inquire
   use m_sysparam, only : t_sysparam, m_sysparam_init
   use list_geoinfo, only : t_list_geoinfo, list_geoinfo_read
+  use m_nmlfile, only : nmlfile_open
   use m_sysdep_util, only : sysdep_mkdir
   implicit none
   private
@@ -137,13 +138,7 @@ subroutine out2vtk_run(fn_config)
   ! ファイルは計算のパラメータファイルとみなす
   if (len_trim(fn_config) > 0) then
     if (file_has_group(fn_config, "&out2vtk")) then
-      open(newunit=un, file=trim(fn_config), status='old', action='read', &
-           iostat=ios, iomsg=iom)
-      if (ios /= 0) then
-        print *, "out2vtk: cannot open config file: ", trim(fn_config)
-        print *, trim(iom)
-        stop 1
-      end if
+      call nmlfile_open(un, fn_config, "out2vtk")
       read(un, nml=out2vtk, iostat=ios, iomsg=iom)
       if (ios /= 0) then
         print *, "out2vtk: error reading namelist &out2vtk: ", trim(iom)

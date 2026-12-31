@@ -10,6 +10,7 @@ module list_boundary
   ! &list_bound_pump(2026-08-07 → &list_struct_pump)は検出して
   ! par_stop で書式移行を案内する(黙って無視しない)
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   use list_geomorph, only : nbmixmax     ! 混合粒径の粒径階の上限(inflow_qbfrac の大きさ)
   implicit none
@@ -113,13 +114,11 @@ subroutine list_boundary_read(p, list)
   type(t_sysparam), intent(in) :: p
   type(t_list_boundary), intent(inout) :: list
   integer :: un
-  integer :: ios
 
   call par_info("reading boundary lists in "//trim(p%fn_boundary))
-  call check_old_format(p)
-
-  open(newunit=un, file=trim(p%fn_boundary), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_boundary: cannot open file "//trim(p%fn_boundary))
+  call nmlfile_open(un, p%fn_boundary, "list_boundary")
+  call check_old_format(un, p)
+  rewind(un)
   call read_edge(un, list)
   call read_source(un, list)
   call read_stage(un, list)
@@ -131,21 +130,19 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 4 辺の境界条件型 (W, E, N, S) だけを、表示せずに先に読む。周期境界の有無は格子データを
-! 読む前に要る(§272)ので、本体の読み込み(list_boundary_read)とは別に呼ぶ。ファイルを
-! 開けないときは既定値を返し、停止は本体の読み込みに任せる
+! 読む前に要る(§272)ので、本体の読み込み(list_boundary_read)とは別に呼ぶ。開きかたと、
+! ファイルがないときの止まりかたは、本体の読み込みと同じ(nmlfile_open。§274.1)
 !----------------------------------------------------------------------
 subroutine list_boundary_read_sides(p, f_bc)
   type(t_sysparam), intent(in) :: p
   integer, intent(out) :: f_bc(1:4)
   type(t_list_boundary) :: list
-  integer :: un, ios
+  integer :: un
 
   if (len_trim(p%fn_boundary) > 0) then
-    open(newunit=un, file=trim(p%fn_boundary), status='old', action='read', iostat=ios)
-    if (ios == 0) then
-      call read_edge(un, list)
-      close(un)
-    end if
+    call nmlfile_open(un, p%fn_boundary, "list_boundary")
+    call read_edge(un, list)
+    close(un)
   end if
   f_bc = [list%f_bc_w, list%f_bc_e, list%f_bc_n, list%f_bc_s]
 
@@ -334,19 +331,18 @@ end subroutine
 !----------------------------------------------------------------------
 ! 旧形式(単一グループ &list_boundary、移設済みの &list_bound_pump)の
 ! 検出。namelist の探索は「不在」と区別できないため、行頭トークンの
-! 文字列比較で行う(大文字小文字は同一視)。黙って無視しない
+! 文字列比較で行う(大文字小文字は同一視)。黙って無視しない。
+!   un: 開いてある設定ファイル(先頭から終わりまで読む。戻すのは呼び出し側)
 !----------------------------------------------------------------------
-subroutine check_old_format(p)
+subroutine check_old_format(un, p)
+  integer, intent(in) :: un
   type(t_sysparam), intent(in) :: p
-  integer :: un, ios
+  integer :: ios
   character(len=1024) :: line
   character(len=14) :: tok
   character(len=16) :: tok16
   character(len=1) :: c
 
-  open(newunit=un, file=trim(p%fn_boundary), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_boundary: cannot open file for format check: " &
-                              //trim(p%fn_boundary))
   do
     read(un, '(a)', iostat=ios) line
     if (ios /= 0) exit
@@ -355,7 +351,6 @@ subroutine check_old_format(p)
       tok16 = to_lower(line(1:16))
       c = line(17:17)              ! 次の文字が名前文字なら別グループ
       if (tok16 == "&list_bound_pump" .and. .not. is_name_char(c)) then
-        close(un)
         call par_stop("list_boundary: &list_bound_pump has moved to &list_struct_pump in " &
                       //"fn_structure (parameter names unchanged), see " &
                       //"examples/List_samples/list_structure.txt: "//trim(p%fn_boundary))
@@ -366,12 +361,10 @@ subroutine check_old_format(p)
     if (tok /= "&list_boundary") cycle
     c = line(15:15)                ! 次の文字が名前文字なら別グループ
     if (is_name_char(c)) cycle
-    close(un)
     call par_stop("list_boundary: obsolete &list_boundary group found, migrate to the " &
                   //"&list_bound_edge / &list_bound_source format (see " &
                   //"examples/List_samples/list_boundary.txt): "//trim(p%fn_boundary))
   end do
-  close(un)
 
 end subroutine
 

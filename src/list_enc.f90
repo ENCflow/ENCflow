@@ -1,5 +1,6 @@
 module list_enc
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -412,7 +413,7 @@ subroutine list_enc_read(p, list)
   ! ネームリストにありながらファイルに記述のなかった変数は、
   ! 事前に保存されていた値がそのまま保持される
   call par_info("reading list_enc in "//trim(p%fn_enc))
-  open(newunit=un, file=trim(p%fn_enc), status='old')
+  call nmlfile_open(un, p%fn_enc, "list_enc")
   read(un, nml=list_enc, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_enc: failed to read namelist: "//trim(iom))
   close(un)

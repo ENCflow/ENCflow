@@ -150,6 +150,7 @@ module m_saltwater
   use m_fileio, only : fileio_read_matrix
   use m_restart, only : restart_write_cell, restart_read_cell, restart_write_edge, restart_read_edge
   use m_sysdep_util, only : sysdep_mkdir
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_halo_cell, &
                          par_gather_to, par_scatter_cell, par_allreduce_max, par_allreduce_sumi, par_sum_rows
   use m_util, only : es_out
@@ -294,8 +295,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
                             ! 辺でも流れる形、0 = 以前の拡散型。§266)
 
   call par_info("reading list_salt in " // trim(p%fn_salt))
-  open(newunit=un, file=trim(p%fn_salt), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_salt: cannot open " // trim(p%fn_salt))
+  call nmlfile_open(un, p%fn_salt, "list_salt")
   read(un, nml=list_salt, iostat=ios)
   if (ios /= 0) call par_stop("list_salt: cannot read namelist")
   close(un)

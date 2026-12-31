@@ -87,6 +87,16 @@ function open_old_text(fname) result(un)
   if (ios /= 0) call par_abort("fileio: cannot open text file "//trim(fname)//": "//trim(iom))
 end function
 
+! テキストの表を、大きさを確かめてから開く(先頭に位置づけて返す。§274.2)
+function open_text_table(fname, nx, ny) result(un)
+  character(len=*), intent(in) :: fname
+  integer, intent(in) :: nx, ny
+  integer :: un
+  un = open_old_text(fname)
+  call check_text_table(un, fname, nx, ny)
+  rewind(un)
+end function
+
 function open_old_stream(fname) result(un)
   character(len=*), intent(in) :: fname
   integer :: un, ios
@@ -112,6 +122,112 @@ function open_new_stream(fname) result(un)
        iostat=ios, iomsg=iom)
   if (ios /= 0) call par_abort("fileio: cannot create binary file "//trim(fname)//": "//trim(iom))
 end function
+
+!----------------------------------------------------------------------
+! テキストの表が nx 列 × ny 行の数の並びかを、値を読む前に確かめる(developer.md §274.2)。
+!   並びの読み(read(un,*))は、つぎの間違いを、どれも黙って通す:
+!   - 1 行の値が nx より多い(余りを捨てる)・ny 行の後にも行がある(読まない)。表の北西の一部を読む
+!   - 空のセル(コンマが続く所)。値を入れずに飛ばすので、1 行北の値が残る
+!   - 「/」。そこで読みを打ち切るので、行の残りに 1 行北の値が残る
+!   どれも違う表で計算が進むので、値の数を先に数えて止める。数の書きかたの間違いは、後の read が見つける。
+!   格子の 1 行は、ファイルの何行に分けて書いてもよい(次の格子の行は、行の頭から始まる)。空行は飛ばす。
+!   「2*0.5」(同じ値の繰り返し)は 2 つと数える。
+!   rank0 単独の文脈でも呼ばれるので par_abort
+!----------------------------------------------------------------------
+subroutine check_text_table(un, fname, nx, ny)
+  integer, intent(in) :: un                  ! 開いてあるファイル(終わりまで読む)
+  character(len=*), intent(in) :: fname
+  integer, intent(in) :: nx, ny
+  integer, parameter :: lbuf = 65536
+  character(len=3), parameter :: bom = char(239)//char(187)//char(191)   ! UTF-8 の印(Excel の「CSV UTF-8」など)
+  character(:), allocatable :: buf
+  integer :: ios, i, k
+  integer :: nline, nrow                     ! 読み終えたファイルの行の数・そろった格子の行の数
+  integer :: nv                              ! いまの格子の行の、これまでの値の数
+  integer :: lfirst, nfirst                  ! いまの格子の行が始まったファイルの行と、その行の値の数
+  integer :: nrep                            ! 数字だけが続いているときの、その値(繰り返しの数かもしれない)
+  logical :: inside, digits, sep             ! 値の途中・その値がまだ数字だけ・直前が区切り(行の頭か、コンマ)
+  logical :: midline, last                   ! 行の途中まで読んだ・ファイルの終わりに達した
+
+  allocate(character(lbuf) :: buf)
+  nline = 0; nrow = 0
+  nv = 0; lfirst = 0; nfirst = 0; nrep = 0
+  inside = .false.; digits = .false.; sep = .true.
+  midline = .false.; last = .false.
+  do while (.not. last)
+    k = 0
+    read(un, '(a)', advance='no', size=k, iostat=ios) buf      ! 長い行は lbuf 字ずつ
+    last = (ios /= 0 .and. .not. is_iostat_eor(ios))           ! ファイルの終わり。改行のない最後の行が残っていれば、
+    if (last .and. k == 0 .and. .not. midline) exit            ! ここをその行の終わりとして数える
+    if (nline == 0 .and. nv == 0 .and. k >= 3) then
+      if (buf(1:3) == bom) then
+        call par_abort("fileio: "//trim(fname)//" starts with a byte order mark (BOM); save it as plain text " &
+                       //"or CSV without the mark (in Excel, choose CSV, not CSV UTF-8)")
+      end if
+    end if
+    do i = 1, k
+      select case (buf(i:i))
+        case (' ', achar(9), achar(13))      ! 空白・タブ・CR
+          inside = .false.
+        case (',', ';')
+          if (sep .and. nv < nx) then
+            call par_abort("fileio: line "//itoa(nline + 1)//" of "//trim(fname) &
+                           //" has an empty cell at column "//itoa(nv + 1))
+          end if
+          inside = .false.
+          sep = .true.
+        case ('/')
+          call par_abort("fileio: line "//itoa(nline + 1)//" of "//trim(fname) &
+                         //" has a slash (/), which is not part of a number")
+        case ('*')
+          if (inside .and. digits) then      ! 繰り返しの数
+            nv = nv - 1 + nrep
+          else if (.not. inside) then        ! 「*****」(桁あふれの印)など。値と数え、後の read が止める
+            nv = nv + 1
+            inside = .true.; sep = .false.
+          end if
+          digits = .false.
+        case default
+          if (.not. inside) then
+            nv = nv + 1
+            inside = .true.; digits = .true.; sep = .false.
+            nrep = 0
+          end if
+          if (digits) then
+            if (buf(i:i) >= '0' .and. buf(i:i) <= '9') then
+              nrep = min(nrep, 10000000) * 10 + iachar(buf(i:i)) - iachar('0')
+            else
+              digits = .false.
+            end if
+          end if
+      end select
+    end do
+    midline = (ios == 0)
+    if (midline) cycle
+    nline = nline + 1
+    inside = .false.
+    if (nv > 0 .and. lfirst == 0) then
+      lfirst = nline
+      nfirst = nv
+    end if
+    if (nv > nx) call abort_ncol()
+    if (nv == nx) then
+      nrow = nrow + 1
+      nv = 0; lfirst = 0; sep = .true.
+    end if
+  end do
+  if (nv > 0) call abort_ncol()
+  if (nrow /= ny) call par_abort("fileio: "//trim(fname)//" has "//itoa(nrow)//" rows, but ny = "//itoa(ny))
+
+contains
+
+  ! 値の数が nx と合わない格子の行を、それが始まったファイルの行で示す
+  subroutine abort_ncol()
+    call par_abort("fileio: line "//itoa(lfirst)//" of "//trim(fname)//" has "//itoa(nfirst) &
+                   //" values, but nx = "//itoa(nx))
+  end subroutine
+end subroutine
+
 
 !----------------------------------------------------------------------
 ! read の失敗(ファイル不足・書式不正)を整ったメッセージで止める
@@ -145,7 +261,7 @@ subroutine fileio_read_matrix_int(fname, nx, ny, a, e_fmt)
 
   select case (e_fmt)
     case (e_fmt_txt)
-      un = open_old_text(fname)
+      un = open_text_table(fname, nx, ny)
       call read_textmatrix_int(un, nx, ny, a)
       close(un)
     case (e_fmt_bil)
@@ -153,7 +269,7 @@ subroutine fileio_read_matrix_int(fname, nx, ny, a, e_fmt)
     case (e_fmt_gtif)
       call read_gtif_int(fname, nx, ny, a)
     case default
-      un = open_old_text(fname)
+      un = open_text_table(fname, nx, ny)
       call read_textmatrix_int(un, nx, ny, a)
       close(un)
   end select
@@ -168,8 +284,8 @@ end subroutine
 ! 窓つき読み込み(全域 (nx, ny) の形式のファイルから、窓 (i1:i2, j1:j2) の
 ! 部分だけを a(i1:i2, j1:j2) に読む。a の確保範囲は窓以上なら何でもよい。
 ! メモリは 1 行分(text・bil)、または 1 ブロック分(GeoTIFF)。
-! text は窓の最終行 j2 までを 1 行ずつ読んで窓の列を写す(j2 より後の行は
-! 読まない)。bil は窓の行だけを位置指定で読む。GeoTIFF は窓に重なる
+! text は、表全体の大きさを確かめたあと(open_text_table)、窓の最終行 j2 までを
+! 1 行ずつ読んで窓の列を写す。bil は窓の行だけを位置指定で読む。GeoTIFF は窓に重なる
 ! strip/tile だけを復号する。窓 = 全域なら fileio_read_matrix と同じ値。
 ! developer.md §82)
 !----------------------------------------------------------------------
@@ -187,7 +303,7 @@ subroutine fileio_read_window_int(fname, nx, ny, i1, i2, j1, j2, a, e_fmt)
     case (e_fmt_gtif)
       call read_gtif_int_window(fname, nx, ny, i1, i2, j1, j2, a)
     case default
-      un = open_old_text(fname)
+      un = open_text_table(fname, nx, ny)
       call read_textwindow_int(un, nx, i1, i2, j1, j2, a)
       close(un)
   end select
@@ -209,7 +325,7 @@ subroutine fileio_read_window_real(fname, nx, ny, i1, i2, j1, j2, a, e_fmt)
     case (e_fmt_gtif)
       call read_gtif_real_window(fname, nx, ny, i1, i2, j1, j2, a)
     case default
-      un = open_old_text(fname)
+      un = open_text_table(fname, nx, ny)
       call read_textwindow_real(un, nx, i1, i2, j1, j2, a)
       close(un)
   end select
@@ -287,7 +403,7 @@ end subroutine
 
 
 ! text の窓読み: 1 行バッファに行を読み、窓の列を写す。
-! 行 j2 まで読めば足りるので、残りの行は読まない(読み込み時間は窓の下端まで)
+! 行 j2 まで読めば足りるので、残りの行の値は読まない
 subroutine read_textwindow_int(un, nx, i1, i2, j1, j2, a)
   integer, intent(in) :: un, nx, i1, i2, j1, j2
   integer, intent(inout) :: a(i1:, j1:)
@@ -599,7 +715,7 @@ subroutine fileio_read_matrix_real(fname, nx, ny, a, e_fmt)
 
   select case (e_fmt)
     case (e_fmt_txt)
-      un = open_old_text(fname)
+      un = open_text_table(fname, nx, ny)
       call read_textmatrix_real(un, nx, ny, a)
       close(un)
     case (e_fmt_bil)
@@ -607,7 +723,7 @@ subroutine fileio_read_matrix_real(fname, nx, ny, a, e_fmt)
     case (e_fmt_gtif)
       call read_gtif_real(fname, nx, ny, a)
     case default
-      un = open_old_text(fname)
+      un = open_text_table(fname, nx, ny)
       call read_textmatrix_real(un, nx, ny, a)
       close(un)
   end select

@@ -43,6 +43,13 @@ pwd                           # いまいる場所を表示 → .../ENCflow/tuto
 ls                            # param_step1.txt 〜 param_step4.txt が見える
 ```
 
+- コマンドの後ろの `#` から先は、説明です。打つ必要はありません。macOS で、行ごと
+  貼り付けてエラーになるときは、[インストールガイドの 1.1](../../docs/install.md#11-必要なツールをインストールする)に
+  ある設定をします。
+- 長い名前は、途中まで打って `Tab` キーを押すと、続きが補われます。前に打った
+  コマンドは、`↑` キーで出てきます
+  ([長い名前は、全部打たない](../../docs/windows.md#長い名前は全部打たない))。
+
 ENCflow をホームディレクトリ以外に置いたときは、`~/ENCflow` を、その場所に
 読み替えてください。いまの様子は次のとおりです。「← いまここ」が、いまいる
 場所です(いま使うものだけを抜き出しています)。
@@ -97,11 +104,12 @@ ls                           # encflow と param_step1.txt があることを確
 だから、別の場所で同じ行を打っても動きません。
 
 計算は数十秒で終わり、次のような画面表示が現れます
-(`number of threads` などの実行環境の表示はお使いの環境によって
-変わります)。`swflow_enc:` や `swflow:` で始まる英語の行も表示されますが、
-計算の方法を知らせる行なので、この文書では省いています。
+(1 行目のユーザー名 `taro` や、`number of threads` などの実行環境の表示は
+お使いの環境によって変わります)。`swflow_enc:` や `swflow:` で始まる英語の行も
+表示されますが、計算の方法を知らせる行なので、この文書では省いています。
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/wave
 reading list_sysparam in param_step1.txt
 reading list_geoinfo in param_step1.txt
 reading list_initial in param_step1.txt
@@ -121,6 +129,9 @@ time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:08.00 100.0%    1.0210   4.0%      0    0.1400    1.1963    0.5766
 main: program terminated normally
 ```
+
+1 行目の `working directory` は、**いまいる場所**です。先に打った `pwd` と
+同じ場所が出ています。ENCflow は、動かすたびにこの行を最初に出します。
 
 表の各列の意味は次のとおりです。
 
