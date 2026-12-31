@@ -6326,7 +6326,7 @@ z
     </g>
    </g>
    <g id="text_57">
-    <!-- 辺の型が働くのは、格子の枠に接する有効で海でないセルの外側の面だけです(図 2)。型ごとの振る舞いは図 3、B・C・D の違いは図 4 にあります。 -->
+    <!-- 辺の型が働くのは、格子の枠に接する有効で海でないセルの外側の面だけです(図 2)。型ごとの振る舞いは図 3、B・C・D の違いは図 5 にあります。 -->
     <g style="fill: #282c30" transform="translate(30.72 429.0624) scale(0.096 -0.096)">
      <defs>
       <path id="NotoSansCJKjp-Regular-2978" d="M 4666 5350
@@ -7300,7 +7300,7 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-5e2" transform="translate(5743.109375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-3372" transform="translate(5843.109375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(5943.109375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-15" transform="translate(5965.515625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-16" transform="translate(5965.515625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(6021.015625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5de" transform="translate(6043.421875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5b5" transform="translate(6143.421875 0)"/>

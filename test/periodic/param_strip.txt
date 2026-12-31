@@ -1,0 +1,62 @@
+!======================================================================
+! periodic: 沿岸に一様な海岸の沿岸流(周期と側方 Neumann の比べ)
+!   勾配 1/25 の海岸に、30 度の斜めの波(H_m0 = 1 m)。Run.sh は、南北の辺を側方 Neumann(流れ 3・波 2)に変えた計算も回す
+!   600 秒
+!   確認事項(Check_periodic.py strip): 計算する行がどれも同じで、沿岸流の岸沖の分布が、側方 Neumann の計算と合う
+!======================================================================
+&list_sysparam
+  dt = 0.2
+  t0 = 0
+  tt = 600
+  dt_disp = 100
+  dt_file = 100
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wavefield = '-'
+  dir_data = 'data_strip_s0'
+  dir_result = 'result_strip_s0'
+  f_output_mode = 2         ! 32 bit の実数(行ごとにバイトで比べる)
+  f_out_z = 1
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_e = 1
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 14                   ! 独立な行 8 + 写しの行 6
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_initial
+  f_htype = 2
+  e0 = 0.0
+/
+
+&list_bound_edge
+  f_bc_w = 2
+  f_bc_e = 0                ! 陸の側
+  f_bc_n = 4                ! 周期(北と南の辺の組)
+  f_bc_s = 4
+/
+
+&list_wavefield
+  wf_bc_side = 1, 0, 4, 4   ! 入射(1)・吸収(0)・周期(4)の順に W, E, N, S
+  wf_hm0 = 1.0
+  wf_trep = 7.0
+  wf_dir = 30.0
+  wf_ntheta = 24
+  dt_wave = 60
+  wf_flow = 2
+/
+
+&list_enc
+/

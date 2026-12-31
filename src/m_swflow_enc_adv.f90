@@ -1,6 +1,6 @@
 submodule(m_swflow_enc) m_swflow_enc_adv
   use m_state, only : t_state
-  use m_parallel, only : dcp   ! 親経由のホスト結合は nvfortran バグ回避のため直接 use
+  use m_parallel, only : dcp, par_image_row   ! 親経由のホスト結合は nvfortran バグ回避のため直接 use
   use m_boundary, only : e_bc_neumann, e_side_w, e_side_e, e_side_n, e_side_s   ! adv_neumann の辺の型
   implicit none
 
@@ -54,7 +54,7 @@ module subroutine adv_init(p, g, b)
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
   real :: dr, c, rs
-  integer :: l, kk, n, i, j
+  integer :: l, kk, n
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   if (opt%f_advection_scheme >= 2) then
     ! 運動量保存形: エッジ上の移流項だけを持つ(taxy/ulm/vlm は不要)
@@ -145,18 +145,12 @@ module subroutine adv_init(p, g, b)
       allocate(tx_mod%gvn(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = .false.)
       do n = 1, b%nstage
         do l = 1, b%stage(n)%ncell
-          i = b%stage(n)%cell(1,l)
-          j = b%stage(n)%cell(2,l)
-          if (i < dcp%ish .or. i > dcp%ieh .or. j < dcp%jsh .or. j > dcp%jeh) cycle
-          tx_mod%gvn(i,j) = .true.
+          call mark_given(b%stage(n)%cell(1,l), b%stage(n)%cell(2,l))
         end do
       end do
       do n = 1, b%nsrc
         do l = 1, b%src(n)%ncell
-          i = b%src(n)%cell(1,l)
-          j = b%src(n)%cell(2,l)
-          if (i < dcp%ish .or. i > dcp%ieh .or. j < dcp%jsh .or. j > dcp%jeh) cycle
-          tx_mod%gvn(i,j) = .true.
+          call mark_given(b%src(n)%cell(1,l), b%src(n)%cell(2,l))
         end do
       end do
     end if
@@ -166,6 +160,23 @@ module subroutine adv_init(p, g, b)
   ! TODO(分割時): ulm/vlm/taxy はハロ行でも計算が必要(ステンシル幅2の源。developer.md §11)
   allocate(tx_mod%ulm(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   allocate(tx_mod%vlm(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 境界として与えたセル (i, j) に印 gvn を付ける(自分の確保範囲に入るときだけ)。周期境界では、写しの
+! 行の同じセルにも付ける(§272)
+!----------------------------------------------------------------------
+subroutine mark_given(i, j)
+  integer, intent(in) :: i, j
+  integer :: k, jm
+
+  if (i < dcp%ish .or. i > dcp%ieh) return
+  do k = -1, 1
+    jm = par_image_row(j, k)
+    if (jm >= dcp%jsh .and. jm <= dcp%jeh) tx_mod%gvn(i,jm) = .true.
+  end do
+
 end subroutine
 
 

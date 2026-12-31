@@ -3196,7 +3196,7 @@ z
     </g>
    </g>
    <g id="text_57">
-    <!-- An edge type acts only on the outer faces of valid non-sea cells that touch the grid frame (Figure 2). Figure 3 shows how each type behaves, and Figure 4 the differences between B, C -->
+    <!-- An edge type acts only on the outer faces of valid non-sea cells that touch the grid frame (Figure 2). Figure 3 shows how each type behaves, and Figure 5 the differences between B, C -->
     <g style="fill: #282c30" transform="translate(30.72 428.66865) scale(0.096 -0.096)">
      <defs>
       <path id="NotoSansCJKjp-Regular-22" d="M 26 0
@@ -3453,7 +3453,7 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(6822.84375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(6860.546875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(6915.953125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-f6b5" transform="translate(6938.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f6b6" transform="translate(6938.359375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(6993.859375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-55" transform="translate(7016.265625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(7053.96875 0)"/>

@@ -54,6 +54,16 @@
 !      use walls (0) there. On a grid with only one cell in the direction
 !      normal to the side it cannot be combined with bed load
 !      (f_fluvial=1); the run stops.
+!   4: periodic (for part of a coast or a channel that continues for a
+!      long way)
+!      Water, sediment and waves that leave through the south edge enter
+!      through the north edge, and the other way round. Only for the pair
+!      of the north and south edges (write both f_bc_n = 4 and f_bc_s = 4).
+!      Give the terrain and the other grid data with copies of the 3
+!      opposite rows at the north end and at the south end (ny = N + 6 for
+!      N computed rows). If a copy differs from the opposite row, the run
+!      stops at start-up. Some features cannot be combined with it
+!      (users_guide/boundary.md).
 !
 !   Correspondence between directions and grid indices (raster row order
 !   = north to south):

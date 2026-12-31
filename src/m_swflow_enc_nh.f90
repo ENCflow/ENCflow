@@ -89,7 +89,7 @@ module subroutine nh_init(p, g, b, s)
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
   type(t_state), intent(in) :: s
-  integer :: k, i, j, kk, istage, m, i2, j2, i3, j3
+  integer :: k, i, j, kk, istage, m, i2, j2, i3, j3, jj
   real :: hmax
   real :: vmax(1)
   logical :: forced
@@ -232,10 +232,15 @@ module subroutine nh_init(p, g, b, s)
   do istage = 1, b%nstage
     do k = 1, b%stage(istage)%ncell
       i = b%stage(istage)%cell(1,k)
-      j = b%stage(istage)%cell(2,k)
-      do j2 = max(j - m, dcp%jsh), min(j + m, dcp%jeh)
-        do i2 = max(i - m, 1), min(i + m, g%nx)
-          nh_mod%fmask(i2,j2) = 1
+      ! 周期境界(§272)では、kk 周期ずれた写しからも測る。縁の幅 m は写しの行の数より広くなりうるので、
+      ! 写しが格子の外の行に当たるときも、そこから m セル以内の行に印を付ける
+      do kk = -2, 2
+        if (kk /= 0 .and. dcp%nwrap == 0) cycle
+        j = b%stage(istage)%cell(2,k) + kk * (dcp%ny_g - 2 * dcp%nwrap)
+        do j2 = max(j - m, dcp%jsh), min(j + m, dcp%jeh)
+          do i2 = max(i - m, 1), min(i + m, g%nx)
+            nh_mod%fmask(i2,j2) = 1
+          end do
         end do
       end do
     end do
@@ -243,9 +248,13 @@ module subroutine nh_init(p, g, b, s)
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
       if (i > 1 + m .and. i < g%nx - m .and. j > 1 + m .and. j < dcp%ny_g - m) cycle
-      ! m 以内の辺上のセル (i3, j3) が枠外に開いた面を持つか
+      ! m 以内の辺上のセル (i3, j3) が枠外に開いた面を持つか(周期境界では、継ぎ目の向こう側の行も
+      ! 1 周期もどした行で見る。§272)
       forced = .false.
-      do j3 = max(j - m, 1), min(j + m, dcp%ny_g)
+      do jj = j - m, j + m
+        j3 = jj
+        if (dcp%nwrap > 0) j3 = dcp%nwrap + 1 + modulo(jj - dcp%nwrap - 1, dcp%ny_g - 2 * dcp%nwrap)
+        if (j3 < 1 .or. j3 > dcp%ny_g) cycle
         do i3 = max(i - m, 1), min(i + m, g%nx)
           if (i3 > 1 .and. i3 < g%nx .and. j3 > 1 .and. j3 < dcp%ny_g) cycle
           do kk = 1, 8

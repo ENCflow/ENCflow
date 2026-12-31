@@ -72,7 +72,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [樹木・樹林の抵抗の決め方](users_guide/vegetation.md) — 諸元からの C_D·a・層の高さ・C_D の選び方・透過係数 K との換算・水没・空隙率・林床の粗度・典型値
   </details>
 - [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填・ウォームアップした場の利用
-- [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界・ソース・水位規定・区間流入
+- [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界(自由流出・放射・側方 Neumann・周期)・ソース・水位規定・区間流入
 - [潮位・海面](users_guide/tide.md)(&list_tide)— 潮位の与え方・高潮と上げ潮の浸水・干潮への排水
 - [沿岸の波浪場](users_guide/wavefield.md)(&list_wavefield)— 沖の波の浅水変形・屈折・砕波・遮蔽(位相平均)・波による流れと漂砂・遡上域の輸送・流れによる波の変化 <details><summary>解説(1 件)</summary>
   - [沿岸の波浪場の解説](users_guide/wavefield_models.md) — 作用量平衡と 2 リンク分解の風上法・屈折・砕波と摩擦・放射応力とローラー・流れによる波の変化・漂砂と遡上域・独自の部分

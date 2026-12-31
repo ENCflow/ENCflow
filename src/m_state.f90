@@ -211,6 +211,8 @@ module m_state
     real, allocatable :: wvsp(:,:)      ! 波・流れの摩擦の速さ √(|u − u^S|² + (1.16 u_rms)²) (m/s。wf_flow = 2。毎ステップ)
     real, allocatable :: wvfx(:,:)      ! 波の外力 F = −∇·S の x 成分 (N/m2)
     real, allocatable :: wvfy(:,:)      ! 同 y 成分 (N/m2)
+    real, allocatable :: wvgx(:,:)      ! F の x 成分のうち、流れの側方 Neumann の辺の法線方向の勾配による分 (N/m2。
+    real, allocatable :: wvgy(:,:)      ! 同 y 成分。  辺に接するセルだけ。その辺があるときだけ確保。§271)
     real, allocatable :: wvus(:,:)      ! Stokes 輸送の流速 u^S (m/s。wf_flow = 2)
     real, allocatable :: wvvs(:,:)      ! 同 v^S (m/s)
     real, allocatable :: wver(:,:)      ! ローラーのエネルギー E_r (J/m2。f_wf_roller = 1。診断・出力用)
@@ -716,6 +718,17 @@ subroutine m_state_init(s, p, g)
   ! t_list_initial の既定値=乾いた状態 h=0 から開始する。
   ! 空文字のまま open して実行時エラーになる実バグの修正 2026-08-14)
   if (len_trim(p%fn_initial) > 0) call list_initial_read(p, list)
+
+  ! 周期境界(§272)では、格子の端を排水口とみなす窪地の充填と、写しの行をそろえる保証のない
+  ! user フックを併用しない
+  if (dcp%nwrap > 0) then
+    if (list%f_fill_depres > 0) then
+      call par_stop("list_initial: f_fill_depres cannot be combined with the periodic boundary")
+    end if
+    if (len_trim(list%f_user_routine) > 0) then
+      call par_stop("list_initial: f_user_routine cannot be combined with the periodic boundary")
+    end if
+  end if
 
   ! 解釈済み初期条件を構築する(層契約: list は生値のまま、解釈はここ)
   ts%ini%f_htype = list%f_htype
@@ -1300,6 +1313,8 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%wvfx)) deallocate(s%wvfx)
   if (allocated(s%wvsp)) deallocate(s%wvsp)
   if (allocated(s%wvfy)) deallocate(s%wvfy)
+  if (allocated(s%wvgx)) deallocate(s%wvgx)
+  if (allocated(s%wvgy)) deallocate(s%wvgy)
   if (allocated(s%wvus)) deallocate(s%wvus)
   if (allocated(s%wvvs)) deallocate(s%wvvs)
   if (allocated(s%wver)) deallocate(s%wver)
