@@ -214,6 +214,8 @@ counts: README(README.ja.md と英語版 README.md)の「ENCflow を選ぶ理由
 nmlfile: 設定ファイル(namelist)を読む Fortran(src/・utils/・bmi/ の *.f90 の `read(…, nml=名前, …)`)が、それを開く
   モジュール m_nmlfile を use しているかを調べる(open を直接書くと、最後の行が改行で終わらない設定ファイルで、任意の
   グループが黙って無視される。developer.md §4.8)。自分で書く namelist(`write(…, nml=名前)`。再開データの見出し)は数えない。
+  src/list_*.f90 は namelist を読むだけのモジュール(§12)なので、`open(` の文が 1 つでもあれば報告する(use していても、
+  別の手続きに open を直接書けば同じことが起きる)。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -3517,6 +3519,8 @@ def check_counts(root: Path) -> tuple[list[str], list[str]]:
 NML_IO = re.compile(r"\b(read|write)\s*\([^()]*?\bnml\s*=\s*(\w+)")
 NML_DIRS = ("src/", "utils/", "bmi/")           # 利用者の設定ファイルを読むプログラムの場所
 NML_MODULE = "m_nmlfile"                        # 設定ファイルを開くモジュール(公開は nmlfile_open)
+NML_LIST = re.compile(r"^src/list_\w+\.f90$")    # namelist を読むだけのモジュール(ほかのファイルを開かない)
+PLAIN_OPEN = re.compile(r"\bopen\s*\(")
 
 
 def check_nmlfile(root: Path) -> tuple[list[str], list[str]]:
@@ -3526,7 +3530,8 @@ def check_nmlfile(root: Path) -> tuple[list[str], list[str]]:
         if not rel.startswith(NML_DIRS):
             continue
         source = text(root / rel)
-        found = [(no, *m.groups()) for no, st in numbered_statements(source.split("\n")) for m in NML_IO.finditer(st)]
+        statements = numbered_statements(source.split("\n"))
+        found = [(no, *m.groups()) for no, st in statements for m in NML_IO.finditer(st)]
         own = {name for _no, io, name in found if io == "write"}
         reads = [(no, name) for no, io, name in found if io == "read" and name not in own]
         readers += bool(reads)
@@ -3535,6 +3540,10 @@ def check_nmlfile(root: Path) -> tuple[list[str], list[str]]:
             errors.append(f"{rel}:{no}: reads the namelist {name} but does not use {NML_MODULE}; open settings files "
                           f"with nmlfile_open, which also reads a file that does not end with a line break "
                           f"(developer.md §4.8)")
+        if NML_LIST.match(rel):
+            errors += [f"{rel}:{no}: opens a settings file with a plain open; use nmlfile_open, which also reads a "
+                       f"file that does not end with a line break (developer.md §4.8)"
+                       for no, st in statements if PLAIN_OPEN.search(st)]
     notes.append(f"info: {readers} source file(s) read a settings file")
     return errors, notes
 

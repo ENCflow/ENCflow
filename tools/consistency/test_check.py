@@ -2613,6 +2613,15 @@ class NmlfileTest(unittest.TestCase):
             self.assertEqual(len(errors), 1, name)
             self.assertTrue(errors[0].startswith(f"{name}:7: reads the namelist list_a but does not use m_nmlfile"), errors)
 
+    def test_plain_open_in_another_procedure_of_a_list_module_is_reported(self):
+        body = NML_READER.replace("end module\n", "subroutine peek(fn)\n  ! open(un, file=fn)\n"
+                                  "  OPEN (newunit=un, file=fn, &\n    status='old')\n  call edge(un)\n"
+                                  "end subroutine\nend module\n")
+        errors, _ = self.errors("src/list_a.f90", body)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertTrue(errors[0].startswith("src/list_a.f90:11: opens a settings file with a plain open"), errors)
+        self.assertEqual(self.errors("src/m_a.f90", body)[0], [])      # 再開データなども開くモジュールは対象外
+
     def test_own_header_comments_strings_and_test_programs_are_not_counted(self):
         header = NML_READER.replace("  use m_nmlfile, only : nmlfile_open\n", "") + "write(un, nml=list_a)\n"
         self.assertEqual(self.errors("src/m_state.f90", header)[0], [])
