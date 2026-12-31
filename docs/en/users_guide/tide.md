@@ -6,7 +6,10 @@
 
 Gives a time series of tide level (sea surface elevation) to sea
 cells, to compute coastal flooding by storm surge or rising tide, and
-drainage toward low tide. Enable it with `fn_tide`.
+drainage toward low tide. Enable it with `fn_tide`. How tides, storm
+surges and tsunamis work, and when to use a sea that is only given a
+level or a sea that is solved, is explained in the primer
+[Waves and currents on the coast](coastal_waves.md#encflow).
 
 **Contents**
 

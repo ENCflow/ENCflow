@@ -238,6 +238,7 @@ u − Wsx(Wsx は Stokes 輸送の速さ)で、離岸流の上では Stokes 輸�
 
 ## 関連文書
 
+- 入門 [沿岸の波と流れ](../../docs/users_guide/coastal_waves.md)(砕けた波が水位を上げ、流れを作るしくみ)
 - [沿岸の波浪場](../../docs/users_guide/wavefield.md)(波の外力 `wf_flow`、流れによる波の変化 `f_wf_current`、背景粘性)
 - [沿岸の波浪場の解説](../../docs/users_guide/wavefield_models.md)(式と既定値の出典)
 - 例題 [rip_current_lab](../rip_current_lab/README.md)(溝のある沿岸砂州の水槽実験との比較)

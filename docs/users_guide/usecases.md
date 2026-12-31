@@ -144,7 +144,8 @@
 | [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
 | [越波・越流による市街地の浸水](#uc-overtopping) | [境界条件](boundary.md) | — |
 | [干拓地・低平地の機場排水](#uc-polder) | [河道](channel.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
-| [複合氾濫(高潮×河川洪水×豪雨)](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
+| [複合氾濫(高潮×河川洪水×豪雨)](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md) |
+| [洪水・高潮・高波が重なる河口](#uc-estuary-compound) | [境界条件](boundary.md)+[沿岸の波浪場](wavefield.md) | [estuary_compound](../../examples/estuary_compound/README.md) |
 | [堤防を越えない沿岸の内水氾濫](#uc-coastal-pluvial) | [潮位・海面](tide.md)+[地理情報](geoinfo.md)+[地下水](gwflow.md)+[構造物](structure.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[test/coastal_drain](../../test/coastal_drain/README.md) |
 | [橋脚・構造物まわりの局所洗掘](#uc-local-scour) | 未対応 | — |
 | [堤防の浸透による破壊(パイピング・すべり)](#uc-piping) | 未対応 | — |
@@ -253,6 +254,12 @@
 
 <a id="uc-compound"></a>**複合氾濫(高潮×河川洪水×豪雨)**
 - 各機能を同時に有効にするだけ。プロセスの間の順序と結合は自動(1 つの時間発展)。
+
+<a id="uc-estuary-compound"></a>**洪水・高潮・高波が重なる河口**
+- 海は通常セル(解く海)にし、高潮は沖の端の水位規定セル群、洪水は上流の端の区間流入、高波は fn_wavefield で与える。波と流れを
+  双方向に結ぶなら、dt_wave を 60 s ほどに短くし、小さな背景粘性を足す([波を解き直す間隔](wavefield.md#波を解き直す間隔と数値の揺れwf_flow-と組むとき))。
+- 川の水位の上がりは、外力ごとの上がりの足し算より小さい。外力を 1 つずつ外した計算と並べて読む([入門](coastal_waves.md#mouth))。
+- 1 波ごとの打ち上げと越波は出ない。現地の記録とは比べていない。
 
 <a id="uc-coastal-pluvial"></a>**堤防を越えない沿岸の内水氾濫**
 - 海岸堤防は seawall0、雨水の幹線は管路連続体層(海域吐口)。吐口は海に隣り合うセルに置き(フラップつき)、自由水面を
@@ -670,7 +677,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
+| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [estuary_compound](../../examples/estuary_compound/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
 | [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[drifting_ships](../../examples/drifting_ships/README.md) |
 | [津波に流された船・車・コンテナの行き先の確率](#uc-drift-map) | [漂流物の行き先の確率](drifters.md)+[潮位・海面](tide.md) | [drifting_ships](../../examples/drifting_ships/README.md)<br>[test/drifters](../../test/drifters/README.md) |
 | [津波に流される箱・コンテナ(1 個ずつ追う)](#uc-drifting-boxes) | [外部連携(BMI)](../../bmi/README.md#漂流する物体の見本) | [tsunami_debris](../../examples/tsunami_debris/README.md)<br>[test/bmi_drift](../../test/bmi_drift/README.md) |
@@ -679,16 +686,17 @@
 | [津波による海岸林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
 | [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [高潮と豪雨が重なる沿岸の浸水](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
+| [洪水・高潮・高波が重なる河口](#uc-estuary-compound) | [境界条件](boundary.md)+[沿岸の波浪場](wavefield.md) | [estuary_compound](../../examples/estuary_compound/README.md) |
 | [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |
 | [断層による津波と沿岸の隆起・沈降](#uc-fault-tsunami) | [規定底面運動](bedmotion.md)+[境界条件](boundary.md) | [tsunami_fault](../../examples/tsunami_fault/README.md)<br>[tsunami_coast](../../examples/tsunami_coast/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[test/nhbottom](../../test/nhbottom/README.md) |
-| [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md) |
+| [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md) |
 | [川をさかのぼる潮汐(増幅・遅れ・短い周期の成分)](#uc-tidal-river) | [潮位・海面](tide.md)+[境界条件](boundary.md) | [delaware_tide](../../examples/delaware_tide/README.md) |
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
 | [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)(+[水質](wq.md)) | [tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_harbor](../../examples/tsunami_harbor/README.md)<br>[test/suspbeta](../../test/suspbeta/README.md) |
-| [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md)<br>[test/wfreflect](../../test/wfreflect/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md) |
-| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[test/periodic](../../test/periodic/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md) |
-| [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
+| [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md)<br>[test/wfreflect](../../test/wfreflect/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md) |
+| [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[test/periodic](../../test/periodic/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md)<br>[longshore_lab](../../examples/longshore_lab/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md) |
+| [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [離岸流(沿岸砂州の溝・波状の汀線)](#uc-rip) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[拡散項](diffusion.md) | [rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [沿岸漂砂・浜の侵食と回復](#uc-coastal-sediment) | [沿岸の波浪場](wavefield.md#土砂への作用f_wfsed)+[土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wfsed](../../test/wfsed/README.md)<br>[test/wfswash](../../test/wfswash/README.md) |
 | [弧状デルタ・汀線の均し・砂嘴](#uc-arcuate-delta) | [土砂・地形変化](geomorph.md) | [delta](../../examples/delta/README.md)<br>[test/wave_shore](../../test/wave_shore/README.md) |
@@ -716,6 +724,7 @@
 
 <a id="uc-river-tsunami"></a>**河川津波(津波の河川遡上)**
 - 河口の海域セルに津波の波形を与える。
+- 川が深いほど(洪水・満潮)、津波は弱まらずに奥まで上る。川の流量と潮位を変えて比べる([estuary_compound](../../examples/estuary_compound/README.md))。
 - 河道の中は 1 セル 1 水位(断面の中の水位差は表さない)。遡上中のソリトン分裂・波状段波は
   [分散性のある津波・波](#uc-dispersive)。
 
@@ -767,7 +776,7 @@
   両端が壁の短い浜や、突堤・流入の端の近くの流速は、端の条件で決まる。
 
 <a id="uc-wave-current"></a>**河口・潮流・離岸流の上の波(遡上の阻止・急峻化・流れによる屈折)**
-- f_wf_current = 1(流れと双方向にするなら wf_flow = 2 も)。阻止された作用量は台帳 wavefield.csv の blocked。
+- f_wf_current = 1(流れと双方向にするなら wf_flow = 2 も。dt_wave は 60 s ほどに短くする)。阻止された作用量は台帳 wavefield.csv の blocked。
 - 代表周期 1 個なので、阻止はすべてのエネルギーに同時に起こり、阻止の点での反射はない。波浪場のメモリは約 3.6 倍で、
   阻止の近くは準定常の反復の収束が遅い(wf_itmax を上げる)。
 

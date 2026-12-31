@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/wavefield_models.md. The Japanese file is the master copy.
 
-[Back to the coastal wave field chapter](wavefield.md) | [Back to the user's guide index](../users_guide.md)
+[Back to the coastal wave field chapter](wavefield.md) | [Back to the user's guide index](../users_guide.md) | [Primer: waves and currents on the coast](coastal_waves.md)
 
 This page collects the governing equations behind the [coastal wave field chapter](wavefield.md),
 its numerical methods, the formulations of its action on the flow and on sediment, the

@@ -277,6 +277,8 @@ offshore velocity on the axis is at least 0.1 m/s). From the output every 10 min
 
 ## Related documents
 
+- Primer [Waves and currents on the coast](../../../docs/en/users_guide/coastal_waves.md) (how broken waves raise the water
+  level and drive currents)
 - [Coastal wave field](../../../docs/en/users_guide/wavefield.md) (wave forcing `wf_flow`, change of waves by currents
   `f_wf_current`, background viscosity)
 - [Explanation of the coastal wave field](../../../docs/en/users_guide/wavefield_models.md) (sources of the formulas and
