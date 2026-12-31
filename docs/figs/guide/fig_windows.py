@@ -11,12 +11,13 @@ from matplotlib.patches import Circle, FancyBboxPatch, Polygon
 from _schematic import drawing_style, line, arrow, text, INK, MUTED, RULE
 from _terms import canvas, export, rect, BLUE, ORANGE
 
-W, H = 1500, 950
+W, H = 1500, 1026
+WIN = 448                                     # 2 つの窓の高さ(一覧の行数で決まる)
 FOLDER, FOLDER_EDGE = '#f2c14e', '#b98a1c'
 BAR, PANE, DARK = '#eef1f5', '#ffffff', '#23272e'
 PROMPT, HERE, PLAIN, TYPED = '#8fd18a', '#8ab8f5', '#dfe3e8', '#ffffff'
 MONO = 'DejaVu Sans Mono'
-DIRS = ('bmi', 'chichibu', 'en', 'wave')
+DIRS = ('bmi', 'chichibu', 'en', 'new_case', 'wave')
 
 T = {'ja': {
     'title': 'エクスプローラーとターミナルは、同じ場所を見る 2 つの画面',
@@ -92,8 +93,11 @@ def explorer(ax, s, x, y, w, h):
         (folder if is_dir else sheet)(ax, x + 32, yy + (2 if is_dir else 1), 0.9)
         text(ax, x + 82, yy + 2, name, 10)
         text(ax, x + 400, yy + 3, s['folder' if is_dir else 'file'], 8.8, color=MUTED)
-    round_box(ax, x + 20, top + 34, 340, 226, 'none', ORANGE, 8, 1.8, z=5)
+    round_box(ax, x + 20, top + 34, 340, 6 + 44 * (len(DIRS) + 1), 'none', ORANGE, 8, 1.8, z=5)
     badge(ax, x + 360, top + 36, '2')
+
+
+LISTING = '  '.join(('README.md',) + tuple(d + '/' for d in DIRS))        # ls -F の表示
 
 
 def terminal(ax, x, y, w, h):
@@ -102,7 +106,7 @@ def terminal(ax, x, y, w, h):
     mono(ax, x + 20, y + 11, 'taro@PC: ~/ENCflow/tutorials', 8.6, '#aab2bd')
     px = 11.9                                                        # 等幅の 1 文字の幅(9.4 pt・150 dpi)
     rows = ((66, 'pwd', None), (96, None, '/home/taro/ENCflow/tutorials'),
-            (160, 'ls -F', None), (190, None, 'README.md  bmi/  chichibu/  en/  wave/'),
+            (160, 'ls -F', None), (190, None, LISTING),
             (254, 'explorer.exe .', None), (318, '', None))
     for dy, typed, out in rows:
         if out is not None:
@@ -118,7 +122,7 @@ def terminal(ax, x, y, w, h):
             mono(ax, at, y + dy, typed, color=TYPED, weight='bold')
         else:
             rect(ax, at, y + dy - 1, 11, 22, PLAIN, zorder=6)
-    for dy, n, num in ((90, 28, '1'), (184, 38, '2')):
+    for dy, n, num in ((90, 28, '1'), (184, len(LISTING), '2')):
         round_box(ax, x + 12, y + dy, px * n + 20, 35, 'none', ORANGE, 6, 1.8, z=8)
         badge(ax, x + 58 + px * n, y + dy + 17, num)
 
@@ -127,7 +131,7 @@ def tree(ax, s, x, y):
     text(ax, x, y, s['tree'], 11, weight='bold')
     y += 46
     rows = ((0, 'ENCflow', ''), (1, 'src', ''), (1, 'test', ''), (2, 'wave', ''), (1, 'tutorials', 'here'),
-            (2, 'bmi', ''), (2, 'chichibu', ''), (2, 'en', ''), (2, 'wave', ''))
+            *((2, d, '') for d in DIRS))
     step, dx, pos = 32, 52, []
     for i, (depth, name, mark) in enumerate(rows):
         xx, yy = x + 10 + dx * depth, y + step * i
@@ -152,14 +156,15 @@ def same_place(lang):
     text(ax, 40, 70, s['sub'], 9.6, color=MUTED)
     text(ax, 40, 116, s['explorer'], 11, weight='bold')
     text(ax, 770, 116, s['terminal'], 11, weight='bold')
-    explorer(ax, s, 40, 150, 690, 404)
-    terminal(ax, 770, 150, 690, 404)
-    tree(ax, s, 40, 602)
-    text(ax, 770, 602, s['pairs'], 11, weight='bold')
-    text(ax, 1020, 652, s['explorer'], 9.4, color=MUTED)
-    text(ax, 1330, 652, s['tshort'], 9.4, color=MUTED)
+    explorer(ax, s, 40, 150, 690, WIN)
+    terminal(ax, 770, 150, 690, WIN)
+    low = 150 + WIN + 48                                             # 下の段の上端
+    tree(ax, s, 40, low)
+    text(ax, 770, low, s['pairs'], 11, weight='bold')
+    text(ax, 1020, low + 50, s['explorer'], 9.4, color=MUTED)
+    text(ax, 1330, low + 50, s['tshort'], 9.4, color=MUTED)
     for i, (what, left, right) in enumerate(((s['k1'], s['e1'], 'pwd'), (s['k2'], s['e2'], 'ls'))):
-        yy = 698 + 56 * i
+        yy = low + 96 + 56 * i
         line(ax, [(770, yy - 14), (1460, yy - 14)], RULE, 1.0)
         badge(ax, 788, yy + 12, str(i + 1))
         text(ax, 818, yy, what, 10.6)

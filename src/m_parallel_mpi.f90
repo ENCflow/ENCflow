@@ -946,7 +946,7 @@ contains
    end subroutine par_abort
 
    subroutine par_barrier()
-      ! 全ランク同期(通常の計算では不要。時間計測・デバッグ用)
+      ! 全ランク同期(計算には要らない。起動時の場所の表示(sysdep_show_cwd)・時間計測・デバッグ用)
       call MPI_Barrier(MPI_COMM_WORLD)
    end subroutine par_barrier
 

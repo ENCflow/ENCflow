@@ -312,7 +312,7 @@ notebook that runs in the browser alone is also available.
 ## Learning to use it
 
 1. [Installation](docs/en/install.md) — a single `make install`
-2. [Tutorial](docs/en/tutorial.md) — from the minimal example to real-terrain catchments
+2. [Tutorial](docs/en/tutorial.md) — from the minimal example to real-terrain catchments and making your own case
 3. [User's Guide](docs/en/users_guide.md) — reference for every setting
 4. [examples/](examples/README.en.md) — sample configuration files
 5. [test/](test/README.en.md) — verified examples, doubling as regression tests

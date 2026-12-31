@@ -61,6 +61,7 @@ module m_gwflow_wall
   use m_state, only : t_state
   use m_gwflow_lateral, only : t_gwlat, t_latlayer
   use m_fileio, only : fileio_read_matrix
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_scatter_cell, par_scatter_cell_i, &
                          par_allreduce_sumi, par_allreduce_maxi, par_allreduce_max
   use m_util, only : itoa, rtoa
@@ -113,8 +114,7 @@ subroutine gwflow_wall_init(gww, glt, lay1, p, g, s)
   fn_gwwall_crest = ""
 
   call par_info("reading list_gwflow_wall in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_wall: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_wall")
   read(un, nml=list_gwflow_wall, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_wall: cannot read namelist")
   close(un)

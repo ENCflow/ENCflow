@@ -1,5 +1,6 @@
 module list_precip
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -70,8 +71,7 @@ subroutine list_precip_read(p, list)
 
   !---- 設定ファイルを読み込む ----
   call par_info("reading list_precip in "//trim(p%fn_precip))
-  open(newunit=un, file=trim(p%fn_precip), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_precip: cannot open fn_precip ("//trim(p%fn_precip)//"): "//trim(iom))
+  call nmlfile_open(un, p%fn_precip, "list_precip")
   read(un, nml=list_precip, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_precip: failed to read namelist: "//trim(iom))
   close(un)

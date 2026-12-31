@@ -1,0 +1,24 @@
+!======================================================================
+! inputcheck: 設定ファイルの最後の改行と、テキストの表の検査(developer.md §274)
+!   10 列 × 8 行(Δx = Δy = 10 m)の浅い池に、湧き出し 8 m3/s・雨 360 mm/h を入れ、ポンプで 2 m3/s を域外へ出す。
+!   領域の縁は壁なので、水量は湧き出し・雨・ポンプの差のとおりに増える(README の理論の節)。
+!   設定のグループは 1 つずつ別のファイルに書く。make_input.py が、最後の改行だけを取った写しを
+!   data_inputcheck/set_nonl/ に作り、Check_inputcheck.py が 2 つの計算の結果を比べる
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 120                  ! 計算終了時刻 (s)
+  dt_disp = 20
+  dt_file = 60
+  dt_recrd = 20
+  fn_geoinfo = 'geoinfo.txt'
+  fn_initial = 'initial.txt'
+  fn_precip = 'precip.txt'
+  fn_boundary = 'boundary.txt'      ! 任意のグループだけのファイル(グループがなくてもエラーにならない)
+  fn_structure = 'structure.txt'    ! 同上
+  fn_record = 'record.txt'
+  dir_data = 'data_inputcheck'
+  dir_result = 'result_set'
+/

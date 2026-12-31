@@ -38,6 +38,7 @@ module m_gwflow_layer2
                                gwflow_lateral_dtcheck, gwflow_lateral_slopecheck, lateral_core
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_halo_cell, &
                          par_gather_to, par_scatter_cell
   use m_util, only : param_default
@@ -86,8 +87,7 @@ subroutine gwflow_layer2_init(gl2, lat, p, g, s, dts)
   gw2_sat0 = 0.0
 
   call par_info("reading list_gwflow_layer2 in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_layer2: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_layer2")
   read(un, nml=list_gwflow_layer2, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_layer2: cannot read namelist")
   close(un)

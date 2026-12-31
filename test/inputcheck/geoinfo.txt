@@ -1,0 +1,12 @@
+! 格子と地形(10 列 × 8 行、Δx = Δy = 10 m)
+&list_geoinfo
+  nx = 10
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 標高の表(make_input.py。セル (i, j) は 10 + 0.01 i + 0.1 j m)
+  f_masktype = 0
+  f_rntype = 0
+  rn0 = 0.03
+/

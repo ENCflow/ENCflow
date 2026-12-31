@@ -52,6 +52,14 @@ ls                            # you can see en, Makefile and Plot_wave.plt
 ls en                         # look inside en: param_step1.txt to param_step4.txt
 ```
 
+- From `#` on, the rest of a command line is an explanation. You do not have
+  to type it. If pasting a whole line gives an error on macOS, make the
+  setting in
+  [section 1.1 of the installation guide](../../../docs/en/install.md#11-installing-the-required-tools).
+- For a long name, type the beginning and press the `Tab` key, and the rest is
+  filled in. The `↑` key brings back the commands you typed before
+  ([Do not type long names in full](../../../docs/en/windows.md#do-not-type-long-names-in-full)).
+
 If you put ENCflow somewhere other than your home directory, read
 `~/ENCflow` as that place. Things now look like this. "← you are here"
 marks the place where you are (only what you need now is shown).
@@ -109,12 +117,14 @@ ls . en                      # check that encflow and en/param_step1.txt are the
 place where you are**. So the same line does not work in another place.
 
 The computation finishes in a few tens of seconds, and a display like
-the following appears (execution environment lines such as
-`number of threads` will vary with your machine). Lines that start with
-`swflow_enc:` or `swflow:` appear too; they tell you which computational
-methods are used, and this document leaves them out.
+the following appears (the user name `taro` in the first line and
+execution environment lines such as `number of threads` will vary with
+your machine). Lines that start with `swflow_enc:` or `swflow:` appear
+too; they tell you which computational methods are used, and this
+document leaves them out.
 
 ```
+main: working directory: /home/taro/ENCflow/tutorials/wave
 reading list_sysparam in en/param_step1.txt
 reading list_geoinfo in en/param_step1.txt
 reading list_initial in en/param_step1.txt
@@ -134,6 +144,10 @@ time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:08.00 100.0%    1.0210   4.0%      0    0.1400    1.1963    0.5766
 main: program terminated normally
 ```
+
+The `working directory` in the first line is **the place where you are**.
+It is the same place as the one shown by the `pwd` you typed before.
+ENCflow writes this line first every time you run it.
 
 The columns of the table mean the following.
 

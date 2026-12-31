@@ -188,6 +188,10 @@ Whenever you move to another place, always type these three as one set.
 | 2 | `pwd` | Check **the place**: did you arrive where you wanted? |
 | 3 | `ls` | Check **the contents**: what is there? |
 
+From `#` on, the rest of a command line is an explanation. You do not have
+to type it. On the lines with `pwd`, `# → …` is the place that should be
+shown.
+
 **(1) Install the software you need.** For this one, it does not matter
 where you are.
 
@@ -282,7 +286,7 @@ This is practice. You only walk around and look, so nothing can break.
 ```bash
 cd ~/ENCflow/tutorials     # move to tutorials inside ENCflow
 pwd                        # → /home/taro/ENCflow/tutorials
-ls -F                      # → README.md  bmi/  chichibu/  en/  wave/
+ls -F                      # → README.md  bmi/  chichibu/  en/  new_case/  wave/
 explorer.exe .             # open the place where you are in Explorer (type the final . too)
 ```
 
@@ -378,6 +382,48 @@ The terminal forgets where you were when you close it. The next time you
 open it, first move with `cd` to the place where you want to continue,
 and check with `pwd` and `ls` before you start.
 
+### Do not type long names in full
+
+A place written from `~` is long to type. But you do not have to type all
+of it. **Type the beginning and press the `Tab` key, and the rest is filled
+in** (this is called completion). `Tab` is at the left edge of the keyboard,
+to the left of `Q`. Try it in this order.
+
+| You type | The screen shows |
+|---|---|
+| `cd ~/E`, then `Tab` | `cd ~/ENCflow/` |
+| next `tu`, then `Tab` | `cd ~/ENCflow/tutorials/` |
+| next `w`, then `Tab` | `cd ~/ENCflow/tutorials/wave/` |
+| `Enter` | You move into `wave` (check with `pwd` and `ls`) |
+
+**Only names that are really there are filled in.** So `Tab` does more than
+save typing: it also checks the place while you type.
+
+- **When nothing is filled in, or it stops partway**: press `Tab` once or
+  twice more, and see whether candidates are listed. For `cd ~/ENCflow/t`
+  three are listed: `test/`, `tools/` and `tutorials/`. When you see the
+  list, type one or two more letters and press `Tab` again.
+- **When still nothing appears**: nothing there begins with that name. Look
+  again at what you typed. Capital and small letters are different, so
+  `cd ~/e` gives nothing. If the letters are right, check the place with
+  `pwd` and `ls`.
+
+**You do not have to type an earlier command again either.** Each time you
+press the `↑` key, one earlier command appears (pressing `P` while you hold
+the `Ctrl` key does the same, and the `↓` key goes back to the later ones).
+It does not run until you press `Enter`, so you can change it first. Use the
+`cd` you have just typed again, with only the destination changed.
+
+1. Press `↑` until the line `cd ~/ENCflow/tutorials/wave` appears
+2. Delete from the end with the `Backspace` key, back to
+   `cd ~/ENCflow/tutorials/`
+3. Type `c` and press `Tab`: it becomes `cd ~/ENCflow/tutorials/chichibu/`
+4. Move with `Enter`, and check with `pwd` and `ls`
+
+To change the middle of a line, move there with `←` and `→`. When a typing
+mistake gives `No such file or directory`, you can also bring the line back
+with `↑` and correct only the part that is wrong.
+
 ### When you are told it does not exist, check the place
 
 Most of the errors you see when you begin to use ENCflow only mean that
@@ -387,12 +433,25 @@ you are in the wrong place.
 |---|---|
 | `cd: tutorials/wave: No such file or directory` | There is no `tutorials/wave` inside the place where you are |
 | `./encflow: No such file or directory` | There is no `encflow` where you are |
-| `Cannot open file 'param_step1.txt': No such file or directory` | There is no `param_step1.txt` where you are |
+| `cannot open param_step1.txt: no such file` | There is no `param_step1.txt` where you are |
 | `make: *** No targets specified and no makefile found.  Stop.` | There is no instruction file for `make` (`Makefile`) where you are |
 
 `No such file or directory` does not mean that the file is nowhere on the
-PC. It means that it is not there **as seen from where you are**. Fix it
-in this order.
+PC. It means that it is not there **as seen from where you are**.
+
+When ENCflow starts, it shows the place where you are in its first line.
+This is where ENCflow looks for files.
+
+```text
+main: working directory: /home/taro/ENCflow/test/wave
+reading list_sysparam in param_step1.txt
+ERROR: list_sysparam: cannot open param_step1.txt: no such file
+STOP 1
+```
+
+In this example you think you are in the `wave` inside `tutorials`, but
+you are in the `wave` inside `test`. The name is the same, but there is no
+`param_step1.txt` there. Fix it in this order.
 
 1. See where you are with `pwd`
 2. If it is the wrong place, move with the place written from `~`, as in
@@ -422,7 +481,10 @@ losing a result. The inside of ENCflow is divided by purpose.
 
 If you make your own files inside `test/` or `tutorials/`, you can no
 longer tell them from the files that were there from the start. `work/`
-is the place for you: updating ENCflow does not change it.
+is the place for you: updating ENCflow does not change it. You practise
+how to make your first case in
+[tutorial 3: new_case](../../tutorials/new_case/en/README.md), after wave
+and chichibu.
 
 When you ask an AI agent for a computation, **give the place** too: "make
 it in `~/ENCflow/work/mycase`". When it is done, move there with `cd` and
@@ -488,12 +550,11 @@ preparation is needed. Always use the first three as one set.
 | `make install` | Build (compile) | run in src/ |
 | `./Run.sh` | Run a script | in each test/ case |
 | `./encflow param.txt` | Run ENCflow directly | |
-| `Tab` key | Complete a partially typed file name | essential technique |
-| `↑` key | Recall the previous command | essential technique |
+| `Tab` key | Fill in the rest of a name you began to type | type `cd ~/E` and press it |
+| `↑` key | Bring back an earlier command (`Ctrl+P` does the same) | change it and use it again |
 
-Completion with `Tab` also checks the place for you. If you type part of a
-name and press `Tab` and nothing follows, there is nothing of that name
-where you are.
+You will use these last two keys all the time
+([Do not type long names in full](#do-not-type-long-names-in-full)).
 
 ## Exchanging files with the Windows side
 
@@ -590,6 +651,7 @@ Minimal explanations of the words used in this and later documents.
 | Current directory | The place where you are in the terminal, also called the working directory. `pwd` shows it |
 | Home directory | Your own directory. Abbreviated `~` (its real path is `/home/username`). Type just `cd` to go back to it |
 | Extension | The part at the end of a file name that tells its kind, such as `.txt` or `.docx` |
+| Link (symbolic link) | A kind of signpost that holds only the place of the real file. It is similar to a shortcut in Windows. `ls -l` shows where it points ([explanation](../../tutorials/new_case/en/README.md#a-link-is-a-signpost-to-the-real-file)) |
 | Terminal | The screen (black window) where you operate the computer by typing commands. It is what appears when you open Ubuntu in WSL |
 | CUI / GUI | Interacting with the computer by **typed text**, as in the terminal, is called a CUI (character user interface); operating by **mouse clicks**, as in Explorer, is a GUI. In this guide's style, computations are done in the CUI, while viewing/editing files and visualization may be done in the GUI |
 | Command | A one-line instruction typed into the terminal, executed with Enter ([cheat sheet](#these-are-all-the-commands-you-need-cheat-sheet)) |

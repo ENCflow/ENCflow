@@ -4,6 +4,7 @@ module list_glacier
   ! 相互依存の検査)は m_glacier の init が行う(developer.md §12, §45)
   ! ==========================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -89,8 +90,7 @@ subroutine list_glacier_read(p, list)
   fn_glacier_hi0 = list%fn_glacier_hi0
 
   call par_info("reading list_glacier in "//trim(p%fn_glacier))
-  open(newunit=un, file=trim(p%fn_glacier), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_glacier: cannot open "//trim(p%fn_glacier)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_glacier, "list_glacier")
   read(un, nml=list_glacier, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_glacier: cannot read namelist: "//trim(iom))
   close(un)

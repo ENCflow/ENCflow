@@ -8,6 +8,7 @@ module list_paddy
   !                 落水口の種類の分布
   ! 未指定の番兵は実数 −9999、整数 −9999。グループ不在は全番兵のまま(init が判定)。
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -111,8 +112,7 @@ subroutine list_paddy_read(p, list)
   pd_co = list%pd_co
 
   call par_info("reading list_paddy in " // trim(p%fn_paddy))
-  open(newunit=un, file=trim(p%fn_paddy), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_paddy: cannot open " // trim(p%fn_paddy))
+  call nmlfile_open(un, p%fn_paddy, "list_paddy")
   read(un, nml=list_paddy, iostat=ios, iomsg=msg)
   if (ios > 0) call par_stop("list_paddy: cannot read namelist: " // trim(msg))
   close(un)

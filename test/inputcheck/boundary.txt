@@ -1,0 +1,5 @@
+! 湧き出し(任意のグループ)
+&list_bound_source
+  src_cell(:,1,1) = 3, 3    ! セル (i, j)
+  src_val(:,1,1) = 0, 8.0   ! (時刻 min, 流量 m3/s)
+/

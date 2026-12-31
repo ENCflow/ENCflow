@@ -36,6 +36,7 @@ module m_gwflow_pump
   use m_state, only : t_state
   use m_boundary, only : interp_series, read_cell_file2, read_val_file2
   use m_gwflow_layer2, only : t_gwl2, gwflow_layer2_active
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop, par_allreduce_sumr, dcp, is_root
   use m_util, only : itoa
   implicit none
@@ -104,8 +105,7 @@ subroutine gwflow_pump_init(gp, gl2, p, g, s)
   fn_gwp_val = ""
 
   call par_info("reading list_gwflow_pump in " // trim(p%fn_gwflow))
-  open(newunit=un, file=trim(p%fn_gwflow), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_gwflow_pump: cannot open " // trim(p%fn_gwflow))
+  call nmlfile_open(un, p%fn_gwflow, "list_gwflow_pump")
   read(un, nml=list_gwflow_pump, iostat=ios)
   if (ios /= 0) call par_stop("list_gwflow_pump: cannot read namelist " &
                               // "(f_gwpump=1 requires &list_gwflow_pump)")

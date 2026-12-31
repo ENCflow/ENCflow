@@ -8,6 +8,7 @@ module list_vz
   !   &list_vz_zone   : VZ 区画ごとの参照柱・出口・基底流(配列。区画番号で添字)
   ! 未指定の番兵は実数 −9999、整数 −9999。グループ不在は全番兵のまま(init が判定)。
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -135,8 +136,7 @@ subroutine list_vz_read(p, list)
   fn_vz_base = list%fn_vz_base
 
   call par_info("reading list_vz in " // trim(p%fn_vz))
-  open(newunit=un, file=trim(p%fn_vz), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_vz: cannot open " // trim(p%fn_vz))
+  call nmlfile_open(un, p%fn_vz, "list_vz")
   read(un, nml=list_vz, iostat=ios, iomsg=msg)
   if (ios > 0) call par_stop("list_vz: cannot read namelist: " // trim(msg))
   rewind(un)

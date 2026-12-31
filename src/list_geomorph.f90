@@ -3,6 +3,7 @@ module list_geomorph
   ! この層は生の値(未指定 = 型宣言のデフォルトが番兵)を運ぶだけで、
   ! 解釈・補完・検証は m_geomorph が行う(list_* 層の共通契約)
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -902,8 +903,7 @@ subroutine list_geomorph_read(p, list)
   f_bsvplunge = list%f_bsvplunge
 
   call par_info("reading list_geomorph in " // trim(p%fn_geomorph))
-  open(newunit=un, file=trim(p%fn_geomorph), status='old', action='read', iostat=ios)
-  if (ios /= 0) call par_stop("list_geomorph: cannot open " // trim(p%fn_geomorph))
+  call nmlfile_open(un, p%fn_geomorph, "list_geomorph")
   read(un, nml=list_geomorph, iostat=ios)
   if (ios /= 0) call par_stop("list_geomorph: cannot read namelist")
   close(un)

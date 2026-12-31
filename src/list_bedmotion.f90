@@ -5,6 +5,7 @@ module list_bedmotion
   ! (developer.md §12)。設計は docs/bedmotion_plan.md
   ! =====================================================================
   use m_sysparam, only : t_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -45,8 +46,7 @@ subroutine list_bedmotion_read(p, list)
   bm_tscale = list%bm_tscale
 
   call par_info("reading list_bedmotion in "//trim(p%fn_bedmotion))
-  open(newunit=un, file=trim(p%fn_bedmotion), status='old', iostat=ios, iomsg=iom)
-  if (ios /= 0) call par_stop("list_bedmotion: cannot open "//trim(p%fn_bedmotion)//": "//trim(iom))
+  call nmlfile_open(un, p%fn_bedmotion, "list_bedmotion")
   read(un, nml=list_bedmotion, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_bedmotion: cannot read namelist: "//trim(iom))
   close(un)

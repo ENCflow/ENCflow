@@ -4,7 +4,7 @@ Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
                                      [usecases] [validation] [emphasis] [testfigs] [math] [dates] [deps] [omp]
-                                     [pagetoc] [anchors] [tables] [footnotes] [ascii] [console] [counts]
+                                     [pagetoc] [anchors] [tables] [footnotes] [ascii] [console] [counts] [nmlfile]
                                      (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
@@ -211,6 +211,11 @@ counts: README(README.ja.md と英語版 README.md)の「ENCflow を選ぶ理由
   増えても README の数は直し忘れやすい。developer.md §193.22)。例題は examples/ の README.md を持つディレクトリ
   (List_samples を除く)で、その数を一の位で四捨五入した数を、EXAMPLE_COUNT の文(「例題が約 N 題」・"about N explained
   examples")に書く。文が見つからないとき(言い回しを変えたとき)も報告する。文は途中で折り返してよい。
+nmlfile: 設定ファイル(namelist)を読む Fortran(src/・utils/・bmi/ の *.f90 の `read(…, nml=名前, …)`)が、それを開く
+  モジュール m_nmlfile を use しているかを調べる(open を直接書くと、最後の行が改行で終わらない設定ファイルで、任意の
+  グループが黙って無視される。developer.md §4.8)。自分で書く namelist(`write(…, nml=名前)`。再開データの見出し)は数えない。
+  src/list_*.f90 は namelist を読むだけのモジュール(§12)なので、`open(` の文が 1 つでもあれば報告する(use していても、
+  別の手続きに open を直接書けば同じことが起きる)。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -3511,6 +3516,38 @@ def check_counts(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+NML_IO = re.compile(r"\b(read|write)\s*\([^()]*?\bnml\s*=\s*(\w+)")
+NML_DIRS = ("src/", "utils/", "bmi/")           # 利用者の設定ファイルを読むプログラムの場所
+NML_MODULE = "m_nmlfile"                        # 設定ファイルを開くモジュール(公開は nmlfile_open)
+NML_LIST = re.compile(r"^src/list_\w+\.f90$")    # namelist を読むだけのモジュール(ほかのファイルを開かない)
+PLAIN_OPEN = re.compile(r"\bopen\s*\(")
+
+
+def check_nmlfile(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    readers = 0
+    for rel in fortran_files(root):
+        if not rel.startswith(NML_DIRS):
+            continue
+        source = text(root / rel)
+        statements = numbered_statements(source.split("\n"))
+        found = [(no, *m.groups()) for no, st in statements for m in NML_IO.finditer(st)]
+        own = {name for _no, io, name in found if io == "write"}
+        reads = [(no, name) for no, io, name in found if io == "read" and name not in own]
+        readers += bool(reads)
+        if reads and NML_MODULE not in fortran_modules(source)[2]:
+            no, name = reads[0]
+            errors.append(f"{rel}:{no}: reads the namelist {name} but does not use {NML_MODULE}; open settings files "
+                          f"with nmlfile_open, which also reads a file that does not end with a line break "
+                          f"(developer.md §4.8)")
+        if NML_LIST.match(rel):
+            errors += [f"{rel}:{no}: opens a settings file with a plain open; use nmlfile_open, which also reads a "
+                       f"file that does not end with a line break (developer.md §4.8)"
+                       for no, st in statements if PLAIN_OPEN.search(st)]
+    notes.append(f"info: {readers} source file(s) read a settings file")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Consistency checks of the sample settings, the case and example lists, "
                                  "the documents and the scripts (all checks when none is named).")
@@ -3518,12 +3555,12 @@ def main(argv=None) -> int:
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
                              "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc",
-                             "anchors", "tables", "footnotes", "ascii", "console", "counts"],
+                             "anchors", "tables", "footnotes", "ascii", "console", "counts", "nmlfile"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
                          "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors",
-                         "tables", "footnotes", "ascii", "console", "counts"]
+                         "tables", "footnotes", "ascii", "console", "counts", "nmlfile"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
@@ -3532,7 +3569,7 @@ def main(argv=None) -> int:
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
                      ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),
                      ("ascii", check_ascii),
-                     ("console", check_console), ("counts", check_counts)):
+                     ("console", check_console), ("counts", check_counts), ("nmlfile", check_nmlfile)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

@@ -1,4 +1,5 @@
 module list_sysparam
+  use m_nmlfile, only : nmlfile_open
   use m_parallel, only : par_info, par_stop
   implicit none
   private
@@ -416,7 +417,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   out_fill = list%out_fill
 
   call par_info("reading list_sysparam in "//trim(fn_sysparam))
-  open(newunit=un, file=trim(fn_sysparam), status='old')
+  call nmlfile_open(un, fn_sysparam, "list_sysparam")
   read(un, nml=list_sysparam, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_sysparam: failed to read namelist: "//trim(iom))
   close(un)

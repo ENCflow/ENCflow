@@ -698,7 +698,7 @@ the number of the site).
 
 | Message | Cause |
 |---|---|
-| `list_channel: cannot open fn_channel: …` | the file of fn_channel cannot be opened |
+| `sysdep: cannot open …: no such file` | the file named in fn_channel is not found from the current directory |
 | `list_channel: failed to read namelist: …` | an error in writing &list_channel (spelling, type, separators) |
 | `list_channel_breach: failed to read namelist: …` | an error in writing &list_channel_breach (a missing &list_channel_breach is not an error) |
 | `list_channel: the channel hydraulics model (fn_channel) is not supported with STG (f_gridsystem=1); remove fn_channel to run STG` | fn_channel was written on the legacy STG grid |
