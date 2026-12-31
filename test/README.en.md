@@ -239,6 +239,7 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | [fluxline/](fluxline/en/README.md) | Angle sweep of flux transects: wall-to-wall transects, interior segments and parallel transects match the theoretical values, including the end conventions of cell-index transects (the wall row, the end deficit) (§24.3) | Transects of fn_record | analytic |
 | [recordxy/](recordxy/en/README.md) | The coordinates in the headers of the probe and transect CSVs are the real coordinates of the same cell center whether the location is given by cell indices or by real coordinates (§163) | Probes and transects of fn_record, georeference (bil + hdr; projected and lat-lon) | analytic |
 | [inputcheck/](inputcheck/en/README.md) | Mistakes in settings files and tables stop the run with a message that shows the place, every correct way of writing gives the same results, and the current directory is shown (§274, §276) | Reading of settings files and text tables | analytic |
+| [stopfile/](stopfile/en/README.md) | A run ended early with the signal file `stop.txt` in the result directory equals a run with `tt` set to that moment, and it can be continued (§279) | Ending a run early, save and restart, nesting | analytic |
 | Scripts/ | Common run engine and comparison scripts | — | — |
 
 For the MPI rule (np = 1, 2, 4 must match the serial run) and the

@@ -1,0 +1,4 @@
+# 池の中ほど(親の 20 × 8 セル)に、2 倍細かい子格子を置く。番号 1 がルート
+# id  parent  param_file        r  r_t  i0  j0
+1     0       param_root.txt
+2     1       param_child.txt   2  2    11  5
