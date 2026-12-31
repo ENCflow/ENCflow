@@ -2293,6 +2293,7 @@ module subroutine m_boundary_dam_record(b, p, s)
           ftoa_fit(s%t / 3600, 'f13.4'), ftoa_fit(s%t / 60, 'f13.4'), b%struct(ist)%dh, es_out(b%struct(ist)%dv), &
           b%struct(ist)%dqin, b%struct(ist)%dqout, b%struct(ist)%dqsp, &
           b%struct(ist)%dqgw
+    flush(un)   ! 1 行ごとにディスクへ出す(途中で止めた計算でも、止める直前の記録まで残る。§277)
   end do
 
 end subroutine
@@ -2335,6 +2336,7 @@ module subroutine m_boundary_struct_record(b, p, s)
       write(b%struct(ist)%un, '(a,",",a,5(",",es15.7))') &
             ftoa_fit(s%t / 3600, 'f13.4'), ftoa_fit(s%t / 60, 'f13.4'), es_out(qm), es_out(real(b%struct(ist)%vsum)), &
             es_out(b%struct(ist)%q), es_out(b%struct(ist)%refu), es_out(b%struct(ist)%refd)
+      flush(b%struct(ist)%un)   ! 1 行ごとにディスクへ出す(§277)
     end if
     b%struct(ist)%vrec = b%struct(ist)%vsum
   end do

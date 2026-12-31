@@ -13,13 +13,15 @@ Log.txt がビット一致すること、出力 Pr が流出率を含む mm/h �
 フレームを bil・GeoTIFF でも同じに読み、開けるファイルの数より多い枚数のリストも読めること、採用値の表示、長い計算の
 Log.txt・FILENUMBER.csv の時刻の欄が幅 12 文字のまま桁あふれしないこと、FILENUMBER.csv・プローブ・測線・ダム・カルバート・
 summary.csv の数値の時刻の列が幅に収まらない時刻でも小数の桁を保って書かれること、`tt / dt` が既定の整数の上限を超えても
-定時の出力と記録が計算の終わりまで出て、総ステップ数が上限を超える設定は開始時に止まることを確かめます(reference は
-使いません)。設定は[降雨・気象](../../docs/users_guide/forcing.md#降水list_precip)
+定時の出力と記録が計算の終わりまで出て、総ステップ数が上限を超える設定は開始時に止まること、計算を途中で強制終了しても
+FILENUMBER.csv と記録の CSV が止める直前の行まで残ることを確かめます(reference は使いません)。
+設定は[降雨・気象](../../docs/users_guide/forcing.md#降水list_precip)
 (遮断は[同じ章の降雨遮断](../../docs/users_guide/forcing.md#降雨遮断list_intercept))、
-時刻の欄は[入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系)、出力の窓は[時刻の管理](../../docs/users_guide/time.md#表示と出力の間隔)の章にあります。
+時刻の欄と[計算を途中で止めたとき](../../docs/users_guide/io.md#計算を途中で止めたとき)に残るものは[入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系)、
+出力の窓は[時刻の管理](../../docs/users_guide/time.md#表示と出力の間隔)の章にあります。
 
 21 構成の S の最大の相対差は 4.0e−10 以下で、どれも Log.txt の 14 桁の表示の丸めの範囲です。単位を取り違えたときの差(24 倍・
-60 倍とその逆。相対差 0.96 以上)とは 9 桁離れています。判定の 115 項目はすべて合格します。
+60 倍とその逆。相対差 0.96 以上)とは 9 桁離れています。判定の 121 項目はすべて合格します。
 
 **目次**
 
@@ -104,7 +106,9 @@ FILENUMBER.csv の `t(s)` の列を確かめます。long_rec は開始時刻 `t
 閉じた壁で返り、測線の流量は正負に振れます。ダムとカルバートは CSV を書かせるために置くもので、その流量や水収支は確かめません)。
 long_rec は `dt` = 1 s で、`tt / dt` = 7.2×10⁹ が既定の整数の上限 $`2^{31} - 1`$(約 21.5 億)を超えるので、出力の窓のステップ数への
 換算(§160.6)も確かめます。long_steps は総ステップ数 `(tt − t0) / dt` = 2.2×10⁹ が上限を超える設定で、開始時に止まることを確かめ
-ます(計算は回りません)。
+ます(計算は回りません)。stop_rec は long_rec の終わりの時刻 `tt` だけを 1 億 s 後に延ばした設定です。`run_stop.sh` が、Log.txt の行が
+11 分まで進んだところで計算を止め(逐次は強制終了(SIGKILL)、MPI は mpirun への終了の合図(SIGTERM))、残った
+FILENUMBER.csv と記録を、最後まで回した long_rec のものと比べます。
 
 | 構成 | 時間刻み・期間 | 出力 | 現れる書式 |
 |---|---|---|---|
@@ -112,6 +116,7 @@ long_rec は `dt` = 1 s で、`tt / dt` = 7.2×10⁹ が既定の整数の上限
 | `long_y` | 100 万時間刻みで 12 億時間 | Log.txt は 100 万時間ごと、分布は 1 億時間ごと | `hhh:mm:ss.ss`(0 時間)、`hhhhhhhhh:mm`(100 万時間から)、`hhhhhhhhhhhh`(10 億時間から。時だけ)。`t(s)` は 1×10¹¹ s から最小幅 |
 | `long_rec` | 200 万時間(`t0` = 7.2e9 s)から 1 s 刻みで 10 分(`tt / dt` = 7.2e9) | Log.txt は 1 分ごと、分布は 10 分ごと、プローブ(セル (2, 4))・測線(列 2 の南北の 8 セル。西向きが正)・ダム(湖面 (1, 8)、放流 (4, 1))・カルバート((1, 1) → (4, 8))の記録は 10 s ごと | `hhhhhhhhh:mm`。記録の `t(min)` と summary.csv の `t(hour)`・`t(min)` は最小幅 |
 | `long_steps` | 0 から 1 s 刻みで 22 億 s(総ステップ数 2.2e9。上限を超える) | なし(開始時に止まる) | — |
+| `stop_rec` | long_rec と同じ。`tt` は 1 億 s 後で、Log.txt の 11 分の行の後に途中で止める | long_rec と同じ | (書式は比べない) |
 
 ## 理論
 
@@ -267,6 +272,11 @@ $`1 - \alpha`$ 倍に書き換えるので、作り直していないステッ�
 窓の終わりは計算の終わりと同じかより後になる)、総ステップ数が上限以上になる設定は開始時に止めます(§160.6)。窓の終わりの既定は `tt` で、long_rec では
 $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 
+計算は 1 つのステップの中で、Log.txt の行、分布のファイル、FILENUMBER.csv の行、記録の CSV の行の順に書き、行は書くたびに
+ディスクへ出します(§277)。このため、どの瞬間に止めても、Log.txt の最後の行の時刻 $`t_L`$ より前の分布と記録は全部残ります。
+行をその場で出さず、実行時ライブラリがまとめて(gfortran では 8 KB ずつ)書くのに任せると、止めたときに、まだ出していない分が
+消えます(プローブの CSV で最大 49 行、FILENUMBER.csv で最大 178 行ほど)。
+
 | 記号 | 意味 | 単位 |
 |---|---|---|
 | $`i`$, $`N`$ | ステップの番号・時刻 $`t_N`$ までのステップの数 | — |
@@ -289,12 +299,14 @@ $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 | $`t_0`$, $`t_{\mathrm{end}}`$ | 開始時刻(`t0`。long_rec は 7.2e9 s、ほかは 0)・計算の終わりの時刻(`tt`) | s |
 | $`\Delta t_{\mathrm{rec}}`$, $`t_k`$ | 記録の間隔(`dt_recrd`。long_rec は 10 s)・記録の $`k`$ 番目の行の時刻 $`t_0 + k\,\Delta t_{\mathrm{rec}}`$ | s |
 | $`F_{w.d}(x)`$ | $`x`$ を幅 $`w`$・小数 $`d`$ 桁で書いた文字列(幅に収まらなければ小数 $`d`$ 桁の最小幅) | — |
+| $`t_L`$ | 途中で止めた計算(stop_rec)の、Log.txt の最後の行の時刻 | s |
+| $`N_{\mathrm{file}}`$, $`N_{\mathrm{rec}}`$ | stop_rec に残った FILENUMBER.csv の行の数・記録の CSV のデータの行の数 | — |
 
 ## 判定
 
-`Run.sh` は 41 本を回した後(long_steps と入力の検査の 7 構成は止まることを終了コードで確かめる)、`Check_prmap.py` に
-33 構成と `restart`・`restart_ic`・`restart_p1`・`restart_p2` を渡し、次の 115 項目をすべて満たせば合格です(1 つでも外れると
-終了コード 1)。reference は使いません。
+`Run.sh` は 42 本を回した後(long_steps と入力の検査の 7 構成は止まることを終了コードで確かめ、stop_rec は途中で止める)、
+`Check_prmap.py` に 34 構成と `restart`・`restart_ic`・`restart_p1`・`restart_p2` を渡し、次の 121 項目をすべて満たせば合格です
+(1 つでも外れると終了コード 1)。reference は使いません。
 
 **1. 終了時刻**(22 構成。p3_mask を含む)。Log.txt の最後の行の時刻 $`t_{\mathrm{last}}`$ が計算の終わりです。
 
@@ -421,6 +433,19 @@ FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(6
 | ics_nan | `list_intercept_initloss: fn_icsmax has a negative or NaN value at cell      3      4         NaN` |
 | temp_nan | `ERROR: list_meteo: data_prmap/temp_nan.txt has 1 land cells with NaN or values below absolute zero` … |
 
+**12. 途中で止めた計算**(stop_rec。6 項目)。(a) 計算が途中で止まっていること(Log.txt のデータの行が 12 行以上あり、画面の記録に
+正常終了の文がなく、計算の終わりに書く summary.csv がない)。(b) FILENUMBER.csv の番号が 0 からの連番で、行の数
+$`N_{\mathrm{file}}`$ が $`t_L`$ より前の分布の数以上あり、番号 0・1 の行が long_rec とバイト一致し、載っている番号の `H` のファイルが
+どれも最後まで書かれていること(8 行 × 4 個)。(c)〜(f) プローブ・測線・ダム・カルバートの CSV のデータの行の数
+$`N_{\mathrm{rec}}`$ が $`t_L`$ より前の記録の数以上あり、見出しと始めの 61 行が long_rec のファイルの全体とバイト一致すること。
+止めた瞬間に書きかけだった行(改行のない最後の行)は数えません。
+
+```math
+N_{\mathrm{file}} \ge \left\lceil \frac{t_L - t_0}{\Delta t_{\mathrm{file}}} \right\rceil,
+\qquad
+N_{\mathrm{rec}} \ge \frac{t_L - t_0}{\Delta t_{\mathrm{rec}}}
+```
+
 ## 結果
 
 ![結果: 水深と理論、相対差と許容、出力 Pr、保存と再開](figs/result.webp)
@@ -520,6 +545,9 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 - 出力の窓と総ステップ数: long_rec は `tt / dt` = 7.2×10⁹ でも、FILENUMBER.csv に番号 1(ステップ 600)の定時の出力があり、
   記録は 61 行とも出ます。long_steps は開始時に `ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step
   number 2147483647; …` を出して止まります(終了コード 1)。
+- 途中で止めた計算: 止まる時刻は、回すたびに違います。逐次の 1 回の例では、Log.txt が 20 行(19 分)で止まり、FILENUMBER.csv は 2 行、
+  記録は 119 行ずつ残りました(下限は 2 行と 114 行)。行をその場で出さないコードでは、FILENUMBER.csv が空(0 バイト)で、記録の終わりの
+  部分も欠け、逐次で 287 回止めて 287 回とも項目 12 が外れます。その場で出すコードは、288 回とも合格です(developer.md §277.4)。
 - 都合の悪い点: 幅に収まらない行は列の幅が広がるので、long_y の FILENUMBER.csv の `t(s)` の列は、番号 0 の行と番号 1 からの
   行で幅が違います。カンマで区切って読めば値はそろいますが、文字の位置で列を切り出す読み方では読めません。
 
@@ -550,6 +578,10 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
   同じ書き方)と、水質・蒸発散などのほかの CSV の時刻の列(秒を最小幅の `f0.2` で書く)は確かめていません。
 - 出力の窓は、窓の終わりの既定 `tt` の換算が上限を超える場合だけを確かめます。明示した大きな `st_*`・`et_*` や出力の間隔が
   上限を超える場合(同じ換算で上限にする)と、上限のすぐ下の総ステップ数で計算が回ることは含みません。
+- 途中で止める検定は、計算のプログラムだけを止めます。電源が切れたとき・計算機が落ちたとき(OS がディスクに書き終えていない分)は
+  確かめていません。水質・蒸発散・流木などのほかの記録(同じように 1 行ごとに出す)も、この構成には含みません。記録の 1 種類だけが
+  その場で出なくなった場合は、止まった時刻によって、1 回の実行では見のがすことがあります(その場で出さないコードで止めた 287 回の
+  うち、外れた回の割合は、プローブ 84 %・カルバート 88 %・ダム 93 %・測線 95 %・FILENUMBER.csv 100 %)。
 - CI の MPI のジョブでは逐次との Log.txt の比較が行われません(実行の節)。手元で `Run.sh` の後に `Run_MPI.sh` を回すと
   比べます。
 
@@ -557,13 +589,13 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 
 ```
 make
-./Run.sh            # 逐次(41 本 + 判定。経過時間で数秒)
+./Run.sh            # 逐次(42 本 + 判定。経過時間で数秒)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference との比較はしません。合否は `Run.sh` が `Check_prmap.py` の項目 1〜11 で判定し、逐次の Log.txt を `result_serial/` に
-写します。`Run_MPI.sh N` は同じ 41 本を N ランクで回して同じ判定をし、`result_serial/` があれば、29 本(25 構成と
+reference との比較はしません。合否は `Run.sh` が `Check_prmap.py` の項目 1〜12 で判定し、逐次の Log.txt を `result_serial/` に
+写します。`Run_MPI.sh N` は同じ 42 本を N ランクで回して同じ判定をし、`result_serial/` があれば、29 本(25 構成と
 p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を逐次の写しとバイトで比べます(違えば失敗)。毎 push の CI(ci.yml)は逐次の `Run.sh` と MPI の
 `./Run_MPI.sh 2` を回します。MPI のジョブは逐次を回さないので、そこでは逐次との比較はなく、`Check_prmap.py` の判定だけです。
 `Run_MPI.sh` は `result_<構成>/`・`save/`・`save_ic/`・`save_hold1/`・`save_hold2/`・`Screen_<構成>.log` を上書きします。Fig.py は `Run.sh` の結果を読みます。
@@ -574,13 +606,15 @@ p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を�
 | `param_ica_nan.txt`・`param_ics_nan.txt`・`param_temp_nan.txt` | 雨と一緒に読む分布(固定遮断率・初期損失の最大貯留量・気温)の NaN で止まる 3 構成 |
 | `param_long_h.txt`・`param_long_y.txt`・`param_long_rec.txt` | 時刻の欄の 3 構成(雨なし) |
 | `param_long_steps.txt` | 総ステップ数が上限を超え、開始時に止まる構成(項目 9) |
+| `param_stop_rec.txt` | 途中で止める構成(項目 12。long_rec と `tt`・`dir_result` だけが違う) |
 | `data_prmap/` | `prmap.txt`(全セル 24 mm)、`maplist.txt` と `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask の `mask.txt`・`sw.txt`(領域マスク・海域マスク)、`maplist_mask.txt` と `m1.txt`〜`m3.txt`(陸 6・12・3 mm)。入力の検査の `prmap_nan.txt`・`prmap_neg.txt`・`n1.txt`・`neg2.txt`・`b1`〜`b3.bil`(と `.hdr`)・`g1`〜`g3.tif`・`maplist_{nan,neg,nofile,blank,bil,gtif,many}.txt`・`icalpha_nan.txt`・`icsmax_nan.txt`・`temp_nan.txt`・`tempmap_nan.txt` |
 | `make_frames.py` | 入力の検査の分布ファイルとリストを作る(コミット済みなので、通常は回さなくてよい) |
-| `Run.sh`・`Run_MPI.sh` | 41 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
-| `Check_prmap.py` | 判定(項目 1〜11) |
+| `Run.sh`・`Run_MPI.sh` | 42 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
+| `run_stop.sh` | stop_rec を始めて途中で止める(`Run.sh`・`Run_MPI.sh` が呼ぶ) |
+| `Check_prmap.py` | 判定(項目 1〜12) |
 | `Fig.py` | 図 1〜3 |
-| `result_<構成>/` | Log.txt と H などの分布。`*_rr` と p3_ic は Pr0000〜Pr0006、p3_mask は Pr0000〜Pr0006 と X0000、long_h・long_y・long_rec は FILENUMBER.csv、long_rec は `probes/`・`fluxes/`・`dams/`・`structures/`・summary.csv も判定に使う |
-| `Screen_<構成>.log` | 画面の記録(項目 4 で採用値と入力の検査の行を、項目 9・11 で停止のメッセージを探す) |
+| `result_<構成>/` | Log.txt と H などの分布。`*_rr` と p3_ic は Pr0000〜Pr0006、p3_mask は Pr0000〜Pr0006 と X0000、long_h・long_y・long_rec・stop_rec は FILENUMBER.csv、long_rec・stop_rec は `probes/`・`fluxes/`・`dams/`・`structures/`、long_rec は summary.csv も判定に使う |
+| `Screen_<構成>.log` | 画面の記録(項目 4 で採用値と入力の検査の行を、項目 9・11 で停止のメッセージを探し、項目 12 で正常終了の文がないことを見る) |
 | `save/` | p3_save が 2700 s に保存した状態(p3_restart が読む) |
 | `save_ic/` | p3_ic_save が 2700 s に保存した状態(p3_ic_restart が読む) |
 | `save_hold1/`・`save_hold2/` | p1_hold_save・p2_hold_save が 2700 s に保存した状態(p1_hold_restart・p2_hold_restart が読む) |
@@ -596,11 +630,12 @@ p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を�
   換算は[表示と出力の間隔](../../docs/users_guide/time.md#表示と出力の間隔)
 - [入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系) — 出力 Pr、FILENUMBER.csv と Log.txt の時刻の欄、数値の時刻の列。
   分布ファイルの形式(text・bil・GeoTIFF)は[入力形式](../../docs/users_guide/io.md#入力形式f_input_mode)
+- [計算を途中で止めたとき](../../docs/users_guide/io.md#計算を途中で止めたとき) — 残るもの・残らないもの
 - [計測](../../docs/users_guide/record.md) — プローブ・測線の CSV と summary.csv の列
 - [内部水理構造物](../../docs/users_guide/structure.md#出力確認) — ダムの CSV と構造物の流量の台帳の列
 - [中断と再開](../../docs/users_guide/restart.md#中断なしランとの一致) — 再開の時間軸と中断なしの計算との一致
 - developer.md §88(仕様 §88.1、`dt_prupdate` との関係 §88.4、流出率と出力 Pr §88.5、系列の最後の時刻 §88.6)・§7(再開で
   今のフレームを読み直す。遮断を併用した再開と遮断の回数の検定は §7.7、再開の初めの雨を最後の更新の時刻で作るのは §7.8)・
   §160(時刻の欄。数値の時刻の列は §160.5、出力の窓のステップ数への換算は §160.6)・§200.2(雨を置くセル、分布ファイルの
-  検査と読み方)
+  検査と読み方)・§277(行を書くたびにディスクへ出す)
 - 同じ単位の規約の検定: [test/tide](../tide/README.md) の構成 3・3'・3''(潮位の分布のリストの間隔 `dt_timaplist_c`)
