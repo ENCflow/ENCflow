@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """examples/snowmelt_frost の結果の図と数表。
 
-  python3 plot_results.py        → figs/spring.png・winter.png(日本語)と数表(画面)
+  python3 plot_results.py        → figs/spring.svg・winter.svg(日本語)と数表(画面)
   python3 plot_results.py en     → en/figs/(英語)
 
 make -j4 run の結果(result_<計算>/)を読む。量は流域(出口のセルを含む 631 セル、1.58 km²)の平均か合計。
@@ -27,6 +27,35 @@ matplotlib.rcParams['font.family'] = ['DejaVu Sans'] if EN else ['IPAGothic', 'D
 matplotlib.rcParams['axes.unicode_minus'] = False
 T = (lambda ja, en: en) if EN else (lambda ja, en: ja)
 OUT = os.path.join('en', 'figs') if EN else 'figs'
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, 'test', 'Scripts')
+        if os.path.isfile(os.path.join(p, 'figsave.py')):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=110):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(OUT, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + '.png'
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+
 
 NX, NY, DX = 21, 31, 50.0
 NV = 21 * 30 + 1
@@ -226,8 +255,7 @@ def fig_spring(D):
     ax.legend(fontsize=7.5, loc='center right')
     ax.set_title(T('(c) しみ込んだ水(土層の貯留)', '(c) water that soaked in (soil storage)'), fontsize=10, loc='left')
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, 'spring.png'), dpi=110)
-    plt.close(fig)
+    save(fig, 'spring.svg')
 
 
 def fig_winter(D):
@@ -265,8 +293,7 @@ def fig_winter(D):
     ax.legend(fontsize=7.5, loc='upper right')
     ax.set_title(T('(c) しみ込んだ水(土層の貯留)', '(c) water that soaked in (soil storage)'), fontsize=10, loc='left')
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, 'winter.png'), dpi=110)
-    plt.close(fig)
+    save(fig, 'winter.svg')
 
 
 def tables(D):
@@ -304,7 +331,7 @@ def main():
     fig_spring(D)
     fig_winter(D)
     tables(D)
-    print(f'plot_results: wrote {OUT}/spring.png, winter.png')
+    print(f'plot_results: wrote {OUT}/spring.svg, winter.svg')
 
 
 if __name__ == '__main__':

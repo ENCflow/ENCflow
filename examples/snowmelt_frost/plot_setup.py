@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """examples/snowmelt_frost の模式図と設定の図(計算結果を使わない)。
 
-  python3 plot_setup.py        → figs/mechanism.png・figs/setup.png(日本語)
+  python3 plot_setup.py        → figs/mechanism.svg・figs/setup.webp(日本語)
   python3 plot_setup.py en     → en/figs/(英語)
 
-mechanism.png は実際の現象の模式図(縮尺は誇張)、setup.png は gen_case.py が書く data/ と param_*.txt の降雪の
+mechanism.svg は実際の現象の模式図(縮尺は誇張)、setup.webp は gen_case.py が書く data/ と param_*.txt の降雪の
 時系列だけから描く。
 """
 import os
@@ -22,6 +22,35 @@ matplotlib.rcParams['font.family'] = ['DejaVu Sans'] if EN else ['IPAGothic', 'D
 matplotlib.rcParams['axes.unicode_minus'] = False
 T = (lambda ja, en: en) if EN else (lambda ja, en: ja)
 OUT = os.path.join('en', 'figs') if EN else 'figs'
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, 'test', 'Scripts')
+        if os.path.isfile(os.path.join(p, 'figsave.py')):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=110):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(OUT, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + '.png'
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+
 
 C_SOIL = '#c8b48c'      # 土層
 C_ROCK = '#9a8f80'      # 基盤
@@ -92,8 +121,7 @@ def mechanism():
         ax.annotate(T('積雪', 'snow'), xy=(2.5, surface(2.5) + 0.8), xytext=(0.6, 7.0), fontsize=8, color=C_TEXT,
                     arrowprops=dict(arrowstyle='->', color='0.3'))
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, 'mechanism.png'), dpi=110)
-    plt.close(fig)
+    save(fig, 'mechanism.svg')
 
 
 def read_meteo(path):
@@ -175,15 +203,14 @@ def setup():
     ax.set_title(T('(c) 段階 B: 冬から春の気温と降雪', '(c) stage B: temperature and snowfall'),
                  fontsize=10, loc='left')
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, 'setup.png'), dpi=110)
-    plt.close(fig)
+    save(fig, 'setup.webp')
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     mechanism()
     setup()
-    print(f'plot_setup: wrote {OUT}/mechanism.png, {OUT}/setup.png')
+    print(f'plot_setup: wrote {OUT}/mechanism.svg, {OUT}/setup.webp')
 
 
 if __name__ == '__main__':

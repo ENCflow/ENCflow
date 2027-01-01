@@ -6233,47 +6233,47 @@
     {
       "source": "examples/snowmelt_frost/README.md",
       "target": "examples/snowmelt_frost/en/README.md",
-      "source_sha256": "d34898c4e5cbc27a6f18cdc5c4428e6515b0b76512e9a0a277cce6a31e3acd35",
-      "target_sha256": "5095fd923177842685bf989ff2a751a72efba8b154c29159bcb3e1fff8248f79",
-      "reviewer": "Claude (Claude Code session; compared the changed passages in both languages: numbers, table cells and links)",
+      "source_sha256": "d24f868645a0c936f021628979581d84284df5a6cbaace8190fbcd22b0c2e196",
+      "target_sha256": "1bc380b42d512f48e785f4b3a19941e55967e6021b5a7ccd2677d2141a5bb3c8",
+      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
-      "source": "examples/snowmelt_frost/figs/mechanism.png",
-      "target": "examples/snowmelt_frost/en/figs/mechanism.png",
-      "source_sha256": "849ada5ac1e02c4d9f37a0702d69290200e7fbc66570863c5b6059e2d722bfa3",
-      "target_sha256": "f62b4483bf03b9d8296b1168260d21d79d77225546ee7ae795473d8ee6567813",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "source": "examples/snowmelt_frost/figs/mechanism.svg",
+      "target": "examples/snowmelt_frost/en/figs/mechanism.svg",
+      "source_sha256": "b1401c331d06cb3d65136819ddde7c31e30eed9ae7adaacbb9387fc6ec5d45ff",
+      "target_sha256": "5e816f0c670f71551c16f00443b2a68384118caa03d5daa12e0dee02cef2dbe4",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2027-01-01"
     },
     {
-      "source": "examples/snowmelt_frost/figs/setup.png",
-      "target": "examples/snowmelt_frost/en/figs/setup.png",
-      "source_sha256": "ba71d60a9bfcc2b2cb255fd495aac43aafb63f13b01ad51785b0da88a1db6962",
-      "target_sha256": "6ccbd261470bfbd6cb1ed4158e14f9c2d513c43039a3817b6d70999592ea19b6",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "source": "examples/snowmelt_frost/figs/setup.webp",
+      "target": "examples/snowmelt_frost/en/figs/setup.webp",
+      "source_sha256": "42f800cb3585e6bd0556897e3377bf61d2efb07670656e615168a4352cf6a9ea",
+      "target_sha256": "29d7b898e687d3091cf6286c81e4072734f9943b492fb82b0400b675430bca10",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2027-01-01"
     },
     {
-      "source": "examples/snowmelt_frost/figs/spring.png",
-      "target": "examples/snowmelt_frost/en/figs/spring.png",
-      "source_sha256": "89fd3ac7d80311e6b6d4286bb2851086ec3d2220df523d47f92b5b24c980746b",
-      "target_sha256": "79b12de6d3bf921052749e7de34d4d922a0eaf74b53b043037e21a6c0ba831f6",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "source": "examples/snowmelt_frost/figs/spring.svg",
+      "target": "examples/snowmelt_frost/en/figs/spring.svg",
+      "source_sha256": "3feb82893d3f594dc9322845198bebef224a4a5bdfda75ecdcb40205190ab60e",
+      "target_sha256": "bba76dad077c436f0921c8a4dacf1f17ab5802f4f77a0a3989683b087c174ebe",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2027-01-01"
     },
     {
-      "source": "examples/snowmelt_frost/figs/winter.png",
-      "target": "examples/snowmelt_frost/en/figs/winter.png",
-      "source_sha256": "7aa418f102a0846b6f608319cc283d3b8c6149ecaf4ec21b8a0a7530405a2d8f",
-      "target_sha256": "ce051fd826a58f0ca979a7af7d35ac4d1402e13d8235af95cafb1b917abb5111",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
+      "source": "examples/snowmelt_frost/figs/winter.svg",
+      "target": "examples/snowmelt_frost/en/figs/winter.svg",
+      "source_sha256": "bc9fa0ad65a651dedf4a26a44cccd0915b0badb6da842337bca1ae595844dc51",
+      "target_sha256": "b48710b9f77b13562d7d7292e5151b39a959920059d08fe95c774a424adf600b",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/snowpack_snotel/README.md",
@@ -6902,6 +6902,60 @@
       "source_sha256": "d048cae89854d4196b57d0554fd7d43c7d8c659158e649d9861298446953e03d",
       "target_sha256": "5709bef80793859baacd0789a6defc96b18b16ac47043f24e03d58456dc03f6b",
       "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/timberyard/figs/laws.svg",
+      "target": "examples/timberyard/en/figs/laws.svg",
+      "source_sha256": "da259d80656cc9ccd78daf70cfbe4b6847fc2dda33e07fda3c7bc0c129d8d22e",
+      "target_sha256": "ecb48bf0fb9f95950c367949d223edf70c4d8e77fa151dfb45f1deeffaae80f4",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/timberyard/figs/maps.webp",
+      "target": "examples/timberyard/en/figs/maps.webp",
+      "source_sha256": "62ee32053ffdd02358c03f821535f0ebacd3be16026fb3f9d29a9a857c345882",
+      "target_sha256": "1a058281581cccbc4612d1fe6682c52841261f0913dda9f32dd80beb9d45ad4e",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/timberyard/figs/mechanism.webp",
+      "target": "examples/timberyard/en/figs/mechanism.webp",
+      "source_sha256": "b46aa682573db2d73456b79b691bc0d8db9eb79f0ea35bc4f0b6df26835b7272",
+      "target_sha256": "8d4c3cef09dbfe82c577455efe3a511bed9f8e105e1141cf94c6ecaaec17946c",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/timberyard/figs/series.svg",
+      "target": "examples/timberyard/en/figs/series.svg",
+      "source_sha256": "bd09977a46855f18444b4f0af8e35b423d90c3aa571cc329a29bc80c72bbb03f",
+      "target_sha256": "192547fc805a275ba533b0d19150c92070a1685c7e6d9f26adf5d5fbdd96fb2d",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/timberyard/figs/setup.webp",
+      "target": "examples/timberyard/en/figs/setup.webp",
+      "source_sha256": "f6626a6870463ecdf5d448bd50c3f291e024bb57dc5c5c0e39f6e41c9b236594",
+      "target_sha256": "1c7baad22c0fd32ec4cfcfdee6d7d60041ab76d96bb92a27ce0df8b4a97ce250",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/timberyard/figs/supp.webp",
+      "target": "examples/timberyard/en/figs/supp.webp",
+      "source_sha256": "ba3ceb08b5155637d41725db6eed1f7b75ab6e5ea5d39582237fb81a5961389f",
+      "target_sha256": "8969b6bd2c58709a147eaa8e8e3d7c460a9559c64208a5903a53f13d74efda6c",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -7784,6 +7838,60 @@
       "source_sha256": "7f95b40f98ed451566fcd89f619c7660bcf3949c92cfc2d74fb78729b4d44345",
       "target_sha256": "f64f1ec6b3be8d76d9272cccedf4a9268424b76770fa24051513c24dbac0aa1c",
       "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/tsunami_town/figs/maps.webp",
+      "target": "examples/tsunami_town/en/figs/maps.webp",
+      "source_sha256": "7b839e710f84c53c3dbd26950d2f01a6dfc24b34a0accc036b6e4ab6b3ec06cb",
+      "target_sha256": "b4bd0d3a53ebebe6e5d87446d43c439dc5b005a73eacca3d1c34ffec25a83f72",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/tsunami_town/figs/mechanism.svg",
+      "target": "examples/tsunami_town/en/figs/mechanism.svg",
+      "source_sha256": "cc293678d2b24c373c8a12419ce8144868501ac4827954823058dc0cd0aba9e4",
+      "target_sha256": "b3c7a77bb199c26788122cce7579bbdc09158a2282793483bab2ccf7566d611d",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/tsunami_town/figs/series.svg",
+      "target": "examples/tsunami_town/en/figs/series.svg",
+      "source_sha256": "33b2ec0008de1e8f779f2a718543e41ca748848aa50fa86b1f54c65e2da2a5ee",
+      "target_sha256": "b611a769f252ef501cbf17a144b7c86f374ad90f70a9382395b98a28ceafe779",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/tsunami_town/figs/setup.webp",
+      "target": "examples/tsunami_town/en/figs/setup.webp",
+      "source_sha256": "e253a334a72048ff9a7aaa76ef22b447b5a12ad0ad81c6673fddf57bdd7969a6",
+      "target_sha256": "445a20718673d51554b7c6c3cd80095b6a9d0d3ecc6bea6c0283e8236b48c8a7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/tsunami_town/figs/supp_damage.webp",
+      "target": "examples/tsunami_town/en/figs/supp_damage.webp",
+      "source_sha256": "7a55b3e5c52b088db9eaab8dca87c33eab721f87c218be6c4335188c4eff6868",
+      "target_sha256": "c28d4b0d895fa39352c8ec8f52701f29afc4fd16ca973bb34e9e835fe6dbb82b",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "examples/tsunami_town/figs/supp_ledger.svg",
+      "target": "examples/tsunami_town/en/figs/supp_ledger.svg",
+      "source_sha256": "410559677f230e3e408053cc2be73d1a394177ecbcd71929d0574b8dc1d90040",
+      "target_sha256": "31aeb5c636538c541773939dfe2f7b4b478884e74cbdf274913e6c495e8481b9",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -12225,6 +12333,33 @@
       "reviewed_on": "2026-12-17"
     },
     {
+      "source": "test/tidebasin/README.md",
+      "target": "test/tidebasin/en/README.md",
+      "source_sha256": "211fc0f7200c84753f56ea103daebedb077352787913ab30523297f6dda64af4",
+      "target_sha256": "09f7c51d5a311d34a5bc21acbeae987ffb0a051c5aeff94fefc5c61b9a19f6cf",
+      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "test/tidebasin/figs/result.svg",
+      "target": "test/tidebasin/en/figs/result.svg",
+      "source_sha256": "e5239cbd10cf1a78d07316f0d31fe37af09da9144865d6a3d58a4e1de23c5de2",
+      "target_sha256": "9793ea0ef7673d768b09714cf9e134cd749142fb96f2ad7d1be185eb9a6d74c7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "test/tidebasin/figs/setup.svg",
+      "target": "test/tidebasin/en/figs/setup.svg",
+      "source_sha256": "67dea1ae3eea20b3c60c45ee2d19fe6897f5209ff6f6d161db1cb17fca6f2371",
+      "target_sha256": "150d28f669b882b03e92b17d3079eb834d4c7a21301349514f2abb8be3baf50c",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
       "source": "test/timecenter/README.md",
       "target": "test/timecenter/en/README.md",
       "source_sha256": "0716d6005a9cd951451561f917c689d913687ae364a185b3ab3191c416a3b35c",
@@ -13879,141 +14014,6 @@
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
-    },
-    {
-      "source": "examples/timberyard/figs/laws.svg",
-      "target": "examples/timberyard/en/figs/laws.svg",
-      "source_sha256": "da259d80656cc9ccd78daf70cfbe4b6847fc2dda33e07fda3c7bc0c129d8d22e",
-      "target_sha256": "ecb48bf0fb9f95950c367949d223edf70c4d8e77fa151dfb45f1deeffaae80f4",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/timberyard/figs/maps.webp",
-      "target": "examples/timberyard/en/figs/maps.webp",
-      "source_sha256": "62ee32053ffdd02358c03f821535f0ebacd3be16026fb3f9d29a9a857c345882",
-      "target_sha256": "1a058281581cccbc4612d1fe6682c52841261f0913dda9f32dd80beb9d45ad4e",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/timberyard/figs/mechanism.webp",
-      "target": "examples/timberyard/en/figs/mechanism.webp",
-      "source_sha256": "b46aa682573db2d73456b79b691bc0d8db9eb79f0ea35bc4f0b6df26835b7272",
-      "target_sha256": "8d4c3cef09dbfe82c577455efe3a511bed9f8e105e1141cf94c6ecaaec17946c",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/timberyard/figs/series.svg",
-      "target": "examples/timberyard/en/figs/series.svg",
-      "source_sha256": "bd09977a46855f18444b4f0af8e35b423d90c3aa571cc329a29bc80c72bbb03f",
-      "target_sha256": "192547fc805a275ba533b0d19150c92070a1685c7e6d9f26adf5d5fbdd96fb2d",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/timberyard/figs/setup.webp",
-      "target": "examples/timberyard/en/figs/setup.webp",
-      "source_sha256": "f6626a6870463ecdf5d448bd50c3f291e024bb57dc5c5c0e39f6e41c9b236594",
-      "target_sha256": "1c7baad22c0fd32ec4cfcfdee6d7d60041ab76d96bb92a27ce0df8b4a97ce250",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/timberyard/figs/supp.webp",
-      "target": "examples/timberyard/en/figs/supp.webp",
-      "source_sha256": "ba3ceb08b5155637d41725db6eed1f7b75ab6e5ea5d39582237fb81a5961389f",
-      "target_sha256": "8969b6bd2c58709a147eaa8e8e3d7c460a9559c64208a5903a53f13d74efda6c",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/tsunami_town/figs/maps.webp",
-      "target": "examples/tsunami_town/en/figs/maps.webp",
-      "source_sha256": "7b839e710f84c53c3dbd26950d2f01a6dfc24b34a0accc036b6e4ab6b3ec06cb",
-      "target_sha256": "b4bd0d3a53ebebe6e5d87446d43c439dc5b005a73eacca3d1c34ffec25a83f72",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/tsunami_town/figs/mechanism.svg",
-      "target": "examples/tsunami_town/en/figs/mechanism.svg",
-      "source_sha256": "cc293678d2b24c373c8a12419ce8144868501ac4827954823058dc0cd0aba9e4",
-      "target_sha256": "b3c7a77bb199c26788122cce7579bbdc09158a2282793483bab2ccf7566d611d",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/tsunami_town/figs/series.svg",
-      "target": "examples/tsunami_town/en/figs/series.svg",
-      "source_sha256": "33b2ec0008de1e8f779f2a718543e41ca748848aa50fa86b1f54c65e2da2a5ee",
-      "target_sha256": "b611a769f252ef501cbf17a144b7c86f374ad90f70a9382395b98a28ceafe779",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/tsunami_town/figs/setup.webp",
-      "target": "examples/tsunami_town/en/figs/setup.webp",
-      "source_sha256": "e253a334a72048ff9a7aaa76ef22b447b5a12ad0ad81c6673fddf57bdd7969a6",
-      "target_sha256": "445a20718673d51554b7c6c3cd80095b6a9d0d3ecc6bea6c0283e8236b48c8a7",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/tsunami_town/figs/supp_damage.webp",
-      "target": "examples/tsunami_town/en/figs/supp_damage.webp",
-      "source_sha256": "7a55b3e5c52b088db9eaab8dca87c33eab721f87c218be6c4335188c4eff6868",
-      "target_sha256": "c28d4b0d895fa39352c8ec8f52701f29afc4fd16ca973bb34e9e835fe6dbb82b",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "examples/tsunami_town/figs/supp_ledger.svg",
-      "target": "examples/tsunami_town/en/figs/supp_ledger.svg",
-      "source_sha256": "410559677f230e3e408053cc2be73d1a394177ecbcd71929d0574b8dc1d90040",
-      "target_sha256": "31aeb5c636538c541773939dfe2f7b4b478884e74cbdf274913e6c495e8481b9",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "test/tidebasin/README.md",
-      "target": "test/tidebasin/en/README.md",
-      "source_sha256": "211fc0f7200c84753f56ea103daebedb077352787913ab30523297f6dda64af4",
-      "target_sha256": "09f7c51d5a311d34a5bc21acbeae987ffb0a051c5aeff94fefc5c61b9a19f6cf",
-      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "test/tidebasin/figs/result.svg",
-      "target": "test/tidebasin/en/figs/result.svg",
-      "source_sha256": "e5239cbd10cf1a78d07316f0d31fe37af09da9144865d6a3d58a4e1de23c5de2",
-      "target_sha256": "9793ea0ef7673d768b09714cf9e134cd749142fb96f2ad7d1be185eb9a6d74c7",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
-    },
-    {
-      "source": "test/tidebasin/figs/setup.svg",
-      "target": "test/tidebasin/en/figs/setup.svg",
-      "source_sha256": "67dea1ae3eea20b3c60c45ee2d19fe6897f5209ff6f6d161db1cb17fca6f2371",
-      "target_sha256": "150d28f669b882b03e92b17d3079eb834d4c7a21301349514f2abb8be3baf50c",
-      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2027-01-01"
     }
   ]
 }

@@ -74,7 +74,7 @@ only (see "What this model cannot represent" below).
 
 ## Mechanisms needed to reproduce it
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.svg)
 
 A schematic of real frozen ground and snowmelt floods (not a model result; the scale is exaggerated). (a) On unfrozen
 ground, meltwater soaks in and reaches the river slowly through the soil. (b) On frozen ground, meltwater flows over the
@@ -94,7 +94,7 @@ the spring melt.
 
 ## Geometry and setup
 
-![Setup](figs/setup.png)
+![Setup](figs/setup.webp)
 
 The setup, drawn only from the inputs written by gen_case.py and the snowfall in param_*.txt (not a model result). (a) The
 model catchment. The valley descends to the north (valley-floor slope 0.05), and the slopes on both sides run 500 m from the
@@ -153,7 +153,7 @@ no water).
 
 ### Stage A: the same snow and spring temperatures, changing only how the ground is frozen
 
-![Stage A results](figs/spring.png)
+![Stage A results](figs/spring.svg)
 
 (a) Outflow at the outlet and basin snowmelt (grey, as discharge). On frozen ground with snow insulation (purple), the
 outflow follows the snowmelt exactly. On unfrozen ground (green), the outflow is lower, delayed and lasts longer. (b) The
@@ -164,7 +164,7 @@ On unfrozen ground the melt is stored in the soil (up to 82 mm more); on frozen 
 | Run | Reduction factor at melt onset | Peak outflow (m³/s) | Day of peak | Outflow during melt / melt | Max soil-water gain (mm) | Lag of outflow (d) |
 |---|---:|---:|---:|---:|---:|---:|
 | `spring_unfrozen` | 1.00 | 0.318 | 25.9 | 62 % | 82 | 4.2 |
-| `spring_frozen` | 0.00 | 0.376 | 19.0 | 64 % | 77 | 2.7 |
+| `spring_frozen` | 0.00 | 0.375 | 19.0 | 64 % | 77 | 2.7 |
 | `spring_frozen_snow` | 0.00 | 0.595 | 25.7 | 99 % | 0 | 0.4 |
 | `spring_frozen_dry` | 0.05 | 0.431 | 25.7 | 67 % | 69 | 3.9 |
 
@@ -186,7 +186,7 @@ the water drained from the initial soil water (4–7 mm). What differs is when i
 
 ### Stage B: the same snowfall, changing only when the snow falls
 
-![Stage B results](figs/winter.png)
+![Stage B results](figs/winter.svg)
 
 (a) Infiltration reduction factor (solid) and snow water equivalent (dotted) through the winter. If the snow comes before
 the cold (blue), the reduction factor stops at 0.85 and falls only to 0.81 through the winter. If the snow comes after the
