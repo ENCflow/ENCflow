@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/overview.md",
       "target": "docs/en/users_guide/overview.md",
-      "source_sha256": "efac2b47567f6e8dc111ee6d8cc85c8d0482d04e588edd73b61fbf073499336a",
-      "target_sha256": "891455e33c8696c259ecb4b556c012d3b9588ec10e13c626b6460a404ab7a78c",
-      "reviewer": "Claude (Claude Code session; wrote both versions; a separate Claude agent compared every section of both languages twice, and each point it raised was checked and corrected)",
+      "source_sha256": "06fd42f59c14ab576445b419226dae0e7e3b87317a553fe7ab994fc2de017427",
+      "target_sha256": "0e7589375e866c94bd30033a97f91cb5f2d495c56d8c3ae1d6a2e8c764f479ff",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
