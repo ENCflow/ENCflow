@@ -644,20 +644,20 @@
     {
       "source": "docs/users_guide/runoff.md",
       "target": "docs/en/users_guide/runoff.md",
-      "source_sha256": "40469e858faca2fa2080c4080e86e174fdeb8fd11e872d9b6a2a21c16d582463",
-      "target_sha256": "2e8235e01de2cc8ebeddfb2e03873e9c88ec808386079822e144968304890887",
+      "source_sha256": "0fbfb1fd4713459be9fee54484940e7d676edd392f6ba77edb58434f11966c04",
+      "target_sha256": "9ce5537db811d78947d8175b9016fcb7a2caa9e4c7769977170e30efe483ac2b",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/runoff_guide.md",
       "target": "docs/en/users_guide/runoff_guide.md",
-      "source_sha256": "383ac6f79c00a63c74be2077af40d58b18613f2cfa1289c3533598e5464229d1",
-      "target_sha256": "908f12a1570ad4d3685f0ab0b5cd79e03023e84ca66b828b19d5da2b065501e4",
+      "source_sha256": "972287785c248531f2075adc533650180eae90a818631808735a27513749559e",
+      "target_sha256": "676e85bf251764251bcaee577cde9eccf426a524c69164e2bd269f93c441d4c5",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -770,11 +770,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "f84acd914a72d7a52a3221d5bf10ba030d7122eb20d99b99da525b92e4f6778b",
-      "target_sha256": "e66d074c2f90e86132696e7d7b1b2b529bf2f4406ecbc4a0278fe0b3e5818d5a",
-      "reviewer": "Claude (Claude Code session; compared the changed passages in both languages: numbers, table cells and links)",
+      "source_sha256": "c375b092909c5bd79f6a25febf424cf01dbb90c0cf2d86d7b5bc19057ac26eaf",
+      "target_sha256": "f207347d058d8c872b12e263a2f51d93422522f289084832d2800d061a37ebf6",
+      "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -5927,11 +5927,11 @@
     {
       "source": "examples/runoff_contrast/README.md",
       "target": "examples/runoff_contrast/en/README.md",
-      "source_sha256": "ed41941754b7075080f6704fa75a4ce9314f38657a8d34a387036692cd971df6",
-      "target_sha256": "05adf0f214c7c594ae9613192e2db67ed7e88b7b433024e38cf7e3455b0e1ebc",
+      "source_sha256": "79e1dd7227214a3dd2db3366d159cbd536e2a547c0ef121656a7cc2b34db0ac7",
+      "target_sha256": "86e1f2ca6ea59c9abb84bf042faa3e2a34f6b842d1f1f8663c08bc041cc3f2d0",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/runoff_contrast/figs/hydrographs.svg",

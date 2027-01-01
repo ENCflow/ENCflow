@@ -19,7 +19,7 @@
   dir_data = 'data'
   dir_result = 'result_forest'
   f_govequation = 0         ! 地表の流れは力学波
-  f_out_hg = 1              ! 土の中の水 Hg の分布も出力する(土が満ちた所を調べる)
+  f_out_hg = 1              ! 土の中の水 Hg の分布も出力する(飽和域を調べる)
   f_output_mode = 2         ! 分布は bil
   dd = 0.0001               ! 限界水深 (m)。斜面の薄い流れを止めない
   dv = 0.0001               ! 摩擦項の水深の下限 (m)
@@ -61,7 +61,7 @@
 
 &list_gwflow
   f_gwvertical = 2          ! 雨が土へしみ込む
-  f_gwlateral = 1           ! しみ込んだ水が、土の中を斜面の下へ流れる
+  f_gwlateral = 1           ! しみ込んだ水が、土の中を斜面に沿って下る(側方流)
   f_gwlayer2 = 0            ! 土の下の岩は、水を通さない
 /
 
@@ -71,15 +71,15 @@
 /
 
 &list_gwflow_lateral
-  gw_ksh_mmh = 36000.0      ! 側方飽和透水係数 (mm/h)。根の穴などの速い道の働きを含めた実効値(source_area と同じ)
+  gw_ksh_mmh = 36000.0      ! 側方飽和透水係数 (mm/h)。根の穴などの水みちの働きを含めた実効値(source_area と同じ)
 /
 
-! 土の下の、水を通す岩。f_gwlayer2 = 1 のケース(aquifer)だけが読む
+! 土の下の、水を通す岩(風化基岩層)。f_gwlayer2 = 1 のケース(aquifer)だけが読む
 &list_gwflow_layer2
-  gw2_depth = 5.0           ! 岩の層の厚さ (m)
+  gw2_depth = 5.0           ! 風化基岩層の厚さ (m)
   gw2_sy = 0.02             ! 有効間隙率(ためられる水は 5 m × 0.02 = 100 mm)
-  gw2_infil_mmh = 200.0     ! 土から岩へしみ込める強さの上限 (mm/h)
-  gw2_ksh_mmh = 100.0       ! 岩の側方飽和透水係数 (mm/h)
+  gw2_infil_mmh = 200.0     ! 土から風化基岩層へしみ込める強さの上限 (mm/h)
+  gw2_ksh_mmh = 100.0       ! 風化基岩層の側方飽和透水係数 (mm/h)
   gw2_sat0 = 0.0            ! 始めは空
 /
 

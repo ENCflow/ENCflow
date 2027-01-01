@@ -61,8 +61,8 @@ in Part I of the user's guide.
 
 <a id="uc-runoff"></a>**Rainfall-runoff (flood runoff analysis)**
 - Choose which of these represents the runoff in the table of the [Rainfall-runoff chapter](runoff.md#choosing-a-combination):
-  the surface only, subtracting infiltration, lateral flow in the soil (f_gwlateral = 1), a rock layer, vertical
-  infiltration (fn_vz) or the storage function method (fn_sfm). How runoff works is in the [primer](runoff_guide.md).
+  the surface only, subtracting infiltration, lateral flow (f_gwlateral = 1), a weathered bedrock layer (f_gwlayer2 = 1),
+  VZ (fn_vz) or the storage function method (fn_sfm). How runoff works is in the [primer](runoff_guide.md).
 - A matching discharge does not settle which combination is right. When you go on to sediment or water quality, check the
   paths of the water as well ([section 7 of the primer](runoff_guide.md#physical)).
 
