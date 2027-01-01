@@ -28,7 +28,7 @@ T = {'ja': {
          'no mapping; one budget covers\nall processes', 'error from the order within a step;\neach process is kept simple'),
         ('solve simultaneously', 'The equations of all processes form\none large system', 'ParFlow (surface and subsurface)',
          'no error from the order', 'costly; limits the processes that\ncan be included')],
-    'ex': 'example', 'plus': 'strength', 'minus': 'cost', 'axis': ('processes interact loosely', 'processes interact tightly'),
+    'ex': 'example', 'plus': 'strength', 'minus': 'cost', 'axis': ('influences pass rarely', 'influences pass continually'),
     'proc': ['rain', 'flow', 'sediment', 'groundw.'], 'file': 'file', 'order': 'dashed: order of computation', 'hub': 'interface', 'state': 'depth\nground\nsediment', 'sys': 'one system\nof equations'}}
 
 

@@ -151,9 +151,9 @@ The source is in `src/`, and the names of the files tell their roles.
 | `user_geoinfo.f90`, `user_initial.f90` | Where users write the terrain and the initial conditions as formulas ([section 9](#extend)) |
 
 Almost all arrows point downwards. The processes use the shared state, but the shared state does not know the processes.
-You can add a process without changing the code on the side of the state. There are two exceptions that point upwards:
-`m_output`, which writes distributions, and `m_record`, which records time series, read the channel area fraction (the
-share of a cell that the channel takes up) and the discharge on the edges from the flow module.
+You can add a process without changing any computation on the side of the state. There are two exceptions that point
+upwards: `m_output`, which writes distributions, and `m_record`, which records time series, read the channel area
+fraction (the share of a cell that the channel takes up) and the discharge on the edges from the flow module.
 
 **A process does not call the one-step computation of another process.** Even when snow melts and a river rises, the
 snow module only adds to the water depth; it does not call the flow module. Only the driver decides the order of the

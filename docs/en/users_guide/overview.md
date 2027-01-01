@@ -179,7 +179,8 @@ called a **process**. Phenomena that arise because several processes influence e
 phenomena**. Natural disasters are full of them. A review that examined the relations among 21 kinds of natural hazards
 lists 90 combinations in which one hazard triggers another or makes it more likely[^gill14].
 
-The ways of coupling the computations of the processes fall into four groups, by how tightly the processes interact.
+The ways of coupling the computations of the processes fall into four groups, by how often influences pass between the
+processes.
 
 ![Schematics of the four ways of coupling, with examples, strengths and costs](../../figs/overview_coupling_en.svg)
 
@@ -554,11 +555,11 @@ and coefficients, and how to write the settings, are on the pages under "More".
 | Lateral groundwater flow | Nonlinear Boussinesq equation (diffusion, one equation) | Edges in eight directions | Explicit. Only the sewer layer is automatically divided into finer steps |
 | Waves on the coast | Phase-averaged balance of wave energy for each direction (wave action when there is a current) | Upwind; implicit in direction | A steady solution at intervals, or advanced at every time step |
 | Sediment of rivers and coasts | Transport formulas, advection of suspended load, balance of the ground elevation (Exner equation) | Edges in eight directions | Suspended load is transported within the flow; the ground elevation is updated after it |
-| Debris flow | One-layer mixture of water and sediment (the shallow water equations plus equations for concentration and resistance) | As the flow | Transported within the flow; the exchange with the valley bed follows it |
+| Debris flow | One-layer mixture of water and sediment (the shallow water equations plus equations for concentration and resistance) | Same as the flow | Transported within the flow; the exchange with the valley bed follows it |
 | Solutes | Advection-dispersion equation, with decay, settling and sorption | Uses the discharge on the edges, rearranged onto the edges along the flow | Transported within the flow |
 | Salt | Two layers of fresh and salt water (sharp interface) | Follows the thickness of the salt-water layer | The surface part is transported within the flow; creeping along the bed and the subsurface part are solved after the groundwater |
 | Glaciers, lava | Shallow-ice approximation of ice, lubrication approximation of a Bingham fluid | Edges in eight directions | Explicit, automatically divided into finer steps |
-| Driftwood, debris | Advection of a volume per unit area, with conditions for starting and stopping | As the solutes | Transported within the flow |
+| Driftwood, debris | Advection of a volume per unit area, with conditions for starting and stopping | Same as the solutes | Transported within the flow |
 
 An "edge" is the line that joins the centres of neighbouring cells. All processes use the same grid and edges, so no
 interpolation is needed between them even though their equations differ. "Rearranged" in the table refers to a device
@@ -829,7 +830,7 @@ After that, look things up by what you want to know.
 | State | The set of quantities that change during the computation (depth, ground elevation and so on) | Forcing is rain or a tide level given from outside. Parameters are values decided beforehand, such as the roughness coefficient |
 | Cell, grid | A cell is one square, the grid is all of them | The line that joins the centres of neighbouring cells is called an edge. The discharge of water is computed for each edge |
 | Time step | The length of time advanced in each repetition | An update interval is the interval at which a slow process is computed again. It is longer than the time step |
-| Coupling | Linking the computations of processes | The way of coupling is distinguished by the four methods, from passing results to solving at once |
+| Coupling | Linking the computations of processes | The way of coupling is distinguished by the four methods, from passing results to solving simultaneously |
 | Model, program | A model expresses a phenomenon by equations. A program solves them on a computer | The term numerical model often means both together |
 | Verification, validation | Are the equations solved correctly? Do the equations fit reality? | In everyday English the two words are often used interchangeably |
 

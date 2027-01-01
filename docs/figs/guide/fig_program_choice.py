@@ -21,7 +21,7 @@ T = {'ja': {
     'opt': [('m_swflow_enc_calc', 'ENC grid'), ('m_swflow_stg_calc', 'STG grid')], 'rule': 'the order and types of the arguments\nare the same (abstract interface)',
     'flags': [('lat_enabled', 'lateral flow', 1), ('l2_enabled', 'weathered bedrock layer', 0), ('c_enabled', 'conduit layer (sewers)', 1), ('pump_enabled', 'wells', 0), ('frost_enabled', 'frozen ground', 0)],
     'on': 'on', 'off': 'off', 'frule': 'A part that is off has no arrays and no cost;\nthe other parts are not affected',
-    'par': ('m_swflow_enc', 'open procedures, variables\n(edge discharges etc.)'), 'sub3': [('_adv', 'advection'), ('_diff', 'diffusion'), ('_bc', 'boundaries'), ('_channel', 'channels'), ('_nh', 'non-hydrostatic'), ('_scalar', 'transport'), ('_restart', 'save, restart')],
+    'par': ('m_swflow_enc', 'public procedures,\nedge discharges etc.'), 'sub3': [('_adv', 'advection'), ('_diff', 'diffusion'), ('_bc', 'boundaries'), ('_channel', 'channels'), ('_nh', 'non-hydrostatic'), ('_scalar', 'transport'), ('_restart', 'save, restart')],
     'see': 'use the variables of the parent', 'out': 'other modules', 'crule': 'Others see only the parent, and need no\nrecompilation when the inside changes'}}
 
 
