@@ -1037,10 +1037,10 @@ in Part I of the user's guide.
   feed fluv_bcfeed = 1, mud by the inflow concentration of f_suspend with f_bedfines. fluv_slope = 1 and f_repose = 1 are
   required, morfac 100-200. How it works: [primer](coastal_sediment.md#delta).
 - To see the effect of banks hardened by vegetation, repeat floods and low flows with colonization f_fixation = 1 (in the
-  example, the flow gathers in one distributary). The form changes from realization to realization through the bifurcation
-  instability, so discuss statistics of several realizations. Resolve distributaries with cells at most 1/5 of their width. Plume
-  buoyancy and compaction are out of scope. The delta example shows how to add waves and tides and how to choose for each delta
-  type.
+  example, the channels become narrower and deeper and the flow switches later). The form differs between realizations
+  (unstable bifurcation), so discuss statistics of several. Resolve distributaries with cells at most 1/5 of their width.
+  Plume buoyancy and compaction are out of scope. The delta example shows how to add waves and tides and how to choose for
+  each delta type.
 
 <a id="uc-meander"></a>**Meander development (outer-bank retreat and inner bar growth, bar emergence, neck cutoffs, floodplain formation)**
 - f_fluvial = 1, fluv_slope = 1, f_secflow = 1 (equilibrium secondary flow; in sharp bends, sec_sat = 1 corrects for its
