@@ -48,7 +48,7 @@ example does not reproduce any particular tsunami.
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.svg)
 
 (a) The tsunami overtops the seawall; deeply flooded houses near the shore break into debris,
 which is carried inland and returns to sea with the backwash. (b) In this model, house
@@ -68,7 +68,7 @@ of the destruction rate; the dashed line is a schematic of the shape of a fragil
 
 ## Geometry and settings
 
-![Settings](figs/setup.png)
+![Settings](figs/setup.webp)
 
 Left: terrain and seawall (black; the dashed part in the middle is the opening). Centre:
 destructible house stock (wooden share included) and the three zones used for the totals.
@@ -115,28 +115,28 @@ cd examples/tsunami_town
 make                    # links and inputs (make_terrain.py)
 make run                # run the 4 cases in turn (about 20 seconds per case on 4 threads)
 make supp               # the 3 supplement cases (optional)
-python3 plot_results.py # figs/*.png and the table (with the argument en, the English version goes to en/figs/)
+python3 plot_results.py # figures in figs/ and the table (with the argument en, the English version goes to en/figs/)
 ```
 
 ## Results
 
-![Maximum depth, houses destroyed and deposited debris](figs/maps.png)
+![Maximum depth, houses destroyed and deposited debris](figs/maps.webp)
 
 Top: maximum inundation depth; middle: houses destroyed at 60 minutes (the fraction turned into
 debris); bottom: debris deposited at 60 minutes (column amount). Black = seawall, dashed = open
 opening.
 
-![Progress of destruction and fate of the debris](figs/series.png)
+![Progress of destruction and fate of the debris](figs/series.svg)
 
 Left: share of houses destroyed over time (blue band = the 10 minutes of peak inflow, grey band =
 backwash). Right: where the debris is at 60 minutes (1000 m³).
 
 | Case | Max inundation depth in the town (max / mean) | Area flooded ≥ 2 m | Houses destroyed (all / seaward / middle / inland) | Deposited in the town | Deposited on the beach and sea | Carried offshore |
 |---|---:|---:|---:|---:|---:|---:|
-| Tsunami +4 m, seawall +2 m | 4.74 / 3.09 m | 82 % | 87 / 100 / 100 / 60 % | 84,221 m³ | 4,009 m³ | 12,661 m³ |
-| Tsunami +3 m, seawall +2 m | 2.83 / 1.59 m | 38 % | 50 / 94 / 47 / 8 % | 28,399 m³ | 3,876 m³ | 24,036 m³ |
-| Seawall +3 m, opening open | 3.83 / 2.32 m | 78 % | 83 / 100 / 100 / 49 % | 41,140 m³ | 2,191 m³ | 47,764 m³ |
-| Seawall +3 m, opening closed | 3.02 / 1.77 m | 49 % | 74 / 100 / 99 / 21 % (66 / 100 / 80 / 16 % at 35 min) | 86,714 m³ | 57 m³ | 0 |
+| Tsunami +4 m, seawall +2 m | 4.74 / 3.09 m | 82 % | 87 / 100 / 100 / 60 % | 84,229 m³ | 4,014 m³ | 12,653 m³ |
+| Tsunami +3 m, seawall +2 m | 2.83 / 1.59 m | 38 % | 50 / 94 / 47 / 8 % | 28,386 m³ | 3,872 m³ | 24,053 m³ |
+| Seawall +3 m, opening open | 3.83 / 2.32 m | 78 % | 83 / 100 / 100 / 49 % | 41,123 m³ | 2,189 m³ | 47,806 m³ |
+| Seawall +3 m, opening closed | 3.02 / 1.77 m | 49 % | 74 / 100 / 99 / 21 % (66 / 100 / 80 / 16 % at 35 min) | 86,718 m³ | 57 m³ | 0 |
 
 Seaward = x 270-500 m, middle = 500-800 m, inland = 800-1,200 m (including the part of the
 high ground that is not flooded). "Houses destroyed" is the fraction of the house stock turned
@@ -248,22 +248,22 @@ change how house destruction is decided.
 | Load hV² criterion | param_load.txt | `f_bdcrit = 2`, destruction starts at hV² = 1.0 m³/s² and is fastest at 4.0 m³/s² |
 | Load criterion + driftwood | param_load_dw.txt | as above, plus 60,000 m³ of timber (1.0 m³/m²) on the beach whose weight is added to the load once it floats (`fn_driftwood`) |
 
-![Supplement: houses destroyed](figs/supp_damage.png)
+![Supplement: houses destroyed](figs/supp_damage.webp)
 
 Houses destroyed at 60 minutes (the fraction turned into debris) in the 4 cases. The panel titles
 give the amount and share of the house stock destroyed. Black = seawall, dashed = opening.
 
-![Supplement: remaining houses and floating debris](figs/supp_ledger.png)
+![Supplement: remaining houses and floating debris](figs/supp_ledger.svg)
 
 From the ledger (bldgdebris.csv), left: remaining house stock; right: floating debris over time
 (1000 m³). The two load-criterion cases nearly coincide.
 
 | Case | Houses destroyed (all / seaward / middle / inland) | Max inundation depth in the town (max / mean) | Debris carried offshore |
 |---|---:|---:|---:|
-| Main (depth criterion) | 87 / 100 / 100 / 60 % | 4.74 / 3.09 m | 12,661 m³ |
-| Porosity not raised by destruction | 88 / 100 / 100 / 64 % | 5.35 / 3.65 m | 29,219 m³ |
-| Load hV² criterion | 68 / 95 / 86 / 21 % | 4.69 / 3.03 m | 7,918 m³ |
-| Load criterion + driftwood | 68 / 96 / 86 / 21 % | 4.69 / 3.03 m | 7,933 m³ |
+| Main (depth criterion) | 87 / 100 / 100 / 60 % | 4.74 / 3.09 m | 12,653 m³ |
+| Porosity not raised by destruction | 88 / 100 / 100 / 64 % | 5.35 / 3.65 m | 29,261 m³ |
+| Load hV² criterion | 68 / 95 / 86 / 21 % | 4.69 / 3.03 m | 7,939 m³ |
+| Load criterion + driftwood | 68 / 96 / 86 / 21 % | 4.69 / 3.03 m | 7,959 m³ |
 
 - **Porosity feedback**: when the sites of destroyed houses let the flow through, the water
   spreads over a larger area and the level falls (maximum inundation depth 5.35 → 4.74 m, mean

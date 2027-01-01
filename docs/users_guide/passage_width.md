@@ -652,8 +652,8 @@ Q–B へ移します(図 5(b))。$`c = 1`$ のエッジの流速と流量は 0 
 | [tsunami_harbor](../../examples/tsunami_harbor/README.md) | 港の 9 点の最大の水位の平均 | 7.9 → 7.3 cm | 広がる(計測 9.0 cm) |
 | [levee_breach](../../examples/levee_breach/README.md) | 本編の破堤口(幅 15 セル)の最大流量と堤内地へ入る水、補足の幅 5 セル・1 セルの破堤口の流量 | 630 → 606 m³/s、479 → 465 万 m³、138 → 127 m³/s、34 → 26 m³/s | 比べる相手なし |
 | [sediment_bypass](../../examples/sediment_bypass/README.md) | 大出水のときに幅 1 セルのトンネルへ入る流量、5 年後の池の堆積と容量 | 約 275 → 約 260 m³/s、27 → 31 万 m³、90 → 89 % | 比べる相手なし |
-| [timberyard](../../examples/timberyard/README.md) | 陸閘が開いた防潮壁の、市街地にある材木の最大 | 34,244 → 32,137 m³ | 比べる相手なし |
-| [tsunami_town](../../examples/tsunami_town/README.md) | 開口部のある防潮堤の、市街地に積もる瓦礫 | 41,140 → 40,031 m³ | 比べる相手なし |
+| [timberyard](../../examples/timberyard/README.md) | 陸閘が開いた防潮壁の、市街地にある材木の最大 | 34,436 → 32,193 m³ | 比べる相手なし |
+| [tsunami_town](../../examples/tsunami_town/README.md) | 開口部のある防潮堤の、市街地に積もる瓦礫 | 41,123 → 40,039 m³ | 比べる相手なし |
 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) の地形 | 幅 2 セルのゲートを全開にして 200 m³/s を流すときの、ダムの直上流の水位(水だけの定常の試算) | 102.00 → 102.20 m | 比べる相手なし |
 
 - **定常の口と直角の合流**では、4 は細かい格子や別の解法の解に近づきます。口の流量や合流の堰上げが目的なら 4 を

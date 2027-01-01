@@ -411,8 +411,8 @@ whether it was meant as $`C_a`$ or as $`C_M`$ (the typical $`C_M`$ of a circular
 about 2; if the value was meant as $`C_M`$, the pressure force is counted twice). It matters
 only where the flow accelerates strongly. In the tsunami run-up example
 [examples/tsunami_town](../../../examples/tsunami_town/en/README.md) (tsunami +4 m, seawall +2 m),
-`cm` = 1 changes the maximum and mean inundation depths in the town from 4.74 and 3.09 m to 4.26
-and 2.77 m, and the debris carried offshore from 12,661 m³ to 3,889 m³. The difference from the
+`cm` = 1 changes the maximum and mean inundation depths in the town from 4.74 and 3.09 m to 4.25
+and 2.77 m, and the debris carried offshore from 12,653 m³ to 3,913 m³. The difference from the
 measurements in the flood flume computation ([examples/toce_urban](../../../examples/toce_urban/en/README.md),
 35 cm grid) hardly changes (aligned 1.03 → 1.02 cm, staggered 1.58 → 1.56 cm). The default stays
 2.0 until validation data of building clusters in strongly accelerating flows decide it
@@ -856,7 +856,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2027-01-01 | the intermediate stages of the adaptive Runge-Kutta scheme no longer move the level of sea cells and prescribed-level cells (§6.1) | Runs with sea cells (`fn_sw`) or prescribed-level cells (`&list_bound_stage`). Before, the velocity along the shore could become uneven from row to row in the column next to these cells (0.05-0.10 m/s in a small basin whose level moved up and down by 1 m). Where no such unevenness arises the change is small (within a relative 1e-5 in the mean depth of the test cases) | §282 |
+| 2027-01-01 | the intermediate stages of the adaptive Runge-Kutta scheme no longer move the level of sea cells and prescribed-level cells (§6.1) | Runs with sea cells (`fn_sw`) or prescribed-level cells (`&list_bound_stage`). Before, the velocity along the shore could become uneven from row to row in the column next to these cells (0.05-0.10 m/s in a small basin whose level moved up and down by 1 m). If something is carried in that column, where it goes changes too (in the case of the example timberyard with the timber placed right next to the sea cells, the timber entering the town decreased by 9 %). Where no such unevenness arises the change is small (within a relative 1e-5 in the mean depth of the test cases) | §282 |
 | 2026-11-29 | the default of `kk` of the building drag from 0.5 to 1 (no correction) (§5.2) | the default building drag of runs with `fn_gv` and `fn_bb` doubles in both ENC and STG. Earlier STG results are reproduced with `kk = 0.5` | §148.1 |
 | 2026-11-28 | the edge flux is multiplied by the passage ratio $`\phi_k`$ (the harmonic mean of the porosities on the two sides) (§3; 1 before) | ENC runs with `fn_gv`. A porous cell passed the same amount of water at the same velocity as ground without buildings | §148 |
 | 2026-11-12 | the depth is removed from the coefficient of the building drag term (correction of a dimensional error) (§5.2) | ENC runs with `fn_gv` and `fn_bb`. Before, the drag was multiplied by the depth in metres, so it was weaker below 1 m depth and stronger above (in uniform flow with slope 0.002, porosity 0.7 and building size 10 m, the depth for q = 3 m²/s was 5.01 m; now 2.48 m). In deep, fast flows the velocity and the fluid force came out small (in a trial run of tsunami_town with a building size of 10 m added, the mean of the maximum hV² of building cells was 2.14 m³/s²; now 3.80 m³/s²) | §107 |

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """timberyard の図と数表(事前に make run で 4 ケース、make supp で補足の 2 ケースを計算しておく)。
 
-  figs/mechanism.png 高潮で貯木場の材木が流れ出して市街地へ入る仕組みと、3 つの対策の模式図
-  figs/setup.png     地形と貯木場・防潮壁・開口部、高潮の波形と材木が流れ出し始める水位
-  figs/laws.png      材木が流れ出す・止まる・運ばれる則(入力と設定ファイルの値だけ。計算結果を使わない)
-  figs/maps.png      4 ケースの材木の届いた範囲(Wd9999)と最後に残った材木(Wd9998)
-  figs/series.png    市街地にある材木の量の時間変化と、最後の材木の行き先
-  figs/supp.png      補足: 材木を止める規則による、最後に残る材木の違い
+  figs/mechanism.webp 高潮で貯木場の材木が流れ出して市街地へ入る仕組みと、3 つの対策の模式図
+  figs/setup.webp    地形と貯木場・防潮壁・開口部、高潮の波形と材木が流れ出し始める水位
+  figs/laws.svg      材木が流れ出す・止まる・運ばれる則(入力と設定ファイルの値だけ。計算結果を使わない)
+  figs/maps.webp     4 ケースの材木の届いた範囲(Wd9999)と最後に残った材木(Wd9998)
+  figs/series.svg    市街地にある材木の量の時間変化と、最後の材木の行き先
+  figs/supp.webp     補足: 材木を止める規則による、最後に残る材木の違い
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 """
 import os
@@ -28,6 +28,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=100):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 NX, NY, DX = 120, 60, 10.0
 A = DX * DX
@@ -168,8 +198,7 @@ def mechanism():
     ax = fig.add_subplot(gs[1, 2])
     _section(ax, 4.0, (2.0, 4.2), 3.5, False, T("(d) 防潮壁を高くしても、陸閘が開いていると", "(d) a raised seawall with its gate left open"), gate_jet=True)
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/mechanism.png", dpi=100)
-    plt.close(fig)
+    save(fig, "mechanism.webp")
 
 
 # ---------------------------------------------------------------- 設定
@@ -211,8 +240,7 @@ def setup():
     ax.set_title(T("高潮の波形と、材木が流れ出す水位", "Surge and the levels at which timber is released"), fontsize=10)
     ax.legend(fontsize=7.5, loc="upper left")
     ax.grid(alpha=0.3)
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=100)
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 # ---------------------------------------------------------------- 則(入力と設定値だけ。計算結果を使わない)
@@ -440,8 +468,7 @@ def laws():
     ax.set_xlim(0, 10)
     ax.set_ylim(-5.2, 4.3)
     ax.axis("off")
-    fig.savefig(f"{FIGDIR}/laws.png", dpi=100)
-    plt.close(fig)
+    save(fig, "laws.svg")
 
 
 # ---------------------------------------------------------------- 結果
@@ -462,8 +489,7 @@ def maps():
         axs[0, col].set_title(T(*lab), fontsize=10)
         axs[1, col].set_xlabel("x (m)")
     fig.colorbar(im, ax=axs, shrink=0.85, extend="max").set_label(T("材木(柱状の量 m³/m²)", "timber (column amount, m³/m²)"))
-    fig.savefig(f"{FIGDIR}/maps.png", dpi=95)
-    plt.close(fig)
+    save(fig, "maps.webp", dpi=95)
 
 
 def series():
@@ -502,8 +528,7 @@ def series():
     ax.set_xlabel(T("材木 (千 m³。計 60 千 m³)", "timber (1000 m³; 60,000 m³ in total)"))
     ax.set_title(T("最後(4 時間)の材木の行き先", "Where the timber is at the end (4 hours)"), fontsize=10)
     ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, frameon=False)
-    fig.savefig(f"{FIGDIR}/series.png", dpi=100)
-    plt.close(fig)
+    save(fig, "series.svg")
 
 
 def supp():
@@ -523,8 +548,7 @@ def supp():
         ax.set_xlabel("x (m)")
     axs[0].set_ylabel("y (m)")
     fig.colorbar(im, ax=axs, shrink=0.9).set_label(T("最後に止まっている材木 (m³/m²)", "timber stopped at the end (m³/m²)"))
-    fig.savefig(f"{FIGDIR}/supp.png", dpi=100)
-    plt.close(fig)
+    save(fig, "supp.webp")
 
 
 def table():

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """tsunami_town の図と数表(事前に make run で 4 ケース、make supp で補足の 3 ケースを計算しておく)。
 
-  figs/mechanism.png 津波で家屋が壊れ、瓦礫が運ばれる仕組みと、浸水深による被害関数の模式図
-  figs/setup.png     地形と防潮堤・開口部、家屋ストック(木造率込み)、津波の波形と防潮堤の天端
-  figs/maps.png      4 ケースの最大浸水深・家屋の破壊率・瓦礫の堆積
-  figs/series.png    家屋の破壊の進み方と、瓦礫の行き先(4 ケース)
-  figs/supp_damage.png  補足: 判定の方法・流木・空隙率への帰還による破壊率の違い
-  figs/supp_ledger.png  補足: 残る家屋と流れている瓦礫の時間変化
+  figs/mechanism.svg    津波で家屋が壊れ、瓦礫が運ばれる仕組みと、浸水深による被害関数の模式図
+  figs/setup.webp       地形と防潮堤・開口部、家屋ストック(木造率込み)、津波の波形と防潮堤の天端
+  figs/maps.webp        4 ケースの最大浸水深・家屋の破壊率・瓦礫の堆積
+  figs/series.svg       家屋の破壊の進み方と、瓦礫の行き先(4 ケース)
+  figs/supp_damage.webp 補足: 判定の方法・流木・空隙率への帰還による破壊率の違い
+  figs/supp_ledger.svg  補足: 残る家屋と流れている瓦礫の時間変化
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 """
 import glob
@@ -30,6 +30,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=100):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 NX, NY, DX = 120, 60, 10.0
 A = DX * DX
@@ -156,8 +186,7 @@ def mechanism():
     ax.legend(fontsize=8, loc="lower right")
     ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(f"{FIGDIR}/mechanism.png", dpi=100)
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 # ---------------------------------------------------------------- 設定
@@ -201,8 +230,7 @@ def setup():
     ax.set_title(T("津波の波形と防潮堤の天端", "Tsunami waveform and seawall crests"), fontsize=10)
     ax.legend(fontsize=8, loc="upper right")
     ax.grid(alpha=0.3)
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=100)
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 # ---------------------------------------------------------------- 結果
@@ -233,8 +261,7 @@ def maps():
     fig.colorbar(im0, ax=axs[0, :], shrink=0.9, pad=0.01).set_label("m")
     fig.colorbar(im1, ax=axs[1, :], shrink=0.9, pad=0.01).set_label(T("破壊率", "fraction"))
     fig.colorbar(im2, ax=axs[2, :], shrink=0.9, pad=0.01, extend="max").set_label("m³/m²")
-    fig.savefig(f"{FIGDIR}/maps.png", dpi=95)
-    plt.close(fig)
+    save(fig, "maps.webp", dpi=95)
 
 
 def fate(case):
@@ -292,8 +319,7 @@ def series():
     ax.set_xlabel(T("瓦礫 (千 m³。家屋ストックは計 117 千 m³)", "debris (1000 m³; house stock 117,000 m³ in total)"))
     ax.set_title(T("60 分の瓦礫の行き先", "Where the debris is at 60 min"), fontsize=10)
     ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
-    fig.savefig(f"{FIGDIR}/series.png", dpi=100)
-    plt.close(fig)
+    save(fig, "series.svg")
 
 
 def supp():
@@ -312,8 +338,7 @@ def supp():
     for ax in axs[:, 0]:
         ax.set_ylabel("y (m)")
     fig.colorbar(im, ax=axs, shrink=0.8).set_label(T("家屋の破壊率(60 分)", "houses destroyed (60 min)"))
-    fig.savefig(f"{FIGDIR}/supp_damage.png", dpi=100)
-    plt.close(fig)
+    save(fig, "supp_damage.webp")
     fig, axs = plt.subplots(1, 2, figsize=(13, 4), constrained_layout=True)
     for case, lab, c in SUPP:
         t, destroyed, left, flo, depo = ledger(case)
@@ -326,8 +351,7 @@ def supp():
         ax.set_xlabel(T("時刻 (分)", "time (min)"))
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8)
-    fig.savefig(f"{FIGDIR}/supp_ledger.png", dpi=100)
-    plt.close(fig)
+    save(fig, "supp_ledger.svg")
 
 
 def table():
