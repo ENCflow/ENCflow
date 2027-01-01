@@ -13,7 +13,10 @@ The page explains, in order, which part of the equations each of them
 refers to, in which phenomena each matters, and why ENCflow uses the
 dynamic wave by default. Equations do appear, but the notation is
 explained from the start and no knowledge of fluid mechanics is assumed.
-How the equations are solved on the grid is described in
+Computations divide the land into small pieces. When it is divided like a
+checkerboard, one of the squares is called a **cell**, all of them
+together the **grid**, and the length of the side of a cell the
+**cell size**. How the equations are solved on the grid is described in
 [ENC grid and time integration](encgrid.md) and
 [Advection schemes](advection.md). The paths by which rain becomes river
 water are explained in the [primer on rainfall-runoff](runoff_guide.md).

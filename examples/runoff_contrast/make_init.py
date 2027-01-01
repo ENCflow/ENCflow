@@ -42,7 +42,7 @@ CHANGE = {
                                 "  fn_gw_ksv = 'ksv_town.txt'  ! 浸透能のマップ (mm/h)。舗装は 0、残りは 200"),
     }),
     "aquifer": ("土の下の岩も水を通す山", {
-        "f_gwlayer2": ("1", "! 土の下の岩も水を通す(下の &list_gwflow_layer2)"),
+        "f_gwlayer2": ("1", "! 土の下の岩も水を通す(風化基岩層。下の &list_gwflow_layer2)"),
     }),
     "gentle": ("高さを 1/10 にした、緩い丘", {
         "fn_z": ("'z_gentle.txt'", "! 高さを 1/10 にした地形"),

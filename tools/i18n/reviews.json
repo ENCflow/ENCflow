@@ -176,11 +176,11 @@
     {
       "source": "docs/users_guide/advection_dispersion.md",
       "target": "docs/en/users_guide/advection_dispersion.md",
-      "source_sha256": "88c4959fada03b07dc21391e836b56ab8da374a80b6217264414efa67b6fdb1a",
-      "target_sha256": "3c2cb6c8f37bed4b42d142e7265832d7060399dd266d907d94b33a6648a8c2af",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "86effc7c5ffd7532d2614c1d4c211ffa918d76ee702960622498fb064f8425fb",
+      "target_sha256": "4f1dd87b599084fbc150ff3cdca42faee25a9fd8298c51524679bc6833d5d116",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the headings, table rows and footnotes of the whole page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
@@ -257,20 +257,20 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "d0b1baf3a23b93dae544677b9170ce52bcd9fce4a694056f06965364eaf8986a",
-      "target_sha256": "7ca160632d77bbebdac741aef88e26f4ad03a2b0fda767d6f07783f0a33750f7",
-      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "source_sha256": "f5e0ad82ccec687a9d171d22db17ee17a6b4632392459631e5078d80016f9389",
+      "target_sha256": "e9c5ebcd45cd7ac1a48ddd31fadbe7a284dfc3ffa4fb788f6594212f83e1a095",
+      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/coastal_waves.md",
       "target": "docs/en/users_guide/coastal_waves.md",
-      "source_sha256": "08e1d0568adb0afd2e7e6f68f1095cbb2de7b11cbd6643b545718586c9c57679",
-      "target_sha256": "57d797b65d60a2cbf9c7ac69bd347c2e8f891b5b273e97c96384933cfb6e2f70",
-      "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
+      "source_sha256": "12886bd21681c1040e2a66f9ae9a5f2050645a12f5863a892b4b6dc20de468ed",
+      "target_sha256": "7064e428d4e8b3f38bf1a77248b7df2be0e0a1c2ccc6e0470c9f2d9e878cf8e5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the headings, table rows and footnotes of the whole page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/debris_flow.md",
       "target": "docs/en/users_guide/debris_flow.md",
-      "source_sha256": "c2e1cc11fd7a356fc607dfedacb469a1105a8ed353e66593461c11f197a0e3ac",
-      "target_sha256": "57e6e85f21c6edcff88de3e92a2bc02c966a14cd791bac5b4fbeee9df44362f9",
-      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
+      "source_sha256": "8fec61856fa8d5fcac92c5b521d964171087df591bcdb72a5d19acd616d6d811",
+      "target_sha256": "f10645080657d2243d645d4dfd4031a1856d6f0e7ae353405e190b3dd984f661",
+      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
@@ -446,11 +446,11 @@
     {
       "source": "docs/users_guide/geomorph_guide.md",
       "target": "docs/en/users_guide/geomorph_guide.md",
-      "source_sha256": "153c85f430cf36c71ca1a73b3335cb97cbdb135b1fb8a23caba6188ddb59ad40",
-      "target_sha256": "770b059078045fb1d54261bed3829f4f66aa0f28e7a3eb17a7746b2f37304c0e",
+      "source_sha256": "5a6b4fa3e05aa25220aadd158cb068c26124bb2bd4690dfdea321ec731e50636",
+      "target_sha256": "0fad416bbfaee9ed29fc4095773c7630330e16fadc274a1d69bc0c94f99c9624",
       "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/landscape.md",
       "target": "docs/en/users_guide/landscape.md",
-      "source_sha256": "41990b5fcb4d8151514996e0039cae98a25ea8263289fc041a7ec8fcf6914fa3",
-      "target_sha256": "ff2e55f3b5fef6869442304a8a3a26deb06a92a35823b7ce7a3573f7ce75c311",
-      "reviewer": "Claude (Claude Code session; compared the changed passages in both languages: numbers, table cells and links)",
+      "source_sha256": "2e4af251eefbeed79180ce4044eeee91c7fe59569d3033de75c5827ecc5d9825",
+      "target_sha256": "48270ef6a602e54e16c75c27e95a2bdd78bffac1ec7d46bd1a743498fdf15d8b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the headings, table rows and footnotes of the whole page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -635,38 +635,38 @@
     {
       "source": "docs/users_guide/river_banks.md",
       "target": "docs/en/users_guide/river_banks.md",
-      "source_sha256": "a21266b6de89a67c29fd88e0078a05a15b7b69543e4f9ebbd818633d773312f1",
-      "target_sha256": "0ff126d7dcab1b1280789d99a435197e46a5c05a0d78f1ec22b1e98fab5fdce4",
+      "source_sha256": "f25588610e000fa0aab8b3f7521abf7b415f20492c0ef1c8f22d0f438220e2c0",
+      "target_sha256": "0a42742d1c612a980be744cbb3cc1c64d4df80407d4e25b53bfcf20c14e1b2e0",
       "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/river_sediment.md",
       "target": "docs/en/users_guide/river_sediment.md",
-      "source_sha256": "b8d5b4ba455620771f65a02d9faa82f493fb168783ae14e45bed0193be857bd3",
-      "target_sha256": "42d24401089653b4585ebfe4b267088808d8f38d006d82aff367f90ce6cfe6a3",
+      "source_sha256": "c4cfb3d9b8bf3fbc5c1fe9d3d2d8ebbf63848fdcd2ba6041152fd3b4d178cdb2",
+      "target_sha256": "65972bb6d0562fb18cbd4a14e382ac2dd458bdf4fb26ae1a0f2226a7b819dfa6",
       "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/runoff.md",
       "target": "docs/en/users_guide/runoff.md",
-      "source_sha256": "40469e858faca2fa2080c4080e86e174fdeb8fd11e872d9b6a2a21c16d582463",
-      "target_sha256": "2e8235e01de2cc8ebeddfb2e03873e9c88ec808386079822e144968304890887",
+      "source_sha256": "0fbfb1fd4713459be9fee54484940e7d676edd392f6ba77edb58434f11966c04",
+      "target_sha256": "9ce5537db811d78947d8175b9016fcb7a2caa9e4c7769977170e30efe483ac2b",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/runoff_guide.md",
       "target": "docs/en/users_guide/runoff_guide.md",
-      "source_sha256": "383ac6f79c00a63c74be2077af40d58b18613f2cfa1289c3533598e5464229d1",
-      "target_sha256": "908f12a1570ad4d3685f0ab0b5cd79e03023e84ca66b828b19d5da2b065501e4",
+      "source_sha256": "972287785c248531f2075adc533650180eae90a818631808735a27513749559e",
+      "target_sha256": "676e85bf251764251bcaee577cde9eccf426a524c69164e2bd269f93c441d4c5",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -707,11 +707,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "ee04c10b34d8106e6e5450cdde6da2ed7b7592982210fe793cad7184813a9383",
-      "target_sha256": "cd2847e1dac279010b94e8a2a99d8408811877cb6195453e9e66e17f34e12170",
-      "reviewer": "Claude (Claude Code session; compared the changed passages in both languages: numbers, table cells and links)",
+      "source_sha256": "cbc744e6249882fa33f111935ebadc8db2bc30a90f41deb5cec7d19d8b91a410",
+      "target_sha256": "047a006e4c6d5b0579a1723d012cae97cfab68ea620986ef52f8e53b55532982",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the headings, table rows and footnotes of the whole page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
@@ -779,11 +779,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "661ef9fac0f275be07f1a2b2696a4e0b34ecdff00cd83b7bd7bc389192e42f97",
-      "target_sha256": "2553849d504b1e49bf770702796cdd3d09603418ba5885dbc36581808a96a184",
+      "source_sha256": "5e3ab34033b554dd725a99aafc7b1dba8934f71813c17ef2be8f22173a73c3a3",
+      "target_sha256": "8cff77568c137c36fc6f91bc7d81daf35efd307131aee8c162769ca01fa388a7",
       "reviewer": "Claude (Claude Code session; merge of two reviewed versions, compared the changed rows, numbers and sentences)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -5936,11 +5936,11 @@
     {
       "source": "examples/runoff_contrast/README.md",
       "target": "examples/runoff_contrast/en/README.md",
-      "source_sha256": "ed41941754b7075080f6704fa75a4ce9314f38657a8d34a387036692cd971df6",
-      "target_sha256": "05adf0f214c7c594ae9613192e2db67ed7e88b7b433024e38cf7e3455b0e1ebc",
+      "source_sha256": "79e1dd7227214a3dd2db3366d159cbd536e2a547c0ef121656a7cc2b34db0ac7",
+      "target_sha256": "86e1f2ca6ea59c9abb84bf042faa3e2a34f6b842d1f1f8663c08bc041cc3f2d0",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/runoff_contrast/figs/hydrographs.svg",

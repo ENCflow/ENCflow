@@ -55,9 +55,9 @@ T = {
         # 1 paths
         'p_title': '雨は、いくつもの道を通って、川に出る', 'p_sub': '(a) は模式図(縦は誇張)。(b) は、本文の試算と計測の幅。',
         'p_a': '(a) 山と町の断面', 'p_b': '(b) 100 m 進むのにかかる時間',
-        'p_l': ['川に直接降る', 'しみ込みきれない雨が、\n地表を流れる', '満ちた土の上を流れる', '土の中を真下へ下り、\n水みちを通る', '岩の奥を流れる'],
-        'p_et': '葉や地面から\n蒸発する', 'p_rock': '岩', 'p_wet': '水で満ちた土',
-        'p_rows': ['谷川の水', '地表の薄い流れ', '土と岩の、水みち', '土の粒のすき間'],
+        'p_l': ['川に直接降る', 'しみ込みきれない雨が、\n地表を流れる', '飽和した土の上を流れる', '土の中を真下へ下り、\n水みちを通る', '基岩の中を流れる'],
+        'p_et': '葉や地面から\n蒸発する', 'p_rock': '基岩', 'p_wet': '飽和した土',
+        'p_rows': ['谷川の水', '地表の薄い流れ', '土と基岩の、水みち', '土の粒のすき間'],
         'p_vals': ['30 秒〜2 分', '15〜45 分', '3 時間〜1 日', '3 週間〜7 か月'], 'p_x': ['1 分', '10 分', '1 時間', '1 日', '1 週間', '1 か月', '1 年'],
         # 2 hydrograph
         'h_title': '川の水の増え方の、読み方', 'h_sub': '(a) は模式図。上の棒が雨、下の線が川の流量。',
@@ -71,22 +71,22 @@ T = {
         'o_h': ['蛇口を開ける前', '開けた直後'], 'o_old': '前からあった水', 'o_new': '新しい水', 'o_out': '出てくるのは、\n前からあった水', 'o_push': '押す力は、すぐ伝わる',
         'o_rain': '雨', 'o_path': '水みち', 'o_c1': '厚さ 1 m の土に\n前からあった水', 'o_c2': '強い雨\n(30 mm/h を 2 時間)', 'o_mm': '水の量 (mm)',
         # 4 two views
-        't_title': '遅れは、横で生まれるのか、縦で生まれるのか', 't_sub': '(a)・(b) は模式図(縦は誇張)。(c) は、例の流域の計算と、土の柱の計算(試算)。',
-        't_a': '(a) 横の流れが決める', 't_b': '(b) 縦の浸透が決める(VZ モデル)', 't_here': '遅れは、ここで生まれる',
+        't_title': '遅れを決めるのは、側方流か、鉛直浸透か', 't_sub': '(a)・(b) は模式図(縦は誇張)。(c) は、例の流域の計算と、土壌柱の計算(試算)。',
+        't_a': '(a) 側方流が決める', 't_b': '(b) 鉛直浸透が決める(VZ モデル)', 't_here': '遅れは、ここで生まれる',
         't_aw': '土の層の中を、斜面に沿って下る', 't_bw': '土の層の中を、真下へ下る', 't_fast': '水みち。すぐに抜ける', 't_sat': 'たまった水',
-        't_c': '(c) 雨を 3 倍に強くしたときの、斜面の遅れ', 't_rows': ['横の流れが決める計算', '縦の浸透が決める計算'], 't_rain': ['雨 10 mm/h', '雨 30 mm/h'],
-        't_x': '遅れ(時間)', 't_times': '%.1f 倍', 't_note': '縦の浸透は、強い雨ほど、\n大きく縮む。いろいろな強さの\n雨の記録が、見分ける手がかり。',
+        't_c': '(c) 雨を 3 倍に強くしたときの、斜面の遅れ', 't_rows': ['側方流が決める計算', '鉛直浸透が決める計算'], 't_rain': ['雨 10 mm/h', '雨 30 mm/h'],
+        't_x': '遅れ(時間)', 't_times': '%.1f 倍', 't_note': '鉛直浸透の遅れは、\n強い雨ほど、大きく縮む。\nいろいろな強さの雨の記録が、\n見分ける手がかり。',
         # 5 where
         'w_title': '気候と土地の使い方、地形と土が、主な道を決める', 'w_sub': 'Dunne と Leopold(1978)の整理をもとに、このページの 8 つの土地を置いた(置き場所は目安)。',
         'w_x': ('乾いた所、人が使う所', '湿った所、森林'), 'w_y': ('緩い裾、薄い土、広い谷底', '急な斜面、深く通しやすい土、狭い谷底'),
-        'w_r': ['しみ込みきれない雨が、\n地表を流れる', '土の中を通る', '満ちた土の上を流れる'],
-        'w_n': ['大きな雨で、いちばん多く\n出てくるのは、この流れ', '出る水の量は、土の中が多い。\nピークは、谷底の満ちた土が作る', '満ちた土に降る雨と、\n土から戻る水。谷底は広がる'],
+        'w_r': ['しみ込みきれない雨が、\n地表を流れる', '土の中を通る', '飽和した土の上を流れる'],
+        'w_n': ['大きな雨で、いちばん多く\n出てくるのは、この流れ', '出る水の量は、土の中が多い。\nピークは、谷底の飽和域が作る', '飽和域に降る雨と、\n土から戻る水。飽和域は広がる'],
         'w_p': {'arid': '乾燥地', 'city': '都市', 'forest': '日本の森林の山地', 'volcano': '新しい火山', 'tropic': '湿った熱帯', 'cold': '雪と凍った地面', 'paddy': '水田', 'karst': '石灰岩'},
-        'w_rock': '岩の中が主になる土地', 'w_other': '雪解けが主になる土地',
+        'w_rock': '基岩が主になる土地', 'w_other': '雪解けが主になる土地',
         # 5 eight lands
         'l_title': '土地が変わると、雨の道が変わる', 'l_sub': '断面は模式図。右下の小さな線は、川の水の増え方(形だけ。縦横の長さは、土地どうしで比べられない)。',
         'l_n': ['日本の森林の山地', '新しい火山', '湿った熱帯', '乾燥地', '雪と凍った地面', '石灰岩の台地', '都市', '水田'],
-        'l_t': ['雨は全部しみ込み、土の中を真下へ下りる。土の底の水みちが、川へ運ぶ', '厚い岩が、水をためる。出水は小さく、日照りでも水が出る',
+        'l_t': ['雨は全部しみ込み、土の中を真下へ下りる。土の底の水みちが、川へ運ぶ', '厚い基岩が、水をためる。出水は小さく、日照りでも水が出る',
                 '土の種類で分かれる。浅い所に通しにくい層があると、地表の近くを流れる', '短く強い雨が、しみ込めずに流れる。涸れた川を下る間に、しみ込んで減る',
                 '冬の雪が、春に、何週間もかけて出る。地面が凍っていると、しみ込めない', '割れ目と穴から、地下の川へ落ちる。地表に川がなく、離れた泉から出る',
                 '屋根と道路はしみ込まない。下水道が、すぐに川へ運ぶ', '畦の中にためてから、少しずつ出す。大雨で満ちると、あふれる'],
@@ -100,34 +100,34 @@ T = {
         # 7 models
         'm_title': '流出モデルの地図', 'm_sub': '横は、式の決め方。縦は、流域の分け方。名前は、代表の例。',
         'm_c': ['記録の関係で決める', 'タンクに見立てる', '流れの法則の形で解く'], 'm_cs': ['応答モデル、経験的なモデル', '概念モデル', '物理モデル'],
-        'm_r': ['流域を 1 つに\nまとめる', '似た所を\nまとめる', 'マス目に\n分ける'], 'm_rs': ['集中型', '半分布型', '分布型'],
-        'm_e': {(0, 0): '合理式、単位図、\n機械学習', (1, 0): '貯留関数法、\nタンクモデル', (1, 1): 'TOPMODEL', (2, 0): '1 本の斜面で、\n流域を代表させる', (2, 1): 'VZ モデル\n(土の厚さごとにまとめる)', (1, 2): '土研分布モデル', (2, 2): 'RRI、GSSHA、MIKE SHE、\nSHETRAN、ParFlow、ENCflow'},
+        'm_r': ['流域を 1 つに\nまとめる', '似た所を\nまとめる', '格子のセルに\n分ける'], 'm_rs': ['集中型', '半分布型', '分布型'],
+        'm_e': {(0, 0): '合理式、単位図、\n機械学習', (1, 0): '貯留関数法、\nタンクモデル', (1, 1): 'TOPMODEL', (2, 0): '1 本の斜面で、\n流域を代表させる', (2, 1): 'VZ モデル\n(土層厚ごとにまとめる)', (1, 2): '土研分布モデル', (2, 2): 'RRI、GSSHA、MIKE SHE、\nSHETRAN、ParFlow、ENCflow'},
         'm_few': '例が少ない',
         # 8 three models
         's_title': '中身の違う 3 つのモデルが、ほとんど同じ流量を出す', 's_sub': '断面は模式図(縦は誇張)。下は、例の流域に、雨を 12 時間降らせた計算(試算)。',
-        's_n': ['A 横の見方', 'B 地表だけ', 'C 縦の見方(VZ モデル)'],
-        's_w': ['遅れは、土の中を横へ流れる間に生まれる', '遅れは、地表を流れる間に生まれる', '遅れは、土の中を真下へ下る間に生まれる'],
+        's_n': ['A 側方流の見方', 'B 地表だけ', 'C 鉛直浸透の見方(VZ モデル)'],
+        's_w': ['遅れは、土の中の側方流で生まれる', '遅れは、地表を流れる間に生まれる', '遅れは、土の中の鉛直浸透で生まれる'],
         's_v': ['合わせた値: 側方の透水係数 36,000 mm/h\n(森の土の浸透能の、100 倍前後)', '合わせた値: 斜面の粗度 2\n(モデル A の斜面の、約 7 倍)', '合わせた値: なし\n(土の値は、岡山の森の土の試験の値)'],
         's_r': ['(a) 雨 10 mm/h を 12 時間', '(b) 雨 30 mm/h を 12 時間(C だけが離れる)'], 's_x': '雨の始まりからの時間 (h)', 's_y': '川の流出 (mm/h)', 's_rain': '雨',
         # 9 fitting and checking
-        'c_title': '合わせた雨と、別の雨で、確かめる', 'c_sub': '(a) は、貯留関数法のタンク S = K q^P を、例の流域の計算の流量に合わせた結果。適合度は NSE(1 が完全に一致)。',
+        'c_title': '合わせた雨と、別の雨で、確かめる', 'c_sub': '(a) は、貯留関数法のタンク S = K q^P を、例の流域の計算の流量に合わせた結果。NSE は、流量の合い方を表す値(1 が、完全な一致)。',
         'c_a': '(a) 値を増やしても、別の雨で良くなるとは限らない', 'c_b': '(b) 記録を、2 つに分ける',
-        'c_p': ['K だけ', 'K と、遅れの時間', 'K と P', '3 つとも'], 'c_x': ['合わせた雨\n10 mm/h', '別の雨\n30 mm/h'], 'c_y': '適合度(NSE)', 'c_n': '合わせた値',
+        'c_p': ['K だけ', 'K と、遅れの時間', 'K と P', '3 つとも'], 'c_x': ['合わせた雨\n10 mm/h', '別の雨\n30 mm/h'], 'c_y': 'NSE', 'c_n': '合わせた値',
         'c_fit': '合わせるための出水', 'c_chk': '確かめるための出水', 'c_big': 'もっと大きな雨', 'c_sea': '別の季節',
         # 10 ENCflow
         'e_title': 'ENCflow は、道ごとの部品を、組み合わせる', 'e_sub': '地表と川は、いつも解く。ほかの部品は、設定に書いたときだけ加わる。',
-        'e_in': '外から与えるもの', 'e_alt': '流域の一部を、別のモデルに置き換える', 'e_core': '同じマス目の上で解くもの',
+        'e_in': '外から与えるもの', 'e_alt': '流域の一部を、別のモデルに置き換える', 'e_core': '同じ格子の上で解くもの',
         'e_i': [('雨', 'fn_precip'), ('雪が積もり、解ける', 'fn_snow'), ('葉や枝にたまる', 'fn_intercept'), ('蒸発散', 'fn_evap')],
-        'e_b': [('地表と川', '浅水方程式', '地表の薄い流れも、川も、浸水も、同じ式で解く'), ('土の中', 'fn_gwflow', 'しみ込む(f_gwvertical)、斜面の下へ流れる(f_gwlateral)'), ('岩の中', 'f_gwlayer2 = 1', '土から水を受けて、ゆっくり流れる')],
+        'e_b': [('地表と川', '浅水方程式', '地表の薄い流れも、川も、浸水も、同じ式で解く'), ('土の中', 'fn_gwflow', 'しみ込む(f_gwvertical)、斜面の下へ流れる(f_gwlateral)'), ('基岩の中', 'f_gwlayer2 = 1', '土から水を受けて、ゆっくり流れる')],
         'e_s': ('下水道', 'f_gwconduit'), 'e_d': ['しみ込む', 'あふれる、湧き出す'],
-        'e_a': [('似た所をまとめ、土の柱を縦に解く', 'fn_vz', '急な森林の斜面'), ('1 つのタンクにする', 'fn_sfm', '貯留関数法'), ('区画にためて、少しずつ出す', 'fn_paddy', '水田、田んぼダム')], 'e_r': '川のセルへ', 'e_w': ['遅れは、斜面を下る間に生まれる', '遅れは、真下へ下る間に生まれる'],
+        'e_a': [('似た所をまとめ、土壌柱で解く', 'fn_vz', '急な森林の斜面'), ('1 つのタンクにする', 'fn_sfm', '貯留関数法'), ('区画にためて、少しずつ出す', 'fn_paddy', '水田、田んぼダム')], 'e_r': '河道セルへ', 'e_w': ['遅れは、斜面を下る間に生まれる', '遅れは、真下へ下る間に生まれる'],
     },
     'en': {
         'p_title': 'Rain reaches the river by several paths', 'p_sub': '(a) is a sketch (heights exaggerated). (b) shows the estimates and the measured range quoted in the text.',
         'p_a': '(a) Section through a hillside and a town', 'p_b': '(b) Time needed to travel 100 m',
-        'p_l': ['falls straight\ninto the river', 'rain that cannot soak in\nflows over the ground', 'flows over soil\nthat is full', 'sinks down through the\nsoil, then takes fast paths', 'moves deep in the rock'],
-        'p_et': 'evaporates from\nleaves and ground', 'p_rock': 'rock', 'p_wet': 'soil full of water',
-        'p_rows': ['stream water', 'thin flow over the ground', 'fast paths in soil and rock', 'gaps between soil grains'],
+        'p_l': ['falls straight\ninto the river', 'rain that cannot soak in\nflows over the ground', 'flows over\nsaturated soil', 'sinks through the soil,\nthen preferential pathways', 'moves through the bedrock'],
+        'p_et': 'evaporates from\nleaves and ground', 'p_rock': 'bedrock', 'p_wet': 'saturated soil',
+        'p_rows': ['stream water', 'thin flow over the ground', 'preferential pathways', 'gaps between soil grains'],
         'p_vals': ['30 s – 2 min', '15–45 min', '3 hours – 1 day', '3 weeks – 7 months'], 'p_x': ['1 min', '10 min', '1 h', '1 day', '1 week', '1 month', '1 year'],
         'h_title': 'How to read the rise and fall of a river', 'h_sub': '(a) is a sketch: bars at the top are rain, the curve below is river flow.',
         'h_a': '(a) Hydrograph', 'h_b': '(b) From rain to river flow', 'h_x': 'time', 'h_rain': 'rain', 'h_peak': 'peak flow', 'h_lag': 'lag',
@@ -137,21 +137,21 @@ T = {
         'o_title': 'Old water comes out first', 'o_sub': '(a) and (b) are sketches. (c) is an estimate for soil whose volume is 30 % water.',
         'o_a': '(a) A hose full of water', 'o_b': '(b) A hillside of moist soil', 'o_c': '(c) Water already there, and rain',
         'o_h': ['Before the tap is opened', 'Just after'], 'o_old': 'old water', 'o_new': 'new water', 'o_out': 'What comes out\nis old water', 'o_push': 'the push travels at once',
-        'o_rain': 'rain', 'o_path': 'fast path', 'o_c1': 'water already in\n1 m of soil', 'o_c2': 'a heavy storm\n(30 mm/h for 2 h)', 'o_mm': 'water (mm)',
-        't_title': 'Where does the delay come from: sideways or downward?', 't_sub': '(a) and (b) are sketches (heights exaggerated). (c) is computed for the example catchment and for a soil column.',
-        't_a': '(a) Flow along the slope decides', 't_b': '(b) Downward seepage decides (VZ model)', 't_here': 'the delay arises here',
-        't_aw': 'water moves down the slope inside the soil', 't_bw': 'water sinks straight down', 't_fast': 'fast path: drains at once', 't_sat': 'ponded water',
-        't_c': '(c) Delay on the hillside when the rain is three times heavier', 't_rows': ['flow along the slope decides', 'downward seepage decides'], 't_rain': ['rain 10 mm/h', 'rain 30 mm/h'],
-        't_x': 'delay (hours)', 't_times': '%.1f times', 't_note': 'Downward seepage shortens more\nin heavier rain. Records of storms\nof many sizes help to tell which.',
+        'o_rain': 'rain', 'o_path': 'preferential\npathway', 'o_c1': 'water already in\n1 m of soil', 'o_c2': 'a heavy storm\n(30 mm/h for 2 h)', 'o_mm': 'water (mm)',
+        't_title': 'What sets the delay: lateral flow or vertical infiltration?', 't_sub': '(a) and (b) are sketches (heights exaggerated). (c) is computed for the example catchment and for a soil column.',
+        't_a': '(a) Lateral flow decides', 't_b': '(b) Vertical infiltration decides (VZ model)', 't_here': 'the delay arises here',
+        't_aw': 'water moves down the slope inside the soil', 't_bw': 'water sinks straight down', 't_fast': 'preferential pathways: no delay', 't_sat': 'ponded water',
+        't_c': '(c) Delay on the hillside when the rain is three times heavier', 't_rows': ['lateral flow decides', 'vertical infiltration decides'], 't_rain': ['rain 10 mm/h', 'rain 30 mm/h'],
+        't_x': 'delay (hours)', 't_times': '%.1f times', 't_note': 'With vertical infiltration, the\ndelay shortens more in heavier\nrain. Records of storms of many\nsizes help to tell which.',
         'w_title': 'Climate, land use, terrain and soil decide the main path', 'w_sub': 'After the scheme of Dunne and Leopold (1978), with the eight lands of this page added (positions are only a guide).',
         'w_x': ('dry land, land used by people', 'wet land, forest'), 'w_y': ('gentle foot slopes, thin soil,\nwide valley floor', 'steep slopes, deep open soil,\nnarrow valley floor'),
-        'w_r': ['Rain that cannot soak in\nflows over the ground', 'Water moves through the soil', 'Flow over soil that is full'],
-        'w_n': ['In a big storm, most of\nthe water comes this way', 'Most of the volume moves through the soil;\nthe peak comes from full soil in the valley floor', 'Rain on full soil and water returning\nfrom the soil. The wet floor spreads'],
+        'w_r': ['Rain that cannot soak in\nflows over the ground', 'Water moves through the soil', 'Flow over saturated soil'],
+        'w_n': ['In a big storm, most of\nthe water comes this way', 'Most of the volume moves through the soil;\nthe peak comes from the saturated valley floor', 'Rain on saturated soil and water returning\nfrom the soil. The saturated area spreads'],
         'w_p': {'arid': 'dry land', 'city': 'city', 'forest': 'forested mountains\nof Japan', 'volcano': 'young volcano', 'tropic': 'wet tropics', 'cold': 'snow and frozen ground', 'paddy': 'rice paddies', 'karst': 'limestone'},
-        'w_rock': 'mainly through the rock', 'w_other': 'mainly snowmelt',
+        'w_rock': 'mainly through the bedrock', 'w_other': 'mainly snowmelt',
         'l_title': 'Different land, different paths', 'l_sub': 'Sections are sketches. The small curve shows how the river rises (shape only; sizes cannot be compared between panels).',
         'l_n': ['Forested mountains, Japan', 'Young volcano', 'Wet tropics', 'Dry land', 'Snow and frozen ground', 'Limestone plateau', 'City', 'Rice paddies'],
-        'l_t': ['All rain soaks in and sinks straight down. Fast paths at the base of the soil carry it to the river', 'Thick rock stores the water. Floods are small, and the river runs through droughts',
+        'l_t': ['All rain soaks in and sinks straight down. Preferential pathways at the base of the soil carry it to the river', 'Thick bedrock stores the water. Floods are small, and the river runs through droughts',
                 'Depends on the soil. A tight layer near the surface keeps the flow shallow', 'Short, heavy rain cannot soak in. The flow shrinks as it sinks into the dry river bed',
                 'Winter snow leaves over many weeks in spring. Frozen ground keeps it from soaking in', 'Water drops through cracks and holes to rivers underground and returns at distant springs',
                 'Roofs and roads let nothing in. Sewers carry the water straight to the river', 'Water is held behind the bunds and let out slowly. Heavy rain fills them and spills over'],
@@ -168,20 +168,20 @@ T = {
         'm_few': 'few examples',
         # 8 three models
         's_title': 'Three models with different insides give nearly the same flow', 's_sub': 'The sections are schematic (heights exaggerated). Below: the example catchment under 12 hours of rain (estimates).',
-        's_n': ['A  Sideways view', 'B  Overland flow only', 'C  Vertical view (VZ model)'],
-        's_w': ['Delay: water moving sideways in the soil', 'Delay: water running over the ground', 'Delay: water sinking through the soil'],
+        's_n': ['A  Lateral-flow view', 'B  Overland flow only', 'C  Vertical-infiltration view'],
+        's_w': ['Delay: lateral flow in the soil', 'Delay: flow over the ground', 'Delay: vertical infiltration (VZ model)'],
         's_v': ['Fitted: lateral conductivity 36,000 mm/h\n(around 100 times what forest soil can take in)', 'Fitted: hillside roughness of 2\n(about 7 times that of model A)', 'Fitted: nothing\n(soil values from tests of a forest soil in Okayama)'],
         's_r': ['(a) Rain of 10 mm/h for 12 hours', '(b) Rain of 30 mm/h for 12 hours (only C departs)'], 's_x': 'hours since the rain began', 's_y': 'outflow to the river (mm/h)', 's_rain': 'rain',
-        'c_title': 'Fit with one storm, check with another', 'c_sub': '(a) Tanks of the storage function method, S = K q^P, fitted to the computed outflow of the example catchment. The score is NSE (1 is a perfect match).',
+        'c_title': 'Fit with one storm, check with another', 'c_sub': '(a) Tanks of the storage function method, S = K q^P, fitted to the computed outflow of the example catchment. NSE: 1 is a perfect match.',
         'c_a': '(a) More fitted values need not help in another storm', 'c_b': '(b) Split the record in two',
-        'c_p': ['K only', 'K and a delay', 'K and P', 'all three'], 'c_x': ['fitted\n10 mm/h', 'other\n30 mm/h'], 'c_y': 'score (NSE)', 'c_n': 'fitted values',
+        'c_p': ['K only', 'K and a delay', 'K and P', 'all three'], 'c_x': ['fitted\n10 mm/h', 'other\n30 mm/h'], 'c_y': 'NSE', 'c_n': 'fitted values',
         'c_fit': 'storms used to fit', 'c_chk': 'storms used to check', 'c_big': 'a bigger storm', 'c_sea': 'another season',
         'e_title': 'ENCflow combines a part for each path', 'e_sub': 'The ground and the rivers are always solved. Other parts are added only when they appear in the settings.',
         'e_in': 'Given from outside', 'e_alt': 'Replace part of the catchment', 'e_core': 'Solved on the same grid',
         'e_i': [('rain', 'fn_precip'), ('snow falls and melts', 'fn_snow'), ('held on leaves', 'fn_intercept'), ('evapotranspiration', 'fn_evap')],
-        'e_b': [('Ground and rivers', 'shallow water equations', 'thin flow, rivers and floods with the same equations'), ('Soil', 'fn_gwflow', 'soaks in (f_gwvertical), flows downslope (f_gwlateral)'), ('Rock', 'f_gwlayer2 = 1', 'takes water from the soil and moves it slowly')],
+        'e_b': [('Ground and rivers', 'shallow water equations', 'thin flow, rivers and floods with the same equations'), ('Soil', 'fn_gwflow', 'soaks in (f_gwvertical), flows downslope (f_gwlateral)'), ('Bedrock', 'f_gwlayer2 = 1', 'takes water from the soil and moves it slowly')],
         'e_s': ('sewers', 'f_gwconduit'), 'e_d': ['soaks in', 'spills, seeps out'],
-        'e_a': [('similar places share one soil column, solved in depth', 'fn_vz', 'steep forested slopes'), ('one tank', 'fn_sfm', 'storage function method'), ('plots that hold water', 'fn_paddy', 'rice paddies, paddy dams')], 'e_r': 'to the river', 'e_w': ['the delay arises on the way along the slope', 'the delay arises on the way down'],
+        'e_a': [('similar places share one soil column, solved in depth', 'fn_vz', 'steep forested slopes'), ('one tank', 'fn_sfm', 'storage function method'), ('plots that hold water', 'fn_paddy', 'rice paddies, paddy dams')], 'e_r': 'to channels', 'e_w': ['the delay arises on the way along the slope', 'the delay arises on the way down'],
     },
 }
 
@@ -269,7 +269,7 @@ def build_paths(lang):
         badge(ax, *P(a, b), str(k + 1), col, r=16, size=10)
     text(ax, *P(872, 240), t['p_l'][0], 9.8, va='center')
     text(ax, *P(1278, 176), t['p_l'][1], 9.8, va='center', ha='right')
-    text(ax, *P(690 if lang == 'ja' else 712, 270), t['p_l'][2], 9.8, va='bottom', ha='center')
+    text(ax, *P(706 if lang == 'ja' else 712, 270), t['p_l'][2], 9.8, va='bottom', ha='center')
     text(ax, *P(352, 468), t['p_l'][4], 9.8, va='center')
     text(ax, *P(38, 302), t['p_l'][3], 9.8, va='center')
     line(ax, [P(46, 148), P(46, 270)], ORANGE, 1.0, z=13)
@@ -405,7 +405,7 @@ def build_oldwater(lang):
     line(ax, [(bx + 466, by + 200), (bx + 424, by + g(424) + 8)], MUTED, 0.9, z=13)
     text(ax, bx + 30, by + 316, t['o_old'], 9.6, va='center')
     line(ax, [(bx + 70, by + 302), (bx + 136, by + g(136) + 46)], MUTED, 0.9, z=13)
-    text(ax, bx + 262, by + 348, t['o_path'], 9.6, va='center')
+    text(ax, bx + 262, by + (348 if lang == 'ja' else 366), t['o_path'], 9.6, va='center')
     line(ax, [(bx + 300, by + 334), (bx + 356, by + g(356) + 84)], MUTED, 0.9, z=13)
     text(ax, bx + 790, by + 238, t['o_out'], 9.6, va='center', ha='right')
     line(ax, [(bx + 768, by + 268), (bx + 768, by + g(740) + 58)], MUTED, 0.9, z=13)
@@ -465,7 +465,7 @@ def build_twoviews(lang):
         a0 = 132 if k == 0 else 99
         line(ax, [P(100, h - 96), P(a0, g(a0) + depth - (6 if k == 0 else 34))], '#b5400f', 1.1, z=15)
         if k:
-            text(ax, *P(440, 352), t['t_fast'], 9.6, va='center')
+            text(ax, *P(440 if lang == 'ja' else 384, 352), t['t_fast'], 9.6, va='center')
             line(ax, [P(470, 338), P(486, g(486) + depth + 12)], MUTED, 0.9, z=15)
         else:
             text(ax, *P(466, 352), t['t_sat'], 9.6, va='center')

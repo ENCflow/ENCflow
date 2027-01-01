@@ -541,13 +541,16 @@ largest residual to the level of high tide can therefore overestimate the total.
 ## 8. Three ways to compute waves
 
 Computations of waves and currents in the sea fall into three broad groups, depending on how they treat the short waves.
+All three divide the sea into small pieces and find the depth or the wave height for each piece. When the sea is divided
+into squares like a checkerboard, one of the squares is called a **cell**, all of them together the **grid**, and the
+length of the side of a cell the **grid spacing**.
 
 | | Solve the long-wave equations | Solve every single wave (phase-resolving) | Solve averaged waves (phase-averaged) |
 |---|---|---|---|
 | What is computed | the depth, and the flow averaged over the depth | in addition, the pressure made by the vertical movement of the water | the height and direction of the waves |
 | Dispersion | none | yes | through the formula for the wave speed |
 | Suited to | tides, storm surges, tsunamis, floods | wind waves, shorter tsunamis | wind waves |
-| Size of the cells | set by the terrain and the depth | about 1/20 of the wavelength | set by the terrain and the width of the surf zone |
+| Grid spacing | set by the terrain and the depth | about 1/20 of the wavelength | set by the terrain and the width of the surf zone |
 | Good at | the spread of flooding, the connection of rivers and sea | run-up, overtopping, diffraction, reflection | wave heights over a wide area, the push of the waves |
 | Bad at | wind waves | wide areas, long times | the surface of single waves, run-up |
 | Example models | many computations of floods, surges and tsunamis | SWASH,[^zijlema11] FUNWAVE-TVD[^shi12] | SWAN,[^swan] the wave part of XBeach[^xbeach] |
@@ -557,9 +560,9 @@ water equations](shallow_water.md). They are enough for floods, tides, storm sur
 used for wind waves. Solving waves with a period of 8 seconds in 20 m of water with the long-wave equations makes them 26 %
 too fast ([table of section 2](#deep-shallow)).
 
-Solving every single wave gives run-up and overtopping as well, but takes time. Solving the example beach with 2 m cells
-takes 125 times the work of solving the same area with 10 m cells: there are 25 times as many cells, and the time step
-shrinks to 1/5.
+Solving every single wave gives run-up and overtopping as well, but takes time. Solving the example beach with a grid
+spacing of 2 m takes 125 times the work of solving the same area with 10 m: there are 25 times as many cells, and the
+time step shrinks to 1/5.
 
 The way that averages gives up knowing where the crests are and follows only the strength and the direction of the waves.
 Combined with the long-wave equations, it can compute the water levels and currents made by broken waves
@@ -572,7 +575,7 @@ sand.[^xbeach]
 ## 9. What is difficult on a computer
 
 **1. The lengths of the waves differ by orders of magnitude.** Wind waves are tens of metres long, tides hundreds of
-kilometres. Drawing the crests and troughs of both on the same cells would need fine cells over an absurdly wide area.
+kilometres. Drawing the crests and troughs of both on the same grid would need fine cells over an absurdly wide area.
 
 **2. The long-wave equations have no dispersion.** For ordinary tsunamis they are enough. But the front of a tsunami that
 has travelled far over a shallow sea, or up a river, can split into a train of short waves. In 1983 a train of waves with a
@@ -584,7 +587,7 @@ the area. The side edges, where the coast is cut across, raise the same question
 shore.
 
 **4. The surf zone is narrow.** The changes that raise the water level and drive the currents happen in a surf zone some
-tens to hundreds of metres wide. With coarse cells, both the place of breaking and the speed of the currents are off.
+tens to hundreds of metres wide. On a coarse grid, both the place of breaking and the speed of the currents are off.
 
 **5. Waves and currents change each other.** Waves make currents, and currents change the height and direction of waves.
 Neither can be settled first, so the two are computed in turn until they balance. Near the places where a current stops the
@@ -607,13 +610,13 @@ in tanks.
 
 ## 10. ENCflow solves the long waves and adds the short waves as averages
 
-ENCflow combines the first and the third way of [section 8](#methods) on the same cells.
+ENCflow combines the first and the third way of [section 8](#methods) on the same grid.
 
 ![How ENCflow combines long and short waves, what is given from outside, and the features that use the same flow](../../figs/coastwave_encflow_en.svg)
 
 - **Long waves and currents** are always solved with the same shallow water equations. Floods, tides, storm surges, tsunamis
   and the currents made by waves are not split into separate models. The water of the river and of the sea push against each
-  other on the same cells, and the "not the sum of the parts" of section 7 comes out without any special setting.
+  other on the same grid, and the "not the sum of the parts" of section 7 comes out without any special setting.
 - **Short waves** are added by writing [`fn_wavefield`](wavefield.md). It computes the height and direction averaged over
   many waves and passes the push of the broken waves to the flow (`wf_flow = 2`). The effect of the current on the waves can
   be included too (`f_wf_current = 1`).
@@ -681,7 +684,7 @@ it is. The essential settings are these.
 
 ```
 &list_sysparam
-  dt = 0.5                       ! time step for 10 m cells (s)
+  dt = 0.5                       ! time step for a grid spacing of 10 m (s)
   tt = 5400                      ! 90 minutes
   fn_geoinfo   = '-'             ! terrain: sea bed, beach and river in one map of heights
   fn_initial   = '-'             ! reads &list_initial below
@@ -794,10 +797,10 @@ interval as its period and does not die out. It is made by the way of computing.
 
 | Difficulty of section 9 | What ENCflow does | Explanation |
 |---|---|---|
-| 1 lengths that differ by orders of magnitude | only the long waves are drawn on the cells; the short waves are solved as averaged heights and directions | [explanation of the wave field](wavefield_models.md#1-position-and-overall-structure) |
-| 2 no dispersion | added by `f_nonhydrostatic = 1`. For waves longer than 3 times the depth the error of the speed is within 3 %. The cells have to be half the depth or smaller, and the computation takes 1.3 to 6 times as long | [non-hydrostatic correction](nonhydrostatic.md) |
+| 1 lengths that differ by orders of magnitude | only the long waves are drawn on the grid; the short waves are solved as averaged heights and directions | [explanation of the wave field](wavefield_models.md#1-position-and-overall-structure) |
+| 2 no dispersion | added by `f_nonhydrostatic = 1`. For waves longer than 3 times the depth the error of the speed is within 3 %. The grid spacing has to be half the depth or smaller, and the computation takes 1.3 to 6 times as long | [non-hydrostatic correction](nonhydrostatic.md) |
 | 3 the seaward edge | the side that lets long waves out (`f_bc_*` = 2) passes waves that hit it squarely. Part of the waves that hit it at an angle bounces back (17 % at 45°). A line of cells with a prescribed level reflects the outgoing waves too. Either way, keep the edge away from what you want to see. For the side edges, see the table in [two ways to represent the sea](#there-are-two-ways-to-represent-the-sea) | [limits of the boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy) |
-| 4 a narrow surf zone | no special treatment. Take at least 10 cells across the surf zone as a rule of thumb (our own) and compare with a run on cells half the size. At the river mouth above, the river level differed by no more than 0.01 m between cells of 10 m and 20 m | — |
+| 4 a narrow surf zone | no special treatment. Take at least 10 cells across the surf zone as a rule of thumb (our own) and compare with a run at half the grid spacing. At the river mouth above, the river level differed by no more than 0.01 m between grids of 10 m and 20 m | — |
 | 5 waves and currents | the waves are solved again every `dt_wave` seconds with the depth and the velocity of that time. When the two are coupled both ways, shorten the interval from its default of 3600 s to about 60 s. A small eddy viscosity (`p_diffusion_nu`) and the mixing by breaking waves (`wf_break_visc`) hold back ripples of the size of a cell | [coupling both ways](wavefield.md#change-of-waves-by-currents-f_wf_current) |
 | 6 the first disturbance | start from a surface close to the settled state (`e0`, or `f_htype = 3`). The push of the waves is built up over `wf_tramp` seconds. Check with a time series that the swaying has gone | [ramp-up of the force](wavefield.md#ramp-up-of-the-force-wf_tramp) |
 | 7 land and sea that change places | thin water is treated in the same way as in a river flood | [primer on shallow water flow](shallow_water.md) |
@@ -967,7 +970,6 @@ current and tidal current, and the surf zone and the swash zone are explained in
 | cells where the water of the river comes in | segment inflow (`&list_bound_inflow`) |
 | sea that only gives a level, sea that is solved | cells of the sea mask (`sw = 1`), ordinary cells |
 | adding dispersion | non-hydrostatic correction (`f_nonhydrostatic`) |
-| cell | cell, grid |
 
 ## References
 

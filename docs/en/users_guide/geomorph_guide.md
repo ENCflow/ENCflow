@@ -135,9 +135,11 @@ return (**feedback**) can work in two directions.
   small differences.
 
 In phenomena with growing feedback, **small differences in the initial ground, and the errors of the computation, grow
-along with them**. Details such as where a valley forms, or which bank collapses first, change when the grid or the
-settings are changed. Run several computations with slightly different conditions side by side, and read the
-properties they have in common (the spacing of the valleys, the extent of the deposit, the amount of sediment).
+along with them**. Details such as where a valley forms, or which bank collapses first, change when the **grid**
+(the small squares, laid out like a checkerboard, into which the land is divided; one of the squares is called a
+**cell**) or the settings are changed. Run several computations with slightly different conditions side by side, and
+read the properties they have in common (the spacing of the valleys, the extent of the deposit, the amount of
+sediment).
 
 <a id="scales"></a>
 
@@ -419,7 +421,8 @@ cause. Proceed in this order.
    likely to matter set to both ends of their plausible range.
 5. **Add one feature and compare with the run before.** If the difference is small, the computation is easier to
    explain and faster without it.
-6. **Change the grid and compare.** Halve the cell size and check that the quantities you want to read do not change.
+6. **Change the grid and compare.** Halve the cell size (the length of the side of a cell) and check that the
+   quantities you want to read do not change.
 
 Show the ranges found in 4 and 6 together with the result. If only one computation is shown, a plausible picture looks
 more certain than it is.
