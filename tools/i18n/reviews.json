@@ -6602,38 +6602,38 @@
     {
       "source": "examples/street_washoff/README.md",
       "target": "examples/street_washoff/en/README.md",
-      "source_sha256": "76e0bfc3e09b879ed4c300de15be548fec095df5bec819d88ecb9b293a0bc58b",
-      "target_sha256": "bbdd47370c902fcc92d418cd58d4b716d4c11396fd4374d6dc3fe9f7558029e8",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
+      "source_sha256": "ee25f4549229eb76fd96072e8938687ff14921534389b08a70ac68514ad9a1e1",
+      "target_sha256": "28b5b4bcf971a61f677d552c8c0460d57f8c94b558092386755a6c1138806093",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/street_washoff/figs/firstflush.svg",
       "target": "examples/street_washoff/en/figs/firstflush.svg",
-      "source_sha256": "6be2a62df5ab9856a8c96d9b962c45b72305dcc3b4b8f6a2aa019d5829f5f976",
-      "target_sha256": "0b42a933a2d15b5853afc9fab23dad07a2577d0fc9bcf29b88fbfda4b128d294",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "4c27342db5044d4c0ef73a1a8aa5289f8da8f17fc84435bf13993b9339a92969",
+      "target_sha256": "e330dec075b49173758a1309469d291e7a4325bd665dccc83cb56da6af890234",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/street_washoff/figs/tss_d1.svg",
       "target": "examples/street_washoff/en/figs/tss_d1.svg",
-      "source_sha256": "01bdb2c73187fe958b51f24e2cb5a4d77122eaf53a55763b6284af520541b25b",
-      "target_sha256": "f849c081951359478013e03c46d8f2c1202beee8cd99b3341ea34029b5f09b4e",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "e53e0f173ef9972c9a9a68483aa1862a89384f2199eacde9bf49b04e4ae710f0",
+      "target_sha256": "5a9be2c65ad5dad613719f2aa04762b3530ae2397e74254c09d0aa17844a4bcf",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/street_washoff/figs/tss_d5.svg",
       "target": "examples/street_washoff/en/figs/tss_d5.svg",
-      "source_sha256": "d18c4f794c43b14c74d5f61cb306e31bb81737e3fedb4dfc68f3ea5433a679a2",
-      "target_sha256": "4574282ea3a478a0e6450c5639ac4784b1da3d1e1e6c47f9e28927f02b3d7f94",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "71b7f325da4959c8695f3037f5df5b3fc6ea3d53e9a0e6b8b0b026e6fa577c18",
+      "target_sha256": "eb30c661090bd00b27f314dc4ff08774d42ee8098055fc48f4d93c19cae94e87",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "examples/subsurface_dam/README.md",
