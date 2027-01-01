@@ -39,14 +39,14 @@ module m_swflow_stg
   INTEGER,ALLOCATABLE:: I1(:),I2(:) ! 計算範囲（X方向）
   INTEGER:: J1,J2         ! 計算範囲（Y方向）
 
-  real::DT           ! 時間ステップ
-  real::DX           ! 計算格子の大きさ（X方向）
-  real::DY           ! 計算格子の大きさ（Y方向）
+  real::DT           ! 時間刻み
+  real::DX           ! 格子幅（X方向）
+  real::DY           ! 格子幅（Y方向）
   real::GG           ! 重力加速度
-  real::DD           ! この水深以上なら移流項を計算する（限界水深）
+  real::DD           ! この水深以上なら移流項を計算する（移動限界水深）
   real::DV           ! これ以下なら強制的にこの水深にする（仮想水深）
   real::CM           ! 家屋の付加質量係数
-  real::CD           ! 家屋の効力係数
+  real::CD           ! 家屋の抗力係数
   real::KK           ! 抗力項補正係数
       
 
@@ -181,17 +181,17 @@ subroutine m_swflow_stg_init(p, g, b, s)
 
   
   !GG=9.8            ! 重力加速度
-  !DD=0.001          ! この水深以上なら移流項を計算する（限界水深）
+  !DD=0.001          ! この水深以上なら移流項を計算する（移動限界水深）
   !DV=0.002          ! これ以下なら強制的にこの水深にする（仮想水深）
   !CM=2.0            ! 家屋の付加質量係数
-  !CD=1.0            ! 家屋の効力係数
+  !CD=1.0            ! 家屋の抗力係数
   !KK=0.5            ! 抗力項補正係数
 
   GG=p%gg             ! 重力加速度
-  DD=p%dd             ! この水深以上なら移流項を計算する（限界水深）
+  DD=p%dd             ! この水深以上なら移流項を計算する（移動限界水深）
   DV=p%dv             ! これ以下なら強制的にこの水深にする（仮想水深）
   CM=p%cm             ! 家屋の付加質量係数
-  CD=p%cd             ! 家屋の効力係数
+  CD=p%cd             ! 家屋の抗力係数
   KK=p%kk             ! 抗力項補正係数
 
   H(:,:)=s%z(:,:)     ! H:標高
@@ -328,7 +328,7 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
           DO I=I1(J),I2(J)
             IF(X(I,J).EQ.0 .OR. X(I+1,J).EQ.0)THEN ! 陸
             M1(I,J)=0.0
-            IF(D(I+1,J).GT.DD .OR. D(I,J).GT.DD)THEN ! 限界水深
+            IF(D(I+1,J).GT.DD .OR. D(I,J).GT.DD)THEN ! 移動限界水深
 !     --- M 移流項1 ---
             ! 風上差分
             GV1=GV(I,J)
@@ -430,7 +430,7 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
             IF(D(I  ,J).LE.DD .AND. M1(I,J).GT.0.0) M1(I,J)=0.0
             IF(D(I+1,J).LE.DD .AND. M1(I,J).LT.0.0) M1(I,J)=0.0
 
-            ENDIF ! 限界水深ループの終わり
+            ENDIF ! 移動限界水深ループの終わり
             ENDIF ! X=0 ループの終わり
           ENDDO
           ENDDO
@@ -442,7 +442,7 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
           DO I=I1(J),I2(J)
             IF(X(I,J).EQ.0 .OR. X(I,J+1).EQ.0)THEN ! 陸
             N1(I,J)=0.0
-            IF(D(I,J+1).GT.DD .OR. D(I,J).GT.DD)THEN ! 限界水深
+            IF(D(I,J+1).GT.DD .OR. D(I,J).GT.DD)THEN ! 移動限界水深
 !     --- N 移流項1 ---
             ! 風上差分
             GV1=GV(I,J)
@@ -544,7 +544,7 @@ SUBROUTINE m_swflow_stg_calc(p, g, b, s, ierror)
             IF(D(I,J  ).LE.DD .AND. N1(I,J).GT.0.0) N1(I,J)=0.0
             IF(D(I,J+1).LE.DD .AND. N1(I,J).LT.0.0) N1(I,J)=0.0
 
-            ENDIF !限界水深ループの終わり
+            ENDIF !移動限界水深ループの終わり
             ENDIF !X=0 ループの終わり
           ENDDO
           ENDDO

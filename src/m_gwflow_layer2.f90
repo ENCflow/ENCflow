@@ -1,6 +1,6 @@
 module m_gwflow_layer2
   ! ============== 風化基岩層(第2地下水層)モジュール(§16) ==============
-  ! 土層(sd, sy0, s%hg)の直下に厚さ d2・比湧水量 sy2 の層を挟む加算的
+  ! 土層(sd, sy0, s%hg)の直下に厚さ d2・有効間隙率 sy2 の層を挟む加算的
   ! プロセス。&list_gwflow の f_gwlayer2=1 で有効化(無効時は s%hg2 を
   ! 確保せず、呼び出しもハロ交換も行わない = メモリ・CPU ゼロ追加)。
   !
@@ -55,9 +55,9 @@ module m_gwflow_layer2
   type t_gwl2
     real :: kv = 0.0                 ! 層1→2 浸透能 (m/s)
     real :: d2 = 0.0                 ! 層厚 (m)
-    real :: sy2 = 0.0                ! 比湧水量
+    real :: sy2 = 0.0                ! 有効間隙率
     real :: cap = 0.0                ! 容量 d2·sy2 (m)
-    logical :: lat = .false.         ! 側方流動の有効(gw2_ksh_mmh > 0)
+    logical :: lat = .false.         ! 側方流の有効(gw2_ksh_mmh > 0)
     type(t_latlayer) :: lay          ! 側方カーネルの層係数
     logical :: initialized = .false.
   end type
@@ -156,7 +156,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 風化基岩層の計算(毎 gwflow ステップ。鉛直浸透→側方流動)
+! 風化基岩層の計算(毎 gwflow ステップ。鉛直浸透→側方流)
 !----------------------------------------------------------------------
 subroutine gwflow_layer2_calc(gl2, lat, p, g, s, it, dts)
   type(t_gwl2), intent(inout) :: gl2
@@ -209,7 +209,7 @@ end function
 pure subroutine gwflow_layer2_leakinfo(gl2, d2, sy2, cap)
   type(t_gwl2), intent(in) :: gl2
   real, intent(out) :: d2            ! 層厚 (m)
-  real, intent(out) :: sy2           ! 比湧水量
+  real, intent(out) :: sy2           ! 有効間隙率
   real, intent(out) :: cap           ! 容量 d2·sy2 (m)
   d2 = gl2%d2
   sy2 = gl2%sy2

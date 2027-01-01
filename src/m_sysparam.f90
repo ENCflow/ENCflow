@@ -32,8 +32,8 @@ module m_sysparam
     integer :: ist_recd                        ! プローブ出力開始時間の時間ステップ数
     integer :: iet_file                        ! ファイル出力終了時間の時間ステップ数
     integer :: iet_recd                        ! プローブ出力終了時間の時間ステップ数
-    real :: dt                                 ! 時間ステップ (s)
-    real :: dd                                 ! この水深以上なら水の移動を計算する(限界水深)
+    real :: dt                                 ! 時間刻み (s)
+    real :: dd                                 ! この水深以上なら水の移動を計算する(移動限界水深)
     real :: dv                                 ! これ以下なら強制的にこの水深にする(仮想水深)
     real :: vv                                 ! これ以下なら摩擦項計算時の流速をこの流速に
     real :: gg                                 ! 重力加速度 (m/s^2)
@@ -161,8 +161,8 @@ subroutine m_sysparam_init(p, fn_sysparam)
   p%st_recrd = list%st_recrd                   ! プローブ出力開始時間 (s)
   p%et_file = list%et_file                     ! ファイル出力終了時間 (s)
   p%et_recrd = list%et_recrd                   ! プローブ出力終了時間 (s)
-  p%dt = list%dt                               ! 時間ステップ (s)
-  p%dd = list%dd                               ! この水深以上なら移流項を計算する(限界水深)
+  p%dt = list%dt                               ! 時間刻み (s)
+  p%dd = list%dd                               ! この水深以上なら移流項を計算する(移動限界水深)
   p%dv = list%dv                               ! これ以下なら強制的にこの水深にする(仮想水深)
   p%vv = list%vv                               ! この流速以下なら摩擦項計算時の流速を陰解法に
   p%gg = list%gg                               ! 重力加速度 (m/s^2)

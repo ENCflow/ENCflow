@@ -104,8 +104,8 @@
     {
       "source": "docs/glossary.md",
       "target": "docs/en/glossary.md",
-      "source_sha256": "b85ce832c2c4b6c0318c4b8041c81f00f4eed93ac2ff2dd244e98fd176f5478b",
-      "target_sha256": "986f8d616355ff00f529db273e93f49219754ed5d267d0ee3147358cda15f312",
+      "source_sha256": "f05a0802f227f41e85543aa5d7af84568352b12aed8b25b833c047cafabde5d7",
+      "target_sha256": "7b34a7704b47b6796487c7116fb705c80ccd9b817cea44f4ad246349c7ae93ac",
       "reviewer": "Claude (Claude Code session; wrote both versions and compared them row by row)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
