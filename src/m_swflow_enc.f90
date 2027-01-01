@@ -722,10 +722,12 @@ module m_swflow_enc
     real, allocatable :: zdd(:,:)         ! f_nh_bottom: 底面加速度 z̈_b(担当帯。NH セル以外 0)
     real, allocatable :: zsrc(:,:)        ! f_nh_bottom: 源項 −(h/4)(z̈_b + z̈_s)(担当帯)
     real, allocatable :: rhsb(:,:)        ! f_nh_bottom: 平滑化の解の間、主系の右辺の退避
-    logical :: bot_first = .true.         ! f_nh_bottom: init 後の最初の射影(z̈ = 0)
+    logical :: bot_first = .true.         ! f_nh_bottom: 1 つ前の射影の値がない(次の射影は z̈ = 0)
     ! ネスティングの帯の φ Dirichlet(nesting_plan §16。子格子で nh_import が設定)
     logical :: have_dir = .false.         ! 既知セルがあるか(偽なら以下は未確保・分岐なし)
-    integer :: bcm = 0                    ! 強制境界の静水圧の余白(セル数。nh_init が確定。nest_nh = 0 の帯も同じ余白)
+    integer :: bcm = 0                    ! 強制境界の静水圧の余白(セル数。nh_init が確定。自動の幅は、再開では
+                                          !   nh_restore が読んだ値のまま。nest_nh = 0 の帯も同じ余白)
+    logical :: phi_out = .false.          ! φ を子格子へ渡したか(nh_export が設定。真なら φ も保存する)
     integer, allocatable :: dmask(:,:)    ! 既知セル(帯)(1:nx, jsh:jeh)。候補から外し φ を固定
     real, allocatable :: dval(:,:)        ! 既知セルの φ(親の φ をサブステップ終了時刻で補間)
     real :: wd(1:8) = 0.0                 ! 発散の重み l8(k)/(dx·dy)
@@ -909,6 +911,12 @@ module m_swflow_enc
       type(t_enc_status), intent(inout) :: sx
     end subroutine
     module subroutine nh_dispose()
+    end subroutine
+    module subroutine nh_save(un)
+      integer, intent(in) :: un
+    end subroutine
+    module subroutine nh_restore(un)
+      integer, intent(in) :: un
     end subroutine
     module subroutine nh_export(i1, i2, j1, j2, buf)
       integer, intent(in) :: i1, i2, j1, j2

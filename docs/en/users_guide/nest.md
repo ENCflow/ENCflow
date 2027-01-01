@@ -212,7 +212,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   parent it0 × r_t) and a `dir_save` shared by parent and child stop at
   initialisation. The nesting end-of-run totals (replacement
   volumes etc.) are not saved, so after a restart they cover only the
-  resumed leg.
+  resumed leg. A one-way restart (`nest_fb = 0`) agrees with an
+  uninterrupted run; in two-way mode the parent velocities replaced by
+  the child's averages are not saved, so the run differs slightly
+  ([Restart](restart.md#agreement-with-an-uninterrupted-run)).
 
 **How to read and check**
 

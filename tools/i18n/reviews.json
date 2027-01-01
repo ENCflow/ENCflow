@@ -536,11 +536,11 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "aa02ca5e63a638d1ddcc88bab1a299c861411712200a5841d846ce0ec524e7ae",
-      "target_sha256": "e1213b9703300f0c4c4e94ab61de677806bb6504a328eb2f6351f34ca36c0618",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "349fc5e2bd6b8756dc49058dfaab112510fdb62ccd7cdfe960424ba6b830b49e",
+      "target_sha256": "de83274d3d3448cd1fe10782713feb5d826973a1b467aec0a381be5ed7e4a3a0",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-30"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/nest_models.md",
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "562ad27842d691f0ef466e13943506b442300cb6bec2a3bdc96c6208a1fa90f2",
-      "target_sha256": "16327c734b7996aa0f8edc5a77f9fc24d60de5f305f9b701f494a2bd1da0aa1f",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
+      "source_sha256": "509679b61c519e1e32b42f90db9bdc84179f2bd4d10ad8466b77b9630785ee8d",
+      "target_sha256": "49c2de5fba99ead209799e7093634ec59476a52bbca4890f4d214edd06cfd3dd",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -626,8 +626,8 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "9f61ef42ac4de07bf8e0ff92ff535a3d97ce60608ce99e3f1999f4999114c855",
-      "target_sha256": "327dc9c7246f4885320d6479b3eb85e2a37be4f6795e010a0370fd1f3b36b610",
+      "source_sha256": "ec966c619709193ff458a30b7337fa48aea4278e893c759d737578a1e100fb26",
+      "target_sha256": "30e37734ffacabf97ac8ac71116a4ae128524b2c56822510625439c37e0e5553",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
@@ -734,9 +734,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "0cb9a548816c3f4fb8a5feb2ebb1de516931ba10977fa7fcf7679b97ddad71f0",
-      "target_sha256": "2d078d8ab6fd64942935538488f522518d6482e32171f5625d50d71e1c489293",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
+      "source_sha256": "c7d8754dd24dc0e40c077796cbb4c8826c83322e4aa67f19dad14f67bd025386",
+      "target_sha256": "75fc2d5e60bdb6163d1e1f4b865073ccea8114022bf077a27954b06aae214fcb",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -8024,9 +8024,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "0411266aacfdf65b94d77768801f5e5520719b633abe36161335da8e7faea6ca",
-      "target_sha256": "116229e7a05ec114208a74618bae1b4ac493351b6ba2ec1dc6dee47c02a9e266",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
+      "source_sha256": "d9481a58fd840b048c3b40361cca45819759db4abd48c581fc06afde3016573a",
+      "target_sha256": "b778201a82082d9df2d0a4217627f309ed0cdbad765dac5d5f14dcae37e4b846",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -10706,11 +10706,11 @@
     {
       "source": "test/nhbottom/README.md",
       "target": "test/nhbottom/en/README.md",
-      "source_sha256": "fec5a80f21ee526aa322efebba575493daabbbe8b998be622c412835b38736db",
-      "target_sha256": "1b59934d80742acd2941355eba7f5dbc1dd33c67cc542ac56c8bcaa5e4650187",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line: the gravity of the analysis scripts set to the executable's default 9.8, the recomputed theory and check values, and the removed or rewritten notes carry the same numbers and meaning in both files",
+      "source_sha256": "759fd2cc8735b32e19d3591063f878487a483fa0d8b6666f08ce3757fcd360a8",
+      "target_sha256": "28e774a3d4b3793e272e94d61931c9fbbf54271f9648a530956c6a2e6b39bc33",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "test/nhbottom/figs/landslide.webp",

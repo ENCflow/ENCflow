@@ -1,0 +1,4 @@
+# 構成 4 のネスティングの組。2 つの設定ファイルは、restart_check.sh が param_rt.txt と param_rt_c.txt から作る
+# id  parent  param_file      r  r_t  i0  j0
+1     0       wrk_rtn.txt
+2     1       wrk_rtn_c.txt   2  2    21  3
