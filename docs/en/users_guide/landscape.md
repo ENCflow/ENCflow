@@ -415,10 +415,11 @@ landform alone.
 on flood days. If only floods are computed one after another, there is too little uplift and weathering. It has to be
 decided how many days of uplift go with 1 day of flood.
 
-**3. The cell size sets the width of the valleys.** A rill is some tens of centimetres wide, and a small stream a few
-metres. On a coarse grid, the flow becomes wide, shallow water and its power to cut is weakened. On a finer grid, it
-gathers in narrow threads and cuts deep. Sometimes **the answers do not approach a single one even when the grid is
-refined**.
+**3. The cell size sets the width of the valleys.** Computations divide the land into small pieces. When it is divided
+like a checkerboard, one of the squares is called a **cell**, all of them together the **grid**, and the length of the
+side of a cell the **cell size**. A rill is some tens of centimetres wide, and a small stream a few metres. On a coarse
+grid, the flow becomes wide, shallow water and its power to cut is weakened. On a finer grid, it gathers in narrow
+threads and cuts deep. Sometimes **the answers do not approach a single one even when the grid is refined**.
 
 **4. The coefficients are known only as averages over long times.** The $`D`$ of creep alone has a range of a factor
 of 50. The amount of soil washed away by rain changes by orders of magnitude with the soil grains, the way they clump

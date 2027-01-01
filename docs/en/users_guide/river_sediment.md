@@ -422,8 +422,8 @@ of the bed travels downstream can be estimated as $`3\,q_b/\{(1-\lambda)\,h\}`$,
 river in flood. Sped up 100 times it becomes 0.08 m/s, one twentieth of the velocity of 1.6 m/s.
 
 **5. The bed becomes wavy.** If the bed moves too much in one update, it overshoots and swings back again and again,
-and neighbouring squares of the grid (cells) become high and low in turn. The amount moved per update needs an upper
-limit.
+and neighbouring **cells** (the small squares into which the river is divided, like a checkerboard; all of them together
+are called the **grid**) become high and low in turn. The amount moved per update needs an upper limit.
 
 **6. Some places cannot be eroded.** Rock, and the ground under revetments, cannot be eroded. If more is removed than
 the soil that is left, soil that does not exist flows downstream and the total amount of sediment no longer adds up.

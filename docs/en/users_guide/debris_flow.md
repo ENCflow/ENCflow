@@ -363,9 +363,11 @@ cohesion, the friction angle and the hydraulic conductivity of the soil. All of 
 to place, and can be measured only at a few points. Over a wide area the same values have to be used everywhere, so
 the computation only shows "where it is dangerous under these conditions".
 
-**2. The slope is judged one cell at a time.** The formula of section 2 is for a wide, uniform slope. A mass that
-really fails is also held by the soil around it, so the smaller the mass, the less easily it fails compared with this
-formula. Failures that slide deep down along a curved surface cannot be handled with this formula.
+**2. The slope is judged one cell at a time.** Computations divide slopes and valleys into small pieces. When they are
+divided like a checkerboard, one of the squares is called a **cell** and all of them together the **grid**. The formula
+of section 2, on the other hand, is for a wide, uniform slope. A mass that really fails is also held by the soil
+around it, so the smaller the mass, the less easily it fails compared with this formula. Failures that slide deep down
+along a curved surface cannot be handled with this formula.
 
 **3. When the concentration changes, the nature of the resistance changes.** The front, where stones collide, the
 liquid-like rear, and the trailing flow, which is close to water, are all handled in one computation. The speed and
@@ -379,7 +381,7 @@ sediment that should stop keeps moving slowly for ever.
 differs several-fold from soil to soil and cannot be measured in advance. It is chosen to match how much past debris
 flows grew.
 
-**6. The valley is narrower than the cells.** When a valley 10 m wide is represented with cells of 10 m, it becomes a
+**6. The valley is narrower than the cells.** When a valley 10 m wide is represented on a grid of 10 m, it becomes a
 single row of cells, and an oblique valley zigzags like a staircase. The guide value from the example in section 9 is
 3 or more cells across the valley floor.
 

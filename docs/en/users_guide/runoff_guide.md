@@ -21,7 +21,8 @@ the settings is in the [rainfall-runoff chapter](runoff.md), and how to write ea
 [Rainfall and weather](forcing.md) and [Groundwater](gwflow.md).
 
 If you are in a hurry, [the figure of section 2](#paths), [the two views of section 3](#twoviews), [the table of
-section 4](#places), [section 7](#physical) and [section 10](#encflow) are enough.
+section 4](#places), [section 7](#physical) and [section 10](#encflow) are enough. Terms are explained where they first
+appear. If you skip ahead and meet a word you do not know, look in the [addendum](#words).
 
 **Contents**
 
@@ -49,9 +50,9 @@ The rain does not all reach the river at once.
 
 | Where it goes | What happens | Until it reaches the river |
 |---|---|---|
-| Leaves, branches, litter | Water collects, and most of it evaporates from there | It does not |
-| Soil | It soaks into the soil. Part is taken up by roots and returns to the air; the rest moves down the slope or into the rock | Hours to months |
-| Rock | It moves slowly through cracks and pores of the rock | The slowest |
+| Leaves, branches, litter | Water collects, and most of it evaporates from there (**interception**) | It does not |
+| Soil | It soaks into the soil (**infiltration**). Part is taken up by roots and returns to the air; the rest moves down the slope or into the rock below the soil | Hours to months |
+| The rock below the soil (**bedrock**) | It moves slowly through cracks and pores | The slowest |
 | Ground surface | Rain that could not soak in runs down the slope | Tens of minutes to hours |
 | Rivers and lakes | It falls on them directly and becomes river water | At once |
 
@@ -59,8 +60,8 @@ In the long run a lot of water also returns to the air. On average in Japan, 1,7
 and 609 mm of it (about one third) return to the air by evaporation and by transpiration from leaves. The two together
 are called **evapotranspiration**. The rest becomes the water of rivers and of the ground[^mizu].
 
-Unless water crosses the boundary of the catchment underground or is led in or out by canals, the following balance
-always holds, in any catchment.
+Unless water crosses the boundary of the catchment underground or is led in or out by canals, the following balance of
+water (the **water balance**) always holds, in any catchment.
 
 > rain that fell = water that left by the river + evapotranspiration + increase of the water stored in the catchment
 
@@ -80,7 +81,7 @@ A line that shows the discharge of a river (the amount of water that flows by in
 | peak discharge | The discharge at its highest. It decides the size of levees and bridges |
 | lag time | The time from the rain to the rise of the river. It is measured in several ways, for example from the centre of the rain to the peak |
 | recession | The decrease of the discharge after the peak. The more water a catchment stores, the slower it is |
-| baseflow | The part that also flows on days without rain. It comes out of the soil and the rock |
+| baseflow | The part that also flows on days without rain. It comes out of the soil and the bedrock |
 | direct runoff | The part added by the rain. Where to draw the line to the baseflow is a convention, and there are several[^mlit] |
 
 Dividing the discharge by the area of the catchment gives mm/h, the same unit as rain. Since it can then be read
@@ -90,10 +91,10 @@ This page uses the following catchment as its example to the end.
 
 > **The example catchment**: a catchment of 35 km² cut out of the mountains of Chichibu, Saitama Prefecture, Japan.
 > The slopes are steep (median slope 37°), the median distance to a river is 360 m, and the main stream is 9 km long.
-> The soil is taken to be 0.5 m deep. On this catchment falls either 10 mm/h ("rather heavy rain") for 12 hours or 30
-> mm/h ("intense rain") for 2 hours. The Japan Meteorological Agency describes the latter as rain "as if a bucket had
-> been turned over"[^jmarain]. The values of the soil were chosen for the explanation. This is not a reproduction of a
-> real flood.
+> The thickness of the soil above the bedrock (the **soil depth**) is taken to be 0.5 m. On this catchment falls either
+> 10 mm/h ("rather heavy rain") for 12 hours or 30 mm/h ("intense rain") for 2 hours. The Japan Meteorological Agency
+> describes the latter as rain "as if a bucket had been turned over"[^jmarain]. The values of the soil were chosen for
+> the explanation. This is not a reproduction of a real flood.
 
 > **By hand.** When 1 mm/h of rain falls on 1 km², 0.278 m³ of water fall in a second. For the example catchment and
 > 10 mm/h this is 0.278 × 35 × 10 = 97 m³/s, and for 30 mm/h about 290 m³/s. This is the discharge if all the rain ran
@@ -112,9 +113,9 @@ rises.
 |---|---|---|
 | ① Falls straight into the river | Surfaces of rivers and lakes | At once. The surfaces are small, so the amount is small |
 | ② Rain that cannot soak in flows over the ground | Pavement, trodden soil, land with few plants | Fast and high |
-| ③ Flows over soil that is full | Valley floors, feet of slopes | Fast. The longer it rains, the larger the area it comes from |
-| ④ Sinks through the soil and takes preferential pathways | Forested slopes | Sometimes within hours, sometimes over many days ([section 3](#oldwater)) |
-| ⑤ Moves deep in the rock | Mountains of rock with many cracks and pores | Low and long |
+| ③ Flows over soil filled with water (**saturated** soil) | Valley floors, feet of slopes | Fast. The longer it rains, the larger the area it comes from |
+| ④ Moves down through the soil and takes **preferential pathways** (root holes, cracks in the bedrock) | Forested slopes | Sometimes within hours, sometimes over many days ([section 3](#oldwater)) |
+| ⑤ Moves through the bedrock | Mountains of rock with many cracks and pores | Low and long |
 
 ### Two reasons why water flows over the ground
 
@@ -137,36 +138,38 @@ forest takes in even heavier rain. On well-kept forest slopes ② is rare. On th
 an intense rain of 30 mm/h. Note that these values were measured with water standing in cylinders driven into the
 ground. The method is suited to comparing kinds of land, and its values can differ from the limit under falling rain.
 
-**③ occurs when the soil is already full.** On valley floors and at the feet of slopes, water gathers from the slopes
-above and fills the soil first. Even light rain cannot soak into full soil. Water that came down inside the slope also
-comes back to the surface here (**return flow**, not to be confused with the return flow of waves on a beach). The two
-together are called **saturation overland flow**[^db70].
+**③ occurs when the soil is already saturated.** Saturation means that all the gaps between the soil grains are filled
+with water. On valley floors and at the feet of slopes, water gathers from the slopes above, and the soil there is
+saturated first. Even light rain cannot soak into saturated soil. Water that came down inside the slope also comes back
+to the surface here (**return flow**, not to be confused with the return flow of waves on a beach). The two together are
+called **saturation overland flow**[^db70].
 
 ② is decided by the intensity of the rain. ③ is decided by the amount of rain and by the place. The places where this
 flow occurs are also where soil is eroded ([section 2 of the primer on hillslope erosion](landscape.md#rain)).
 
 ### Water in the soil first moves straight down
 
-Rain that has soaked into the soil first moves straight down, because gravity pulls straight down. It starts to move
-sideways only after it has reached something that hardly lets water through, such as the rock below the soil, and has
-collected there.
+Rain that has soaked into the soil first moves straight down, because gravity pulls straight down. This movement is
+called **vertical infiltration**. The water starts to move sideways only after it has reached something that hardly lets
+water through, such as the bedrock, and has collected there. The sideways movement, down along the slope, is called
+**lateral flow**.
 
-There are slow paths and fast paths sideways.
+Lateral flow has slow paths and fast paths.
 
 - **The gaps between soil grains are a very slow path.** Even in forest soil that conducts water well (**hydraulic
   conductivity** 200 mm/h) and on a steep slope (0.5, that is, 50 m down over 100 m, about 27°), water moves 0.2 m in an
   hour (an estimate). It takes 3 weeks to travel 100 m. The hydraulic conductivity expresses how easily water passes
   through the soil; the larger it is, the more easily it passes ([Addendum A.2](#words)).
 - **Preferential pathways are faster by orders of magnitude.** Forest soil has many wide holes, left by rotten roots or
-  made by animals[^bg82]. The rock below the soil has cracks. In a test on a forested slope in Austria, in which water
-  with a tracer was released, it moved down the slope at 7–36 m per hour[^wien09]. On a steep slope in Oregon, USA, a
-  tracer put into the rock passed through the cracks and reached the outlet at the foot of the slope at about 4 m per
+  made by animals[^bg82]. The bedrock has cracks too. In a test on a forested slope in Austria, in which water with a
+  tracer was released, it moved down the slope at 7–36 m per hour[^wien09]. On a steep slope in Oregon, USA, a tracer put
+  into the bedrock passed through the cracks and reached the outlet at the foot of the slope at about 4 m per
   hour[^and97].
 
-### On days without rain, a river is made of water from soil and rock
+### On days without rain, a river is made of water from soil and bedrock
 
-A river does not dry up during many days without rain because the water stored in the soil and the rock comes out
-little by little. The more water a mountain can store in thick rock, the less its river falls in a drought
+A river does not dry up during many days without rain because the water stored in the soil and the bedrock comes out
+little by little. The more water a mountain can store in its bedrock, the less its river falls in a drought
 ([section 4](#places)).
 
 Snow is **rain that comes later**. Water that fell in winter stays on the ground for months and comes out all together
@@ -178,14 +181,14 @@ in spring.
 |---|---|---|---|
 | Mountain stream | 1–3 m/s | 30 s – 2 min | Assumed as a usual speed of mountain streams |
 | Thin flow over the ground (4–9 mm deep at the foot of the slope) | 0.04–0.1 m/s | 15–45 min | Estimate |
-| Preferential pathways in soil and rock | 4–36 m/h | 3 hours – 1 day | The two tests above |
+| Preferential pathways in soil and bedrock | 4–36 m/h | 3 hours – 1 day | The two tests above |
 | Gaps between soil grains | 0.02–0.2 m/h | 3 weeks – 7 months | Estimate |
 
 *Conditions of the estimates. For the thin flow, the time until the water of rain that fell at the top of a 100 m
 slope arrives at its foot: on a forest floor (roughness 0.3, slope 0.5) 44 minutes for 10 mm/h and 28 minutes for 30
 mm/h, on pavement (roughness 0.02, slope 0.02) 15 minutes for 30 mm/h. The **roughness** expresses how rough the ground
 is; the larger it is, the slower the water. For the gaps between grains, a hydraulic conductivity of 20–200 mm/h, a
-slope of 0.5 and a pore fraction of 0.5.*
+slope of 0.5 and a **porosity** (fraction of the volume of the soil that is gaps) of 0.5.*
 
 For the same 100 m, one path takes less than a minute and another half a year. Which path the rain takes, and how much
 of it, decides how the river rises.
@@ -198,7 +201,7 @@ If water in the soil is that slow, a forest stream should hardly rise when it ra
 
 ### Much of the added water was already in the catchment
 
-Rainwater and water that was already in the soil and the rock differ slightly in the share of heavy hydrogen and heavy
+Rainwater and water that was already in the soil and the bedrock differ slightly in the share of heavy hydrogen and heavy
 oxygen they contain. With this as a marker, the origin of the water in a river can be separated. Many observations
 since the 1970s have shown the same thing. In catchments with much rain and little human influence, in most cases
 **the greater part of the water added to a river by heavy rain was not the rain of that day but water that was already
@@ -222,8 +225,9 @@ An intense rain of 30 mm/h for 2 hours brings only 60 mm.
 There are, then, two speeds: the **speed of the response**, with which the change "it has rained" travels, and the
 **speed of the water**, with which the water itself moves.
 
-> **The example soil column**: rain of 10 mm/h was put on a moist soil column with the values of a forest soil in
-> Okayama Prefecture, Japan (a trial computation;
+> **The example soil column**: a piece of soil cut out from top to bottom in the shape of a column is called a **soil
+> column**. Rain of 10 mm/h was put on a moist soil column with the values of a forest soil in Okayama Prefecture, Japan
+> (a trial computation;
 > [example source_area](../../../examples/source_area/en/README.md#vertical-route-inside-a-wet-soil-layer)). At a
 > depth of 0.5 m the water leaving downward started to increase after 3 hours. The rainwater itself, even if the rain
 > went on, would arrive there after 17 hours if all the water in the soil is pushed along, and after 6 hours if the
@@ -233,23 +237,27 @@ The discharge of a river tells only the speed of the response. It does not tell 
 
 <a id="twoviews"></a>
 
-### Does the delay arise sideways or downward?
+### What sets the delay: lateral flow or vertical infiltration?
 
-On a forested slope, where does the delay between the rain and the rise of the river arise? There are two views.
+On a forested slope, where does the delay between the rain and the rise of the river arise? There are two views. One is
+that it arises while water moves down along the slope inside the soil (**lateral flow**), the other that it arises while
+water sinks straight down (**vertical infiltration**). This page calls them the **lateral-flow view** and the
+**vertical-infiltration view**.
 
 ![Two views of where the delay arises: lateral flow and vertical infiltration](../../figs/runoff_twoviews_en.svg)
 
 | | Lateral flow decides | Vertical infiltration decides |
 |---|---|---|
 | Where the delay arises | While water moves down along the slope inside the soil layer | While water sinks straight down through the soil layer |
-| Movement down the slope | Through the soil layer. It takes time | Through preferential pathways at the boundary of soil and rock or in cracks of the rock. It drains at once, with hardly any delay |
-| What matters | Length and slope of the hillside, how easily water passes sideways | Depth of the soil, how the soil holds water |
+| Movement down the slope | Through the soil layer. It takes time | Through preferential pathways at the boundary of soil and bedrock or in cracks of the bedrock. It drains at once, with hardly any delay |
+| What matters | Length and slope of the hillside, lateral hydraulic conductivity | Soil depth, **water retention and conductivity** of the soil (how it holds water, and how easily it lets water through at each wetness) |
 | Water from before the rain | Water that had collected at the foot of the slope comes out | Water in the soil is pushed and leaves the base of the soil |
 
-Most models have been built on the lateral view. The vertical view has taken shape from observations on steep forested
-slopes in Oregon, USA, and in Japan. The hydrologist Makoto Tani made a model of it[^tani23]. Because its subject is
-the part of the soil in which both water and air fill the gaps (the vadose zone), it is called the **VZ model**. For
-steep mountains with much rain, observations that support the vertical view have accumulated.
+Most models have been built on the lateral-flow view. The vertical-infiltration view has taken shape from observations on
+steep forested slopes in Oregon, USA, and in Japan. The hydrologist Makoto Tani made a model of it[^tani23]. Soil whose
+gaps hold both water and air is called **unsaturated**. Because this unsaturated part (the unsaturated zone, or vadose
+zone) is its subject, the model is called the **VZ model**. For steep mountains with much rain, observations that support
+the vertical-infiltration view have accumulated.
 
 - **The delay does not depend on the slope of the hillside.** If lateral flow decided, steeper hillsides should
   respond earlier. When the records of a steep catchment in Oregon and of other catchments were collected and
@@ -262,28 +270,28 @@ steep mountains with much rain, observations that support the vertical view have
   was observed on a slope of 42° in Shiga Prefecture, Japan. A model that solves only vertical infiltration reproduced
   the water pressure and the discharge of this slope. The same model is reported to have agreed in three steep
   catchments, in Okayama, Shiga and Oregon, as well[^tani26]. For the catchment in Shiga, however, half of the computed
-  water was taken off as lost to deep rock before the comparison[^tani23].
+  water was taken off as lost to the deep bedrock before the comparison[^tani23].
 
 Tani and co-authors conclude that vertical unsaturated flow governs the response to heavy rain[^tani26]. **For the
-forested mountains of Japan, is the vertical view not closer to reality?** This page takes that view. But the question
-is not settled: it is not yet known on which slopes which view holds. There are observations that do not agree. For
-rain on dry soil on the slope in Okayama, at three points the soil at a depth of 30–50 cm became wet 12–58 hours
-earlier than computed, and at one point later
+forested mountains of Japan, is the vertical-infiltration view not closer to reality?** This page takes that view. But
+the question is not settled: it is not yet known on which slopes which view holds. There are observations that do not
+agree. For rain on dry soil on the slope in Okayama, at three points the soil at a depth of 30–50 cm became wet 12–58
+hours earlier than computed, and at one point later
 ([example vz_tani2023](../../../examples/vz_tani2023/en/README.md#comparison-of-pressure-heads-hydraulic-heads)).
-The downward path through the soil does not always work in turn either. On slopes with few preferential pathways, on
-gentle long slopes and on land with wide valley floors, lateral flow and flow over full soil become the main paths.
+Vertical infiltration does not always proceed in order from the top either. On slopes with few preferential pathways, on
+gentle long slopes and on land with wide valley floors, lateral flow and flow over saturated soil become the main paths.
 
 ### The area that yields water spreads during the rain
 
-The places where the soil is full (the **saturated area**) spread from the valleys onto the slopes during the rain and
-shrink when the rain stops. Rain on the saturated area reaches the river at once. This view, in which the area that
+The places where the soil is saturated (the **saturated area**) spread from the valleys onto the slopes during the rain
+and shrink when the rain stops. Rain on the saturated area reaches the river at once. This view, in which the area that
 quickly yields water to the river spreads and shrinks, is called the **variable source area** concept[^tarb].
 
 ![Saturated area of the example catchment, spreading during the rain and shrinking after it](../../../examples/source_area/en/figs/source_area.png)
 
-*A computation of the lateral view, with 10 mm/h of rain on the example catchment for 12 hours (a trial computation;
-[example source_area](../../../examples/source_area/en/README.md)). Blue marks the places where the soil is full. They
-covered 11 % of the catchment after 3 hours and at most 15 %, and had shrunk to 5 % 12 hours after the rain stopped.*
+*A computation of the lateral-flow view, with 10 mm/h of rain on the example catchment for 12 hours (a trial computation;
+[example source_area](../../../examples/source_area/en/README.md)). Blue marks the saturated area. It covered 11 % of the
+catchment after 3 hours and at most 15 %, and had shrunk to 5 % 12 hours after the rain stopped.*
 
 When the same rain fell once more, two days after the first had begun, the river started to rise 1 hour earlier,
 because the soil of the valleys was still moist.
@@ -291,8 +299,8 @@ because the soil of the valleys was still moist.
 ### Beyond a certain amount, water suddenly comes out
 
 On a forested slope in Georgia, USA, 147 storms were examined. Up to 55 mm of rain, hardly any water came out at the
-foot of the slope. Beyond that, the amount that came out was more than 75 times as large. Hollows in the rock below
-the soil fill first. Only when the water overflowing from the hollows had joined up did it flow to the foot of the
+foot of the slope. Beyond that, the amount that came out was more than 75 times as large. Hollows in the surface of
+the bedrock fill first. Only when the water overflowing from the hollows had joined up did it flow to the foot of the
 slope[^panola06].
 
 The response thus has a **threshold**. Estimates of the flood of a large storm made only from records of small storms
@@ -310,15 +318,15 @@ know.
 |---|---|
 | **Climate** | Intensity and amount of rain, drying between storms, snow |
 | **Terrain** | Steep or gentle slopes, wide or narrow valley floors |
-| **Soil and geology** | Ability to take in water, amount of water that can be stored, whether the rock below the soil conducts water |
-| **Plants and land use** | Ability to take in water, amount of evapotranspiration, paths made by people (pavement, sewers, rice paddies) |
+| **Soil and geology** | Infiltration capacity, amount of water that can be stored, whether the bedrock conducts water |
+| **Plants and land use** | Infiltration capacity, amount of evapotranspiration, paths made by people (pavement, sewers, rice paddies) |
 
 ![Climate and land use, terrain and soil decide the main path](../../figs/runoff_where_en.svg)
 
 The division in this figure is based on a classical arrangement made from observations in the United States[^tarb]. On
 dry land and on land used by people, the main path is ②, rain that cannot soak in. In moist forests it is rain that
 has soaked in. Among those, where slopes are steep and soils deep, it is ④, the way through the soil; where slopes are
-gentle and valley floors wide, it is ③, the way over full soil.
+gentle and valley floors wide, it is ③, the way over saturated soil.
 
 ### Eight kinds of land compared
 
@@ -326,8 +334,8 @@ gentle and valley floors wide, it is ③, the way over full soil.
 
 | Land | Main path | How the river rises | Nearby examples |
 |---|---|---|---|
-| 1 Forested mountains of Japan | Straight down through the soil, then along preferential pathways to the river (the vertical view of [section 3](#oldwater)) | The amount of rain matters. After 100–200 mm of rain, most of the rain that follows reaches the river[^tani26] | [source_area](../../../examples/source_area/en/README.md), [vz_tani2023](../../../examples/vz_tani2023/en/README.md), [chichibu_flood](../../../examples/chichibu_flood/en/README.md) (an example with flow over the ground only) |
-| 2 Young volcanoes | Inside thick rock | Low and long. Among 14 catchments on volcanoes in Japan, the younger the volcano, the lower the peak and the larger the usual discharge[^yt16] | "Permeable rock" of [runoff_contrast](../../../examples/runoff_contrast/en/README.md) |
+| 1 Forested mountains of Japan | Straight down through the soil, then along preferential pathways to the river (the vertical-infiltration view of [section 3](#twoviews)) | The amount of rain matters. After 100–200 mm of rain, most of the rain that follows reaches the river[^tani26] | [source_area](../../../examples/source_area/en/README.md), [vz_tani2023](../../../examples/vz_tani2023/en/README.md), [chichibu_flood](../../../examples/chichibu_flood/en/README.md) (an example with flow over the ground only) |
+| 2 Young volcanoes | Inside thick bedrock | Low and long. Among 14 catchments on volcanoes in Japan, the younger the volcano, the lower the peak and the larger the usual discharge[^yt16] | "Permeable rock" of [runoff_contrast](../../../examples/runoff_contrast/en/README.md) |
 | 3 Humid tropics | Depends on the kind of soil; near the surface where there is a shallow layer in which clay has collected[^els01] | Intense rain is frequent; there are fast places and slow places | — |
 | 4 Dry lands | Rain that cannot soak in. It soaks in again through the beds of dry rivers | Short and sudden. The water can decrease downstream[^tarb] | [badland_storm](../../../examples/badland_storm/en/README.md), [terminal_lake](../../../examples/terminal_lake/en/README.md), [qanat](../../../examples/qanat/en/README.md) |
 | 5 Snow and frozen ground | Snowmelt; over the ground where the ground is frozen | It lasts for weeks. On frozen ground, fast and high | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md), [snowpack_snotel](../../../examples/snowpack_snotel/en/README.md) |
@@ -343,7 +351,7 @@ records of that river.
 ### Plants and land use
 
 **Forests soften small and medium floods. No great effect can be expected in large floods.** The Science Council of
-Japan put it this way in 2001[^scj01], because in heavy rain the catchment fills up before the peak of the flood.
+Japan put it this way in 2001[^scj01], because in heavy rain the catchment is saturated before the peak of the flood.
 Forests also use water. In a study that compiled experiments in 94 catchments around the world, reducing the trees
 increased the water that reached the river in a year[^bh82]. In a drought, a forest can reduce the water of the
 river[^scj01].
@@ -358,7 +366,7 @@ compared mountain forest before and after it was turned into a town, the peak at
 in a small storm and 1.02 times in a large one (a trial computation;
 [detention_infiltration](../../../examples/detention_infiltration/en/README.md)). Most of the small storm soaks into the
 forest but cannot soak into the town. The large storm cannot soak into either. Forest soil also yields water like a
-town once it is full or once its ability to take in water is exceeded. This computation, however, uses a small
+town once it is saturated or once the rain exceeds its infiltration capacity. This computation, however, uses a small
 infiltration capacity of 20 mm/h for the forest, so it underestimates the difference in the large storm.
 
 ### The same rain and the same terrain, changing only the land
@@ -384,23 +392,23 @@ With the terrain of the example catchment kept as it is, only the land was chang
   is 1.6 times that of the forested mountains.
 - **The mountains whose rock also conducts water look like a different river.** The first 100 mm or so of the first
   storm do not reach the river. Even two days after the rain began this water keeps coming out, with about 10 times the
-  discharge of the other steep mountains. The computation, however, lets water enter the rock at up to 200 mm/h, which
-  is a lot. With the value typical of forested mountains in Japan (0.1–1 mm/h), most of the rain flows sideways through
-  the soil and the response is close to that of the forested mountains.
-- **In the lateral view, the slope alone makes this much difference.** The gentle hills have the same soil and rain as
-  the forested mountains. Because the speed of water moving sideways through the soil is proportional to the slope,
-  their peak in the short, heavy rain is a quarter of that of the forested mountains. In the vertical view the delay
-  inside the soil does not change with the slope ([section 3](#twoviews)).
+  discharge of the other steep mountains. The computation, however, lets water enter the bedrock at up to 200 mm/h,
+  which is a lot. With the value typical of forested mountains in Japan (0.1–1 mm/h), most of the rain becomes lateral
+  flow in the soil and the response is close to that of the forested mountains.
+- **In the lateral-flow view, the slope alone makes this much difference.** The gentle hills have the same soil and rain
+  as the forested mountains. Because the speed of lateral flow is proportional to the slope, their peak in the short,
+  heavy rain is a quarter of that of the forested mountains. In the vertical-infiltration view the delay inside the soil
+  does not change with the slope ([section 3](#twoviews)).
 
 The five lands are schematic settings chosen for the explanation. The delay of the water that soaked in is computed
-entirely with the [lateral view](#twoviews).
+entirely with the [lateral-flow view](#twoviews).
 
 ### What matters depends on what is compared
 
 In a study of about 64,000 storms in 459 catchments in Austria, the share of the rain that reaches the river was well
 related to the annual precipitation and to the wetness of the soil before the rain. Land use, soil and geology did not
 appear as main factors[^mb09]. In 16 catchments in Luxembourg, on the other hand, what best explained the difference
-of that share between summer and winter was how easily the rock conducts water[^pf17].
+of that share between summer and winter was how easily the bedrock conducts water[^pf17].
 
 When catchments of different climate are compared, climate appears to play the leading part. When catchments of
 similar climate are compared, geology does (an interpretation of this page). When you borrow "what matters" from
@@ -480,7 +488,9 @@ the result of a hand calculation not as one answer but as a range of about a fac
 Methods that compute the discharge of a river from rain are called **runoff models**. There are countless names. Two
 questions put them in order.
 
-1. **How finely is the catchment divided?** Is it treated as one, or divided into a grid?
+1. **How finely is the catchment divided?** Is it treated as one, or divided into small squares like a checkerboard? One
+   of the squares is called a **cell**, all of them together the **grid**, and the length of the side of a cell the
+   **grid spacing**.
 2. **What are the equations taken from?** From relations in records, from an analogy with tanks, or from the laws of
    flow?
 
@@ -492,7 +502,7 @@ questions put them in order.
 |---|---|---|---|
 | **Lumped** | The whole catchment is one | Few values to choose, fast; agrees well where there are records | It does not tell what happens where in the catchment |
 | **Semi-distributed** | Similar places, or the areas of tributaries, are put together | Some differences between places can be included with little computation | Differences within a group are not known |
-| **Distributed** | Divided into a grid | Differences of rain, terrain and land can be given place by place; depth and velocity along the way come out too | Many values to choose, long computations |
+| **Distributed** | Divided into the cells of a grid | Differences of rain, terrain and land can be given place by place; depth and velocity along the way come out too | Many values to choose, long computations |
 
 ### Choosing the equations
 
@@ -510,21 +520,20 @@ larger than any on record, there is no way to check beforehand whether the resul
 holds, the more comes out of the hole. The **storage function method**[^kimura61], widely used in Japan, sees the
 catchment as one tank and links the stored water $`S`$ and the outflow $`q`$ by $`S = K q^P`$. $`K`$ and $`P`$ are
 fitted to records. The **tank model** stacks several tanks on top of each other. **TOPMODEL** takes from the terrain
-"how easily a place fills up" and solves together the places that fill up equally easily[^bk79].
+"how easily a place becomes saturated" and solves together the places that become saturated equally easily[^bk79].
 
 **From the form of the laws of flow (physically based models).** Flow over the ground is solved with the shallow water
 equations or simpler forms of them, and flow in the soil with **Darcy's law** (the rate of flow is proportional to the
 drop in water pressure and height) or the **Richards equation** (Darcy's law together with the fact that drier soil
-conducts water less easily). In 1969 a plan was
-presented for solving all the movement of water in a catchment with physical equations[^fh69]. It became usable in
-practice when computers became fast. RRI, GSSHA, MIKE SHE, SHETRAN and ParFlow, which divide the land into a grid,
-belong here ([Comparison with other models](../comparison.md)).
+conducts water less easily). In 1969 a plan was presented for solving all the movement of water in a catchment with
+physical equations[^fh69]. It became usable in practice when computers became fast. RRI, GSSHA, MIKE SHE, SHETRAN and
+ParFlow, which divide the land into cells, belong here ([Comparison with other models](../comparison.md)).
 
 The **VZ model** ([section 3](#twoviews)) belongs here too, but it divides the land differently. Places with similar
 soil and rain are put together into one soil column, whose vertical infiltration is solved with the Richards equation.
-Differences between places are expressed by the depth of the soil. The form is the same as in TOPMODEL, which groups
-places by how easily they fill up. It can be called a **semi-distributed physically based model** (an arrangement of
-this page). But only the vertical direction is solved with a law; sideways, "no delay" is simply assumed.
+Differences between places are expressed by the soil depth. The form is the same as in TOPMODEL, which groups places by
+how easily they become saturated. It can be called a **semi-distributed physically based model** (an arrangement of this
+page). But only vertical infiltration is solved with a law; for lateral flow, "no delay" is simply assumed.
 
 The three are not separated by sharp lines. Models that use tanks for the soil and the equations of flow for the
 rivers are common.
@@ -532,27 +541,26 @@ rivers are common.
 ### Why does a simple tank agree so well?
 
 Complicated things happen inside a mountain. Yet the equation of a single tank reproduces large floods well. The
-vertical view gives one reason for this, too. When water sinks straight down through moist soil, the relation between
-the amount of water in the soil and the rate at which it leaves the base of the soil, computed with the Richards
-equation, takes the form $`S = K q^P`$[^tani26]. In the example soil column of [section 3](#oldwater),
-too, the amount and the rate of the water draining after the rain stopped followed this form within 2 % (a trial
-computation). The equation of the tank may be more than a mere analogy: it may sum up the
-properties of the soil column.
+vertical-infiltration view gives one reason for this, too. When water sinks straight down through moist soil, the
+relation between the amount of water in the soil and the rate at which it leaves the base of the soil, computed with the
+Richards equation, takes the form $`S = K q^P`$[^tani26]. In the example soil column of [section 3](#oldwater), too, the
+amount and the rate of the water draining after the rain stopped followed this form within 2 % (a trial computation).
+The equation of the tank may be more than a mere analogy: it may sum up the properties of the soil column.
 
 There is one difference as well. In the storage function method 0.6 is often used for $`P`$. This value comes from the
-equation of water running down a slope. In the vertical view $`P`$ changes with the depth of the soil and with how the
-soil holds water[^tani26]. For the example soil column it was 0.17 (with depths of 0.25–1 m, $`P`$ stayed almost the
-same; what changed was $`K`$). The smaller $`P`$ is, the more the delay shrinks
-in heavy rain. With rain three times as intense, the delay becomes 0.64 times as long for 0.6 and 0.40 times for 0.17
+equation of water running down a slope. In the vertical-infiltration view $`P`$ changes with the soil depth and with the
+water retention and conductivity of the soil[^tani26]. For the example soil column it was 0.17 (with soil depths of
+0.25–1 m, $`P`$ stayed almost the same; what changed was $`K`$). The smaller $`P`$ is, the more the delay shrinks in
+heavy rain. With rain three times as intense, the delay becomes 0.64 times as long for 0.6 and 0.40 times for 0.17
 (computed from the equation).
 
 ### One flood, or the whole year?
 
 | | A single flood | A year or a season |
 |---|---|---|
-| Main movements of water | Ground surface, shallow soil, rivers | Evapotranspiration, water in soil and rock, snow |
+| Main movements of water | Ground surface, shallow soil, rivers | Evapotranspiration, water in soil and bedrock, snow |
 | What can be left out | Evapotranspiration, almost entirely | The time of travel down the rivers need not be followed closely |
-| Difficult part | The initial wetness of the soil has to be given | Small errors in the balance of water add up |
+| Difficult part | The initial wetness of the soil has to be given | Small errors in the water balance add up |
 
 ### Choosing by purpose
 
@@ -583,7 +591,7 @@ question is what the equations are applied to.
 ### The size at which the law was confirmed is not the size of a cell
 
 The law of flow in the soil (Darcy's law) was confirmed with sand packed into a cylinder. A cell of a computation is
-50 m wide, sometimes 1 km. It contains a mixture of root holes, cracks in the rock, and places where the soil is deep
+50 m wide, sometimes 1 km. It contains a mixture of root holes, cracks in the bedrock, and places where the soil is deep
 or shallow. Regarding the whole cell as uniform sand is an assumption, not reality.
 
 The hydraulic conductivity given to a cell is therefore something other than a value measured on soil. It is an
@@ -601,27 +609,27 @@ with three models of different content (a trial computation;
 [example source_area](../../../examples/source_area/en/README.md)). All three solve equations in the form of the laws
 of flow.
 
-- **Model A (the lateral view)**: the rain soaks into the soil, except where it falls on places that are full. The water
-  is regarded as reaching the base of the soil at once and flows along the slope inside the soil layer.
+- **Model A (the lateral-flow view)**: the rain soaks into the soil, except where it falls on the saturated area. The
+  water is regarded as reaching the base of the soil at once and flows along the slope inside the soil layer.
 - **Model B (ground surface only)**: no rain soaks in. All of it flows over the ground.
-- **Model C (the vertical view)**: all the rain on the slopes soaks into the soil. The movement straight down through
-  the soil is solved with the Richards equation. From the base of the soil to the river the water is taken to arrive
-  without delay (the VZ model of [section 3](#twoviews)).
+- **Model C (the vertical-infiltration view)**: all the rain on the slopes soaks into the soil. The movement straight
+  down through the soil is solved with the Richards equation. From the base of the soil to the river the water is taken
+  to arrive without delay (the VZ model of [section 3](#twoviews)).
 
 ![Three models of different content, and discharges that almost coincide](../../figs/runoff_samefit_en.svg)
 
-| | A: lateral view | B: ground surface only | C: vertical view |
+| | A: lateral-flow view | B: ground surface only | C: vertical-infiltration view |
 |---|---|---|---|
-| Where on the slope the delay arises | While water flows sideways through the soil | While water flows over the ground | While water sinks straight down through the soil |
+| Where on the slope the delay arises | While water moves down along the slope inside the soil | While water flows over the ground | While water sinks straight down through the soil |
 | Value fitted to the speed | Lateral conductivity 36,000 mm/h | Roughness of the slopes 2 | None |
-| Is the value usual? | About 100 times the infiltration capacity of forest soil (hundreds of mm/h) | About 7 times that of the slopes of model A (0.3) | The values of the soil are from soil tests of another mountain (conductivity 180 mm/h). The depth of the soil is 0.5 m, as in A |
+| Is the value usual? | About 100 times the infiltration capacity of forest soil (hundreds of mm/h) | About 7 times that of the slopes of model A (0.3) | The values of the soil are from soil tests of another mountain (conductivity 180 mm/h). The soil depth is 0.5 m, as in A |
 | Water in the catchment before the second storm | 5 mm (only the water that drains by gravity) | 2 mm | 142 mm in the soil of the slopes (including the water held by the grains) |
-| Agreement of the discharge (with A; first and second storm) | — | 0.99 and 0.99 | 0.99 and 0.99 |
+| Agreement of the discharge (**NSE**; 1 is a perfect match). Compared with A, first and second storm | — | 0.99 and 0.99 | 0.99 and 0.99 |
 
-The discharges of the river almost coincided for all three (an agreement of 1 is a perfect match;
-[section 8](#fitting)). The contents are completely different. In A nearly 90 % of the rain passed through the soil;
-in B all of it flowed over the ground. **Looking at the discharge alone, you cannot tell which is right.** If sediment
-or water quality were computed as well, the answers would differ greatly.
+The discharges of the river almost coincided for all three (how NSE is computed is in [section 8](#fitting)). The
+contents are completely different. In A nearly 90 % of the rain passed through the soil; in B all of it flowed over the
+ground. **Looking at the discharge alone, you cannot tell which is right.** If sediment or water quality were computed as
+well, the answers would differ greatly.
 
 Looked at closely, there are differences. In the second storm the discharge exceeds 1 mm/h after 2.8 hours in A and
 after 3.7 hours in C. Given the errors of observed rain and discharge, it would be difficult to discard one of them on
@@ -631,20 +639,21 @@ this difference alone.
 
 For the river of model A to rise at a speed close to that of the formulas for the time of concentration
 ([section 5](#byhand)), a hydraulic conductivity of about 36,000 mm/h was needed. This is not peculiar to the example
-catchment. Fitting to observations gives large values too. In a study that fitted a distributed model of the lateral
-view to the inflow of Iwaonai Dam in Hokkaido, Japan, during five large floods, 180,000–720,000 mm/h agreed
-well[^yano21].
+catchment. Fitting to observations gives large values too. In a study that fitted a distributed model of the
+lateral-flow view to the inflow of Iwaonai Dam in Hokkaido, Japan, during five large floods, 180,000–720,000 mm/h
+agreed well[^yano21].
 
 The gaps between soil grains do not conduct water that easily. Yet fitting to observations calls for such a value.
 This is **circumstantial evidence that the movement down the slope is not flow through the gaps between grains**. Tani
-and co-authors, who take the vertical view, also represent the work of preferential pathways by a large saturated
-conductivity in their computations[^tani26].
+and co-authors, who take the vertical-infiltration view, also represent the work of preferential pathways by a large
+saturated conductivity in their computations[^tani26].
 
 One more thing can be read from it. Model A puts the whole delay of the slope on the lateral flow. If part of the
 delay arises while water sinks, the share of the lateral flow shrinks, and the lateral flow has to be faster still.
-As long as the length of the slopes and the fraction of gaps in which water collects are as in the computation, the
-fitted value is a **lower limit** of the lateral speed. Where this leads in the end is model C. With the lateral
-delay set to 0, vertical infiltration alone, with the values of soil tests left as they are, gave the same discharge.
+As long as the length of the slopes and the **effective porosity** (the fraction of gaps from which water drains by
+gravity) are as in the computation, the fitted value is a **lower limit** of the speed of lateral flow. Where this leads
+in the end is model C. With the delay of the lateral flow set to 0, vertical infiltration alone, with the values of soil
+tests left as they are, gave the same discharge.
 
 This is circumstantial evidence, however, not proof.
 
@@ -652,39 +661,38 @@ This is circumstantial evidence, however, not proof.
   6,840 mm/h[^tani23]. It differs from the value of model A by a factor of about 5, and from those of Iwaonai Dam by a
   factor of 26 or more.
 - **The hydraulic conductivity is not the speed at which water advances ([Addendum A.2](#words)).** In a layer that
-  stores little water, even a small value transmits quickly. The speed of the response is not decided by the
-  hydraulic conductivity alone but by the ratio of the conductivity to the fraction of gaps in which water collects.
-  With a layer of rock with few gaps added below the soil, 3,600 mm/h, one tenth of the value, gave storm runoff of a
-  similar speed.
+  stores little water, even a small value transmits quickly. The speed of the response is not decided by the hydraulic
+  conductivity alone but by the ratio of the conductivity to the effective porosity. With a bedrock layer of small
+  effective porosity added below the soil, 3,600 mm/h, one tenth of the value, gave storm runoff of a similar speed.
 - **The slopes in the computation may be too long.** The length of the slopes of the example catchment is the distance
   to the rivers drawn on a map, with a median of 360 m. In reality, narrow valleys without names reach much farther
   up. With slopes of 100 m the value needed becomes about a quarter (estimated from the equation). That is still tens
   of times that of forest soil.
-- **This value does not tell that the delay is vertical.** What supports that are the observations of
-  [section 3](#oldwater).
-- **Model C does not solve the lateral speed either.** It merely assumes that there is no delay.
+- **This value does not tell that the delay arises in vertical infiltration.** What supports that are the observations of
+  [section 3](#twoviews).
+- **Model C does not solve the speed of lateral flow either.** It merely assumes that there is no delay.
 
 ### Telling them apart by heavier rain and by the age of the water
 
 Is there no way to tell them apart, then? With rain three times as intense, **only C departs from the other two** (a trial
 computation).
 
-| What is compared | A: lateral view | B: ground surface only | C: vertical view |
+| What is compared | A: lateral-flow view | B: ground surface only | C: vertical-infiltration view |
 |---|---|---|---|
 | Time until the discharge reaches 90 % of the rain intensity: rain of 10 mm/h | 5.3 hours | 6.2 hours | 4.7 hours |
 | The same, rain of 30 mm/h | 3.3 hours | 4.0 hours | 2.2 hours |
 | Ratio of the times (30 mm/h ÷ 10 mm/h) | 0.62 | 0.65 | 0.47 |
-| Agreement of the discharge (with A): rain of 10 mm/h | — | 0.98 | 0.99 |
+| NSE of the discharge (compared with A): rain of 10 mm/h | — | 0.98 | 0.99 |
 | The same, rain of 30 mm/h | — | 0.98 | 0.91 |
 
-*The agreement was taken for this page over the 24 hours from the start of the first storm (in the table above and on
-the page of the example, it is over the 48 hours of each storm). The run of B at 30 mm/h is an additional computation
-that is not in the example.*
+*NSE was computed for this page over the 24 hours from the start of the first storm (in the table above and on the page
+of the example, it is over the 48 hours of each storm). The run of B at 30 mm/h is an additional computation that is not
+in the example.*
 
 All three rise earlier in heavier rain. The ratio by which the time shrinks is almost the same for A and B. C shrinks
-more, and it also falls earlier, because in the vertical view the delay shrinks more the heavier the rain is (the story
-of $`P`$ in [section 6](#models)). If there are records of a few floods of different size, they give a clue to whether
-the vertical view is close.
+more, and it also falls earlier, because in the vertical-infiltration view the delay shrinks more the heavier the rain
+is (the story of $`P`$ in [section 6](#models)). If there are records of a few floods of different size, they give a
+clue to whether the vertical-infiltration view is close.
 
 **A and B cannot be told apart by the discharge even in the heavier rain.** Telling them apart takes observations other
 than the discharge.
@@ -701,8 +709,8 @@ about 30 % of the water that left the base of the soil during the rain (a trial 
 with the water held by the grains were added to A, it might yield old water too, but the present A does not include it.
 
 C, too, contains things that are merely assumed. The values of the soil were not measured in this catchment. With a
-soil depth of 0.35 m the agreement dropped to 0.89 and 0.95. Without knowing the depth of the soil, you cannot even
-tell whether it agrees. In C, only the vertical direction has the form of a law.
+soil depth of 0.35 m, NSE dropped to 0.89 and 0.95. Without knowing the soil depth, you cannot even tell whether it
+agrees. In C, only vertical infiltration has the form of a law.
 
 ### Why solve the form of the laws all the same?
 
@@ -713,7 +721,7 @@ It does not follow that "since it is conceptual anyway, a tank will do".
 2. **Depth and velocity come out place by place.** They can be passed on to computations of flooding, sediment and
    water quality.
 3. **Quantities along the way can be compared with observations.** They are the groundwater level, the moisture of the
-   soil and the extent of the full area. They reveal errors of the content that the discharge does not show.
+   soil and the extent of the saturated area. They reveal errors of the content that the discharge does not show.
 4. **Strange values become signals.** No size of the hole of a tank can be called strange. A hydraulic conductivity
    can be compared with measured values, and that is what lets you suspect that the path is a different one.
 
@@ -727,7 +735,7 @@ arrangement is that of this page.
 | Flow of rivers | Well confirmed in experiments and in the field | Cross-sections and slopes can be measured. The roughness can be determined from recorded water levels |
 | Thin flow over the ground | Agrees well on plane surfaces. For flow that threads its way between grass and stones, a single roughness has to carry all the resistance | The order of magnitude is known from experiments |
 | Vertical infiltration in the soil | Agrees well for evenly packed soil columns. Water that falls ahead through root holes is not included | Can be measured by soil tests. Differences from place to place are large |
-| Lateral flow along the slope | Agrees well for uniform sand. On slopes with preferential pathways, a single conductivity has to carry the fast paths | Values of soil tests cannot be used. Determined by fitting to the discharge |
+| Lateral flow along the slope | Agrees well for uniform sand. On slopes with preferential pathways, a single hydraulic conductivity has to carry their work as well | Values of soil tests cannot be used. Determined by fitting to the discharge |
 
 **"Physical" refers to the form of the equations. It does not mean "just like reality".**
 
@@ -740,8 +748,8 @@ with records is called **calibration**. Agreement alone does not show that the m
 
 ### Expressing the agreement as a number
 
-The most widely used measure is the efficiency coefficient of Nash and Sutcliffe, **NSE**[^ns70]. The "agreement" on
-this page is this number.
+The most widely used measure is the efficiency coefficient of Nash and Sutcliffe, **NSE**[^ns70]. The values in the
+tables of section 7 are this number, too.
 
 ```math
 \mathrm{NSE} = 1 - \frac{\sum (Q_o - Q_s)^2}{\sum (Q_o - \overline{Q_o})^2}
@@ -754,20 +762,20 @@ separately at how the usual discharge agrees.
 
 ### Check with the rain used for fitting and with another rain
 
-![Agreement in the rain used for fitting and in another rain, for different numbers of fitted values, and splitting a record in two](../../figs/runoff_check_en.svg)
+![NSE in the rain used for fitting and in another rain, for different numbers of fitted values, and splitting a record in two](../../figs/runoff_check_en.svg)
 
 The discharge of model A of section 7 is regarded as the "record", and the tank of the storage function method
 ($`S = K q^P`$; [section 6](#models)) is fitted to the rain of 10 mm/h. It is then checked with the rain of 30 mm/h (a
 trial computation). The number of fitted values was changed from one to three.
 
-| Fitted values | 10 mm/h (the rain used for fitting) | 30 mm/h (another rain) |
+| Fitted values | NSE at 10 mm/h (the rain used for fitting) | NSE at 30 mm/h (another rain) |
 |---|---|---|
 | $`K`$ only ($`P`$ is the usual 0.6) | 0.94 | 0.97 |
 | $`K`$ and a delay | 0.97 | 0.96 |
 | $`K`$ and $`P`$ | 0.95 | 0.97 |
 | $`K`$, $`P`$ and a delay | 0.98 | 0.99 |
 
-*Agreement over 96 hours, both storms together. The delay is a part that always lets the rain enter the tank later by
+*NSE over 96 hours, both storms together. The delay is a part that always lets the rain enter the tank later by
 the same time. A comparison in which the values were taken from the amount of water inside model A is in
 [example source_area](../../../examples/source_area/en/README.md#relation-to-the-storage-function-method).*
 
@@ -785,8 +793,8 @@ after it.
 ### Several answers agree equally well
 
 As section 7 showed, models of different content agree equally well. So do different values in the same model. In the
-tank with "$`K`$ and a delay" above, lengthening the delay from 1.0 to 1.5 hours leaves the agreement in the rain used
-for fitting almost unchanged, at 0.96–0.97. In the other rain it drops from 0.98 to 0.93 (a trial computation).
+tank with "$`K`$ and a delay" above, lengthening the delay from 1.0 to 1.5 hours leaves NSE in the rain used for
+fitting almost unchanged, at 0.96–0.97. In the other rain it drops from 0.98 to 0.93 (a trial computation).
 
 This is called **equifinality**[^beven06]. So do not rely only on the one set of values that agreed best; compute with
 several sets that agree about equally well and show the answer as a **range**. Comparing with records other than the
@@ -810,7 +818,7 @@ own).
 2. **Delay.** Compare the time from the rain to the rise of the river. It is decided by the speed of the flow in the
    soil and the roughness of slopes and rivers.
 3. **Peak and recession.** If 1 and 2 agree, the peak should already be close. Fit the remaining difference with the
-   depth of the soil and so on.
+   soil depth and so on.
 4. **Another flood.** Without changing the values, compute floods of another size and another season.
 5. **Another place.** Compare with records upstream or on tributaries. If only the outlet agrees and upstream does
    not, the paths are different.
@@ -823,25 +831,24 @@ own).
 however good, can make up for errors of the rain it is given.
 
 **2. The inside of the soil cannot be seen.** The hydraulic conductivity can differ by orders of magnitude between
-places close together. The depth of the soil is unknown unless you dig.
+places close together. The soil depth, too, is unknown unless you dig.
 
-**3. The answer changes with the size of the cells.** Large cells even out valleys and make slopes gentler. In a study
-that compared cells of 2–90 m, both the slopes of the terrain and the computed discharge changed with the size of the
-cells. For many landscapes the study regards 10 m as a reasonable compromise between detail and the amount of
-computation[^zm94]. A fitted roughness or conductivity belongs together with the size of the cells. If you change the
-cells, fit again.
+**3. The answer changes with the grid spacing.** A coarse grid evens out valleys and makes slopes gentler. In a study that
+compared grid spacings of 2–90 m, both the slopes of the terrain and the computed discharge changed with the spacing. For
+many landscapes the study regards 10 m as a reasonable compromise between detail and the amount of computation[^zm94]. A
+fitted roughness or hydraulic conductivity belongs together with the grid spacing. If you change the spacing, fit again.
 
 **4. A few millimetres of water have to flow for hundreds of metres.** Flow on slopes is a few millimetres deep. Flood
 computations usually set a depth below which very shallow water is regarded as "no water". If this depth is several
 millimetres, the flow on the slopes stops.
 
 **5. The time scales differ by orders of magnitude.** Floods in rivers are solved with time steps of a few seconds.
-Water in soil and rock moves over months. A year in steps of 5 seconds takes about 6.3 million steps.
+Water in soil and bedrock moves over months. A year in steps of 5 seconds takes about 6.3 million steps.
 
 **6. The initial wetness is unknown.** The same rain makes different floods on dry and on wet soil. To make the
 initial state, compute from long before the rain, or estimate it from the discharge of the river before the rain.
 
-**7. Rivers are much narrower than the cells.** Mountain streams are a few metres wide. Drawn with cells of 50 m they
+**7. Rivers are much narrower than the cells.** Mountain streams are a few metres wide. Drawn on a grid of 50 m they
 become wide, shallow rivers.
 
 **8. Water collects in depressions of the elevations.** Elevation data contain depressions that do not exist, caused
@@ -867,13 +874,13 @@ that are not written add nothing to the computation or the memory.
 
 | Path ([section 2](#paths)) | Part | Division of the catchment | Choice of the equations |
 |---|---|---|---|
-| Stays on leaves and branches, returns to the air | [`fn_intercept`](forcing.md#rainfall-interception-list_intercept), [`fn_evap`](forcing.md#evapotranspiration-list_evap) | Cells | Conceptual. The amount that returns is given or estimated from the air temperature |
+| Interception (rain held on leaves and branches), evapotranspiration (return to the air) | [`fn_intercept`](forcing.md#rainfall-interception-list_intercept), [`fn_evap`](forcing.md#evapotranspiration-list_evap) | Cells | Conceptual. The amount that returns is given or estimated from the air temperature |
 | Snow collects and melts | [`fn_snow`](forcing.md#snowpack-and-snowmelt-list_snow) | Cells | Conceptual. The amount that melts is proportional to the air temperature |
 | ①②③ Ground surface and rivers | Always solved | Cells | Form of physical laws. The roughness is fitted |
 | Soaks into the soil | `f_gwvertical` of [`fn_gwflow`](gwflow.md) | Cells | 2: form of physical laws (the Green-Ampt equation, which regards the wet part as moving down from the top). 1: a tank without an outlet (conceptual) |
-| ④ Inside the soil (lateral view) | `f_gwlateral = 1` | Cells | Form of physical laws. The conductivity is an effective value that sums up the work of fast paths |
-| ④ Inside the soil (vertical view) | [`fn_vz`](vz.md) | Similar places are put together | Vertically, form of physical laws. Sideways, "no delay" is assumed |
-| ⑤ Deep in the rock | `f_gwlayer2 = 1`, together with the rate at which water enters from the soil, `gw2_infil_mmh`, and the lateral conductivity, `gw2_ksh_mmh` | Cells | Form of physical laws. Thickness and conductivity are fitted |
+| ④ Inside the soil (lateral-flow view) | `f_gwlateral = 1` | Cells | Form of physical laws. The hydraulic conductivity is an effective value that includes the work of preferential pathways |
+| ④ Inside the soil (vertical-infiltration view) | [`fn_vz`](vz.md) | Similar places are put together | Vertical infiltration has the form of physical laws. For lateral flow, "no delay" is assumed |
+| ⑤ Inside the bedrock | The weathered bedrock layer, `f_gwlayer2 = 1`, together with the rate at which water enters from the soil, `gw2_infil_mmh`, and the lateral conductivity, `gw2_ksh_mmh` | Cells | Form of physical laws. Thickness and conductivity are fitted |
 | Sewers | `f_gwconduit = 1` | Cells | The bundle of pipes is regarded as one layer that conducts water |
 | Rice paddies | [`fn_paddy`](paddy.md) | Cells, or each single plot | By cells, the storage is a tank. By single plots, the inside of the plots is solved with the shallow water equations too. In both, the discharge of the outlet follows the hydraulic equation of the outlet structure |
 | Part or all of the catchment, lumped | [`fn_sfm`](sfm.md) | One group for each zone | Conceptual. The tank of the storage function method |
@@ -883,22 +890,23 @@ have the form of physical laws, snowmelt is conceptual, and so on: they are mixe
 ENCflow" does not describe the model. **Write which parts you used, and with which values, together with the
 results.**
 
-### Seeing the soil sideways or vertically
+### Seeing the soil through lateral flow or through vertical infiltration
 
 For mountain catchments this is the most important choice. The two cannot be used together.
 
-| | Lateral view (`fn_gwflow`) | Vertical view (`fn_vz`) |
+| | Lateral-flow view (`fn_gwflow`) | Vertical-infiltration view (`fn_vz`) |
 |---|---|---|
 | Suitable land and rain | Gentle slopes, land with wide valley floors; long computations that include the water of rivers on days without rain and evapotranspiration | Steep forested mountains; heavy rain on moist soil |
-| How the values are chosen | The lateral conductivity is fitted to the discharge. It becomes much larger than the values measured on soil (section 7) | The depth of the soil and the values of soil tests are given. Tests of how the soil holds water are needed |
-| What you learn | Extent of the full area, depth of the water collected at the base of the soil, places where it comes out | Wetness and water pressure at each depth of the soil, water that goes to the river |
-| What is not included | The time the water that soaked in needs to reach the base of the soil | Flow over full soil, the time of travel down the slope, evapotranspiration. The computation stops if it rains so hard that water collects on the ground |
-| Cannot be used together with ([table of the chapter](runoff.md#features-that-cannot-be-combined)) | The vertical view, the storage function method | The lateral view, snow, changes of the terrain by sediment, water quality |
+| How the values are chosen | The lateral conductivity is fitted to the discharge. It becomes much larger than the values measured on soil (section 7) | The soil depth and the values of soil tests are given. Tests of water retention and conductivity are needed |
+| What you learn | Extent of the saturated area, depth of the water collected at the base of the soil, places where it comes out | Wetness and water pressure at each depth of the soil, water that goes to the river |
+| What is not included | The time the water that soaked in needs to reach the base of the soil | Flow over saturated soil, the time of travel down the slope, evapotranspiration. The computation stops if it rains so hard that water collects on the ground |
+| Cannot be used together with ([table of the chapter](runoff.md#features-that-cannot-be-combined)) | The vertical-infiltration view, the storage function method | The lateral-flow view, snow, changes of the terrain by sediment, water quality |
 
-[Section 3](#twoviews) suggested that for the forested mountains of Japan the vertical view is closer to reality. But
-for most catchments there are no values of soil tests. Without values, the depth of the soil has to be fitted to the
-discharge in the vertical view as well. **If you are not sure, compute with both.** If two computations fitted to the
-same discharge give different answers for heavier rain, at least that difference is something we do not know.
+[Section 3](#twoviews) suggested that for the forested mountains of Japan the vertical-infiltration view is closer to
+reality. But for most catchments there are no values of soil tests. Without values, the soil depth has to be fitted to
+the discharge in the vertical-infiltration view as well. **If you are not sure, compute with both.** If two
+computations fitted to the same discharge give different answers for heavier rain, at least that difference is something
+we do not know.
 
 For the other combinations, the [rainfall-runoff chapter](runoff.md) has a table for choosing and inputs that run as
 they are.
@@ -910,15 +918,15 @@ These are the essential parts of model A of section 7.
 ```
 &list_geoinfo
   …
-  fn_rw  = 'rw.txt'         ! river cells
+  fn_rw  = 'rw.txt'         ! channel cells (cells of the rivers)
   rn0    = 0.3              ! roughness of the slopes
-  rn0_rw = 0.05             ! roughness of the river
-  sd0    = 0.5              ! depth of the soil (m)
-  sy0    = 0.2              ! fraction of gaps in which water collects and from which it drains
+  rn0_rw = 0.05             ! roughness of the channels
+  sd0    = 0.5              ! soil depth (m)
+  sy0    = 0.2              ! effective porosity
 /
 &list_gwflow
   f_gwvertical = 2          ! rain soaks into the soil
-  f_gwlateral  = 1          ! water that soaked in flows down the slope
+  f_gwlateral  = 1          ! water that soaked in moves down along the slope (lateral flow)
 /
 &list_gwflow_greenampt
   gw_ksv_mmh = 200.0        ! infiltration capacity (mm/h)
@@ -936,16 +944,16 @@ For model C, `fn_gwflow` is dropped and `fn_vz` is written.
 /
 &list_vz_zone
   vz_zone_col(1) = 1                ! number of the soil column used by zone 1
-  vz_out_kind(1) = 1                ! water leaving the base of the soil is moved to river cells
-  vz_out_cell(:,1,1) = 152, 39      ! a river cell (i, j) that receives it; several can be listed
+  vz_out_kind(1) = 1                ! water leaving the base of the soil is moved to channel cells
+  vz_out_cell(:,1,1) = 152, 39      ! a channel cell (i, j) that receives it; several can be listed
   vz_out_w(1,1)      = 0.009        ! share moved to that cell
   …
 /
 ```
 
-The depth of the soil is the same `sd0`. If the values of the soil column (`&list_vz_column`) are not written, they
-are those of the forest soil in Okayama, as in the example column of [section 3](#oldwater). In a real study, replace
-them with the values of the soil of that place.
+The soil depth is the same `sd0`. If the values of the soil column (`&list_vz_column`) are not written, they are those of
+the forest soil in Okayama, as in the example soil column of [section 3](#oldwater). In a real study, replace them with
+the values of the soil of that place.
 
 The five lands of section 4 differ from the settings of model A only in the following places
 ([example runoff_contrast](../../../examples/runoff_contrast/en/README.md)).
@@ -954,7 +962,7 @@ The five lands of section 4 differ from the settings of model A only in the foll
 |---|---|
 | Mountains that hardly let water in | `gw_ksv_mmh` to 5 |
 | Half paved | On the half of the slopes nearer to the river, the infiltration capacity to 0 (map `fn_gw_ksv`) and the roughness to 0.02 (map `fn_rn`) |
-| Permeable rock | `f_gwlayer2 = 1`. The rock is 5 m thick, with a fraction of gaps of 0.02 and a lateral conductivity of 100 mm/h; up to 200 mm/h enters it from the soil |
+| Mountains whose rock also conducts water | `f_gwlayer2 = 1`. The weathered bedrock layer is 5 m thick, with an effective porosity of 0.02 and a lateral conductivity of 100 mm/h; up to 200 mm/h enters it from the soil |
 | Gentle hills | Elevations to 1/10 |
 
 ### Words of this page and the settings and output of ENCflow
@@ -964,26 +972,26 @@ The five lands of section 4 differ from the settings of model A only in the foll
 | rain intensity | `prval` (mm/h) of [`&list_precip`](forcing.md#precipitation-list_precip) | Times are in minutes. Rain that differs from place to place is given by distribution files |
 | infiltration capacity | `gw_ksv_mmh` (mm/h) and `gw_psif` (m) | Always the same if `gw_psif` is 0. If it is positive, the capacity is larger the drier the soil |
 | lateral conductivity | `gw_ksh_mmh` (mm/h) | The default is 360 |
-| depth of the soil | `sd0` (m), or a map with `fn_sd` | |
+| soil depth | `sd0` (m), or a map with `fn_sd` | |
 | effective porosity | `sy0` | The soil can store `sd0` × `sy0` of water |
-| initial wetness | `gw_sat0` (0 to 1) | 0 is soil from which all the water that drains by gravity has gone, not bone-dry soil |
+| initial wetness (initial saturation) | `gw_sat0` (0 to 1) | 0 is soil from which all the water that drains by gravity has gone, not bone-dry soil |
 | discharge of the river | A transect of [`&list_record`](record.md#flux-transects-time-series-of-crossing-discharge) | m³/s. Multiply by 3.6 and divide by the area of the catchment (km²) to get mm/h |
-| water in the soil | Output `Hg0001…` (`f_out_hg = 1`) (m) | Cells that have reached `sd0` × `sy0` are the places that are full |
-| water stored in the catchment | `S_total` in the output `Log.txt` | Used to check "rain that fell = water that left + water stored" |
+| water in the soil | Output `Hg0001…` (`f_out_hg = 1`) (m) | Cells that have reached `sd0` × `sy0` are the saturated area |
+| water stored in the catchment | `S_total` in the output `Log.txt` | Used to check the water balance (rain that fell = water that left + water stored) |
 
 ### How the difficulties are handled
 
 | Difficulty of section 9 | How ENCflow handles it | Explanation |
 |---|---|---|
 | 1 Rain that differs from place to place | Rain distributions, for example from radar, are given as a file for each time. There is no feature that spreads the points of rain gauges over the area | [Rainfall and weather](forcing.md#series-of-distribution-files-prtype--3) |
-| 2 The invisible soil | No special treatment. The depth and the infiltration capacity of the soil can be changed cell by cell. The lateral conductivity and the values of the rock layer are single values for the whole area. Compute several versions and show the range | [Recommended values for groundwater](gwflow.md#recommended-values-by-pattern) |
-| 3 Size of the cells | No special treatment. Compute the same catchment with two sizes of cells and compare | [example chichibu_flood](../../../examples/chichibu_flood/en/README.md#grid-resolution) |
+| 2 The invisible soil | No special treatment. The soil depth and the infiltration capacity can be changed cell by cell. The lateral conductivity and the values of the weathered bedrock layer are single values for the whole area. Compute several versions and show the range | [Recommended values for groundwater](gwflow.md#recommended-values-by-pattern) |
+| 3 Grid spacing | No special treatment. Compute the same catchment with two grid spacings and compare | [example chichibu_flood](../../../examples/chichibu_flood/en/README.md#grid-resolution) |
 | 4 A few millimetres of water | Lower the depth regarded as no water, `dd`, and the smallest depth used in the friction term, `dv` (default 1 mm for both), to 0.1 mm. This was also done for the catchment above | [Shallow water flow](swflow.md#numerical-constants-list_sysparam) |
-| 5 Time scales | The time step cannot be changed within a computation. Periods without rain advance with the same step as the flood. Computations over a whole year are limited to small catchments or coarse cells. Starting again from a saved state allows another step | [Time control](time.md), [using a saved state as an initial condition](restart.md#using-as-an-initial-condition-f_state_restore--2) |
+| 5 Time scales | The time step cannot be changed within a computation. Periods without rain advance with the same time step as the flood. Computations over a whole year are limited to small catchments or coarse grids. Starting again from a saved state allows another time step | [Time control](time.md), [using a saved state as an initial condition](restart.md#using-as-an-initial-condition-f_state_restore--2) |
 | 6 Initial wetness | Give it uniformly with `gw_sat0`, or save a state computed from before the rain and start from it | [Using as an initial condition](restart.md#using-as-an-initial-condition-f_state_restore--2) |
 | 7 Narrow rivers | A river width smaller than the cell is given with `fn_width` | [Channels](channel.md#subgrid-channel-width) |
 | 8 Depressions of the elevations | ENCflow does not correct elevations. Fill the depressions beforehand, for example with a GIS | [Terrain preprocessing](../../../examples/chichibu_flood/en/README.md#terrain-preprocessing) |
-| 9 Fineness of vertical infiltration | Cells with the same soil and the same rain share one soil column (`fn_vz`). In the example catchment one column of 400 layers was enough for 13,000 cells | [How VZ works](vz.md#how-it-works) |
+| 9 Fineness of vertical infiltration | Cells with the same soil and the same rain share one soil column (`fn_vz`). In the example catchment one soil column of 400 layers was enough for 13,000 cells | [How VZ works](vz.md#how-it-works) |
 
 <a id="examples"></a>
 
@@ -991,8 +999,8 @@ The five lands of section 4 differ from the settings of model A only in the foll
 
 | Example | What changes | What it shows |
 |---|---|---|
-| The same catchment, changing the content of the model ([source_area](../../../examples/source_area/en/README.md)) | **An example without a difference.** With the lateral view, the ground surface only and the vertical view, the discharges almost coincide | The table of section 7. Agreement is no proof that the content is right |
-| The same rain, changing the land ([runoff_contrast](../../../examples/runoff_contrast/en/README.md)) | **An example with a difference.** With 30 mm/h for 2 hours the peak is 25.6 mm/h for mountains that hardly let water in, 18.5 mm/h for half-paved mountains, 16.4 mm/h for steep forested mountains, 5.5 mm/h for mountains whose rock also conducts water and 4.1 mm/h for gentle hills | The table of section 4. In the long, light rain the peaks of the three steep mountains are the same. In the short, heavy rain the ability to take in water shows in the peak |
+| The same catchment, changing the content of the model ([source_area](../../../examples/source_area/en/README.md)) | **An example without a difference.** With the lateral-flow view, the ground surface only and the vertical-infiltration view, the discharges almost coincide | The table of section 7. Agreement is no proof that the content is right |
+| The same rain, changing the land ([runoff_contrast](../../../examples/runoff_contrast/en/README.md)) | **An example with a difference.** With 30 mm/h for 2 hours the peak is 25.6 mm/h for mountains that hardly let water in, 18.5 mm/h for half-paved mountains, 16.4 mm/h for steep forested mountains, 5.5 mm/h for mountains whose rock also conducts water and 4.1 mm/h for gentle hills | The table of section 4. In the long, light rain the peaks of the three steep mountains are the same. In the short, heavy rain the difference in infiltration capacity shows in the peak |
 | Turning forest into a town and building detention ponds ([detention_infiltration](../../../examples/detention_infiltration/en/README.md)) | **An example that changes with the rain.** Turned into a town, the catchment has a peak at the outlet 5.9 times as large in a small storm and 1.02 times in a large one (the infiltration capacity of the forest is set to a small 20 mm/h, so the difference in the large storm is underestimated) | Ponds sized for one storm do not work as intended in other storms |
 | Paddy field dams, which narrow the outlets of paddies to store rain ([paddy_basin](../../../examples/paddy_basin/en/README.md)) | **An example with a difference.** If all paddies take part, the peak falls by 3–4 % in a catchment with 10 % of paddies, and by 40–44 % with 60 % | The effect is decided by the fraction of paddies and by how many of them take part. With half of them it is about half |
 | Snowmelt on frozen ground ([snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)) | **An example with a difference.** If the ground stays frozen, 99 % of the meltwater comes out at once, with a peak 1.9 times that of unfrozen ground | The same snow makes different spring floods depending on when it was laid down |
@@ -1012,13 +1020,14 @@ change one thing at a time
   infiltration on forested slopes and in small catchments, and mountain snow, have been compared with observations
   ([list of verification and validation](../validation.md#2-runoff-evapotranspiration-and-snow)). The computations of
   the example catchment are not compared with observations either.
-- **Fast preferential pathways are not held as a separate path.** The lateral view includes them in a large
-  conductivity. The vertical view assumes "no delay". What happens in rain so heavy that the pathways cannot carry it
-  all cannot be computed.
+- **Preferential pathways are not held as a separate path.** The lateral-flow view includes them in a large hydraulic
+  conductivity. The vertical-infiltration view assumes "no delay". What happens in rain so heavy that the pathways
+  cannot carry it all cannot be computed.
 - **The age of the water is not tracked.** The results do not tell how much of the water that reached the river had
   been there before.
-- **Vertical and lateral delay are not solved together.** For a catchment in which the water that has come down the
-  soil column is also delayed on its way down the slope, one of the two has to carry the whole delay.
+- **The delay of vertical infiltration and the delay of lateral flow are not solved together.** For a catchment in which
+  the water that has come down to the base of the soil is also delayed on its way down the slope, one of the two has to
+  carry the whole delay.
 - **There can be at most 2 layers below the ground.** Within a layer the properties are taken to be the same at all
   depths.
 
@@ -1044,10 +1053,10 @@ all runoff computations, not only to ENCflow.
 
 ## 12. Summary
 
-- Rain reaches the river over the ground, through the soil and through the rock. Depending on the path, the time it
+- Rain reaches the river over the ground, through the soil and through the bedrock. Depending on the path, the time it
   takes ranges from minutes to months.
 - There are two reasons why water flows over the ground: the rain is **too intense to soak in**, or **the soil is
-  already full**.
+  already saturated**.
 - In forest streams, much of the water added by heavy rain is **water that was in the catchment before**. The speed at
   which the change travels and the speed of the water itself differ.
 - For steep forested mountains, this page takes the view that much of the delay **arises while water sinks straight
@@ -1081,20 +1090,34 @@ depending on who uses it.
 | baseflow | The part that also comes out on days without rain. This name, too, divides by speed |
 | surface flow, overland flow | Water flowing over the ground. A name that divides by **path**. It includes the flow of ② (Hortonian) and that of ③ (saturation overland flow) |
 | interflow | Water that reaches the river through shallow soil. A name that divides by path |
-| groundwater runoff | Water that reaches the river through the full parts of soil and rock |
+| groundwater runoff | Water that reaches the river through the saturated parts of soil and bedrock |
 
-### A.2 Ability to take in water, gaps and roughness
+### A.2 Properties of the soil, and movements of water
+
+Words for the properties of the soil:
 
 | Word | Meaning | Value in the example catchment |
 |---|---|---|
+| soil depth | The thickness of the soil above the bedrock (the rock below the soil) | 0.5 m |
 | infiltration capacity | The highest rate at which water can soak in from the ground surface (mm/h) | 200 mm/h |
-| hydraulic conductivity | How easily water passes through the soil: the rate at which it flows straight down through soil full of water (mm/h) | vertical 200 mm/h, lateral 36,000 mm/h |
+| hydraulic conductivity | How easily water passes through the soil: the rate at which it flows straight down through saturated soil (mm/h) | vertical 200 mm/h, lateral 36,000 mm/h |
 | porosity | Fraction of the volume of the soil that is gaps | not used |
 | effective porosity, specific yield | Fraction of the volume of the soil that is gaps from which water drains by gravity. The water in the rest of the gaps is held by the soil grains and not released | 0.2 |
+| water retention and conductivity | How much water the soil holds, and how easily it lets water through at each wetness. Measured by soil tests | values of a forest soil in Okayama Prefecture (model C) |
 | roughness (Manning's roughness coefficient) | How rough the ground or the river bed is. The larger it is, the slower the water | slopes 0.3, river 0.05 |
 
 The hydraulic conductivity is not the speed at which water advances. Water passes only through the gaps, so its actual
 speed is the rate of flow divided by the fraction of the gaps through which it passes.
+
+Words for the state and the movement of water:
+
+| Word | Meaning |
+|---|---|
+| saturated, unsaturated | All the gaps of the soil are filled with water, or some of them still hold air. The places that are saturated are called the saturated area |
+| vertical infiltration | Movement of water that has soaked in, straight down through the soil |
+| lateral flow | Movement of water in the soil or the bedrock, down along the slope |
+| preferential pathways | Paths that water takes first and fast, such as root holes and cracks in the bedrock. Also called preferential flow paths |
+| return flow | Water that has come down through the soil and comes out onto the ground where the soil is saturated |
 
 ### A.3 Names of times
 
@@ -1114,10 +1137,13 @@ speed is the rate of flow divided by the fraction of the gaps through which it p
 In the computation with 30 mm/h on the example catchment for 2 hours, the runoff ratio is 1.0 and the runoff
 coefficient 0.9 ([section 5](#byhand)).
 
-### A.5 Fitting and checking a model
+### A.5 Words of models and computation
 
 | Word | Meaning |
 |---|---|
+| cell, grid, grid spacing | One of the small squares into which the catchment is divided, all the squares together, and the length of the side of a square |
+| soil column | A piece of soil cut out from top to bottom in the shape of a column. Vertical infiltration is solved in this column |
+| NSE | A value that expresses how well two discharges agree. 1 is a perfect match |
 | calibration | Choosing the values so that the computation agrees with records |
 | validation | Comparing with records that were not used for fitting |
 | verification | Confirming, by comparison with the answers of theory, that the computation solves the equations correctly |
@@ -1127,16 +1153,14 @@ coefficient 0.9 ([section 5](#byhand)).
 
 | Name on this page | ENCflow documentation and settings |
 |---|---|
-| lateral view | Lateral flow (`f_gwlateral`). The "process-based run" of the example source_area |
-| vertical view, VZ model | Vertical unsaturated infiltration (VZ) runoff (`fn_vz`). The soil column is the "shared reference column" |
-| ground surface only | The run "without infiltration" of the example source_area |
-| full soil, places that are full | Saturated area: cells where `Hg` has reached the capacity of the soil layer |
-| return flow | Water that comes back to the surface from cells that are full |
+| lateral-flow view | Lateral flow (`f_gwlateral`). The "process run" of the example source_area |
+| vertical-infiltration view, VZ model | Vertical unsaturated infiltration (VZ) runoff (`fn_vz`). The soil column is the "shared reference column" |
+| ground surface only | The run "no infiltration" of the example source_area |
+| flow through the bedrock | Weathered bedrock layer (second layer, `f_gwlayer2`) |
+| return flow | The groundwater chapter also calls it "exfiltration" |
 | roughness of the slopes | Roughness coefficient `rn0`. A value fitted to the discharge is an "equivalent roughness" |
-| deep in the rock | Weathered bedrock layer (second layer, `f_gwlayer2`) |
-| preferential pathways, fast paths | Preferential pathways (pipes, cracks in the bedrock) |
-| depth regarded as no water | Critical depth `dd` |
-| cell | Cell of the computational grid |
+| NSE | The example source_area calls it the "fit" |
+| depth regarded as no water | `dd`. Some pages call it the "threshold depth" or the "threshold depth of movement". It is not the critical depth of hydraulics, at which the Froude number is 1 |
 
 ## References
 

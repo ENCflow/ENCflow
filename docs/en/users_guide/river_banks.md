@@ -394,10 +394,11 @@ longer than a few years also need bars that become land and floods that come aga
 
 ## 8. What is difficult on a computer
 
-**1. The bank becomes a staircase of cells.** The line of the bank follows the boundaries of the cells, so an oblique
-bank becomes a staircase, and its retreat, too, goes one cell at a time. At the corners of the stairs the flow is
-disturbed, and holes that do not exist in reality can form. Unless the river is about 10 cells wide, the shape of its
-cross-section cannot be represented (our own guide).
+**1. The bank becomes a staircase of cells.** Computations divide the river and its banks into small pieces. When
+they are divided like a checkerboard, one of the squares is called a **cell** and all of them together the **grid**.
+The line of the bank follows the boundaries of the cells, so an oblique bank becomes a staircase, and its retreat, too,
+goes one cell at a time. At the corners of the stairs the flow is disturbed, and holes that do not exist in reality can
+form. Unless the river is about 10 cells wide, the shape of its cross-section cannot be represented (our own guide).
 
 **2. The cell size fixes the slope of the bank.** When a bank 4 m high stands at 30°, its slope is 7 m long
 horizontally. With cells of 5 m it is represented by one or two cells. If the difference in height between
