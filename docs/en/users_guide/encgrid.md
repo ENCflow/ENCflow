@@ -837,10 +837,16 @@ because the part that the recomputation speeds up and the part that the spike sl
   [estuary_compound](../../../examples/estuary_compound/en/README.md), for the tsunami that goes up a river in flood, the
   highest water level 2 to 5 km upstream fell by 0.45 to 0.59 m and agreed with another numerical method within 0.05 m.
 - **Runs that do not need it**: runs in which the depth changes smoothly, such as river floods, inundation, overland flow
-  and tides. There is hardly a place where it acts, and without bores there is nothing to gain.
+  and tides. There is hardly a place where it acts, and without bores there is nothing to gain. In runs where rain water
+  flows down steep slopes, the four-stage recomputation holds down oscillations of the thin flow at a long time step; once it
+  is turned off, such a run may stop on the way (trial computation with the slope of
+  [test/meteo](../../../test/meteo/en/README.md)).
 - **For a bore oblique to the grid**, also use `f_advection_diagonal = 1`
-  ([Advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1). The error in the speed made by the four-stage
-  recomputation was hiding part of the lag of oblique bores, so turning it off alone makes the lag more visible.
+  ([Advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1). For the strong bores of
+  [test/obliquebore](../../../test/obliquebore/en/README.md), the error in the speed, which depends on the direction, goes
+  from −5.7 to +1.6 % with the defaults to −2.4 to +0.4 % with this viscosity, and to −0.5 to 0.0 % when
+  `f_advection_diagonal = 1` is used as well (trial computations). Turning off the four-stage recomputation without the
+  viscosity increases the lag to −6.6 %.
 - **To lower the spike further**, use a shorter time step (with a flow of 4 m/s in the direction of the bore, half the time
   step lowers it from 13.7 % to 8.9 %) or, for bores over water, combine it with `f_hcap_upwind = 2` or
   `f_time_center = 1`. The 6.1 % of the bore into still water becomes 0.9 % (trial computation) and 2.4 %. Use the time
@@ -849,8 +855,8 @@ because the part that the recomputation speeds up and the part that the spike sl
   about half (2 to 5 %), but the front spreads over 3.4 cells and smooth waves are damped more as well (trial computations
   with flows of −1.6 to +2 m/s).
 - **Conditions**: `f_advection_scheme = 2` or `3`, and the dynamic wave (`f_govequation = 0`). Other combinations stop at
-  the start. The legacy STG grid does not have it. It adds 2 arrays of the size of the cells, and the computing time rises
-  by 2 % in the configuration of test/chichibu.
+  the start. The legacy STG grid does not have it. It adds 2 arrays with one value per cell. In the
+  configuration of test/chichibu, the viscosity adds 1 % to the computing time and turning the recomputation off saves 2 %.
 - **Restart**: the depth of the previous step is saved in the restart files, so a restarted run agrees with an
   uninterrupted one ([Restart](restart.md)). When a run saved without the viscosity is restarted with it, the viscosity is
   left out of the first step only.
@@ -866,6 +872,16 @@ because the part that the recomputation speeds up and the part that the spike sl
   computations that change its grid). The formula of the estimate is in the README of test/borefront. In a flood of a
   mountain catchment (trial computation with the configuration of test/chichibu), the peak discharge at the four sections
   fell by 1 to 2 %.
+- **The position of a front that spreads over a dry bed also changes by a few per cent** (a dam break onto a bed without
+  friction; trial computations with the configuration of [test/dryfront](../../../test/dryfront/en/README.md)). With the
+  default `f_front_velocity = 0` the change is −4 to +4 %, and the difference between the direction of a grid axis and the
+  diagonal becomes smaller. With `f_front_velocity = 1` (§5.3) the front lags by 2 to 5 %, and for a front that spreads in a
+  circle the difference in radius between the directions grows from 4.5 to 9.0 % of the distance travelled.
+- **The longest usable time step hardly changes.** In a fast flow that spreads over a dry bed, the advection term in the
+  very thin water behind the front sets the limit of the time step, with or without the viscosity. In trial computations
+  with four configurations of [test/gateflow](../../../test/gateflow/en/README.md), the longest time step that ran without
+  stopping was 0.9 to 1.1 times that of the defaults. If a run that has little margin with the defaults stops once the
+  viscosity is on, use a shorter time step.
 - **The waves that line up at the front of a real weak bore are not represented.** When the Froude number of the bore is
   below about 1.3, the front of a real bore splits into several waves, and the first one stands above the water level
   behind. These waves need a computation with dispersion ([Non-hydrostatic correction](nonhydrostatic.md) §2, §8).

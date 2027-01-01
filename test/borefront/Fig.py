@@ -105,7 +105,7 @@ def fig_result():
     k = round(mi.LINE_TT / mi.LINE_DTF)
     series = (('on', T('粘性あり(f_bore_visc = 1)', 'with the viscosity (f_bore_visc = 1)'), S[0], 'o'),
               ('no', T('粘性なし', 'without the viscosity'), S[1], 's'),
-              ('df', T('既定(粘性なし・再計算あり)', 'default (no viscosity, with the recalculation)'), S[2], '^'))
+              ('df', T('既定(粘性なし・再計算あり)', 'default (no viscosity, with the recomputation)'), S[2], '^'))
     for ax, u, name in ((axs[0, 0], -1.6, T('(a) 流れをさかのぼる段波(u₀ = −1.6 m/s)', '(a) A bore against the flow (u₀ = −1.6 m/s)')),
                         (axs[0, 1], 2.0, T('(b) 流れと同じ向きの段波(u₀ = +2 m/s)', '(b) A bore with the flow (u₀ = +2 m/s)'))):
         xb = mi.LINE_XD + (s + u) * mi.LINE_TT
@@ -136,6 +136,7 @@ def fig_result():
     ax.legend(loc='upper left')
     ax = axs[1, 1]
     F.band(ax, -C.TOL_X, C.TOL_X, T('許容の幅', 'tolerance'))
+    ax.set_ylim(-18, 72)                # 上を空けて、凡例を線に重ねない
     ax.set_ylabel(T('解との差 (m)', 'difference from the solution (m)'))
     ax.set_title(T('(d) 160 秒後の先頭の位置', '(d) Position of the front after 160 s'))
     ax.legend(loc='upper right')
