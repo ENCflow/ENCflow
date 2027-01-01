@@ -64,6 +64,12 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 | explicit method, implicit method | 陽解法、陰解法 | A method that finds the values of the next time from the present values alone, and one that solves simultaneous equations for the values of the next time | [Courant number](users_guide/courant.md#explicit-implicit) | |
 | sub-cycling | サブサイクル | Advancing only the processes that need a finer time step in several smaller steps inside one time step | [Courant number](users_guide/courant.md#other-limits) | |
 | adaptive Runge-Kutta | 適応的ルンゲクッタ | A method that recomputes in several stages, within the same time step, only where the discharge has changed abruptly | [ENC grid](users_guide/encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) | |
+| process | 過程 | Each of the parts that make up a phenomenon, such as rain, groundwater and surface flow. In ENCflow you choose only the processes you need | [Overview](users_guide/overview.md#coupling) | |
+| compound phenomenon | 複合現象 | What happens when several processes influence each other: for example, heavy rain brings down a slope, the soil blocks a river, and the blockage later fails and causes a flood | [Overview](users_guide/overview.md#coupling) | |
+| state | 状態 | The set of quantities that change as the computation proceeds: water depth, velocity, ground elevation, water in the ground and so on | [Overview](users_guide/overview.md#encflow) | |
+| coupling | 結合 | Linking the computations of processes so that they use each other's results | [Overview](users_guide/overview.md#coupling) | |
+| operator splitting | 演算子分割 | A method that computes processes that occur at the same time one by one, in a fixed order, within one time step | [Overview](users_guide/overview.md#step) | |
+| splitting error | 分割誤差 | The error that comes from computing in turn what happens at the same time. It becomes smaller with a shorter time step | [Overview](users_guide/overview.md#coupling) | |
 | threshold depth | 移動限界水深 | The depth below which water is taken not to move; `dd`, 1 mm by default | [ENC grid](users_guide/encgrid.md#53-flux-and-wetdry-rules) | avoid: threshold depth of movement, movement threshold depth, moving-front depth limit |
 | wetting and drying | 乾湿 | The change of a cell between having water and having none | [ENC grid](users_guide/encgrid.md#53-flux-and-wetdry-rules) | |
 | upwind | 風上 | The side from which the flow comes. A scheme that takes the carried quantity from the cell on that side is called an upwind scheme | [Advection schemes](users_guide/advection.md#43-face-velocities-first-order-upwind-scheme-2-and-muscl-scheme-3) | also: upstream side |
@@ -236,6 +242,7 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 | entrainment | 連行 | The flow taking in sediment from the valley floor and growing | [Slope failures and debris flows](users_guide/debris_flow.md#it-grows-on-the-way) | |
 | fluidisation | 流動化 | Failed soil turning into a flow | [Slope failures and debris flows](users_guide/debris_flow.md#mobilise) | also: mobilization |
 | landslide dam | 天然ダム | A river blocked by soil and rock that has slid into it | [Applications of landform change](users_guide/geomorph_applications.md#7-formation-and-breach-of-natural-dams) | also: natural dam |
+| dam breach | 決壊 | The failure of a dam or a landslide dam, which lets the stored water rush out. For a levee it is called a levee breach | [Applications of landform change](users_guide/geomorph_applications.md#7-formation-and-breach-of-natural-dams) | |
 | hillslope creep | 斜面クリープ | The soil of a slope moving slowly downhill without any flowing water | [Landforms over long times](users_guide/landscape.md#creep) | also: creep, soil creep |
 | hillslope erosion | 斜面浸食 | Raindrops and water flowing over the ground eroding the soil of a slope | [Landforms over long times](users_guide/landscape.md#rain) | |
 | rill, gully | リル、ガリー | Channels dug by flowing water: those that ploughing removes, and those that it does not | [Landforms over long times](users_guide/landscape.md#a2-names-for-the-erosion-by-rain) | |
@@ -313,6 +320,7 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 | snow water equivalent | 積雪水量 | The depth of water if all the snow on the ground were melted | [Rainfall and meteorology](users_guide/forcing.md#snowpack-and-snowmelt-list_snow) | also: SWE |
 | accumulation, ablation (glaciers) | 涵養、消耗(氷河) | Snow being added to a glacier, and ice being lost by melting and so on. Recharge of groundwater is another word in English | [Glaciers](users_guide/glacier.md#mass-balance-accumulation-and-ablation) | |
 | basal sliding | 底面滑動 | A glacier sliding over its bed | [Glaciers](users_guide/glacier.md#basal-sliding-and-glacial-erosion-f_glslide--f_glero) | |
+| shallow-ice approximation | 浅氷近似 | A method that treats the ice as much thinner than it is wide, and finds its flow only from the thickness and the surface slope at each place | [Glaciers](users_guide/glacier.md#ice-flow-f_glflow) | also: SIA |
 | snow avalanche | 雪崩 | The snow of a slope suddenly giving way and running down | [Applications of landform change](users_guide/geomorph_applications.md#5-snow-avalanches-dense-flow) | also: avalanche |
 | lava flow | 溶岩流 | Molten rock that flows down, cools and stops | [Lava flows](users_guide/lavaflow.md#what-is-computed) | |
 | lahar | ラハール | Volcanic ash and other material mixed with water, flowing down a valley | [Applications of landform change](users_guide/geomorph_applications.md#4-lahars-volcanic-mudflows) | |
@@ -354,9 +362,16 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 | restart | 再開 | Continuing a computation from a saved state | [Suspend and restart](users_guide/restart.md#restarting-f_state_restore--1) | |
 | projected coordinate system | 投影座標系 | Coordinates that map the round surface of the earth onto a plane and give positions in metres | [Coordinate systems](users_guide/coordinates.md#the-big-picture) | |
 | thread, rank | スレッド、ランク | The unit that shares the work inside one machine (OpenMP), and the unit that takes charge of a part of the grid (MPI) | [Ranks and threads](users_guide/parallel_run.md#1-ranks-threads-and-cores) | |
+| parallelization | 並列化 | Sharing a computation among several cores or computers so that the parts proceed at the same time | [Parallel execution](users_guide/parallel.md) | |
+| band, halo | 帯、ハロ | A slice of the grid cut along the rows, which one rank takes charge of, and the copy of the neighbouring band's values kept just outside the band | [Parallel execution](users_guide/parallel.md#mpi-multiple-nodes-large-scale-computation) | |
 | bit-identical | ビット一致 | The results of two computations being the same to the last digit | [Parallel execution](users_guide/parallel.md#reproducibility-and-build-conditions) | |
 | double precision, single precision | 倍精度、単精度 | Computation that holds numbers to about 16 digits, and to about 7 digits | [Parallel execution](users_guide/parallel.md#real-number-precision) | |
 | reference | reference | The results of a verification case that have been confirmed as correct. They are recomputed and compared after every change | [List of test cases](../../test/README.en.md) | |
+| procedure | 手続き | A computation that is given a name and called from other places. In Fortran, a subroutine or a function | [Program structure](users_guide/program_structure.md#problems) | |
+| module, submodule | モジュール、サブモジュール | The unit of Fortran that puts procedures, types and variables together, and the unit that holds part of the contents of a module in another file | [Program structure](users_guide/program_structure.md#problems) | |
+| derived type | 派生型 | A Fortran type, with a name of its own, that puts several values and arrays together | [Program structure](users_guide/program_structure.md#state) | also: struct (in C) |
+| procedure pointer | 手続きポインタ | A variable that holds which procedure to call. It is used to switch the solution method by a setting | [Program structure](users_guide/program_structure.md#choice) | |
+| BMI | BMI | A common set of calls by which an outside program advances a model and reads and writes its values (Basic Model Interface) | [Coupling with other programs](../../bmi/README.en.md) | |
 
 <a id="writers"></a>
 

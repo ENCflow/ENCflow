@@ -6,6 +6,8 @@ This is the reference for looking up how to configure and run ENCflow.
 
 **If you are new to ENCflow, run it once through the [tutorial](tutorial.md) first, and then come back here.**
 The tutorial's "Learning path" says what to read in which order.
+To see what ENCflow can compute and how it solves it before you run anything, read the
+[overview of ENCflow](users_guide/overview.md) (primer).
 
 You do not need to read everything. The chapters of the fields you are interested in are enough. How to read this
 guide on your own computer, with its tables, figures and equations, is in
@@ -13,7 +15,7 @@ guide on your own computer, with its tables, figures and equations, is in
 
 This guide has three kinds of pages.
 
-- **This page** (Part I): the overall structure of ENCflow and the rules for writing input.
+- **This page** (Part I): the skeleton of ENCflow and the rules for writing input.
   **We ask everyone to read this page.**
 - **Chapter pages**: one page per topic, written so that you can get a run going casually first.
   Read them in the order "overview" → "just try it" → "recommended values by pattern" → the sections
@@ -34,6 +36,8 @@ explanation, the Japanese term and the page with the details.
 
 **Part I: The big picture** (this page)
 - [The skeleton of ENCflow](#the-skeleton-of-encflow)
+  - [Overview of ENCflow](users_guide/overview.md) — what can be computed, how a flow is computed, how the processes are coupled, how results are checked, structure of the program, limits (primer)
+  - [Program structure](users_guide/program_structure.md) — how the modules are divided, who owns the state, switching solution methods, parallelization, adding a process, verification, limits (intermediate to advanced)
 - [How cells connect: the 8-neighbourhood and the 4-neighbourhood](#how-cells-connect-the-8-neighbourhood-and-the-4-neighbourhood)
 - [Enabling features: the fn_\* principle](#enabling-features-the-fn_-principle)
 - [How to read a parameter file](#how-to-read-a-parameter-file)
@@ -151,6 +155,10 @@ explanation, the Japanese term and the page with the details.
 
 ENCflow computes surface water flow. You can add rainfall, groundwater,
 sediment and other processes on the same grid as you need them.
+
+How several phenomena are coupled in one computation, how the results are checked and what cannot be done are
+explained on one page, [Overview of ENCflow](users_guide/overview.md) (primer). For those who read the source code or
+add a process, there is [Program structure](users_guide/program_structure.md) (intermediate to advanced).
 
 ## How cells connect: the 8-neighbourhood and the 4-neighbourhood
 

@@ -41,7 +41,9 @@ ENCflow の変更は、回帰基準とのビット一致検証を一つずつ通
 
 ## 開発に興味がある方へ
 
-コードの構造は [docs/architecture.md](docs/architecture.md)(最初に
+コードの構造は、読み方と過程の足し方を例で説明する
+[プログラムの構造](docs/users_guide/program_structure.md)と、
+[docs/architecture.md](docs/architecture.md)(開発者が最初に
 読む1枚)から、設計判断の経緯と規約は
 [docs/developer.md](docs/developer.md)(目次)を、基本方針は
 [docs/policy.md](docs/policy.md)(英訳は [docs/en/policy.md](docs/en/policy.md))を参照してください。

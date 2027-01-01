@@ -50,6 +50,13 @@ them in a single program with a single input system. Processes you do
 not need are simply left unactivated. Each additional configuration
 file you drop in makes the model one step smarter.
 
+What it can compute, how it couples several phenomena in one
+computation, how the program is built and what it cannot do are
+explained on one page,
+[Overview of ENCflow](docs/en/users_guide/overview.md), written for
+readers from newcomers to the numerical computation of flow to experts
+in each field and those who read the program.
+
 ENCflow is also designed to lower the barrier to running a first
 computation outside your own field. When a river engineer wants to try
 groundwater, a geomorphologist wants to try floods, or a hydrologist
@@ -313,15 +320,17 @@ notebook that runs in the browser alone is also available.
 
 1. [Installation](docs/en/install.md) — a single `make install`
 2. [Tutorial](docs/en/tutorial.md) — from the minimal example to real-terrain catchments and making your own case
-3. [User's Guide](docs/en/users_guide.md) — reference for every setting
-4. [Glossary](docs/en/glossary.md) — short explanations of the words in
+3. [Overview of ENCflow](docs/en/users_guide/overview.md) — one page on
+   what can be computed, how it is solved and checked, and the limits
+4. [User's Guide](docs/en/users_guide.md) — reference for every setting
+5. [Glossary](docs/en/glossary.md) — short explanations of the words in
    the documents, with the Japanese terms
-5. [examples/](examples/README.en.md) — sample configuration files
-6. [test/](test/README.en.md) — verified examples, doubling as regression tests
-7. [Using ENCflow with AI agents](docs/en/ai_guide.md) — delegating
+6. [examples/](examples/README.en.md) — sample configuration files
+7. [test/](test/README.en.md) — verified examples, doubling as regression tests
+8. [Using ENCflow with AI agents](docs/en/ai_guide.md) — delegating
    case building, execution, and analysis to an AI in the words of the
    phenomenon
-8. [Reading the documents on your own computer](docs/en/reading.md) —
+9. [Reading the documents on your own computer](docs/en/reading.md) —
    reading the downloaded documents with their tables, figures,
    equations and footnotes (VS Code settings)
 
@@ -335,8 +344,10 @@ equation computes X, and where?" can be answered with the actual
 code as evidence.
 
 Developers and the curious should head to
+[Program structure](docs/en/users_guide/program_structure.md) for how to
+read the source code and add a process,
 [docs/en/policy.md](docs/en/policy.md) for the project policy,
-[docs/architecture.md](docs/architecture.md) for the one-page map of
+[docs/architecture.md](docs/architecture.md) for the developers' map of
 the architecture, [docs/developer.md](docs/developer.md) for the index of
 the records of design decisions and conventions (the map and the records
 are in Japanese), and [docs/en/comparison.md](docs/en/comparison.md) for
