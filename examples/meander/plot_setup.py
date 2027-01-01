@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """examples/meander の機構の模式図と設定の図(計算結果は使わない)。
 
-  python3 plot_setup.py        # figs/mechanism.png, figs/setup.png
+  python3 plot_setup.py        # figs/mechanism.svg, figs/setup.webp
   python3 plot_setup.py en     # 英語ラベル版を en/figs/ に描く
 
-  figs/mechanism.png  (a) 湾曲部の平面(主流・河床近傍の二次流・外岸の淵と後退・内岸の砂州)、
+  figs/mechanism.svg  (a) 湾曲部の平面(主流・河床近傍の二次流・外岸の淵と後退・内岸の砂州)、
                       (b) 湾曲頂部の横断(流砂の向きの釣り合い・河岸の崩れ方 3 種・砂州の天端)、
                       (c) 出水と低水の繰り返しと、低水期に露出した砂州の定着度 a の育ち方
-  figs/setup.png      初期地形の平面(河道・土層厚の区分・流入と流出・指標の範囲)、
+  figs/setup.webp     初期地形の平面(河道・土層厚の区分・流入と流出・指標の範囲)、
                       河道に沿う縦断(河床・氾濫原・水面・土層の底)、湾曲頂部の横断、
                       流入ハイドログラフ 3 種と出力時刻
 
@@ -34,6 +34,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=110):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 C_WATER, C_DEEP, C_LAND, C_BAR, C_SOIL, C_ROCK = "#9ecae1", "#3182bd", "#d9c89e", "#e6b85c", "#c9b48a", "#8c7a5b"
 C_SEC, C_ERODE, C_FIX, C_Q = "#c0392b", "#c0392b", "#2a9d5a", "#2c7fb8"
@@ -183,8 +213,7 @@ def mechanism():
     _cross(fig.add_subplot(gs[0, 1]))
     _fixation(fig.add_subplot(gs[1, :]))
     fig.subplots_adjust(left=0.05, right=0.94, top=0.95, bottom=0.07)
-    fig.savefig(os.path.join(FIGDIR, "mechanism.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 # ---------------------------------------------------------------- 設定の図
@@ -216,10 +245,10 @@ def setup():
     for xa in (mi.XFIX_UP, mi.XFIX_UP + mi.LRAMP, L - mi.XFIX_DN):
         ax.axvline(xa, color="0.25", ls="--", lw=0.8)
     yt = mi.NY * mi.DX + 3
-    ax.text(mi.XFIX_UP / 2, yt, T("非侵食", "non-\nerodible"), ha="center", fontsize=7.5, va="bottom")
+    ax.text(mi.XFIX_UP / 2, yt, T("非侵食", "fixed"), ha="center", fontsize=7.5, va="bottom")
     ax.text(mi.XFIX_UP + mi.LRAMP / 2, yt, T("土層厚のランプ 0 → 5 m(sd.txt)", "soil-depth ramp 0 → 5 m (sd.txt)"), ha="center", fontsize=8, va="bottom")
     ax.text((mi.XFIX_UP + mi.LRAMP + L - mi.XFIX_DN) / 2, yt, T("土層 5 m", "soil 5 m"), ha="center", fontsize=8, va="bottom")
-    ax.text(L - mi.XFIX_DN / 2, yt, T("非侵食", "non-\nerodible"), ha="center", fontsize=7.5, va="bottom")
+    ax.text(L - mi.XFIX_DN / 2, yt, T("非侵食", "fixed"), ha="center", fontsize=7.5, va="bottom")
     _arrow(ax, -40, mi.YC, 2, mi.YC, C_Q, lw=2.2, ms=13)
     ax.text(-22, mi.YC + 9, T("流入 Q\n(10 セル)", "inflow Q\n(10 cells)"), color=C_Q, fontsize=8, ha="center", va="bottom")
     _arrow(ax, L - 2, mi.YC, L + 36, mi.YC, C_Q, lw=2.2, ms=13)
@@ -292,11 +321,9 @@ def setup():
     ax.legend(fontsize=6.8, loc="upper right", framealpha=0.95)
     ax.set_title(T("流入(最初の 3 周期)", "Inflow (first three cycles)"), fontsize=10, loc="left", pad=22)
     fig.subplots_adjust(left=0.05, right=0.97, top=0.95, bottom=0.07)
-    fig.savefig(os.path.join(FIGDIR, "setup.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 if __name__ == "__main__":
     mechanism()
     setup()
-    print("figures: %s/mechanism.png %s/setup.png" % (FIGDIR, FIGDIR))

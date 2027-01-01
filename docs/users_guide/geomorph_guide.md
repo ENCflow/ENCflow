@@ -434,7 +434,7 @@ ENCflow の計算を計測と比べた例でも、合う所と合わない所が
 | [badland](../../examples/badland/README.md) | 崖に谷が刻まれ、間隔がそろっていく | 1〜1 分半 |
 | [breach_flume](../../examples/breach_flume/README.md) | 破堤口から水があふれ、砂の底が掘れる | 1〜2 分(1 スレッド) |
 | [debris_fan](../../examples/debris_fan/README.md) | 崩れた土が谷を下り、扇状地の住宅地に積もる | 2 分(4 スレッド) |
-| [meander](../../examples/meander/README.md) | 川が曲がりを大きくし、外岸が下がって内岸に砂がたまる | 1 ケース 15 分(4 スレッド) |
+| [meander](../../examples/meander/README.md) | 川が曲がりを大きくし、外岸が下がって内岸に砂がたまる | 基本のケースで 40 分(1 スレッド) |
 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 貯水池に 20 年分の砂と泥がたまる | 45 分(1 スレッド) |
 | [delta](../../examples/delta/README.md) | 河口に砂がたまり、流れが枝分かれしてデルタになる | 1 時間(4 スレッド) |
 

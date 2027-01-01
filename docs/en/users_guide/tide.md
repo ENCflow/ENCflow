@@ -215,6 +215,23 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   [sharp-interface two-layer salt model](salt.md) (sea cells supply the
   prescribed saltwater head) and the sea outfalls of the
   [conduit layer](gwflow.md) (discharge outside the system).
+- **In the column next to sea cells, the velocity along the shore can
+  become uneven from row to row**: in a trial on a small basin (2 m deep,
+  5 m grid) whose tide level moved up and down by 1 m, the velocity along
+  the shore was biased by 0.05-0.08 m/s, with the same sign over blocks of
+  several rows (the correct value is almost 0). At a corner with a lateral
+  Neumann (type 3) edge, a strong flow can grow during the flood
+  (up to 1.5 m/s in the tide case of the example
+  [delta](../../../examples/delta/en/README.md)). This is a defect: the
+  adaptive Runge-Kutta step, which recomputes the edges whose flux changes
+  abruptly, lets the level of the sea cells move with the flux in its
+  intermediate stages
+  ([ENC grid](encgrid.md#61-explicit-euler-and-the-adaptive-runge-kutta-scheme)
+  §6.1; [handoff 00el](../../handoff/00el.md)). With `f_adaptive_runge = 0`
+  in `&list_enc` the bias falls to 0.01 m/s or less, but when the flow
+  changes abruptly (a bore, for example), compare the result with a run
+  with a smaller time step. Do not read the velocities just inside the sea
+  cells, and keep the area of interest away from them.
 - It cannot be combined with the forced drop at the river mouth
   f_rivermouth_drop ([Shallow-water flow](swflow.md)); permanently
   supercritical flow that ignores backwater at high tide contradicts

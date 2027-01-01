@@ -645,6 +645,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   example [monai_valley](../../../examples/monai_valley/en/README.md), moving the offshore boundary farther away changes the
   highest run-up by 7 %). The Flather condition, which gives an external level and velocity while letting returning waves
   pass, exists only for the child grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
+- **In the column next to prescribed-level cells, the velocity along that column can become uneven from row to row**: this is the
+  same defect as for sea cells ([tide chapter](tide.md#constraints-and-notes)). In a trial where the level of the last column of a
+  small basin moved up and down by 1 m, the velocity was biased by up to 0.10 m/s (0.001 m/s with `f_adaptive_runge = 0`).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
   the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Modes 1

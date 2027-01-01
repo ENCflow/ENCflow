@@ -517,7 +517,8 @@ a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m / T_\mathrm{fix}}
   the mixing by a numerical error carries the sand ([effects of numerical diffusion](diagonal_diffusion.md#scalar-impact)): it
   deposits 6 mm and 0.6 mm in the two inner rows of the bar of test/fixation, and 0.2 mm or less is left once it is removed. In
   the example [meander](../../../examples/meander/en/README.md), where suspended sediment settles near the banks and narrows the
-  channel, removing the error widens the low-flow channel from 13.3 m to 15.1 m and reduces the fixed cells by about 20 %.
+  channel, the low-flow width after 100 hours of landform time is 13.5 m with the natural mixing (`susp_disp_t = 0.6`), 15.2 m
+  without it, and 12.3 m when the discharge is not rearranged and the error is left in (no natural mixing).
 - **Roughness** (`fix_cn` > 0): the Manning n of the flow friction becomes $`n(1 + c_n a)`$, which slows the flow and
   traps more fines (the form drag of vegetation; the $`\tau_*`$ of the sediment keeps the original n). Typical Manning
   n of vegetation are 0.03 to 0.035 for grass and 0.05 to 0.15 for floodplains with brush or trees, which corresponds
@@ -948,7 +949,7 @@ panel (b) is the hiding function ("Transport rate" below).
   for gravel beds; for sand beds with dunes, there is a practice of relating the exchange-layer thickness
   to the dune height, as the depth mixed by passing dunes[^chavarrias19]. With a large landform acceleration
   (morfac) the per-class supply limiter fires often with the default thickness (in trial runs of the
-  examples meander, meander_cutoff and delta, 5 cm made it fire 1/10 to 1/35 as often).
+  examples meander, meander_cutoff and delta, 5 cm made it fire 1/11 to 1/37 as often).
 - **Limits of accuracy**: (1) the results depend on the exchange-layer thickness $`L_a`$ (an empirical,
   numerical parameter). (2) The Hirano active-layer equations can lose hyperbolicity (become ill-posed), for
   example when the bed degrades into a finer substrate, and oscillations are then known to grow faster as the
@@ -1043,7 +1044,7 @@ mirror image (checked in test/wave_shore; for the difference from earlier versio
 taken between the two neighbouring cells, so the term does not act on bumps in every other cell
 (a wavelength of two cells). Bumps of this width remain on the shallow platform of a delta, where
 sediment accumulates fast (in stage 4 of the example [delta](../../../examples/delta/en/README.md)
-the rms difference from the surrounding mean is 0.2–0.3 m).
+the rms difference from the surrounding mean is 0.2–0.4 m).
 
 **Shadowing by submerged bars (`f_wave_shadow`)** reduces longshore transport
 on the beach in the lee of a bar (mouth bar, lobe, breakwater). A wave that has
@@ -1474,8 +1475,8 @@ What it cannot do and the limits of accuracy:
   sensitivity case of the example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity)), the volume
   concentration rose to 0.96 in a few cells at the centre of the eddy and settled at once, and the bed rose above the
   water surface (the measurement shows a deposit of about 1 cm). With the saturation correction added, the volume
-  concentration stayed below 0.1 (at most 0.06 in the 10 s outputs), and the deposition in the middle of the harbor
-  became 0.81 cm (measured 0.73 cm). The coefficients stay at their defaults and are not fitted to this experiment.
+  concentration stayed below 0.1 (at most 0.07 in the 10 s outputs), and the deposition in the middle of the harbor
+  became 0.85 cm (measured 0.73 cm). The coefficients stay at their defaults and are not fitted to this experiment.
 - The straight vertical profile of the secondary flow is a simplification, and the values of $`\alpha_s`$ have not been
   compared with experiments or observations.
 - The curvature is evaluated only in cells whose four neighbours are all wet, so $`\mathbf u_d = 0`$ in cells touching

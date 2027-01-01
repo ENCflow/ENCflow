@@ -37,15 +37,15 @@ T = {
         ('砂', 'f_fluvial + fluv_bcfeed = 1(上流から平衡量の砂が来る)'),
         ('泥', 'f_suspend(susp_wf ≈ 1 mm/s を直接)+ f_bedfines = 1(積もった泥だけが再浮上)'),
         ('必須', 'fluv_slope = 1(砂州の側面へ広げる)と f_repose = 1。f_secflow は使わない'),
-        ('格子', '河道の幅の 1/6 の格子(幅 30 m に 5 m)では f_dry_head_cap = 2(既定の 4 では河口砂州ができない)'),
+        ('配り方', '掃流砂は水の流量に沿わせる既定(fluv_route = 1)のまま。f_wfsed = 1 では 0 になるので f_dry_head_cap = 2 に'),
         ('時間', 'morfac 100〜200 で地形時間 1000〜4000 h(河道幅 30 m でデルタ幅 1000 m なら 4000 h)'),
         ('分流路', '分流路の幅の 1/5 以下の格子で解像する'),
         ('植生', '固まった岸の影響を見るとき: 出水・低水の繰り返し + f_fixation = 1(fix_tdec ≈ 出水の継続時間、fix_ctau_bank < c_τ)'),
         ('潮汐', '潮の 1 周期の地形変化が小さくなるまで morfac を下げる。小さな海盆は潮位を毎ステップ更新'),
     ],
     'd': '(d) 泥の濃度と形',
-    'mud_hi': '泥の濃度が高い(0.001 程度)\n→ ローブが並び、汀線が入り組む',
-    'mud_lo': '泥の濃度が低い(0.0002 程度)\n→ 半円に近い扇状',
+    'mud_hi': '泥の濃度が高い(0.001 程度)\n→ 流路が細く深い。縁に指のような張り出し',
+    'mud_lo': '泥の濃度が低い(0.0002 程度)\n→ 幅の広い浅い流路が前縁まで続く扇',
     'd_note': '形は実現ごとに違う(分岐の不安定性が丸め誤差を増幅する)が、堆積量はほぼ変わらない。地盤高に数 cm の擾乱を入れた複数実現の統計で論じる。',
     'foot': '値は本文と examples/delta の目安(校正で変わる)。区間流入と潮位の与え方は境界条件と潮位の章。',
  },
@@ -69,15 +69,15 @@ T = {
         ('sand', 'f_fluvial + fluv_bcfeed = 1 (the equilibrium amount of sand arrives from upstream)'),
         ('mud', 'f_suspend (give susp_wf ≈ 1 mm/s directly) + f_bedfines = 1 (only deposited mud is resuspended)'),
         ('required', 'fluv_slope = 1 (spreads sand onto bar flanks) and f_repose = 1; f_secflow is not used'),
-        ('grid', 'with cells of 1/6 of the channel width (5 m for 30 m): f_dry_head_cap = 2 (with the default 4 no mouth bar forms)'),
+        ('routing', 'keep the default (fluv_route = 1, bed load follows the water); with f_wfsed = 1 it becomes 0, so f_dry_head_cap = 2'),
         ('time', 'morfac 100–200 for 1000–4000 h of landform time (4000 h for a 1000 m delta from a 30 m channel)'),
         ('channels', 'resolve the distributaries with cells of 1/5 of their width or less'),
         ('plants', 'to see the effect of hardened banks: floods and low flows + f_fixation = 1 (fix_tdec ≈ flood duration, fix_ctau_bank < c_τ)'),
         ('tides', 'lower morfac until one tidal cycle changes the bed little; update the tide every step in small basins'),
     ],
     'd': '(d) Mud concentration and shape',
-    'mud_hi': 'high mud concentration (about 0.001)\n→ lobes and a ragged shoreline',
-    'mud_lo': 'low mud concentration (about 0.0002)\n→ a nearly semicircular fan',
+    'mud_hi': 'high mud concentration (about 0.001)\n→ narrow, deep channels; finger-like edge',
+    'mud_lo': 'low mud concentration (about 0.0002)\n→ a fan with wide, shallow channels',
     'd_note': 'The shape differs between realizations (the bifurcation instability amplifies round-off), while the deposit volume hardly changes; discuss statistics of several realizations with a few-cm perturbation of the bed.',
     'foot': 'Values are guides from the text and examples/delta (they change with calibration). Inflow sections and tides: the boundary-condition and tide chapters.',
  },
@@ -106,6 +106,16 @@ def lobe_ragged(ax, x0, yc):
     line(ax, [(x0, yc), (x0 + 26, yc - 8), (x0 + 62, yc - 28), (x0 + 108, yc - 34)], WATER, 3.0, z=4)
     line(ax, [(x0 + 12, yc - 2), (x0 + 40, yc + 14), (x0 + 96, yc + 25)], WATER, 2.2, z=4)
     line(ax, [(x0 + 22, yc - 14), (x0 + 28, yc - 30), (x0 + 46, yc - 47)], WATER, 1.1, z=4)
+
+
+def lobe_wide(ax, x0, yc):
+    """A fan with two wide, shallow channels that run through to the front (plan view)."""
+    edge = [(0, -40), (30, -46), (62, -47), (92, -44), (104, -34), (92, -22), (84, -12), (80, 0), (84, 12), (92, 22), (104, 34),
+            (92, 44), (62, 47), (30, 46), (0, 40)]
+    poly(ax, [(x0 + a, yc + b) for a, b in edge], MOVING, z=3)
+    for s in (-1, 1):
+        poly(ax, [(x0, yc - 6 * s), (x0 + 22, yc + 1 * s), (x0 + 58, yc + 15 * s), (x0 + 109, yc + 27 * s), (x0 + 102, yc + 47 * s),
+                  (x0 + 52, yc + 30 * s), (x0 + 18, yc + 13 * s), (x0, yc + 6 * s)], WATER, z=4)
 
 
 def panel_plan(ax, t):
@@ -181,7 +191,7 @@ def panel_shapes(ax, t):
         if draw == 'ragged':
             lobe_ragged(ax, bx + 40, 633)
         else:
-            lobe_fan(ax, bx + 40, 633, 48, 6, 5)
+            lobe_wide(ax, bx + 40, 633)
         text(ax, bx, 696, t[key], size=7.8)
     block(ax, 35, 750, t['d_note'], 730, size=7.8, color=MUTED)
 

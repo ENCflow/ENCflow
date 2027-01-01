@@ -1309,8 +1309,9 @@ sediment deposited offshore as apparent (notes of the example
 [delta](../../../examples/delta/en/README.md#notes)). The CERC formula is for sandy
 beaches, but on a bed that contains mud (the fines ledger `f_bedfines`) the same amount
 is moved with the composition of the bed. Mud deposited along the shore therefore moves
-in the same way as sand, and where the side of the domain is a wall it can pile up in front of
-it and become land (stage 4 of the example [delta](../../../examples/delta/en/README.md)). Waves
+in the same way as sand: ridges of mud alone can form (in stage 4 of the example
+[delta](../../../examples/delta/en/README.md) the outer part of the spit is mud alone), and where
+the side of the domain is a wall the mud piles up in front of it. Waves
 stirring the mud and keeping it from settling are represented by the wave-field
 transport `f_wfsed`.
 
@@ -1849,7 +1850,7 @@ When the type of phenomenon is known, start from the following
 | Formation of a natural dam and its breach by overtopping | f_dbed=3 + f_dbres=3 (f_dbimm=1, db_immexp=2) + bed load f_fluvial | - | - | - | 0.01-0.1 | 35 | Trigger with f_slide (f_slide_seep=1 because of the ponded area) or fn_dbinit; water of the failed mass with f_dbwet=3. The speed of the breach is sensitive to the lake volume, the slope of the downstream face, the grain size and the transport law on gentle reaches (fluv_taufac 0.5-0.7 and others) ([applications](geomorph_applications.md#7-formation-and-breach-of-natural-dams), [examples/debris_dam](../../../examples/debris_dam/en/README.md)) |
 | Simple debris flow (calibration-driven) | f_dbed=1 + f_dbres=1 | - | - | - | - | 30-35 | Calibrate the runout with delta_e and delta_d |
 | Bed change of a sand-bed river | f_fluvial (+ f_suspend) | - | - | - | 0.0003-0.001 | - | Large contribution of suspended load |
-| River-mouth delta | f_fluvial (capacity feed) + f_suspend (inflow concentration) + f_bedfines + fluv_slope + f_repose (+ f_fixation) | - | - | - | sand 0.0005; mud via susp_wf = 1e-3 m/s | 30 | Sea as ordinary cells + initial water level. Raising the mud concentration from 0.0002 to 0.001 makes the shoreline more ragged. morfac 100-200. examples/delta |
+| River-mouth delta | f_fluvial (capacity feed) + f_suspend (inflow concentration) + f_bedfines + fluv_slope + f_repose (+ f_fixation) | - | - | - | sand 0.0005; mud via susp_wf = 1e-3 m/s | 30 | Sea as ordinary cells + initial water level. A higher mud concentration makes the channels narrower and deeper (0.00015 and 0.001 compared). morfac 100-200. examples/delta |
 | Bed change of a gravel-bed river | f_fluvial | - | - | - | 0.02-0.1 | - | Bedload dominates |
 | Long-term landform evolution | f_creep + f_wthr + f_uplift | - | - | - | - | - | creep_d 3.2e-11-1.6e-9 m²/s (0.001-0.05 m²/yr), wthr_p0 10-100 mm/kyr, uplift0 0.1-5 mm/yr. Together with morfac |
 | Bedrock incision in mountain streams | f_fluvial + f_rockinc (+ f_wthr + f_uplift + f_creep) | - | - | - | 0.01-0.1 | - | H* from the grain size to the bed relief (a few cm to tens of cm). Calibrate k_p and τ_c (on steep slopes τ_b matches the uniform-flow balance with the default f_opening_dynamic = 3). Bare rock via a zero soil-depth file. Soil supply from the slopes by creep with creep_hstar > 0 (calibrate H_c). docs/mountain_stream_plan.md |

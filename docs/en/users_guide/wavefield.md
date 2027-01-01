@@ -79,7 +79,7 @@ counted twice). With the same river, sediment supply and waves, the two give dif
 (stages 4 and 5 of [examples/delta](../../../examples/delta/en/README.md): with fn_wave the front of the
 sand platform becomes a straight line nearly parallel to the wave crests, and a spit grows from its
 downdrift end; with f_wfsed the sand first moves to the downdrift side, neither such a front nor a spit
-forms, and the emerged land is only 45 % of that with fn_wave). The land formed with f_wfsed depends on
+forms, and the emerged land is only 29 % of that with fn_wave). The land formed with f_wfsed depends on
 the coefficients of the swash-zone transport, so when discussing the shoreline planform, read it
 alongside the fn_wave result.
 
@@ -544,9 +544,11 @@ of the [diffusion term](diffusion.md) (`f_diffusion_term = 2` and `p_diffusion_n
 or so in `&list_enc`). In wfsed of examples/delta (depth 2 m, period 6 s, Δx = 5 m) the stripes
 of the offshore velocity (rms of the deviation from the 3×3 mean), which more than double in
 3 hours, stay constant with ν0 = 0.05, while the velocity near the shoreline and the maximum of
-the river-mouth jet hardly change (−1%). When the run is continued until the delta has grown (15 hours
-of hydraulic time), however, weak stripes (up to 0.04 m/s in velocity) appear in the quiet water beside
-it. In long runs, check that no stripes have appeared in the velocity field.
+the river-mouth jet hardly change (−1%). Whether the stripes grow also
+depends on the interval at which the waves are solved again. When the run was continued until the
+delta had grown (15 hours of hydraulic time), no stripes appeared with `dt_wave = 60`, while with 600
+weak stripes (up to 0.04 m/s in velocity) appeared in the quiet water from about 9 hours. In long runs,
+check that no stripes have appeared in the velocity field.
 
 ### Interval at which the waves are solved again, and numerical swaying (with wf_flow)
 
@@ -741,9 +743,9 @@ The formulas, coefficients and mapping to the grid are in the
   moved off it, and the sum of the absolute volumes the longshore flux passed through faces; per
   rank).
 - Example: wfsed of [examples/delta](../../../examples/delta/en/README.md) ("Stage 5" in its
-  README). The swash-zone transport makes the emerged land about 1.9 times larger and piles the
-  land up to the height the swash reaches (the edges of the land are ragged at the scale of one
-  cell).
+  README). The swash-zone transport makes the emerged land about 1.5 times larger (at 1500 hours of
+  landform time) and piles the land up to the height the swash reaches (the edges of the land are
+  ragged at the scale of one cell).
 
 ## Parameters
 

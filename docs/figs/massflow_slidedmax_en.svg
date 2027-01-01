@@ -6199,10 +6199,10 @@ z
 " style="fill: #ffffff"/>
    </g>
    <g id="patch_29">
-    <path d="M 469.92 396.48
-L 478.88 396.48
-L 478.88 302.4
-L 469.92 302.4
+    <path d="M 454.24 396.48
+L 474.4 396.48
+L 474.4 302.4
+L 454.24 302.4
 z
 " clip-path="url(#p3806dee53b)" style="fill: #f4f3ee"/>
    </g>
@@ -6435,7 +6435,7 @@ L 617.76 396.48
    </g>
    <g id="text_63">
     <!-- dam faces -->
-    <g style="fill: #6b6a66" transform="translate(481.568 384.033937) scale(0.072 -0.072)">
+    <g style="fill: #6b6a66" transform="translate(477.088 384.033937) scale(0.072 -0.072)">
      <use xlink:href="#NotoSansCJKjp-Regular-45"/>
      <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(62 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(118.296875 0)"/>
@@ -6447,7 +6447,7 @@ L 617.76 396.48
      <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(423.890625 0)"/>
     </g>
     <!-- of the example -->
-    <g style="fill: #6b6a66" transform="translate(481.568 391.896) scale(0.072 -0.072)">
+    <g style="fill: #6b6a66" transform="translate(477.088 391.896) scale(0.072 -0.072)">
      <use xlink:href="#NotoSansCJKjp-Regular-50"/>
      <use xlink:href="#NotoSansCJKjp-Regular-47" transform="translate(60.59375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(93.09375 0)"/>
@@ -6519,8 +6519,8 @@ Q 471.583602 363.988672 472.978948 362.607063
     </g>
    </g>
    <g id="patch_33">
-    <path d="M 461.245149 314.035667
-Q 467.079082 319.306148 472.913014 324.576629
+    <path d="M 457.993651 314.377894
+Q 461.174166 319.307805 464.35468 324.237716
 " style="fill: none; stroke: #eb6834; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="text_66">
@@ -7057,7 +7057,7 @@ z
 " style="stroke: #eb6834; stroke-width: 1.5"/>
     </defs>
     <g clip-path="url(#p3806dee53b)">
-     <use xlink:href="#ma09b0860dc" x="474.4" y="325.92" style="fill: #eb6834; stroke: #eb6834; stroke-width: 1.5"/>
+     <use xlink:href="#ma09b0860dc" x="465.44" y="325.92" style="fill: #eb6834; stroke: #eb6834; stroke-width: 1.5"/>
     </g>
    </g>
   </g>

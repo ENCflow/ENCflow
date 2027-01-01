@@ -552,6 +552,15 @@ rate. Reducing dt is the reliable way to gain accuracy, and a Runge column
 of tens of percent means that dt is too large. Specify 1.1 or more; below
 that the band is so narrow that almost every edge is recomputed.
 
+**Sea cells and prescribed-level cells.** The stages also move the provisional
+depth of cells whose level is given from outside (sea cells and
+prescribed-level cells) with their in- and outflow. These depths should not
+move, so only the recomputed edges feel a force from a level difference that
+does not exist, and the velocity in the column next to these cells can become
+uneven (a defect; for the symptoms and how to avoid them see the
+[tide chapter](tide.md#constraints-and-notes), for the proposed correction
+[handoff 00el](../../handoff/00el.md)).
+
 ### 6.2 First-order accuracy in time (waves on a current)
 
 The pressure term and the continuity equation form a pair in which the depth is advanced with the new velocity

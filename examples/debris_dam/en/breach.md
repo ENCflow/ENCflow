@@ -64,7 +64,7 @@ switched on in the first half too; only the mixed grain sizes are limited to the
 ## Settings
 
 The second half starts from the state that the base case of the first half saved at 200 minutes. A dam 13.4 m high
-blocks the river, and the lake has risen to 0.15 m below its crest (the lake volume up to the crest is 486,000 m³). The rain
+blocks the river, and the lake has risen to 0.18 m below its crest (the lake volume up to the crest is 490,000 m³). The rain
 has stopped, and the 40 m³/s of the main river keep flowing into the lake. The comparisons that change the size of the lake,
 the grain size of the sediment or its range start from the final states of first-half runs computed with those conditions.
 
@@ -84,11 +84,11 @@ there, under [Cases](README.md#cases) and [How to run](README.md#how-to-run).
 
 ### The course of the breach (base case)
 
-![course of the breach](figs/breach_seq.png)
+![course of the breach](figs/breach_seq.webp)
 
 Four times around the dam (brown = deposit, blue = water, red = moving sediment).
 
-![time series of the breach](figs/hydro.png)
+![time series of the breach](figs/hydro.svg)
 
 (a) Water level just upstream of the dam and the elevation of the dam crest (the highest point of the lowest
 points across the valley). (b) Discharge. The dashed vertical line marks the start of overtopping (the time at
@@ -96,59 +96,63 @@ which the discharge just below the dam exceeds a quarter of the inflow).
 
 This continues the four stages of the [first half](formation.md#the-chain-base-case).
 
-5. **Overtopping and breach (from 206 min)**: The lake level passes the crest (65.46 m) at about 206 minutes.
+5. **Overtopping and breach (from 207 min)**: The lake level passes the crest (65.50 m) at about 207 minutes.
    The overflow starts in the single lowest cell (10 m wide) on the side opposite the tributary; the flow
    erodes the downstream face, and that cell becomes the breach. The discharge just below the dam exceeds
-   10 m³/s at 214.7 minutes (the start of overtopping). From there the discharge reaches 290 m³/s in 4 minutes
-   and 410 m³/s in 6 minutes, and the crest is lowered by 5 m in the 6 minutes from 214 to 220 minutes (64.9 →
-   59.9 m). The breach widens into the neighbouring cells, and by 222 minutes most of the width of the crest,
-   except the foot of the valley wall on the tributary side, has been cut. The discharge peaks at 476 m³/s
-   (12 times the inflow) 9 minutes after the start of overtopping (224 min) and then falls with the lake level
-   (254 m³/s after 20 minutes, 106 m³/s after 30 minutes). By the end of the computation (270 min) the lake
-   level has fallen by 7.0 m, and the water released in excess of the inflow amounts to 440,000 m³ (91 % of
-   the lake volume up to the crest). At the end a dam 4.5 m high remains.
-6. **Flood downstream (from 222 min)**: The front of the flood reaches the village 1.5 km downstream 7 minutes
+   10 m³/s at 215.8 minutes (the start of overtopping). From there the discharge reaches 270 m³/s in 4 minutes
+   and 430 m³/s in 6 minutes, and the crest is lowered by 4.7 m in the 6 minutes from 214 to 220 minutes (65.3 →
+   60.6 m). The breach widens into the neighbouring cells, and by 222 minutes the three cells on the side
+   opposite the tributary (30 m wide) have been cut. The discharge peaks at 483 m³/s (12 times the inflow)
+   8 minutes after the start of overtopping (224 min) and then falls with the lake level (247 m³/s after
+   20 minutes, 120 m³/s after 30 minutes).
+   In the 8 minutes or so after the peak the discharge drops several times by 20–50 % for some tens of seconds.
+   The walls and the floor of the breach fail together and are fluidized, 10–15 cells within about 10 seconds
+   (2,000–4,000 m³ in bulk volume), and block the breach for a moment (the discharge falls 20–30 seconds after
+   the failure; from a check run with output every 10 seconds). By the end of the computation (270 min) the
+   lake level has fallen by 7.5 m, and the water released in excess of the inflow amounts to 450,000 m³ (93 %
+   of the lake volume up to the crest). At the end a dam 3.9 m high remains.
+6. **Flood downstream (from 223 min)**: The front of the flood reaches the village 1.5 km downstream 7 minutes
    after the start of overtopping. The discharge of the river, which had run dry, exceeds 150 m³/s within
-   20 seconds and peaks at 466 m³/s 13 minutes after the start of overtopping (4.9 times the 96 m³/s that the
-   low-water channel carries when full). The discharge stays above 1.5 times the normal flow for 45 minutes.
+   10 seconds and peaks at 460 m³/s ten and a half minutes after the start of overtopping (4.8 times the
+   96 m³/s that the low-water channel carries when full). The discharge stays above 1.5 times the normal flow
+   for 40 minutes.
 
-![long profile](figs/profile.png)
+![long profile](figs/profile.svg)
 
 Long profile of the main river (solid = bed, dashed = water surface). The dam is eroded from the top, and the
-eroded sediment (27,000 m³ from x = 800–1,000 m) deposits from the toe downstream (23,000 m³ at
-x = 1,000–1,500 m, up to 4.9 m above the original bed). The face becomes gentler as it extends downstream,
+eroded sediment (30,000 m³ from x = 800–1,000 m) deposits from the toe downstream (24,000 m³ at
+x = 1,000–1,500 m, up to 3.6 m above the original bed). The face becomes gentler as it extends downstream,
 which slows the erosion. The breach forms on the side opposite the tributary, where the crest was low; at the
-end of the computation the section across the crest is 56.5 m on the opposite side and 65.6 m on the tributary
+end of the computation the section across the crest is 55.6 m on the opposite side and 65.0 m on the tributary
 side.
 
 ### Damage in the village
 
-![village](figs/village.png)
+![village](figs/village.webp)
 
 Maximum flow depth in the village (blue; the maximum during the second half) and damage ratio of the houses
 (colour of the squares). From the top: small lake (no basin), base case, large lake (basin 300 m), grain size
 10 cm.
 
 In the base case the floodplain is inundated up to 145 m from the bank (maximum depth in the low-water channel
-2.5 m). The damage is graded by the distance from the bank.
+2.3 m). The damage is graded by the distance from the bank.
 
 | Row (distance from the bank) | Maximum flow depth (m) | Maximum load (m³/s²; mean and maximum of 35 cells) | Damage ratio (mean and maximum) |
 |---|---|---|---|
-| Row 1 (25 m) | 1.0 | 10.4 / 11.2 | 1.00 / 1.00 (destroyed) |
-| Row 2 (55 m) | 0.7 | 4.7 / 6.0 | 1.00 / 1.00 (destroyed) |
-| Row 3 (85 m) | 0.4 | 1.5 / 2.6 | 0.13 / 0.56 |
-| Row 4 (115 m) | 0.2 | 0.3 / 0.6 | 0 |
+| Row 1 (25 m) | 1.0 | 10.3 / 11.7 | 1.00 / 1.00 (destroyed) |
+| Row 2 (55 m) | 0.7 | 4.6 / 6.4 | 1.00 / 1.00 (destroyed) |
+| Row 3 (85 m) | 0.4 | 1.5 / 2.8 | 0.10 / 0.51 |
+| Row 4 (115 m) | 0.2 | 0.2 / 0.6 | 0 |
 
 What decides it is where the load exceeds the 1 m³/s² at which damage starts and the 4 m³/s² at which the
 destructible fraction becomes 1. The load on the third row is just above the value at which damage starts,
 so the damage of this row is sensitive to the size and the duration of the flood. In the four runs with slightly
 different inflows too, the first two rows are destroyed in every run, and the mean damage ratio of the third row
-varies between 0.10 and 0.13 ("Spread of the results" below).
-
+varies between 0.09 and 0.11 ("Spread of the results" below).
 
 ### Spread of the results (computations with slightly different inflows)
 
-![spread of the results](figs/spread.png)
+![spread of the results](figs/spread.svg)
 
 (a), (b) Discharge just below the dam and at the village in the runs whose inflow alone is changed to
 39.6–40.4 m³/s from the start of the second half (200 min), aligned at the start of overtopping. (c) Section
@@ -157,34 +161,36 @@ of overtopping.
 
 | Case | Inflow (m³/s) | Start of overtopping (min) | Peak discharge: just below the dam / village (m³/s) | Time from the start of overtopping to the peak (min) | Dam height 50 minutes after the start of overtopping (m) | Mean damage ratio of the houses: row 1 / row 2 / row 3 from the bank |
 |---|---|---|---|---|---|---|
-| `breach_m1` | 39.6 | 214.7 | 477 / 459 | 8.3 | 3.8 | 1.00 / 1.00 / 0.11 |
-| `breach` (base case) | 40 | 214.7 | 476 / 466 | 9.3 | 4.9 | 1.00 / 1.00 / 0.13 |
-| `breach_eps` | 40.0001 | 214.7 | 477 / 466 | 10.5 | 4.4 | 1.00 / 1.00 / 0.12 |
-| `breach_p1` | 40.4 | 214.5 | 471 / 455 | 9.8 | 4.4 | 1.00 / 1.00 / 0.10 |
+| `breach_m1` | 39.6 | 216.0 | 478 / 461 | 8.2 | 4.0 | 1.00 / 1.00 / 0.11 |
+| `breach` (base case) | 40 | 215.8 | 483 / 460 | 8.2 | 3.8 | 1.00 / 1.00 / 0.10 |
+| `breach_eps` | 40.0001 | 215.8 | 483 / 460 | 8.2 | 4.1 | 1.00 / 1.00 / 0.10 |
+| `breach_p1` | 40.4 | 215.7 | 472 / 443 | 8.3 | 3.8 | 1.00 / 1.00 / 0.09 |
 
 - **Up to the peak the results are stable against slight differences**. In the four runs with the inflow
-  changed within ±1 %, the peak discharge just below the dam is 471–477 m³/s (a spread of 1.2 % of the mean),
-  the peak at the village 455–466 m³/s, and the time from the start of overtopping to the peak 8–11 minutes.
-  The times at which the discharge exceeds 100, 200, 300 and 400 m³/s agree within 10 seconds (the recording
-  interval) in the four runs ((a)). The overflow starts in the lowest cell of the crest, which becomes the
-  breach, in the same way in all four runs.
-- **After the peak the runs part**. The difference of the discharge among the four runs (maximum minus minimum
-  over the mean; median over each interval) grows to 10 % at 10–20 minutes, 30 % at 20–30 minutes and 40 % at
-  40–50 minutes after the start of overtopping ((a)), and the cross-sections of the breach differ by 1–2 m
-  ((c)). In some runs sediment collects on the floor of the breach and the discharge falls below the inflow for
-  a while (two of the four runs; in the base case down to 23 m³/s about 48 minutes after the start of
-  overtopping). The dam that remains 50 minutes after the start of overtopping is 3.8–4.9 m high.
-- **How to read the numbers**: Read the peak discharge and the house damage with this spread (1–2 %) in mind.
+  changed within ±1 %, the peak discharge just below the dam is 472–483 m³/s (a spread of 2 % of the mean),
+  the peak at the village 443–461 m³/s (4 %), and the time from the start of overtopping to the peak a little
+  over 8 minutes. The times at which the discharge exceeds 100, 200, 300 and 400 m³/s agree within 10 seconds
+  (the recording interval) in the four runs ((a)). The overflow starts in the lowest cell of the crest, which
+  becomes the breach, in the same way in all four runs.
+- **In the 10 minutes after the peak the runs part**. When and where the walls of the breach fail differs from
+  run to run, so the drops in the discharge come at different times and with different depths ((a)), and at the
+  village the second peak is anywhere between 300 and 410 m³/s ((b)). The difference of the discharge among the
+  four runs (maximum minus minimum over the mean; median over the interval) is 30 % at 10–20 minutes after the
+  start of overtopping, and the cross-sections of the breach differ by 2–5 m ((c)). After 20 minutes the
+  difference shrinks to 10–15 %, and the dam that remains after 50 minutes is 3.8–4.1 m high in all four runs.
+  Just before the end of the computation, sediment from a failed wall may collect in the breach and bring the
+  discharge below the inflow (only the base case of the four; 34 m³/s).
+- **How to read the numbers**: Read the peak discharge and the house damage with this spread (2–4 %) in mind.
   The differences between the conditions compared in the next section (lake volume, inflow, grain size, choice
-  of laws) are all larger than this spread. The discharge after the peak and the height of the remaining dam
+  of laws) are all larger than this spread. The discharge just after the peak and the shape of the breach
   change by tens of per cent with slight differences. For a real site, too, run a few computations with slightly
   different conditions and check the spread of the results.
 
 ## Conditions for a rapid breach (computation and real natural dams)
 
-In the base case the discharge reached 12 times the inflow 9 minutes after overtopping started. Starting from
-the same failure, the peak discharge of the breach changes by a factor of 2.6 and the time over which the
-discharge rises by a factor of 4, depending on the size of the lake, the inflow, the grain size of the dam and
+In the base case the discharge reached 12 times the inflow 8 minutes after overtopping started. Starting from
+the same failure, the peak discharge of the breach changes by a factor of 3.2 and the time over which the
+discharge rises by a factor of 4.1, depending on the size of the lake, the inflow, the grain size of the dam and
 the choice of the laws that carry the sediment. Here the conditions are changed one at a time in the second
 half, which continues from the save of the first half (the size of the lake and the grain size are computed
 from the first half), and the conditions that appear in the computation are sorted into those that also hold
@@ -231,13 +237,13 @@ discharge × equilibrium concentration) and by whether the river downstream can 
 
 ### Conditions compared in the computation
 
-![discharge of breaches under different conditions](figs/conditions.png)
+![discharge of breaches under different conditions](figs/conditions.svg)
 
 Discharge just below the dam (x = 1,100 m), aligned at the start of overtopping. Black is the base case, and
 each panel changes one condition (logarithmic vertical axis; the time in parentheses is the start of
 overtopping).
 
-![peak discharge and rise time](figs/breach_sum.png)
+![peak discharge and rise time](figs/breach_sum.svg)
 
 (a) Peak discharge (bars; the numbers at the right are the ratios to the inflow) and the value of the Costa
 (1988) regression (red diamonds). The horizontal line above the bar of the base case is the spread of the four
@@ -246,86 +252,102 @@ discharge to the inflow. The upper left is a more rapid breach.
 
 | Changed condition | Case | Lake volume (10⁴ m³) | Peak discharge: just below the dam / village (m³/s) | Ratio to the inflow | Time from the start of overtopping to the peak (min) | Rise (min) | Largest lake-level fall in 10 minutes (m) | Dam height 50 minutes after the start of overtopping (m) | Mean damage ratio of the houses |
 |---|---|---|---|---|---|---|---|---|---|
-| Base (basin 150 m, grain 3 cm, inflow 40 m³/s) | `breach` | 48.6 | 476 / 466 | 11.9 | 9.3 | 8.3 | 3.0 | 4.9 | 0.53 |
-| Small lake (no basin) | `breach_small` | 19.6 | 289 / 273 | 7.2 | 5.2 | 4.2 | 3.7 | 4.9 | 0.19 |
-| Large lake (basin 300 m) | `breach_large` | 86.4 | 748 / 694 | 18.7 | 11.5 | 10.3 | 3.1 | 3.5 | 0.81 |
-| Inflow 20 m³/s (from 200 min) | `breach_q20` | 48.6 | 439 / 408 | 22.0 | 10.2 | 8.8 | 2.9 | 4.2 | 0.51 |
-| Inflow 80 m³/s (from 200 min) | `breach_q80` | 48.6 | 527 / 496 | 6.6 | 8.7 | 7.8 | 3.1 | 3.5 | 0.58 |
-| Grain size 10 cm | `breach_d10cm` | 49.1 | 298 / 287 | 7.4 | 21.7 | 16.7 | 1.6 | 9.0 | 0.26 |
-| Graded 1, 5, 40 cm (mean 10 cm) | `breach_mix10` | 49.7 | 341 / 334 | 8.5 | 18.2 | 13.3 | 2.0 | 7.1 | 0.34 |
-| The same, erosion limited to the movable classes (`f_dbsel = 2`) | `breach_mix10_sel2` | 49.7 | 340 / 318 | 8.5 | 16.3 | 11.2 | 1.8 | 6.7 | 0.30 |
-| Erosion coefficient δe = 0.0001 | `breach_delte` | 48.6 | 434 / 409 | 10.9 | 9.0 | 8.0 | 2.6 | 4.5 | 0.50 |
-| No bed load (Takahashi & Nakagawa laws only) | `breach_nofluv` | 48.6 | 349 / 328 | 8.7 | 10.7 | 8.8 | 2.1 | 6.2 | 0.35 |
-| No equilibrium concentration for gentle slopes (`f_dbimm = 0`) | `breach_imm0` | 48.6 | 587 / 508 | 14.7 | 12.2 | 11.2 | 4.0 | 3.8 | 0.75 |
+| Base (basin 150 m, grain 3 cm, inflow 40 m³/s) | `breach` | 49.0 | 483 / 460 | 12.1 | 8.2 | 7.0 | 3.0 | 3.8 | 0.52 |
+| Small lake (no basin) | `breach_small` | 19.7 | 307 / 286 | 7.7 | 5.5 | 4.5 | 3.9 | 5.5 | 0.22 |
+| Large lake (basin 300 m) | `breach_large` | 84.8 | 713 / 636 | 17.8 | 19.0 | 18.3 | 2.9 | 3.5 | 0.76 |
+| Inflow 20 m³/s (from 200 min) | `breach_q20` | 49.0 | 438 / 423 | 21.9 | 11.8 | 9.8 | 2.8 | 4.4 | 0.51 |
+| Inflow 80 m³/s (from 200 min) | `breach_q80` | 49.0 | 566 / 470 | 7.1 | 13.5 | 12.5 | 3.7 | 3.1 | 0.56 |
+| Grain size 10 cm | `breach_d10cm` | 49.0 | 223 / 215 | 5.6 | 15.5 | 11.0 | 1.2 | 6.9 | 0.20 |
+| Graded 1, 5, 40 cm (mean 10 cm) | `breach_mix10` | 49.1 | 229 / 221 | 5.7 | 19.3 | 14.3 | 1.3 | 6.5 | 0.25 |
+| The same, erosion limited to the movable classes (`f_dbsel = 2`) | `breach_mix10_sel2` | 49.1 | 246 / 236 | 6.2 | 20.7 | 15.5 | 1.4 | 7.2 | 0.25 |
+| Erosion coefficient δe = 0.0001 | `breach_delte` | 49.0 | 402 / 391 | 10.1 | 8.8 | 7.7 | 2.5 | 4.7 | 0.48 |
+| No bed load (Takahashi & Nakagawa laws only) | `breach_nofluv` | 49.0 | 407 / 358 | 10.2 | 13.2 | 11.0 | 2.3 | 5.7 | 0.42 |
+| No equilibrium concentration for gentle slopes (`f_dbimm = 0`) | `breach_imm0` | 49.0 | 607 / 467 | 15.2 | 11.8 | 10.7 | 4.0 | 3.5 | 0.73 |
 
 The "start of overtopping" is the time at which the discharge just below the dam exceeds a quarter of the
 inflow. The "rise" is the time from when the discharge just below the dam exceeds the inflow to the peak. The
-lake volume is the volume of the valley upstream of the dam below the crest elevation, on the terrain at the end
-of the first half. The mean damage ratio of the houses is the value at the end of the computation (4 rows, 140
-cells).
+discharge drops around the peak each time a wall of the breach fails, so the time of the peak and the rise
+shift by some minutes with these drops. The lake volume is the volume of the valley upstream of the dam below
+the crest elevation, on the terrain at the end of the first half. The mean damage ratio of the houses is the
+value at the end of the computation (4 rows, 140 cells).
 
-- **Lake volume**: With 196,000, 486,000 and 864,000 m³ the peak is 289, 476 and 748 m³/s (7.2, 11.9 and 18.7
-  times the inflow). The peak grows roughly as the lake volume to the power 0.6 (0.55 from the small lake to
-  the base, 0.79 from the base to the large lake). A small lake falls quickly, and the overflow depth levels off
-  before the discharge has grown.
-- **Inflow**: When the inflow is switched to 20 and 80 m³/s before the overtopping (at 200 minutes), the peak is
-  439, 476 and 527 m³/s. A larger inflow gives a larger and earlier peak (10.2, 9.3 and 8.7 minutes from the
-  start of overtopping to the peak), but the ratio to the inflow becomes smaller: 22, 11.9 and 6.6. The lake
-  volume is the same, so the peak grows only as the inflow to the power 0.13.
-- **Grain size**: With 10 cm the peak is 298 m³/s (0.63 times that of 3 cm), 22 minutes after the start of
-  overtopping (9 minutes for 3 cm). The rise takes twice as long, and the dam remaining 50 minutes after the
-  start of overtopping is 9.0 m high (4.9 m for 3 cm). The graded dam of 1, 5 and 40 cm gives 341 m³/s, 1.14
-  times the single size with the same mean ("A graded dam and the coarsening after the breach" below).
-- **Choice of laws**: Without bed load the peak is 349 m³/s (0.73 times the base), and without the equilibrium
-  concentration for gentle slopes 587 m³/s (1.23 times). For the same dam, the choice of laws alone changes the
-  peak by a factor of 1.7. Even with the erosion coefficient δe reduced to 1/7, the peak is 0.91 times
+- **Lake volume**: With 197,000, 490,000 and 848,000 m³ the peak is 307, 483 and 713 m³/s (7.7, 12.1 and 17.8
+  times the inflow). The peak grows roughly as the lake volume to the power 0.6 (0.50 from the small lake to
+  the base, 0.71 from the base to the large lake). A small lake falls quickly, and the overflow depth levels off
+  before the discharge has grown. The maximum of the large lake comes late, 19 minutes after the start of
+  overtopping, because the discharge reaches 640 m³/s after 10 minutes and then stays high for another 10 minutes,
+  interrupted by drops caused by the failing walls of the breach.
+- **Inflow**: When the inflow is switched to 20 and 80 m³/s before the overtopping (at 200 minutes), the peak
+  is 438, 483 and 566 m³/s (for 20, 40 and 80 m³/s), larger for a larger inflow. The discharge also rises
+  faster (9.5, 5.5 and 4.0 minutes from the start of overtopping until it exceeds 400 m³/s). The times of the
+  maximum do not follow this order because the drops caused by the failing walls of the breach fall around the
+  peak; with 80 m³/s the maximum comes after 13.5 minutes, during a period of high discharge. The ratio to
+  the inflow becomes smaller: 22, 12 and 7. The lake volume is the same, so the peak grows only as the inflow
+  to the power 0.19.
+- **Grain size**: With 10 cm the breach is slower. The peak is 223 m³/s (0.46 times that of 3 cm), the discharge needs
+  13 minutes from the start of overtopping to exceed 200 m³/s (a little over 3 minutes for 3 cm), and a discharge
+  above 180 m³/s then lasts for nearly 20 minutes. The dam remaining 50 minutes after the start of overtopping is
+  6.9 m high (3.8 m for 3 cm). The peak of the graded dam of 1, 5 and 40 cm is 229 m³/s, nearly the same as that of
+  the single size with the same mean ("A graded dam and the coarsening after the breach" below).
+- **Choice of laws**: Without bed load the peak is 407 m³/s (0.84 times the base), and without the equilibrium
+  concentration for gentle slopes 607 m³/s (1.26 times). For the same dam, the choice of laws alone changes the
+  peak by a factor of 1.5. Even with the erosion coefficient δe reduced to 1/7, the peak is 0.83 times
   ("Artefacts of the model" below).
-- **House damage**: The mean damage ratio of the houses of the village (4 rows, 140 cells) is 0.19–0.26 for
-  peaks around 300 m³/s, 0.30–0.35 for 340–350 m³/s, 0.50–0.58 for 430–530 m³/s, and 0.75 and 0.81 for 590 and
-  750 m³/s. The rapidity of the breach translates directly into the difference in damage downstream.
+- **Temporary blocking of the breach**: In some cases, more than 30 minutes after the peak, when the discharge
+  has fallen below 100 m³/s, sediment from failing side walls blocks the breach and the discharge drops
+  sharply for about 10 minutes (from 79 to 16 m³/s at 279–283 min for 10 cm and from 54 to 13 m³/s at
+  288–290 min for δe = 0.0001 in (c), and from 52 to 23 m³/s at 130–135 min for the small lake in (a)).
+  The sediment is washed away and the discharge recovers in 10–20 minutes. Whether and when this happens
+  changes even with a slight change of the inflow (at 266 and 292 min in a check run for 10 cm with the sixth
+  digit of the inflow changed).
+- **House damage**: The mean damage ratio of the houses of the village (4 rows, 140 cells) is 0.20–0.25 for
+  peaks of 220–310 m³/s, 0.42–0.52 for 400–480 m³/s, and 0.56, 0.73 and 0.76 for 570, 610 and 710 m³/s. The
+  rapidity of the breach translates directly into the difference in damage downstream.
 
 ### Correspondence with what is known about real natural dams
 
 | Condition | Computation of this example | Reports on real natural dams, experiments and other computations | Correspondence |
 |---|---|---|---|
-| Lake volume (lake area, dam height) | With lake volumes of 196,000, 486,000 and 864,000 m³ the peak is 289, 476 and 748 m³/s; roughly as the lake volume to the power 0.6 | The peak discharge correlates strongly with the dam height and the river-bed slope (for the same height, a gentler river stores more water) (64 computed cases of Ishikawa et al. 1992). The regression is a power of stored volume × dam height (Costa 1988, as cited by PWRI 2008) | Agrees. The relation follows from the water balance of the lake and does not depend on the model |
-| Slope of the downstream face | Not varied (the faces of the dam built by the debris flow are 0.13, and the shape is a result). In computations with a dam placed at the start, the peak went from 396 to 1,057 m³/s for faces of 0.12 and 0.25 (developer.md §130.16, in Japanese) | If the face is steeper than the slope needed for a debris flow to form and is long enough, the overflow becomes a debris flow (Ishikawa et al. 1992). In the computations of the same paper (faces 1:2 and 1:4) the peak discharge shows no clear relation with the face slope | Not compared in this example. Both faces of Ishikawa et al. are steeper than the slope at which a debris flow forms (0.20–0.23 when the values of this example are put into the formula of that paper) |
-| Grain size | The peak for 10 cm is 0.63 times that for 3 cm and comes 22 minutes after the start of overtopping (9 minutes for 3 cm) | In the estimation formulas of Ishikawa et al. (1992), the peak for a mean grain size of 0.25 mm is 1.6 to 2 times that for 2.5 mm. Dams of coarse material remain stable under ordinary inflows (experiments of Shi et al. 2022) | The direction agrees |
-| Inflow | With inflows of 20, 40 and 80 m³/s (switched before the overtopping) the peak is 439, 476 and 527 m³/s, the time from the start of overtopping to the peak 10.2, 9.3 and 8.7 minutes, and the ratio to the inflow 22, 11.9 and 6.6 | The larger the inflow, the larger the peak and the shorter the time to the peak (experiments of Zhou et al. 2021 and Akazawa et al. 2014). The ratio to the inflow decreases as the inflow grows (the inflow to the power −0.565 in the formula of Tabata et al., as cited by PWRI 2008) | Agrees. This example changes the inflow without changing the lake volume, so the peak grows only as the inflow to the power 0.13 |
+| Lake volume (lake area, dam height) | With lake volumes of 197,000, 490,000 and 848,000 m³ the peak is 307, 483 and 713 m³/s; roughly as the lake volume to the power 0.6 | The peak discharge correlates strongly with the dam height and the river-bed slope (for the same height, a gentler river stores more water) (64 computed cases of Ishikawa et al. 1992). The regression is a power of stored volume × dam height (Costa 1988, as cited by PWRI 2008) | Agrees. The relation follows from the water balance of the lake and does not depend on the model |
+| Slope of the downstream face | Not varied (the downstream face of the dam built by the debris flow is 0.12, and the shape is a result). In computations with a dam placed at the start, the peak went from 396 to 1,057 m³/s for faces of 0.12 and 0.25 (developer.md §130.16, in Japanese) | If the face is steeper than the slope needed for a debris flow to form and is long enough, the overflow becomes a debris flow (Ishikawa et al. 1992). In the computations of the same paper (faces 1:2 and 1:4) the peak discharge shows no clear relation with the face slope | Not compared in this example. Both faces of Ishikawa et al. are steeper than the slope at which a debris flow forms (0.20–0.23 when the values of this example are put into the formula of that paper) |
+| Grain size | The peak for 10 cm is 0.46 times that for 3 cm, and the discharge needs 13 minutes from the start of overtopping to exceed 200 m³/s (a little over 3 minutes for 3 cm) | In the estimation formulas of Ishikawa et al. (1992), the peak for a mean grain size of 0.25 mm is 1.6 to 2 times that for 2.5 mm. Dams of coarse material remain stable under ordinary inflows (experiments of Shi et al. 2022) | The direction agrees |
+| Inflow | With inflows of 20, 40 and 80 m³/s (switched before the overtopping) the peak is 438, 483 and 566 m³/s, the time from the start of overtopping until 400 m³/s is exceeded 9.5, 5.5 and 4.0 minutes, and the ratio to the inflow 22, 12 and 7 | The larger the inflow, the larger the peak and the shorter the time to the peak (experiments of Zhou et al. 2021 and Akazawa et al. 2014). The ratio to the inflow decreases as the inflow grows (the inflow to the power −0.565 in the formula of Tabata et al., as cited by PWRI 2008) | The size of the peak and the speed of the rise agree (the order of the times of the maximum is changed by the drops in the discharge). This example changes the inflow without changing the lake volume, so the peak grows only as the inflow to the power 0.19 |
 | Mode of failure | Erosion by overtopping only | Mostly overtopping. Sliding and progressive failure when the material is highly permeable (PWRI 2008). Large slides increase the peak discharge (Takayama et al. 2020) | Modes other than overtopping are not represented |
 
 In summary, the conditions for a rapid breach that also hold for real natural dams are the following three.
 
 1. **A large stored volume** (a high dam, a gentle river, a wide valley upstream). The discharge in excess of
    the inflow is "the rate at which the crest is lowered × the lake area", which is the water balance itself.
-2. **A downstream face that is steeper than the slope at which a debris flow forms, and long**. The equilibrium
-   concentration rises steeply with the slope ("What sets the speed of a breach" above). A dam formed by a
-   failed mass filling the valley as it is tends to have steep faces, while a dam deposited by a debris flow
-   that ran into the river is gentler (0.13 in this example). That the face slope matters agrees with the
-   description of Ishikawa et al. (1992), but "a dam built by a debris flow is gentle and therefore breaches
-   slowly" is what the computation says, and has not been checked against cases.
+2. **A downstream face that is steeper than the slope at which a debris flow forms, and long**. The
+   equilibrium concentration rises steeply with the slope ("What sets the speed of a breach" above). A dam
+   formed by a failed mass filling the valley as it is tends to have steep faces, while a dam deposited by a
+   debris flow that ran into the river is gentler (0.12 for the downstream face in this example). That the face
+   slope matters agrees with the description of Ishikawa et al. (1992), but "a dam built by a debris flow is
+   gentle and therefore breaches slowly" is what the computation says, and has not been checked against cases.
 3. **Dam material that is not coarse, and a large inflow**. Coarse material makes the breach slower and
-   smaller. A larger inflow makes the peak larger and earlier (its ratio to the inflow decreases). Both are
-   reported from experiments and computations.
+   smaller. A larger inflow makes the peak larger and the rise faster (the ratio of the peak to the inflow
+   decreases). Both are reported from experiments and computations.
 
 ### Artefacts of the model
 
-- **Laws that carry sediment in gentle reaches**: without and with bed load (effective-shear ratio 0.6), 349 and
-  476 m³/s; without the equilibrium concentration for gentle slopes (`f_dbimm = 0`), 587 m³/s. The transport
+- **Laws that carry sediment in gentle reaches**: without and with bed load (effective-shear ratio 0.6), 407 and
+  483 m³/s; without the equilibrium concentration for gentle slopes (`f_dbimm = 0`), 607 m³/s. The transport
   capacity of gentle reaches is in reality set by the range of grain sizes (fine particles are carried in
   suspension). In this single-size model the choice of laws stands in for it.
 - **Erosion coefficient**: Changing δe from 0.0007 to 0.0001 (the value Takahashi & Nakagawa applied to
-  Horadani) changes the peak from 476 to 434 m³/s (0.91 times) and the time from the start of overtopping to the
-  peak from 9.3 to 9.0 minutes. Reducing the coefficient to 1/7 changes the peak by only 10 %: the breach of
-  this dam is set by the amount of sediment the flow can carry (equilibrium concentration and bed-load
-  discharge) rather than by the rate coefficient of erosion.
+  Horadani) changes the peak from 483 to 402 m³/s (0.83 times) and the time from the start of overtopping to the
+  peak from 8.2 to 8.8 minutes. Even with a coefficient of 1/7 the peak changes by less than 20 %: the breach of
+  this dam is set mainly by the amount of sediment the flow can carry (equilibrium concentration and bed-load
+  discharge), not by the rate coefficient of erosion.
 - **Width of the breach and collapse of its walls**: The overflow concentrates in the lowest single cell of the
   crest (10 m wide), which becomes the breach. The breach cannot be narrower than the grid spacing, and the
   collapse of its walls is represented by the approximation that moves the excess over the angle of repose to
   the neighbouring cell and by the cell-by-cell slope-stability test. For the dam of this example the peak
-  changes by only 1.2 % when the inflow is changed slightly ("Spread of the results" above), but the time during
-  which collapsed sediment collecting in the breach makes the discharge fall below the inflow differs from run
-  to run. In computations with a dam placed at the start, a dam whose lowest point was a notch 10 m wide had its
+  changes by only 2 % when the inflow is changed slightly ("Spread of the results" above), but the times and the
+  depths of the drops in the discharge caused by the failing walls differ from run to run. What fails at one time
+  is a set of blocks of 300 m³, given by the depth limit `slide_dmax` (3 m) and the area of a cell (10 m × 10 m),
+  so the size of the drops is thought to change also with the grid spacing and `slide_dmax` (not checked). In
+  computations with a dam placed at the start, a dam whose lowest point was a notch 10 m wide had its
   breach blocked by the fluidisation of its floor and walls on the 5 m grid, and the peaks scattered over
   1.1–1.4 times that of the 10 m grid (developer.md §28.23 and §130.16, in Japanese). Real natural dams do not
   have uniform crests either, and a breach can be narrow.
@@ -343,12 +365,12 @@ In summary, the conditions for a rapid breach that also hold for real natural da
 
 | Case | Lake volume (10⁴ m³) | Computation (m³/s) | Costa (1988) | Tabata et al. | Ishikawa et al. (1992) |
 |---|---|---|---|---|---|
-| `breach_small` | 19.6 | 289 | 274 | 68 | 65 |
-| `breach` (base) | 48.6 | 476 | 405 | 68 | 85 |
-| `breach_large` | 86.4 | 748 | 517 | 68 | 99 |
-| `breach_q20` | 48.6 | 439 | 405 | 51 | — |
-| `breach_q80` | 48.6 | 527 | 405 | 92 | — |
-| `breach_d10cm` | 49.1 | 298 | 407 | 69 | 85 |
+| `breach_small` | 19.7 | 307 | 275 | 69 | 66 |
+| `breach` (base) | 49.0 | 483 | 406 | 69 | 85 |
+| `breach_large` | 84.8 | 713 | 511 | 68 | 98 |
+| `breach_q20` | 49.0 | 438 | 406 | 51 | — |
+| `breach_q80` | 49.0 | 566 | 406 | 93 | — |
+| `breach_d10cm` | 49.0 | 223 | 407 | 69 | 85 |
 
 Costa (1988) is Q = 181 (V h / 10⁶)^0.43 (V is the stored volume in m³ and h the dam height in m); Tabata et al.
 is q/q_in = 0.542 [(g h³)^0.5 / (tanθ q_in 1,000)]^0.565 (q and q_in are unit-width discharges in m²/s; both are
@@ -357,12 +379,12 @@ computed exactly as written in PWRI 2008, and the unit-width formula is multipli
 (S H / 10⁴)^0.283 (S is the stored volume per unit width; here lake volume ÷ valley-floor width; not used for the
 cases with a different inflow).
 
-- The computation is 0.7–1.5 times the Costa regression (1.05–1.45 times for the five runs with a grain size of
-  3 cm, 0.73 times for 10 cm). Its dependence on the lake volume (power 0.6) is stronger than the 0.43 of the
+- The computation is 0.5–1.4 times the Costa regression (1.08–1.40 times for the five runs with a grain size of
+  3 cm, 0.55 times for 10 cm). Its dependence on the lake volume (power 0.6) is stronger than the 0.43 of the
   regression, in the same direction.
 - The formulas of Tabata et al. and Ishikawa et al. give 1/3 to 1/11 of the computation. The computations of
   Ishikawa et al. deal with trapezoidal dams with crests 100–500 m long and with sand of 0.25–2.5 mm. The
-  dependence on the inflow is weaker in the computation (power 0.13) than in the formula of Tabata et al.
+  dependence on the inflow is weaker in the computation (power 0.19) than in the formula of Tabata et al.
   (power 0.435), in the same direction.
 - The empirical formulas differ from one another by a factor of 4–8. Every formula is presented as a "rough
   estimate" (PWRI 2008), and no single formula can decide whether a computed peak is reasonable. The
@@ -390,7 +412,7 @@ The computations after the breach (`after_one`, `after_mix`) start from the stat
 40 m³/s running for 3 hours without the debris-flow model and the slope-stability test (bed load and
 angle-of-repose avalanching only; sediment left in the flow is deposited on the bed in place at the restore).
 
-![graded dam](figs/mixed.png)
+![graded dam](figs/mixed.webp)
 
 (a) Discharge just below the dam (grain sizes of 3 cm and 10 cm, and 1, 5 and 40 cm). (b) Height of the breach
 (height of the highest point of the thalweg above the original bed; bed load only beyond the dotted line).
@@ -400,50 +422,53 @@ of the deposit under the flow (the grey dotted line is the mean of the material)
 
 | Breach | Peak discharge (m³/s) | Time from the start of overtopping to the peak (min) | Rise (min) | Breach height at 300 min (m) | Lake level at 300 min (m) |
 |---|---|---|---|---|---|
-| `breach_d10cm` (10 cm) | 298 | 21.7 | 16.7 | 7.5 | 61.77 |
-| `breach_mix10` (1, 5, 40 cm) | 341 | 18.2 | 13.3 | 6.4 | 61.23 |
-| `breach_mix10_sel2` (the same, `f_dbsel = 2`) | 340 | 16.3 | 11.2 | 6.4 | 60.76 |
+| `breach_d10cm` (10 cm) | 223 | 15.5 | 11.0 | 7.4 | 61.52 |
+| `breach_mix10` (1, 5, 40 cm) | 229 | 19.3 | 14.3 | 6.2 | 60.85 |
+| `breach_mix10_sel2` (the same, `f_dbsel = 2`) | 246 | 20.7 | 15.5 | 6.7 | 61.02 |
 
 | 3 hours after the breach (300–480 min) | Breach height (m) | Lake level (m) | Loss of the deposit on the dam site (x = 800–1,100 m) (%) | Mean grain size of the surface of the deposit under the flow on the dam site (cm) |
 |---|---|---|---|---|
-| `after_one` (10 cm, bed load only) | 7.47 → 6.37 | 61.77 → 60.48 | 0.8 | 10 (uniform) |
-| `after_mix` (1, 5, 40 cm, bed load only) | 6.43 → 6.32 | 61.23 → 60.49 | 1.2 | 10.1 → 13.0 (max 28) |
+| `after_one` (10 cm, bed load only) | 7.40 → 6.14 | 61.52 → 60.29 | 0.5 | 10 (uniform) |
+| `after_mix` (1, 5, 40 cm, bed load only) | 6.23 → 6.11 | 60.85 → 60.34 | 1.1 | 11.4 → 14.2 (max 29) |
 
-- **The grading makes the breach discharge a little over 10 % larger.** The peak of the dam of 1, 5 and 40 cm is
-  341 m³/s, 1.14 times that of the single size with the same mean (298 m³/s), and it comes 2.5 minutes earlier.
-  In check runs with the sixth digit of the inflow changed (not among the cases of the example), both peaks
-  move by only ±2 % (336 m³/s and 303 m³/s), so this difference is larger than the spread of the results. The
-  two discharges nearly coincide until about 236 minutes and part just before the peak. The sediment eroded from
-  the dam between the start of overtopping (about 220 minutes) and 240 minutes is 1.1 times larger for the graded
-  dam, and the sediment that left the domain as bed load is 4 times larger (392 m³ and 96 m³). The bed load of
-  the fine class (1 cm) probably sped up the erosion of the breach, but this has not been checked. The inputs
-  that matter for the breach discharge are the representative size `db_d50` and the mean of the classes; the
-  grading acts at the level of about 10 %.
-- **After the breach the outcome depends on whether the coarsest class moves.** The breach of the single size of
-  10 cm falls by 1.1 m in 3 hours even with bed load alone (7.47 → 6.37 m), and the lake level by 1.3 m. In the
-  dam of 1, 5 and 40 cm the finer classes are carried away first, and the fraction of the 40 cm class on the
-  surface of the thalweg at the breach and just below it grows from about 0.3 to 0.4–0.7 in 30 minutes (surface
-  mean size 17–28 cm). The lowering of the breach stops in 10 minutes (6.43 → 6.32 m), and the lake level after
-  3 hours is about the same as for the single size, 60.5 m (because it was 0.5 m lower at the end of the breach
-  run). The loss of the deposit on the dam site is larger for the graded dam (1.2 % and 0.8 %): the fine classes
-  of the surface are washed away.
-- **The selector that limits the erosion to the movable classes (`f_dbsel = 2`) does not delay the breach of
-  this dam.** The selector lets the debris-flow law erode only the classes whose size is at most the flow depth
-  where the slope of the flow surface exceeds `db_seltan` (default 0.03), and only the classes above the critical
-  shear stress elsewhere (Takahashi et al. 2000, 2001;
+- **The grading hardly changes the breach discharge.** The peak of the dam of 1, 5 and 40 cm is 229 m³/s, 1.03
+  times that of the single size with the same mean (223 m³/s). In check runs with the sixth digit of the inflow
+  changed (not among the cases of the example) the peaks are 230 and 223 m³/s. In both dams the discharge stays above
+  90 % of the peak for a little over 10 minutes, so the difference of 4 minutes in the time of the maximum means
+  little. The sediment eroded from the dam (x = 800–1,000 m) up to 260 minutes is also nearly the same, 15,000 and
+  16,000 m³. What differs is where the bed load goes: 4 times as much sediment leaves the domain as bed load from the
+  graded dam (274 and 67 m³), because its fine classes (1 and 5 cm) are carried far. The grain-size input that
+  matters for the breach discharge is mainly the representative size `db_d50`.
+- **After the breach the outcome depends on whether the coarsest class moves.** In the dam of 1, 5 and 40 cm the
+  finer classes are carried away first, and the fraction of the 40 cm class on the surface of the thalweg at the
+  breach and just below it grows from 0.2–0.4 to 0.3–0.6 in 30 minutes (surface mean size 14–24 cm). The breach is
+  lowered by 0.1 m in 30 minutes and hardly any further (6.13 m at 330 min and 6.11 m at 480 min). The breach of the
+  single size of 10 cm is still falling after 3 hours (6.6 m at 340–370 min and 6.1 m at 480 min, 0.3 m in the last
+  hour). Its height at 300 min, 7.4 m, is large because sediment from a failure of the side walls blocked the
+  breach at about 279 min (the height went from 6.6 to 8.6 m and the discharge from 79 to 16 m³/s); the lowering in
+  the first 40 minutes is this sediment being washed away. After 3 hours the breach height and the lake level are
+  nearly the same for the two dams, but the graded dam has come to rest while the single size is still being
+  lowered. The loss of the deposit on the dam site is larger for the graded dam (1.1 % and 0.5 %): its fine classes
+  are washed downstream.
+-
+  **The selector that limits the erosion to the movable classes (`f_dbsel = 2`) delays the breach of this dam by less than 3 minutes.**
+  The selector lets the debris-flow law erode only the classes whose size is at most the flow depth where the
+  slope of the flow surface exceeds `db_seltan` (default 0.03), and only the classes above the critical shear
+  stress elsewhere (Takahashi et al. 2000, 2001;
   [explanation of debris flows](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
   In this dam the overflow concentrates in one cell of the crest (10 m wide), and around the start of
-  overtopping (224 min) the flow depth on the crest already reaches the coarsest size, 40 cm, so the start of the
-  breach (the time at which the discharge exceeds 60 m³/s) is delayed by only 2.5 minutes, and the peak (340 m³/s)
-  is the same as without the selection. After the breach, even with the debris-flow laws kept on, the breach
-  stays 6.4 m high from 300 to 360 minutes and the surface coarsens (mean 12.1 cm on the dam site, max 35 cm). For
-  a dam with a flat crest over which the overflow spreads thinly, an overflow shallower than 40 cm cannot move the
-  coarse class, the breach is much delayed, and the result is sensitive to the form of the test (`f_dbsel` 1 or 2,
-  `db_seltan`) (computations with a dam placed at the start; developer.md §144, in Japanese). Whether the selector
-  delays a breach is decided by comparing the overflow depth with the size of the coarsest class.
+  overtopping (223 min) the flow depth on the crest reaches the coarsest size, 40 cm (0.36 m at 222 min and
+  0.51 m at 224 min), so the start of the breach (the time at which the discharge exceeds 60 m³/s) is delayed
+  by only 2.7 minutes, and the peak, 246 m³/s, is 1.07 times that without the selection. After the breach,
+  even with the debris-flow laws kept on, the breach stays about 6.5 m high from 310 to 360 minutes and the
+  surface coarsens (mean 11.6 cm on the dam site, max 29 cm). For a dam with a flat crest over which the
+  overflow spreads thinly, an overflow shallower than 40 cm cannot move the coarse class, the breach is much
+  delayed, and the result is sensitive to the form of the test (`f_dbsel` 1 or 2, `db_seltan`) (computations
+  with a dam placed at the start; developer.md §144, in Japanese). Whether the selector delays a breach is
+  decided by comparing the overflow depth with the size of the coarsest class.
 - **Where the sediment goes**: In the breach run, the fractions by class of the bed load that left through the
-  downstream end are 0.63, 0.35 and 0.01 (material 0.50, 0.30 and 0.20), biased towards the fine side. The 40 cm
-  class hardly leaves the domain as bed load (its fraction in what left as debris flow is 0.05).
+  downstream end are 0.63, 0.36 and 0.01 (material 0.50, 0.30 and 0.20), biased towards the fine side. The 40 cm
+  class hardly leaves the domain as bed load (its fraction in what left as debris flow is 0.04).
 - **Not represented**: Sorting within the flow (the gathering of large boulders at the front of a debris flow)
   and the rise of the flow concentration by fine particles held in suspension are not part of this coupling. By
   default the effect of coarse particles staying behind and limiting the erosion by the debris-flow law is not
@@ -463,7 +488,7 @@ of the deposit under the flow (the grey dotted line is the mean of the material)
   ([explanation of debris flows](../../../docs/en/users_guide/massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
 - **Sediment transport in gentle reaches**: The Takahashi & Nakagawa law (bedload-like collective flow) and a
   bed-load formula are added together. There is no formula that joins the two regimes, and the reach with slopes of
-  0.03–0.14 is partly counted twice. The choice of laws changes the peak discharge by a factor of 1.7
+  0.03–0.14 is partly counted twice. The choice of laws changes the peak discharge by a factor of 1.5
   ("Conditions compared in the computation" above).
 - **Failure modes other than overtopping**: Progressive failure (piping) by seepage through the dam is not
   represented. Sliding failure is only the cell-by-cell test of the infinite-slope safety factor (deep slips such
@@ -488,8 +513,9 @@ countermeasures) are in the [limits of the first half](formation.md#what-this-mo
 
 ## Notes
 
-- **Reproducibility of the numbers**: Changing only the sixth digit of the inflow changes the peak discharge by
-  about 1 % and the discharge after the peak by tens of per cent ("Spread of the results" above). Different
+- **Reproducibility of the numbers**: Changing only the sixth digit of the inflow changes the discharge just after
+  the peak and the shape of the breach by tens of per cent. The peak discharge changes by no more than 2 % even
+  when the inflow is changed by ±1 % ("Spread of the results" above). Different
   computers or compilers introduce rounding differences, so even with the same settings the results may differ
   from the values of this page within this spread.
 - **Recomputing only the second half with other settings**: The save of the first half (`save_<case>/`) stays

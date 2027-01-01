@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """examples/meander_cutoff の機構の模式図と設定の図(計算結果は使わない)。
 
-  python3 plot_setup.py        # figs/mechanism.png, figs/setup.png
+  python3 plot_setup.py        # figs/mechanism.svg, figs/setup.webp
   python3 plot_setup.py en     # 英語ラベル版を en/figs/ に描く
 
-  figs/mechanism.png  (a) 出水の越流による短絡(平面の模式)、(b) 河岸の後退による短絡
+  figs/mechanism.svg  (a) 出水の越流による短絡(平面の模式)、(b) 河岸の後退による短絡
                       (ループの脚の間の陸を横切る断面の模式)、(c) 短絡の後の旧河道
                       (滞水域と出入口の堆積。三日月湖への途中)
-  figs/setup.png      初期地形(河床からの高さ。ループ・最も狭い陸(ループの脚の間と 2 つのループの間)・
+  figs/setup.webp     初期地形(河床からの高さ。ループ・最も狭い陸(ループの脚の間と 2 つのループの間)・
                       出水で流れが横切る 3 つの陸)、中心線に沿う両岸の高さ、流入ハイドログラフ 2 種
 
 入力は make_init.py が書く z.txt / h.txt / sd.txt(make で作る)と、make_init.py の中心線。
@@ -33,6 +33,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=110):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 C_WATER, C_DEEP, C_LAND, C_SOIL, C_STILL = "#9ecae1", "#3182bd", "#d9c89e", "#c9b48a", "#dfe9f0"
 C_FLOOD, C_ERODE, C_NEW, C_PLUG, C_Q = "#6baed6", "#c0392b", "#08519c", "#e6b85c", "#2c7fb8"
@@ -147,8 +177,7 @@ def mechanism():
     _bank_cutoff(axes[1])
     _after(axes[2])
     fig.subplots_adjust(left=0.02, right=0.99, top=0.9, bottom=0.12, wspace=0.18)
-    fig.savefig(os.path.join(FIGDIR, "mechanism.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 # ---------------------------------------------------------------- 設定の図
@@ -251,11 +280,9 @@ def setup():
     ax.legend(fontsize=7, loc="upper right", framealpha=0.95)
     ax.set_title(T("流入", "Inflow"), fontsize=10, loc="left", pad=20)
     fig.subplots_adjust(left=0.04, right=0.98, top=0.93, bottom=0.17)
-    fig.savefig(os.path.join(FIGDIR, "setup.png"), dpi=110)
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 if __name__ == "__main__":
     mechanism()
     setup()
-    print("figures: %s/mechanism.png %s/setup.png" % (FIGDIR, FIGDIR))
