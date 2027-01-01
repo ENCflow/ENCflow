@@ -149,6 +149,7 @@
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
 - [00ee](handoff/00ee.md) 波浪場の土砂(`f_wfsed = 1`)の残り: 行の間の差が育つと、側方 Neumann の辺から水が入り続けて止まる件と、既定の係数では浜が戻らない件(2026-12-27。developer.md §263.5・§265.6)
 - [00eg](handoff/00eg.md) 土砂・地形変化の入門ページ群の参考文献のうち、原典を見ていないもの(2026-12-27。developer.md §263.6)
+- [00ep](handoff/00ep.md) ENCflow の全体像とプログラムの構造のページの残り: 論文(GMD)に使う図、要旨だけで確かめた文献(2027-01-01。developer.md §282)
 - [00eo](handoff/00eo.md) 用語集の言葉に、まだ合わせていない所(2027-01-01。developer.md §280.6)
 - [00em](handoff/00em.md) 降雨流出の入門ページの参考文献のうち、本文を読んでいないもの(2026-12-31。developer.md §278.9)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)

@@ -50,8 +50,10 @@ Issues and Discussions.
 
 ## For those interested in the internals
 
-Start with [docs/architecture.md](docs/architecture.md) (the one-page
-map; currently in Japanese), and see
+Start with [Program structure](docs/en/users_guide/program_structure.md),
+which explains with an example how to read the source code and add a
+process, and [docs/architecture.md](docs/architecture.md) (the developers'
+one-page map; currently in Japanese), and see
 [docs/developer.md](docs/developer.md) (the index) for design decisions and
 conventions (in Japanese), and [docs/en/policy.md](docs/en/policy.md) for the
 project policy. The verification discipline for changes (regression
