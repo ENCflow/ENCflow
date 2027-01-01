@@ -30,7 +30,7 @@ state included in the save**. Mode 2 is not limited to depth and terrain.
 | File | Saved contents |
 |---|---|
 | `state.dat` | Six shared fields: `h, z, hrs, hg, sd, hs` (depth, terrain, storage, sediment, etc.) |
-| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, and the advective terms and depths of the previous step for the time centering (`f_time_center = 1`) |
+| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, the advective terms and depths of the previous step for the time centering (`f_time_center = 1`), and the values that the nonhydrostatic correction (`f_nonhydrostatic = 1`) carries to the next step |
 | Private files for individual features | State saved by groundwater, snow, driftwood, building debris, and other features |
 | `save_info.txt` | Format version, grid counts, real precision, field count, saved time `t`, step `it`, output counter `ifn`, `t0`, and `dt` |
 
@@ -117,34 +117,28 @@ claim about statistics, entire logs, or every combination of features.
 - Enabling dynamic allocation or dynamic conveyance only at restore time
   rebuilds the tables from the restored depth and may change the last digits
   of derived quantities.
-- The nonhydrostatic bottom-acceleration term, `f_nh_bottom = 1`, does not
-  save its finite-difference history. The first projection after restart
-  uses zero bottom acceleration, so exact agreement with an uninterrupted
-  run is not guaranteed when the bed moves.
-- The nonhydrostatic breaking criterion `f_nh_breaking = 1` (type 1) does not
-  save its breaking-flag history. The first restored step is judged without
-  history, so the run does not agree with an uninterrupted run if any cell was
-  breaking at the saved time ([nonhydrostatic](nonhydrostatic.md)).
-- The advective terms of the nonhydrostatic vertical acceleration,
-  `f_nh_advection = 1`, do not save the terms of the previous step. The first
-  restored step is computed without the extrapolation from the previous step,
-  so the run differs from an uninterrupted run by that much
-  ([nonhydrostatic](nonhydrostatic.md) §7).
-- The nonhydrostatic breaking eddy viscosity, `nh_break_visc > 0`, does not
-  save the eddy viscosity $`\nu_b`$. $`\nu_b`$ is computed after the projection
-  and added to the diffusion term of the next step, so the first restored step
-  runs without $`\nu_b`$, and the run does not agree with an uninterrupted run
-  if any cell carried the eddy viscosity at the saved time
-  ([nonhydrostatic](nonhydrostatic.md) §6).
-- With `nh_bc_margin = 0` (the default), the width of the hydrostatic margin
-  along forced boundaries in nonhydrostatic runs is set from the largest depth
-  at the start of the run. A restart sets it again from the largest depth of the
-  saved state, so if the width changes, the run no longer agrees with an
-  uninterrupted run (in one verification case it changed from 8 to 9 cells, and
-  the depth differed by up to 0.15 mm after 5 steps). When agreement is
-  required, write the width shown on the screen of the first run
-  (`forced-boundary cells kept hydrostatic … margin 8 cells`) into
-  `nh_bc_margin` and use it in both runs ([nonhydrostatic](nonhydrostatic.md) §4).
+- The nonhydrostatic correction (`f_nonhydrostatic = 1`) saves the width of the
+  hydrostatic margin along forced boundaries and the values carried to the next
+  step (listed in the [explanation of the
+  correction](nonhydrostatic.md#restrictions-restart-and-nesting)) and reads
+  them on restart (the run agrees with an uninterrupted run; configuration 4 of
+  [test/nhbottom](../../../test/nhbottom/en/README.md) checks it). With
+  `nh_bc_margin = 0` (the default), which makes the width automatic, the
+  restarted run also uses the width that the first run set from its largest
+  depth at the start. When the run starts from a saved state without these
+  values (saved by a hydrostatic run, or by an earlier version), a message
+  appears on the screen. The width is then set from the largest depth of the
+  saved state, and the other values start as in the first step of a run, so the
+  run does not agree with an uninterrupted run.
+- Two-way nesting (`nest_fb` = 1 to 3) replaces the depth and velocity of the
+  cells of the parent grid by averages of the child grid. The replaced
+  velocities are not saved but rebuilt from the edge velocities at the start of
+  a restart, so the run differs slightly from an uninterrupted run (saving
+  `param_root_r3t3.txt` of
+  [examples/nest_reflect](../../../examples/nest_reflect/en/README.md), in which
+  a Gaussian wave spreads over water 1 m deep, at 4 s and restarting changed the
+  depth of the parent grid at 8 s by up to 0.09 mm). One-way nesting
+  (`nest_fb = 0`) agrees ([nesting](nest.md)).
 - The longshore transport by waves (`f_wave_longshore = 1`, the default of
   landform change with `fn_wave`) saves the exposure to the waves (how far the
   offshore waves reach) in `geomorph_wave.dat` and reads it on restart (the run
@@ -203,7 +197,7 @@ claim about statistics, entire logs, or every combination of features.
   and the restart, the evapotranspiration of that day differs from an
   uninterrupted run.
 
-The basis is [developer.md](../../developer.md) §7, §69.10 and §166, together with
+The basis is [developer.md](../../developer.md) §7, §69.14 and §166, together with
 `m_state.f90`, `m_swflow_enc.f90`, and `m_swflow_enc_nh.f90`.
 
 ## Using as an initial condition (f_state_restore = 2)

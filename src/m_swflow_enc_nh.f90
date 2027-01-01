@@ -43,7 +43,7 @@
 !     (Kajiura の 1/cosh(kH) に k⁴ まで一致、全波数で非負、格子スケールで 0)
 !     になる。素朴な −(h/2) z̈ は (1 − βk²)/(1 + βk²) で kH > 2 で符号が
 !     反転し、慣性なしの底層(f_bedslide)と格子スケールの正帰還で発散した
-!     (§69.10)。init 後の最初の射影は z̈ = 0(restart で衝撃を作らない)。
+!     (§69.10)。初めからの計算の最初の射影は z̈ = 0(再開では保存した z_prev・ż_prev から続ける)。
 !     底面が静止のステップ(max|z̈| = 0。allreduce)は余分な解を省く。
 !   - 鉛直加速度の移流項(f_nh_advection=1。developer.md §165): 層平均の鉛直
 !     加速度を流れに乗った微分 D w̄/Dt で取る。平坦な床では
@@ -51,12 +51,14 @@
 !     で、後ろの 2 項 N をステップ頭の流速 u^n(uv0)から求め、前のステップの値と
 !     外挿した半ステップ先の値 (3/2)N^n − (1/2)N^{n−1} を右辺の D a* に足す
 !     (advective_terms)。流れの上の波の分散関係が流れに乗った座標の形に、
-!     振幅の大きい波の速さが完全非線形の式に近づく。N^{n−1}(nprv)は保存しない
-!     (init・restart の直後と、NH 候補に入った直後のセルは N^n だけを使う)。
+!     振幅の大きい波の速さが完全非線形の式に近づく。N^{n−1}(nprv)がないとき
+!     (初めからの計算の最初のステップと、NH 候補に入った直後のセル)は N^n だけを使う。
 !     f_nh_advection=0 では配列を確保せず、演算は従来と同一。
 !   - NH OFF(f_nonhydrostatic=0)では配列を確保せず、何も呼ばない
 !     (メモリ・CPU・通信ゼロ追加 = 既存 reference とビット一致)。
-!   - リスタートで保存する状態なし(φ はステップ内の診断量。z̈ の履歴・判定 1 の brk・N^{n−1}・ν_b は 0 から)。
+!   - リスタート: 次のステップへ持ち越す値(自動で決めた縁の幅 bcm、z_prev・ż_prev、判定 1 の brk、N^{n−1}、
+!     ν_b、子格子へ渡す φ)を、使うものだけ swflow_enc.dat の末尾に保存し、再開で読む(nh_save・nh_restore。
+!     §69.14)。子格子へ渡さない φ はステップ内の診断量で、保存しない。
 !   - ネスティングの帯(nesting_plan §16): 子格子では帯のセルを φ の Dirichlet
 !     既知セル(dmask / dval = 親の φ)にする。候補から外し、帯〜内部のエッジは
 !     NH エッジ(既知値が右辺に回る = CG は warm start、Jacobi は近傍を直接
@@ -68,6 +70,7 @@ submodule(m_swflow_enc) m_swflow_enc_nh
   use m_state, only : t_state
   use m_parallel, only : dcp, nproc, par_halo_cell, par_edge_merge, par_allreduce_max, &
                          par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop, is_root
+  use m_restart, only : restart_write_cell, restart_read_cell, restart_skip
   use m_util, only : itoa
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
@@ -77,7 +80,8 @@ submodule(m_swflow_enc) m_swflow_enc_nh
   ! 8 近傍番号 → エッジ成分・符号(continuous と同じ規約)
   integer, parameter :: ke8(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1 ]
   real, parameter :: sgn8(1:8) = [ 1., 1., 1., 1., -1., -1., -1., -1. ]
-  real, parameter :: nprv_none = huge(1.0)    ! nprv の無効値(前のステップで NH 候補でなかったセル・init 直後)
+  real, parameter :: nprv_none = huge(1.0)    ! nprv の無効値(前のステップで NH 候補でなかったセル・最初のステップ)
+  integer, parameter :: nkeep = 6             ! 保存する値の種類の数(nh_save)
 
 contains
 
@@ -199,7 +203,7 @@ module subroutine nh_init(p, g, b, s)
 
   allocate(nh_mod%uv0(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
   allocate(nhp%nh_he(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
-  allocate(nh_mod%phi(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  call alloc_cell(nh_mod%phi, 0.0)        ! alloc_cell: 再開で nh_restore が読んだ配列は、そのまま使う
   allocate(nh_mod%phi1(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   allocate(nh_mod%rhs(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   allocate(nh_mod%beta(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -210,12 +214,16 @@ module subroutine nh_init(p, g, b, s)
   ! (チェビシェフ距離)のセル。規定流束のセルに NH 候補が接すると、規定
   ! 流束と射影の補正が干渉して境界から発散する(developer.md §69.8)ので、
   ! 射影の境界を規定境界から離す。縁の幅の既定は砕波の縁と同じ 2H/Δx
-  ! (H = 初期の最大水深。楕円型作用素の影響距離)。強制セルは全域で既知
+  ! (H = 初期の最大水深。楕円型作用素の影響距離)。再開では、初めの計算が
+  ! 決めた幅(nh_restore が読んだ bcm)を使う。復元した水深から決め直すと、
+  ! 幅が変わり、中断なしの計算と違ってしまう(§69.14)。強制セルは全域で既知
   ! (規定セルの一覧と辺の面型)なので、確保範囲の各セルについて直接判定
   ! する(halo 交換なし)
   if (nhp%nh_bc_margin < 0) call par_stop("list_enc: nh_bc_margin must be >= 0")
   if (nhp%nh_bc_margin > 0) then
     m = nhp%nh_bc_margin
+  else if (nh_mod%bcm > 0) then
+    m = nh_mod%bcm
   else
     hmax = 0.0
     do j = dcp%js, dcp%je
@@ -274,27 +282,29 @@ module subroutine nh_init(p, g, b, s)
   allocate(nh_mod%dast(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   if (nhp%f_nh_advection == 1) then
     allocate(nh_mod%dun(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-    allocate(nh_mod%nprv(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = nprv_none)
+    call alloc_cell(nh_mod%nprv, nprv_none)
     if (nhp%f_nh_slope == 1) allocate(nh_mod%adv(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
   if (nhp%f_nh_adaptive == 1) allocate(nh_mod%work(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-  if (nhp%f_nh_breaking == 1) allocate(nh_mod%brk(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-  if (nhp%nh_break_visc > 0.0) allocate(nhp%nh_nub(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  if (nhp%f_nh_breaking == 1) call alloc_cell(nh_mod%brk, 0.0)
+  if (nhp%nh_break_visc > 0.0) call alloc_cell(nhp%nh_nub, 0.0)
   if (nhp%f_nh_slope == 1) then
     allocate(nh_mod%rhs0(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(nh_mod%work2(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
   if (nhp%f_nh_bottom == 1) then
-    ! z_prev は restore 後の s%z(m_state_init が先)。最初の射影は z̈ = 0
-    allocate(nh_mod%zprev(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-    allocate(nh_mod%wb(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    ! 再開で z_prev・ż_prev を読んでいなければ、z_prev は今の s%z(m_state_init が先)で、最初の射影は z̈ = 0
+    nh_mod%bot_first = .not. allocated(nh_mod%zprev)
+    call alloc_cell(nh_mod%zprev, 0.0)
+    call alloc_cell(nh_mod%wb, 0.0)
     allocate(nh_mod%zdd(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(nh_mod%zsrc(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(nh_mod%rhsb(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-    do j = dcp%jsh, dcp%jeh
-      nh_mod%zprev(:,j) = s%z(:,j)       ! 両者とも列窓 ish:ieh で確保(§80)
-    end do
-    nh_mod%bot_first = .true.
+    if (nh_mod%bot_first) then
+      do j = dcp%jsh, dcp%jeh
+        nh_mod%zprev(:,j) = s%z(:,j)       ! 両者とも列窓 ish:ieh で確保(§80)
+      end do
+    end if
   end if
   allocate(nh_mod%emask(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = .false.)
   if (nhp%nh_solver == 2) then
@@ -321,6 +331,95 @@ contains
     str = adjustl(str)
   end function
 end subroutine
+
+
+!----------------------------------------------------------------------
+! セルの配列を確保して val で埋める。確保してあるもの(再開で nh_restore が読んだ配列)には触らない
+!----------------------------------------------------------------------
+subroutine alloc_cell(a, val)
+  real, allocatable, intent(inout) :: a(:,:)
+  real, intent(in) :: val
+  if (.not. allocated(a)) allocate(a(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = val)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 保存と復元(swflow_enc.dat の末尾。save_state・restore_state が呼ぶ。collective。§69.14)
+!   次のステップへ持ち越す値を書き、再開(f_state_restore = 1)で読んで、中断なしの計算と同じ値で続ける。
+!   並びは、見出しの整数 nkeep 個と、見出しが 0 でない表(下の番号の順)。
+!     1: 縁の幅 bcm(表はない。見出しの値が幅。自動で決めた計算だけ。nh_bc_margin に数を書いた計算は 0)
+!     2: 前の射影で見た底面の標高 zprev と、そのときの底面速度 wb(f_nh_bottom = 1)
+!     3: 砕波セル brk(判定型 1。判定型 2・3 は毎ステップ判定し直すので持ち越さない)
+!     4: 前のステップの移流項 nprv(f_nh_advection = 1)
+!     5: 砕波域の渦粘性 nh_nub(nh_break_visc > 0。次のステップの拡散項が読む)
+!     6: 子格子へ渡す φ(子格子の帯は、親格子の 1 ステップの前と後の φ の間を補間する。渡した格子だけ)
+!   復元は nh_init より前に呼ばれるので、読む配列をここで確保する(nh_init は、確保してある配列をそのまま使う)。
+!   この計算で使わない表は読み飛ばす。使うのに状態にない値は、初めからの計算と同じに始め、知らせを出す
+!   (6 がないことは知らせない。子格子を持つ計算かどうかが、復元のときにはまだ分からない)
+!----------------------------------------------------------------------
+module subroutine nh_save(un)
+  integer, intent(in) :: un
+  integer :: hd(nkeep)
+  hd = merge(1, 0, keeps())
+  if (hd(1) == 1) hd(1) = nh_mod%bcm
+  if (nh_mod%bot_first) hd(2) = 0             ! まだ 1 回も射影していない(1 つ前の値がない)
+  if (.not. nh_mod%phi_out) hd(6) = 0
+  if (is_root) write(un) hd
+  if (hd(2) == 1) call restart_write_cell(un, nh_mod%zprev)
+  if (hd(2) == 1) call restart_write_cell(un, nh_mod%wb)
+  if (hd(3) == 1) call restart_write_cell(un, nh_mod%brk)
+  if (hd(4) == 1) call restart_write_cell(un, nh_mod%nprv)
+  if (hd(5) == 1) call restart_write_cell(un, nhp%nh_nub)
+  if (hd(6) == 1) call restart_write_cell(un, nh_mod%phi)
+end subroutine
+
+module subroutine nh_restore(un)
+  integer, intent(in) :: un
+  integer :: hd(nkeep), ios
+  logical :: need(nkeep)
+  hd = 0
+  if (is_root) then
+    read(un, iostat=ios) hd                   ! 以前の版・静水圧の計算の状態には見出しがない
+    if (ios /= 0) hd = 0
+  end if
+  call par_allreduce_sumi(hd)                 ! 全ランクで共有する(rank0 以外は 0 を持ち寄る)
+  need = keeps()
+  if (need(1)) nh_mod%bcm = hd(1)
+  call read_table(2, nh_mod%zprev)
+  call read_table(2, nh_mod%wb)
+  call read_table(3, nh_mod%brk)
+  call read_table(4, nh_mod%nprv)
+  call read_table(5, nhp%nh_nub)
+  call read_table(6, nh_mod%phi)
+  if (any(need(1:5) .and. hd(1:5) == 0)) then
+    call par_info("swflow_enc: the saved state lacks values that the non-hydrostatic correction carries from step to step " &
+                  //"(margin width, terms of the previous step); the result can differ from that of a run without the restart")
+  end if
+
+contains
+  subroutine read_table(n, a)
+    integer, intent(in) :: n
+    real, allocatable, intent(inout) :: a(:,:)
+    if (hd(n) == 0) return
+    if (need(n)) then
+      call alloc_cell(a, 0.0)
+      call restart_read_cell(un, a)
+    else if (is_root) then
+      call restart_skip(un)
+    end if
+  end subroutine
+end subroutine
+
+! 次のステップへ持ち越す値のうち、この計算の設定で使うもの(番号は上の 1〜6。全ランク同一)
+function keeps() result(k)
+  logical :: k(nkeep)
+  k(1) = nhp%nh_bc_margin == 0
+  k(2) = nhp%f_nh_bottom == 1
+  k(3) = nhp%f_nh_breaking == 1 .and. nhp%nh_break_type == 1
+  k(4) = nhp%f_nh_advection == 1
+  k(5) = nhp%nh_break_visc > 0.0
+  k(6) = .true.
+end function
 
 
 !----------------------------------------------------------------------
@@ -389,7 +488,7 @@ module subroutine nh_project(p, g, s, sx)
   if (nh_mod%have_dir) call apply_dirichlet()
 
   ! --- 1a. 動く底面の加速度項(f_nh_bottom=1): 底面加速度 z̈_b(担当帯)。
-  !   ż = (z − z_prev)/Δt、z̈_b = (ż − ż_prev)/Δt。init 後の最初の射影は z̈ = 0。
+  !   ż = (z − z_prev)/Δt、z̈_b = (ż − ż_prev)/Δt。1 つ前の値がない最初の射影は z̈ = 0。
   !   z_prev・ż_prev はここでだけ更新する = ステップごとに 1 回。zsrc には
   !   検出用の素朴な源 −(h/2) z̈ を置き、3c で平滑化した源に置き換える。
   !   (底面速度の時間緩和は試して捨てた: plan §16.6) ---
@@ -723,7 +822,7 @@ end subroutine
 !   1: 水面の上昇速度 ∂η/∂t > α√(gh)(SWASH 型。∂η/∂t は predictor の流束 mn1* から
 !      (h^{n+1*} − h^n)/Δt。砕波セルに 8 近傍で接して β√(gh) を超えるセルも砕波 = 前線の伝播。
 !      前ステップに砕波だったセルは水面が上昇している間は砕波を維持し、brk をステップ間の
-!      状態として持つ。リスタートでは保存しない)、2: フルード数、3: 水面勾配(既定。2・3 は状態なし)。
+!      状態として持つ。リスタートでは保存して読む。§69.14)、2: フルード数、3: 水面勾配(既定。2・3 は状態なし)。
 !   砕波セルとその縁(nh_break_margin)は NH マスクから外れ、接するエッジは補正されない
 !   (段波として静水圧 ENC が扱う)。nh_break_visc > 0 なら砕波セルに渦粘性 ν_b を置く。
 !----------------------------------------------------------------------
@@ -739,7 +838,7 @@ subroutine breaking_switch(p, g, s, sx)
   ! 判定(担当帯)。brk = 1: 砕波、0.5: 候補(β を超える)、0: なし
   !   前ステップに砕波だったセルは、水面が上昇している間(波頂が通過する
   !   まで)砕波を維持する(SWASH の規則。brk はステップ間で保持する状態。
-  !   リスタート時は 0 から始まるため、復元直後の 1 ステップだけ履歴がない)
+  !   初めからの計算では 0 から始まる)
   !$omp parallel do schedule(static) private(i, j, kk, dhdt, bb) &
   !$omp   default(none) shared(dcp, nh_mod, nhp, s, p, g, geo, sx)
   do j = dcp%js, dcp%je
@@ -957,9 +1056,9 @@ end function
 !     そろえる。前のステップの N^{n−1}(nprv)と外挿して (3/2)N^n − (1/2)N^{n−1}
 !     (2 次の Adams–Bashforth。Δt は一定)。N^n だけを使う形(陽的オイラー)は、
 !     時間刻みに比例する振幅の誤差が大きく、予測した流速 u* で N を作る形は格子
-!     スケールで不安定だった(§165.7)。nprv は上限を掛ける前の値で、保存しない。
-!     init・restart の直後と、前のステップで NH 候補でなかったセルは N^n だけを使う
-!     (nprv_none で見分ける。リスタートの往復は、この 1 ステップの分だけ変わる)。
+!     スケールで不安定だった(§165.7)。nprv は上限を掛ける前の値で、リスタートでは保存して
+!     読む(§69.14)。初めからの計算の最初のステップと、前のステップで NH 候補でなかったセルは
+!     N^n だけを使う(nprv_none で見分ける)。
 !   - D u^n は担当帯で求めて halo 交換する(N は近傍の D u を読む)。
 !   - u·∇f は 8 方向の重み Σ_k l8 d_k n_k n_kᵀ/(2A) = I から
 !         (u·∇f)_i = Σ_k (wd_k/2) u_k^out (f_{n_k} − f_i)
@@ -1458,6 +1557,7 @@ module subroutine nh_export(i1, i2, j1, j2, buf)
   real, intent(inout) :: buf(i1:, j1:)
   integer :: i, j
   if (.not. nhp%nh_active) return
+  nh_mod%phi_out = .true.                     ! 子格子が φ を読む(nh_save が保存する)
   do j = max(dcp%js, j1), min(dcp%je, j2)
     do i = max(i1, dcp%ish), min(i2, dcp%ieh)
       buf(i, j) = nh_mod%phi(i, j)

@@ -1,7 +1,8 @@
 submodule(m_swflow_enc) m_swflow_enc_restart
   !--------------------------------------------------------------------
   ! 保存と復元(私有ファイル swflow_enc.dat)
-  !   save_state    : エッジ流速 uv・流量 mn と、動的振り替えの表 fwd、動的通水率 cwxd・cwyd、時間中心の履歴を書く
+  !   save_state    : エッジ流速 uv・流量 mn と、動的振り替えの表 fwd、動的通水率 cwxd・cwyd、時間中心の履歴、
+  !                   非静水圧の補正が次のステップへ持ち越す値を書く
   !   restore_state : 同じ並びで読む
   !   clear_closed_faces : 復元した値のうち、領域の枠の閉じた面の値を 0 にする(§230.5)
   !   restore_uvmn  : 復元した sx%uv・sx%mn から、セルの s%u・s%v・s%m・s%n・s%vv・s%qq を作り直す
@@ -149,18 +150,23 @@ module subroutine save_state(p, sx)
     call restart_write_cell(un, chn%cwxd, fill = 1.0)
     call restart_write_cell(un, chn%cwyd, fill = 1.0)
   end if
-  ! 時間中心の履歴(f_time_center = 1 のときだけ、末尾に印 1 と、1 つ前のステップの移流項 taep・ステップの頭の
-  ! 水深 hp を書く。§166)。無効時のファイルは従来とバイト同一で、save_version は変えない(無効で保存した状態を
-  ! 有効で読むと印がなく、有効で保存した状態を無効で読むと末尾の余りを読まない)。taep の界面の行(行 js-1 の
+  ! ここから末尾の表: 時間中心の履歴(§166)と、非静水圧の補正が次のステップへ持ち越す値(§69.14)。どちらも使わない
+  ! 計算のファイルには何も足さず(従来とバイト同一)、save_version は変えない(使わずに保存した状態を、使う計算で読むと
+  ! 印がなく、使って保存した状態を、使わない計算で読むと末尾の余りを読まない)。有効判定は namelist 由来で全ランク同一。
+  ! 初めに、時間中心の履歴の有無の印(0/1)を書く(非静水圧の値だけがあるときも、読む側が並びをたどれるように書く)
+  if (opt%f_time_center > 0 .or. nhp%nh_active) then
+    itc = merge(1, 0, opt%f_time_center > 0)
+    if (is_root) write(un) itc
+  end if
+  ! 時間中心の履歴: 1 つ前のステップの移流項 taep と、ステップの頭の水深 hp。taep の界面の行(行 js-1 の
   ! 成分 4、行 je の成分 1〜3)は隣のランクが持つ値なので、書く前に補完する(集約は行 js..je を自ランクの値で
-  ! 送る。uv・mn は毎ステップ par_edge_merge で補完済み)。有効判定は namelist 由来で全ランク同一
+  ! 送る。uv・mn は毎ステップ par_edge_merge で補完済み)
   if (opt%f_time_center > 0) then
     call par_edge_merge(sx%taep, esync_s, esync_n)
-    itc = 1
-    if (is_root) write(un) itc
     call restart_write_edge(un, sx%taep)
     call restart_write_cell(un, sx%hp)
   end if
+  if (nhp%nh_active) call nh_save(un)
   if (is_root) close(un)
 end subroutine
 
@@ -174,7 +180,7 @@ module subroutine restore_state(p, sx)
   integer :: un, ios
   integer :: nfl(1), ncw(1), ntc(1)
   character(:), allocatable :: fname
-  logical :: found
+  logical :: found, read_nh
 
   ! 版・格子・精度の検証は m_state(check_save_info)が済ませている。
   ! ここでは自ファイルの有無のみ確認する(developer.md §7)。
@@ -226,11 +232,13 @@ module subroutine restore_state(p, sx)
     call restart_read_cell(un, chn%cwyd)
     chn%cwd_restored = .true.
   end if
-  ! 時間中心の履歴(§166)。有効で保存した状態にだけ、末尾に印 1 と 2 つの表がある。再開(f_state_restore = 1)では
-  ! 読んで、中断なしの計算と同じ外挿で続ける。印がない状態(無効で保存)と、初期条件としての利用
-  ! (f_state_restore = 2。時間軸も時間刻みも新しい)では読まず、最初のステップは外挿しない。
-  ! 手順は fwd・cw と同じ(rank0 が読み、印を和で共有し、有効時だけ配布)
-  if (opt%f_time_center > 0) then
+  ! 末尾の表: 時間中心の履歴(§166)と、非静水圧の補正が次のステップへ持ち越す値(§69.14)。再開(f_state_restore = 1)では
+  ! 読んで、中断なしの計算と同じ値で続ける。表のない状態(使わずに保存した状態・以前の版の状態)と、初期条件としての利用
+  ! (f_state_restore = 2。時間軸も時間刻みも新しい)では読まず、初めからの計算と同じに始める(時間中心の最初のステップは
+  ! 外挿しない)。手順は fwd・cw と同じ(rank0 が読み、印を和で共有し、有効時だけ配布)。nhp%nh_active は、この後の
+  ! nh_init が決めるので、ここでは f_nonhydrostatic で判定する
+  read_nh = (nhp%f_nonhydrostatic > 0 .and. p%f_state_restore == 1)
+  if (opt%f_time_center > 0 .or. read_nh) then
     ntc(1) = 0
     if (is_root) then
       if (ncw(1) == 1 .and. .not. chn%have_cwd) then   ! 使わない動的通水率の表を読み飛ばす
@@ -241,15 +249,19 @@ module subroutine restore_state(p, sx)
       if (ios /= 0) ntc(1) = 0
     end if
     call par_allreduce_sumi(ntc)
-    if (ntc(1) == 1 .and. p%f_state_restore == 1) then
+    if (opt%f_time_center > 0 .and. ntc(1) == 1 .and. p%f_state_restore == 1) then
       call restart_read_edge(un, sx%taep)
       call restart_read_cell(un, sx%hp)
       sx%tc_hist = .true.
-    else
+    else if (opt%f_time_center > 0) then
       call par_info("swflow_enc: f_time_center = 1 starts without the values of the previous step " &
                     //"(the first step is not time-centered)")
+    else if (ntc(1) == 1 .and. is_root) then   ! 使わない時間中心の履歴を読み飛ばす
+      call restart_skip(un)
+      call restart_skip(un)
     end if
   end if
+  if (read_nh) call nh_restore(un)
   if (is_root) close(un)
 end subroutine
 

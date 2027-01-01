@@ -232,7 +232,7 @@ m_swflow_enc.o: m_sysparam.o list_enc.o list_channel.o m_geoinfo.o m_boundary.o 
 m_swflow_stg.o: m_sysparam.o m_geoinfo.o m_boundary.o m_state.o $(PAR_OBJ)
 m_swflow_enc_adv.o: m_swflow_enc.o m_boundary.o m_state.o $(PAR_OBJ)
 m_swflow_enc_diff.o: m_swflow_enc.o m_state.o $(PAR_OBJ)
-m_swflow_enc_nh.o: m_swflow_enc.o m_state.o m_util.o $(PAR_OBJ)
+m_swflow_enc_nh.o: m_swflow_enc.o m_state.o m_util.o m_restart.o $(PAR_OBJ)
 m_swflow_enc_bc.o: m_swflow_enc.o m_boundary.o $(PAR_OBJ)
 m_swflow_enc_scalar.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_boundary.o m_state.o m_secflow.o $(PAR_OBJ)
 m_swflow_enc_restart.o: m_swflow_enc.o m_sysparam.o m_geoinfo.o m_state.o m_sysdep_util.o \

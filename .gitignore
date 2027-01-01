@@ -230,6 +230,7 @@ test/nhbottom/z.txt
 test/nhbottom/submarine.txt
 test/nhbottom/bm/
 test/nhbottom/bm_ls/
+test/nhbottom/bm_rt/
 test/nhbottom/save_bm/
 test/nhbottom/save_bmh/
 examples/tsunami_fault/bm/

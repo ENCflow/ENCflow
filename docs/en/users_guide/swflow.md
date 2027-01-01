@@ -255,11 +255,8 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
   and seawalls, sub-grid channel width and cross-section, building-occupied cells, breaking cells and their margin,
   the neighbourhood of forced boundaries (nh_bc_margin).
 - **Restrictions**: cannot be combined with debris flow (f_debris), or with the two-way exchange
-  (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). The
-  bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity do not save the
-  values of the previous step, so in a restarted run the first step after the restore differs from an uninterrupted
-  run ([Restart](restart.md)). A nested child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the
-  default).
+  (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). A nested
+  child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the default).
 - **Cost**: solved on the whole domain, 1.3–3 times the hydrostatic run on a flat bed (13–83 CG iterations per step on
   average), and 2–6 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
   waves, steady flow and inundation carry no cost.
@@ -278,7 +275,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_solver | 2 | iterative solver. 2: CG (default), 1: Jacobi (for comparison; slow for Δx ≪ H). → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded) |
 | nh_tol | 1e-6 | relative convergence criterion |
-| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
+| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H; a restart keeps the width of the first run). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
 | f_nh_adaptive | 0 | active set. 1: solve only on the detected cells plus a margin. → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_detector | 1 | detector. 1: dispersion ratio χ (default), 2: absolute form (for comparison). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_chi_on | 0.06 | detection threshold (the level of a 3 % phase-speed difference). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
@@ -358,11 +355,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **Restart**
 
 - Depth and discharge are in the core state save; the ENC edge quantities
-  (velocities, fluxes, dynamic re-assignment of openings) are handled
-  automatically by the private file `swflow_enc.dat`. The private state of the
-  non-hydrostatic correction is not saved (the default configuration keeps no
-  state between steps; for the histories that are not saved, see the notes in
-  [Restart](restart.md)).
+  (velocities, fluxes, dynamic re-assignment of openings) and the values that
+  the non-hydrostatic correction carries to the next step are handled
+  automatically by the private file `swflow_enc.dat`
+  ([Restart](restart.md#agreement-with-an-uninterrupted-run)).
 
 **How to read and check**
 

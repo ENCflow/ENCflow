@@ -5,7 +5,32 @@
 #   最後のスナップショット以後は末尾の値が保持される。
 #   python3 Bedmotion_inputs.py ls : 海底地滑りの格子(120 × 40、Δx = 5 m)で湖底 |x−450|<30, |y−100|<30 を
 #   t = 5〜7 s に 0.3 m 持ち上げる bm_ls/(param_ls_bb.txt = bedslide との同居の検定)
+#   python3 Bedmotion_inputs.py rt : 構成 4(再開の検定。param_rt.txt・restart_check.sh)の入力 bm_rt/。水路(160 × 16、
+#   Δx = 0.5 m)の初めの水深 h.txt(水深 1 m。西の端の 5 m だけ 1.6 m で、崩れた水が段波になる)、子格子(x = 10〜35 m・
+#   y = 1〜7 m、Δx = 0.25 m)の初めの水深 h_c.txt、x = 55 m を中心に 6 s かけて底を 0.25 m 持ち上げる変位。
+#   どれも横断方向にわずかに変えて、水路が 1 次元にならないようにする
 import os, math, sys
+if len(sys.argv) > 1 and sys.argv[1] == "rt":
+    os.makedirs("bm_rt", exist_ok=True)
+
+    def put(name, nx, ny, x0, y0, dx, func):             # セルの中心の値を書く。(x0, y0) は格子の隅(y は行の順に増える)
+        with open("bm_rt/" + name, "w") as f:
+            for j in range(ny):
+                f.write(" ".join("%.6f" % func(x0 + (i + 0.5) * dx, y0 + (j + 0.5) * dx) for i in range(nx)) + "\n")
+
+    def depth(x, y):
+        return 1.0 + (0.6 if x < 5.0 else 0.0) + 0.02 * math.cos(math.pi * y / 8.0)
+
+    put("h.txt", 160, 16, 0.0, 0.0, 0.5, depth)
+    put("h_c.txt", 100, 24, 10.0, 1.0, 0.25, depth)
+    with open("bm_rt/bmlist.txt", "w") as lst:
+        for k in range(41):
+            rr = 0.5 * (1 - math.cos(math.pi * k / 40))
+            put("disp_%02d.txt" % k, 160, 16, 0.0, 0.0, 0.5,
+                lambda x, y: 0.25 * rr * math.exp(-((x - 55.0) / 4.0) ** 2) * (1 + 0.3 * math.cos(math.pi * y / 8.0)))
+            lst.write("%.2f bm_rt/disp_%02d.txt\n" % (0.15 * k, k))
+    print("wrote bm_rt/h.txt, h_c.txt, bmlist.txt and 41 snapshots")
+    sys.exit(0)
 if len(sys.argv) > 1 and sys.argv[1] == "ls":
     os.makedirs("bm_ls", exist_ok=True)
     NX, NY, DX = 120, 40, 5.0
