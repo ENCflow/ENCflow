@@ -362,10 +362,10 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 
 ## 11. For writers of documents
 
-- Documents, examples, the comments of the sample settings and the text in figures use the words of these tables.
+- Documents, examples, the text in figures, and the comments of the sample settings and of the source (`src/`) use the words of these tables.
 - A primer explains a word briefly, in bold, where it first appears, and uses only the word of these tables afterwards.
 - When you start to use a new word, add one row to both the Japanese and the English version in the same piece of work. The rows are in the same
   order in the two versions.
 - Names of settings are not added here (they are in the index of all parameters).
 - The check `glossary` of `tools/consistency/check.py` compares the rows of the two versions and looks for words listed under "avoid:" that remain
-  in the documents. A word written right next to the word of these tables, as a paraphrase, is not counted.
+  in the documents and in the source. A word written right next to the word of these tables, as a paraphrase, is not counted.

@@ -227,9 +227,10 @@ glossary: 用語集(docs/glossary.md と英語版)の書き方と、文書の言
   2. 日英で、節ごとの表の行が同じ数・同じ並びで、日本語版の (用語, 英語) が英語版の (Japanese, Term) と同じ
   3. 同じ用語(「、」・英語版は ", " で分けた 1 つずつ)が 2 回出ない。使わない言葉が、どの行の用語でもない
   4. 「使わない:」(英語版は "avoid:")の言葉が、利用者向けのファイル(GLOSSARY_FILES。Markdown・設定例などの *.txt・
-     *.py・SVG の図の文字。GLOSSARY_SKIP の内部の作業記録・src・tools・reference・用語集を除く)にない。どちらの言葉も、
-     日英の両方のファイルで探し、途中で折り返したものも読む
-     - 括弧にコードを添えた言葉(限界水深(`dd`))は、同じ行に dd があるときだけ数える(限界流の限界水深は正しい言葉)
+     *.py・SVG の図の文字)と src の Fortran(コメントと表示の文)にない。GLOSSARY_SKIP の内部の作業記録・tools・reference・
+     用語集は見ない。どちらの言葉も、日英の両方のファイルで探し、途中で折り返したものも読む
+     - 括弧にコードを添えた言葉(限界水深(`dd`))は、同じ行に dd があるときだけ数える(限界流の限界水深は正しい言葉)。
+       Fortran は大文字と小文字を区別しないので、DD も dd と同じに読む
      - 漢字で始まる言葉は、前に漢字が続くとき(移動限界水深・本川のセル)は長い言葉の一部として数えない。英語の言葉も、
        前後に文字か - が続くとき(main-river cells)は数えない
      - その行の用語が前後 GLOSSARY_NEAR 字以内にあるとき(「格子幅(格子間隔)」のような言いかえの説明)は数えない
@@ -400,9 +401,9 @@ GLOSSARY_AVOID = {"ja": re.compile(r"使わない:\s*(.+)$"), "en": re.compile(r
 GLOSSARY_ALSO = {"ja": re.compile(r"同じ意味:\s*(.+?)(?:。使わない:.*)?$"), "en": re.compile(r"also:\s*(.+?)(?:; avoid:.*)?$")}
 GLOSSARY_NOTE = re.compile(r"^(.+?)\s*[((]`([^`]+)`[))]$")      # 言葉(`コード`): 同じ行にコードがあるときだけ数える
 GLOSSARY_NEAR = 16                                # 用語がこの字数以内にある所は、言いかえの説明とみなす
-GLOSSARY_FILES = ("*.md", "*.txt", "*.py", "*.svg")
+GLOSSARY_FILES = ("*.md", "*.txt", "*.py", "*.svg", "src/*.f90")
 GLOSSARY_SKIP = re.compile(
-    r"^(?:.*/)?reference/|^(?:src/|tools/|\.github/|\.claude/|CLAUDE\.md$|LICENSE|TRADEMARKS)"
+    r"^(?:.*/)?reference/|^(?:tools/|\.github/|\.claude/|CLAUDE\.md$|LICENSE|TRADEMARKS)"
     r"|^docs/(?:en/)?(?:glossary\.md$|developer(?:/|\.md$)|handoff|[\w-]+_(?:plan|design)\.md$|csdms_registration\.md$)")
 GLOSSARY_WRAP = r"[ \t]*[\n\v][ \t>!#*]*"        # 折り返し(引用の >、コメントの !・# をまたぐ。\v は文字列の中の \n)
 SVG_TEXT = re.compile(r"<text\b[^>]*>(.*?)</text>|<!--(.*?)-->|<desc\b[^>]*>(.*?)</desc>", re.S)
@@ -3702,7 +3703,7 @@ def glossary_hits(rel: str, data: bytes, words: list[dict]) -> list[tuple[int, d
         else:                               # 文字列の中の改行の記号 \n は折り返し(図のラベル。位置は変えない)
             source = source.replace("\\n", " \v")
         parts = [(1, re.sub(r"https?://\S+", "", source))]
-    out = []
+    out, case = [], re.I if rel.endswith(".f90") else 0        # Fortran のコード(DD)は大文字と小文字を区別しない
     for w in words:
         part_of_word = re.compile(f"[{KANJI}]") if re.match(f"[{KANJI}]", w["word"]) else re.compile(r"(?!)")
         if w["word"].isascii():
@@ -3717,7 +3718,7 @@ def glossary_hits(rel: str, data: bytes, words: list[dict]) -> list[tuple[int, d
                     continue
                 end = body.find("\n", m.end())
                 line = body[body.rfind("\n", 0, m.start()) + 1:end if end >= 0 else len(body)]
-                if w["code"] and not re.search(rf"(?<![A-Za-z0-9_]){re.escape(w['code'])}(?![A-Za-z0-9_])", line):
+                if w["code"] and not re.search(rf"(?<![A-Za-z0-9_]){re.escape(w['code'])}(?![A-Za-z0-9_])", line, case):
                     continue
                 out.append((first + body.count("\n", 0, m.start()), w))
     return sorted(out, key=lambda hit: hit[0])
