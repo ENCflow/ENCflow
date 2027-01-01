@@ -3,7 +3,7 @@
 #   make run      全ケースを計算する(後半のケースは、再開の元の前半のケースが済んでから。make -j4 run で 4 本並べる)
 #   make form     前半(天然ダムの形成と湛水。formation.md)のケースだけを計算する
 #   make breach   後半(越流・決壊・下流の洪水。breach.md)のケースを計算する(元の前半のケースも計算する)
-#   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
+#   make figs     図を描く(plot_results.py と plot_chain.py を、日本語と英語(引数 en)で)
 #   make clean    リンクと生成物を削除する
 
 TOPDIR	= ../..
@@ -51,6 +51,8 @@ result_%/Z9998.bil:
 figs:
 	python3 plot_results.py
 	python3 plot_results.py en
+	python3 plot_chain.py
+	python3 plot_chain.py en
 
 install: all
 

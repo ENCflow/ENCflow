@@ -17,6 +17,13 @@ limits are explained in detail on two pages, [First half: formation of the natur
 
 The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of a particular disaster.
 
+![from the rain to the damaged houses](figs/chain.webp)
+
+The base case as a whole. (a) Maps at four times. (b) Crest of the dam and water level just upstream of it; discharge just
+below the dam and at the village. The black numbered circles mark the times of the maps in (a). (c) Periods in which each
+process was at work. The numbers in parentheses give the order of computation within one time step, as in Fig. 6 of
+[Overview of ENCflow](../../../docs/en/users_guide/overview.md#step) in the users guide.
+
 **Summary of the results**
 
 | | [First half: formation of the natural dam and ponding](formation.md) | [Second half: overtopping, breach and the flood downstream](breach.md) |
@@ -193,6 +200,7 @@ cd examples/debris_dam
 make                                # links, and the inputs, settings and dependencies of all cases (make_init.py)
 OMP_NUM_THREADS=1 make -j4 run      # compute the 28 cases, one thread per case, four at a time
 python3 plot_results.py             # the figures (figs/) and tables (argument en writes the English version to en/figs/; setup.webp can be drawn before the computation)
+python3 plot_chain.py               # the figure of the whole sequence, figs/chain.webp (argument en: English version; uses only the cases base and breach)
 ```
 
 A second-half case starts after the first-half case it continues has finished (`make_init.py` writes the
@@ -229,6 +237,8 @@ The reasons, and the other limits, are given in the
 
 ## Related pages
 
+- [Overview of ENCflow](../../../docs/en/users_guide/overview.md) (primer: how many processes are connected in one computation,
+  explained with the figure of this example)
 - [Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md) (primer: how a failure turns into a debris flow, and where landslide dams fit in)
 - [debris_fan](../../debris_fan/en/README.md) — a debris flow from a slope failure down a valley to a residential area on the
   fan; the grid spacing, and the dependence on the direction of the valley.

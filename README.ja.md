@@ -40,6 +40,10 @@ ENCflow は、平面2次元の浅水方程式を核に、地表面の水の流�
 「有効化しない」だけ。設定ファイルを1枚置くごとに、モデルが1段ずつ
 賢くなっていきます。
 
+何を計算でき、いくつもの現象をどうつないで解いているのか、プログラムがどう作られているのか、何ができないのかは、
+[ENCflow の全体像](docs/users_guide/overview.md)が 1 つのページで説明します。流れの数値計算が初めての方から、各分野の専門家、
+プログラムを読む方までに向けたページです。
+
 ENCflow はまた、専門外の現象にも「まず一度計算してみる」ことを
 容易にすることを目指しています。河川の研究者が地下水を、地形の
 研究者が洪水を、水文の研究者が土砂や水質を試したいとき、新しい
@@ -245,13 +249,14 @@ OS は Linux / macOS / WSL を想定しています。詳細は
 
 1. [インストール](docs/install.md) — make install 一発です
 2. [チュートリアル](docs/tutorial.md) — 最小例から実地形の流域計算、自分のケースの作り方まで
-3. [ユーザーガイド](docs/users_guide.md) — 全設定項目のリファレンス
-4. [用語集](docs/glossary.md) — 文書に出てくる言葉の短い説明と、英語との対応
-5. [examples/](examples/) — 設定ファイルのサンプル集
-6. [test/](test/) — 検証済みの例題。回帰テストを兼ねています
-7. [AI エージェントと使う](docs/ai_guide.md) — 「現象の言葉」で
+3. [ENCflow の全体像](docs/users_guide/overview.md) — 計算できる現象・解き方・確かめ方・限界を見渡す 1 ページ
+4. [ユーザーガイド](docs/users_guide.md) — 全設定項目のリファレンス
+5. [用語集](docs/glossary.md) — 文書に出てくる言葉の短い説明と、英語との対応
+6. [examples/](examples/) — 設定ファイルのサンプル集
+7. [test/](test/) — 検証済みの例題。回帰テストを兼ねています
+8. [AI エージェントと使う](docs/ai_guide.md) — 「現象の言葉」で
    ケース作成・実行・解析を AI に任せる方法
-8. [文書を手元で読む](docs/reading.md) — ダウンロードした文書を、表・図・数式・脚注の
+9. [文書を手元で読む](docs/reading.md) — ダウンロードした文書を、表・図・数式・脚注の
    付いた形で読む方法(VS Code の設定)
 
 ドキュメントからはわからないアルゴリズムや実装の詳細を知りたい
@@ -262,8 +267,9 @@ OS は Linux / macOS / WSL を想定しています。詳細は
 根拠として答えさせることができます。
 
 開発に参加したい方・中身を知りたい方は
+[プログラムの構造](docs/users_guide/program_structure.md) でソースコードの読み方と過程の足し方を、
 [docs/policy.md](docs/policy.md) で基本方針を、
-[docs/architecture.md](docs/architecture.md) で全体像の案内図を、
+[docs/architecture.md](docs/architecture.md) で開発者向けの案内図を、
 [docs/developer.md](docs/developer.md) で設計判断と規約の記録の目次を、
 [docs/comparison.md](docs/comparison.md) で他モデルとの比較を
 参照してください。

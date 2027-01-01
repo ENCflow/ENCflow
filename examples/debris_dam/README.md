@@ -12,6 +12,12 @@
 
 値は現象を見やすくするための模式値で、特定の災害の再現ではありません。
 
+![雨から家屋の被害までの経過](figs/chain.webp)
+
+基本ケースの全体。(a) 4 つの時刻の地図。(b) ダムの上端(天端)とすぐ上流の水位、ダムのすぐ下流と集落の流量。黒い丸の番号は、(a) の地図の
+時刻。(c) それぞれの過程が働いた時間。括弧の番号は、1 回の時間刻みの中で計算する順番で、利用者ガイドの
+[ENCflow の全体像](../../docs/users_guide/overview.md#step)の図 6 にそろえています。
+
 **結果の要約**
 
 | | [前半: 天然ダムの形成と湛水](formation.md) | [後半: 越流・決壊と下流の洪水](breach.md) |
@@ -160,6 +166,7 @@ cd examples/debris_dam
 make                                # リンクと、全ケースの入力・設定・依存関係(make_init.py)
 OMP_NUM_THREADS=1 make -j4 run      # 28 ケースを 1 ケース 1 スレッドで 4 本ずつ並べて計算
 python3 plot_results.py             # 図(figs/)と数表(引数 en で英語版を en/figs/ に。計算前でも setup.webp は描ける)
+python3 plot_chain.py               # 全体の経過の図 figs/chain.webp(引数 en で英語版。ケース base と breach の結果だけを使う)
 ```
 
 後半のケースは、元の前半のケースが済んでから始まります(依存関係は `make_init.py` が `deps.mk` に書く)。
@@ -189,6 +196,7 @@ python3 plot_results.py             # 図(figs/)と数表(引数 en で英語版
 
 ## 関連
 
+- [ENCflow の全体像](../../docs/users_guide/overview.md)(入門。いくつもの過程をどうつないで計算するか。この例題の図を使って説明する)
 - [斜面の崩壊と土石流](../../docs/users_guide/debris_flow.md)(入門。崩壊から土石流になるしくみと、天然ダムの位置づけ)
 - [debris_fan](../debris_fan/README.md) — 斜面の崩壊から谷を下る土石流と、扇状地の住宅地。格子幅と、谷の向きへの依存。
 - [debris_fan_flume](../debris_fan_flume/README.md) — 混合粒径の土石流がつくる扇状地の水路実験との比較。

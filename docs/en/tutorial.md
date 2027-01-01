@@ -56,6 +56,9 @@ fn_\*, writing the parameter file, running and reading the output).
 2. [tutorials/chichibu](../../tutorials/chichibu/en/README.md) — real terrain data, rainfall, recording, water balance
 3. [User's guide Part I](users_guide.md) — skeleton, the fn_\* principle, reading a parameter file
 
+If you first want to see what ENCflow can compute and how it couples several
+phenomena, read [Overview of ENCflow](users_guide/overview.md) (a primer,
+written so that newcomers to the numerical computation of flow can follow it).
 If the Courant number (the `Cn_max` column) and the choice of the time step
 `dt` in Step 1 of wave puzzle you, read
 [Courant number and how to choose the time step](users_guide/courant.md)

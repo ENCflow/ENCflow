@@ -60,6 +60,12 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 陽解法、陰解法 | explicit method, implicit method | 次の時刻の値を、いまの値だけから求める方法と、次の時刻の値どうしの連立方程式を解いて求める方法 | [クーラン数](users_guide/courant.md#explicit-implicit) | |
 | サブサイクル | sub-cycling | 細かい時間刻みが要る処理だけを、1 回の時間刻みの中で何回にも分けて進めること | [クーラン数](users_guide/courant.md#other-limits) | |
 | 適応的ルンゲクッタ | adaptive Runge-Kutta | 流量が急に変わった所だけを、同じ時間刻みの中で多段で計算し直す方法 | [ENC 格子](users_guide/encgrid.md#6-時間積分と適応的ルンゲクッタ) | |
+| 過程 | process | 雨・地下水・地表の流れのように、現象を作る 1 つ 1 つの部分。ENCflow では、使う過程だけを選ぶ | [全体像](users_guide/overview.md#coupling) | 同じ意味: プロセス |
+| 複合現象 | compound phenomenon | いくつもの過程が影響し合って起こること。大雨で山が崩れ、その土が川をせき止め、やがて切れて洪水になるなど | [全体像](users_guide/overview.md#coupling) | |
+| 状態 | state | 計算とともに変わる量の組。水深・流速・地盤高・地中の水など | [全体像](users_guide/overview.md#encflow) | |
+| 結合 | coupling | 過程の計算どうしをつなぎ、互いの結果を使うこと | [全体像](users_guide/overview.md#coupling) | 同じ意味: 連成 |
+| 演算子分割 | operator splitting | 同時に起こる過程を、1 回の時間刻みの中で、決まった順に 1 つずつ計算する方法 | [全体像](users_guide/overview.md#step) | |
+| 分割誤差 | splitting error | 同時に起こることを順番に計算するために生じるずれ。時間刻みを短くすると小さくなる | [全体像](users_guide/overview.md#coupling) | |
 | 移動限界水深 | threshold depth | 水がこれより浅いと動かないとみなす水深。`dd`、既定は 1 mm。海岸の文献の「移動限界水深」(波で砂が動き出す水深)とは別のもの | [ENC 格子](users_guide/encgrid.md#53-流量と乾湿の規則) | 使わない: 限界水深(`dd`) |
 | 乾湿 | wetting and drying | セルに水がある状態とない状態の切り替わり | [ENC 格子](users_guide/encgrid.md#53-流量と乾湿の規則) | |
 | 風上 | upwind | 流れが来る側。運ぶ量を風上のセルの値から求める計算法を、風上法と呼ぶ | [移流項のスキーム](users_guide/advection.md#43-面の流速--1-次風上スキーム-2と-musclスキーム-3) | |
@@ -234,6 +240,7 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 連行 | entrainment | 流れが、谷底の土砂を取り込んで増えること | [斜面の崩壊と土石流](users_guide/debris_flow.md#流れる間に増える) | |
 | 流動化 | fluidisation | 崩れた土が流れに変わること | [斜面の崩壊と土石流](users_guide/debris_flow.md#mobilise) | |
 | 天然ダム | landslide dam | 崩れた土砂が川をせき止めたもの | [地形変化の適用例](users_guide/geomorph_applications.md#7-天然ダムの形成と決壊) | |
+| 決壊 | dam breach | ダムや天然ダムが切れて、たまった水が一気に流れ出ること。堤防では、破堤と同じ | [地形変化の適用例](users_guide/geomorph_applications.md#7-天然ダムの形成と決壊) | |
 | 斜面クリープ | hillslope creep | 斜面の土が、流れる水がなくてもゆっくり下ること | [斜面の侵食と長い時間の地形](users_guide/landscape.md#creep) | 同じ意味: クリープ |
 | 斜面浸食 | hillslope erosion | 雨粒と地面を流れる水が、斜面の土を削ること | [斜面の侵食と長い時間の地形](users_guide/landscape.md#rain) | |
 | リル、ガリー | rill, gully | 流れが掘った溝のうち、耕せば消えるものと、消えないもの | [斜面の侵食と長い時間の地形](users_guide/landscape.md#a2-雨の侵食の名前) | |
@@ -311,6 +318,7 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 積雪水量 | snow water equivalent | 積もった雪を全部解かしたときの水の深さ | [降雨・気象](users_guide/forcing.md#積雪融雪list_snow) | |
 | 涵養、消耗(氷河) | accumulation, ablation (glaciers) | 氷河に雪が加わることと、解けるなどして減ること。地下水の涵養は、水が地下へ加わること | [氷河](users_guide/glacier.md#質量収支涵養と消耗) | |
 | 底面滑動 | basal sliding | 氷河が底の面を滑ること | [氷河](users_guide/glacier.md#底面滑動と氷河侵食f_glslide--f_glero) | |
+| 浅氷近似 | shallow-ice approximation | 氷の厚さが広がりよりずっと小さいとみなし、氷の流れを、その場所の厚さと表面の傾きだけから求める方法 | [氷河](users_guide/glacier.md#氷体流動f_glflow) | 同じ意味: SIA |
 | 雪崩 | snow avalanche | 斜面の雪が急に崩れて流れ下ること | [地形変化の適用例](users_guide/geomorph_applications.md#5-雪崩流れ型) | |
 | 溶岩流 | lava flow | 溶けた岩が流れ下り、冷えて止まるもの | [溶岩流](users_guide/lavaflow.md#何を計算するか) | |
 | ラハール | lahar | 火山灰などと水が混ざって、谷を流れ下るもの | [地形変化の適用例](users_guide/geomorph_applications.md#4-ラハール火山泥流) | 同じ意味: 火山泥流 |
@@ -352,9 +360,16 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 再開 | restart | 保存した状態から計算の続きを行うこと | [中断と再開](users_guide/restart.md#再開するf_state_restore--1) | 同じ意味: リスタート |
 | 投影座標系 | projected coordinate system | 地球の丸い面を平面に写し、位置を m で表す座標 | [座標系の管理](users_guide/coordinates.md#座標系の全体像) | |
 | スレッド、ランク | thread, rank | 1 台の中で計算を分担する単位(OpenMP)と、格子を分けて受け持つ単位(MPI) | [ランクとスレッド](users_guide/parallel_run.md#1-ランクスレッドコア) | |
+| 並列化 | parallelization | 計算をいくつものコアや計算機で分担し、同時に進めること | [並列実行](users_guide/parallel.md) | |
+| 帯、ハロ | band, halo | 格子を行の向きに切った 1 切れで、1 つのランクが受け持つ範囲と、帯のすぐ外に置く、隣の帯の値の写し | [並列実行](users_guide/parallel.md#mpi複数ノード大規模計算) | |
 | ビット一致 | bit-identical | 2 つの計算の結果が最後の桁まで同じこと | [並列実行](users_guide/parallel.md#結果の再現性とビルド条件) | |
 | 倍精度、単精度 | double precision, single precision | 数をおよそ 16 桁で表す計算と、およそ 7 桁で表す計算 | [並列実行](users_guide/parallel.md#実数精度) | |
 | reference | reference | 検証ケースの、正しいと確かめた結果。変更のたびに計算し直して比べる | [検証ケースの一覧](../test/README.md) | |
+| 手続き | procedure | 名前を付けてまとめ、ほかの所から呼び出す計算。Fortran ではサブルーチンと関数 | [プログラムの構造](users_guide/program_structure.md#problems) | |
+| モジュール、サブモジュール | module, submodule | Fortran で、手続き・型・変数を 1 つにまとめる単位と、モジュールの中身を別のファイルに分けて書く単位 | [プログラムの構造](users_guide/program_structure.md#problems) | |
+| 派生型 | derived type | いくつもの値や配列を 1 つにまとめ、名前を付けた Fortran の型 | [プログラムの構造](users_guide/program_structure.md#state) | 同じ意味: 構造体 |
+| 手続きポインタ | procedure pointer | どの手続きを呼ぶかを入れておく変数。解法を設定で切り替えるのに使う | [プログラムの構造](users_guide/program_structure.md#choice) | |
+| BMI | BMI | 外のプログラムからモデルを進め、値を読み書きするための、共通の呼び出し方(Basic Model Interface) | [外部連携](../bmi/README.md) | |
 
 <a id="writers"></a>
 
