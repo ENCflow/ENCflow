@@ -643,7 +643,9 @@ but this has not been verified yet, so WSL is the recommended path.
 
 ## Appendix: mini glossary
 
-Minimal explanations of the words used in this and later documents.
+Minimal explanations of the computer words used in this and later
+documents. Words about water and computation (cell, roughness
+coefficient and so on) are in the [glossary](glossary.md).
 
 | Term | Meaning |
 |---|---|

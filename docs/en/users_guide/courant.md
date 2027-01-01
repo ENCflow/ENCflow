@@ -4,7 +4,7 @@
 
 [Back to Time management](time.md) | [Back to the User's Guide index](../users_guide.md) | [Design policy (intermediate to advanced)](timestep_policy.md)
 
-**"How many seconds should each computational step advance?" Think about it from the cell size and the speed of the waves.**
+**"How many seconds should each computational step advance?" Think about it from how fine the grid is and how fast the waves travel.**
 
 This page is a primer for people meeting computational fluid dynamics (CFD)
 for the first time. It explains, one formula at a time, the `Cn_max` column
@@ -16,7 +16,8 @@ assumed. Why ENCflow uses this approach is summarized on a separate page,
 When you compute the flow of water, advancing a long way in time at once
 reduces the number of steps. Advance too far, however, and the result
 becomes unnatural or the computation stops. The **Courant number** is the
-quantity that helps you judge this.
+quantity that helps you judge this. Words you do not know can be looked
+up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -36,8 +37,8 @@ quantity that helps you judge this.
 
 To compute a river or a water surface on a computer, the domain is divided
 into small compartments. Each compartment is a **cell**, their arrangement is
-the **grid**, and each cell holds values such as the water depth and the
-velocity.
+the **grid**, and the length of one side of a cell is the **grid spacing**. Each
+cell holds values such as the water depth and the velocity.
 
 Time is also advanced little by little: from the state at 0 s to 1 s, 2 s,
 3 s and so on. **The amount of time advanced in one step is the "time
@@ -45,7 +46,7 @@ step".**
 
 | symbol | meaning | example |
 |---|---|---|
-| $`\Delta x`$ | cell width (grid spacing) | 10 m |
+| $`\Delta x`$ | grid spacing (length of one side of a cell) | 10 m |
 | $`\Delta t`$ | time step | 1 s |
 | $`a`$ | speed at which a change travels | 5 m/s |
 
@@ -62,7 +63,7 @@ accuracy of the computation itself.[^time]
 ## 2. The Courant number is "how many cells per step"
 
 If a wave travels at 5 m per second, after 1 s it is 5 m ahead, after 2 s
-10 m, after 3 s 15 m. With a cell width of 10 m these are **0.5 cells,
+10 m, after 3 s 15 m. With a grid spacing of 10 m these are **0.5 cells,
 1 cell and 1.5 cells**.
 
 The number that expresses "how many cells" is the Courant number $`C_n`$
@@ -73,13 +74,13 @@ C_n = \frac{a\,\Delta t}{\Delta x}
 ```
 
 The numerator $`a\Delta t`$ is the distance a change travels during one
-step. Dividing a distance by the cell width leaves the Courant number
+step. Dividing a distance by the grid spacing leaves the Courant number
 without units.
 
 ![Distance a wave marker travels in one step and the Courant number](../../figs/courant_distance_en.svg)
 
 For the same flow, **halving the time step halves the Courant number**.
-Conversely, halving only the cell width doubles it.
+Conversely, halving only the grid spacing doubles it.
 
 ### Why "advancing too far" is a problem
 
@@ -210,7 +211,7 @@ needed (the columns are explained in
 
 ## 6. Procedure for choosing the time step
 
-**Estimate from the cell width and the speed, then try and verify.**
+**Estimate from the grid spacing and the speed, then try and verify.**
 
 ![Choose the time step from the grid and the speed, then check the result and adjust](../../figs/courant_steps_en.svg)
 
@@ -272,7 +273,7 @@ table.
 This is "the time to travel one cell at the estimated speed". It is not a
 guaranteed stability limit.
 
-For example, with an estimated **cell width of 20 m, maximum depth of 4 m
+For example, with an estimated **grid spacing of 20 m, maximum depth of 4 m
 and maximum velocity of 3 m/s**,
 
 ```math
@@ -397,7 +398,7 @@ need review.[^gwflow]
 
 ## 9. How fine is fine enough
 
-Computing the same area in two dimensions, halving the cell width gives
+Computing the same area in two dimensions, halving the grid spacing gives
 about 4 times as many cells. Keeping the same speed and the same Courant
 number halves the time step, so about twice as many steps. The cost is
 **about $`4 \times 2 = 8`$ times**. This is a rule of thumb for cases where

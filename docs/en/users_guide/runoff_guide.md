@@ -20,9 +20,9 @@ and how rain and flow wear away the soil of slopes in the [primer on hillslope e
 the settings is in the [rainfall-runoff chapter](runoff.md), and how to write each of them in chapters such as
 [Rainfall and weather](forcing.md) and [Groundwater](gwflow.md).
 
-If you are in a hurry, [the figure of section 2](#paths), [the two views of section 3](#twoviews), [the table of
-section 4](#places), [section 7](#physical) and [section 10](#encflow) are enough. Terms are explained where they first
-appear. If you skip ahead and meet a word you do not know, look in the [addendum](#words).
+If you are in a hurry, [the figure of section 2](#paths), [the two views of section 3](#twoviews), [the table of section
+4](#places), [section 7](#physical) and [section 10](#encflow) are enough. Terms are explained where they first appear.
+If you skip ahead and meet a word you do not know, look in the [addendum](#words) or the [glossary](../glossary.md).
 
 **Contents**
 
@@ -986,7 +986,7 @@ The five lands of section 4 differ from the settings of model A only in the foll
 | 1 Rain that differs from place to place | Rain distributions, for example from radar, are given as a file for each time. There is no feature that spreads the points of rain gauges over the area | [Rainfall and weather](forcing.md#series-of-distribution-files-prtype--3) |
 | 2 The invisible soil | No special treatment. The soil depth and the infiltration capacity can be changed cell by cell. The lateral conductivity and the values of the weathered bedrock layer are single values for the whole area. Compute several versions and show the range | [Recommended values for groundwater](gwflow.md#recommended-values-by-pattern) |
 | 3 Grid spacing | No special treatment. Compute the same catchment with two grid spacings and compare | [example chichibu_flood](../../../examples/chichibu_flood/en/README.md#grid-resolution) |
-| 4 A few millimetres of water | Lower the depth regarded as no water, `dd`, and the smallest depth used in the friction term, `dv` (default 1 mm for both), to 0.1 mm. This was also done for the catchment above | [Shallow water flow](swflow.md#numerical-constants-list_sysparam) |
+| 4 A few millimetres of water | Lower the threshold depth `dd` (water shallower than this is not moved) and the smallest depth used in the friction term, `dv` (default 1 mm for both), to 0.1 mm. This was also done for the catchment above | [Shallow water flow](swflow.md#numerical-constants-list_sysparam) |
 | 5 Time scales | The time step cannot be changed within a computation. Periods without rain advance with the same time step as the flood. Computations over a whole year are limited to small catchments or coarse grids. Starting again from a saved state allows another time step | [Time control](time.md), [using a saved state as an initial condition](restart.md#using-as-an-initial-condition-f_state_restore--2) |
 | 6 Initial wetness | Give it uniformly with `gw_sat0`, or save a state computed from before the rain and start from it | [Using as an initial condition](restart.md#using-as-an-initial-condition-f_state_restore--2) |
 | 7 Narrow rivers | A river width smaller than the cell is given with `fn_width` | [Channels](channel.md#subgrid-channel-width) |
@@ -1102,7 +1102,7 @@ Words for the properties of the soil:
 | infiltration capacity | The highest rate at which water can soak in from the ground surface (mm/h) | 200 mm/h |
 | hydraulic conductivity | How easily water passes through the soil: the rate at which it flows straight down through saturated soil (mm/h) | vertical 200 mm/h, lateral 36,000 mm/h |
 | porosity | Fraction of the volume of the soil that is gaps | not used |
-| effective porosity, specific yield | Fraction of the volume of the soil that is gaps from which water drains by gravity. The water in the rest of the gaps is held by the soil grains and not released | 0.2 |
+| effective porosity | Fraction of the volume of the soil that is gaps from which water drains by gravity. The water in the rest of the gaps is held by the soil grains and not released. Also called specific yield | 0.2 |
 | water retention and conductivity | How much water the soil holds, and how easily it lets water through at each wetness. Measured by soil tests | values of a forest soil in Okayama Prefecture (model C) |
 | roughness (Manning's roughness coefficient) | How rough the ground or the river bed is. The larger it is, the slower the water | slopes 0.3, river 0.05 |
 
@@ -1116,7 +1116,7 @@ Words for the state and the movement of water:
 | saturated, unsaturated | All the gaps of the soil are filled with water, or some of them still hold air. The places that are saturated are called the saturated area |
 | vertical infiltration | Movement of water that has soaked in, straight down through the soil |
 | lateral flow | Movement of water in the soil or the bedrock, down along the slope |
-| preferential pathways | Paths that water takes first and fast, such as root holes and cracks in the bedrock. Also called preferential flow paths |
+| preferential pathways | Paths that water takes first and fast, such as root holes and cracks in the bedrock |
 | return flow | Water that has come down through the soil and comes out onto the ground where the soil is saturated |
 
 ### A.3 Names of times
@@ -1142,6 +1142,7 @@ coefficient 0.9 ([section 5](#byhand)).
 | Word | Meaning |
 |---|---|
 | cell, grid, grid spacing | One of the small squares into which the catchment is divided, all the squares together, and the length of the side of a square |
+| threshold depth | The depth below which water is not moved. It is not the critical depth of hydraulics, at which the Froude number is 1 |
 | soil column | A piece of soil cut out from top to bottom in the shape of a column. Vertical infiltration is solved in this column |
 | NSE | A value that expresses how well two discharges agree. 1 is a perfect match |
 | calibration | Choosing the values so that the computation agrees with records |
@@ -1153,14 +1154,11 @@ coefficient 0.9 ([section 5](#byhand)).
 
 | Name on this page | ENCflow documentation and settings |
 |---|---|
-| lateral-flow view | Lateral flow (`f_gwlateral`). The "process run" of the example source_area |
+| lateral-flow view | Lateral flow of the soil layer (`f_gwlateral`). The "process run" of the example source_area |
 | vertical-infiltration view, VZ model | Vertical unsaturated infiltration (VZ) runoff (`fn_vz`). The soil column is the "shared reference column" |
 | ground surface only | The run "no infiltration" of the example source_area |
 | flow through the bedrock | Weathered bedrock layer (second layer, `f_gwlayer2`) |
-| return flow | The groundwater chapter also calls it "exfiltration" |
 | roughness of the slopes | Roughness coefficient `rn0`. A value fitted to the discharge is an "equivalent roughness" |
-| NSE | The example source_area calls it the "fit" |
-| depth regarded as no water | `dd`. Some pages call it the "threshold depth" or the "threshold depth of movement". It is not the critical depth of hydraulics, at which the Froude number is 1 |
 
 ## References
 

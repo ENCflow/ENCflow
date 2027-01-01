@@ -17,6 +17,7 @@ is described in the [water quality chapter](wq.md), and the details of the discr
 [Water-quality models](wq_models.md#7-horizontal-mixing).
 
 If you are in a hurry, [the figure of section 2](#terms), [section 5](#stages) and [section 9](#encflow) are enough.
+Words you do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -558,7 +559,7 @@ D_{num} = \frac{u\,\Delta x}{2}\,(1 - C_n),
 C_n = \frac{u\,\Delta t}{\Delta x}
 ```
 
-$`\Delta x`$ is the cell size, $`\Delta t`$ the time step and $`C_n`$ the Courant number. A velocity of 1 m/s, cells
+$`\Delta x`$ is the grid spacing, $`\Delta t`$ the time step and $`C_n`$ the Courant number. A velocity of 1 m/s, cells
 of 50 m and a Courant number of 0.2 give 20 m²/s.
 
 **2. Higher accuracy brings ripples and negative concentrations.** If the concentrations on both the upstream side and
@@ -608,7 +609,7 @@ limiting the flux.[^sharma07]
 
 **5. Diffusion restricts the time step.** In a computation that obtains the values of the next time directly from the
 present ones (an explicit method), $`D\,\Delta t/\Delta x^2`$ is kept below 1/2 in one dimension, and below 1/4 on a
-square grid that mixes with the 4 neighbours on the left, on the right, above and below. When the cell size is halved,
+square grid that mixes with the 4 neighbours on the left, on the right, above and below. When the grid spacing is halved,
 the time step has to be a quarter.
 
 **6. If the accounts of the water and the substance do not match, differences of concentration appear out of
@@ -626,13 +627,13 @@ concentration. In a cell that has lost its water, the concentration is not defin
 
 Whatever model you use, there is one thing to check before choosing the mixing coefficients in detail: **is the mixing
 you want to put in larger than the numerical diffusion of the grid?** If it is smaller, changing the coefficient does
-not change the result, while changing the cell size does. For first-order upwind, the ratio of the two is as follows.
+not change the result, while changing the grid spacing does. For first-order upwind, the ratio of the two is as follows.
 
 ```math
 \frac{D_{num}}{D} = \frac{1}{2}\,\frac{u\,\Delta x}{D}\,(1 - C_n)
 ```
 
-$`u\,\Delta x/D`$ is the Péclet number of section 5 with the cell size as the distance, and is called the **grid
+$`u\,\Delta x/D`$ is the Péclet number of section 5 with the grid spacing as the distance, and is called the **grid
 Péclet number**. If it is far above 2 in a first-order upwind computation, it is the grid, not the river, that decides
 how the concentration spreads.
 
@@ -750,11 +751,11 @@ in the file given by `fn_wq`.
 /
 ```
 
-The cell size is decided by the following two points.
+The grid spacing is decided by the following two points.
 
 - **When the mixing across the river matters**: in a river that follows neither an axis of the grid nor 45°, a numerical
-  diffusion across the flow of about 0.01 to 0.02 times velocity × cell size remains. It equals the mixing of a gently
-  curving river when the cell size is about $`100\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
+  diffusion across the flow of about 0.01 to 0.02 times velocity × grid spacing remains. It equals the mixing of a gently
+  curving river when the grid spacing is about $`100\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
   [Water-quality models](wq_models.md#73-how-to-use-it) §7.3). In the example river ($`n`$ = 0.029) this is about 6 m.
   The river would then be only 5 cells wide, however, and the difference between the velocities at the banks and in the
   middle would become too small. Also divide the width into 10 cells or more (our own guide). In the example river this
@@ -763,8 +764,8 @@ The cell size is decided by the following two points.
   10 cells (our own guide, chosen from the table of section 8). A substance that enters the example river for 10
   minutes is 600 m long, so use cells finer than 60 m.
 
-When both matter, use the finer of the two. Then, with the dispersion turned on, compare with a run of half the cell
-size to check the result. Without the dispersion, the height of the peak does not come closer to the measurement when
+When both matter, use the finer of the two. Then, with the dispersion turned on, compare with a run of half the grid
+spacing to check the result. Without the dispersion, the height of the peak does not come closer to the measurement when
 the grid is refined ([Water-quality models](wq_models.md#73-how-to-use-it) §7.3).
 
 ### Seeing it in examples
@@ -788,7 +789,7 @@ forms a plume along the right bank and is not mixed over the full width even 2 k
 ![Tracer experiment in a canal. Concentration over time and peaks for each grid, without and with the dispersion](../../../examples/canal_tracer/en/figs/disp.svg)
 
 *Measurements (circles) and computations of the tracer experiment in the canal. The upper row shows the concentration
-over time, and the lower row the peaks for each cell size as ratios to the measured ones. The computation does not
+over time, and the lower row the peaks for each grid spacing as ratios to the measured ones. The computation does not
 match the measurements exactly even with the dispersion; at 5.5 km the ratio is 1.26. The reasons are given in the
 README of the example.*
 
@@ -912,7 +913,7 @@ The first and the third appear side by side in the same discussion. The formula 
 | constant mixing | horizontal mixing (`wq_diff`) |
 | dispersion along the flow | river dispersion (`wq_disp_l`) |
 | mixing across the river | mixing across the flow, transverse mixing (`wq_disp_t`); the part of the river dispersion that acts across the flow |
-| concentration peak, height of the peak | peak, peak concentration |
+| height of the peak | peak concentration |
 
 `f_diffusion_term` is the setting of the diffusion of momentum. It acts on the spreading of a substance only through
 the velocity distribution.
