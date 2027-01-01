@@ -1251,8 +1251,9 @@ phi0) in `fn_wave` (&list_wave) and every landform update does the following.
    dry cells and at the sea mask; a cell whose up-wave neighbour is outside the domain is
    exposed), so
    no waves act in the lee of the delta, in bays or inside channels (no
-   diffraction; after a change of direction the field re-converges within tens
-   to a hundred updates).
+   diffraction; after a change of direction the exposure takes about as many
+   updates as the surf zone is wide in cells to reach the shore again; see
+   "When the direction of the waves changes" below).
 4. The deep-water CERC formula Q_s = K2 H0^{12/5} T^{1/5} cos^{6/5}(alpha)
    sin(alpha) (alpha = angle between the wave direction and the onshore normal;
    Ashton & Murray 2006[^am06], K2 = 0.34) is divided by the surf-zone width to give a
@@ -1314,12 +1315,25 @@ the side of the domain is a wall the mud piles up in front of it. Waves
 stirring the mud and keeping it from settling are represented by the wave-field
 transport `f_wfsed`.
 
-**Restart**: the exposure is not saved. After a [restart](restart.md#agreement-with-an-uninterrupted-run)
-from a saved state it starts from 0 and spreads to the shore again by one cell per
-update. The transport is too small until then, so the bed of the continued run differs
-from that of an uninterrupted run. With the longshore-transport settings of
-[test/bedmix](../../../test/bedmix/en/README.md) (`param_ls1.txt`) the bed at the end of
-the run differed by up to 3 cm.
+**Restart**: the exposure follows from its values at the previous update, so it is part of the
+saved state (`geomorph_wave.dat`). A [restarted](restart.md#agreement-with-an-uninterrupted-run)
+run agrees with an uninterrupted one. When a run starts from a saved state without this file
+(saved by a run without the longshore transport, or by an earlier version), a message appears on
+the screen and the exposure starts from 0, as in a new run. The transport is too small until the
+exposure has spread to the shore.
+
+**When the direction of the waves changes**: the exposure spreads by only one cell per update, so
+after a change of direction the shadow of the former direction remains near the shore for about as
+many updates as the surf zone is wide in cells. On a shore in the lee of islands, jetties or
+submerged bars, frequent changes of direction leave this delay in the bed. In a trial with an
+island in a surf zone about 17 cells wide, the bed was compared with that of a computation that
+spreads the exposure all the way to the shore at every update. It differed by up to 1 cm (2 % of
+the sum of the absolute bed changes; mainly from the start of the run, while the exposure spreads
+from 0) when the direction did not change, by up to 11 cm (6 %) when it changed every 200 updates,
+and by up to 22 cm (22 %) when it changed every 60 updates. The total transport differed by about
+1 % in all of them. On such a shore, let each direction last at least 10 times the width of the
+surf zone in cells × `dt_geomorph` (also × `morfac` with `wave_clock = 1`). The 200 updates of the
+trial are about 12 times.
 
 **Relation to the sea mask**: the cells of the sea mask (fn_sw) are neither a wave
 source nor part of the surf zone (exposure 0), and no longshore transport enters
@@ -1351,7 +1365,8 @@ final warning reports the solid volume carried through edges by longshore
 transport and the number of surf-zone cell-updates. Verification:
 [test/wave_shore](../../../test/wave_shore/en/README.md) (a shoreline perturbation decays under
 low-angle waves at 1.03 times the rate of the linear theory of Ashton & Murray and grows under
-high-angle waves (the growth rate is 0.80 times the theory); disabled, the run does not change).
+high-angle waves (the growth rate is 0.80 times the theory); disabled, the run does not change;
+a run saved and restarted on the way is byte-identical to the straight run).
 
 ## Stirring and transport by the coastal wave field (f_wfsed)
 

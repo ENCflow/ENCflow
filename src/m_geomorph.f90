@@ -360,7 +360,8 @@ module m_geomorph
     real, allocatable :: hs(:,:)     ! 平滑化した水深(帯±ハロ)
     real, allocatable :: qx(:,:)     ! 沿岸漂砂の単位幅流束ベクトル x 成分 (m2/s 固体)(帯±ハロ)
     real, allocatable :: qy(:,:)     ! 同 y 成分
-    real, allocatable :: ex(:,:)     ! 露出度(0/1。風上が沖の湿潤セルに続くか。帯±ハロ。Jacobi 更新)
+    real, allocatable :: ex(:,:)     ! 露出度(0/1。風上が沖の湿潤セルに続くか。f_wave_shadow = 1 では透過率。帯±ハロ。
+                                     !   前の更新の値から Jacobi 更新。私有 save は geomorph_wave.dat。§84.27)
     real, allocatable :: ex2(:,:)    ! 露出度の更新作業領域(帯)
     real :: vlong = 0.0              ! 沿岸漂砂でエッジを通った固体体積 (m3。累計。ランク局所)
     integer :: nact = 0              ! 流束を持った砕波帯セルの数(累計。ランク局所)
@@ -863,8 +864,9 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
-    module subroutine dispose_wave(gm)
+    module subroutine dispose_wave(gm, p)
       type(t_geomorph), intent(inout) :: gm
+      type(t_sysparam), intent(in) :: p
     end subroutine
     ! 遡上域の輸送(m_geomorph_swash。§90.21)
     module subroutine init_wfswash(gm, s, list)
@@ -2457,7 +2459,9 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (gm%f_dissol > 0) call dispose_dissol(gm, p, g, s)
   ! 岩盤下刻の累積下刻の私有 save と台帳報告(契約5。§89)
   if (gm%f_rockinc > 0) call dispose_rockinc(gm, p, g, s)
-  if (gm%f_wave_long > 0) call dispose_wave(gm)
+  ! 波の露出度の私有 save と台帳報告(契約5)。沿岸漂砂のない計算の保存では、同じ場所に残っている前の計算の
+  ! geomorph_wave.dat を消すので、いつも呼ぶ(§84.27)
+  call dispose_wave(gm, p)
   if (gm%f_wfswash > 0) call dispose_wfswash(gm)
   if (gm%flv%nclip > 0) then
     call par_warn("geomorph: fluvial dzmax clip fired on " &

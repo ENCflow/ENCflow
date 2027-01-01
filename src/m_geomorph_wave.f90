@@ -17,7 +17,13 @@
 !   風上(進行方向の逆)の 8 近傍から Jacobi 更新で 1 更新 1 セルずつ伝える
 !   (乾いたセルで途切れる)。デルタの陰・入り江・河道の内部に波が入らない。
 !   Jacobi(前回値から更新 + ハロ交換)なので掃引順に依らずランク数不変。
-!   回折は扱わない。
+!   回折は扱わない。1 更新に 1 セルしか進まないので、波の向きが変わった後は、砕波帯の
+!   幅(セル数)ほどの更新の間、前の向きの露出度が残る。
+!
+!   保存・復元: 露出度 ex は前の更新の値から決まる状態なので、私有ファイル
+!   geomorph_wave.dat に保存し、再開で続きの値にする(契約5。§84.27)。ほかの場(hs・hm・
+!   qx・qy)は更新のたびに与件と地形から作り直すので保存しない。露出度のない保存(波なしの
+!   助走、この機能より前の版)からは、知らせて、新しい計算と同じ 0 から始める。
 !
 !   規則(掃流砂 §84.2 と同じ): 供給側が乾いていれば運ばない(R1)、受け手の
 !   地盤が供給側の水面以上なら運ばない(R2 = 土砂は水面より上へ登らない。
@@ -34,7 +40,7 @@
 !
 !   MPI: 平滑化・流束ベクトル・露出度は自帯 js..je で計算してハロ交換(3+1 回)、
 !   エッジ流束は calc_repose と同じ 2 ループ(書き手一意、je+1 行の冗長計算)。
-!   collective なし。状態なし(与件と地形から毎回作る = save/restore 不要)。
+!   時間ループの中は、ハロ交換だけで collective はない。
 !   近傍参照の範囲: 平滑化は h を ±wave_smooth(≤ ハロ幅 2)読むので呼び出し側が
 !   h のハロを最新化する(ステップ頭の交換は ±1 行しか現ステップの値でない)。
 !   全域の端は別問題: g%x の余白は 1 行、sw・h は余白なし(jsh = max(1, ·))なので、
@@ -43,7 +49,9 @@
 !   無効時は配列未確保・呼び出しなし(ゼロコスト)。
 !======================================================================
 submodule(m_geomorph) m_geomorph_wave
-  use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
+  use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, is_root, par_allreduce_maxi
+  use m_restart, only : restart_write_cell, restart_read_cell
+  use m_sysdep_util, only : sysdep_mkdir
   use m_swflow_enc, only : chn, gv_edge   ! gv_edge: 家屋の空隙率の辺の通過率(§148.4)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
@@ -141,6 +149,8 @@ module subroutine init_wave(gm, p, g, list)
                   // " m, T = " // rtoa(gm%wav%tp) // " s, dir = " // rtoa(gm%wav%dir) &
                   // " deg, K2 = " // rtoa(gm%wav%k2) // ", gamma = " // rtoa(gm%wav%gamma) // ")")
   end if
+
+  if (p%f_state_restore > 0) call restore_wave(gm, p)     ! 露出度は保存した値から続ける(§84.27)
 end subroutine
 
 
@@ -493,10 +503,78 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-module subroutine dispose_wave(gm)
+! 露出度の私有 save と台帳の報告(契約5)。沿岸漂砂のない計算からも呼ばれる
+!----------------------------------------------------------------------
+module subroutine dispose_wave(gm, p)
   type(t_geomorph), intent(inout) :: gm
+  type(t_sysparam), intent(in) :: p
+  if (gm%f_wave_long <= 0) then
+    if (p%f_state_save > 0) call drop_saved_wave(p)
+    return
+  end if
+  if (p%f_state_save > 0) call save_wave(gm, p)
   call par_warn("geomorph: wave-driven longshore transport moved " // rtoa(gm%wav%vlong) &
                 // " m3 (solid) through edges over " // itoa(gm%wav%nact) // " surf-zone cell-updates")
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 内部状態の保存・復元(私有ファイル geomorph_wave.dat。露出度 ex の 1 面。契約5。§7・§84.27)
+!----------------------------------------------------------------------
+subroutine save_wave(gm, p)
+  type(t_geomorph), intent(in) :: gm
+  type(t_sysparam), intent(in) :: p
+  integer :: un
+  if (is_root) then
+    call sysdep_mkdir(p%dir_save)
+    open(newunit=un, file=trim(p%dir_save)//'/geomorph_wave.dat', form='unformatted', status='replace')
+  end if
+  call restart_write_cell(un, gm%wav%ex)
+  if (is_root) close(un)
+end subroutine
+
+
+subroutine restore_wave(gm, p)
+  type(t_geomorph), intent(inout) :: gm
+  type(t_sysparam), intent(in) :: p
+  character(:), allocatable :: fname
+  logical :: found
+  integer :: un, nfound
+
+  ! 版・格子・精度の検証は m_state(check_save_info)が済ませている。ほかの過程と違って、ファイルがなくても
+  ! 止めない: 波のない助走から波のある計算を始める使い方と、この機能より前の版の保存を、これまでどおり読む
+  fname = trim(p%dir_save)//'/geomorph_wave.dat'
+  nfound = 0
+  if (is_root) then
+    inquire(file=fname, exist=found)
+    if (found) nfound = 1
+  end if
+  call par_allreduce_maxi(nfound)        ! 判定を全ランク同一に(§5)
+  if (nfound == 0) then
+    call par_info("geomorph: the saved state has no wave exposure (" // fname // "); it starts from 0, as in a new run")
+    return
+  end if
+  if (is_root) open(newunit=un, file=fname, form='unformatted', status='old')
+  call restart_read_cell(un, gm%wav%ex)
+  if (is_root) close(un)
+end subroutine
+
+
+! 沿岸漂砂のない計算が状態を保存するとき、同じ場所に残っている前の計算の geomorph_wave.dat を消す。残すと、後で
+! fn_wave を足して再開したときに、別の計算の露出度(格子が違えば読めない)から、黙って始まってしまう
+subroutine drop_saved_wave(p)
+  type(t_sysparam), intent(in) :: p
+  character(:), allocatable :: fname
+  logical :: found
+  integer :: un
+  if (.not. is_root) return
+  fname = trim(p%dir_save)//'/geomorph_wave.dat'
+  inquire(file=fname, exist=found)
+  if (.not. found) return
+  open(newunit=un, file=fname, form='unformatted', status='old')
+  close(un, status='delete')
+  call par_info("geomorph: deleted " // fname // " of an earlier run (this run saves a state without the " &
+                // "longshore transport by waves)")
 end subroutine
 
 end submodule
