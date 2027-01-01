@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/tidebasin の判定(小さな海盆の潮汐。developer.md §283。Python の標準ライブラリだけ)。
+"""test/tidebasin の判定(小さな海盆の潮汐。developer.md §284。Python の標準ライブラリだけ)。
 
   python3 Check_tidebasin.py [構成…]     result_<構成>/ を判定する(省くと 4 構成の全部)
 

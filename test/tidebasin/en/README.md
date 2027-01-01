@@ -139,4 +139,4 @@ python3 Fig.py    # figures (needs matplotlib and numpy); python3 Fig.py en for 
 - [test/stageside](../../stageside/en/README.md): a channel whose column with a given level touches lateral Neumann sides, and a beach
   with a moving tide
 - [test/openside](../../openside/en/README.md): uniform flow for a short time at a coast with sea cells
-- [developer.md §283](../../../docs/developer/283.md) (Japanese): the correction checked by this test, and the reasons
+- [developer.md §284](../../../docs/developer/284.md) (Japanese): the correction checked by this test, and the reasons

@@ -278,7 +278,7 @@ module m_swflow_enc
     logical, allocatable :: nm_void(:,:)      ! 辺に接するそのセルの位置((j,W/E)・(i,N/S)。接するときだけ
                                             !   確保。bc_open_face が、その外への面を閉じる)
     logical :: have_stage = .false.           ! 水位規定セルがあるか(bc_init が設定。適応的ルンゲクッタの途中の段で、
-                                            !   そのセルの仮の水深を動かさないために使う。§283)
+                                            !   そのセルの仮の水深を動かさないために使う。§284)
     logical, allocatable :: is_stage(:,:)     ! 水位規定セルの印(確保範囲と、周期境界の写しの行。あるときだけ確保)
     logical :: river_exit = .false.           ! 幅のある川が、西・東の自由流出の辺から出るか(全ランク同値。bc_init が
                                             !   設定)。真なら、エッジの流速の隣の行を毎ステップ交換する(§257)
@@ -5094,7 +5094,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
 
     ! 海のセル(水位は潮位)と水位規定セル(水位は規定値)は、水が出入りしても水位が変わらないので、仮の水深も
     ! 時刻 n の値のままにする。動かすと、ルンゲクッタで解き直す面だけに、実際にはない水位差の力が掛かり、
-    ! 隣の列の流れが行ごとに偏ったまま戻らない(§283)
+    ! 隣の列の流れが行ごとに偏ったまま戻らない(§284)
     if (g%sw(i,j) > 0) hc = hc0
     if (g%sw(in,jn) > 0) hn = hn0
     if (bcs%have_stage) then

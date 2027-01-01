@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "fae8ae584d78ace2486184ffbf1153c5082be1d2eb63ccff1b2c289a38dc1a0d",
-      "target_sha256": "f14bcb72d167e6890fccabbd47067f0068877283b95c889bc5b9918739dc7232",
-      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
+      "source_sha256": "5b72e0146dde44b91d9ddeef24c617452706b09b35ce96c18eb192d720b9b38f",
+      "target_sha256": "b560b1d409113af78cf7edc86abd08b62edc804b996cf00d9e764fc04271fd0c",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -8051,9 +8051,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "43cd7c0542c9977d388510716b3f895ddedfbf4a25dbb3f5f32e53b243339132",
-      "target_sha256": "a971bbab3ce8b3603dc3262079b93b0ee4fc4edf4763fd8362db44187d97ce2d",
-      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
+      "source_sha256": "294989fa6d6dcd4f3f8840cbb0f930a0ff5bbf7781a51bb3f27284ade1ffbd13",
+      "target_sha256": "9df58afd31f0844c95104e5e96c015ecadda399c7390530e23f94a353373e7a3",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -12335,9 +12335,9 @@
     {
       "source": "test/tidebasin/README.md",
       "target": "test/tidebasin/en/README.md",
-      "source_sha256": "211fc0f7200c84753f56ea103daebedb077352787913ab30523297f6dda64af4",
-      "target_sha256": "09f7c51d5a311d34a5bc21acbeae987ffb0a051c5aeff94fefc5c61b9a19f6cf",
-      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
+      "source_sha256": "4f871478b75a1fc187c0d4d6685d57109ef67c9698c5b022ea04a34a619a723e",
+      "target_sha256": "4c13469dd6bbee444543c1a32ad6db2ce80f8784e59d68bf5f4d8cf041e1b850",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },

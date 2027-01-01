@@ -121,4 +121,4 @@ python3 Fig.py    # 図(matplotlib・numpy が必要)。python3 Fig.py en で英
 - [ENC 格子と時間積分の解説](../../docs/users_guide/encgrid.md#6-時間積分と適応的ルンゲクッタ): 適応的ルンゲクッタ
 - [test/stageside](../stageside/README.md): 水位を与えた列が側方 Neumann の辺に接する水路と、潮位の上下する浜
 - [test/openside](../openside/README.md): 海のセルのある岸の、短い時間の一様な流れ
-- [developer.md §283](../../docs/developer/283.md): この検定で確かめる直しと、その理由
+- [developer.md §284](../../docs/developer/284.md): この検定で確かめる直しと、その理由
