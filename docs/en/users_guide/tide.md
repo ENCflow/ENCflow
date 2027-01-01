@@ -215,23 +215,6 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   [sharp-interface two-layer salt model](salt.md) (sea cells supply the
   prescribed saltwater head) and the sea outfalls of the
   [conduit layer](gwflow.md) (discharge outside the system).
-- **In the column next to sea cells, the velocity along the shore can
-  become uneven from row to row**: in a trial on a small basin (2 m deep,
-  5 m grid) whose tide level moved up and down by 1 m, the velocity along
-  the shore was biased by 0.05-0.08 m/s, with the same sign over blocks of
-  several rows (the correct value is almost 0). At a corner with a lateral
-  Neumann (type 3) edge, a strong flow can grow during the flood
-  (up to 1.5 m/s in the tide case of the example
-  [delta](../../../examples/delta/en/README.md)). This is a defect: the
-  adaptive Runge-Kutta step, which recomputes the edges whose flux changes
-  abruptly, lets the level of the sea cells move with the flux in its
-  intermediate stages
-  ([ENC grid](encgrid.md#61-explicit-euler-and-the-adaptive-runge-kutta-scheme)
-  §6.1; [handoff 00el](../../handoff/00el.md)). With `f_adaptive_runge = 0`
-  in `&list_enc` the bias falls to 0.01 m/s or less, but when the flow
-  changes abruptly (a bore, for example), compare the result with a run
-  with a smaller time step. Do not read the velocities just inside the sea
-  cells, and keep the area of interest away from them.
 - It cannot be combined with the forced drop at the river mouth
   f_rivermouth_drop ([Shallow-water flow](swflow.md)); permanently
   supercritical flow that ignores backwater at high tide contradicts
@@ -294,6 +277,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   flooding; it also checks that the same tide given by titype = 2, 3 and 4 agrees, and that a map whose values vary in
   space, times the factor, is placed on the sea cells in the right orientation). Worked examples of the format:
   [examples/List_samples/list_tide.txt](../../../examples/List_samples/en/list_tide.txt).
+- No flow along the coast grows when the sea level rises and falls next to a uniform basin: [test/tidebasin](../../../test/tidebasin/en/README.md).
 - The tide travelling up a river (amplification, lag, and the shorter-period parts that grow in shallow water) compared with field stations: [examples/delaware_tide](../../../examples/delaware_tide/en/README.md).
 - Coupling tide with a conduit outfall and pumping station: [test/coastal_drain](../../../test/coastal_drain/en/README.md).
 - The tide passed into the groundwater of an aquifer (requires the sea boundary of the fresh/salt two-layer model): [test/gwtide](../../../test/gwtide/en/README.md) (comparison with the solution of Jacob and Ferris), [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (the tidal method and the tidal response across the cutoff wall of a subsurface dam).
@@ -306,8 +290,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
 results run earlier, the main changes to the tide and the sea are listed (newest first). The change that stops using
-sea cells as the donor of the advection term is in the table of §9 of the [advection term](advection.md). The
-development record (developer.md) is in Japanese.
+sea cells as the donor of the advection term is in the table of §9 of the [advection term](advection.md), and the
+change that keeps the level of the sea cells fixed in the intermediate stages of the adaptive Runge-Kutta scheme is in
+the table of §12 of the [ENC grid](encgrid.md#12-changes-that-altered-results-for-comparing-with-earlier-versions).
+The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|

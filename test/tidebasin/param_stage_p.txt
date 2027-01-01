@@ -1,0 +1,47 @@
+!======================================================================
+! tidebasin: 水位規定セルに面した小さな海盆の潮汐。南北の辺は周期境界(developer.md §282)
+!   長さ 150 m・幅 40 m・平均の水深 2 m の海盆。西は壁、東の端の 1 列が水位規定セル(&list_bound_stage)で、その水位が、
+!   30 分の周期で 0 m と −1 m の間を 2 回上下する(検定が短く済むように、実際の潮より速い)。底には、岸に沿って振幅 2 cm の
+!   むらがある。岸に沿う流れが育たないことと、出入りする流量が理論に合うことを確かめる(Check_tidebasin.py)。
+!   移流項の規則などの設定は、すべて既定のまま
+!======================================================================
+&list_sysparam
+  dt = 0.4
+  t0 = 0
+  tt = 3600                 ! 潮の 2 周期
+  dt_disp = 450
+  dt_file = 90              ! 1 周期に 20 回
+  dt_recrd = 450
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  dir_result = 'result_stage_p'
+  f_output_mode = 2         ! バイナリ(検定が読む)
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+&list_initial
+  f_htype = 2
+  e0 = 0.0                  ! 水位 0 m の静かな水
+/
+&list_geoinfo
+  nx = 31                   ! 海盆 30 列(150 m)と、東の水位規定セル 1 列
+  ny = 14                   ! 8 行(40 m)と、北と南の端の、反対側の 3 行の写し
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'tb_z_stage_p.txt'
+  f_rntype = 0
+  rn0 = 0.025
+/
+&list_bound_edge
+  f_bc_w = 0                ! 西は壁
+  f_bc_e = 0                ! 東も壁(水位規定セルの背)
+  f_bc_n = 4                ! 北と南を組にして、周期にする
+  f_bc_s = 4
+/
+&list_bound_stage
+  fn_stage_cell(1) = 'tb_cell_stage_p.txt'
+  fn_stage_val(1) = 'tb_level.txt'     ! 時刻(分)と水位(m)。make_tidebasin.py が書く
+/

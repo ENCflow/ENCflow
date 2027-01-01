@@ -239,9 +239,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "6e604f10b4ec82bcaa79b5bb5d249cfb025b782f6d2c6baa9ed58a06202bb55b",
-      "target_sha256": "6d3aa4c70d353bb3270d24f80a42600dcdeec05712b0b86f6a4e325f5ad9ab0d",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, every page compared with the union of both changes)",
+      "source_sha256": "b304de991dc955fe27364653fd70f59e72334cf088719b0f8d41962d8d5ee8ca",
+      "target_sha256": "543fc96af4f75ab6001cc1d2324ee997fa76ab7df0825e138934078a203613a9",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "a3ed2b8210868a73b55e536251bfe2ba37d26ae83c82c09ecff040eff3ad3f2a",
-      "target_sha256": "d056ab7879c3bc6c8dae77259b72ccde12bea5055eb14976af848c9abdfe197f",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, every page compared with the union of both changes)",
+      "source_sha256": "c19125dc690b49db025fd6e8881ebd4dca5414c1eaf7a8e36898736c102a9e66",
+      "target_sha256": "afa456d3eb906bb49aa345ef463b6cdb326599678eeb682a1903787dcd50d44d",
+      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -761,9 +761,9 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "ddae50177873c2aeacebe9737ec601343cd13f112001135b69e1146c671cc816",
-      "target_sha256": "23d039cb7e707c7559dd0d1c5f0c044376ed3f0d8c04d720abbe2759c998a8b4",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, every page compared with the union of both changes)",
+      "source_sha256": "0e2f1bbc1df11316613867a9c027175a84355c26acd23b3b4c10127fb55ff342",
+      "target_sha256": "2a4e6267e09ab6f6b59b791b67a61d5cac57aac597419304a1b80cccda7ccf38",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -869,9 +869,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "bef3637e22a4736562617fd4726e7dee1dbbcdac78cbf93298b8ce8b5f24eebc",
-      "target_sha256": "305693a418277223072923a82337ebfccb11d7a8bc590ec785ce98c1722ba23a",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed versions, every page compared with the union of both changes)",
+      "source_sha256": "6c1c12c673483d3bbc4a856c584827c99304d578d18ce8b02ceca039d9eb1d6a",
+      "target_sha256": "48c4fbd58508f37069c65a97663530d7003308f5d754abe82b1307c6ffc2a539",
+      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -3038,9 +3038,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "1b190d0886cbb2acf6b80b5d267869855b227ea4407457076ef3996c5d759cf9",
-      "target_sha256": "31e9a8de628513b4852d541150818e484493e5c366b8935391c285187e3848d1",
-      "reviewer": "Claude (Claude Code session; compared all changed table rows, numbers and sentences)",
+      "source_sha256": "01bfb0acfc1a828cacca688e4229c8a38a98b869e42ee7109401dafdd04d19db",
+      "target_sha256": "7eb06b3859e82bbdb5639a8b56129d9f74347e318c91a3a0c4bcf60e43b20abb",
+      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -8033,9 +8033,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "d9481a58fd840b048c3b40361cca45819759db4abd48c581fc06afde3016573a",
-      "target_sha256": "b778201a82082d9df2d0a4217627f309ed0cdbad765dac5d5f14dcae37e4b846",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
+      "source_sha256": "3eec40a55d7fdc278920a548f8c7bbe62fbc717dae8dd40cebb9a394c9959545",
+      "target_sha256": "9b484b537f00e177529892d0e81b03ee6e394d7f2f16564f85499b07bc9d5b65",
+      "reviewer": "Claude (Claude Code session; compared the changed rows and numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
     },
@@ -12313,6 +12313,33 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both viewed by the main session: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "test/tidebasin/README.md",
+      "target": "test/tidebasin/en/README.md",
+      "source_sha256": "2431c014b40c06ef13550aecea25de75f294424b61f8867f493f7f63fa6ad43a",
+      "target_sha256": "dc7f5689db7b6dd554b2ae64d178628ac334c6c886848baaa8f1178fe1cc54c7",
+      "reviewer": "Claude (Claude Code session; compared all sentences, tables and numbers)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "test/tidebasin/figs/result.svg",
+      "target": "test/tidebasin/en/figs/result.svg",
+      "source_sha256": "e5239cbd10cf1a78d07316f0d31fe37af09da9144865d6a3d58a4e1de23c5de2",
+      "target_sha256": "9793ea0ef7673d768b09714cf9e134cd749142fb96f2ad7d1be185eb9a6d74c7",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
+    },
+    {
+      "source": "test/tidebasin/figs/setup.svg",
+      "target": "test/tidebasin/en/figs/setup.svg",
+      "source_sha256": "67dea1ae3eea20b3c60c45ee2d19fe6897f5209ff6f6d161db1cb17fca6f2371",
+      "target_sha256": "150d28f669b882b03e92b17d3079eb834d4c7a21301349514f2abb8be3baf50c",
+      "reviewer": "Claude (Claude Code session; same script and results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "test/timecenter/README.md",

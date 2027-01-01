@@ -1,0 +1,2 @@
+# make_tidebasin.py が Run.sh・Run_MPI.sh の頭で書く入力(生成物)
+tb_*.txt

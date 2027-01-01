@@ -54,6 +54,23 @@ module subroutine bc_init(p, g, b)
     bcs%bc_eta_cell = b%edge%eta_cell
   end if
 
+  ! 水位規定セルの印(適応的ルンゲクッタの途中の段で、水位を動かさないセル。§282)。k /= 0 は周期境界の
+  ! 写しの行(§272)
+  bcs%have_stage = (b%nstage > 0)
+  if (bcs%have_stage) then
+    allocate(bcs%is_stage(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = .false.)
+    do ifl = 1, b%nstage
+      do m = 1, b%stage(ifl)%ncell
+        i = b%stage(ifl)%cell(1,m)
+        if (i < dcp%ish .or. i > dcp%ieh) cycle
+        do k = -1, 1
+          j = par_image_row(b%stage(ifl)%cell(2,m), k)
+          if (j >= dcp%jsh .and. j <= dcp%jeh) bcs%is_stage(i,j) = .true.
+        end do
+      end do
+    end do
+  end if
+
   ! 外縁面の型をセル別に構築する(辺の型を初期値とし、流入区間の
   ! 法線面を e_bc_inflow で上書き。bc_open_face が参照する)
   allocate(bcs%bt_cell(1:max(g%nx, g%ny), 1:4))

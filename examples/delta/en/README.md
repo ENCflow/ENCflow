@@ -995,12 +995,13 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
 - **Corners between the tidal strip and the north and south sides**: in tide, a strong flow that does not exist in
   reality grows at these corners during the flood of the second cycle (up to 1.5 m/s; up to 190 m³/s of water
   crosses the two sides together). It comes from a defect of the computation that makes the velocity along the shore
-  uneven from row to row in the column next to the sea cells that give the tide level ("Constraints and notes" of
-  the [tide chapter](../../../docs/en/users_guide/tide.md#constraints-and-notes)). The corners are about 1 km from
-  the mouth, and no sediment reaches them. When the second cycle was computed again with a test program without this
-  defect, the edges of the sand lobes moved by a few cells and the bed elevation changed by more than 0.1 m in places
-  (1.0 m at most), but the volume of the deposit, the extent of the sand body, the area of the flats, the tidal
-  exchange and the velocity in the low-tide channels differed by 3 % or less.
+  uneven from row to row in the column next to the sea cells that give the tide level. The tidal runs of stages 6 and
+  7 were computed with the version before this defect was corrected ("Changes that altered results" of the
+  [ENC grid](../../../docs/en/users_guide/encgrid.md#12-changes-that-altered-results-for-comparing-with-earlier-versions)).
+  The corners are about 1 km from the mouth, and no sediment reaches them. When the second cycle was computed again
+  with a test program without this defect, the edges of the sand lobes moved by a few cells and the bed elevation
+  changed by more than 0.1 m in places (1.0 m at most), but the volume of the deposit, the extent of the sand body,
+  the area of the flats, the tidal exchange and the velocity in the low-tide channels differed by 3 % or less.
 
 ![Differences between realizations](figs/ensemble.webp)
 

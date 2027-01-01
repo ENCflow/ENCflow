@@ -1,6 +1,6 @@
 # ENCflow CI: ビルド+回帰テスト(既定のビルド OPT = strict の結果を、コミット済みの reference と完全一致で照合。
 #   許容なし・全列。逐次も MPI np=2 も同じ逐次の reference と比べる。developer.md §9・§169)
-#   毎 push で、reference を持つ 16 ケースと、実行時間の短い検定型の 33 ケースを回す(逐次 49 ケース、うち 48 ケースは
+#   毎 push で、reference を持つ 16 ケースと、実行時間の短い検定型の 34 ケースを回す(逐次 50 ケース、うち 49 ケースは
 #   MPI np=2 でも)。chichibu は実行時間の都合で対象外(ローカルで test/chichibu/Run.sh を実行すること)。test/paddy も
 #   実行時間の都合で、夜間の nightly.yml だけで回す(developer.md §127.16)。実行時間の長い検定型の 5 ケース
 #   (tjunction・stairbank・vchannel・bldgdrag・driftwood。ランナーで 1 本 2〜6 分)は、夜間の nightly.yml の
@@ -11,7 +11,7 @@
 #   developer.md §10.1)。波浪場・淡塩2層・水質の計算が通る src を変える作業では、手元で当てはまるケースも回すこと。
 #   ケースを足すときの決まり: ここに足すのは、既定の設定の計算を見張り、MPI np=2 のジョブで 1 本 30 秒以内に終わる
 #   ケースだけ。ほかは nightly.yml に足す(時間の見積りかたと理由は developer.md §10.1)。
-#   prmap・wfswash・gwlateral・gwtani・stg・vshaped・bankcap・brink・bankspill・chutepool・cascade・stageside・openside・bankhalo・
+#   prmap・wfswash・gwlateral・gwtani・stg・vshaped・bankcap・brink・bankspill・chutepool・cascade・stageside・openside・tidebasin・bankhalo・
 #   wallpond・wallflow・sliver・crossing・wqwash・scalarflux・saltledger・saltwedge・gwtide・gwbank・gwmound・lake・recordxy・filldep・petmelt・meteo・inputcheck・stopfile は reference を持たない検定型(Check_*.py・再開と並列のバイト比較。Run.sh の終了コードで判定)。
 #   stg は STG 格子の動作確認で、MPI の 2 ランクでは初期化で止まることを確かめる。
 #   vshaped は V 字流域の降雨流出の運動学的波の理論解との比較。bankcap は、エッジ水深の頭打ち f_dry_head_cap = 2・3 と、
@@ -74,6 +74,10 @@
 #   辺に届く池から出る量が口の向きによらないこと、海のある岸の流れがどの行でも同じこと、1 行・1 列だけの格子への
 #   区間流入の収支、1 セルだけの格子が理由を書いて止まることを判定する(19 構成。developer.md §257)。逐次と MPI の
 #   両方で回す(1 スレッドで数秒。MPI のジョブは、出力と保存した状態を 1 ランク・逐次とバイト比較する。帯の境が海のセルを横切る)
+#   tidebasin は、海のセルか水位規定セルに面した一様な海盆の水位を上げ下げし、岸に沿う流れが育たないことと、出入りする流量が
+#   水量のつり合いに合うことを判定する検定(適応的ルンゲクッタの途中の段が、これらのセルの水位を動かさないこと。4 構成。
+#   developer.md §282)。逐次と MPI の両方で回す(1 スレッドで約 20 秒。MPI のジョブは 2 構成を 1 ランクでも回して、出力をバイト
+#   比較する。帯の境が、岸に沿う底のむらを横切る)
 #   scalarflux は、スカラーを運ぶ流量の組み替え f_scalar_flux と、浮遊砂の横の混合 susp_disp_t の検定。一様な流れの雲の広がりと、
 #   与えた横の混合を理論と比べ、流れに沿う溝の河床が変わらないこと、込み入った流れの中の一様な濃度が保たれること、川の物質が
 #   水面より高い岸へ上がらないこと、入れ子の子が親と一致すること、再開・誤った設定で止まることも判定する(39 構成。
@@ -165,7 +169,7 @@ jobs:
       - name: Regression tests
         run: |
           set -e
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside river_flowline bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck stopfile; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside tidebasin river_flowline bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck stopfile; do
             echo "===== test/$c ====="
             (cd "test/$c" && ./Run.sh)
           done
@@ -190,7 +194,7 @@ jobs:
         run: |
           set -e
           export OMP_NUM_THREADS=1
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck stopfile; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside tidebasin bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck stopfile; do
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done

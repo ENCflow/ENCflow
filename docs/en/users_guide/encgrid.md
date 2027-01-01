@@ -549,14 +549,14 @@ rate. Reducing dt is the reliable way to gain accuracy, and a Runge column
 of tens of percent means that dt is too large. Specify 1.1 or more; below
 that the band is so narrow that almost every edge is recomputed.
 
-**Sea cells and prescribed-level cells.** The stages also move the provisional
-depth of cells whose level is given from outside (sea cells and
-prescribed-level cells) with their in- and outflow. These depths should not
-move, so only the recomputed edges feel a force from a level difference that
-does not exist, and the velocity in the column next to these cells can become
-uneven (a defect; for the symptoms and how to avoid them see the
-[tide chapter](tide.md#constraints-and-notes), for the proposed correction
-[handoff 00el](../../handoff/00el.md)).
+**Sea cells and prescribed-level cells.** The provisional depth of cells whose
+level is given from outside (sea cells and prescribed-level cells) keeps its
+value at time level $`n`$ in all stages, because water flowing in or out does not
+change the level of these cells. If the stages moved it, only the recomputed
+edges would feel a force from a level difference that does not exist, and the
+flow in the column next to these cells would become uneven from row to row.
+[test/tidebasin](../../../test/tidebasin/en/README.md) checks that this does not
+happen.
 
 ### 6.2 First-order accuracy in time (waves on a current)
 
@@ -845,6 +845,7 @@ non-hydrostatic correction are in the tables of their own pages.
 | [test/nhwave](../../../test/nhwave/en/README.md) | standing waves in a closed tank | numerical dispersion of the hydrostatic ENC below 1% |
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the change of the amplitude proportional to the time step matches the linear analysis, and disappears with the time centering (`f_time_center = 1`) (§6.2, §6.3) |
 | [test/timecenter](../../../test/timecenter/en/README.md) | a dam break with the time centering on, and a small hump on a uniform current | the run with wetting and drying agrees with its reference, with a restarted run and with MPI runs; the crest height does not depend on the time step; a Courant number above 0.5 gives the warning (§6.3, §6.4) |
+| [test/tidebasin](../../../test/tidebasin/en/README.md) | rise and fall of the level in a basin next to sea cells or prescribed-level cells | the recomputation stages do not move the level of these cells, and no flow along the coast grows (§6.1) |
 | [test/bldgdrag](../../../test/bldgdrag/en/README.md) | uniform flow in a channel with buildings | depth and velocity of the uniform flow including the building drag match the theoretical values (§5.2) |
 
 ## 12. Changes that altered results (for comparing with earlier versions)
@@ -855,6 +856,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2027-01-01 | the intermediate stages of the adaptive Runge-Kutta scheme no longer move the level of sea cells and prescribed-level cells (§6.1) | Runs with sea cells (`fn_sw`) or prescribed-level cells (`&list_bound_stage`). Before, the velocity along the shore could become uneven from row to row in the column next to these cells (0.05-0.10 m/s in a small basin whose level moved up and down by 1 m). Where no such unevenness arises the change is small (within a relative 1e-5 in the mean depth of the test cases) | §282 |
 | 2026-11-29 | the default of `kk` of the building drag from 0.5 to 1 (no correction) (§5.2) | the default building drag of runs with `fn_gv` and `fn_bb` doubles in both ENC and STG. Earlier STG results are reproduced with `kk = 0.5` | §148.1 |
 | 2026-11-28 | the edge flux is multiplied by the passage ratio $`\phi_k`$ (the harmonic mean of the porosities on the two sides) (§3; 1 before) | ENC runs with `fn_gv`. A porous cell passed the same amount of water at the same velocity as ground without buildings | §148 |
 | 2026-11-12 | the depth is removed from the coefficient of the building drag term (correction of a dimensional error) (§5.2) | ENC runs with `fn_gv` and `fn_bb`. Before, the drag was multiplied by the depth in metres, so it was weaker below 1 m depth and stronger above (in uniform flow with slope 0.002, porosity 0.7 and building size 10 m, the depth for q = 3 m²/s was 5.01 m; now 2.48 m). In deep, fast flows the velocity and the fluid force came out small (in a trial run of tsunami_town with a building size of 10 m added, the mean of the maximum hV² of building cells was 2.14 m³/s²; now 3.80 m³/s²) | §107 |

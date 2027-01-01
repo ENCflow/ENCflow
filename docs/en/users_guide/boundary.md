@@ -549,6 +549,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   water does not depend on the direction of the lateral Neumann edges, that a uniform flow that crosses the edges obliquely
   decays by bed friction alone, and that the flow and the concentration on a beach with a rising and falling sea level are
   uniform alongshore.
+- [test/tidebasin](../../../test/tidebasin/en/README.md): check that no flow along the coast grows when the level of a uniform
+  basin next to prescribed-level cells or sea cells rises and falls, and that the discharge in and out agrees with the water
+  balance (north and south edges with lateral Neumann or periodic boundaries).
 - [test/wfcurrent](../../../test/wfcurrent/en/README.md): check that a wave-driven longshore current passes through
   lateral Neumann edges and that the results do not change with the orientation of the boundaries and the grid or with the way
   the shore is represented.
@@ -645,9 +648,6 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   example [monai_valley](../../../examples/monai_valley/en/README.md), moving the offshore boundary farther away changes the
   highest run-up by 7 %). The Flather condition, which gives an external level and velocity while letting returning waves
   pass, exists only for the child grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
-- **In the column next to prescribed-level cells, the velocity along that column can become uneven from row to row**: this is the
-  same defect as for sea cells ([tide chapter](tide.md#constraints-and-notes)). In a trial where the level of the last column of a
-  small basin moved up and down by 1 m, the velocity was biased by up to 0.10 m/s (0.001 m/s with `f_adaptive_runge = 0`).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
   the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Modes 1
