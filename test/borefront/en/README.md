@@ -318,7 +318,7 @@ versions.
 - [ENC grid](../../../docs/en/users_guide/encgrid.md) §6.5 (the spike at the front of a bore and the viscosity that acts only there;
   how to use it and its limits)
 - [Shallow water flow](../../../docs/en/users_guide/swflow.md) (table of the settings) and [restart](../../../docs/en/users_guide/restart.md)
-- developer.md §282 (how the causes of the spike were separated, comparison of the possible remedies, implementation; Japanese)
+- developer.md §283 (how the causes of the spike were separated, comparison of the possible remedies, implementation; Japanese)
 - [examples/estuary_compound](../../../examples/estuary_compound/en/README.md) — the example that uses this setting (a tsunami going up
   a river in flood)
 - [test/dambreak](../../dambreak/en/README.md) — comparison with the Stoker bore under the default settings

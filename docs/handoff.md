@@ -153,7 +153,7 @@
 - [00em](handoff/00em.md) 降雨流出の入門ページの参考文献のうち、本文を読んでいないもの(2026-12-31。developer.md §278.9)
 - [00el](handoff/00el.md) 適応的ルンゲクッタの途中の段が、海のセルと水位規定セルの水位を動かす(不具合。2026-12-31。例題 delta で発見。利用者の判断待ち)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)
-- [00ep](handoff/00ep.md) 段波の計算の残り: 既定の 4 段の再計算(`f_adaptive_runge = 1`)が段波を速くする件と、先頭の粘性 `f_bore_visc` の既定を見直すときの材料(2027-01-01。developer.md §282)
+- [00eq](handoff/00eq.md) 段波の計算の残り: 既定の 4 段の再計算(`f_adaptive_runge = 1`)が段波を速くする件と、先頭の粘性 `f_bore_visc` の既定を見直すときの材料(2027-01-01。developer.md §283)
 - [00eh](handoff/00eh.md) 漂流物の行き先の確率(fn_drifters)の残り: 第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §267、docs/drifters_plan.md)
 - [00en](handoff/00en.md) 再開が通しの計算と一致しない場合(双方向のネスティング)と、波の露出度の伝わる遅れ(2027-01-01。developer.md §69.14・§84.27)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/borefront の検定(段波の先頭だけに働く人工粘性 f_bore_visc = 1。developer.md §282)。
+"""test/borefront の検定(段波の先頭だけに働く人工粘性 f_bore_visc = 1。developer.md §283)。
 
   (1) tank   : 浅い水のある閉じた水槽の部分ダム破壊(param.txt)。水量の保存(Log の S の変化が TOL_VOL 以下)、
                クーラン数の最大が CN_MAX 未満、乾いた床へ上がったセルが N_WET 以上、粘性なしの計算と最大水深が

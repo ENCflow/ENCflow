@@ -212,7 +212,7 @@ just before the tsunami is as follows.
 - **The highest level is higher upstream.** In `ts_all` it is 3.70 m at the mouth and 4.04 m at 5 km upstream, because the
   surface of the river in flood already rises upstream.
 - **Another numerical method gives the same levels.** The highest levels in the river in `ts_flood` agree within 0.05 m with a trial
-  computation by a method that carries a bore as a sharp step (a finite-volume method; developer.md §282).
+  computation by a method that carries a bore as a sharp step (a finite-volume method; developer.md §283).
 
 ## Checks with changed settings
 
@@ -314,4 +314,4 @@ How the viscosity at the front works and how to use it is explained in
 - Tests [test/wfcurrent](../../../test/wfcurrent/en/README.md) (setup and longshore current),
   [test/wfdoppler](../../../test/wfdoppler/en/README.md) (waves against a current) and
   [test/borefront](../../../test/borefront/en/README.md) (bores carried by a uniform flow and the viscosity at their front)
-- developer.md §282 (causes of the spike at the front of bores, and the trial computation by another numerical method; Japanese)
+- developer.md §283 (causes of the spike at the front of bores, and the trial computation by another numerical method; Japanese)

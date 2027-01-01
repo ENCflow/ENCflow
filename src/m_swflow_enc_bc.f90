@@ -1338,7 +1338,7 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
       tae0 = tae0 + (td_mod%td(1,i,j) + td_mod%td(1,im,jm)) / 2 * geo%n8x(k) &
                   + (td_mod%td(2,i,j) + td_mod%td(2,im,jm)) / 2 * geo%n8y(k)
     end if
-    ! 段波の先頭だけに働く人工粘性(f_bore_visc = 1。§282)。内部の面と同じ式で、相手は鏡像セル。ないと、岸に沿う向きの
+    ! 段波の先頭だけに働く人工粘性(f_bore_visc = 1。§283)。内部の面と同じ式で、相手は鏡像セル。ないと、岸に沿う向きの
     ! 一様な流れで、辺の面だけ力が欠けて一様でなくなる
     if (opt%f_bore_visc > 0) tae0 = tae0 + bore_edge(p, s, sx, i, j, k, im, jm)
     if (allocated(s%wvgx)) then

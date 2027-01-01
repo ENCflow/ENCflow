@@ -1,5 +1,5 @@
 #!/bin/bash
-# borefront: MPI 実行 + 回帰テスト + 検定(段波の先頭だけに働く人工粘性 f_bore_visc = 1。developer.md §282)
+# borefront: MPI 実行 + 回帰テスト + 検定(段波の先頭だけに働く人工粘性 f_bore_visc = 1。developer.md §283)
 #   ./Run_MPI.sh [ランク数] [-u]
 # 逐次 reference との比較は、Run.sh と同じファイルを ULP=0 で行う(CLAUDE.md 検証規律)。検定は Run.sh と同じものを
 # 同じランク数で回し(不正な設定の停止は逐次だけ)、構成 tank と、北へ進む段波 ty_m16(段波が帯の境を横切る)、強い段波

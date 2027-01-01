@@ -1,5 +1,5 @@
 #!/bin/bash
-# borefront: 逐次実行 + 回帰テスト + 検定(段波の先頭だけに働く人工粘性 f_bore_visc = 1。developer.md §282)
+# borefront: 逐次実行 + 回帰テスト + 検定(段波の先頭だけに働く人工粘性 f_bore_visc = 1。developer.md §283)
 #   ./Run.sh [-u]
 # 回帰(構成 tank の Log.txt とプローブ 6 点の CSV を reference と比較)に加えて、reference 非依存の検定を行う:
 #   Check_borefront.py tank    : 水量の保存と、構成が段波・乾いた床への前縁の両方を通っていること

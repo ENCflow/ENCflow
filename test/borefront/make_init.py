@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/borefront の入力と設定ファイルの生成(Run.sh・Run_MPI.sh が呼ぶ)。
 
-段波の先頭だけに働く人工粘性 f_bore_visc = 1(developer.md §282)の回帰と検定。4 つの構成を作る。
+段波の先頭だけに働く人工粘性 f_bore_visc = 1(developer.md §283)の回帰と検定。4 つの構成を作る。
 
   tank  : 浅い水のある閉じた水槽の部分ダム破壊(2 次元)。堤体の開口から出た段波が、四方へ広がり、乾いた丘と
           東の斜面にぶつかり、壁ではね返る。設定は param.txt で、Log.txt とプローブを reference と比べる。ここでは

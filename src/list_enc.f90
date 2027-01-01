@@ -232,8 +232,8 @@ module list_enc
                                               !   ν = p_bore_visc·Δx·Δy·(∂h/∂t)/h を置く。段波の先頭に立つ計算上の尖りを
                                               !   低くする。定常の流れでは 0。f_advection_scheme = 2・3 と f_govequation = 0
                                               !   が必要。f_adaptive_runge = 0 と組で使う。効く場所の選びかたは ENCflow
-                                              !   独自。developer.md §282)
-    real :: p_bore_visc = 2.0                 ! その係数 c(大きいほど尖りが低く、先頭が広がり、短い波も弱まる。§282)
+                                              !   独自。developer.md §283)
+    real :: p_bore_visc = 2.0                 ! その係数 c(大きいほど尖りが低く、先頭が広がり、短い波も弱まる。§283)
     ! --- 非静水圧(1 層 NH)補正(研究用。docs/nonhydrostatic_plan.md、developer.md §69) ---
     integer :: f_nonhydrostatic = 0           ! 0: 静水圧(既定), 1: 1 層 NH 補正(β = h²/4)
     real :: nh_hmin = 0.1                     ! この水深未満のセルは静水圧に退化 (m)
@@ -321,7 +321,7 @@ subroutine list_enc_read(p, list)
   real :: p_adprunge_thresh             ! threshold of adaptive Runge-Kutta (1.1~)
   real :: p_diffusion_nu                ! 拡散項の動粘性係数 (m2/s)
   real :: p_diffusion_alpha             ! ゼロ方程式モデルの係数 α
-  integer :: f_bore_visc                ! 段波の先頭だけに働く人工粘性 (0:なし, 1:あり。§282)
+  integer :: f_bore_visc                ! 段波の先頭だけに働く人工粘性 (0:なし, 1:あり。§283)
   real :: p_bore_visc                   ! その係数 c
   integer :: f_nonhydrostatic           ! 非静水圧補正 (0:静水圧, 1:1 層 NH)
   real :: nh_hmin                       ! NH を適用する最小水深 (m)

@@ -4073,8 +4073,8 @@
     {
       "source": "examples/estuary_compound/README.md",
       "target": "examples/estuary_compound/en/README.md",
-      "source_sha256": "a8cc23bcc173e62e63f11ad63495e944d94d48a012eeb0b4483508cc3f882401",
-      "target_sha256": "1c5d211be1202758d9556e22c46621561ff91dc2edb7ad65ef327293dc9e75e3",
+      "source_sha256": "84f629aeab6d07c6dcdb8a53e9e90b191faec11e229550b0e4cacd8f179aead7",
+      "target_sha256": "0776df483d08e2b1c2b314622e317340aefc7773c0a11052214a914189e64000",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
@@ -8042,8 +8042,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1e69e625037ec3197b88744c6a6916149115b3509a44b22fb3b0ac459af964ee",
-      "target_sha256": "ed0bc1cb38edabe4474700c9ab9a4fae0b361bcbd14c6863dfb425b5e6318222",
+      "source_sha256": "78a63eb2b322ec9786dc9564cf216a127c57d085239b697ce77ac0e20c9d6798",
+      "target_sha256": "390fedf1a7a5b5ceacdccf4fc3b94991571e3e7f322502e580040c0432cde9c3",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"
@@ -8618,8 +8618,8 @@
     {
       "source": "test/borefront/README.md",
       "target": "test/borefront/en/README.md",
-      "source_sha256": "43f3c371b332f4c22704542fa74fc44dbb06b71c47bd0ea704b66d974e90f072",
-      "target_sha256": "58b34c6a3b56e0e3cc67c7508f40bbb60ac12163e3c81fda20e32e7fd843ee39",
+      "source_sha256": "5248fb8dc0a5c0b6d70803ef3f6cae64935e40f6932bfbc3537c844a63114296",
+      "target_sha256": "66d8780dd6d5195213142c07d0dc72071498fe9e37ffac213f31cffb72f75cd8",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2027-01-01"

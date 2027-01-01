@@ -288,7 +288,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 
 - [ENC 格子の解説](../../docs/users_guide/encgrid.md) §6.5(段波の先頭の尖りと、先頭だけに働く粘性。使いかたと限界)
 - [浅水流計算](../../docs/users_guide/swflow.md)(設定の表)・[再開](../../docs/users_guide/restart.md)
-- developer.md §282(尖りの原因の切り分け、直しかたの案の比較、実装)
+- developer.md §283(尖りの原因の切り分け、直しかたの案の比較、実装)
 - [examples/estuary_compound](../../examples/estuary_compound/README.md) — この設定を使う例題(洪水の川を上る津波)
 - [test/dambreak](../dambreak/README.md) — 既定の設定での、Stoker の段波の解との比較
 - [test/obliquebore](../obliquebore/README.md) — 格子に斜めに進む段波

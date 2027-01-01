@@ -185,7 +185,7 @@ python3 plot_results.py  # figs/ の図と数表(引数 en で英語版を en/fi
 - **最高の水位は、上流のほうが高くなります。** `ts_all` では、河口の 3.70 m に対して、5 km 上流は 4.04 m です。洪水の水面が、
   もともと上流へ向かって高いからです。
 - **別の数値解法とも合います。** `ts_flood` の川の中の最大の水位は、段波を段のまま運ぶ解法(有限体積法)で試算した値と、0.05 m
-  以内で合います(developer.md §282)。
+  以内で合います(developer.md §283)。
 
 ## 設定を変えて確かめる
 
@@ -269,4 +269,4 @@ python3 plot_results.py  # figs/ の図と数表(引数 en で英語版を en/fi
 - 例題 [tsunami_meander](../tsunami_meander/README.md)(川を上る段波の水路実験との比較)
 - 検定 [test/wfcurrent](../../test/wfcurrent/README.md)(セットアップと沿岸流)、[test/wfdoppler](../../test/wfdoppler/README.md)(流れに向かう波)、
   [test/borefront](../../test/borefront/README.md)(流れに乗った段波と、先頭に働く粘性)
-- developer.md §282(段波の先頭の尖りの原因と、別の数値解法による試算)
+- developer.md §283(段波の先頭の尖りの原因と、別の数値解法による試算)
