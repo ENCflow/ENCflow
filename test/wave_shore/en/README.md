@@ -6,18 +6,20 @@
 
 This case checks the mechanism that drives longshore transport from the shoreline orientation in the surf zone with the
 offshore waves as given forcing (`fn_wave`), using a sinusoidal shoreline perturbation on a beach of uniform slope. With
-9 configurations it checks that the perturbation decays under low-angle waves (α = 20°) at the rate of the linear theory
+10 configurations it checks that the perturbation decays under low-angle waves (α = 20°) at the rate of the linear theory
 of Ashton & Murray (2006) and grows under high-angle waves (α = 60°), that the shoreline smoothing length `wave_lsm`
 suppresses grid-width bars, that the partial shadowing of a submerged breakwater (`f_wave_shadow`) makes the lee beach
-rest, that the computation does not change when the process is disabled, and that swapping the direction of the drift
-between right and left only swaps right and left in the result. The mechanism is described in the chapter
+rest, that the computation does not change when the process is disabled, that swapping the direction of the drift
+between right and left only swaps right and left in the result, and that a run saved and restarted on the way agrees with
+the straight run. The mechanism is described in the chapter
 [wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave).
 
 Over 5 morphological hours, the amplitude of the low-angle perturbation falls 6.00 → 3.10 → 1.51 m, and the measured
 decay rate is 1.03 times the theory. The high-angle amplitude grows 6.00 → 10.24 → 13.67 m, but the growth rate is
 0.80 times the theory, and over the second 2.5 h alone it slows to 0.56 times (derived). The bed change in the centre of
 the breakwater's lee is 0.23 times that without shadowing. With the terrain and the waves mirrored east to west, the bed
-elevation agrees with the mirror image to the last output digit (1e-4 m).
+elevation agrees with the mirror image to the last output digit (1e-4 m). When a run is saved while the direction of the
+waves is changing and then restarted, the state saved at the end is byte-identical to that of the straight run.
 
 **Contents**
 
@@ -42,19 +44,20 @@ breakwater, the dotted boxes are the 3 areas of criterion 5, and the arrow at th
 longshore transport (west). (c) Cross-shore section at x = 400 m. The fill is the bar bathymetry, the dashed line the
 beach without the breakwater (the same as the low section at x = 400 m), and the yellow band the surf zone (the 43 m
 wide strip where the depth is at most the breaking depth $`h_b`$). The small beach of right and left is drawn in
-Figure 4 (a) and (b), under the results.
+Figure 4 (a) and (b), under the results, and that of turn in Figure 5.
 
 | Item | Value |
 |---|---|
-| Domain | 800 m × 240 m (320 × 96 cells, Δx = 2.5 m). right and left: 200 m × 100 m (80 × 40 cells, same Δx). Walls on all four edges (closed) |
+| Domain | 800 m × 240 m (320 × 96 cells, Δx = 2.5 m). right, left and turn: 200 m × 100 m (80 × 40 cells, same Δx). Walls on all four edges (closed) |
 | Bathymetry | $`z = -0.02\,(y - 20 - \eta_0)`$, $`\eta_0 = 6 \sin(2\pi x/200)`$ m. y is the distance from the north edge; the bed deepens southward (about 4.4 m at the south edge). right has one wavelength of the same perturbation (x = 0–200 m), and left is that terrain mirrored east to west. Soil depth 10 m |
+| Obstacles (turn) | In the surf zone of the right beach, a submerged bar (x = 60–100 m, y = 40–47.5 m, crest depth 0.2 m) and a dry island (x = 130–155 m, y = 42.5–50 m, ground level 0.5 m). Soil depth 0 on both (non-erodible) |
 | Breakwater (bar, bar0) | Off the straight shoreline ($`\eta_0 = 0`$), x = 350–450 m, y = 45–55 m (25–35 m from the shoreline). Crest depth 0.2 m, soil depth 0 (non-erodible) |
 | Initial state | Still water at level 0 (`f_htype = 2`). The 2560 cells (8 rows' worth) north of the shoreline are dry (derived) |
-| Hydraulics | Manning n = 0.025, dt = 0.15 s, 3600 s of flow (900 s for right and left). The flow is the weak one caused by the bed change (the maximum speed on screen is 0.12 m/s or less) |
+| Hydraulics | Manning n = 0.025, dt = 0.15 s, 3600 s of flow (900 s for right and left, 120 s for turn). The flow is the weak one caused by the bed change (the maximum speed on screen is 0.12 m/s or less) |
 | Bed load | `f_fluvial = 1` (`f_qbform = 1`, d = 0.5 mm, τ*c = 0.05, λ = 0.4, s = 1.65, `fluv_dzmax` = 0.05 m). A prerequisite for the longshore transport to ride on the bed-load edge fluxes (required by `fn_wave`) |
-| Morphological time | `dt_geomorph` = 1 s, `morfac` = 5. 3600 s of flow = 5 morphological hours (1.25 h for right and left) |
+| Morphological time | `dt_geomorph` = 1 s, `morfac` = 5. 3600 s of flow = 5 morphological hours (1.25 h for right and left, 10 min for turn). The bed is updated every 1.05 s (7 steps) |
 | Waves | Offshore H₀ = 0.5 m, T = 5 s, K₂ = 0.34, γ = 0.78 (defaults). Direction in the configuration table. `wave_lsm` = 5 m (= 2Δx), `wave_bslp` = 5 |
-| Output | Z, H and Sd at 0, 1800 and 3600 s (morphological 0, 2.5 and 5 h); at 0 and 900 s for right and left. Z has 4 decimals |
+| Output | Z, H and Sd at 0, 1800 and 3600 s (morphological 0, 2.5 and 5 h); at 0 and 900 s for right and left. turn writes only Z, at 0 and 120 s. Z has 4 decimals |
 
 | Configuration | Wave direction | Difference | Role | Criteria |
 |---|---|---|---|---|
@@ -67,6 +70,7 @@ Figure 4 (a) and (b), under the results.
 | nowave | — | No `fn_wave` | Reference for off | 4 |
 | right | 110° (α = 20°) | Small beach (200 m × 100 m) | The drift goes to the right as seen facing the sea (west) | 6 |
 | left | 70° (α = −20°) | The beach of right mirrored east to west | The drift goes to the left (east); the result should be the mirror image of right | 6 |
+| turn | 150° → 30° (changes at 60 s of flow) | The right beach + submerged bar + island, `f_wave_shadow` = 1 | Save and restart while the direction of the waves is changing | 7–9 |
 
 ## Theory
 
@@ -186,6 +190,13 @@ z_0(x, y) \rightarrow z_0(X - x,\ y),
 z(x, y, t_m) \rightarrow z(X - x,\ y,\ t_m)
 ```
 
+**Restart and the exposure.** At each update the exposure E copies the previous value of the upwave neighbour, so the bed
+and the waves of the moment do not determine it. When the direction of the waves changes, the shadow of the new direction
+spreads to the shore from the offshore side and from the obstacles by one cell per update, and until it arrives, the
+shadow of the former direction remains near the shore. For the continuation of a saved run to agree with the straight run,
+this intermediate state of E has to be carried over as well, together with the bed, the depths and the velocities. ENCflow
+saves E in `geomorph_wave.dat` and reads it back on restart.
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`H_0`$, $`T`$ | Offshore significant wave height (0.5) and period (5) | m, s |
@@ -298,8 +309,27 @@ check also makes sure that the bed moves.
 \max_{x,y} \left\lvert Z_1^{\mathrm{right}} - Z_0^{\mathrm{right}} \right\rvert > 0.1\ \mathrm{m}
 ```
 
-`Run.sh` fails if any of criteria 1–3, 5 and 6 (`Check_wave_shore.py`) or criterion 4 fails. There is no comparison
-with a reference.
+**7. A run saved and restarted on the way is byte-identical to the straight run** (turn). The run is saved and ended after
+the fifth update of the bed with the new direction (66 s of flow), and its continuation is computed to 120 s. The three files
+saved at the end (`state.dat`, `swflow_enc.dat` and `geomorph_wave.dat`) are compared with those of the straight run by
+`cmp`.
+
+**8. A saved state without the exposure also starts, with a message** (turn). `geomorph_wave.dat` is removed from the state
+saved at 66 s, and the run is restarted from it. It passes if the run reaches its end, the message is on the screen, and the
+bed elevation $`Z_E`$ at 120 s differs from $`Z`$ of the straight run by more than the following threshold. The threshold
+makes sure that criterion 7 can tell an error in carrying E over.
+
+```math
+\max_{x,y} \left\lvert Z_E - Z \right\rvert > 5\ \mathrm{mm}
+```
+
+**9. A run without the longshore transport leaves no exposure of an earlier run** (the turn beach without `fn_wave`). When
+the run saves its state in a place that holds `geomorph_wave.dat` of an earlier run, it passes if that file disappears and
+the message is on the screen. If the file remained, a run restarted later with waves would start from the exposure of a
+different run.
+
+`Run.sh` fails if any of criteria 1–3, 5 and 6 (`Check_wave_shore.py`), criterion 4 or criteria 7–9 (`restart_check.sh`)
+fails. There is no comparison with a reference.
 
 ## Results
 
@@ -327,6 +357,14 @@ right and (b) left. The black line is the initial shoreline, the dashed line the
 (depth $`h_b`$), and the arrows are the wave direction (blue) and the direction of the drift (green). (c) $`\Delta Z`$
 along the row y = 41.25 m, with left mirrored back and laid over right. The large values at both ends are wall effects.
 
+![Results: exposure at the time of saving and at the end, bed error of a restart without the exposure](figs/result_restart.webp)
+
+**Figure 5** Check of a run saved and restarted on the way (turn). The black line is the initial shoreline, and the boxes are the
+submerged bar and the island. (a) Exposure E at 66 s, when the state is saved. The arrows are the directions of the waves
+(grey until 60 s, orange from 60 s). The shadows follow the new direction near the obstacles and still the former one near the
+shore. (b) Exposure of the straight run at 120 s. (c) Bed at 120 s: the run restarted from the saved state without E, minus
+the straight run (colours saturate beyond ±15 mm). When E is read back, the difference is 0 in every cell.
+
 | Item | Quantity | Computed | Theory or bound | Verdict |
 |---|---|---|---|---|
 | 1 low | Amplitude a (0, 2.5, 5 h) | 6.00, 3.10, 1.51 m | Theory 6.00, 3.07, 1.57 m (derived) | Decreasing |
@@ -342,6 +380,9 @@ along the row y = 41.25 m, with left mirrored back and laid over right. The larg
 | 5 downdrift | $`V_d`$ | bar −267, bar0 −109 m³ | Negative, ratio above 1.5 | Ratio 2.5, pass |
 | 6 right, left | Largest difference from the mirror image | 0 (equal to the last output digit) | Below 1e-3 m | Pass |
 | 6 right | Largest bed change | 0.456 m | Above 0.1 m | Pass |
+| 7 turn | The 3 files saved at 120 s | Byte-identical to the straight run | `cmp` | Pass |
+| 8 turn | Largest bed difference of the restart without E | 19.1 mm (the message appears) | Above 5 mm | Pass |
+| 9 turn | `geomorph_wave.dat` of an earlier run | Disappears (the message appears) | Does not remain | Pass |
 
 - The low-angle perturbation shrinks without moving (the phase of the L = 200 m component shifts by 0.3° or less). The
   rate over the first 2.5 h is 0.98 times the theory and over the second 1.08 times (derived).
@@ -361,8 +402,8 @@ along the row y = 41.25 m, with left mirrored back and laid over right. The larg
 - In high0 (cell-radius kernel), the power below 10 m reaches 27 %, and bumps close to the grid width line the contour
   (Figure 2 (d)). The amplitude of the L = 200 m component is 6.00 → 8.53 → 8.71 m, hardly growing in the second half
   (derived).
-- The volume sum is 0.03 m³ or less in absolute value for all 9 configurations, including those not judged (high0, bar,
-  bar0, right, left) (derived).
+- The volume sum is 0.03 m³ or less in absolute value for all 10 configurations, including those not judged (high0, bar,
+  bar0, right, left, turn) (derived).
 - At the breakwater, the change in the centre of the lee with shadowing falls to 0.23 times that without, sand collects
   on the updrift edge of the lee (near the east end of the breakwater), and the downdrift side (west) erodes
   more widely than without shadowing (Figure 3).
@@ -377,6 +418,13 @@ along the row y = 41.25 m, with left mirrored back and laid over right. The larg
   the local slope term is made proportional to the signed $`Q_s`$ instead of its magnitude $`\lvert Q_s\rvert`$, it makes
   bumps grow when the drift goes to the left. In a computation with that formula (not in Run.sh), the largest bed change
   of left is 0.87 m and the largest difference from the mirror image 0.42 m, so criterion 6 fails.
+- At 66 s, when the state is saved, the exposure is changing over to the new direction (Figure 5 (a)). In a restart without
+  this E, the transport near the shore is missing for about 17 updates (the width of the surf zone in cells). The bed at
+  120 s then differs by up to 19.1 mm (at the east wall), or up to 9.0 mm without the outer 20 m on both sides. The sum of
+  the absolute differences is 16 % of that of the bed change after the restart (derived).
+  - A program that does not read the exposure back fails criteria 7 and 8, one that does not carry over the values at the
+    seam between MPI bands fails criterion 7 with 2 ranks, and one that does not delete the file of an earlier run fails
+    criterion 9 (computations not in Run.sh).
 - The log warning "moved … m3 (solid) through edges" is the sum of the absolute solid volumes passed through edges
   (before the supply limiter). The 7.69e4 m³ of low counts the uniform alongshore stream once per column, so it is much
   larger than the net change of the bed. The "supply limiter … fired" of bar and bar0 is the flux stopped on the
@@ -410,6 +458,10 @@ along the row y = 41.25 m, with left mirrored back and laid over right. The larg
 - For a drift to the left, only the symmetry is checked, on the small low-angle beach (right, left) at morphological
   1.25 h. In the configurations compared with the theoretical rates and in the breakwater configurations, the drift
   always goes to the right as seen facing the sea (west with this terrain).
+- The restart is checked with one 120 s computation on the small beach, in which the direction of the waves changes once. It
+  only confirms the agreement with the straight run. The effect of the shadow of the former direction that remains after the
+  change is not judged (an estimate of its size is in the
+  [chapter on landform change](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave)).
 - Shadowing works only when the lee of the bar lies within the surf zone (a trough deeper than the surf zone becomes a
   wave source again; developer.md §84.15). The beach slope, wave height, period and `morfac` are one set.
 - The river-mouth rule is in [test/wave_river](../../wave_river/en/README.md), the application to a delta in
@@ -421,29 +473,33 @@ along the row y = 41.25 m, with left mirrored back and laid over right. The larg
 
 ```
 make
-./Run.sh            # serial: generate inputs -> low, high, high0, bar, bar0, off, nowave, right, left -> checks (about 140 min of CPU on 1 thread; 9 runs)
-./Run_MPI.sh 2      # MPI (N ranks, default 2): compares the state.dat of the 9 configurations with the serial results kept by Run.sh using cmp
-python3 Fig.py      # draws Figures 1-4 into figs/ (English versions into en/figs/ with python3 Fig.py en)
+./Run.sh            # serial: generate inputs -> low, high, high0, bar, bar0, off, nowave, right, left -> checks -> restart of turn (about 140 min of CPU on 1 thread)
+./Run_MPI.sh 2      # MPI (N ranks, default 2): compares the saved states of the 10 configurations with the serial results kept by Run.sh using cmp
+./restart_check.sh ./encflow    # only the check of the restart (criteria 7-9; about 15 s on 1 thread)
+python3 Fig.py      # draws Figures 1-5 into figs/ (English versions into en/figs/ with python3 Fig.py en)
 ```
 
-Pass or fail is decided by `Check_wave_shore.py` (criteria 1–3, 5 and 6) and the `cmp` in `Run.sh` (criterion 4).
+Pass or fail is decided by `Check_wave_shore.py` (criteria 1–3, 5 and 6), the `cmp` in `Run.sh` (criterion 4) and
+`restart_check.sh` (criteria 7–9).
 
 | File | Contents |
 |---|---|
-| `make_init.py` | Generates the bed (zinit.txt, zinit_bar.txt, zinit_right.txt, zinit_left.txt) and the soil depth (sdinit.txt, sdinit_bar.txt). Its constants are shared with `Check_wave_shore.py` and `Fig.py` |
-| `param_low.txt`, `param_high.txt`, `param_high0.txt`, `param_bar.txt`, `param_bar0.txt`, `param_off.txt`, `param_nowave.txt`, `param_right.txt`, `param_left.txt` | Parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | Input generation, the 9 runs, the checks (`Run_MPI.sh` also compares with the serial results) |
+| `make_init.py` | Generates the bed (zinit.txt, zinit_bar.txt, zinit_right.txt, zinit_left.txt, zinit_turn.txt) and the soil depth (sdinit.txt, sdinit_bar.txt, sdinit_turn.txt). Its constants are shared with `Check_wave_shore.py` and `Fig.py` |
+| `param_low.txt`, `param_high.txt`, `param_high0.txt`, `param_bar.txt`, `param_bar0.txt`, `param_off.txt`, `param_nowave.txt`, `param_right.txt`, `param_left.txt`, `param_turn.txt` | Parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | Input generation, the 9 runs, the checks and the check of the restart (`Run_MPI.sh` also compares with the serial results) |
 | `Check_wave_shore.py` | Checks (criteria 1–3, 5 and 6) |
-| `Fig.py` | Figures 1–4 |
+| `restart_check.sh` | Runs turn in 5 ways (straight, the first part, its continuation, the continuation without E, without waves) and judges criteria 7–9. Called by `Run.sh` and `Run_MPI.sh` |
+| `Fig.py` | Figures 1–5 |
 | `result_<configuration>/` | Results. The checks use the 3 outputs of Z (2 for right and left) |
-| `save_<configuration>/`, `save_<configuration>_serial/` | Final state (state.dat). `_serial` is the serial result copied by Run.sh |
+| `save_<configuration>/`, `save_<configuration>_serial/` | Final state (state.dat, swflow_enc.dat and, with the longshore transport, geomorph_wave.dat). `_serial` is the serial result copied by Run.sh |
 
 ## Related documents
 
 - [Wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) — procedure, parameters, limitations
 - [Wave-driven longshore transport, explanation](../../../docs/en/users_guide/sediment.md#wave-driven-longshore-transport-fn_wave) — why to use `wave_lsm` and `f_wave_shadow`
 - [Coastal wave field](../../../docs/en/users_guide/wavefield.md#wave-field-or-wave-driven-longshore-transport-fn_wave) — choosing between this and the longshore transport that solves waves
-- developer.md §84.15 (design and verification of the longshore transport, the smoothing length and partial shadowing; the σ and β table) and §264 (the local slope term and the direction of the drift)
+- [Save and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) — where a restarted run agrees with an uninterrupted run
+- developer.md §84.15 (design and verification of the longshore transport, the smoothing length and partial shadowing; the σ and β table), §264 (the local slope term and the direction of the drift) and §84.27 (saving the exposure)
 - [test/wave_river](../../wave_river/en/README.md), [examples/delta](../../../examples/delta/en/README.md)
 
 ## References

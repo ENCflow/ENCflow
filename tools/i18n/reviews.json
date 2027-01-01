@@ -8015,11 +8015,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "67f7dc93b9620a179908737c01c9d67ddc497a086c5541479860c31eb9123a6f",
-      "target_sha256": "70d08fa1572c627940f6ba11b0c9324920099382802ac9e9bd5b72d01707f676",
+      "source_sha256": "7c01ec02100a96c02366f2f469854ffee30dcd7f89e3d015cc3f6fa2aab14aa4",
+      "target_sha256": "116229e7a05ec114208a74618bae1b4ac493351b6ba2ec1dc6dee47c02a9e266",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "test/avalanche/README.md",
@@ -12920,11 +12920,11 @@
     {
       "source": "test/wave_shore/README.md",
       "target": "test/wave_shore/en/README.md",
-      "source_sha256": "02f740f8030a0c774810c8ca57b47cf99b7e94d5cd87733a2c0e2a74132fa998",
-      "target_sha256": "83051480246e359ab683387ed1dc4afa7aba8bc252dc13a7497c4bcd89c8c077",
-      "reviewer": "Claude (Claude Code session; only the section numbers of the developer record changed; checked by script that nothing else differs and that both languages cite the same numbers)",
+      "source_sha256": "4d481bdc2a7fccd528bae7f879ff4c4eece1e6f71424129b486dc44e9147afaa",
+      "target_sha256": "d8a16abb58616c1a0521d5db2e291869b9715e4de6f304d46824629aaf0a227a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "test/wave_shore/figs/result.webp",
@@ -12952,6 +12952,15 @@
       "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results and looked at side by side: same panels, curves, colours and values, only the labels differ)",
       "method": "assistant",
       "reviewed_on": "2026-12-28"
+    },
+    {
+      "source": "test/wave_shore/figs/result_restart.webp",
+      "target": "test/wave_shore/en/figs/result_restart.webp",
+      "source_sha256": "8c97557b59d391446bb2618d0d69e110b5871b77375ef0a942cb8e976eb18c23",
+      "target_sha256": "710637aaa06a71260329662d366cc377e2dec329592e32e85dea5ea73095c6af",
+      "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results and looked at side by side: same panels, curves, colours and values, only the labels differ)",
+      "method": "assistant",
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "test/wave_shore/figs/setup.webp",
