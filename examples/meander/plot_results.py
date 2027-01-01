@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """examples/meander の結果の図と数表。
 
-  python3 plot_results.py      # figs/*.png(日本語ラベル)と数表
-  python3 plot_results.py en   # en/figs/*.png(英語ラベル)と数表
+  python3 plot_results.py      # figs/(日本語ラベルの図)と数表
+  python3 plot_results.py en   # en/figs/(英語ラベルの図)と数表
 
-  figs/planform.png  初期の河道と、主な 7 構成の 200 h 後の河床変化 z − z0
-  figs/fixation.png  流量変動+定着(result_fix)の定着度 a と終了時の水深
-  figs/sections.png  非粘着性(result)の湾曲頂部の 70 m 下流 x = 420・520 m の横断の時間発展
-  figs/metrics.png   x = 150〜650 m の河幅・中心の最大移動・湿潤帯の最大振幅の時間発展
-  figs/feed.png      給砂を入れた流量変動+定着の構成の 100 h・200 h の河床変化
+  figs/planform.webp  初期の河道と、主な 7 構成の 200 h 後の河床変化 z − z0
+  figs/fixation.webp  流量変動+定着(result_fix)の定着度 a と終了時の水深
+  figs/sections.svg   非粘着性(result)の湾曲頂部の 70 m 下流 x = 420・520 m の横断の時間発展
+  figs/metrics.svg    x = 150〜650 m の河幅・中心の最大移動・湿潤帯の最大振幅の時間発展
+  figs/feed.webp      給砂を入れた流量変動+定着の構成の 100 h・200 h の河床変化
 
 数表(標準出力。README の表はこれを写したもの):
   表 1  100 / 150 / 200 h の河幅・中心の最大移動・湿潤帯の最大振幅、最深の洗掘、定着セル
@@ -41,6 +41,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=95):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 DX, NX, NY = mi.DX, mi.NX, mi.NY
 MORFAC = 50.0
@@ -109,10 +139,10 @@ def at(rdir, hours):
 
 
 def metrics(h, z):
-    """x = 150〜650 m の列ごとに湿潤セル(h > 0.1 m)の幅と重心を求め、
-    河幅(列平均)、重心の初期からのずれの最大、中心軸 y = 120 m からの湿潤セルの距離の最大、
+    """x = 150〜650 m の列ごとに河道の湿潤セル(h > 0.1 m。初期の氾濫原の面に乗った水 = z − z0 > −0.1 m のセルは除く)の
+    幅と重心を求め、河幅(列平均)、重心の初期からのずれの最大、中心軸 y = 120 m からの湿潤セルの距離の最大、
     z − z0 の最小を返す"""
-    wet = h > 0.1
+    wet = (h > 0.1) & (inside | (z - z0 <= -0.1))
     w0 = h0 > 0.1
     width, shift, amp = [], [], 0.0
     for i in np.where(cols)[0]:
@@ -298,7 +328,7 @@ if PLAN:
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
     fig.suptitle(T("黒 = 初期の河岸、色の線 = 終了時の水際(水深 0.05 m)", "black = initial banks, coloured line = final water edge (depth 0.05 m)"),
                  fontsize=9.5, x=axes[0].get_position().x0, y=1 - 0.08 / fig.get_figheight(), ha="left", va="top")
-    fig.savefig(os.path.join(FIGDIR, "planform.png"), dpi=95); plt.close(fig)
+    save(fig, "planform.webp")
 
 # ------------------------------------------------------------------ 図 2: 定着度
 if "result_fix" in NAME:
@@ -319,7 +349,7 @@ if "result_fix" in NAME:
     for ax in axes:
         ax.set_ylabel("y (m)", fontsize=8.5); ax.tick_params(labelsize=7.5)
     axes[-1].set_xlabel("x (m)", fontsize=8.5)
-    fig.tight_layout(); fig.savefig(os.path.join(FIGDIR, "fixation.png"), dpi=95); plt.close(fig)
+    fig.tight_layout(); save(fig, "fixation.webp")
 
 # ------------------------------------------------------------------ 図 3: 横断
 if "result" in NAME:
@@ -341,7 +371,7 @@ if "result" in NAME:
                      % (xa, xa - 70, T("北側", "north") if xa == 420 else T("南側", "south")), fontsize=9.5, loc="left")
         ax.set_xlabel("y (m)", fontsize=8.5); ax.set_ylabel("z (m)", fontsize=8.5); ax.grid(alpha=0.3); ax.tick_params(labelsize=7.5)
     axes[0].legend(fontsize=7.5, ncol=2)
-    fig.tight_layout(); fig.savefig(os.path.join(FIGDIR, "sections.png"), dpi=95); plt.close(fig)
+    fig.tight_layout(); save(fig, "sections.svg")
 
 # ------------------------------------------------------------------ 図 4: 指標の時間発展
 if SER:
@@ -356,8 +386,8 @@ if SER:
                             T("湿潤帯の最大振幅 (m)", "maximum amplitude of the wet belt (m)"))):
         ax.set_title(t, fontsize=10, loc="left"); ax.set_xlabel(T("地形時間 (h)", "landform time (h)"), fontsize=8.5)
         ax.grid(alpha=0.3); ax.tick_params(labelsize=7.5)
-    axes[0].legend(fontsize=6.8, loc="upper left")
-    fig.tight_layout(); fig.savefig(os.path.join(FIGDIR, "metrics.png"), dpi=95); plt.close(fig)
+    axes[2].legend(fontsize=6.8, loc="upper left")            # 右の図の左上には線が来ない
+    fig.tight_layout(); save(fig, "metrics.svg")
 
 # ------------------------------------------------------------------ 図 5: 給砂を入れた構成
 if FEED:
@@ -380,9 +410,4 @@ if FEED:
     fig.suptitle(T("黒 = 初期の河岸、緑 = 水際、茶 = 初期の河道の中の定着砂州(a > 0.5)",
                    "black = initial banks, green = water edge, brown = fixed bars (a > 0.5) in the initial channel"),
                  fontsize=9.5, x=axes[0].get_position().x0, y=1 - 0.08 / fig.get_figheight(), ha="left", va="top")
-    fig.savefig(os.path.join(FIGDIR, "feed.png"), dpi=95); plt.close(fig)
-
-print()
-print("figures: " + " ".join("%s/%s.png" % (FIGDIR, f) for f, ok in
-                              (("planform", PLAN), ("fixation", "result_fix" in NAME), ("sections", "result" in NAME),
-                               ("metrics", SER), ("feed", FEED)) if ok))
+    save(fig, "feed.webp")

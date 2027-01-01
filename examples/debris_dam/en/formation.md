@@ -98,12 +98,12 @@ under [Cases](README.md#cases),
 
 ### The chain (base case)
 
-![sequence](figs/sequence.png)
+![sequence](figs/sequence.webp)
 
 Six times, from the basin to the failure slope (yellow = colluvium, red = moving sediment, brown = deposit,
 blue = water).
 
-![time series](figs/series.png)
+![time series](figs/series.svg)
 
 (a) Saturation and safety factor of the colluvium before the failure. (b) Where the sediment goes (bulk
 volume). (c) Water level just upstream of the dam and the elevation of the dam crest. (d) Discharge. The dashed
@@ -113,42 +113,42 @@ beyond 200 minutes (grey band) are the second half computed as a continuation ([
 1. **Rain infiltration and failure (0–11 min)**: Rain infiltrates and the saturation of the colluvium rises
    from 0.83 to 0.852 in 10 minutes. At 10.5 minutes the safety factor falls below 1 and 494 of the 500 cells
    with a soil layer fail within 30 seconds.
-2. **Debris flow (11–14 min)**: The failed mass (bulk volume 148,000 m³) flows out with the water it contains
+2. **Debris flow (11–14 min)**: The failed mass (bulk volume 149,000 m³) flows out with the water it contains
    and runs down the tributary valley at up to 22 m/s (when the front passes, the flow depth is 5–7 m in the
    middle of the valley and up to 15 m at the junction). The front reaches the junction about 30 seconds after
    the failure.
-3. **Blockage (until 16 min)**: The debris flow fills the valley of the main river and stops; the deposit is
-   more than 10 m thick at 12 minutes. By 16 minutes a dam 13.4 m high (crest elevation 65.46 m) has formed (at
-   28 minutes 75,000 m³ lies in the main river and 72,000 m³ in the tributary valley). The dam is a triangle
-   180 m long along the river (x = 825–1,005 m), and the mean slope of its faces (from the crest to where the
-   height above the original bed is one tenth of that of the crest) is 0.13 on both the upstream and the
-   downstream side. The crest is higher on the tributary side (3.5 m higher at the foot of the valley wall),
-   and the three cells on the opposite side (30 m wide) are nearly flat, within 0.4 m of each other. The
-   discharge just below the dam drops to 1 m³/s at 14 minutes, and the river at the village dwindles (half
-   the discharge at 20 minutes, 3 m³/s at 30 minutes, less than 1 m³/s at 40 minutes).
+3. **Blockage (until 16 min)**: The debris flow fills the valley of the main river and stops; the deposit in
+   the main river is up to 8 m thick at 12 minutes and 13 m at 14 minutes. By 16 minutes a dam 13.4 m high (crest
+   elevation 65.50 m) has formed (at 28 minutes 77,000 m³ lies in the main river and 70,000 m³ in the tributary
+   valley). The dam is a triangle 200 m long along the river (x = 820–1,020 m), and the mean slope of its faces
+   (from the crest to where the height above the original bed is one tenth of that of the crest) is 0.13 on the
+   upstream side and 0.12 on the downstream side. The crest is higher on the tributary side (3.4 m higher at the
+   foot of the valley wall), and the three cells on the opposite side (30 m wide) are nearly flat, within 0.5 m
+   of each other. The discharge just below the dam drops to 1 m³/s at 14 minutes, and the river at the village
+   dwindles (half the discharge at 20 minutes, 3 m³/s at 30 minutes, 1 m³/s at 40 minutes).
 4. **Ponding (16–200 min)**: The 40 m³/s of the main river ponds in the basin upstream, and by 200 minutes the
-   water level has risen to 0.15 m below the crest (the lake volume up to the crest is 486,000 m³). Meanwhile
-   the shape of the dam hardly changes (between 50 and 100 minutes, while rain water from the tributary runs
-   down the downstream face, the deposit at the toe extends about 20 m downstream), and the river downstream
+   water level has risen to 0.18 m below the crest (the lake volume up to the crest is 490,000 m³). Meanwhile
+   the shape of the dam hardly changes (rain water from the tributary runs down the downstream face, and by
+   100 minutes the deposit at the toe has extended only about 10 m downstream), and the river downstream
    stays dry (the water depth in the low-water channel of the village falls from 0.71 m to 0.01 m). The first
-   half saves its state here. The lake level passes the crest at about 206 minutes; the overtopping and the
+   half saves its state here. The lake level passes the crest at about 207 minutes; the overtopping and the
    breach are computed as a continuation in the second half ([breach.md](breach.md)).
 
 ### How the dam forms (pore-water treatment, options of the stability test, judged depth, grid spacing)
 
-![how the dam forms](figs/formation.png)
+![how the dam forms](figs/formation.webp)
 
 (a) Long profile of the main river at 28 minutes. (b) Deposit thickness.
 
 | Case | Dam height (m) | Dam length (along the river; m) | Face slopes: upstream / downstream | Deposit in the main river (10⁴ m³) | Deposit in the tributary (10⁴ m³) | Sediment still moving (10⁴ m³) | Colluvium left on the slope (10⁴ m³) |
 |---|---|---|---|---|---|---|---|
-| `base` | 13.4 | 180 | 0.13 / 0.13 | 7.5 | 7.2 | 0.1 | 0.1 |
-| `wet0` (no pore-water entrainment) | 9.2 | 230 | 0.071 / 0.083 | 7.7 | 6.5 | 0.2 | 0.6 |
-| `wet2` (no exchange of retained water) | 8.6 | 150 | 0.074 / 0.11 | 5.5 | 8.7 | 0.6 | 0.2 |
-| `slide0` (no options of the stability test) | does not consolidate into a dam (3.6) | — | — | 2.6 | 2.1 | 10.3 | 0.1 |
-| `noflow0` (judged under a dense mixture) | does not consolidate into a dam (4.1) | — | — | 2.4 | 1.0 | 11.6 | 0.0 |
-| `dmax15` (`slide_dmax` = 1.5 m) | 7.8 | 170 | 0.029 / 0.11 | 6.0 | 7.0 | 0.2 | 1.8 |
-| `g5` (5 m grid) | 9.1 | 130 | 0.12 / 0.14 | 4.9 | 5.2 | 4.6 | 0.2 |
+| `base` | 13.4 | 200 | 0.13 / 0.12 | 7.7 | 7.0 | 0.2 | 0.1 |
+| `wet0` (no pore-water entrainment) | 9.1 | 220 | 0.039 / 0.086 | 7.9 | 6.3 | 0.2 | 0.6 |
+| `wet2` (no exchange of retained water) | 8.3 | 150 | 0.053 / 0.12 | 5.5 | 8.7 | 0.6 | 0.1 |
+| `slide0` (no options of the stability test) | does not consolidate into a dam (1.3) | — | — | 1.4 | 0.7 | 12.9 | 0.0 |
+| `noflow0` (judged under a dense mixture) | does not consolidate into a dam (4.5) | — | — | 3.5 | 1.0 | 10.6 | 0.0 |
+| `dmax15` (`slide_dmax` = 1.5 m) | 7.7 | 190 | 0.049 / 0.11 | 6.3 | 6.9 | 0.2 | 1.6 |
+| `g5` (5 m grid) | 8.4 | 155 | 0.085 / 0.11 | 5.1 | 5.3 | 4.4 | 0.2 |
 
 Values at 28 minutes (17.5 minutes after the failure). The dam height is the largest height of the long
 profile of the main river (lowest point across the valley) above the original bed. The length and the face
@@ -159,28 +159,28 @@ part upstream of the crest is flat, so the upstream slope comes out small).
   the soil layer (drainable and retained), and takes up the same proportion of water from the flow when it
   deposits. In `wet2` and `wet0` the failed mass carries only the drainable water and is denser
   (concentration 0.78; 0.62 in the base case). In `wet2` more sediment stays in the tributary valley
-  (87,000 m³) and the dam is 4.8 m lower. In `wet0` the deposit takes no water from the flow, so it spreads
-  flatter and longer (230 m long, faces 0.071 and 0.083) and the dam is 4.2 m lower. The dam height sets the
+  (87,000 m³) and the dam is 5.1 m lower. In `wet0` the deposit takes no water from the flow, so it spreads
+  flatter and longer (220 m long, faces 0.039 and 0.086) and the dam is 4.3 m lower. The dam height sets the
   lake volume, so the pore-water treatment changes even the size of the later breach.
 - **Options of the stability test**: In `slide0`, without the four options, the deposited sediment is
-  fluidised again and again and does not become terrain; at 28 minutes 103,000 m³ is still moving sediment
+  fluidised again and again and does not become terrain; at 28 minutes 129,000 m³ is still moving sediment
   (the river is blocked, but the mass does not consolidate into a dam; the rise that has become terrain is
-  3.6 m). This is because without the options the slope-stability test uses the formula that assumes
+  1.3 m). This is because without the options the slope-stability test uses the formula that assumes
   slope-parallel seepage, which estimates the safety factor of a submerged slope at about half its value, and
   fluidises a thick deposit down to its base at once ("Options of the slope-stability test" in the
   [explanation of debris flows and slope failures](../../../docs/en/users_guide/massflow.md#options-of-the-slope-stability-test)).
   In `noflow0`, where only `f_slide_noflow`, the option that skips cells under a dense mixture, is set to 0, no
-  dam forms either (116,000 m³ is still moving at 28 minutes): the bed under the flow is judged and fluidised,
+  dam forms either (106,000 m³ is still moving at 28 minutes): the bed under the flow is judged and fluidised,
   and the dense sediment that cannot move returns to the bed, saturates and is fluidised again, over and over.
 - **Upper limit of the judged and mobilized depth**: With `slide_dmax` set to 1.5 m, half the thickness of the
   colluvium (`dmax15`; the initial saturation is raised to 0.9035 so that the failure occurs at the same time),
   the failure takes place in two stages, the lower layer failing after the upper layer has flowed away, and
-  the dam is only 7.8 m high. The 18,000 m³ left on the slope is a deposit that settled again at the foot of
-  the slope (median thickness 2.9 m, with cells thicker than the original layer; safety factor 1 or more).
+  the dam is only 7.7 m high. The 16,000 m³ left on the slope is a deposit that settled again at the foot of
+  the slope (median thickness 3.0 m, with cells thicker than the original layer; safety factor 1 or more).
   A `slide_dmax` shallower than the layer that is to fail delays the failure and lowers the dam (§4 of the
   same explanation).
 - **Grid spacing**: With the 5 m grid (`g5`) the deposited sediment is fluidised again and again; at
-  28 minutes 46,000 m³ is still moving in the tributary valley and on the dam, and the dam is only 9.1 m high.
+  28 minutes 44,000 m³ is still moving in the tributary valley and on the dam, and the dam is only 8.4 m high.
   `slide_dmax` (3 m) is 0.6 times the grid spacing, so the step left by mobilizing one cell brings down the
   saturated neighbouring cell (§4 of the same explanation). At 0.3 times the grid spacing, 1.5 m, the
   repetition stops, but the failure takes place in two stages as in `dmax15`, and the dam was 6.5 m high
@@ -189,7 +189,7 @@ part upstream of the crest is flat, so the upstream slope comes out small).
 
 ### Ponding: size of the lake, grain size of the sediment, drain pipe
 
-![ponding](figs/fill.png)
+![ponding](figs/fill.svg)
 
 (a) Water level just upstream of the dam (x = 800 m); thick bars are the crest elevations, dashed lines the
 second half computed as a continuation. (b) The dam at the end of the first half (the time of the save): height
@@ -199,34 +199,36 @@ logarithmic above 10 m³/s).
 
 | Case | Basin floor width (m) | Grain size of the sediment | Dam height (m) | Crest elevation (m) | Lake volume up to the crest (10⁴ m³) | Time of the save (min) | Lake level − crest at the save (m) |
 |---|---|---|---|---|---|---|---|
-| `fill_small` | none (gorge, 40 m) | 3 cm | 13.4 | 65.48 | 19.6 | 80 | −0.50 |
-| `base` | 150 | 3 cm | 13.4 | 65.46 | 48.6 | 200 | −0.15 |
-| `fill_large` | 300 | 3 cm | 13.3 | 65.36 | 86.4 | 365 | +0.05 |
-| `fill_d10` | 150 | 10 cm | 13.4 | 65.55 | 49.1 | 200 | −0.18 |
-| `fill_mix10` | 150 | 1, 5, 40 cm (mean 10 cm) | 13.5 | 65.62 | 49.7 | 200 | −0.24 |
+| `fill_small` | none (gorge, 40 m) | 3 cm | 13.4 | 65.49 | 19.7 | 80 | −0.50 |
+| `base` | 150 | 3 cm | 13.4 | 65.50 | 49.0 | 200 | −0.18 |
+| `fill_large` | 300 | 3 cm | 13.2 | 65.26 | 84.8 | 365 | +0.15 |
+| `fill_d10` | 150 | 10 cm | 13.4 | 65.54 | 49.0 | 200 | −0.18 |
+| `fill_mix10` | 150 | 1, 5, 40 cm (mean 10 cm) | 13.4 | 65.54 | 49.1 | 200 | −0.19 |
 
 - **Size of the lake**: The width of the basin changes only the terrain upstream of the dam, so the dam is
-  almost the same (13.3–13.4 m high) and the lake volume up to the crest becomes 196,000, 486,000 and
-  864,000 m³. The time to fill the lake is set by lake volume ÷ inflow, and the water level reaches the crest at
-  about 87, 206 and 361 minutes. The first half is saved at 80 minutes for the gorge-only terrain (0.5 m below
-  the crest) and at 365 minutes for the wide basin (just after the level has passed the lowest point of the
-  crest by 5 cm; the overflow has not yet come out below the dam, where the discharge is 0.003 m³/s), and the
-  second half continues from there with the same settings.
-- **Grain size and range of grain sizes**: With a grain size of 10 cm the dam height hardly changes (13.4 m).
-  Slightly more sediment deposits in the main river (79,000 m³ at 28 minutes; 75,000 m³ with 3 cm) and less
-  stays in the tributary valley (64,000 m³; 72,000 m³ with 3 cm). `fill_mix10`, with a range of 1, 5 and 40 cm
-  (mean 10 cm), builds almost the same dam as the single size of 10 cm (13.5 m high, 79,000 m³ in the main
-  river). The debris-flow laws are computed with the representative size (`db_d50` = 10 cm), and the
+  almost the same (13.2–13.4 m high) and the lake volume up to the crest becomes 197,000, 490,000 and
+  848,000 m³. The time to fill the lake is set by lake volume ÷ inflow, and the water level reaches the crest at
+  about 88, 207 and 357 minutes. The first half is saved at 80 minutes for the gorge-only terrain (0.5 m below
+  the crest) and at 365 minutes for the wide basin (the level is 0.15 m above the crest; the overflow has started
+  to run down the downstream face, but it has eroded no more than 5 cm and has not reached the foot of the dam,
+  below which the discharge is 0.003 m³/s), and the second half continues from there with the same settings.
+- **Grain size and range of grain sizes**: With a grain size of 10 cm the dam hardly changes (13.4 m high; the
+  deposit in the main river at 28 minutes is 78,000 m³, against 77,000 m³ with 3 cm). In the tributary valley the
+  sediment comes to rest later (8,000 m³ is still moving at 28 minutes; 2,000 m³ with 3 cm), but the amount left
+  there at the end of the first half, 69,000 m³, is almost the same as the 70,000 m³ with 3 cm. `fill_mix10`,
+  with a range of 1, 5 and 40 cm (mean 10 cm), builds almost the same dam as the single size of 10 cm (13.4 m
+  high, 80,000 m³ in the main river). The debris-flow laws are computed with the representative size
+  (`db_d50` = 10 cm), and the
   composition by size class is only carried along, so the way the sediment flows and deposits does not change
   with the range of sizes. The surface of the dam also keeps the composition of the material (class fractions
   0.50, 0.30 and 0.20; mean grain size 10.0 cm). The range of sizes matters when the river flow coarsens the
   surface after the breach ("A graded dam and the coarsening after the breach" in [breach.md](breach.md)).
 - **Drain pipe (`drain`)**: The culvert starts to carry water at 45 minutes, when the lake level exceeds the
   inlet invert (59.5 m). The discharge grows as the level rises, and at 270 minutes 38 m³/s (96 % of the
-  inflow) flows at a level of 62.87 m, nearly in balance. The level stops 2.6 m below the crest (65.46 m), and
+  inflow) flows at a level of 62.87 m, nearly in balance. The level stops 2.6 m below the crest (65.50 m), and
   the dam is neither overtopped nor breached; it stays 13.4 m high. The river at the village starts to recover
-  after 70 minutes and slowly approaches its normal discharge (20 m³/s at 110 minutes). The floodplain is not
-  flooded and no house is damaged. Without the drain pipe the lake passes the crest at about 206 minutes and
+  at about 70 minutes and slowly approaches its normal discharge (20 m³/s at 110 minutes). The floodplain is not
+  flooded and no house is damaged. Without the drain pipe the lake passes the crest at about 207 minutes and
   the dam is breached (the continuation of the base case in (c); [breach.md](breach.md)).
 
 ## What this model cannot represent (first half)
@@ -260,10 +262,12 @@ reaches) are in [breach.md](breach.md).
 
 ## Notes
 
-- **Reproducibility of the numbers**: The numbers from the overtopping on change when only the sixth digit of
-  the inflow is changed ("Spread of the results" in [breach.md](breach.md)). How the numbers of the failure, the
-  debris flow and the blockage of the first half respond to such slight differences (including rounding
-  differences between computers or compilers) is not compared in this example.
+- **Reproducibility of the numbers**: From the overtopping on, the numbers change even when only the sixth digit of the
+  inflow is changed ("Spread of the results" in [breach.md](breach.md)). The first half is stable against slight
+  differences (including the rounding differences of computers and compilers). In a check run of the base case with the
+  sixth digit of the rain intensity changed (80.0001 mm/h; not among the cases of the example), the dam height (13.4 m)
+  and the crest elevation (65.50 m) are the same, and the volumes deposited in the main river and the tributary at 28
+  minutes differ by at most 1 %. The thickness of the deposit differs by up to 1.7 m at single places.
 - **Messages at the end of a run**: `slide min Fs = …, fluidized cells = …`, `angle-of-repose avalanching moved
   …` and `fluvial supply limiter … fired`, printed at the end, are cumulative counts and amounts. A thin deposit
   left on steep bedrock stops, returns to the bed, becomes saturated by rain or flowing water and is mobilized

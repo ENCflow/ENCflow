@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """examples/meander_cutoff の結果の図と数表。
 
-  python3 plot_results.py      # figs/*.png(日本語ラベル)と数表
-  python3 plot_results.py en   # en/figs/*.png(英語ラベル)と数表
+  python3 plot_results.py      # figs/(日本語ラベルの図)と数表
+  python3 plot_results.py en   # en/figs/(英語ラベルの図)と数表
 
-  figs/sequence.png           出水あり(result)の経過: 流速と河床変化(30 分 = 地形 5 h ごと)
-  figs/states.png             全構成の流れの状態(流れている・滞水・乾いた初期河道)の推移
-  figs/final_slump_fines.png  出水なし・粘着性+崩落土塊+細粒分(result_slump_fines)の終了時と細粒分の厚さ
+  figs/sequence.webp           出水あり(result)の経過: 流速と河床変化(30 分 = 地形 5 h ごと)
+  figs/states.webp             全構成の流れの状態(流れている・滞水・乾いた初期河道)の推移
+  figs/final_slump_fines.webp  出水なし・粘着性+崩落土塊+細粒分(result_slump_fines)の終了時と細粒分の厚さ
 
 領域(plot_setup.py と同じ定義): ループ = 初期河道のうち y > 70 m(2,265 セル。x = 160 m より西が
 ループ 1、東がループ 2)。
@@ -14,8 +14,9 @@
 x = 100〜120 m・y = 55〜90 m、2 つのループの間 x = 150〜175 m・y = 90〜140 m、ループ 2 の脚の間
 x = 205〜225 m・y = 100〜145 m)。下の湾曲 = 2 つのループをつなぐ南へ張り出す湾曲(初期河道のうち
 y <= 70 m・x = 115〜210 m。469 セル)。
-出水なしの構成は数表(20 h ごと)の後に全出力(5 h ごと)の推移と、終了時にループ 2 の滞水が流れている
-河道と水面でつながる割合(水深 > 0.05 m のセルの 4 近傍の連結)を、細粒分の構成は細粒分の厚い所を出す。
+出水なしの構成は数表(20 h ごと)の後に全出力(5 h ごと)の推移、計算領域の南北の端に水が届いた時刻と、
+終了時にループ 2 の滞水が流れている河道と水面でつながる割合(水深 > 0.05 m のセルの 4 近傍の連結)を、
+細粒分の構成は細粒分の厚い所を出す。
 存在する結果ディレクトリだけを扱う。台帳は画面出力 Screen_<名>.log(param.txt は Screen.log)から読む。
 依存: numpy, matplotlib
 """
@@ -41,6 +42,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=80):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi)
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 MORFAC = 10.0
 z0 = np.loadtxt("z.txt"); h0 = np.loadtxt("h.txt")
@@ -103,6 +134,12 @@ def qtop(h, vv, n):
     """ループ n(0, 1)の頂部を回る流量の目安: 頂点を南北に切る線(y >= 140 m)に沿う h|V| Δx の和(m³/s)。
     出力は流速の大きさだけなので、流れが線に直交しない所や渦があると大きめに出る"""
     j = int(APEX_X[n] / DX); m = y >= 140.0
+    return float((h[m, j] * vv[m, j]).sum() * DX)
+
+
+def qbend(h, vv):
+    """下の湾曲を通る流量の目安: 湾曲の底を南北に切る線(x = 165 m、y <= 70 m)に沿う h|V| Δx の和(m³/s)"""
+    j = int(165.0 / DX); m = y <= 70.0
     return float((h[m, j] * vv[m, j]).sum() * DX)
 
 
@@ -186,7 +223,17 @@ for rdir, pfile, log, _, name_en in CASES:
         print("all outputs (morphological time %s h): flowing cells in the loops %s" % (
             ", ".join("%.0f" % (tm[k] * MORFAC / 3600) for k in ks[1:]), " ".join("%d" % (s_[3] & loop).sum() for s_ in ser)))
         print("all outputs: indicative discharge around the top of loop 2 (m³/s) %s" % " ".join("%.1f" % qtop(s_[0], s_[1], 1) for s_ in ser))
+        print("all outputs: indicative discharge through the lower bend (m³/s) %s" % " ".join("%.1f" % qbend(s_[0], s_[1]) for s_ in ser))
         print("all outputs: wet cells outside the initial channel %s" % " ".join("%d" % ((s_[0] > 0.05) & (h0 == 0)).sum() for s_ in ser))
+        # 計算領域の南北の端の行に水が届いた最初の出力(端は壁として働き、河岸はそこから先へ後退しない)
+        for nm, jr, m in (("south, lower bend (x < 230 m)", 0, x < 230), ("south, bend before the outlet straight (x >= 230 m)", 0, x >= 230),
+                          ("north, loop 1 (x <= 160 m)", NY - 1, x <= 160), ("north, loop 2 (x > 160 m)", NY - 1, x > 160)):
+            wr = [(s_[0][jr] > 0.05) & m for s_ in ser]
+            first = next((tm[ks[1:][q]] * MORFAC / 3600 for q, w_ in enumerate(wr) if w_.any()), None)
+            if first is not None:
+                xs = x[np.any(wr, axis=0)]
+                print("edge of the domain in the %s: first reached by water at the output of %.0f h, x = %.0f-%.0f m, wet cells in the row at the end %d" % (
+                    nm, first, xs.min() - DX / 2, xs.max() + DX / 2, wr[-1].sum()))
     print("lands at the end: " + "; ".join("%s: flowing %d / %d cells, mean bed change %+.2f m" % (
         LANDS[n][0], (fl & m).sum(), m.sum(), dz[m].mean()) for n, m in enumerate(LANDM)))
     print("at the end: wet cells %d (outside the initial channel %d), flowing cells in the loops %d" % (
@@ -219,6 +266,18 @@ for rdir, pfile, log, _, name_en in CASES:
                     print("loop 2, %s, Sf > %.1f m: %d cells, x = %.0f-%.0f m, y = %.0f-%.0f m, Sf %.2f-%.2f m, dry %d" % (
                         side, th, m.sum(), x[ii].min(), x[ii].max(), y[jj].min(), y[jj].max(), sf[m].min(), sf[m].max(),
                         (m & (h <= 0.05)).sum()))
+        # ループ 2 の上部(短絡の直前の出力で水のあったセルのうち x > 170 m、y >= 100 m)の細粒分の推移: 流れの止まった間と、戻った後
+        fc = [(st[3] & loop).sum() for st in ser]
+        kc = next((q for q, c in enumerate(fc) if c < loop.sum() / 2), None)
+        if kc:
+            up = (ser[kc - 1][0] > 0.05) & (x[None, :] > 170) & (y[:, None] >= 100)
+            print("fines in the upper part of loop 2 (%d cells inside / %d outside the initial channel), mean thickness (m): %s" % ((up & (h0 > 0)).sum(), (up & (h0 == 0)).sum(),
+                "; ".join("%.0f h %.2f / %.2f" % (tm[k] * MORFAC / 3600, s_[up & (h0 > 0)].mean(), s_[up & (h0 == 0)].mean()) for k, s_ in ((k, rd(rdir, "Sf", k)) for k in ks[1:][kc - 1:]))))
+            print("fines in the upper part of loop 2 outside the initial channel at the end: max %.2f m, share of the cells above 0.5 m %.0f %%" % (
+                sf[up & (h0 == 0)].max(), 100 * (sf[up & (h0 == 0)] > 0.5).mean()))
+        lm = (x[None, :] >= 120) & (x[None, :] <= 160) & (y[:, None] >= 20) & (y[:, None] <= 100) & (sf > 0)
+        print("fines in the lower part of the downstream leg of loop 1 (x = 120-160 m, y = 20-100 m): mean %.2f m, max %.2f m; total volume of the fines in the bed %.0f m³, on dry cells %.0f %%" % (
+            sf[lm].mean(), sf[lm].max(), sf.sum() * DX * DX, 100 * sf[h <= 0.05].sum() / sf.sum()))
         print("6 cells with the thickest Sf: " + "; ".join("%.2f m at x = %.0f, y = %.0f m (depth %.2f m, velocity %.2f m/s)" % (
             sf[j, i], x[i], y[j], h[j, i], vv[j, i]) for j, i in
             (np.unravel_index(t, sf.shape) for t in np.argsort(sf.ravel())[::-1][:6])))
@@ -249,7 +308,7 @@ def sequence(rdir, pfile, fname):
         fig.colorbar(im, ax=ax, shrink=0.85, pad=0.01)
     for ax in axes.ravel():
         ax.tick_params(labelsize=7)
-    fig.tight_layout(); fig.savefig(os.path.join(FIGDIR, fname), dpi=80); plt.close(fig)
+    fig.tight_layout(); save(fig, fname)
 
 
 # 流れの状態の色: 乾いた陸、乾いた初期河道、滞水(h > 0.05 m、|V| <= 0.3 m/s)、
@@ -288,7 +347,7 @@ def states(fname):
     from matplotlib.lines import Line2D
     hd += [Line2D([], [], color="k", lw=0.8, label=T("ループ(初期河道のうち y > 70 m)", "loop (initial channel, y > 70 m)"))]
     fig.legend(handles=hd, loc="lower center", ncol=3, fontsize=8, frameon=False)
-    fig.tight_layout(rect=(0, 0.045, 1, 1)); fig.savefig(os.path.join(FIGDIR, fname), dpi=80); plt.close(fig)
+    fig.tight_layout(rect=(0, 0.045, 1, 1)); save(fig, fname)
 
 
 def final(rdir, fname, fines=False):
@@ -312,18 +371,12 @@ def final(rdir, fname, fines=False):
         ax.set_xlabel("x (m)", fontsize=8); ax.set_ylabel("y (m)", fontsize=8); ax.tick_params(labelsize=7)
     fig.suptitle(T("%s: 地形 %.0f h(黒 = 初期の河岸)", "%s: landform %.0f h (black = initial banks)")
                  % (NAME[rdir], tm[K] * MORFAC / 3600), fontsize=10, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(os.path.join(FIGDIR, fname), dpi=90); plt.close(fig)
+    fig.tight_layout(); save(fig, fname, dpi=90)
 
 
-made = []
 if "result" in NAME:
-    sequence("result", "param.txt", "sequence.png")
-    made += ["sequence.png"]
+    sequence("result", "param.txt", "sequence.webp")
 if CASES:
-    states("states.png")
-    made += ["states.png"]
+    states("states.webp")
 if "result_slump_fines" in NAME:
-    final("result_slump_fines", "final_slump_fines.png", fines=True)
-    made += ["final_slump_fines.png"]
-print()
-print("figures: " + " ".join("%s/%s" % (FIGDIR, f) for f in made))
+    final("result_slump_fines", "final_slump_fines.webp", fines=True)

@@ -138,39 +138,47 @@ inflow Q and a mud concentration inflow_cs (volume concentration
 reach delivers the equilibrium load); mud: f_suspend with an effective settling
 velocity given directly (susp_wf about 1 mm/s, the cohesive-mud reading) +
 f_bedfines=1 (only deposited mud is resuspended). fluv_slope=1 (spreads sand
-over the bar flanks) and f_repose=1 are essential; f_secflow is not used. When the
-grid is coarse for the width of the channel (5 m for 30 m in the example), set
-`f_dry_head_cap = 2`: with the default 4, a channel between banks one cell wide runs
-straight offshore, and neither a mouth bar nor a bifurcation forms ("Edges of a channel
-where sand is deposited" in the [limits of the edge-depth cap](dry_head_cap.md#4-limits-of-3)).
-morfac 100-200 for 1000-4000 h of morphological time (a 1000 m wide delta from
+over the bar flanks) and f_repose=1 are essential; f_secflow is not used. Keep the
+default routing of the bed load, which follows the water flux (`fluv_route = 1`): with 0,
+when the grid is coarse for the width of the channel (5 m for 30 m in the example), a
+channel between banks one cell wide can run straight offshore, and neither a mouth bar nor a
+bifurcation forms ("Edges of a channel where sand is deposited" in the
+[limits of the edge-depth cap](dry_head_cap.md#4-limits-of-3)). With the transport of the wave
+field (`f_wfsed = 1`) the routing becomes 0, so set `f_dry_head_cap = 2` there (stage 5 of the
+example). morfac 100-200 for 1000-4000 h of morphological time (a 1000 m wide delta from
 a 30 m wide channel needs about 4000 h and 1e6 m3 of supply; the domain should
 extend 1500 m seaward and +-1300 m sideways). Expected behaviour: the more mud,
-the more ragged the shoreline, with lobes and the troughs of abandoned distributaries;
-the less mud, the closer the delta is to a semicircular fan. At the same volume of deposit
-the number of distributaries is nearly the same, and a bird-foot, with a few long
-distributaries reaching offshore, does not appear in the example (stage 2). The shape
+the narrower and deeper the distributaries; the less mud, the closer the delta is to a fan crossed by
+wide, shallow channels that run through to the front. In the example (stage 2), the area of the land
+and the rugosity of the shoreline were nearly the same with much and with little mud when the
+deposits had reached the same volume. With much mud the delta goes on to grow large, and finger-like
+protrusions line its edge under water. A bird-foot, with a few long distributaries reaching offshore,
+does not appear just by adding mud. The shape
 differs between realisations (the instability of the bifurcation amplifies round-off; among
 the 6 realisations of the example the volume of the deposit hardly changes, but the land area
-differs by 16 % and the maximum radius by 11 %), so argue with the statistics of several
+differs by 4 % and the maximum radius by 5 %), so argue with the statistics of several
 realisations with a few cm of noise on the bed. To look at the effect of banks hardened by vegetation,
 combine alternating floods and low flows with `f_fixation=1`, set `fix_tdec`
 (decay while submerged) to about the duration of a flood and `fix_ctau_bank`
-below the bed c_tau. In stage 3 of the example, the natural levees that emerged and became
-fixed held the flow from both sides, and the flow gathered in one distributary (two without
-fixation; the volume of the deposit and the area of emerged land were nearly the same).
-In a reference run with strong fixation and no decay, the levees did not break, and the end of
-the channel straight ahead of the mouth split into four narrow distributaries, which extended
-offshore like branches (a shape close to a bird-foot). Resolve the distributaries with cells of
-1/5 of their width or less. To add a tide, place a strip of sea mask along the offshore side and give
+below the bed c_tau. In stage 3 of the example, the land between the two distributaries was
+fixed and was hardly lowered, and the distributaries lengthened while staying narrower and deeper
+than without fixation. The land between them was breached, and the flow moved to the east, about
+1200 h later than without fixation (the volume of the deposit was nearly the same).
+In a reference run with strong fixation and no decay, the fixed land was hardly eroded, and
+the flow did not gather in one channel but branched into many narrow channels between the land,
+which made a fan, not a bird-foot.
+Resolve the distributaries with cells of 1/5 of their width or less.
+To add a tide, place a strip of sea mask along the offshore side and give
 the [tide level](tide.md) (fn_tide), and lower morfac so that the landform
 change in one tidal cycle stays small (as a compromise with the computing
 time, stages 6 and 7 of the example stop at 5 tidal cycles with morfac 24 and
-240 and do not meet this condition; lowering the morfac of stage 7 to 120 and
-60 changed the streaks stretching offshore and the amount of sand leaving
-through the north and south sides considerably). Make the sides crossing the
-coast lateral Neumann (f_bc = 3; when a low-tide channel reaches a side, sand
-leaves together with the river water). In a small basin, update the
+240 and do not meet this condition; when the morfac of stage 7 was lowered to 120 and 60,
+the volume of the deposit, the area of the land and the flats and the tidal exchange
+agreed within 20 % (the flats are wider the lower morfac is), but the course of the
+channels differed from run to run). Make the sides crossing the coast lateral Neumann
+(f_bc = 3) and keep them well away from the mouth (600 m in the example; in trials with
+the sides at 300 m, a low-tide channel reached a side and 2-38 % of the sand supply left).
+In a small basin, update the
 tide level every step (`dt_tiupdate` at or below the time step; the default update every minute can
 excite a natural oscillation; "Water bodies with short natural periods" in
 [tide level](tide.md#parameters-and-the-basis-of-their-defaults)).
@@ -492,10 +500,10 @@ flood in a village and damage to houses, and a comparison of the conditions that
     [structures](structure.md) (they carry water only).
 - **What sets the speed of the breach**: the discharge in excess of the inflow is roughly "the rate at which
   the crest is lowered × the lake area" (the water balance of the lake). In the second half of the example
-  (a 13 m high dam built by a debris flow, inflow 40 m³/s), lake volumes of 196,000, 486,000 and 864,000 m³
-  give peak discharges of 289, 476 and 748 m³/s (7 to 19 times the inflow); coarsening the grains from 3 cm to
-  10 cm gives 298 m³/s with the peak 22 instead of 9 minutes after the start of overtopping; and inflows of 20,
-  40 and 80 m³/s give peaks of 439, 476 and 527 m³/s. A dam deposited by a debris flow that ran into the river
+  (a 13 m high dam built by a debris flow, inflow 40 m³/s), lake volumes of 197,000, 490,000 and 848,000 m³
+  give peak discharges of 307, 483 and 713 m³/s (8 to 18 times the inflow); coarsening the grains from 3 cm to
+  10 cm gives 223 m³/s with the peak 16 instead of 8 minutes after the start of overtopping; and inflows of 20,
+  40 and 80 m³/s give peaks of 438, 483 and 566 m³/s. A dam deposited by a debris flow that ran into the river
   has gentle faces (0.13 in the example); in computations with a dam placed at the start, steepening the
   downstream face from 0.12 to 0.25 raised the peak from 396 to 1,057 m³/s (2.7 times; developer.md §130.16,
   in Japanese). That the dam height and the stored volume matter, that coarse material makes the breach slow
@@ -504,24 +512,25 @@ flood in a village and damage to houses, and a comparison of the conditions that
 - **Limits**:
   - The debris-flow laws use a single grain size. Combined with mixed grain sizes, `f_bedmix`, the range of
     grain sizes of bed load and armouring can be handled, but the debris-flow laws keep the representative
-    size, and the grading affects the breach discharge only through bed load (within 2 % of the single size
-    with the same mean grain size in computations with a dam placed at the start; 1.14 times for the dam built
-    by the debris flow in the example). The effect of coarse grains left behind stopping the erosion appears at
-    the bed-load stage after the breach, when the coarsest class does not move ("A graded dam and the
-    coarsening after the breach" in [breach.md](../../../examples/debris_dam/en/breach.md) of the example).
+    size, and the grading affects the breach discharge only through bed load, so that the peak hardly changes
+    (within 2 % of the single size with the same mean grain size in computations with a dam placed at the
+    start; 1.03 times for the dam built by the debris flow in the example). The effect of coarse grains left
+    behind stopping the erosion appears at the bed-load stage after the breach, when the coarsest class does not
+    move ("A graded dam and the coarsening after the breach" in
+    [breach.md](../../../examples/debris_dam/en/breach.md) of the example).
     While the debris-flow model is active, armour does not limit the erosion by default. With the selector
     `f_dbsel`, which limits the erosion to the movable size classes, the lowering of the breach channel after
     the breach almost stops. Whether the breach is delayed is decided by comparing the overflow depth with the
     coarsest class: for a dam with a flat crest and a thin overflow, the start of the breach varied from 35 to
     107 minutes and the peak from 197 to 259 m³/s with the form of the selector, so it cannot be used
     quantitatively (developer.md §144, in Japanese); for the dam of the example, whose overflow concentrates in
-    a narrow notch, the delay is only 2.5 minutes. Suspension of fines and hyperconcentration are not
+    a narrow notch, the delay is less than 3 minutes. Suspension of fines and hyperconcentration are not
     represented ([explanation](massflow.md#coupling-with-mixed-grain-sizes-f_bedmix)).
   - The choice of the transport law on gentle reaches (with or without bed load, the effective-shear ratio,
-    `f_dbimm`) changes the peak discharge by a factor of 1.7–2.5 (1.7 in the example, 2.5 in computations with a
+    `f_dbimm`) changes the peak discharge by a factor of 1.5–2.5 (1.5 in the example, 2.5 in computations with a
     dam placed at the start; developer.md §130.16). The grain size is a calibration quantity too. For the dam of
-    the example, an erosion coefficient `db_delte` seven times smaller changes the peak by only a tenth (the
-    breach is set by the amount of sediment the flow can carry). Use the results together with empirical
+    the example, an erosion coefficient `db_delte` seven times smaller changes the peak by less than a fifth (the
+    breach is set mostly by the amount of sediment the flow can carry). Use the results together with empirical
     formulas and records.
   - Only erosion by overtopping is represented. Progressive failure by seepage inside the dam (piping) is
     not, and sliding failure is limited to the cell-wise infinite-slope test.
@@ -534,7 +543,7 @@ flood in a village and damage to houses, and a comparison of the conditions that
     340–455 m³/s (1.1–1.4 times the 10 m grid; no convergence with respect to the grid spacing; developer.md
     §130.16). The dam built by the debris flow in the example (10 m grid) starts to be overtopped in the lowest
     cell of the crest, which becomes the breach, and the peaks of four runs with the inflow varied by ±1 % agree
-    within 471–477 m³/s (a spread of 1.2 %), while the discharge after the peak parts by tens of per cent. Run
+    within 472–483 m³/s (a spread of 2 %), while the discharge after the peak parts by tens of per cent. Run
     several computations with slightly different conditions and grid spacings and check the spread of the
     results.
   - Excavating the dam as a countermeasure cannot be combined with erosion, because

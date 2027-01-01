@@ -591,7 +591,7 @@ concentration changes.*
 | A 1/100 model of a river ([joganji_flume](../../../examples/joganji_flume/en/README.md#bed-change)) | **A case with a difference.** With a single grain size, 56 % of the area changes by more than 5 mm. With three sizes it is 40 %, close to the measured 41 % | the change is held down because coarse grains are hard to move |
 | Where the same model changes (same as above) | **A case with no difference.** The correlation with the measurement is 0.19 with three grain sizes, no better than with a single size (0.21) | dividing the grain sizes does not tell where the bed is eroded, because the computed gathering of the flow does not match |
 | Resistance acting on the grains in the same model ([same example](../../../examples/joganji_flume/en/README.md#settings)) | **A case with a difference.** If the part acting on the grains is set to 30 % or 50 %, the estimated transport becomes 1/20 to 1/5 and falls short of the measured outflow of sediment | whether to divide the resistance is decided by comparison with measurements. Dividing it is not always right |
-| A meandering river ([meander](../../../examples/meander/en/README.md)) | **A case with a difference.** If no sand is supplied at the inlet, the bed falls by 0.51 to 0.95 m in 200 hours. With a supply equal to the capacity, it falls by 0.01 to 0.10 m | the setting at the inlet decides the bed of the whole domain |
+| A meandering river ([meander](../../../examples/meander/en/README.md)) | **A case with a difference.** If no sand is supplied at the inlet, the bed falls by 0.52 to 0.95 m in 200 hours. With a supply equal to the capacity, it falls by 0.03 to 0.13 m | the setting at the inlet decides the bed of the whole domain |
 
 ### Limits that remain with this computation
 

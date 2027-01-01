@@ -144,7 +144,6 @@
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §248.7)
 - [00du](handoff/00du.md) 移流項: 斜めのエッジの側方面の新しい数え方(f_advection_diagonal = 1)に残っている弱点と、既定にするときに要る作業(2026-12-26。選択肢としては実装済み。既定は 0 のままと決めた = §259.11。developer.md §251・§252・§259)
-- [00ea](handoff/00ea.md) 既定を変える前の設定(`f_scalar_flux = 0`)で計算した例題 4 件の計算し直し(2026-12-27。developer.md §262.6)
 - [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
 - [00ec](handoff/00ec.md) セルより狭い川(`fn_width`)の、開いた辺での掃流砂の量(2026-12-27。利用者の判断待ち。developer.md §152.14)
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
@@ -152,6 +151,7 @@
 - [00eg](handoff/00eg.md) 土砂・地形変化の入門ページ群の参考文献のうち、原典を見ていないもの(2026-12-27。developer.md §263.6)
 - [00eo](handoff/00eo.md) 用語集の言葉に、まだ合わせていない所(2027-01-01。developer.md §280.6)
 - [00em](handoff/00em.md) 降雨流出の入門ページの参考文献のうち、本文を読んでいないもの(2026-12-31。developer.md §278.9)
+- [00el](handoff/00el.md) 適応的ルンゲクッタの途中の段が、海のセルと水位規定セルの水位を動かす(不具合。2026-12-31。例題 delta で発見。利用者の判断待ち)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)
 - [00ej](handoff/00ej.md) 洪水の流れに逆らって川を上る段波の先頭に、水が積み上がる尖りが残る(2026-12-31。例題 examples/estuary_compound で見つけた。developer.md §275.5)
 - [00eh](handoff/00eh.md) 漂流物の行き先の確率(fn_drifters)の残り: 第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §267、docs/drifters_plan.md)
@@ -164,7 +164,6 @@
 - [00q](handoff/00q.md) examples/source_area(2026-11-10 作成。2026-11-11 に出口を移し、同日に基本の側方の透水係数を 36000 mm/h に変えた。山地流域の流出寄与域の発達と縮小)の残り
 - [00p](handoff/00p.md) 浅水方程式の入門ページと `f_govequation = 1` の呼称(2026-11-11。developer.md §105)の残り
 - [00o](handoff/00o.md) examples の監査(2026-11-08。chichibu を除く README のある 31 例題)の残り
-- [00n](handoff/00n.md) 運動量保存形移流の風上供給元 f_advection_donor(developer.md §102。2026-11-09 に既定を 0 から 3 に変更。2026-11-07 に 3 を追加して 1・2 を廃止、同日 3 に側方面の乾湿判定の連続化を追加。…
 - [00m](handoff/00m.md) 拡散型プロセスの 4 近傍の異方性(developer.md §96、landslide_tsunami_plan.md §11.1。2026-11-05 合意)の残り
 - [00l](handoff/00l.md) 急勾配の摩擦と水平流速・斜面方向の流速の扱い(2026-11-04 に解説 docs/steep_slope_design.md を作成し、2026-11-05 にユーザーガイド users_guide/steep_slope.md へ移した。…
 - [00f](handoff/00f.md) BMI チュートリアル tutorials/bmi(2026-10-24 新設)の残り

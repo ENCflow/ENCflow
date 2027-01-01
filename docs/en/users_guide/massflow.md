@@ -478,7 +478,7 @@ The transport capacity of gentle reaches changes several-fold depending on which
 which slope, and the speed of the breach of a natural dam changes accordingly.
 The second half of [examples/debris_dam](../../../examples/debris_dam/en/breach.md) compares computations with
 and without bed load and with and without the equilibrium concentration for gentle slopes (`f_dbimm`); for the
-same dam the peak discharge changes by a factor of 1.7. A formula that connects the two regimes (a
+same dam the peak discharge changes by a factor of 1.5. A formula that connects the two regimes (a
 composition without double counting) is not implemented.
 
 ### Entrainment laws (f_dbed = 4, 5) and the momentum of the entrained mass (f_dbmom)
@@ -680,10 +680,9 @@ properties as seen from the debris-flow side.
   breach with bed load alone, the coarse classes that do not move cover the surface and the breach channel is
   preserved, while a dam body whose coarsest class also moves (0.5, 2 and 8 cm) is eroded like the single size.
   In the example [debris_dam](../../../examples/debris_dam/en/breach.md), which breaches the dam built by a
-  debris flow, the peak of the breach of a dam body of 1, 5 and 40 cm was 1.14 times that of the single size of
-  10 cm (about the same as the single size for the dam body placed at the start; in that dam the overflow
-  concentrates in a notch 10 m wide on the crest, and the bed load of the fine class probably sped up the
-  erosion, which has not been checked). The coarsening after the breach is also in that example.
+  debris flow, the peak of the breach of a dam body of 1, 5 and 40 cm was 1.03 times that of the single size of
+  10 cm: as for the dam body placed at the start, the width hardly mattered. The coarsening after the breach is
+  also in that example.
 - **Limiting the erosion to the movable size classes (`f_dbsel` = 1, 2)**: the erosion of the
   Takahashi–Nakagawa laws (`f_dbed = 3`) is limited to the size classes the flow can move (the default 0
   does not select grain sizes, as described above). This treatment was used for computing the sediment
@@ -741,10 +740,10 @@ properties as seen from the debris-flow side.
     as the depth of the overflow, cannot be obtained quantitatively with this selector. The dam of 0.5, 2 and
     8 cm, whose coarsest class is smaller than the depth of the overflow, was unchanged. In the example
     [debris_dam](../../../examples/debris_dam/en/breach.md), where the overflow concentrates in a notch and the
-    flow depth reaches 40 cm, the start of the breach is delayed by only 2.5 minutes and the peak is unchanged,
-    and after the breach the breach channel is kept even with the debris-flow laws left on. Whether the selector
-    delays a breach is decided by comparing the overflow depth with the size of the coarsest class. In the
-    example compared with a flume experiment,
+    flow depth reaches 40 cm, the start of the breach is delayed by less than 3 minutes and the peak hardly
+    changes (1.07 times), and after the breach the breach channel is kept even with the debris-flow laws left on.
+    Whether the selector delays a breach is decided by comparing the overflow depth with the size of the coarsest
+    class. In the example compared with a flume experiment,
     [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md), the erosion by clear water no longer
     cuts the channel down to the base, but the erosion of the thick part of the fan becomes weaker than in the
     experiment (the flow depth on the fan is shallower than the two coarse classes).
@@ -927,7 +926,7 @@ When choosing the value, note the following.
   §130.16, in Japanese), $`d_{\max}/\Delta x = 0.6`$ propagated across the whole downstream face about 10 minutes
   after overtopping started; the fluidised sediment blocked the breach, the flow stopped for a little over 10 minutes
   and was then released at once (a peak 1.8 times that with 0.3). In a dam built by deposited sediment, 0.6 also made
-  the deposit fluidise again and again and lowered the dam (9.1 m in case `g5` on the 5 m grid of the example, against
+  the deposit fluidise again and again and lowered the dam (8.4 m in case `g5` on the 5 m grid of the example, against
   13.4 m on the 10 m grid). 0.3 did not propagate. About 0.3 times the grid spacing is a practical upper limit.
 - **Even at 0.3, the breach changes with the grid spacing.** The breach on the 5 m grid did not match the 10 m grid,
   and the peak was 0.78 times that of the 10 m grid (on both grids the breach becomes grooves along the foot of the
@@ -940,17 +939,17 @@ When choosing the value, note the following.
   soil depth reduces the saturated thickness that enters the test and delays the failure (a slope whose 3 m soil layer
   fails at a saturation of 0.85 does not fail until 0.93 with $`d_{\max}`$ = 1.5 m; panel (b)). The failure also takes
   place in two stages, the lower layer failing after the upper one has flowed away, and less sediment reaches the main
-  river. With $`d_{\max}`$ = 1.5 m on the failure slope of the example, the dam is 7.8 m high instead of 13.4 m (more
-  sediment is redeposited at the foot of the slope: the sediment left on the slope goes from 1,000 to 18,000 m³, and
-  the deposit in the main river from 75,000 to 60,000 m³). When a soil layer on a slope is to fail under heavy rain,
+  river. With $`d_{\max}`$ = 1.5 m on the failure slope of the example, the dam is 7.7 m high instead of 13.4 m (more
+  sediment is redeposited at the foot of the slope: the sediment left on the slope goes from 1,000 to 16,000 m³, and
+  the deposit in the main river from 77,000 to 63,000 m³). When a soil layer on a slope is to fail under heavy rain,
   make $`d_{\max}`$ at least the soil depth.
 - **When it has to be shallower than the layer, keep `f_slide_noflow` at its default 1.** For a thick layer that
   saturates from its base on a fine grid (where the first note forces $`d_{\max}`$ below the soil depth), 1 judges the
   cells once the fluidised sediment has flowed away and left only a thin film, so the lower layer fails as well (the
-  18,000 m³ that stay on the slope in the example are sediment redeposited at the foot of the slope). With
-  $`d_{\max}`$ = 1.5 m on the 5 m grid the lower layer also failed, and the dam was 6.5 m high (7.8 m on the 10 m grid;
+  16,000 m³ that stay on the slope in the example are sediment redeposited at the foot of the slope). With
+  $`d_{\max}`$ = 1.5 m on the 5 m grid the lower layer also failed, and the dam was 6.5 m high (7.7 m on the 10 m grid;
   developer.md §130.16, in Japanese). With 0 the whole layer also fails, but the deposited sediment is fluidised again
-  and again (in `noflow0` of the example, with $`d_{\max}`$ equal to the soil depth, 116,000 m³ is still moving
+  and again (in `noflow0` of the example, with $`d_{\max}`$ equal to the soil depth, 106,000 m³ is still moving
   17.5 minutes after the failure and no dam forms).
 
 ### Matching the failure condition and the flow condition
@@ -1115,7 +1114,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) | a flume experiment (Takahashi, Nakagawa and Yamashiki 1991) in which a debris flow of mixed-size sediment builds a fan that clear water then erodes; restore into a configuration without debris flow | discharge and concentration at the outlet and the length of the fan within the range of the experiment, width and apex thickness too large; the erosion by clear water is too deep with the debris-flow laws left on and weak with bed load alone, and even with f_dbsel the thick part erodes less than in the experiment |
 | [examples/debris_bedrock](../../../examples/debris_bedrock/en/README.md) | where and how much one debris flow erodes rock in a stream whose slope eases in steps (two resistance laws with their erosion–deposition laws, bare rock and a deposit, the erosion threshold, clear water with the same discharge); a supplement on the debris-flow frequency and the steady slope | the erosion concentrates on reaches with slopes of 0.2 or more and hardly occurs at 0.10 or less; on the 0.35 reach, 0.27 cm by clear water against 2.48 cm by the debris flow |
 | [examples/debris_fan](../../../examples/debris_fan/en/README.md) | slope failure → valley → residential area on the fan (Takahashi–Nakagawa stony type); grid spacings 40-2.5 m, the valley at 0°, 22.5° and 45°, four-neighbour control | grid dependence: with eight neighbours the valley orientation changes the results by a few % at 5 m, and the sediment reaches the fan even at 40 m (coarser than the valley floor); with four neighbours sediment stays in oblique valleys at 20 m and above |
-| [examples/debris_dam](../../../examples/debris_dam/en/README.md) | failure by rain infiltration → debris flow → natural dam → overtopping and breach ([breach.md](../../../examples/debris_dam/en/breach.md)) → flood downstream; comparison of the settings that govern the dam height | the dam height of 13.4 m drops to 7.8–9.2 m with the treatment of pore water, the judged depth and the grid spacing, and without the options of the slope-stability test no solid dam forms; the breach peaks at 476 m³/s |
+| [examples/debris_dam](../../../examples/debris_dam/en/README.md) | failure by rain infiltration → debris flow → natural dam → overtopping and breach ([breach.md](../../../examples/debris_dam/en/breach.md)) → flood downstream; comparison of the settings that govern the dam height | the dam height of 13.4 m drops to 7.7–9.1 m with the treatment of pore water, the judged depth and the grid spacing, and without the options of the slope-stability test no solid dam forms; the breach peaks at 483 m³/s |
 | [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md) | a dense snow avalanche down a gully (Voellmy + velocity-proportional entrainment + momentum of the entrained snow); amount of track snow, a deflecting dam, friction coefficients, grid spacing, gully direction and time step, snow everywhere, runs that do not count the momentum | the avalanche setting pattern (f_dbwet=1, f_dbmom=1). The amount of snow entrained from a band does not depend on the time step; snow placed everywhere is set by the threshold depth (2.5 to 14.6 times the release), but a minimum flow depth or the Hungr law removes the dependence on the threshold depth. The tip of the deposit moves by −18 to +14 m with the grid spacing |
 
 ## 8. Changes that altered results (for comparing with earlier versions)

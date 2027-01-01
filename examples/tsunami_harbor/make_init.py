@@ -71,7 +71,7 @@ DX_BASE = 0.10
 DT_PER_DX = 0.16               # dt = 0.16 Δx(クーラン数 0.5 前後)
 TT = {"fix": 120.0, "mov": 240.0}
 SMOOTH_S = 1.0                 # 沖の水位の中心移動平均の幅 (s)。_raw は平滑化しない
-ESA = 0.0037                   # mov_lin の susp_esa(計測の侵食量に合わせた値。README の「侵食量・堆積量と校正」)
+ESA = 0.0038                   # mov_lin の susp_esa(計測の侵食量に合わせた値。README の「侵食量・堆積量と校正」)
 BASE = "mov_ik"                # param.txt そのもののケース
 CASES = ["fix", "mov_ik", "mov_lin"]
 SENS = ["fix_raw", "fix_corner", "mov_bl", "mov_ik_nobl", "mov_ik_beta", "mov_vr_beta", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2",
@@ -102,7 +102,7 @@ def case_title(name):
                              None: "掃流砂だけ"}[pick]
     t += "".join(s for k, s in (("nobl", "、掃流砂なし(浮遊砂だけ)"), ("half", "、係数 1/2"), ("dbl", "、係数 2 倍"),
                                 ("b2", "、沈降の底面濃度係数 2"),
-                                ("beta", "、沈降の底面濃度係数を濃度の鉛直分布から"), ("sec", "、掃流砂の向きの補正(河床勾配と二次流)"),
+                                ("beta", "、沈降の底面濃度係数を濃度の鉛直分布から"), ("sec", "、掃流砂の向きに二次流の項"),
                                 ("ssec", "、浮遊砂の二次流の輸送"), ("sat", "、急な湾曲での二次流の飽和の補正"),
                                 ("raw", "、沖の水位を平滑化しない"), ("corner", "、壁の角の規則(f_opening_dynamic = 4)"))
                  if k in tags)
@@ -279,15 +279,14 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
             drop.add("f_out_hs")
         if "nobl" in tags:
             gm["f_fluvial"] = ("0", "掃流砂なし(浮遊砂だけ)")
-            for k in ("f_qbform", "fluv_d50", "fluv_tausc"):
+            for k in ("f_qbform", "fluv_d50", "fluv_tausc", "fluv_slope"):
                 gm[k] = (None, None)
         if "b2" in tags:
             gm["susp_beta"] = ("2.0", "沈降の底面濃度係数(既定 1)。論文の底面濃度の式で u* = 0.04 m/s のときの比 2 に近い")
         if "beta" in tags:          # 論文と同じ指数分布の底面濃度(developer.md §212)
             gm["f_suspbeta"] = ("1", "沈降の底面濃度係数 β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)(c_k = 0.2 は既定)")
-        if "sec" in tags:           # 掃流砂の向きの補正(蛇行の例題と同じ 2 つの項。係数は既定)
-            gm["fluv_slope"] = ("1", "掃流砂の向きの補正: 河床勾配の項(係数は既定)")
-            gm["f_secflow"] = ("1", "掃流砂の向きの補正: 平衡二次流の項 r = N* h κ(N* = 7.0 は既定)")
+        if "sec" in tags:           # 掃流砂の向きに、平衡二次流の項を足す(河床勾配の項は雛形にある。係数は既定)
+            gm["f_secflow"] = ("1", "掃流砂の向きに平衡二次流の項を足す: r = N* h κ(N* = 7.0 は既定)")
         if "ssec" in tags:          # 浮遊砂を渦の内側へ運ぶ二次流の輸送(developer.md §182)
             gm["susp_secflow"] = ("1", "浮遊砂の二次流の輸送(平衡型。N* = 7.0・c_k = 0.2 は既定)")
         if "sat" in tags:           # 急な湾曲での二次流の飽和の補正(developer.md §183)
@@ -336,9 +335,11 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
     missing = (set(rep) | {k for k, (v, _) in gm.items() if v is not None}) - done
     if missing:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(missing)}")
-    if "corner" in tags:
-        k = next(i for i, s in enumerate(out) if s.startswith("&list_enc"))
-        out.insert(k + 1, put("  f_opening_dynamic = 0", "4", "塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)"))
+    if "corner" in tags:            # 雛形にない &list_enc を足す(既定の設定で動く雛形のままにする)
+        k = next(i for i, s in enumerate(out) if s.lstrip().startswith("fn_initial"))
+        out.insert(k, put("  fn_enc = 0", "'-'", "ENC の設定(下の &list_enc)"))
+        out = "\n".join(out).rstrip().splitlines()
+        out += ["", "&list_enc", put("  f_opening_dynamic = 0", "4", "塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)"), "/"]
     with open(os.path.join(HERE, f"param_{name}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 

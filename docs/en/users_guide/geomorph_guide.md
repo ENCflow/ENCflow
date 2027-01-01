@@ -504,7 +504,7 @@ examples, first run `make`, which writes the terrain and the other input (Python
 | [badland](../../../examples/badland/en/README.md) | valleys are cut into a cliff and their spacing becomes regular | 1 to 1.5 minutes |
 | [breach_flume](../../../examples/breach_flume/en/README.md) | water spills out of a gap in a levee and scours the sandy bed | 1 to 2 minutes (1 thread) |
 | [debris_fan](../../../examples/debris_fan/en/README.md) | failed soil runs down a valley and is deposited in a residential area on the fan | 2 minutes (4 threads) |
-| [meander](../../../examples/meander/en/README.md) | a river increases its bends; the outer bank retreats and sand settles at the inner bank | 15 minutes per case (4 threads) |
+| [meander](../../../examples/meander/en/README.md) | a river increases its bends; the outer bank retreats and sand settles at the inner bank | 40 minutes for the base case (1 thread) |
 | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | 20 years of sand and mud settle in a reservoir | 45 minutes (1 thread) |
 | [delta](../../../examples/delta/en/README.md) | sand settles at a river mouth, and the flow branches and builds a delta | 1 hour (4 threads) |
 

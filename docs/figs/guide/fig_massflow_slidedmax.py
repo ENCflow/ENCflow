@@ -12,7 +12,7 @@
 (d) Ratio d_max/dx above which a saturated neighbour fails, against tan(theta):
     gamma' (d_max/dx + tan(theta)) + gamma_w J > gamma' tan(phi_s), gamma' = gamma_t - gamma_w, for J = 0 (still water)
     and J = tan(theta) (uniform seepage). Points: computed cases of examples/debris_dam (the dam faces have gradients
-    0.12 to 0.14; the base case at 0.3 does not chain, the 5 m grid case g5 at 0.6 does; its
+    0.09 to 0.13; the base case at 0.3 does not chain, the 5 m grid case g5 at 0.6 does; its
     formation.md).
 
 Generate: python docs/figs/make_guide_figs.py massflow_slidedmax
@@ -26,7 +26,7 @@ TANT, PHI, GT, GW_ = 0.4, 35.0, 19500.0, 9800.0      # examples/debris_dam (fail
 SD, DMAX, HW = 3.0, 1.5, 2.64                        # soil depth, judged depth, saturated thickness of panel (a)
 TANP = np.tan(np.radians(PHI))
 GP = GT - GW_                                        # submerged unit weight gamma'
-FACE = (0.12, 0.14)                                  # dam faces of examples/debris_dam (base 0.13/0.13, g5 0.12/0.14)
+FACE = (0.085, 0.13)                                 # dam faces of examples/debris_dam (base 0.13/0.12, g5 0.085/0.11)
 AQUA = '#00a888'                                     # with SED and BLUE, passes the CVD checks (dataviz validator)
 SAT = '#9cc8e0'                                      # saturated soil
 OUT = '#ecebe6'                                      # not judged
@@ -233,12 +233,12 @@ def panel_d(fig, ax, t, y0):
     h1, = c.plot(tt, r1, color=INK, lw=2.0, label=t['j1'], zorder=4)
     c.axhline(0.3, color=MUTED, lw=.9, ls=(0, (4, 3)), zorder=2)
     c.text(0.235, 0.31, t['guide'], fontsize=7.4, color=MUTED, ha='left', va='bottom')
-    tf = 0.13
+    tf, tg = 0.13, 0.11                              # steeper dam face of base and of g5
     c.plot([tf], [0.3], 'o', ms=7, mfc='white', mec=INK, mew=1.5, zorder=6)
-    c.plot([tf], [0.6], 'o', ms=7, mfc=ORANGE, mec=ORANGE, mew=1.5, zorder=6)
+    c.plot([tg], [0.6], 'o', ms=7, mfc=ORANGE, mec=ORANGE, mew=1.5, zorder=6)
     c.annotate(t['no'], xy=(tf, 0.3), xytext=(0.005, 0.2), fontsize=7.4, color=INK, va='center',
                arrowprops=dict(arrowstyle='-', color=INK, lw=.7))
-    c.annotate(t['yes'], xy=(tf, 0.6), xytext=(0.005, 0.765), fontsize=7.4, color=INK, va='center',
+    c.annotate(t['yes'], xy=(tg, 0.6), xytext=(0.005, 0.765), fontsize=7.4, color=INK, va='center',
                arrowprops=dict(arrowstyle='-', color=ORANGE, lw=.7))
     c.legend(handles=[h0, h1], loc='upper right', bbox_to_anchor=(1.0, 1.0), ncol=1, fontsize=7.6, frameon=False,
              handlelength=2.4, labelspacing=0.35)

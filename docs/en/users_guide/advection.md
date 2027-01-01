@@ -826,10 +826,9 @@ versions.
 **Outer cells of an inflow section (`f_inflow_edge`).** The default 0 sets to zero the advection terms of all edges
 touching cells with a normal face of an inflow section (§4.4.1). The velocity of an edge without an advection term
 tends toward the balance of the water-surface slope and friction, so flow falling from the end of the section into a
-lower cell beside it can exceed the velocity that energy conservation allows (in `param_feed` of
+lower cell beside it can exceed the velocity that energy conservation allows (when `param_feed` of
 [examples/meander](../../../examples/meander/en/README.md), whose inflow cells have a fixed bed under capacity sediment
-feeding, the run stops under the default through positive feedback between the scour of the outer cells beside the
-section and the jet).
+feeding, is run with the default, the largest velocity near the inlet is about 1.5 times that with 2 in the table below).
 
 | Value | Edges whose advection term is zero | Added treatment |
 |---|---|---|

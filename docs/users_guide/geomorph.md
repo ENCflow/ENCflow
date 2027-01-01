@@ -1064,8 +1064,9 @@ bs_eps_s を大きく(0.02 → 0.05)するのが第一の対処です(仕組み�
 海域マスクにするか、波の向きで陰にしてください。砕波水深より浅い所は、岸から離れた浅瀬でも砕波帯として
 扱います。CERC 式は、岸に沿った砕波帯の全体が運ぶ砂の量の式なので、沖にたまった土砂の浅瀬に並ぶ畝は、見かけのものとして
 読んでください(例題 [delta](../../examples/delta/README.md#注意) の「注意」)。CERC 式は砂浜の式ですが、泥の混じる
-河床(細粒分の帳簿 `f_bedfines`)でも、同じ量を河床の組成のまま運びます。岸沿いに積もった泥も砂と同じように動き、領域の辺が壁なら、その前に
-溜まって陸になることがあります(例題 [delta](../../examples/delta/README.md) の段 4)。波が泥をかき混ぜて沈みにくくする作用は、
+河床(細粒分の帳簿 `f_bedfines`)でも、同じ量を河床の組成のまま運びます。岸沿いに積もった泥も砂と同じように動くので、
+泥だけの畝ができ(例題 [delta](../../examples/delta/README.md) の段 4 では、砂嘴の先のほうが泥だけになる)、領域の辺が壁なら、
+その前に溜まります。波が泥をかき混ぜて沈みにくくする作用は、
 波浪場の漂砂 `f_wfsed` で表します。
 
 **再開**: 露出度は前の更新の値から決まるので、保存する状態に含めます(`geomorph_wave.dat`)。[再開](restart.md#中断なしランとの一致)した
@@ -1487,7 +1488,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 | 天然ダムの形成と越流による決壊 | f_dbed=3 + f_dbres=3(f_dbimm=1、db_immexp=2)+ 掃流砂 f_fluvial | — | — | — | 0.01〜0.1 | 35 | 発生は f_slide(湛水域があるので f_slide_seep=1)か fn_dbinit、崩壊土塊の水は f_dbwet=3。決壊の速さは湛水量・下流の法面の勾配・粒径と、緩い区間の土砂を運ぶ式(fluv_taufac 0.5〜0.7 など)に敏感([適用例](geomorph_applications.md#7-天然ダムの形成と決壊)・[examples/debris_dam](../../examples/debris_dam/README.md)) |
 | 簡易土石流(校正重視) | f_dbed=1 + f_dbres=1 | — | — | — | — | 30〜35 | δe・δd で到達距離を校正 |
 | 砂床河川の河床変動 | f_fluvial(+ f_suspend) | — | — | — | 0.0003〜0.001 | — | 浮遊砂の寄与が大きい |
-| 河口デルタ | f_fluvial(容量給砂)+ f_suspend(流入濃度)+ f_bedfines + fluv_slope + f_repose(+ f_fixation) | — | — | — | 砂 0.0005、泥は susp_wf = 1e-3 m/s を直接 | 30 | 海は通常セル+初期水位。泥の濃度を 0.0002 から 0.001 へ上げると、汀線が入り組む。morfac 100〜200。examples/delta |
+| 河口デルタ | f_fluvial(容量給砂)+ f_suspend(流入濃度)+ f_bedfines + fluv_slope + f_repose(+ f_fixation) | — | — | — | 砂 0.0005、泥は susp_wf = 1e-3 m/s を直接 | 30 | 海は通常セル+初期水位。泥の濃度を上げると、流路が細く深くなる(0.00015 と 0.001 で比較)。morfac 100〜200。examples/delta |
 | 礫床河川の河床変動 | f_fluvial | — | — | — | 0.02〜0.1 | — | 掃流砂が主 |
 | 長期地形発達 | f_creep + f_wthr + f_uplift | — | — | — | — | — | creep_d 3.2e-11〜1.6e-9 m²/s(0.001〜0.05 m²/yr)、wthr_p0 10〜100 mm/kyr、uplift0 0.1〜5 mm/yr。morfac と組で |
 | 山地渓流の岩盤下刻 | f_fluvial + f_rockinc(+ f_wthr + f_uplift + f_creep) | — | — | — | 0.01〜0.1 | — | H* は礫径〜河床の起伏(数 cm〜数十 cm)。k_p・τ_c は校正(急勾配の τ_b は既定の f_opening_dynamic = 3 で等流の釣り合いに合う)。裸岩は土層 0 の分布で。斜面の土層の供給は creep_hstar > 0 のクリープで(H_c は校正)。docs/mountain_stream_plan.md |

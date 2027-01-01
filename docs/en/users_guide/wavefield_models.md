@@ -649,8 +649,9 @@ and background viscosity" in the chapter). In the configuration of wfsed of exam
 fixed bed to isolate the cause; 3 hours of hydraulic time), the stripes did not grow with a background
 viscosity ν0 = 0.05 m²/s, the mean velocity within 3 cells of the shoreline did not change, and the
 maximum of the river-mouth jet changed by −1% (−6% with 0.2 m²/s). When the bed is allowed to change
-and the run is continued to 15 hours, weak stripes appear even with 0.05 m²/s (same section of the
-chapter). A structural countermeasure that removes scales shorter than the wavelength from the current
+and the run is continued to 15 hours, no stripes appear with 0.05 m²/s as long as the waves are solved again
+every 60 s (with 600 s, weak stripes appear; same section of the chapter).
+A structural countermeasure that removes scales shorter than the wavelength from the current
 passed to the waves also stopped the stripes in a prototype, but it is not adopted, because the setting
 keeps them small and the choice of the smoothing width would need discussion (developer.md §90.20).
 
