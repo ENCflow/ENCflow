@@ -62,7 +62,7 @@ explanation, the Japanese term and the page with the details.
 - [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (14)</summary>
   - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) — terms of the shallow water equations, sub- and supercritical flow, uses of the dynamic, diffusion and kinematic waves, why the dynamic wave is the default, limits of the hydrostatic approximation (primer)
   - [Eight and four neighbours](users_guide/connectivity.md) — the 4- and 8-neighbourhood, the spurious depressions that a 4-neighbour computation makes in oblique valleys and their cause, exchange with cells that touch at a corner and its limits (primer)
-  - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, Courant number
+  - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, viscosity at the front of bores
   - [Choosing the diagonal share d](users_guide/diagratio.md) — conveyance, direction of the error, time-step limit and crosswind numerical diffusion as d changes, the best value for each criterion, the recommended value for each process (intermediate to advanced)
   - [Passage-width adjustment](users_guide/passage_width.md) — reassignment of the passage widths of blocked directions, how blockage is measured, the rule for wall corners at narrow openings, the view of effective resolution, known biases (intermediate to advanced)
   - [Steep-slope gravity correction](users_guide/steep_slope.md) — the effective gravity g cos²θ, slope-parallel friction and sediment shear, which gradient each edge uses, comparison with published studies (intermediate to advanced)
@@ -142,7 +142,7 @@ explanation, the Japanese term and the page with the details.
 
 **Appendix**
 - [Glossary](glossary.md) — short explanations of the words in the documents, the Japanese terms, and the pages with the details
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 951 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 953 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---

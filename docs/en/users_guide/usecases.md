@@ -284,8 +284,9 @@ in Part I of the user's guide.
   [Overflow and drops](overflow.md#53-comparison-with-an-experiment-a-step-up-from-a-reservoir-to-a-channel)).
 - When a flood crosses a wide plain, the discharge downstream tends to be too large and too early, because the grid cannot
   represent the water that stays behind small dikes on farmland and the like (in the example teton_dam the peak is 2.0 times
-  the record, and 1.2 times if 0.3 m of water is assumed to stay on the land). The limit that a tip spreading over dry land
-  lags behind is in the key points of [levee breach flooding](#uc-levee-breach).
+  the record, and 1.2 times if 0.3 m of water is assumed to stay on the land). For the lag of a tip spreading over dry land
+  see [levee breach flooding](#uc-levee-breach); for the depth at the front of a bore on a river,
+  [river tsunamis](#uc-river-tsunami).
 
 <a id="uc-levee-breach"></a>**Levee breach flooding**
 - For a virtual-wall levee, the crest time series of &list_channel_breach. If the levee is in the DEM as elevation (resolved
@@ -838,7 +839,7 @@ in Part I of the user's guide.
 | [River mouths where a flood, a storm surge and high waves overlap](#uc-estuary-compound) | [Boundary conditions](boundary.md) + [Coastal wave field](wavefield.md) | [estuary_compound](../../../examples/estuary_compound/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
 | [Fault tsunamis and coastal uplift and subsidence](#uc-fault-tsunami) | [Prescribed bed motion](bedmotion.md) + [Boundary conditions](boundary.md) | [tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[tsunami_coast](../../../examples/tsunami_coast/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[test/nhbottom](../../../test/nhbottom/en/README.md) |
-| [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[estuary_compound](../../../examples/estuary_compound/en/README.md) |
+| [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[estuary_compound](../../../examples/estuary_compound/en/README.md)<br>[test/borefront](../../../test/borefront/en/README.md) |
 | [Tides travelling up a river (amplification, lag, shorter-period parts)](#uc-tidal-river) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) | [delaware_tide](../../../examples/delaware_tide/en/README.md) |
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
@@ -877,6 +878,9 @@ in Part I of the user's guide.
 
 <a id="uc-river-tsunami"></a>**River tsunamis (tsunamis running up rivers)**
 - Give the tsunami waveform to the sea cells at the river mouth.
+  The front of a tsunami running up a river turns into a bore, and with the defaults a numerical spike of about 40 % of the jump
+  stands in its first one to three cells. When the maximum depth or level or the arrival is read, use f_bore_visc = 1 of
+  `&list_enc` together with f_adaptive_runge = 0 ([ENC grid](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) §6.5).
 - The deeper the river (flood, high tide), the less a tsunami weakens and the farther it runs up. Compare runs with different river
   discharges and sea levels ([estuary_compound](../../../examples/estuary_compound/en/README.md)).
 - One water level per cell in the channel (no level differences within the cross-section). For soliton fission and undular bores

@@ -28,6 +28,9 @@ submodule(m_swflow_enc) m_swflow_enc_diff
   !   書く ν_w = M h (D/ρ)^(1/3)(s%wvnub。帯±ハロ)を diff_wave_visc が ν に加えて
   !   拡散を求め直す(diff_prepare の後に親が呼ぶ)。
   ! 私有状態 t_enc_diff / td_mod は親モジュールに置く(§13 の様式。文脈の付け替えの対象)
+  !
+  ! 段波の先頭だけに働く人工粘性(f_bore_visc = 1。§282)もここに置く(bore_visc・bore_edge)。上の拡散項とは独立で、
+  ! f_diffusion_term = 0 でも働く。状態(Q と 1 つ前のステップの水深)は t_enc_status の成分
 
 contains
 !----------------------------------------------------------------------
@@ -294,6 +297,120 @@ module subroutine diff_wave_visc(p, g, s)
   end do
   !$omp end parallel do
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 段波の先頭だけに働く人工粘性: セルの量 Q を作る(f_bore_visc = 1。§282)
+!   移流項とエッジ水深の風上化が与える数値粘性は流速の大きさに比例し、圧力項と連続式は中央差分なので、段波の先頭で
+!   流れの向きが変わると、そこに粘性がなく、計算上の尖りが立つ(§282.2)。そこで、衝撃波の計算の人工粘性(von Neumann &
+!   Richtmyer 1950)にならい、セルに、圧力と同じ形の量 Q を置いて、隣のセルとの差でエッジの流れを押す(bore_edge):
+!     Q = h ν (−∇·u)          水深が増えていて(∂h/∂t > 0)、流れが集まっている(∇·u < 0)セルだけ。ほかは 0
+!     ν = c A (∂h/∂t)/h        A = Δx Δy、c = p_bore_visc
+!   - 流れに乗って見ると、水深の増える割合 (1/h) Dh/Dt は −∇·u なので、段波の中では Q = c h A (∇·u)^2 に近く、人工粘性の
+!     2 次の項と同じ大きさになる。∂h/∂t(格子に止まって見た増えかた)を掛けるので、定常の流れ(跳水・段落ち・合流)では 0。
+!     この組み合わせは ENCflow 独自
+!   - ∂h/∂t は、1 つ前のステップの頭の水深 sx%hp との差。流量の収支から求めると、幅のある河道の定常の流れで 0 にならず、
+!     水深がずれる(§282.8)
+!   - ∇·u は、時刻 n のエッジの流速から、連続式と同じ通過幅・開口の比・河道の平面積率で求める(家屋の空隙率は、流量の
+!     通過率と打ち消し合うので掛けない)
+!   - 乾いた低い隣へ進む前縁のセル(隣が dd 未満で、その地盤が自分の水面より低く、間に仮想壁面がない)には置かない。
+!     前縁の進みは、乾いた床の規則(f_dry_head_cap など)が決める
+!   - 陽解法の安定: 前進・後退の積分に粘性を足したときの条件 a + 2 b <= 4(a = Δt²(|V| + √(gh))² λ、b = ν Δt λ、
+!     λ は離散化した −∇² の最大の固有値)の、半分までに ν を抑える(エッジの平均の水深は、セルの水深の半分まで小さく
+!     なりうるため)。クーラン数が大きいほど ν の上限が下がり、尖りが残る。λ は、ENC の 8 近傍の重みでは、波数の 4 隅の
+!     どれかで最大になり、max(4/Δx², 4/Δy², 4(c_x + c_y))(c_x・c_y は軸の向きのエッジの l8/(w8dr Δx Δy))
+!   行 js−1..je+1 を各ランクが自分で計算する(読むのは、交換済みの h・z・vv・uv と、確保範囲の全行で持つ hp)ので、通信は
+!   要らない。時間中心(time_center)が sx%hp を今の水深に書き換える前に呼ぶ
+!----------------------------------------------------------------------
+module subroutine bore_visc(p, g, s, sx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer :: i, j, k, in, jn, ie, je
+  real :: h, rate, conv, fw, nu, numax, area, lam
+  logical :: front, walls
+  integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
+  real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
+
+  area = g%dx * g%dy
+  lam = max(4.0 / g%dx**2, 4.0 / g%dy**2, 4.0 * (geo%l8(4) / geo%w8dr(4) + geo%l8(2) / geo%w8dr(2)) / area)
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か
+
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, h, rate, conv, fw, nu, numax, front) &
+  !$omp   default(none) shared(dcp, g, s, sx, p, opt, geo, chn, bcs, area, lam, walls)
+  do j = max(dcp%jw1, dcp%js - 1), min(dcp%jw2, dcp%je + 1)
+    do i = g%wx(1,j), g%wx(2,j)
+      sx%qbv(i,j) = 0.0
+      if (.not. sx%hp_ok) cycle
+      if (g%x(i,j) <= 0) cycle
+      if (g%sw(i,j) > 0) cycle
+      h = s%h(i,j)
+      if (h < p%dd) cycle
+      rate = (h - sx%hp(i,j)) / (h * p%dt)        ! 水深の増える割合 (∂h/∂t)/h (1/s)
+      if (rate <= 0.0) cycle
+      conv = 0.0
+      front = .false.
+      do k = 1, 8
+        if (geo%skip8(k)) cycle
+        in = i + din(k)
+        jn = j + djn(k)
+        ie = i + die(k)
+        je = j + dje(k)
+        if (g%x(in,jn) <= 0) then
+          ! 開いた辺の境界面は連続式(continuous)と同様に数える
+          if (.not. bcs%have_open_bc) cycle
+          if (.not. bc_open_face(in, jn)) cycle
+        end if
+        fw = 1.0
+        if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
+        if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
+        if (fw <= 0.0) cycle                      ! 閉じた辺
+        if (g%x(in,jn) > 0) then
+          if (s%h(in,jn) < p%dd .and. s%z(in,jn) < s%z(i,j) + h) then
+            front = .true.
+            if (walls) front = .not. mixing_wall(g, s, i, j, k, in, jn)
+            if (front) exit
+          end if
+        end if
+        conv = conv - sign_e(k) * sx%uv(ke(k),ie,je) * geo%mn2dh(k) * fw
+      end do
+      if (front .or. conv <= 0.0) cycle
+      if (chn%have_width) conv = conv / chn%wfrac(i,j)
+      conv = conv / p%dt                          ! −∇·u (1/s)
+      numax = max(1.0 - 0.25 * (p%dt * (s%vv(i,j) + sqrt(p%gg * h)))**2 * lam, 0.0) / (p%dt * lam)
+      nu = min(opt%p_bore_visc * area * rate, numax)
+      sx%qbv(i,j) = h * nu * conv
+    end do
+  end do
+  !$omp end parallel do
+
+  ! 今の水深を、次のステップのために控える(時間中心が有効なら、time_center が書き換える)
+  if (opt%f_time_center == 0) then
+    !$omp parallel do schedule(static) private(i, j) default(none) shared(dcp, s, sx)
+    do j = dcp%jsh, dcp%jeh
+      do i = dcp%ish, dcp%ieh
+        sx%hp(i,j) = s%h(i,j)
+      end do
+    end do
+    !$omp end parallel do
+  end if
+  sx%hp_ok = .true.
+end subroutine
+
+
+!----------------------------------------------------------------------
+! k 番目のエッジに働く、段波の先頭の人工粘性の加速度 −(Q_n − Q_c)/(h̄ L_k)(中心セルから近傍セルに向かい正。§282)
+!   側方 Neumann の境界面では、(in, jn) に鏡像セルを渡す
+!----------------------------------------------------------------------
+pure module function bore_edge(p, s, sx, i, j, k, in, jn) result(ab)
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(in) :: sx
+  integer, intent(in) :: i, j, k, in, jn
+  real :: ab
+  ab = -(sx%qbv(in,jn) - sx%qbv(i,j)) / (max((s%h(i,j) + s%h(in,jn)) / 2, p%dd) * geo%w8dr(k))
+end function
 
 
 !----------------------------------------------------------------------

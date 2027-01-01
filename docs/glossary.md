@@ -65,6 +65,7 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 風上 | upwind | 流れが来る側。運ぶ量を風上のセルの値から求める計算法を、風上法と呼ぶ | [移流項のスキーム](users_guide/advection.md#43-面の流速--1-次風上スキーム-2と-musclスキーム-3) | |
 | 1 次風上、限定器 | first-order upwind, limiter | 風上のセルの値をそのまま使ういちばん簡単な風上法と、精度の高い計算法が実際にない波打ちを作らないように抑えるしくみ | [移流・拡散・分散](users_guide/advection_dispersion.md#numerics) | |
 | 数値拡散 | numerical diffusion | 計算法の誤差で、濃度や流速の山が実際より早くなまること | [移流・拡散・分散](users_guide/advection_dispersion.md#numerics) | |
+| 数値粘性、人工粘性 | numerical viscosity, artificial viscosity | 計算法の誤差が流れの勢いをならし、粘りのように働くものと、段波や衝撃波の先頭の波打ちを抑えるために、計算にわざと入れる粘り | [ENC 格子](users_guide/encgrid.md#65-段波の先頭の尖りと先頭だけに働く粘性) | 同じ意味: 擬似粘性(人工粘性) |
 | 水収支 | water balance | 入った水・出た水・たまった水の量のつり合い。計算が水を増やしたりなくしたりしていないかを確かめるのにも使う | [計測](users_guide/record.md#集計サマリ) | |
 | ネスティング | nesting | 粗い格子(親格子)の中に細かい格子(子格子)を入れ子にして、同時に解くこと | [ネスティング](users_guide/nest.md#使い方) | 同じ意味: 多段格子、入れ子の格子 |
 | ウォームアップ | warm-up | 本番の計算の前に、流れや土の湿り具合を落ち着かせるための計算 | [初期条件](users_guide/initial.md#ウォームアップした場を初期条件にする) | 同じ意味: 助走 |
@@ -100,6 +101,7 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 径深 | hydraulic radius | 流れの断面積を、水が底と岸に触れている長さで割った値。広い川では水深とほぼ同じ | [浅水方程式](users_guide/shallow_water.md#a1-サンブナン式) | |
 | 背水 | backwater | 下流の水位が高いために、上流の水位まで上がること | [浅水方程式](users_guide/shallow_water.md#phenomena) | 同じ意味: せき上げ背水 |
 | 段波 | bore | 水位が段のように急に上がり、その先頭が進んでいくもの | [沿岸の波と流れ](users_guide/coastal_waves.md#a4-段波と波の列) | |
+| 段波の先頭の尖り | spike at the front of a bore | 計算法の誤差で、段波の先頭の 1〜3 セルの水深が、うしろの水深より高くなったもの。実際の波ではない | [ENC 格子](users_guide/encgrid.md#65-段波の先頭の尖りと先頭だけに働く粘性) | 同じ意味: スパイク、行き過ぎ |
 | ダム破壊の流れ | dam-break flow | せき止めた水を急に放したときの流れ。計算を確かめる問題としてよく使う | [浅水方程式](users_guide/shallow_water.md#which-terms) | |
 | 跳水 | hydraulic jump | 射流が常流に変わる所で、水面が急に高くなって強く乱れること | [浅水方程式](users_guide/shallow_water.md#froude) | |
 | 越流、潜り越流 | overflow, submerged overflow | 堤防や堰の上を水が越える流れと、下流の水位が高くて押し返されるときの越流 | [越流と段落ち](users_guide/overflow.md#13-潜り越流) | |

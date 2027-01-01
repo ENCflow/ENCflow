@@ -227,6 +227,13 @@ module list_enc
                                               !   加算のバックグラウンド粘性)
     real :: p_diffusion_alpha = 0.41 / 6      ! ゼロ方程式モデルの係数 α (ν=ν0+α·u*·h。
                                               !   既定はカルマン定数/6 = Elder 型)
+    integer :: f_bore_visc = 0                ! 段波の先頭だけに働く人工粘性 (0: なし(既定), 1: 水深が増えていて、流れが
+                                              !   集まっているセルだけに、水深の増える割合に比例する粘性係数
+                                              !   ν = p_bore_visc·Δx·Δy·(∂h/∂t)/h を置く。段波の先頭に立つ計算上の尖りを
+                                              !   低くする。定常の流れでは 0。f_advection_scheme = 2・3 と f_govequation = 0
+                                              !   が必要。f_adaptive_runge = 0 と組で使う。効く場所の選びかたは ENCflow
+                                              !   独自。developer.md §282)
+    real :: p_bore_visc = 2.0                 ! その係数 c(大きいほど尖りが低く、先頭が広がり、短い波も弱まる。§282)
     ! --- 非静水圧(1 層 NH)補正(研究用。docs/nonhydrostatic_plan.md、developer.md §69) ---
     integer :: f_nonhydrostatic = 0           ! 0: 静水圧(既定), 1: 1 層 NH 補正(β = h²/4)
     real :: nh_hmin = 0.1                     ! この水深未満のセルは静水圧に退化 (m)
@@ -314,6 +321,8 @@ subroutine list_enc_read(p, list)
   real :: p_adprunge_thresh             ! threshold of adaptive Runge-Kutta (1.1~)
   real :: p_diffusion_nu                ! 拡散項の動粘性係数 (m2/s)
   real :: p_diffusion_alpha             ! ゼロ方程式モデルの係数 α
+  integer :: f_bore_visc                ! 段波の先頭だけに働く人工粘性 (0:なし, 1:あり。§282)
+  real :: p_bore_visc                   ! その係数 c
   integer :: f_nonhydrostatic           ! 非静水圧補正 (0:静水圧, 1:1 層 NH)
   real :: nh_hmin                       ! NH を適用する最小水深 (m)
   integer :: nh_solver                  ! NH の反復ソルバ (1:Jacobi, 2:CG)
@@ -354,7 +363,8 @@ subroutine list_enc_read(p, list)
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
                       f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center, &
-                      f_front_velocity, f_overfall, f_wall_length, f_scalar_flux, f_advection_diagonal
+                      f_front_velocity, f_overfall, f_wall_length, f_scalar_flux, f_advection_diagonal, &
+                      f_bore_visc, p_bore_visc
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
@@ -384,6 +394,8 @@ subroutine list_enc_read(p, list)
   p_adv_donor_eps = list%p_adv_donor_eps
   p_adprunge_thresh = list%p_adprunge_thresh
   p_diffusion_nu = list%p_diffusion_nu
+  f_bore_visc = list%f_bore_visc
+  p_bore_visc = list%p_bore_visc
   f_nonhydrostatic = list%f_nonhydrostatic
   nh_hmin = list%nh_hmin
   nh_solver = list%nh_solver
@@ -445,6 +457,8 @@ subroutine list_enc_read(p, list)
   list%p_adprunge_thresh = max(p_adprunge_thresh, 1.1)              ! 値を1.1以上に制限
   list%p_diffusion_nu = max(p_diffusion_nu, 0.0)                    ! 値を0.0以上に制限
   list%p_diffusion_alpha = max(p_diffusion_alpha, 0.0)              ! 値を0.0以上に制限
+  list%f_bore_visc = f_bore_visc
+  list%p_bore_visc = p_bore_visc
   list%f_nonhydrostatic = f_nonhydrostatic
   list%nh_hmin = nh_hmin
   list%nh_solver = nh_solver

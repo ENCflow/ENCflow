@@ -1,0 +1,8 @@
+date      : 2027-01-01 13:24:48
+host      : vm
+user      : 
+pwd       : /home/user/ENCflow/test/borefront
+exe       : /home/user/ENCflow/bin/encflow
+mode      : serial__double_strict
+modules   : (no modules)
+lib       : 	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007fef9d600000)
