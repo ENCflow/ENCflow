@@ -146,12 +146,14 @@ claim about statistics, entire logs, or every combination of features.
   (`forced-boundary cells kept hydrostatic … margin 8 cells`) into
   `nh_bc_margin` and use it in both runs ([nonhydrostatic](nonhydrostatic.md) §4).
 - The longshore transport by waves (`f_wave_longshore = 1`, the default of
-  landform change with `fn_wave`) does not save the exposure to the waves (how
-  far the offshore waves reach). After a restart the exposure starts from 0 and
-  spreads to the shore again by one cell per landform update. The transport is
-  too small until then, so the bed differs from an uninterrupted run (by up to
-  3 cm at the end of the run in one verification case; [landform
-  change](geomorph.md)).
+  landform change with `fn_wave`) saves the exposure to the waves (how far the
+  offshore waves reach) in `geomorph_wave.dat` and reads it on restart (the run
+  agrees with an uninterrupted run). When the run starts from a saved state
+  without this file (saved by a run without the longshore transport, or by an
+  earlier version), a message appears on the screen and the exposure starts from
+  0. The transport is too small until the exposure has spread to the shore by one
+  cell per landform update ([landform
+  change](geomorph.md#wave-driven-longshore-transport-fn_wave)).
 - The crest of levees, the elevation to which a breach lowers the crest and the
   datum of the depth of the section shape are built again at the start of a
   restart from the input (`fn_z` and the settings of the levee and the
@@ -303,5 +305,6 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 - [test/prmap](../../../test/prmap/en/README.md) and [test/sfzone](../../../test/sfzone/en/README.md): a restart in the middle of a frame of rainfall maps (prtype = 3; also with the fixed interception rate of rainfall interception), restarts of a uniform series (prtype = 1) and of a map × factor (prtype = 2) saved between two updates of `dt_prupdate`, and a restart while the canopy storage of the initial-loss interception is filling, checking that the output after the restart agrees with the uninterrupted run. They also check that a restart stops at its start when the save lacks the canopy storage file (`intercept_initloss.dat`).
 - [test/lake](../../../test/lake/en/README.md): lakes whose surfaces are given by the lake-number raster (`fn_dam_map`) and joined to the lateral groundwater flow by forcing the groundwater head to the lake level (`dam_gw`) are saved and restarted at 6 h, while a lake level is still rising, checking that the lake records, Log.txt and the maps after the restart agree with the uninterrupted run.
 - [test/wallflow](../../../test/wallflow/en/README.md): byte comparison of saved states between an uninterrupted run and a run saved at 30 s, after the ground has moved, and restarted, for a configuration with a breach, prescribed water level cells, bed load and infiltration (`restart_breach`) and for one that raises the bed of a river with a section shape above the levee crest and returns it (`restart_sect`) (serial and MPI).
+- [test/wave_shore](../../../test/wave_shore/en/README.md): the longshore transport by waves is saved and restarted after the direction of the waves has changed, while the shadows of an island and of a submerged bar are moving, and the saved state is compared byte for byte with that of the straight run (serial and MPI). It also checks that a run started from a saved state without the exposure shows the message and runs to its end.
 - [test/glacier](../../../test/glacier/en/README.md): a cone with snow, firnification, avalanches, SIA flow, sliding and erosion on (configuration 8, without the elevation gradient of precipitation) is saved and restarted on the boundary of a glacier update (12 h) and between updates (12.5 h), checking that the saved state at 24 h and Log.txt agree byte for byte with the uninterrupted run (serial and MPI).
 - [examples/teton_dam](../../../examples/teton_dam/en/README.md#stages-of-a-computation): an example that saves the state after a warm-up with the rivers only and reads it at the start of the flood (`f_state_restore = 2`). Two stages with different time steps are then joined through a saved state as well.

@@ -2,12 +2,13 @@
 """test/wave_shore の図: 波浪による沿岸漂砂(fn_wave)の直線汀線の線形理論と水没離岸堤の検定。
 
   python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(線形理論)・figs/result_bar.webp(水没離岸堤)・
-                          figs/result_mirror.webp(漂砂の向きの対称)
+                          figs/result_mirror.webp(漂砂の向きの対称)・figs/result_restart.webp(再開)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作る make_init.py の定数と関数から描く。結果図は ./Run.sh が残す result_*/Z000k.txt
 (k = 0・1・2 = 地形 0・2.5・5 h。right・left は k = 0・1 = 0・1.25 h)を読み、Check_wave_shore.py と同じ式(等深線の位置の線形補間、中央 2 波長の
-sin・cos への射影、波長 10 m 未満のパワーの割合、離岸堤の 3 つの区画の集計)で判定の量を求め直して描く。
+sin・cos への射影、波長 10 m 未満のパワーの割合、離岸堤の 3 つの区画の集計)で判定の量を求め直して描く。再開の図は、
+restart_check.sh が残す save_turn*/(露出度と地盤高。倍精度)を読む。
 """
 import math
 import os
@@ -22,7 +23,8 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
-from make_init import NX, NY, NXP, NYP, DX, YL, S, A, L, XB1, XB2, YB1, YB2, HBAR, fields  # noqa: E402
+from make_init import NX, NY, NXP, NYP, DX, YL, S, A, L, XB1, XB2, YB1, YB2, HBAR, fields, beach_pair  # noqa: E402
+from make_init import XT1, XT2, YT1, YT2, XI1, XI2, YI1, YI2  # noqa: E402
 
 # Check_wave_shore.py と同じ定数
 H0, TP, K2, GAMMA, G = 0.5, 5.0, 0.34, 0.78, 9.8
@@ -405,8 +407,77 @@ def result_mirror():
     F.save(fig, 'result_mirror.webp')
 
 
+# ---------------------------------------------------------------- 結果図(途中で保存して再開した計算)
+def saved_fields(tag, name):
+    """保存した状態のファイルの配列を順に返す(ゼロ抑制の圧縮。要素数と連の数 → (0 の数, 値の数) の表 → 値)"""
+    out = []
+    with open(os.path.join(HERE, 'save_%s' % tag, name), 'rb') as f:
+        def rec(dtype):
+            n = np.fromfile(f, '<i4', 1)
+            if n.size == 0:
+                return None
+            a = np.fromfile(f, dtype, n[0] // np.dtype(dtype).itemsize)
+            np.fromfile(f, '<i4', 1)
+            return a
+        while (head := rec('<i8')) is not None:
+            runs, vals = rec('<i8').reshape(-1, 2), rec('<f8')
+            a, p, k = np.zeros(head[0]), 0, 0
+            for zeros, n in runs:
+                p += zeros
+                a[p:p + n] = vals[k:k + n]
+                p, k = p + n, k + n
+            out.append(a.reshape(NYP, NXP))
+    return out
+
+
+def result_restart():
+    x = (np.arange(NXP) + 0.5) * DX
+    y = (np.arange(NYP) + 0.5) * DX
+    ext = (0, NXP * DX, NYP * DX, 0)
+    fig = F.plt.figure(figsize=(11.0, 2.9))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 1.0], wspace=0.36)
+    ax = [fig.add_subplot(gs[0, k]) for k in range(3)]
+    for a, tag, ttl in ((ax[0], 'turn_rt1', T('(a) 露出度 E。66 s(保存した時刻)', '(a) Exposure E at 66 s (saved here)')),
+                        (ax[1], 'turn', T('(b) 露出度 E。120 s(通しの計算)', '(b) Exposure E at 120 s (straight run)'))):
+        h = saved_fields(tag, 'state.dat')[0]
+        e = saved_fields(tag, 'geomorph_wave.dat')[0]
+        wet = h > 1.0e-3
+        a.imshow(np.where(wet, np.nan, 1.0), extent=ext, cmap=ListedColormap([F.GROUND]), vmin=0, vmax=1, interpolation='nearest')
+        ime = a.imshow(np.where(wet, e, np.nan), extent=ext, cmap='Blues', vmin=0.0, vmax=1.5, interpolation='nearest')
+        a.set_title(ttl, fontsize=9.5)
+    d = 1000.0 * (saved_fields('turn_rt0', 'state.dat')[1] - saved_fields('turn', 'state.dat')[1])
+    imd = ax[2].imshow(d, extent=ext, cmap='RdBu_r', vmin=-15.0, vmax=15.0, interpolation='nearest')
+    ax[2].set_title(T('(c) 露出度なしの再開と通しの河床の差', '(c) Bed: restart without E minus straight run'), fontsize=9.5)
+    for a in ax:
+        a.contour(x, y, beach_pair('right'), levels=[0.0], colors=F.THEORY, linewidths=0.9)      # 初期の汀線
+        for x1, x2, y1, y2 in ((XT1, XT2, YT1, YT2), (XI1, XI2, YI1, YI2)):
+            F.rect(a, x1, y1, x2 - x1, y2 - y1, 'none', ec=F.WALL, lw=1.0, zorder=6)
+        a.set_xlim(0, NXP * DX)
+        a.set_ylim(NYP * DX, 0)
+        a.set_aspect('equal')
+        a.set_xlabel('x (m)')
+        a.tick_params(labelsize=7.5)
+    ax[0].set_ylabel(T('北端からの距離 y (m)', 'y from the north edge (m)'), fontsize=8)
+    wave_arrow(ax[0], 75.0, 96.0, 150.0, F.TEXT2, length=24.0)
+    wave_arrow(ax[0], 125.0, 96.0, 30.0, F.SERIES[1], length=24.0)
+    F.label(ax[0], 100.0, 78.0, T('60 s まで | 60 s から', 'until 60 s | from 60 s'), ha='center', va='center', fontsize=7)
+    F.label(ax[1], 80.0, 50.8, T('砂州', 'bar'), ha='center', va='center', fontsize=7)
+    F.label(ax[1], 142.5, 53.3, T('島', 'island'), ha='center', va='center', fontsize=7)
+    F.label(ax[2], 100.0, 82.0, T('最大 %.0f mm。露出度を読み戻せば 0' % np.abs(d).max(), 'up to %.0f mm; 0 when E is restored' % np.abs(d).max()),
+            ha='center', va='center', fontsize=7)
+    for a, im, lab, ticks, kw in ((ax[1], ime, 'E', [0.0, 0.5, 1.0], {}), (ax[2], imd, 'mm', [-15, 0, 15], {'extend': 'both'})):
+        cb = fig.colorbar(im, cax=a.inset_axes([1.03, 0.0, 0.035, 1.0]), ticks=ticks, **kw)
+        cb.ax.tick_params(labelsize=7)
+        a.text(1.11, 0.25 if lab == 'E' else 0.75, lab, transform=a.transAxes, ha='left', va='center', fontsize=8)
+        if lab == 'E':
+            cb.ax.set_ylim(0.0, 1.0)
+    F.save(fig, 'result_restart.webp')
+
+
 if __name__ == '__main__':
     setup()
+    if os.path.exists(os.path.join(HERE, 'save_turn_rt1', 'geomorph_wave.dat')):
+        result_restart()
     if os.path.exists(os.path.join(HERE, 'result_bar', 'Z0002.txt')):
         result()
         result_bar()

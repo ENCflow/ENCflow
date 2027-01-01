@@ -1,7 +1,8 @@
 #!/bin/bash
 # wave_shore: 波浪による沿岸漂砂の検定(逐次実行。low / high / high0 / bar / bar0 / off / nowave / right / left)
 #   ./Run.sh
-# 合否は Check_wave_shore.py。save_* は save_*_serial にも複製(Run_MPI.sh の比較用)
+# 合否は Check_wave_shore.py と、途中で保存して再開した計算を通しの計算と比べる restart_check.sh(これだけを回すなら
+# ./restart_check.sh ./encflow。約 15 秒)。save_* は save_*_serial にも複製(Run_MPI.sh の比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1
@@ -34,7 +35,10 @@ else
     echo "FAIL: f_wave_longshore = 0 differs from the run without fn_wave" >&2
     rc=1
 fi
-for c in low high high0 bar bar0 off nowave right left; do rm -rf save_${c}_serial && cp -r save_$c save_${c}_serial; done
+"$sdir/restart_check.sh" ./encflow || rc=1
+for c in low high high0 bar bar0 off nowave right left turn turn_rt1 turn_rt0; do
+    rm -rf save_${c}_serial && cp -r save_$c save_${c}_serial
+done
 
 if [ $rc -eq 0 ]; then
     echo "=== wave_shore verification PASS ==="

@@ -30,12 +30,17 @@ echo ""
 
 rc=0
 python3 "$sdir/Check_wave_shore.py" || rc=1
-for c in low high high0 bar bar0 off nowave right left; do
+"$sdir/restart_check.sh" mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi || rc=1
+for c in low high high0 bar bar0 off nowave right left turn turn_rt1 turn_rt0; do
     if [ -d save_${c}_serial ]; then
-        if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
-            echo "=== $c: state.dat is bit-identical to the serial result ==="
+        bad=
+        for f in save_${c}_serial/*.dat; do          # state.dat・swflow_enc.dat・(沿岸漂砂があれば)geomorph_wave.dat
+            cmp -s "$f" "save_$c/${f##*/}" || bad="$bad ${f##*/}"
+        done
+        if [ -z "$bad" ]; then
+            echo "=== $c: the saved state is bit-identical to the serial result ==="
         else
-            echo "MISMATCH: save_$c/state.dat != save_${c}_serial/state.dat" >&2
+            echo "MISMATCH: save_$c differs from save_${c}_serial:$bad" >&2
             rc=1
         fi
     else

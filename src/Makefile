@@ -137,7 +137,7 @@ m_geomorph_rockfall.o: m_geomorph.o m_swflow_enc.o m_sysdep_util.o m_util.o $(PA
 m_geomorph_fines.o: m_geomorph.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
 m_geomorph_bedmix.o: m_geomorph.o m_swflow_enc.o m_sedform.o m_secflow.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
 m_geomorph_dissol.o: m_geomorph.o m_sysdep_util.o m_util.o m_fileio.o $(PAR_OBJ) m_restart.o
-m_geomorph_wave.o: m_geomorph.o m_swflow_enc.o m_util.o $(PAR_OBJ)
+m_geomorph_wave.o: m_geomorph.o m_swflow_enc.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
 m_geomorph_swash.o: m_geomorph.o m_swflow_enc.o m_util.o $(PAR_OBJ)
 m_geomorph_rockinc.o: m_geomorph.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o m_swflow_enc.o
 list_geomorph.o: m_sysparam.o m_nmlfile.o $(PAR_OBJ)
