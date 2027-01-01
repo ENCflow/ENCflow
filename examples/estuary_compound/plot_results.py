@@ -11,6 +11,7 @@
   sway.svg            河口の水位の時間変化(波を解き直す間隔 60 s と 300 s)
   settings.webp       波を解き直す間隔・混合・結合を変えたときの、河口のまわりの流れ
   tsunami.svg         川を上る津波の最大の水位・上昇・時系列
+  front.svg           津波の切り立った先頭に働く粘性があるときとないときの、先頭の水面と最大の水位
 
 量の定義(README の表と同じ):
   川の軸      川の中央の 2 行のセルの平均。距離は河口(ふだんの汀線)から上流へ
@@ -21,9 +22,8 @@
   揺れの幅    最後の 20 分の、計測点の 10 s ごとの水位の、最大と最小の差(4 点のうちで最も大きいもの)
   足し算      洪水だけの水位 + 高潮 1.5 m + 高波だけの水位
   理論        流れが落ち着いた、広い矩形の川の水面の式(1 次元。make_init.py の backwater)
-  津波        計測点(500 m ごと)の 1 s ごとの水位を 1 分間で平均した値の、最大と、津波を入れる直前(60 分)の値。
-              段波の先頭の 1〜3 セルには、背後の水位より高い計算上の尖りが立ち、各セルの最大水深の出力(H9999)は
-              それを拾うので、使わない。5.5 km の値は、川の上流の端(6 km)ではね返った波が混ざるので、図と数表に載せない
+  津波        最大の水位は、各セルの最大水深の出力(H9999)に川底の高さを足した値。上昇は、津波を入れる直前(60 分)の
+              出力との差。川の上流の端(6 km)ではね返った波が混ざるので、河口から 5 km までを図と数表に載せる
 終わった計算(result_<ケース>/E9998.bil がある)だけを扱う。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
@@ -55,6 +55,7 @@ INNER = [0.0, 100.0, 200.0, 500.0]
 BEACH = [200.0, 100.0, 50.0, 10.0]             # 数表の距離(ふだんの汀線から沖へ。m)
 TSP = [500.0 * k for k in range(12)]           # 津波のケースの計測点 1〜12 の、河口からの距離 (m)
 TSX = [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 5000.0]
+TS_BEFORE, TS_10MIN = "0006", "0007"           # 津波を入れる直前(60 分)と、入れて 10 分後の出力の番号
 
 
 def tint(name, top=0.68):
@@ -116,23 +117,16 @@ class Run:
         a = np.loadtxt(os.path.join(self.dir, "probes", "probe%04d.csv" % n), delimiter=",", comments="#")
         return a[:, 1], a[:, 2] + a[:, 3], a[:, 3]
 
-    def minute(self, n):
-        """計測点 n の 1 分間の移動平均 (時刻 (分), 水位 (m), 水深 (m))。"""
-        t, z, h = self.probe(n)
-        k = np.ones(int(round(1.0 / (t[1] - t[0]))))
-        return tuple(np.convolve(v, k / k.size, mode="valid") for v in (t, z, h))
+    def river_level(self, step):
+        """川の軸に沿った水位 (m)。step は出力の番号(9999 は最大の水深)。濡れない所は nan。"""
+        h = self.axis(self.read("H", step))
+        return np.where(h > WET, h + self.axis(np.array(M.bed("river", self.dx)[0])), np.nan)
 
     def tsunami(self):
-        """計測点 1〜12 の (直前の水位, 最大の水位, 上昇, 津波を入れてから最大までの分)。濡れない所は nan。"""
-        out = []
-        for n in range(1, len(TSP) + 1):
-            t, z, h = self.minute(n)
-            k = np.flatnonzero(t >= M.TS_T0)
-            i, j = k[0] - 1, k[np.argmax(z[k])]
-            wet0, wet = h[i] > WET, h[j] > WET
-            out.append((z[i] if wet0 else np.nan, z[j] if wet else np.nan,
-                        z[j] - z[i] if wet else np.nan, t[j] - M.TS_T0 if wet else np.nan))
-        return np.array(out).T
+        """川の軸に沿った (直前の水位, 最大の水位, 上昇)。濡れない所は nan。上昇は、もとが乾いた所では川底から。"""
+        before, top = self.river_level(TS_BEFORE), self.river_level("9999")
+        rise = self.axis(self.read("H", "9999")) - self.axis(self.read("H", TS_BEFORE))
+        return before, top, np.where(np.isnan(top), np.nan, rise)
 
 
 def theory(run, s):
@@ -365,19 +359,15 @@ def fig_wave_profiles(runs):
 def fig_tsunami(runs):
     fig, axs = plt.subplots(1, 3, figsize=(14.0, 4.6), constrained_layout=True)
     a, b, c3 = axs
-    order = ("ts_all", "ts_tide", "ts_flood", "ts")
-    x = np.array(TSP) / 1000.0
-    k = x <= TSX[-1] / 1000.0                  # 5.5 km は、上流の端ではね返った波が混ざるので描かない
-    for c in order:
+    for c in ("ts_all", "ts_tide", "ts_flood", "ts"):
         r = runs[c]
-        _, top, rise, _ = r.tsunami()
-        up = r.s > 0
-        before = np.where(r.read("H", "0006") > WET, r.read("E", "0006"), np.nan)
-        a.plot(x[k], top[k], color=COLOR[c], lw=2.0, marker="o", ms=4, label=NAME[c])
-        a.plot(r.s[up] / 1000.0, r.axis(before)[up], color=COLOR[c], lw=1.0, ls=(0, (4, 3)))
-        b.plot(x[k], rise[k], color=COLOR[c], lw=2.0, marker="o", ms=4, label=NAME[c])
-        t, level, depth = r.minute(TSP.index(3000.0) + 1)
-        c3.plot(t - M.TS_T0, np.where(depth > WET, level, np.nan), color=COLOR[c], lw=2.0, label=NAME[c])
+        before, top, rise = r.tsunami()
+        up, k = r.s > 0, (r.s > 0) & (r.s < TSX[-1] + r.dx)
+        a.plot(r.s[k] / 1000.0, top[k], color=COLOR[c], lw=2.0, label=NAME[c])
+        a.plot(r.s[up] / 1000.0, before[up], color=COLOR[c], lw=1.0, ls=(0, (4, 3)))
+        b.plot(r.s[k] / 1000.0, rise[k], color=COLOR[c], lw=2.0, label=NAME[c])
+        t, level, depth = r.probe(TSP.index(3000.0) + 1)
+        c3.plot(t - M.TS_T0, np.where(depth > WET, level, np.nan), color=COLOR[c], lw=1.8, label=NAME[c])
     a.fill_between(r.s / 1000.0, -2.5, r.axis(np.array(M.bed("river", r.dx)[0])), color=F.GROUND, lw=0)
     F.note(a, 1.4, -1.9, T("川底", "river bed"), ha="center", va="center")
     F.note(a, 5.9, -2.2, T("実線: 最大、破線: 津波の直前", "solid: maximum; dashed: just before"), ha="right", va="center")
@@ -401,9 +391,39 @@ def fig_tsunami(runs):
     F.save(fig, "tsunami.svg")
 
 
+NOVISC = (("ts_all_novisc", S[1], T("先頭に働く粘性なし(ts_all_novisc)", "without viscosity at the front (ts_all_novisc)")),
+          ("ts_all", S[0], T("先頭に働く粘性あり(ts_all)", "with viscosity at the front (ts_all)")))
+
+
+def fig_front(runs):
+    """津波の切り立った先頭に働く粘性があるときとないとき。(a) 津波を入れて 10 分後の先頭のまわり、(b) 最大の水位。"""
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.0, 4.4), constrained_layout=True)
+    for c, col, t in NOVISC:
+        r = runs[c]
+        before, top, _ = r.tsunami()
+        k = (r.s > 2300.0) & (r.s < 3100.0)
+        a.plot(r.s[k] / 1000.0, r.river_level(TS_10MIN)[k], color=col, lw=1.8, marker="o", ms=3.2, label=t)
+        k = (r.s > 0) & (r.s < TSX[-1] + r.dx)
+        b.plot(r.s[k] / 1000.0, top[k], color=col, lw=2.0, label=t)
+    for ax, k in ((a, (r.s > 2300.0) & (r.s < 3100.0)), (b, k)):
+        ax.plot(r.s[k] / 1000.0, before[k], color=F.TEXT2, lw=1.2, ls=(0, (4, 3)), label=T("津波の直前", "just before the tsunami"))
+        ax.set_xlabel(T("河口からの距離 (km)", "distance from the mouth (km)"))
+        ax.set_ylabel(T("水位 (m)(ふだんの海面から)", "water level (m above the usual sea level)"))
+        F.grid(ax)
+    a.set_xlim(2.3, 3.1)
+    a.set_ylim(1.5, 4.5)
+    a.set_title(T("(a) 津波を入れて 10 分後の、先頭の水面(点は 1 セル)",
+                  "(a) Water surface at the front after 10 min (one dot per cell)"), fontsize=10)
+    b.set_xlim(0, 5)
+    b.set_ylim(0.5, 5.5)
+    b.set_title(T("(b) 最大の水位", "(b) Maximum water level"), fontsize=10)
+    b.legend(loc="lower right")
+    F.save(fig, "front.svg")
+
+
 # ---- 数表
 def fmt(v, form="%6.2f"):
-    return "   dry" if np.isnan(v) else form % v
+    return "   dry" if np.isnan(v) else form % (round(v, 2) + 0.0)
 
 
 def tables(runs):
@@ -439,17 +459,23 @@ def tables(runs):
             far = np.abs(r.y) > 100.0
             print("  %-12s u at the mouth %5.2f | largest speed off the beach (more than 100 m from the axis) %5.2f"
                   % (c, r.at(r.axis(u), 0.0), sp[far][:, r.s < 0].max()))
-    print("Tsunami at", TSX, "m upstream (maxima of the 1-minute means): level just before, maximum, rise (m), minutes from the start of the wave")
-    pick = [TSP.index(d) for d in TSX]
-    for c in ("ts", "ts_flood", "ts_tide", "ts_all", "ts_all_dx20"):
+    print("Tsunami on the river axis at", TSX, "m upstream: level just before, maximum (H9999), rise (m)")
+    for c in ("ts", "ts_flood", "ts_tide", "ts_all", "ts_all_novisc", "ts_all_dx20"):
         if c in runs:
             r = runs[c]
-            for k, (name, v) in enumerate(zip(("before", "max", "rise", "minute"), r.tsunami())):
-                print("  %-12s %-7s" % (c if k == 0 else "", name), " ".join(fmt(v[n], "%6.1f" if k == 3 else "%6.2f") for n in pick))
-            hmax = r.axis(r.read("H", "9999")) + r.axis(np.array(M.bed("river", r.dx)[0]))
-            t, z, _ = r.probe(TSP.index(3000.0) + 1)
-            print("  %-12s %-7s" % ("", "spike"), "at 3 km: largest record %.2f, every step %.2f, 1-minute mean %.2f"
-                  % (z.max(), r.at(hmax, 3000.0), r.tsunami()[1][TSP.index(3000.0)]))
+            for k, (name, v) in enumerate(zip(("before", "max", "rise"), r.tsunami())):
+                print("  %-14s %-7s" % (c if k == 0 else "", name), " ".join(fmt(r.at(v, d)) for d in TSX))
+    if all(c in runs for c in ("ts_all", "ts_all_novisc")):
+        a, b = runs["ts_all"], runs["ts_all_novisc"]
+        d = (b.tsunami()[1] - a.tsunami()[1])
+        k, j = (a.s > 2000.0) & (a.s < TSX[-1]), (a.s > 0.0) & (a.s < 1000.0)
+        print("  maximum without the viscosity at the front minus with it: %.2f to %.2f m from 2 to 5 km, %.2f to %.2f m below 1 km"
+              % (d[k].min(), d[k].max(), d[j].min(), d[j].max()))
+        for c, r in (("ts_all", a), ("ts_all_novisc", b)):
+            e, e0 = r.river_level(TS_10MIN), r.river_level(TS_BEFORE)
+            n = np.flatnonzero(e - e0 > 0.5)[-1]                       # 先頭のセル(直前より 0.5 m 高い、いちばん上流)
+            print("  %-14s front after 10 min at %.0f m; highest level within 100 m behind it %.2f m, mean from 50 to 200 m behind it %.2f m"
+                  % (c, r.s[n], np.nanmax(e[n - 9:n + 1]), e[n - 19:n - 4].mean()))
 
 
 def main():
@@ -464,6 +490,8 @@ def main():
         fig_sway(runs)
     if all(c in runs for c in ("ts", "ts_flood", "ts_tide", "ts_all")):
         fig_tsunami(runs)
+    if all(c in runs for c in ("ts_all", "ts_all_novisc")):
+        fig_front(runs)
     if not runs:
         print("result_<case>/ not found; run make run first (only the setup figure was drawn)")
     elif not F.EN:

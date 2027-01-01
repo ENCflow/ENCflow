@@ -1,7 +1,8 @@
 # ENCflow/examples/estuary_compound/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力と設定(make_init.py)を作る
 #   make run      本体の 10 ケースを順に計算する(高潮・洪水・高波の 6 ケースと、津波の 4 ケース)
-#   make check    確認の 5 ケースを計算する(波を解き直す間隔・混合なし・流れが波を変えない・格子 20 m)
+#   make check    確認の 6 ケースを計算する(波を解き直す間隔・混合なし・流れが波を変えない・津波の先頭の粘性なし・
+#                 格子 20 m)
 #   make figs     図と数表を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する
 

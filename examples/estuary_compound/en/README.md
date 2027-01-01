@@ -20,13 +20,15 @@ the explanation. It is not a particular river mouth.
 - **The surge lets high waves onto the beach and into the river.** When the sea stands 1.5 m higher, the wave heights near
   the shore and in the river nearly double. The flood, in contrast, lowers the waves that enter the river.
 - **The deeper the river, the farther up a tsunami goes, and here the result is higher than the sum.** When a flood and a high
-  tide coincide, the highest level 3 km upstream of the mouth is 3.7 m. Adding the rise by the tsunami in the
+  tide coincide, the highest level 3 km upstream of the mouth is 3.8 m. Adding the rise by the tsunami in the
   river without flow to the level on the day of the flood and the high tide gives only 3.0 m.
 - **Solving the waves again only at long intervals makes a numerical swaying grow.** With 300 s, the level at the mouth sways by
   0.09 m with a period of 10 minutes, and eddies line up beside the jet. With 60 s it settles in about 40 minutes.
+- **The steep front of the tsunami gets a viscosity that acts only there.** Without it, a numerical spike stands on the front, and
+  the highest level comes out 0.5–0.6 m too high from 2 km upstream of the mouth.
 - **What it was compared with**: the levels under a flood, and under a flood and a surge, agree within 0.02 m with a
-  one-dimensional equation. The results with waves and with the tsunami have been compared neither with theory nor with
-  measurements.
+  one-dimensional equation. The highest level of the tsunami running up the river in flood agrees within 0.05 m with a trial
+  computation by another numerical method. The results with waves have been compared neither with theory nor with measurements.
 
 **Contents**
 
@@ -75,6 +77,8 @@ the explanation. It is not a particular river mouth.
 - **Tsunami**: after 60 minutes, when the river has settled, the level at the seaward edge is raised by 2 m and lowered again
   within 10 minutes, as a single crest of a sine. The initial surface of the river is the shape given by the one-dimensional
   equation.
+- **Viscosity at the front of the tsunami**: the front of a tsunami running up a river becomes a steep step (a bore). In the tsunami
+  cases a viscosity acts only at the front of the step (`f_bore_visc = 1`, used together with `f_adaptive_runge = 0`).
 - **North and south ends of the beach**: sides that assume the same coast goes on outside for the waves (`wf_bc_side = 2`),
   walls for the flow. In the cases with high waves the flow beside the walls is weak (up to 0.11 m/s in the mean over the last
   20 minutes), and no seaward current forms along them.
@@ -96,9 +100,10 @@ There are 10 main cases.
 
 The case with the surge alone is not computed: the water does not move and the level is 1.5 m everywhere.
 
-There are 5 cases for checks, each changing one setting of `all` or `ts_all`: `all_dt300` (the waves are solved again every
+There are 6 cases for checks, each changing one thing in `all` or `ts_all`: `all_dt300` (the waves are solved again every
 300 s; `dt_wave = 300`), `all_nomix` (no mixing; `wf_break_visc = 0`), `all_1way` (the flow does not change the waves;
-`f_wf_current = 0`), and `all_dx20` and `ts_all_dx20` (20 m grid).
+`f_wf_current = 0`), `ts_all_novisc` (no viscosity at the front of the tsunami; `f_bore_visc` and `f_adaptive_runge` go back to
+their defaults), and `all_dx20` and `ts_all_dx20` (20 m grid).
 
 `param.txt` (case `all`) and `param_ts_all.txt` (case `ts_all`) are the annotated templates. The `param_<case>.txt` of the
 other cases are written by `make_init.py`, which replaces lines of them.
@@ -109,7 +114,7 @@ other cases are written by `make_init.py`, which replaces lines of them.
 cd examples/estuary_compound
 make                        # links, and the input and settings of all cases (make_init.py)
 make run                    # the 10 main cases one after another (about 2 hours on one thread)
-make check                  # the 5 cases for checks (about 50 minutes on one thread)
+make check                  # the 6 cases for checks (about 1 hour on one thread)
 python3 plot_results.py en  # figures in en/figs/ (without the argument: Japanese figures in figs/ and the tables; setup.svg can be drawn before the runs)
 ```
 
@@ -183,33 +188,35 @@ The colours are the significant wave height, the arrows the flow. The dashed lin
 
 ![A tsunami running up the river](figs/tsunami.svg)
 
-(a) Highest water level; the dashed lines are the levels just before the tsunami enters. (b) The rise added by the tsunami. (c) The
-level 3 km upstream of the mouth against time.
+(a) Highest water level; the dashed lines are the levels just before the tsunami enters. (b) The rise added by the tsunami. Where the
+bed was dry before (upstream of 4 km in the river without flow) it is the depth above the bed. (c) The level 3 km upstream of the
+mouth against time.
 
-The highest level is the highest value of the records of every second averaged over 1 minute. The average removes a numerical spike
-that stands on the first 1 to 3 cells of the front ([limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)).
-The rise above the level just before the tsunami is as follows.
+The highest level is the output of the maximum depth of each cell (`H9999`) plus the height of the river bed. The rise above the level
+just before the tsunami is as follows.
 
 | Case | At the mouth | 1 km upstream | 2 km upstream | 3 km upstream | 4 km upstream | 5 km upstream |
 |---|---|---|---|---|---|---|
-| `ts` (no river flow, usual sea level) | 2.61 m | 1.74 m | 1.32 m | 0.95 m | 0.67 m | does not arrive |
-| `ts_flood` (flood) | 2.75 m | 1.94 m | 1.57 m | 1.20 m | 0.88 m | 0.52 m |
-| `ts_tide` (high tide) | 2.65 m | 1.93 m | 1.63 m | 1.32 m | 1.02 m | 0.80 m |
-| **`ts_all` (flood and high tide)** | **2.74 m** | **2.22 m** | **1.93 m** | **1.67 m** | **1.37 m** | **1.06 m** |
+| `ts` (no river flow, usual sea level) | 2.63 m | 1.77 m | 1.33 m | 0.95 m | 0.66 m | does not arrive |
+| `ts_flood` (flood) | 2.68 m | 1.90 m | 1.58 m | 1.22 m | 0.82 m | 0.43 m |
+| `ts_tide` (high tide) | 2.68 m | 1.97 m | 1.67 m | 1.34 m | 1.02 m | 0.79 m |
+| **`ts_all` (flood and high tide)** | **2.70 m** | **2.22 m** | **1.95 m** | **1.72 m** | **1.40 m** | **1.06 m** |
 
-- **At the mouth all cases are almost the same.** A tsunami of 2 m offshore grows to 2.6–2.8 m on the shoaling beach and enters the
+- **At the mouth all cases are almost the same.** A tsunami of 2 m offshore grows to 2.6–2.7 m on the shoaling beach and enters the
   river.
 - **The farther upstream, the more the depth of the river matters.** With flood and high tide together, the rise 3 km upstream is
   1.8 times that in the river without flow. Even 5 km upstream, where the tsunami does not arrive in `ts`, the river
   rises by 1 m.
 - **A sum underestimates.** The level 3 km upstream just before the tsunami is 2.05 m. Adding the rise of 0.95 m in the
-  river without flow gives 3.00 m, but the computation gives 3.72 m.
-- **The highest level is higher upstream.** In `ts_all` it is 3.74 m at the mouth and 4.03 m at 5 km upstream, because the
+  river without flow gives 3.0 m, but the computation gives 3.8 m.
+- **The highest level is higher upstream.** In `ts_all` it is 3.70 m at the mouth and 4.04 m at 5 km upstream, because the
   surface of the river in flood already rises upstream.
+- **Another numerical method gives the same levels.** The highest levels in the river in `ts_flood` agree within 0.05 m with a trial
+  computation by a method that carries a bore as a sharp step (a finite-volume method; developer.md §282).
 
 ## Checks with changed settings
 
-The settings of the case `all` are changed one at a time to see how much the results move.
+The settings of the cases `all` and `ts_all` are changed one at a time to see how much the results move.
 
 ### Interval at which the waves are solved again
 
@@ -245,7 +252,24 @@ The flow at the end of the runs.
   the growing and breaking of waves that meet a current is missing. 500 m upstream they are 1.03 m high, 1.5 times
   as high as in `all` (0.69 m).
 - **On a 20 m grid (`all_dx20`) the river level differs by no more than 0.01 m.** The wave height at the mouth is 0.1 m lower. The
-  highest levels of the tsunami differ by no more than 0.05 m (`ts_all_dx20`).
+  highest levels of the tsunami differ by no more than 0.02 m (`ts_all_dx20`).
+
+### Viscosity at the front of the tsunami
+
+![Water surface at the front of the tsunami and the highest water level with and without the viscosity at the front](figs/front.svg)
+
+Without the viscosity at the steep front of the tsunami (`ts_all_novisc`), a numerical spike that is higher than the level behind it
+stands on the first 1 to 3 cells. The level behind does not change: after 10 minutes the mean from 50 to 200 m behind the front is
+3.65 m in both runs.
+
+- **Without the viscosity, the highest level comes out 0.5–0.6 m higher from 2 km upstream.** The spike passes within a few seconds, but
+  the output of the maximum depth of each cell (`H9999`) picks it up.
+- **Without the viscosity, the front travels faster.** After 10 minutes it is 50 m farther up the river (2 % of the distance it has
+  run up the river).
+- **Within 1 km of the mouth the difference is no more than 0.08 m,** because the front of the tsunami is not steep yet.
+
+How the viscosity at the front works and how to use it is explained in
+[ENC grid and time integration](../../../docs/en/users_guide/encgrid.md) §6.5.
 
 ## What this model cannot represent and the limits of accuracy
 
@@ -264,9 +288,8 @@ The flow at the end of the runs.
 - **The tsunami is hydrostatic.** Bores whose front splits into a train of short waves do not appear. The tsunami has only one crest,
   and because the level at the seaward edge is prescribed, the waves that return offshore bounce back there. They bounce back at the
   upstream end of the river too (6 km from the mouth), so no values are shown beyond 5 km.
-- **A numerical spike stands on the front of a bore running up the river.** It is 1 to 3 cells wide and up to 0.6 m higher than the
-  level behind it, and it remains when the time step or the eddy viscosity is changed. The output of the maximum depth of each cell
-  (`H9999`) picks up this spike. Read the highest level from an averaged time series.
+- **A little of the spike at the front of the tsunami remains even with the viscosity.** In `ts_all`, which has the viscosity at the
+  front, the front after 10 minutes is about 0.1 m higher than the level behind it (about 5 % of the height of the step).
 - **The river banks are high enough that the water does not spill over.** The lowering of the level by flooding of the land is not
   included.
 
@@ -281,10 +304,14 @@ The flow at the end of the runs.
   this example)
 - [Coastal wave field](../../../docs/en/users_guide/wavefield.md) (force of the waves `wf_flow`, change of waves by currents
   `f_wf_current`, mixing `wf_break_visc`)
+- [ENC grid and time integration](../../../docs/en/users_guide/encgrid.md) (the spike at the front of a bore and the viscosity
+  that acts only there, `f_bore_visc`)
 - [Boundary conditions](../../../docs/en/users_guide/boundary.md) (prescribed water-level cells, segment inflow)
 - Example [coastal_compound_flood](../../coastal_compound_flood/en/README.md) (flooding of a town where heavy rain, a storm surge and a
   high water table overlap)
 - Example [rip_current](../../rip_current/en/README.md) (rip currents that change with the coupling of waves and flow)
 - Example [tsunami_meander](../../tsunami_meander/en/README.md) (comparison with flume experiments of bores running up a river)
-- Tests [test/wfcurrent](../../../test/wfcurrent/en/README.md) (setup and longshore current) and
-  [test/wfdoppler](../../../test/wfdoppler/en/README.md) (waves against a current)
+- Tests [test/wfcurrent](../../../test/wfcurrent/en/README.md) (setup and longshore current),
+  [test/wfdoppler](../../../test/wfdoppler/en/README.md) (waves against a current) and
+  [test/borefront](../../../test/borefront/en/README.md) (bores carried by a uniform flow and the viscosity at their front)
+- developer.md §282 (causes of the spike at the front of bores, and the trial computation by another numerical method; Japanese)
