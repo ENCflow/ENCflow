@@ -31,7 +31,7 @@ module list_geoinfo
                                                !   上書きする。掘り込み指定の有無と独立。§38)
     integer :: f_sdtype = 0                    ! 土層厚タイプ (0:固定値, 1:ファイル)。gwflow 用
     real :: sd0 = 0.0                          ! 土層厚固定値 (m)
-    real :: sy0 = 0.2                          ! 比湧水量(= 有効間隙率 n_e。gwflow 用)
+    real :: sy0 = 0.2                          ! 有効間隙率 n_e(= 比湧水量。gwflow 用)
     character(len=maxnamelen) :: f_user_routine = ""  ! ユーザールーチン識別名
     integer :: f_ztype = 0                     ! 地盤高タイプ (0:固定値, 1:ファイル)
     integer :: f_rntype = 0                    ! 粗度係数タイプ (0:固定値, 1:ファイル)
@@ -93,7 +93,7 @@ subroutine list_geoinfo_read(p, list)
   real :: rn0_rw                ! 河道マスク部の固定粗度係数
   integer :: f_sdtype           ! 土層厚タイプ (0:固定値, 1:ファイル)
   real :: sd0                   ! 土層厚固定値 (m)
-  real :: sy0                   ! 比湧水量(= 有効間隙率 n_e)
+  real :: sy0                   ! 有効間隙率 n_e(= 比湧水量)
   character(len=maxnamelen) :: f_user_routine  ! ユーザールーチン識別名
   integer :: f_ztype            ! 地盤高タイプ (0:固定値, 1:テキストファイル)
   integer :: f_rntype           ! 粗度係数タイプ (0:固定値, 1:ファイル)

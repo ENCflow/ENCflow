@@ -1,5 +1,5 @@
 module m_gwflow_lateral
-  ! ========= 側方流動モデル: 非線形 Boussinesq(2次元・8近傍 FV) =========
+  ! ========= 側方流モデル: 非線形 Boussinesq(2次元・8近傍 FV) =========
   ! 飽和帯の側方 Darcy 流(handoff_gwflow_tani.md §3.2b)。
   ! m_swflow_enc と同じ8近傍・エッジ流量4成分の構造(die/dje/ke/sign_e の
   ! 規約、p_diagratio 系の通過幅配分)を踏襲し、
@@ -124,7 +124,7 @@ module m_gwflow_lateral
   !   (do_bed = .false.)= 従来とビット一致
   !   漏水係数形(f_gwbed=2。s%kbleak が確保済み。§157)では上限の代わりに、
   !   同じエッジの Darcy 流量へ直列抵抗の係数 λ/(λ + K_sh/d⊥) を掛ける
-  !   (λ: 河道側セルの漏水係数、d⊥: 界面の法線方向の格子間隔。軸リンクは中心間
+  !   (λ: 河道側セルの漏水係数、d⊥: 界面の法線方向の格子幅。軸リンクは中心間
   !   距離、斜めのリンクは中心間距離/√2。正方格子では界面を横切る全リンクに同じ係数
   !   が掛かり、合計の通水能が帯水層 Δ と河岸の抵抗 K_sh/λ の直列になる)。λ = 0 は不透
   !
@@ -209,7 +209,7 @@ module m_gwflow_lateral
   ! 層パラメータ(lateral_core の引数。呼び手が init で構築する)
   type t_latlayer
     real :: ksh = 0.0                ! 側方飽和透水係数 (m/s)
-    real :: sy = 0.0                 ! 比湧水量
+    real :: sy = 0.0                 ! 有効間隙率
     real :: syinv = 0.0              ! 1 / sy
     real :: dbot = 0.0               ! 水頭底の追加深 (m。層1=0、層2=d2)
     real :: cap_const = -1.0         ! 容量 (m)。負なら動的 sd·sy(層1)
@@ -797,7 +797,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   ! |q| <= k_bed·l_k·h_e に抑える(両向き同じ上限)。無効時は分岐に入らない
   do_bed = lay%to_surface .and. allocated(s%kbed)
   ! 漏水係数形(f_gwbed=2。§157): 上限の代わりに直列抵抗の係数 λ/(λ + K_sh/d⊥)。
-  ! rdn(k) = 1/d⊥(界面の法線方向の格子間隔の逆数。軸リンク k = 2, 4 は 1/中心間距離、
+  ! rdn(k) = 1/d⊥(界面の法線方向の格子幅の逆数。軸リンク k = 2, 4 は 1/中心間距離、
   ! 斜めのリンク k = 1, 3 は √2/中心間距離)。上限形・無効時は分岐に入らない
   do_leak = do_bed .and. allocated(s%kbleak)
   rdn(1:4) = glt%rdr(1:4)

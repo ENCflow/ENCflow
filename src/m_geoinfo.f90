@@ -55,7 +55,7 @@ module m_geoinfo
     real, allocatable :: sd(:,:)                      ! 土層厚(m)。gwflow が必要とする
                                                       ! ときだけ確保(m_geoinfo_require_sd)
     real :: sd0 = 0.0                                 ! 土層厚固定値(f_sdtype=0 用)
-    real :: sy0 = 0.0                                 ! 比湧水量(= 有効間隙率 n_e。均一スカラー)
+    real :: sy0 = 0.0                                 ! 有効間隙率 n_e(= 比湧水量。均一スカラー)
     logical :: sd_dist = .false.                      ! 土層厚の分布指定が有効(f_sdtype=1
                                                       ! かつ fn_gwflow 指定。全ランク同値)
     real, allocatable :: zbank(:,:)                   ! 堤防天端の絶対標高(m)。河道セルのみ有効、
@@ -505,7 +505,7 @@ subroutine set_params(p, g, list)
   g%min_gv = list%min_gv
   g%min_bb = list%min_bb
 
-  ! 地下水用の土層厚・比湧水量(所有は geoinfo。2026-08-05 決定。
+  ! 地下水用の土層厚・有効間隙率(所有は geoinfo。2026-08-05 決定。
   ! developer.md §16)。sd_dist の判定材料は全ランク同一の namelist 値のみ
   ! なので、後段の scatter・遅延確保の実行判定に使ってよい(collective 安全)
   ! 粗度の与え方の検証(全ランク同一の namelist 値なので collective 安全)。
