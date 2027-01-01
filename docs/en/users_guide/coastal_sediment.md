@@ -415,8 +415,10 @@ imbalance of the to-and-fro movement and the swash at the water's edge then have
 to and fro, the sand left on balance is little. A slightly different coefficient is enough to switch the answer
 between a beach that erodes and one that recovers.
 
-**3. The surf zone is narrow.** It is tens to hundreds of metres wide. A coast goes on for kilometres, so a large area
-has to be computed with cells fine enough to hold the surf zone.
+**3. The surf zone is narrow.** It is tens to hundreds of metres wide. Computations divide the sea into small pieces.
+When it is divided like a checkerboard, one of the squares is called a **cell** and all of them together the **grid**. A
+coast goes on for kilometres, so a large area has to be computed on a grid fine enough to have several cells across the
+surf zone.
 
 **4. On a grid the shoreline becomes a staircase.** The amount of the longshore drift is set by the angle between the
 waves and the shoreline. If the angle is read from the jagged edge of single cells, the directions scatter widely, and

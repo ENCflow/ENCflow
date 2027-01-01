@@ -325,8 +325,9 @@ transported substance becomes as follows.
 The first term on the right-hand side is the advection and the second the dispersion. If the concentration differs
 between the fast places and the slow places, a transport remains that the mean velocity alone does not count. Once the
 section is sufficiently mixed, this remainder can be written as proportional to the gradient of the mean concentration
-(the equation on the right).[^taylor53][^aris56] Conversely, in a computation that solves the velocity differences on
-a fine grid, their part of the spreading comes out as a result of the computation, and there is no need to add it with
+(the equation on the right).[^taylor53][^aris56] Conversely, in a computation that divides the river into a fine
+**grid** (small squares laid out like a checkerboard; one of the squares is called a **cell**) and solves the velocity
+differences, their part of the spreading comes out as a result of the computation, and there is no need to add it with
 a coefficient ([section 6](#dimensions)).
 
 ### It takes a distance to reach the form of diffusion
