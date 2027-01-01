@@ -12,7 +12,7 @@ wq_dispersion: 川の分散(章の「川の分散」)。(a) 対数則の流速�
   u*/U = 0.07)と、流れの向きに合わせた 2 つの値の働く方向の模式図。(b) test/wqdisp の構成 long・longoff の、まっすぐな
   1 セル幅の川の 10 km 先の濃度(計算結果を間引いて埋め込む)と、1 次元の移流分散の解析解。
 wq_evap: 蒸発による濃縮・析出・干上がり・溶解の時間変化(章の「蒸発による濃縮と、析出・溶解」)。解説 §8 の式
-  (濃縮 C = c_q/h、溶解度 C_s を超えた分を表面蓄積プール B へ、水深が限界水深以下で全量を B へ、
+  (濃縮 C = c_q/h、溶解度 C_s を超えた分を表面蓄積プール B へ、水深が移動限界水深以下で全量を B へ、
   溶解 dC/dt = (k/h)(C_s − C))を、水深 1 m・初期濃度 C_s/2 の水が蒸発 10 mm/day で干上がり、120 日目に 0.3 m の
   水が戻る例で解析的に描く(計算結果ではない)。
 wq_gwpaths: 地下水で物質を運ぶ経路と水だけが動く経路(章の「地下水経由の輸送」の箇条。m_wq の浸透同伴、
@@ -331,7 +331,7 @@ TE = {'ja': {
     'notes': [
         '① 濃縮: 蒸発は水だけを抜く。物質は残り、濃度 $C = c_q/h$ が上がる(wq_csat がなくても同じ)。',
         '② 析出: $C$ が溶解度 $C_s$ に達すると、超えた分を表面蓄積プール $B$(分布 B0001…)へ移す。$C$ は $C_s$ のまま。',
-        '③ 干上がり: 水深が限界水深 dd 以下になると、水の中の物質をすべて $B$ へ移す。',
+        '③ 干上がり: 水深が移動限界水深 dd 以下になると、水の中の物質をすべて $B$ へ移す。',
         '④ 水が戻る: 未飽和の水が $B$ を溶かす。wq_kdis を省略すると飽和まで瞬時に、与えると '
         '$dC/dt = (k/h)(C_s - C)$ の速さで溶ける。戻った水が少ないと、溶けきれない $B$ が残る(この例では 4 割)。',
     ],
@@ -349,7 +349,7 @@ TE = {'ja': {
         '① Concentrate: evaporation removes only water. The mass stays, so $C = c_q/h$ rises (with or without wq_csat).',
         '② Precipitate: once $C$ reaches the solubility $C_s$, the excess moves to the surface buildup pool $B$ (map '
         'B0001…). $C$ stays at $C_s$.',
-        '③ Dry out: when the depth falls to the limiting depth dd, all the mass in the water moves to $B$.',
+        '③ Dry out: when the depth falls to the threshold depth dd, all the mass in the water moves to $B$.',
         '④ Water returns: unsaturated water dissolves $B$, at once up to saturation if wq_kdis is omitted, or at the rate '
         '$dC/dt = (k/h)(C_s - C)$ if it is given. With little water, part of $B$ stays undissolved (40 % in this example).',
     ],

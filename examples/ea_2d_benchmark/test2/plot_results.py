@@ -8,7 +8,7 @@
   spread.webp    水の広がり方(2〜48 時間後)
   paths.svg      窪地の間を流れた水の量と、窪地に残った水の量
   levels.svg     点 1〜12 の水位
-  sens.svg       感度(格子間隔・近傍の数・支配方程式)
+  sens.svg       感度(格子幅・近傍の数・支配方程式)
 """
 import heapq
 import os

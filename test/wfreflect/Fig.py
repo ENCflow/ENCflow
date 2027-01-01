@@ -25,7 +25,7 @@ from figlib import T  # noqa: E402
 from Check_wfreflect import CONF, UDX, UDY, SNX, SNY, SNH  # noqa: E402
 
 S = F.SERIES
-SDX = 5.0                                  # 対称な地形の格子間隔 (m)(make_z.py)
+SDX = 5.0                                  # 対称な地形の格子幅 (m)(make_z.py)
 NODATA = -9999.0
 
 

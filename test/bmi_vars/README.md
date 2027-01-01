@@ -80,7 +80,7 @@ f_v = K_{sv}\left(1 + \frac{\psi_f\,\Delta\theta}{F_{\mathrm{eff}}}\right),\qqua
 \Delta h_g = \min\left(f_v\,\Delta t,\ h,\ s_d\,\Delta\theta - h_g\right)
 ```
 
-$`\Delta\theta`$ は比湧水量 sy0、$`F_{\mathrm{eff}} = \max(F, K_{sv}\Delta t)`$ で、累積浸透深 $`F`$ は貯留 $`h_g`$ そのものです
+$`\Delta\theta`$ は有効間隙率 sy0、$`F_{\mathrm{eff}} = \max(F, K_{sv}\Delta t)`$ で、累積浸透深 $`F`$ は貯留 $`h_g`$ そのものです
 (モデルは $`h_g`$ のほかに状態を持ちません)。地下水の更新間隔 dt_gwflow を与えないので、式の時間刻みは Δt です。ga は
 $`\psi_f`$ = 1e-4 m で、最初のステップは $`F_{\mathrm{eff}} = K_{sv}\Delta t`$ なので $`\psi_f\Delta\theta + K_{sv}\Delta t`$ = 2.14e-5 m が
 浸透し、その後は $`h_g`$ が増えるにつれて $`f_v`$ が $`K_{sv}`$ に近づきます。この式を $`h_g = 0`$、$`h = h_0`$ から $`n`$ ステップ
@@ -145,7 +145,7 @@ $`h + h_g`$ は一定で、60 s の $`h + h_g`$ は set しないランより $`
 | $`K`$ | バケツの浸透能 gw_infil_mmh = 10 mm/h | m/s |
 | $`K_{sv}`$ | Green-Ampt の鉛直飽和透水係数 gw_ksv_mmh(既定 10 mm/h) | m/s |
 | $`\psi_f`$ | 湿潤前線の毛管圧力水頭 gw_psif(既定 0。ga は 1e-4 m) | m |
-| $`\Delta\theta`$ | 水分不足量(= 比湧水量 sy0 = 0.2) | — |
+| $`\Delta\theta`$ | 水分不足量(= 有効間隙率 sy0 = 0.2) | — |
 | $`F`$、$`F_{\mathrm{eff}}`$ | 累積浸透深(= $`h_g`$)と、その正則化 | m |
 | $`s_d`$ | 土層厚 sd0 = 1 m | m |
 | $`c`$ | バケツの容量 gw_capacity = 0.2 m | m |
@@ -301,7 +301,7 @@ get の値で行い、Log.txt は使いません)。0 のずれは下端に描�
 ## 限界
 
 - 確かめる機能依存の変数は $`h_g`$・swe・sd だけです。浮遊砂・物質濃度・氷厚・溶岩厚(bmi/README.md の表)は確かめません。
-- $`h_g`$ の set を受理する構成のうち、確かめるのはバケツと Green-Ampt です。鉛直のモデルなし(側方だけ)の構成と、側方流動と
+- $`h_g`$ の set を受理する構成のうち、確かめるのはバケツと Green-Ampt です。鉛直のモデルなし(側方だけ)の構成と、側方流と
   組んだときの set の後のハロ交換は確かめません。違う値の set は全セルに同じ量を足すので、set の行の向き(南北)の取り違えも
   見つけません。
 - ga の $`\psi_f`$ = 1e-4 m は、60 s で吸引の項を $`K_{sv}`$ と同じ桁にするための値で、土性の値(0.05〜0.32 m。

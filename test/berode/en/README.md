@@ -47,7 +47,7 @@ in the slump configurations.
 | Banks | dry ground 2 m above the channel bed (rows 1–5 and 16–20) |
 | Initial | depth 1.0 m in the channel for x ≤ 30 m and 0.2 m for x > 30 m; the banks are dry |
 | Roughness | n = 0.03 |
-| Bed load | Ashida–Michiue, d50 = 1 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity λ = 0.4, limit of bed change per update `fluv_dzmax` = 0.05 m, soil thickness 10 m |
+| Bed load | Ashida–Michiue, d50 = 1 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity λ = 0.4, limit of bed change per update `fluv_dzmax` = 0.05 m, soil depth 10 m |
 | Bank erosion | `f_berode = 1`, τ*c,b = 0.05, m = 1, K_b = 1e-5 m/s (kb1) and 2e-5 m/s (kb2) |
 | Time | dt = 0.05 s, 60 s (10 s for rep35_t10 and rep60_t10, one step for repwin32, repwin40 and repwin40r3); the bed is updated every step |
 | Output | H, Z, Sd (and Ht for the configurations with rockfall) at 0 and 60 s and at the end into `result_<configuration>/`; for the eight 60 s configurations, the final state into `save_<configuration>/state.dat` |
@@ -90,7 +90,7 @@ cell (later carried by bed load). The lowering of a bank per edge and update is 
 calibration value; there is no standard value in the literature, so it has no default (developer.md §84.4).
 
 **What is compared.** There is no analytic solution; the test checks the following properties. In a closed domain no
-sediment leaves, so the sum of the ground changes is zero. The soil thickness $`s_d`$ moves with the ground (co-moving
+sediment leaves, so the sum of the ground changes is zero. The soil depth $`s_d`$ moves with the ground (co-moving
 update), so $`s_d - s_{d0} = z - z_0`$. For the same toe shear stress, the retreat is proportional to K_b, so the ratio
 of the volumes lost with 2K_b and K_b is close to 2.
 
@@ -166,7 +166,7 @@ steps lasts a few seconds.
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`z`$, $`z_0`$, $`\Delta z`$ | ground level, initial ground level, their difference | m |
-| $`s_d`$, $`s_{d0}`$ | soil thickness and its initial value (10) | m |
+| $`s_d`$, $`s_{d0}`$ | soil depth and its initial value (10) | m |
 | $`h_w`$ | depth of the toe cell (submerged bank height) | m |
 | $`\tau_{*w}`$ | dimensionless shear stress of the toe cell | — |
 | $`\tau_{*c,b}`$ | critical dimensionless shear stress of the bank (0.05) | — |
@@ -186,7 +186,7 @@ steps lasts a few seconds.
 
 ## Pass criteria
 
-`Check_berode.py` reads the ground level $`z`$ and the soil thickness $`s_d`$ from `save_<configuration>/state.dat` and
+`Check_berode.py` reads the ground level $`z`$ and the soil depth $`s_d`$ from `save_<configuration>/state.dat` and
 forms the difference $`\Delta z`$ from `zinit.txt`. The banks next to the channel are the 120 cells of rows 5 and 16;
 the banks away from it are rows 1–4 and 17–20. Each item is judged by the following inequality.
 

@@ -139,7 +139,7 @@ without the limit.
 
 The cells beyond a lateral Neumann side are copies of the cells along the side and are not computed themselves. The sand entering
 from a copy is multiplied by the rate $`r_i`$ of the original cell and is then limited, face by face, to what the original cell holds.
-If the original cell is dry (shallower than the threshold depth of movement `dd`), its copy gives no sand, as on faces inside the grid.
+If the original cell is dry (shallower than the threshold depth `dd`), its copy gives no sand, as on faces inside the grid.
 
 **Onshore velocity.** In shallow water the wave crests are peaked (skewness $`S_k`$) and pitched forward (asymmetry $`A_s`$), so
 sand moves onshore on balance. The form is that of van Thiel de Vries (2009)[^vtdv09], with $`S_k`$ and $`A_s`$ from the Ursell

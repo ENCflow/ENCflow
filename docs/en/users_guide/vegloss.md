@@ -174,7 +174,7 @@ their roots.
   the flow there speeds up and the moment in the neighbouring cells grows. In a forest with one root strength the line
   between standing and falling is therefore sharp, and a small change of the root strength or of the discharge can change the
   result a lot. Where `Vm9999` is between 0.7 and 1 over a wide area, repeat the computation over the range of the root strength
-  and read the results together. Close to that line the share of the trees that remain also changes with the grid size, and which
+  and read the results together. Close to that line the share of the trees that remain also changes with the grid spacing, and which
   trees stay cannot be predicted (on the protected floor of the
   [tsunami_treeloss example](../../../examples/tsunami_treeloss/en/README.md) 56, 32 and 26 % remain on grids of 10, 5 and
   2.5 m).

@@ -338,7 +338,7 @@ To put the embankment of a road into the terrain, choose the representation by h
 
 Table 8. Representations and the error of the discharge in these experiments (from Table 5).
 
-| Width of the roadway ÷ cell size | Representation | Free overflow | Submerged overflow |
+| Width of the roadway ÷ grid spacing | Representation | Free overflow | Submerged overflow |
 |---|---|---|---|
 | 1 or less | a line of single cells, with `f_overfall = 1` | +1 to +6 % | +4 to +8 % |
 | 2 to 3 | terrain; `f_overfall` may be 0 or 1, and `f_gravity_correction` 2 or 3 | −3 to +12 % | −9 to −2 % |

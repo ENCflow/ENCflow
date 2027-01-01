@@ -50,7 +50,7 @@
 
 &list_gwflow
   f_gwvertical = 2          ! Green-Ampt
-  f_gwlateral = 1           ! 非線形 Boussinesq 側方流動
+  f_gwlateral = 1           ! 非線形 Boussinesq 側方流
   f_gwlayer2 = 1            ! 風化基岩層
 /
 

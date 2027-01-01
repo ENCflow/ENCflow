@@ -8,13 +8,13 @@ make vzbasin の結果も使う)。
   figs/source_area.png  土層の飽和度と飽和域(流出寄与域)の分布の時間変化(過程計算)
   figs/series.png       過程計算の流出、飽和域の割合、貯留、積算の雨と流出
   figs/compare.png      過程計算と、浸透なし・鉛直浸透のみのハイドログラフ
-  figs/roughness.png    浸透なしの計算の斜面の粗度と、ピーク・立ち上がり・適合度
+  figs/roughness.png    浸透なしの計算の斜面の粗度と、ピーク・立ち上がり・NSE
   figs/equivalent.png   過程計算の側方の透水係数ごとの、最も近い粗度の浸透なしとの比較
   figs/intensity.png    雨の強さ(10 mm/h と 30 mm/h)による、流出と飽和域の違い
-  figs/layer2.png       土層の側方を遅くして比湧水量の小さい第 2 層を置いた計算と、単層の計算の比較
+  figs/layer2.png       土層の側方を遅くして有効間隙率の小さい第 2 層を置いた計算と、単層の計算の比較
   figs/vz_column.png    VZ 流出の土壌柱の排水(鉛直の不飽和浸透だけ)と、過程計算の斜面からの出力・出口の流出
   figs/sfm_tank.png     貯留関数法のタンクの流出と、過程計算の出口の流出・VZ 流出の土壌柱の排水
-  figs/oldwater.png     第 2 層の厚さと比湧水量を変えた計算の流出と、第 2 層の地下水面の上昇(追補 3)
+  figs/oldwater.png     第 2 層の厚さと有効間隙率を変えた計算の流出と、第 2 層の地下水面の上昇(追補 3)
   figs/vz_basin.svg     VZ 流出を流域に当てはめた計算と、過程計算の、出口の流出(追補 4)
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 数表(README の表)は標準出力に書く。計算が済んでいないケースは飛ばす。
@@ -186,7 +186,7 @@ R30_SDYN = ("surface_r30_n03", "surface_r30_n1", "surface_r30_n3")
 R30_MMH = max(float(v) for v in re.findall(r"^\s*prval\(:,\s*\d+\)\s*=\s*[-0-9.]+\s*,\s*([-0-9.]+)",
                                            open("param_rain30.txt", encoding="utf-8").read(), re.M))
 
-# 追補 3(old water): 第 2 層の厚さと比湧水量を変えた計算(遅い順)と、水そのものの速さの見積もりに使う
+# 追補 3(old water): 第 2 層の厚さと有効間隙率を変えた計算(遅い順)と、水そのものの速さの見積もりに使う
 # 間隙率の仮定(ENCflow の計算には入らない量。土は全間隙率、風化基岩は割れ目と岩の基質を合わせた間隙率の目安)
 L2RUNS = ("process_l2_d20", "process_l2", "process_l2_d20_sy005")
 L2_RAMP = ("#86b6ef", "#2a78d6", "#104281")              # 第 2 層の計算(遅い → 速い。1 色相の明→暗)
@@ -312,7 +312,7 @@ def reach(t, q, storm, frac, rmm=None):
 
 
 def best_roughness(ref, cands=None):
-    """過程計算 ref に最も近い浸透なし(力学波)のケースを雨ごとに返す: [(適合度, ケース名), …]。"""
+    """過程計算 ref に最も近い浸透なし(力学波)のケースを雨ごとに返す: [(NSE, ケース名), …]。"""
     tr, qr = hydro(ref)
     out = []
     for a, b in STORMS:
@@ -1005,7 +1005,7 @@ def fig_roughness(stats):
     fig, axs = plt.subplots(3, 2, figsize=(11.5, 8.6), sharex=True)
     rows = [("peak", T("ピークの流出高 (mm/h)", "peak runoff (mm/h)")),
             ("onset", T("流出高が 1 mm/h を超える時刻 (h)", "time when runoff exceeds 1 mm/h (h)")),
-            ("nse", T("過程計算との適合度(Nash–Sutcliffe)", "fit to the process run (Nash–Sutcliffe)"))]
+            ("nse", T("過程計算との NSE(Nash–Sutcliffe)", "fit to the process run (Nash–Sutcliffe)"))]
     sd = [c for c in SDYN if c in stats]
     sf = [c for c in ("surface_dif_n03", "surface_dif_n3", "surface_dif_n10") if c in stats]
     vv = [c for c in ("vertical", "vertical_n3") if c in stats]
@@ -1074,10 +1074,10 @@ def fig_equivalent():
             which = [i + 1 for i, (f2, c2) in enumerate(best) if c2 == c]
             fits = "・".join(f"{f2:.2f}" for f2, c2 in best if c2 == c) if not EN else ", ".join(f"{f2:.2f}" for f2, c2 in best if c2 == c)
             if len(which) == len(best):
-                lab = T(f"浸透なし n = {nlabel(n)}(どちらの雨にも最も近い。適合度 {fits})",
+                lab = T(f"浸透なし n = {nlabel(n)}(どちらの雨にも最も近い。NSE {fits})",
                         f"no infiltration, n = {nlabel(n)} (closest for both storms; fit {fits})")
             else:
-                lab = T(f"浸透なし n = {nlabel(n)}({which[0]} 回目の雨に最も近い。適合度 {fits})",
+                lab = T(f"浸透なし n = {nlabel(n)}({which[0]} 回目の雨に最も近い。NSE {fits})",
                         f"no infiltration, n = {nlabel(n)} (closest for storm {which[0]}; fit {fits})")
             t, q = hydro(c)
             ax.plot(t, q, color=S_RAMP[n], lw=1.8, zorder=3, label=lab)
@@ -1136,14 +1136,14 @@ def fig_intensity():
 
 # ================================================================ 第 2 層を伝わる波
 def fig_layer2():
-    """土層の側方を遅くして比湧水量の小さい第 2 層を置いた計算を、単層の 2 つの計算と比べる。"""
+    """土層の側方を遅くして有効間隙率の小さい第 2 層を置いた計算を、単層の 2 つの計算と比べる。"""
     if not (have("process_l2") and have("process_k3600")):
         return
     k_slow = KSH["process_k3600"]
     sy2 = param_value("param.txt", "gw2_sy")
     runs = [("process_k3600", MUTED, 1.8, T(f"単層: 側方 {k_slow} mm/h", f"single layer, lateral {k_slow} mm/h")),
             ("process", INK, 2.2, T(f"単層: 側方 {KBASE} mm/h(基本)", f"single layer, lateral {KBASE} mm/h (base)")),
-            ("process_l2", BLUE, 2.0, T(f"2 層: 側方 {k_slow} mm/h + 第 2 層({k_slow} mm/h、比湧水量 {sy2:g})",
+            ("process_l2", BLUE, 2.0, T(f"2 層: 側方 {k_slow} mm/h + 第 2 層({k_slow} mm/h、有効間隙率 {sy2:g})",
                                         f"two layers: {k_slow} mm/h + layer 2 ({k_slow} mm/h, specific yield {sy2:g})"))]
     fig, axs = plt.subplots(2, 1, figsize=(13.0, 6.6), sharex=True)
     ax = axs[0]
@@ -1317,9 +1317,9 @@ def fig_sfm():
     plt.close(fig)
 
 
-# ================================================================ 追補 3: 第 2 層の厚さと比湧水量
+# ================================================================ 追補 3: 第 2 層の厚さと有効間隙率
 def fig_oldwater():
-    """第 2 層の厚さと比湧水量を変えた計算の流出(上)と、第 2 層の地下水面の上昇(流域平均。下)。"""
+    """第 2 層の厚さと有効間隙率を変えた計算の流出(上)と、第 2 層の地下水面の上昇(流域平均。下)。"""
     runs = [c for c in L2RUNS if have(c)]
     if len(runs) < 2 or not have("process"):
         return
@@ -1328,7 +1328,7 @@ def fig_oldwater():
     rain_fill(ax)
     t, q = hydro("process")
     ax.plot(t, q, color=INK, lw=2.2, zorder=4, label=T(f"単層: 側方 {KBASE} mm/h(基本)", f"single layer, lateral {KBASE} mm/h (base)"))
-    lab = lambda c: T(f"土層 {KSH['process_k3600']} mm/h + 第 2 層 {case_param(c, 'gw2_depth'):g} m、比湧水量 {case_param(c, 'gw2_sy'):g}",
+    lab = lambda c: T(f"土層 {KSH['process_k3600']} mm/h + 第 2 層 {case_param(c, 'gw2_depth'):g} m、有効間隙率 {case_param(c, 'gw2_sy'):g}",
                       f"soil {KSH['process_k3600']} mm/h + layer 2 {case_param(c, 'gw2_depth'):g} m, specific yield {case_param(c, 'gw2_sy'):g}")
     for c in runs:
         t, q = hydro(c)
@@ -1741,7 +1741,7 @@ def tables(ser):
             return out
 
         def tank_row(z, c):
-            """タンク z のケース c での (遅れ, 1 mm/h を超える時刻, 雨の 90 % に達する時刻, 適合度の組)。"""
+            """タンク z のケース c での (遅れ, 1 mm/h を超える時刻, 雨の 90 % に達する時刻, NSE の組)。"""
             r = SFM[c][1]
             t, tk = sfm_tanks(c)
             qm, qi, sx = tk[z]

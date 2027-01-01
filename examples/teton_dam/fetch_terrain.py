@@ -9,7 +9,7 @@ terrain/ は同梱してあるので、例題を動かすだけなら要らな�
   標高    3D Elevation Program (3DEP)  https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
   水路網  National Hydrography Dataset (NHD)  https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer
 
-座標は UTM 12 帯(NAD83、EPSG:26912)、標高は NAVD88 (m)。書くファイル(terrain/。<R> は格子間隔 100・200 m。北の行から)
+座標は UTM 12 帯(NAD83、EPSG:26912)、標高は NAVD88 (m)。書くファイル(terrain/。<R> は格子幅 100・200 m。北の行から)
   z_<R>m.txt.gz        標高。川の水面を除いた 10 m 格子の値の平均(洪水の後にできた国道 20 号の盛土は取り除く)
   crest_<R>m.txt.gz    盛土・堤防の天端の標高。平均の標高では消える所だけ(ほかは 0)
   mask_<R>m.txt.gz     計算範囲(1 = 計算する)

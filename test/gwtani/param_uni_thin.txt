@@ -66,7 +66,7 @@
 
 &list_gwflow
   f_gwvertical = 2          ! Green-Ampt(psif = 0 で一定の浸透能)
-  f_gwlateral = 1           ! 非線形 Boussinesq 側方流動
+  f_gwlateral = 1           ! 非線形 Boussinesq 側方流
   dt_gwflow = 0             ! 毎ステップ更新
 /
 

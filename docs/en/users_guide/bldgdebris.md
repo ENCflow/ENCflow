@@ -300,7 +300,7 @@ explained in its README).
   only as the fraction of the stock that remains.
 - **Judged on cell averages**: the criterion uses the cell-average depth and velocity (the
   values in the voids between houses), not the local values in front of a house or in streets
-  where the flow concentrates. How the damage changes with the cell size has not been checked.
+  where the flow concentrates. How the damage changes with the grid spacing has not been checked.
 - **Debris moves at the speed of the water**: the lag caused by the inertia of the pieces, collisions and
   sideways spreading are not included. Where the water arrives suddenly, debris is carried earlier and
   farther than in reality. In a wave-basin experiment at a scale of about 1:20 (example

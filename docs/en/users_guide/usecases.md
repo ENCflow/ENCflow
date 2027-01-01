@@ -84,7 +84,7 @@ in Part I of the user's guide.
   combined with groundwater; it can be combined with VZ in separate zones.
 
 <a id="uc-paddy"></a>**Effect of paddy-field dams**
-- Choose the representation by the grid size. Representation A (20-200 m) makes the paddies in a cell a subgrid tank
+- Choose the representation by the grid spacing. Representation A (20-200 m) makes the paddies in a cell a subgrid tank
   (fn_pd_frac, pd_adopt, pd_dev_type; f_pd_exchange = 1 to let inundation and drain water in as well). Representation B
   (5-10 m) resolves the plots (fn_pd_plot, fn_pd_outlet, fn_pd_class).
 - Compare computations that change only the adoption rate and the devices. The outlet peak, inundation entering the
@@ -191,7 +191,7 @@ in Part I of the user's guide.
 - Put fn_precip (uniform or distributed) directly on the terrain.
 - The usual practice is to represent losses by infiltration (Green-Ampt in [Groundwater](gwflow.md)), not by a runoff
   coefficient.
-- To compute the thin flow on a road surface as well (about 1 mm deep), lower the moving-front depth limit dd to 1e-4 m. In a
+- To compute the thin flow on a road surface as well (about 1 mm deep), lower the threshold depth dd to 1e-4 m. In a
   full-scale street experiment, the discharge into the gully pots agrees without fitting the roughness (the street_washoff
   example).
 
@@ -278,7 +278,7 @@ in Part I of the user's guide.
   series of a breach (&list_channel_breach). The growth of the breach is an input as well (widening by erosion is not
   predicted). The time series of the outflow from the dam can also be given as an internal source (&list_bound_source),
   without solving the reservoir.
-- When the reservoir is solved as terrain cells and the water leaves it up over a step higher than the cell width, use
+- When the reservoir is solved as terrain cells and the water leaves it up over a step higher than the grid spacing, use
   f_overfall = 1 of `&list_enc`. With the default the outflow is much too small (15 % of the critical flow in the flume
   example dambreak_bend, whose reservoir bed is lower than the channel bed;
   [Overflow and drops](overflow.md#53-comparison-with-an-experiment-a-step-up-from-a-reservoir-to-a-channel)).
@@ -391,7 +391,7 @@ in Part I of the user's guide.
 
 <a id="uc-storage-tunnel"></a>**Storage of underground tanks and storm-water trunks**
 - Give large capacity (cap) and conveyance to the row of cells concerned (a trunk main can be laid as a one-cell-wide line).
-  Systems dominated by one pipe larger than the cell size are out of scope (the premise of the continuum approximation
+  Systems dominated by one pipe larger than the grid spacing are out of scope (the premise of the continuum approximation
   breaks down; "What it can and cannot do" in [Groundwater](gwflow.md)).
 
 <a id="uc-green-infra"></a>**Storage and infiltration facilities, green infrastructure, permeable pavement**
@@ -616,7 +616,7 @@ in Part I of the user's guide.
   (f_gwwall = 1). A run can be restarted with the wall from the saved state of a run without it. The tidal response across the
   wall is looked at with the setup of [Tidal response of coastal aquifers](#uc-tidal-aquifer).
 - With both, the remaining salt water is not diluted by mixing, and the resistance of the flow over the crest depends on the
-  grid size.
+  grid spacing.
 
 <a id="uc-saltwater-fate"></a>**Where sea water that floods inland goes (areal distribution of salt water)**
 - Inundating sea water is tracked automatically as salt water (Hss output). With subsurface salt water (f_salt_gw = 1) also

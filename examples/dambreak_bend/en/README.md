@@ -19,8 +19,8 @@ steady flow (Manning's n = 0.011), and no value is fitted to the measurements.
 - **The arrival times of the front advancing in the dry channel agree with the measurements within 0.11 s at all 7
   points.** The bend delays the front (2.3 m downstream of the centre of the bend it is 0.53 s later than in the
   computation of a straight channel).
-- **`f_overfall = 1` is needed, because the step up from the reservoir to the channel (0.33 m) is 16 times the cell
-  width.** With the default 0 the flow out of the reservoir is throttled to 15 % of the critical flow, the front
+- **`f_overfall = 1` is needed, because the step up from the reservoir to the channel (0.33 m) is 16 times the grid
+  spacing.** With the default 0 the flow out of the reservoir is throttled to 15 % of the critical flow, the front
   arrives at 2.2–2.7 times the measured times, and the water level in the channel is less than half the measured one.
   `f_front_velocity = 1`, which reduces the lag of the front, is also used (with the default 0 the front lags the
   measurements by about 0.3 s).
@@ -102,7 +102,7 @@ the settings of each case to `param_<case>.txt` (`param.txt` is the annotated te
 other cases are made by replacing its lines).
 
 - **Domain and grid**: X and Y of the paper are taken as east and north of the computation. The channel width of 0.495 m
-  is divided into 24 cells, which gives a cell width of 2.0625 cm (22444 valid cells). The side walls and the plane of
+  is divided into 24 cells, which gives a grid spacing of 2.0625 cm (22444 valid cells). The side walls and the plane of
   the gate lie on cell boundaries. The side walls and everything outside the reservoir are outside the domain (`fn_mask`).
 - **Ground elevation**: the bed of the channel is 0 and the bed of the reservoir −0.33 m. The step at the entrance of the
   channel becomes a difference in elevation between adjacent cells.
@@ -121,7 +121,7 @@ other cases are made by replacing its lines).
 
 | Item | Value |
 |---|---|
-| Time step | 0.004 s (at most 0.2 times the cell width Δx in m; the Courant number stays below 0.70) |
+| Time step | 0.004 s (at most 0.2 times the grid spacing Δx in m; the Courant number stays below 0.70) |
 | Simulated time | 16 s |
 | `f_overfall` | 1 (default 0) |
 | `f_front_velocity` | 1 (default 0) |
@@ -130,11 +130,11 @@ other cases are made by replacing its lines).
 
 Two settings of `&list_enc` differ from the defaults.
 
-- **`f_overfall = 1`**: the step up from the bed of the reservoir to the bed of the channel (0.33 m) is 16 times the cell
-  width. The default computation applies the gravity correction for steep slopes to the edges of steps as well, so where
-  a step is higher than the cell width, the discharge over it is smaller than the critical flow. The
+- **`f_overfall = 1`**: the step up from the bed of the reservoir to the bed of the channel (0.33 m) is 16 times the grid
+  spacing. The default computation applies the gravity correction for steep slopes to the edges of steps as well, so where
+  a step is higher than the grid spacing, the discharge over it is smaller than the critical flow. The
   [explanation of overflow and drops](../../../docs/en/users_guide/overflow.md#41-choosing-how-to-represent-a-levee-or-weir)
-  recommends `f_overfall = 1` where the step in front is higher than the cell width.
+  recommends `f_overfall = 1` where the step in front is higher than the grid spacing.
 - **`f_front_velocity = 1`**: reduces the lag of a front advancing over a dry bed. The number $`\Phi`$ of the explanation
   [lag of the front of inundation advancing onto dry ground](../../../docs/en/users_guide/front_lag.md) (the ratio of the
   distance the front advances to a friction length) is 0.05 in this experiment (depth 0.25 m, n = 0.011, distance
@@ -293,7 +293,7 @@ of the bed being proportional to $`n^2`$ and the area subject to friction being 
 n' = n \sqrt{1 + m\,\frac{h_w}{\Delta x}}
 ```
 
-$`m`$ is the number of side walls the cell touches, $`h_w`$ is a representative depth (0.10 m), and $`\Delta x`$ is the cell width.
+$`m`$ is the number of side walls the cell touches, $`h_w`$ is a representative depth (0.10 m), and $`\Delta x`$ is the grid spacing.
 The roughness of the cells next to a wall becomes 0.027.
 
 ![Sensitivity: water-level profiles along the outer wall at 7 s (grid, step and front settings, orientation and side-wall friction, diffusion term and initial level)](figs/sens.svg)

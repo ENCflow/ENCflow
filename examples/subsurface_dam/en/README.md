@@ -161,7 +161,7 @@ make figs         # figures (Japanese and English) and tables (English)
 - For one calculation only, use `./encflow param_strip.txt` (about 1.5 minutes; the results go to `result_strip/`). `param_site.txt` and
   `param_strip.txt` are templates with explanations of the settings (in Japanese).
 - The results are the maps of the amount of groundwater `Hg` in `runs/<set>/<calculation>/result/`. The groundwater level is the ground elevation −
-  the thickness of the soil layer + `Hg` ÷ the effective porosity.
+  the soil depth + `Hg` ÷ the effective porosity.
 - `plot_results.py` prints the tables and draws the figures for the calculations that have finished.
 
 ## Results
@@ -326,7 +326,7 @@ theory of a wall that leaks equally everywhere, with K = 1.1 × 10⁻³ m/s).
 - **The sea level is that of Naha.** On the east coast of the island (Okinawa and Nakagusuku) the M2 constituent is 0.45 hours earlier than at Naha, and
   its amplitude differs by less than 3 % (values of the tide tables of the Japan Meteorological Agency). Komesu, on the south coast, is probably between
   the two. If the tide is earlier there, the observed lags become longer, and the difference from the calculation becomes smaller by at most 0.45 hours.
-- **Cell size**: with 5 m cells the ratio at the pipe changes by about 5 % (trial with a linear periodic solution). With 10 m cells, the same trial agrees
+- **Grid spacing**: with 5 m cells the ratio at the pipe changes by about 5 % (trial with a linear periodic solution). With 10 m cells, the same trial agrees
   with the calculation of this example within 2 % for the amplitudes and 0.1 hours for the lags. The disagreement of the lags is not an error of the
   calculation.
 - **The wall is made of steps.** The oblique wall follows the boundaries of the cells, so 1 to 20 % more water passes through the ordinary wall than

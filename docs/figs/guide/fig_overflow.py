@@ -101,7 +101,7 @@ T = {'ja': {
  's_slope': 'on a slope', 's_edge': 'step edge', 's_same': 'drop D', 's_beyond': 'beyond the higher cell:\nkeeps rising',
  's_beyond2': 'beyond the higher cell:\nflat (or falling)',
  's_note': 'The drop between the two cells is the same. Only the way the\nground continues beyond the higher cell differs.',
- 'b_x': r'drop / cell size  $D/\Delta x$', 'b_y': 'horizontal driving force / gravity',
+ 'b_x': r'drop / grid spacing  $D/\Delta x$', 'b_y': 'horizontal driving force / gravity',
  'b_0': 'no correction  ' + r'$D/\Delta x$', 'b_1': 'slope correction  ' + r'$(D/\Delta x)/(1 + (D/\Delta x)^2)$',
  'b_2': 'water above the step  ' + r'$h/\Delta x$', 'b_g': 'gravity',
  'c_x': 'slope S', 'c_y': 'depth by the formula / normal depth', 'c_l': 'n = %g',

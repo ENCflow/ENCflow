@@ -31,7 +31,7 @@
   ny = 9
   f_masktype = 1
   fn_mask = 'mask_steep.txt' ! 行 2・4・6・8 の水路だけを計算する(make_init.py mask steep)
-  fn_rw = 'rw_steep.txt'    ! 川のセル(行 8 の細い水路だけ。make_init.py rw steep)
+  fn_rw = 'rw_steep.txt'    ! 河道セル(行 8 の細い水路だけ。make_init.py rw steep)
   f_ztype = 1
   fn_z = 'z_steep.txt'      ! make_init.py z steep
   f_rntype = 0

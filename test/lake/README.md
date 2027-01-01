@@ -315,8 +315,8 @@ reference は持たず、合否は判定 1・6 のバイト比較と `Check_lake
 
 - [内部水理構造物](../../docs/users_guide/structure.md#ダム湖沼list_struct_dam)のダム・湖沼 — 湖面の 3 方式(`fn_dam_map`)、
   水位固定の湖沼、線形 HV(`dam_hmin`)と、[湖水位の地下水頭強制](../../docs/users_guide/structure.md#湖水位の地下水頭強制dam_gw)
-- [地下水の章の側方流動](../../docs/users_guide/gwflow.md#側方流動f_gwlateral1list_gwflow_lateral)と
-  [解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流動f_gwlateral--1) — 側方流の式、安定条件、`f_gw_opening`
+- [地下水の章の側方流](../../docs/users_guide/gwflow.md#側方流f_gwlateral1list_gwflow_lateral)と
+  [解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流f_gwlateral--1) — 側方流の式、安定条件、`f_gw_opening`
 - [中断と再開](../../docs/users_guide/restart.md)
 - developer.md §22(ダム・湖沼への一般化。§22.1 がこの検定)、[lake_plan.md](../../docs/lake_plan.md)
 - [test/damops](../damops/README.md)(運転則・追加の放流工と、その保存・再開)・[test/gwmound](../gwmound/README.md)

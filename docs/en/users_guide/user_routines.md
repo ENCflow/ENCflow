@@ -130,7 +130,7 @@ The topography hook receives `(p, g)`, the initial-field hook `(p, g, s)`.
 |---|---|---|
 | `p` | `p%dt`, `p%t0`, ... | system parameters (read only) |
 | `g` | `g%nx`, `g%ny` | number of cells |
-| | `g%dx`, `g%dy`, `g%lx`, `g%ly` | cell size (m) and domain length (m) |
+| | `g%dx`, `g%dy`, `g%lx`, `g%ly` | grid spacing (m) and domain length (m) |
 | | `g%z(i,j)` | elevation (m). **Window-shaped** (see below) |
 | | `g%x(i,j)` | domain mask (1 = computed, 0 = outside / wall). Full domain `(0:nx+1, 0:ny+1)` |
 | | `g%sw(i,j)`, `g%rw(i,j)` | sea mask, channel mask (1 = yes). Full domain `(1:nx, 1:ny)` |

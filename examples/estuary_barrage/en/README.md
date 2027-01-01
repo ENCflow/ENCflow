@@ -76,7 +76,7 @@ The mechanisms at work in this example and the settings that carry them:
 | Infiltrated salt water spreads in the ground | Salt water in the aquifer is at the bottom (denser, it sinks) and flows sideways driven by the density difference and the groundwater gradient | `f_salt_gw = 1`, `f_gwlateral = 1` |
 | Seawater intrudes underground from the coast | The aquifer under the sea is filled with salt water and flows landward from below the sea floor | `fn_salt_hgs0` |
 | The aquifer is continuous under the barrage | The aquifer is continuous at the barrage too (no special setting needed). Whether salt water passes under the barrage depends on the difference in groundwater head between its two sides | — |
-| Clogging of the river bed (comparison cases) | River-bed exchange capacity: the infiltration capacity of river cells is replaced by k_bed, and the aquifer flow between the river and the banks is throttled by the same cap (salt water too) | `f_gwbed = 1`, `fn_rw` (river mask) |
+| Clogging of the river bed (comparison cases) | River-bed exchange capacity: the infiltration capacity of channel cells is replaced by k_bed, and the aquifer flow between the river and the banks is throttled by the same cap (salt water too) | `f_gwbed = 1`, `fn_rw` (river mask) |
 
 Turning off the exchange between the bed and the ground (row 4;
 `f_salt_exch = 0`) treats water infiltrating through the bed and water seeping
@@ -104,7 +104,7 @@ is east.
   farther upstream. Even at high tide the salt water cannot go beyond 2.7 km from
   the mouth (bed +0.6 m). In this terrain both the height of the bed and the river
   discharge set the length of the wedge.
-- **Barrage**: the three river cells 500 m from the mouth (i = 63; bed −3.2 m)
+- **Barrage**: the three channel cells 500 m from the mouth (i = 63; bed −3.2 m)
   are given terrain with a crest at +1.0 m. This corresponds to an estuary barrage in
   normal operation with its gates closed and overflowing. The river upstream of
   the barrage is ponded (starting from an initial water level of +1.2 m).
@@ -114,7 +114,7 @@ is east.
   200 m³/s for the first 1.5 days, lowered to a normal 20 m³/s on day 2 and
   constant thereafter (low-flow season = the wedge travels upstream). The normal
   depth upstream is about 1.0 m and 0.25 m, respectively.
-- **Groundwater**: layer 1 (aquifer bottom −10 m, soil-layer thickness =
+- **Groundwater**: layer 1 (aquifer bottom −10 m, soil depth =
   ground elevation + 10 m, specific yield 0.2). Vertical: Green-Ampt
   (K_sv = 1e-4 m/s, the same for the river bed); lateral: nonlinear
   Boussinesq (K_sh = 1e-2 m/s, sand with gravel; a value chosen so that the

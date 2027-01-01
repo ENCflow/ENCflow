@@ -98,7 +98,7 @@ def test_values(test, dx=DX):
     return e0, hbar / 100.0 * shoaling(h_bc, T) / shoaling(h_bar, T), T
 
 
-# ケース: (試験, 結合 1 = 双方向・0 = 片方向, param.txt から差し替える行, 格子間隔)。B は param.txt そのもの。
+# ケース: (試験, 結合 1 = 双方向・0 = 片方向, param.txt から差し替える行, 格子幅)。B は param.txt そのもの。
 # 格子の南の端が Y0 と違うケースは YLO に書く
 CASES = {}
 for _t in "BCDEG":

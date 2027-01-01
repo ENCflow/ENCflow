@@ -166,10 +166,10 @@
 !   (only the water and the dissolved water-quality substance). Flux
 !   transects (record) do not measure culvert discharge.
 !   Note (scale requirement): a configuration whose conveyance reaches
-!   the scale of cell area x depth (a section too large for the cell
-!   size) makes the point-source forcing on the receiving side exceed
+!   the scale of cell area x depth (a section too large for the grid
+!   spacing) makes the point-source forcing on the receiving side exceed
 !   the stability limit of the shallow water system and diverge
-!   (Sec. 22). Use a scale realistic for the cell size and dt
+!   (Sec. 22). Use a scale realistic for the grid spacing and dt
 !======================================================================
 !&list_struct_culvert
 !  ! Culvert 1: a 2m x 2m box culvert crossing a road embankment

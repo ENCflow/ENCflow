@@ -15,7 +15,7 @@
 # 値は param*.txt・Check_gwtani.py と対で保守する
 import os
 
-NY, DY, SB, ZB0 = 40, 5.0, 0.5, 120.0     # 斜面の行数・格子間隔・基盤の勾配・基盤の標高の基準
+NY, DY, SB, ZB0 = 40, 5.0, 0.5, 120.0     # 斜面の行数・格子幅・基盤の勾配・基盤の標高の基準
 D_DRAIN, H_DRAIN = 2.0, 0.5                 # 渓流のセルの土層厚と初期水深(sy0 = 0.2 で 0.4 m が地下へ)
 PROFILES = {
     "uni_thin": lambda s: 0.38,

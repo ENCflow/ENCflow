@@ -102,8 +102,8 @@ the valley outlet at x = 300 m is a fan of gradient 0.08, where the valley walls
   original ground; erosion stops when the ash is stripped).
 - **Rain**: 30 mm/h from 10 to 70 minutes (30 mm in one hour; the lower end of "intense rain"
   in the Japan Meteorological Agency's classes). The run lasts 90 minutes with dt = 0.1 s. The
-  water flowing over the slope is a thin sheet flow about 1 mm deep, so the movement
-  threshold depth `dd` of the shallow water flow is lowered from the default 1 mm to 0.2 mm
+  water flowing over the slope is a thin sheet flow about 1 mm deep, so the threshold depth
+  `dd` of the shallow water flow is lowered from the default 1 mm to 0.2 mm
   (see Notes).
 - **Infiltration capacity**: 100 mm/h for the forest soil before the eruption, 5 mm/h after
   the ashfall (1/20 of it; a schematic value for fine ash with a crust; the measured drop is
@@ -291,7 +291,7 @@ Schematic of the first item below. (a) When dd is comparable with the flow depth
 sediment and rise, while the low rows where the water gathers keep eroding, and stripes one cell wide grow.
 (b) When dd is well below the flow depth, every row flows and is eroded uniformly.
 
-- **Movement threshold depth dd**: the sheet flow on the slope is about 1 mm deep. When `dd`
+- **Threshold depth dd**: the sheet flow on the slope is about 1 mm deep. When `dd`
   is comparable with the flow depth (the default 1 mm), cells switch between flowing and
   stopped, and a stopped cell drops the sediment it was carrying. A slightly lower row
   collects water from the side and keeps eroding, while the neighbouring row that lost the

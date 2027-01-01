@@ -97,7 +97,7 @@ These errors of the observations matter for reading the results.
 |---|---|
 | Time step | 1800 s |
 | Computed time | 366 days |
-| Grid | 33 × 10 cells (flat; the cell size does not affect the snow water) |
+| Grid | 33 × 10 cells (flat; the grid spacing does not affect the snow water) |
 | Surface water | All cells are free outfalls (`stage_eta = -999`), which discard rain and meltwater on the spot |
 | Rain or snow, `snow_t_snow` and `snow_t_rain` | 0 °C and 2 °C (default) |
 | Melt threshold `snow_t_melt` | `base` 0 °C (default), `tm2` 2 °C |

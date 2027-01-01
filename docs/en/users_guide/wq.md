@@ -422,11 +422,11 @@ peak is about 3 times as high.
 Examples: [test/wqdisp](../../../test/wqdisp/en/README.md) (comparison with the theory of the spreading and
 with the one-dimensional analytical solution),
 [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a canal; with and
-without the dispersion, and different cell sizes),
+without the dispersion, and different grid spacings),
 [examples/missouri_dye](../../../examples/missouri_dye/en/README.md) (a dye test in a large, gently curving river;
 the spreading across the river),
 [examples/spill_intake](../../../examples/spill_intake/en/README.md) (a spill into a winding river; different
-mixing across the river and cell sizes).
+mixing across the river and grid spacings).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The two adopted values are printed at the
 start of the run.
@@ -469,7 +469,7 @@ dimensionless; convert the L/kg input before using it in this expression.
 ρs is (1 + s) × 1000 kg/m³ from `fluv_sgrav` (s) of
 [sediment and landform change](geomorph.md) (2650 by default).
 Cells without suspended sediment and cells whose depth is at or below the
-limit depth dd have fd=1 (entirely dissolved).
+threshold depth dd have fd=1 (entirely dissolved).
 
 - **infiltration**, with `f_wq_infil=1`, entrains only the dissolved fraction fd into the
   ground (the particulate fraction does not enter the soil; it is
@@ -550,7 +550,7 @@ As a guide, `wq_wash_kr` is 90 /m for road sediment of mixed grain sizes and 200
 full-scale street experiment; [supplement](wq_models.md#5-surface-buildup-and-washoff) §5). The customary value of SWMM,
 181 /m (4.6 /in), is rather large for mixed sediment.
 
-Washoff acts only in cells deeper than the moving-front depth limit `dd` (1 mm by default). When computing a thin flow
+Washoff acts only in cells deeper than the threshold depth `dd` (1 mm by default). When computing a thin flow
 around 1 mm deep, as on pavement, reduce `dd` and the lower limit of the depth in the friction term `dv` to about 0.1 mm
 (with the defaults, washoff stops in the cells at the upstream end during weak rain;
 [test/wqwash](../../../test/wqwash/en/README.md)).
@@ -610,7 +610,7 @@ With `wq_csat` (solubility, mg/L), the part that cannot stay dissolved is kept a
 B) and dissolved when water returns.
 
 - **Precipitation**: in a wet cell, the excess of the concentration over the solubility moves
-  to the pool. In a cell that has dried up (depth at or below the limit depth dd), all the
+  to the pool. In a cell that has dried up (depth at or below the threshold depth dd), all the
   substance of the water column moves to the pool.
 - **Dissolution**: where a cell with precipitate has unsaturated water, it dissolves. Without
   `wq_kdis`, it dissolves instantly up to saturation (or until the precipitate is used up).
@@ -678,7 +678,7 @@ give the solubility as the amount that dissolves in 1 L of water.
   paddy-field storage.
 - An initial concentration or a load above the solubility precipitates its excess within the
   step it enters.
-- The substance of a thin water film at or below the limit depth moves to the precipitate, so
+- The substance of a thin water film at or below the threshold depth moves to the precipitate, so
   in runs with `wq_kdis` the release of the substance is delayed in cells at the wet-dry edge.
 - The boundary concentration of water-level cells and the concentration of water entering
   from the sea must not exceed the solubility (stops at initialization otherwise).
@@ -1261,7 +1261,7 @@ are the following.
   depth, and stratification, the sinking of dense water and density currents are not represented (sea water and fresh
   water separated by density are handled by the [fresh-salt two-layer model](salt.md)).
 - **There is numerical diffusion**: numerical diffusion remains with the default transport (MUSCL per link), and the
-  arrival time of a concentration front and the peak concentration depend on the cell size (totals and integrals are not
+  arrival time of a concentration front and the peak concentration depend on the grid spacing (totals and integrals are not
   affected; [explanation](wq_models.md#1-state-variables-and-transport) §1). A small mixing coefficient wq_diff and a weak
   river dispersion are buried in the numerical diffusion.
 - **The decay coefficient is constant**: the first-order decay coefficient is a constant value at 20 °C, and changes with

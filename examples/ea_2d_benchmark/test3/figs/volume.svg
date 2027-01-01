@@ -110,7 +110,7 @@ L 255.058617 17.679004
      </g>
     </g>
     <g id="text_5">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="145.721181" y="218.279062" transform="rotate(-0 145.721181 218.279062)">格子間隔 (m)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="145.721181" y="218.279062" transform="rotate(-0 145.721181 218.279062)">格子幅 (m)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">

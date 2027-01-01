@@ -20,7 +20,7 @@ import ea2d  # noqa: E402
 
 def build(name, dx, sc):
     """sc = 6A に対する寸法の倍率"""
-    u = dx / sc                                               # 6A の長さでの格子間隔
+    u = dx / sc                                               # 6A の長さでの格子幅
     g = ea2d.Grid(-7.6 * sc, -1.8 * sc, round(99.1 / u), round(3.6 / u), dx)
     x, y = g.X / sc, g.Y / sc
     yb, zb = np.array(ea2d.profile("6", "section", "y_m", "z_m"))

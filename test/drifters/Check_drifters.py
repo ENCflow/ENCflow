@@ -275,7 +275,7 @@ def check_chan():
     pt = columns(grid("chan", "Pt2_9999"))[60:180]
     want = c["dx"] / c["u"]
     err = max(abs(v / want - 1.0) for v in pt)
-    judge(err <= TOL_R, "chan: the time spent in each column that the group has passed is %.3f to %.3f s (cell size / speed = %.0f s)" % (min(pt), max(pt), want))
+    judge(err <= TOL_R, "chan: the time spent in each column that the group has passed is %.3f to %.3f s (grid spacing / speed = %.0f s)" % (min(pt), max(pt), want))
 
 
 def check_weir():

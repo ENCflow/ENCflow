@@ -5,8 +5,8 @@
 地下水の側方流(`&list_gwflow` の `f_gwlateral = 1`。非線形 Boussinesq 方程式)が、平坦な基盤の上の小さな起伏に
 対して、線形化した拡散の式の解に従うことを確かめる検定です。中央の小山の広がり(2 次モーメントが $`4D`$ で伸びる)と、
 細長い帯のコサイン形の起伏の減衰率を比べ、構成 1〜4 とも理論との差は 0.05 % 以内です。式は
-[地下水モデルの解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流動f_gwlateral--1)、パラメータは
-[地下水の章](../../docs/users_guide/gwflow.md#側方流動f_gwlateral1list_gwflow_lateral)にあります。
+[地下水モデルの解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流f_gwlateral--1)、パラメータは
+[地下水の章](../../docs/users_guide/gwflow.md#側方流f_gwlateral1list_gwflow_lateral)にあります。
 
 構成 2 は塞がれた斜めの配分の振り替えを切り(`f_gw_opening = 0`)、壁際の列の通水能の欠けで減衰が内部の理論の
 0.888 倍に遅れることを、欠けを含む離散の予測と比べます。構成 3・4 は既定の振り替え(`f_gw_opening = 1`)で、3 列と
@@ -41,7 +41,7 @@
 | 領域・格子 | 構成 1: 121 × 121 セル。構成 2・3・5: 3 × 40 セル。構成 4: 1 × 40 セル。Δx = Δy = 1 m |
 | 地形 | 構成 1〜4: 平坦(z = 0)。土層厚 sd0 = 2 m の底が平坦な不透水の基盤。構成 5: 南へ勾配 S = 0.1 の一様な斜面(z = 4 − 0.1 s)、土層厚 sd0 = 0.01 m |
 | 境界 | 四周が無流束の壁(領域の縁) |
-| 地下水 | 比湧水量 sy0 = 0.2、側方の透水係数 `gw_ksh_mmh = 36000`(K_sh = 0.01 m/s)。構成 5 は層2(`gw2_depth = 0.1`、`gw2_sy = 0.2`、`gw2_ksh_mmh = 3600` = 0.001 m/s)も使う |
+| 地下水 | 有効間隙率 sy0 = 0.2、側方の透水係数 `gw_ksh_mmh = 36000`(K_sh = 0.01 m/s)。構成 5 は層2(`gw2_depth = 0.1`、`gw2_sy = 0.2`、`gw2_ksh_mmh = 3600` = 0.001 m/s)も使う |
 | 初期の地下貯留 | 構成 1: hg = H0 + A exp(−r²/(2σ²))。構成 2〜4: hg = H0 + A cos(π s/L)。H0 = 0.2 m(飽和帯厚 1 m)、A = 4 mm、σ = 4 m、L = 40 m、s は北端からの距離。構成 5: 土層が満杯(`gw_sat0 = 1`、hg = 0.002 m)、層2は空 |
 | 初期値の作り方 | 構成 1〜4: 同じ形の初期水深を、浸透能の非常に大きい Green-Ampt(`gw_ksv_mmh = 3.6e6`、`gw_psif = 0`)で最初のステップに全量浸透させる |
 | 時間刻み | 構成 1: dt = 0.5 s。構成 2〜4: 0.25 s。地下水も毎ステップ(`dt_gwflow = 0`)。構成 5: dt = 1 s、地下水は 250 s ごと(`dt_gwflow = 250`) |
@@ -136,7 +136,7 @@ L_{\mathrm{axis}}' = \left(1 - d + n_b\,\frac{d}{2}\right)\Delta
 
 壁際の列では $`n_b = 1`$ で係数が $`2(1 - d + d/2) + d = 2`$ に、1 列の帯では $`n_b = 2`$ で軸のエッジの通過幅が
 セル幅いっぱい($`\Delta`$)になり、どちらも $`f_{\mathrm{wall}} = 1`$ に戻ります。この振り替えの規則は ENCflow 独自のものです
-([地下水モデルの解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流動f_gwlateral--1))。
+([地下水モデルの解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流f_gwlateral--1))。
 
 **格子上の固有値。** 離散の帯では $`\cos(ks)`$ が厳密な固有ベクトルで、減衰率は $`D k^2`$ より相対 $`k^2\Delta^2/12`$ = 0.051 % 小さくなります。
 判定はこの差を含めずに $`D k^2`$ と比べます。
@@ -182,7 +182,7 @@ $`K_{sh}S\Delta t/(s_y\Delta)`$ = 1.25 倍(軸 0.833 倍と斜め 0.208 倍 × 2
 | $`\eta`$ | 地下貯留の起伏 $`h_g - H_0`$ | m |
 | $`H`$ | 全水頭 | m |
 | $`z`$, $`s_d`$ | 地表の標高(0)と土層厚(2) | m |
-| $`s_y`$ | 比湧水量(0.2) | — |
+| $`s_y`$ | 有効間隙率(0.2) | — |
 | $`K_{sh}`$ | 側方の飽和透水係数(0.01) | m/s |
 | $`D`$ | 線形化した拡散係数(0.05) | m²/s |
 | $`q_k`$, $`L_k`$, $`\Delta s_k`$ | エッジ $`k`$ の流量・通過幅・距離 | m³/s, m, m |
@@ -192,7 +192,7 @@ $`K_{sh}S\Delta t/(s_y\Delta)`$ = 1.25 倍(軸 0.833 倍と斜め 0.208 倍 × 2
 | $`\lambda`$ | 起伏の減衰率 | 1/s |
 | $`f_{\mathrm{wall}}`$ | 帯の南北方向の通水能の、内部に対する比 | — |
 | $`n_x`$, $`n_b`$ | 帯の列数と、塞がれた斜めの本数の平均 | — |
-| $`\Delta`$ | セルの辺の長さ(1) | m |
+| $`\Delta`$ | 格子幅(1) | m |
 | $`\Delta t`$ | 地下水の時間刻み(構成 5 は 250) | s |
 | $`\Delta t_{\mathrm{diff}}`$, $`\Delta t_{\mathrm{slope}}`$ | 拡散の上限と勾配の上限 | s |
 | $`h_{\max}`$ | 層厚の上界(構成 5 の層1は 0.01、層2は 0.1) | m |
@@ -333,12 +333,12 @@ reference は持たず、合否は `Check_gwlateral.py` の検定で決まりま
 
 ## 関連文書
 
-- [地下水モデルの解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流動f_gwlateral--1) — 側方流の式、安定条件、
+- [地下水モデルの解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流f_gwlateral--1) — 側方流の式、安定条件、
   壁沿いの通水能と振り替え
-- [地下水の章](../../docs/users_guide/gwflow.md#側方流動f_gwlateral1list_gwflow_lateral) — `f_gwlateral`、`gw_ksh_mmh`、
+- [地下水の章](../../docs/users_guide/gwflow.md#側方流f_gwlateral1list_gwflow_lateral) — `f_gwlateral`、`gw_ksh_mmh`、
   `gw_diagratio`、`f_gw_opening`
 - [斜めの配分比 d の決め方](../../docs/users_guide/diagratio.md) — 側方流の d = 1/3 の理由
-- developer.md §16.1(側方流動の設計)・§16.6(この検定、壁沿いの通水能の欠け、振り替えの実装)・§98(地下水の層が
+- developer.md §16.1(側方流の設計)・§16.6(この検定、壁沿いの通水能の欠け、振り替えの実装)・§98(地下水の層が
   共有する通過幅)・§192.5(勾配の上限の警告と構成 5)
 - [test/gwtani](../gwtani/README.md)・[test/gwmound](../gwmound/README.md)・[test/uniflow](../uniflow/README.md)(浅水流の振り替え)
 

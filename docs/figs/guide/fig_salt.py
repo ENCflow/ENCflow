@@ -40,7 +40,7 @@ def profiles():
     """Shared schematic curves, not a model run or an equilibrium solution.
 
     The local surface depression is part of the ground. Bedrock follows the
-    broader coastal slope, so the illustrative soil thickness varies locally.
+    broader coastal slope, so the illustrative soil depth varies locally.
     hgs is storage: no misleading geometric 'hgs' dimension line is drawn.
     """
     knots=np.array([0.,.6,2.,3.4,4.5,6.5,COAST,9.,11.6])

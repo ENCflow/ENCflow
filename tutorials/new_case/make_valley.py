@@ -12,7 +12,7 @@ import os
 
 # 谷の形 / shape of the valley
 nx, ny = 60, 41       # セルの数(東西, 南北)       / number of cells (west-east, north-south)
-dx = 50.0             # セルの 1 辺の長さ (m)       / cell size (m)
+dx = 50.0             # セルの 1 辺の長さ (m)       / grid spacing (m)
 z_outlet = 100.0      # 谷の出口(東の端)の標高 (m) / elevation of the outlet, at the east end (m)
 slope_along = 0.01    # 谷底の傾き(東へ下がる)     / slope of the valley floor, falling to the east
 slope_side = 0.10     # 両側の斜面の傾き             / slope of the two sides
@@ -27,4 +27,4 @@ with open("data_valley/z_valley.txt", "w") as f:
             row.append(f"{z:.2f}")
         f.write(" ".join(row) + "\n")
 
-print(f"wrote data_valley/z_valley.txt ({nx} columns x {ny} rows, cell size {dx:g} m)")
+print(f"wrote data_valley/z_valley.txt ({nx} columns x {ny} rows, grid spacing {dx:g} m)")

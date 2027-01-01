@@ -272,7 +272,7 @@ def write_grid(opt):
     with open(os.path.join(ddir, "geoinfo.txt"), "w", encoding="utf-8") as f:
         f.write(f"! make_init.py が書いた格子\n&list_geoinfo\n  nx = {g.nx}\n  ny = {g.ny}\n  dx = {g.dx:g}\n  dy = {g.dy:g}\n"
                 "  f_ztype = 1\n  fn_z = 'z.txt'            ! 地盤高 (m。上流端の水面が 0)\n"
-                "  f_masktype = 1\n  fn_mask = 'mask.txt'      ! 川のセル\n"
+                "  f_masktype = 1\n  fn_mask = 'mask.txt'      ! 河道セル\n"
                 "  f_rntype = 0\n  rn0 = " + f"{opt['rn']:g}" + "               ! Manning の n\n/\n")
     row, col = g.up
     q = unit_flow(g.zeta[row, col] if not opt["map"] else g.zeta[0, col])
@@ -289,7 +289,7 @@ def write_grid(opt):
                 f"  stage_eta(1) = {g.level[g.down].mean():.4f}\n/\n")
     with open(os.path.join(ddir, "downstream.txt"), "w", encoding="utf-8") as f:
         f.writelines(f"{i + 1} {j + 1}\n" for j, i in zip(*g.down))
-    print(f"{name}: nx = {g.nx}, ny = {g.ny}, {int(g.wet.sum())} river cells, max depth {g.h.max():.2f} m")
+    print(f"{name}: nx = {g.nx}, ny = {g.ny}, {int(g.wet.sum())} channel cells, max depth {g.h.max():.2f} m")
     return g
 
 

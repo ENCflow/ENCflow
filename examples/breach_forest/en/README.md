@@ -30,7 +30,7 @@ houses (10 and 25 cm), with the houses represented by porosity and size.
 - **The spreading of the flow sideways near the gate caused by the forest does not come out.** In the measurements the
   forest widens the flooded area beside the partition by 0.26 m and raises the depth at point a by 11.6 mm, while the
   computation gives 0.02 m and 0.9 mm. The sensitivity runs with `f_front_velocity = 1`, a threshold depth of
-  movement of 1e-5 m, a 0.5 cm grid and other drag of the forest do not give them either. The computation with houses
+  1e-5 m, a 0.5 cm grid and other drag of the forest do not give them either. The computation with houses
   only (Case 1) concentrates the flow too much on the gate axis and gives half the measured depth at point e (60 %
   on the 0.5 cm grid; the computation of the paper is close to the measurements).
 - **The front advancing over the dry floor lags behind the measurements.** The tip on the centre line at 1.25–1.75 s is
@@ -161,7 +161,7 @@ from it by replacing lines).
 The grid is 1 cm, the time step 0.002 s (dt = 0.2 Δx), and the computed time 30 s. The Courant number stays at or
 below 1 (the default monitoring `f_check_cfl = 1` stops the run above 1, and with 0.004 s it goes above 1 and the run
 stops). Distributions are written every 0.25 s up to 10 s, and the probes every 0.05 s. No diffusion term is included
-(default). The threshold depth of movement `dd` (the depth at which water starts to move) is the default 1 mm, and the
+(default). The threshold depth `dd` (the depth at which water starts to move) is the default 1 mm, and the
 computed flooded area is counted as the cells with this depth or more ("Results"). The settings are `param.txt` (veg)
 and `param_noveg.txt`, and the drag of the forest is `fn_vegdrag1` (raster of C_D·a) and `fn_vegtop1` (top of the layer)
 in `input_dx1/geoinfo_veg.txt`, which `fn_geoinfo` points to. The sensitivity cases are in "Sensitivity", and the
@@ -198,7 +198,7 @@ are read from the figures of the paper and contain the reading errors ("Source o
 ![Outlines of the flooded area at the times of Fig. 3 of the paper: measured and computed (houses only, houses and flood-defence forest)](figs/fronts.webp)
 
 The black lines are the measurements (outlines of the flooded area in the experiment), and the coloured lines are the
-1 mm depth contours of the computation (the same value as the threshold depth of movement `dd`). Houses and cells in
+1 mm depth contours of the computation (the same value as the threshold depth `dd`). Houses and cells in
 the lee of houses enclosed by the computed flooded area are included in the flooded area when the lines are drawn (the
 measured outlines are the outer edges of the flooded area). The dashed lines are the sensitivity with
 `f_front_velocity = 1`, and the dotted lines that with `dd` = 1e-5 m (the 1e-5 m depth contours) ("Sensitivity").
@@ -335,8 +335,8 @@ lag of the front shows in the results.
 
 ## Sensitivity
 
-These computations change the drag of the forest, the velocity of the front (`f_front_velocity`), the grid size and
-the threshold depth of movement (`make sens`). The 0.5 cm grid and `dd` = 1e-5 m are computed only up to 10 s to save
+These computations change the drag of the forest, the velocity of the front (`f_front_velocity`), the grid spacing and
+the threshold depth (`make sens`). The 0.5 cm grid and `dd` = 1e-5 m are computed only up to 10 s to save
 computing time, and the point values of all cases are compared over 2 to 10 s.
 
 | Case | What is changed |
@@ -345,9 +345,9 @@ computing time, and the point values of all cases are compared over 2 to 10 s.
 | `veg_x2` | C_D·a doubled (2.98 /m) |
 | `noveg_fv1`, `veg_fv1` | `f_front_velocity = 1`, which reduces the lag of the front advancing over a dry bed (`&list_enc`; "Lag of the front") |
 | `noveg_dx05`, `veg_dx05` | Grid 0.5 cm (dt = 0.001 s). Up to 10 s |
-| `noveg_dd5`, `veg_dd5` | The threshold depth of movement `dd` and the lower bound of the depth in the friction term `dv` set to 1e-5 m (the same as the wet/dry threshold of the paper's computation; the flooded area is also counted from a depth of 1e-5 m). Up to 10 s |
+| `noveg_dd5`, `veg_dd5` | The threshold depth `dd` and the lower bound of the depth in the friction term `dv` set to 1e-5 m (the same as the wet/dry threshold of the paper's computation; the flooded area is also counted from a depth of 1e-5 m). Up to 10 s |
 
-![Sensitivity: time variation of the tip on the axis, and the depth and velocity at point a (drag, front velocity and grid, threshold depth of movement, coarse grids)](figs/sens.svg)
+![Sensitivity: time variation of the tip on the axis, and the depth and velocity at point a (drag, front velocity and grid, threshold depth, coarse grids)](figs/sens.svg)
 
 Table 5 Spread of the flooded area (1.25 s) and arrival times in the sensitivity cases (Case 1 / Case 2). The reference
 is the default `f_front_velocity = 0`, `dd` 1 mm and the 1 cm grid. The cases with other drag of the forest are
@@ -506,7 +506,7 @@ houses; point values are averages over 2 to 10 s)
 | v at point e (m/s) | −0.123 | −0.100 | −0.020 | +0.033 | −0.028 | +0.024 |
 | Depth at point b (mm) | −3.7 | −4.8 | −0.6 | −0.6 | −2.2 | −1.8 |
 
-- **The lag of the front does not depend on the grid size.** The tip on the axis at 1.25 s is 1.78 and 1.69 m on the
+- **The lag of the front does not depend on the grid spacing.** The tip on the axis at 1.25 s is 1.78 and 1.69 m on the
   10 cm grid and 1.83 and 1.58 m on the 25 cm grid (Case 1 and Case 2), about as far behind the measurement as on the
   1 cm grid (1.80 and 1.67 m). The lag does not change on the 0.5 cm grid either ("Lag of the front").
 - **The flow spreading sideways just outside the gate is not represented, and the area comes out larger.** The water
@@ -527,7 +527,7 @@ houses; point values are averages over 2 to 10 s)
   +0.36 m/s on the 25 cm grid (+0.08 to +0.09 m/s on the 1 cm grid).
 - **The delay of the tip by the forest and the reduction of the velocity at point a also appear on the 10 cm grid**
   (−0.10 m and −0.19 m/s; measured −0.13 m and −0.20 m/s). On the 25 cm grid the difference of the tip is one cell
-  (0.25 m) or 0, rounded to the size of a cell. The effects of the forest on v at point e and on the depth at point b
+  (0.25 m) or 0, rounded to whole cells. The effects of the forest on v at point e and on the depth at point b
   (measured −0.12 m/s and −3.7 mm; −0.10 m/s and −4.8 mm on the 1 cm grid) hardly appear on the coarse grids (−0.03 to
   +0.03 m/s and −0.6 mm; with `cd` 2.0, −2.2 and −1.8 mm at point b).
 - **On the 25 cm grid the increase of the depth at point a comes out large** (+4.8 mm; measured +11.6 mm, +0.9 mm on
@@ -580,7 +580,7 @@ houses; point values are averages over 2 to 10 s)
   Whether the values in the figures are averages of the 4 repetitions or values of a single run is not known. The
   depth-averaged velocities are converted from the surface velocities with a relation from one-dimensional dam break
   flows, and the error of this conversion in the flow around the houses is not known.
-- **The computed point values are averages over the size of a cell.** The values of the cells around a point are
+- **The computed point values are averages over the area of one cell.** The values of the cells around a point are
   averaged with bilinear weights, so they are averages over 1 cm with the 1 cm grid and over 10 or 25 cm with the coarse
   grids (on the 25 cm grid every point is an average of 4 cells).
 

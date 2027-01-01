@@ -86,7 +86,7 @@ to see; this is not a reproduction of a particular retention basin.
 | River flood | Shallow water flow (the river is resolved on the grid; 100 m wide, slope 1/1000, roughness 0.03). Flood discharge at the upstream end, water level of the normal depth at the downstream end | `&list_bound_inflow`, `&list_bound_stage` |
 | Levees and natural levees between the river and the storage area | Virtual levee walls on the south bank of the channel cells (`fn_rw`). The crest is a distribution of absolute elevation, changed for each way of letting water in | `fn_bank`, `f_bank_datum = 2` |
 | Overflow over an overflow levee or a natural levee | The part above the crest overflows into the storage area by the Honma weir formula (free and submerged). Coefficient `bank_cw` (default Honma's 0.35) | `fn_bank`, `bank_cw` |
-| Backflow through the gap of an open levee | No wall along the gap (the flow between the river cells and the cells of the storage area is solved by the shallow water equations) | `fn_bank` (−999 at the gap) |
+| Backflow through the gap of an open levee | No wall along the gap (the flow between the channel cells and the cells of the storage area is solved by the shallow water equations) | `fn_bank` (−999 at the gap) |
 | Spreading of water in the storage area | Shallow water flow (the ground of the storage area is bed + 1.5 m with the same slope as the river; roughness 0.05) | `fn_z`, `fn_rn` |
 | Drain gate | Two culverts (4 m wide, 2.5 m high) from the downstream end of the storage area to the river. A flap stops backflow from the river | `&list_struct_culvert`, `culv_flap = 1` |
 | Surrounding levees and hillsides | Outside the domain mask (walls) | `fn_mask` |

@@ -153,7 +153,7 @@ without the wall they would be 0.0289 m/s and 0.0275 m/s.
 | $`U_0`$, $`\sigma`$ | velocity at the centre (0.05) and width (10) of the initial jet | m/s, m |
 | $`y_c`$ | centre of the jet (50.5) | m |
 | $`r`$ | distance from the centre of the jet | m |
-| $`\Delta`$, $`\Delta x`$ | side length of a cell (1 or 0.5) | m |
+| $`\Delta`$, $`\Delta x`$ | grid spacing (1 or 0.5) | m |
 | $`\Delta t`$ | time step (0.05 or 0.02) | s |
 | $`p_d`$ | diagonal share `p_diagratio` (default 2/(2+√2)) | − |
 | $`l_k`$, $`r_k`$, $`A`$ | passage width of edge $`k`$, distance between cell centres, cell area | m, m, m² |
@@ -283,7 +283,7 @@ direction in which the water starts to move, and the thick lines the walls. (b) 
   convergence can be seen only at the centre probe.
 - The cell velocities written out include the rebuilding smoothing $`(p_d/4)\Delta^2\partial^2 u/\partial y^2`$.
   Here σ/Δx = 10–20 and it stays below 0.15 % of U0, but it grows as the velocity distribution becomes sharper
-  relative to the cell width.
+  relative to the grid spacing.
 - In the Δx = 0.5 m configuration, ν = 4 m²/s is 90 % of the stability limit 4.42 m²/s. Beyond the limit the
   constant-viscosity model warns at initialisation but does not stop (diffusion.md §4).
 - The comparison runs only to 12.5 s, before the waves from the walls reach the middle column.
@@ -306,7 +306,7 @@ python3 Fig.py      # draws Figures 1 to 3 into figs/ (python3 Fig.py en draws t
 | `param_wall.txt` | `param.txt` with one virtual wall added (results in `result_wall/`) |
 | `param_still.txt` | still water behind walls (results in `result_still/`, final state in `save_still/`) |
 | `make_walls.py` | writes the maps of the two configurations with walls into `data_wall/` and `data_still/` (called by `Run.sh` and `Run_MPI.sh`) |
-| `Check_analytic.py` | the checks: compares the probe CSV files with the analytical solution (arguments: probe directory and cell width; with `wall` first, the solution reflected at the wall), and with `still` examines the still water |
+| `Check_analytic.py` | the checks: compares the probe CSV files with the analytical solution (arguments: probe directory and grid spacing; with `wall` first, the solution reflected at the wall), and with `still` examines the still water |
 | `Run.sh`, `Run_MPI.sh` | run and check |
 | `Fig.py` | Figures 1 to 3 |
 | `result/`, `result_fine/`, `result_wall/`, `result_still/` | results (probe CSV files in `probes/`, distributions of depth H and velocity u, `Log.txt`) |

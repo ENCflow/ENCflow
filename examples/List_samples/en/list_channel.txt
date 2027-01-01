@@ -94,22 +94,22 @@
 
   ! ---- Subgrid channel width. Enabled by specifying fn_width ----
   !   Represents the conveyance and storage of rivers narrower than the
-  !   cell size (rectangular section; a channel cell has a single water
+  !   grid spacing (rectangular section; a channel cell has a single water
   !   level, that of the in-channel water. Storage of the non-channel
   !   part of the cell is not represented). If fn_bank / bank0 is not
   !   given there is no wall (natural banks: the channel-hillslope
   !   exchange is the ordinary shallow-water computation and blocked
   !   openings are handled by f_opening_dynamic). Specify bank0 / fn_bank
   !   explicitly for embanked rivers. Cells whose width is at least the
-  !   cell size are automatically treated the same as a resolved channel
+  !   grid spacing are automatically treated the same as a resolved channel
   !fn_width = "channel_width.txt"  ! channel width distribution (m; effective on
                                    !   channel cells only. 0 or below = no width
                                    !   information = treated as resolved. Values
-                                   !   at or above the cell size all give the
+                                   !   at or above the grid spacing all give the
                                    !   identical result = resolved treatment, so
                                    !   they need not be the real width (to
                                    !   saturate even channel-end cells reliably
-                                   !   use 2x the cell size or more, e.g. 9999).
+                                   !   use 2x the grid spacing or more, e.g. 9999).
                                    !   The same holds when combined with the
                                    !   cross-section shape sigma (p_sect_m>0)
                                    !   (sigma acts on the area-based flux; the

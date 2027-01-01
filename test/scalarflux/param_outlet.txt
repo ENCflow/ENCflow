@@ -40,7 +40,7 @@
   f_ztype = 1
   fn_z = 'z_outlet.txt'
   rn0 = 0.03
-  fn_rw = 'rw_outlet.txt'    ! 川のセル
+  fn_rw = 'rw_outlet.txt'    ! 河道セル
 /
 &list_channel
   fn_width = 'width_outlet.txt'

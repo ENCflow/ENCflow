@@ -7,8 +7,8 @@
   figs/entrain.png     走路の雪 0・1・2 m の最大流動深と堆積、流れている雪の量・先頭の位置・沢筋の最大流速
   figs/runout.png      到達距離: 沢筋の縦断と先端、見通し角 α と α–β の式(走路の雪と摩擦係数)
   figs/dam.png         誘導堤なし・ありの最大流動深と堆積、家屋
-  figs/grid.png        格子間隔・沢の向き・時間刻みへの依存(堆積と最大流動深の線の重ね描きと指標)
-  figs/limits.png      限界水深への依存と、全面に雪を置いた計算の横への広がり
+  figs/grid.png        格子幅・沢の向き・時間刻みへの依存(堆積と最大流動深の線の重ね描きと指標)
+  figs/limits.png      移動限界水深への依存と、全面に雪を置いた計算の横への広がり
 数表(標準出力): 各ケースの指標、家屋、誘導堤、台帳の閉じ。
 ケースの座標はすべて沢沿いの座標 (s, n)(make_init.py)。体積・面積は各ケースの格子のセルで数える。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。計算結果がないケースの図は飛ばす
@@ -714,7 +714,7 @@ def fig_dam():
 
 
 def fig_grid():
-    sets = ((T("(a) 格子間隔(沢の向き 0°)", "(a) grid spacing (gully direction 0°)"),
+    sets = ((T("(a) 格子幅(沢の向き 0°)", "(a) grid spacing (gully direction 0°)"),
              [("dx10", "10 m", "#d08c00"), ("base", "5 m", "#1f5f8b"), ("dx2p5", "2.5 m", "#2b8a3e")]),
             (T("(b) 沢の向き(格子 5 m)", "(b) gully direction (5 m grid)"),
              [("base", "0°", "#1f5f8b"), ("r22p5", "22.5°", "#d08c00"), ("r45", "45°", "#2b8a3e")]),
@@ -797,9 +797,9 @@ def fig_limits():
         else:
             ax.set_xlabel("s (m)")
         if i == 0:
-            ax.set_title(T("(a) 扇頂より上の全面に雪 0.5 m を置いた計算の最大流動深(限界水深 0.01 mm)",
+            ax.set_title(T("(a) 扇頂より上の全面に雪 0.5 m を置いた計算の最大流動深(移動限界水深 0.01 mm)",
                            "(a) maximum flow depth with 0.5 m of snow everywhere above the apex (threshold depth 0.01 mm)"), fontsize=9.5, loc="left")
-    # (b) 限界水深と流れた雪の量
+    # (b) 移動限界水深と流れた雪の量
     ax = fig.add_subplot(gs[0, 0])
     dds = (1e-3, 1e-4, 1e-5)
     grow = lambda nm: (get(nm).stats()["rel"] + get(nm).stats()["ent"]) / get(nm).stats()["rel"]
@@ -813,11 +813,11 @@ def fig_limits():
     ax.set_xscale("log")
     ax.set_xlim(3e-3, 3e-6)
     ax.set_ylim(0, None)
-    ax.set_xlabel(T("限界水深 dd (m)", "threshold depth dd (m)"))
+    ax.set_xlabel(T("移動限界水深 dd (m)", "threshold depth dd (m)"))
     ax.set_ylabel(T("(発生量 + 連行量)/ 発生量", "(release + entrained) / release"))
     ax.legend(fontsize=7, frameon=False)
-    ax.set_title(T("(b) 限界水深と雪崩の大きさ", "(b) threshold depth and avalanche size"), fontsize=9.5, loc="left")
-    # (c) 時間刻みへの依存(限界水深 1 mm と 0.1 mm)
+    ax.set_title(T("(b) 移動限界水深と雪崩の大きさ", "(b) threshold depth and avalanche size"), fontsize=9.5, loc="left")
+    # (c) 時間刻みへの依存(移動限界水深 1 mm と 0.1 mm)
     ax = fig.add_subplot(gs[1, 0])
     for nms, col, lab in ((("dd3", "dd3_dthalf"), "#d08c00", "dd = 1 mm"), (("dt2", "base", "dthalf"), "#1f5f8b", "dd = 0.1 mm")):
         xy = [(get(nm).dt, get(nm).stats()["area"] / 1e4) for nm in nms if have(nm)]

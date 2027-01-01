@@ -288,7 +288,7 @@ def table_repeat():
 
 
 def table_grid():
-    print("\n7. Cell size and the cells that hold the wood (C_D = 1.7, phi = 1/a): change of the rise from the base "
+    print("\n7. Grid spacing and the cells that hold the wood (C_D = 1.7, phi = 1/a): change of the rise from the base "
           "(dx = 0.01 m, wood in one cell fewer than the length): mean (range), %")
     base = lanes("fit")
     if not base:

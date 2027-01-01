@@ -153,8 +153,8 @@ above the solubility moves to the precipitate (the surface buildup pool)
 ([explanation](../../../docs/en/users_guide/wq_models.md#8-concentration-by-evaporation-precipitation-and-dissolution) §8).
 Evapotranspiration acts after the water-quality step, so precipitation is set by the depth $`h_b`$ before the evaporation of
 that step. When still water of depth $`h_0`$ and concentration $`C_0`$ evaporates at the rate $`e`$, the substance in the
-water column $`m`$ and the precipitate $`B_{\mathrm{tot}}`$ follow the formulas below, and when $`h_b`$ falls to the critical
-depth $`d_d`$ (1 mm) or less, everything moves to the precipitate.
+water column $`m`$ and the precipitate $`B_{\mathrm{tot}}`$ follow the formulas below, and when $`h_b`$ falls to the threshold depth
+$`d_d`$ (1 mm) or less, everything moves to the precipitate.
 
 ```math
 m(t) = \min\left(m_0,\ C_s\,h_b\,A_{\mathrm{tot}}\right),
@@ -206,8 +206,8 @@ c_g^0 = m_{\mathrm{in}},\quad h_g^0 = F
 In the west the groundwater is exactly at the solubility; pumping removes water faster than substance and the concentration
 rises above the solubility, but the moving concentration is capped at $`C_s`$, so the well carries out $`C_s D_p/R`$ =
 2.7 kg/m². In the east the water is below the solubility, so the well carries out in proportion to the concentration.
-Judging precipitation only by comparing the water-column concentration with the solubility, judging drying by the critical
-depth, and assuming that infiltrating water dissolves up to saturation are simplifications of ENCflow's own.
+Judging precipitation only by comparing the water-column concentration with the solubility, judging drying by the threshold depth,
+and assuming that infiltrating water dissolves up to saturation are simplifications of ENCflow's own.
 
 **Water entering from the sea.** Sea cells under the sea mask hold no mass (developer.md §30.8); with `wq_sea_conc`, faces
 whose upstream side is a sea cell carry that concentration (the map C shows the given concentration at sea cells). There is
@@ -245,7 +245,7 @@ sum counted with the potential evapotranspiration at the end time of each step; 
 | $`\sigma_x^2`$, $`\sigma_y^2`$, $`\sigma_{xy}`$ | Variances in x and y and covariance of the distribution (with cell-centre coordinates) | m² |
 | $`\sigma_s^2`$ | Variance along the river (distance summed over the link lengths) | m² |
 | $`w_k`$, $`d`$ | Weight $`l_k/\Delta r_k`$ of link $`k`$, diagonal share | — |
-| $`W`$, $`\Delta r_{n+1/2}`$ | River width (`fn_width`), centre distance between river cells $`n`$ and $`n+1`$ | m |
+| $`W`$, $`\Delta r_{n+1/2}`$ | River width (`fn_width`), centre distance between channel cells $`n`$ and $`n+1`$ | m |
 | $`\Delta x_k`$, $`\Delta y_k`$ | Displacement to the neighbouring cell in the direction of link $`k`$ | m |
 | $`a`$ | Fraction of the area open to water (porosity × channel plan-area fraction; output A0000) | — |
 | $`A`$, $`A_{\mathrm{tot}}`$ | Cell area (100), domain area | m² |
@@ -257,7 +257,7 @@ sum counted with the potential evapotranspiration at the end time of each step; 
 | $`P`$, $`S`$ | Cumulative precipitation and dissolution (precip_g, dissol_g) | g |
 | $`e`$ | Evaporation rate | m/s |
 | $`h_0`$, $`h_b`$ | Initial depth, depth before the evaporation of the step | m |
-| $`d_d`$ | Critical depth | m |
+| $`d_d`$ | Threshold depth | m |
 | $`\Delta t`$ | Time step | s |
 | $`k`$ | Mass-transfer coefficient of dissolution (`wq_kdis`) | m/s |
 | $`F`$, $`f_x`$ | Total rain that soaked in, infiltration of a step | m |
@@ -534,7 +534,7 @@ The rows "mixwall: concentration east" (east of the ridge), "mixbank, mixsea, mi
 - The solubility is one constant; changes with temperature or other ions, reactions between substances and the order of
   precipitation are not represented. Concentration does not act on the flow. The output concentration can exceed the
   solubility by $`e\,\Delta t/h`$ (more just before drying).
-- Dissolution is checked in water of constant depth. The substance of a thin film at or below the critical depth moves to the
+- Dissolution is checked in water of constant depth. The substance of a thin film at or below the threshold depth moves to the
   precipitate, so with `wq_kdis` the release of substance is delayed in cells at the wet–dry edge (developer.md §145.3).
 - inf is a bucket type without lateral flow; dissolution by infiltrating water with `wq_kdis`, and the concentration cap on
   lateral flow and seepage, are not checked (the cap is checked with well pumping).

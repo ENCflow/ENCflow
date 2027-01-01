@@ -2,7 +2,7 @@
 
 Regenerate only these figures with make_guide_figs.py gwflow_detail.
 
-図 2(gwflow_lateral): 側方流動の水頭と Hg の読み方。(a) 1 セルの柱で、柱状換算水深 h_g(出力 Hg)・飽和帯厚
+図 2(gwflow_lateral): 側方流の水頭と Hg の読み方。(a) 1 セルの柱で、柱状換算水深 h_g(出力 Hg)・飽和帯厚
 h_g/s_y・地下水位 z − s_d + h_g/s_y・容量 s_d s_y の関係(s_d = 1 m・s_y = 0.2 の例)。(b) 斜面の縦断で、セルの
 水頭 H = (z − s_d) + h_g/s_y と側方流、飽和したセルの H = z + h と湧出(m_gwflow_lateral のヘッダ)。
 図 3(gwflow_conduit): 管路連続体層の地表交換(流入の堰式・オリフィス式と噴出)と吐口(海側・陸側)
@@ -14,7 +14,7 @@ h_g/s_y・地下水位 z − s_d + h_g/s_y・容量 s_d s_y の関係(s_d = 1 m�
 つながった河川、(c) 同じく切り離された河川(m_gwflow_bed・m_gwflow_lateral・m_gwflow_greenampt)。
 図 6(gwflow_wall): 薄い止水壁。(a) 番号の地図と壁の立つ面(番号の大きい側のセルの値を使う。天端が帯水層の底より
 低い面には壁がない)、(b) 天端より上と下の流れの縦断(m_gwflow_wall・m_gwflow_lateral の gw_wall_factor)。
-図の番号は gwflow.md の節の順(側方流動・管路連続体層・凍土・河床交換能・薄い止水壁)。
+図の番号は gwflow.md の節の順(側方流・管路連続体層・凍土・河床交換能・薄い止水壁)。
 """
 from _terms import *
 
@@ -72,7 +72,7 @@ def fit_height(fig, ax, h):
         a.set_position([bx.x0, 1 - (top + hp) / h, bx.width, hp / h])
 
 
-# ---------------------------------------------------------------- 図 2 側方流動
+# ---------------------------------------------------------------- 図 2 側方流
 TL = {'ja': {
  'a': '(a) Hg と地下水位(1 セルの柱)',
  'b': '(b) 斜面の水頭 H と側方流(縦断)',
@@ -93,7 +93,7 @@ TL = {'ja': {
         '界面の厚さ $h_e$ は両セルの飽和帯厚の平均を上流側の厚さで頭打ちにした値で、上流が乾いていれば流れない'
         '($L$: 通過幅、$\\Delta s$: 中心間の距離)。',
         '飽和したセルだけ地表の水深 $h$ を $H$ に足す(不飽和のセルの湛水は足さない)。容量 $s_d\\,s_y$ を'
-        '超えた分は地表へ湧出する(再帰流)。',
+        '超えた分は地表へ湧出する(復帰流)。',
         '鉛直方向の水頭の分布は解かない(Boussinesq 方程式の前提)。'],
  'foot': '模式図。寸法と値は例で、計算結果ではない。'},
  'en': {
@@ -722,7 +722,7 @@ TW = {'ja': {
         ('through', '天端より下の割合 $1 - r$: 帯水層と壁の抵抗を直列にして流れる')],
  'nb': ['割合 $r$ は、水頭の高い側の飽和帯の厚さで決まる。天端を与えなければ $r$ = 0 で、地下水は壁を越えない。'
         '漏水係数が 0 なら、壁は水を通さない。',
-        '壁は水をためず、厚さはセルの幅に数えない。土層の側方流と、淡塩 2 層の塩水・海との出入りに掛かる'
+        '壁は水をためず、厚さは格子幅に数えない。土層の側方流と、淡塩 2 層の塩水・海との出入りに掛かる'
         '(風化基岩層・管路連続体層には掛からない)。'],
  'foot': '模式図(セルの数・水位・寸法は例)。'},
  'en': {
@@ -740,7 +740,7 @@ TW = {'ja': {
         ('through', 'share $1 - r$ below the crest: aquifer and wall in series')],
  'nb': ['The share $r$ is taken from the saturated thickness on the side with the higher head. Without a crest $r$ = 0 '
         'and the groundwater never passes over the wall. With a leakance of 0 the wall lets no water through.',
-        'The wall stores no water, and its thickness is not counted in the cell size. It acts on the lateral flow of '
+        'The wall stores no water, and its thickness is not counted in the grid spacing. It acts on the lateral flow of '
         'the soil layer and on the salt water and the exchange with the sea of the two-layer salt model (not on the '
         'weathered-bedrock and conduit layers).'],
  'foot': 'Schematic (number of cells, water levels and sizes are examples).'}}

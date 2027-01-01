@@ -464,8 +464,8 @@ def fig_setup():
         q = mi.Grid(n)
         d = q.d * FT
         bx.stairs(np.array(q.z(p)) * FT, np.array(q.xe) * FT, baseline=None, color=c, lw=1.6,
-                  label=L(f"道路の幅 = {n} セル(セルの幅 {d:.2f} m、実物で {d * mi.SCALE:.1f} m)",
-                          f"road = {n} cell{'s' * (n > 1)} (cell size {d:.2f} m; {d * mi.SCALE:.1f} m in the prototype)"))
+                  label=L(f"道路の幅 = {n} セル(格子幅 {d:.2f} m、実物で {d * mi.SCALE:.1f} m)",
+                          f"road = {n} cell{'s' * (n > 1)} (grid spacing {d:.2f} m; {d * mi.SCALE:.1f} m in the prototype)"))
     bx.legend(loc="lower center", fontsize=8, frameon=False)
     bx.set_xlim(-1.7, 1.7)
     bx.set_ylim(-0.42, 0.08)

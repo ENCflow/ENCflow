@@ -290,7 +290,7 @@ explicitly. A missing one stops the run)
 **Numerical diffusion of the heat advection**
 
 - Carrying heat by first-order upwind smears the temperature in proportion to
-  the cell size (numerical diffusion). With the flow on 4 neighbours
+  the grid spacing (numerical diffusion). With the flow on 4 neighbours
   (`lv_diagratio = 0`), in a flow oblique to the grid the heat entering through both the x and the y edges
   averages the temperatures of the donors, and the temperature also smears
   across the flow. The crosswind diffusivity of the modified equation is
@@ -315,11 +315,11 @@ explicitly. A missing one stops the run)
   measures 0.167 and 0.238).
 - The numerical diffusion along the flow, $`(\Delta x/2)|u|`$ (largest for a flow
   along a grid axis), makes the length of a flow that stops as it cools, and
-  the shape of its deposit, depend on the cell size when the flow is perfectly
+  the shape of its deposit, depend on the grid spacing when the flow is perfectly
   uniform across (computing the flow of configuration 9 on 4 neighbours with
-  different cell sizes, first-order upwind gives a largest deposit thickness of
+  different grid spacings, first-order upwind gives a largest deposit thickness of
   3.34, 3.41 and 3.46 m and a length of 55, 52.5 and 51.2 m for cells of 5, 2.5
-  and 1.25 m; the length is quantized by the cell size; developer.md Sec. 97).
+  and 1.25 m; the length is quantized by the grid spacing; developer.md Sec. 97).
 - However, a flow that stops as it cools and is uniform across is unstable.
   A perturbation of only ±1 mm in the bed splits it into channels (a hotter
   channel flows faster and cools more slowly, a positive feedback between heat
@@ -330,7 +330,7 @@ explicitly. A missing one stops the run)
   (the default `lv_diagratio = 1/3`) the asymmetry of the rows at the walls acts as a
   perturbation, so the flow splits into channels even with a uniform input.
   Real terrain always has lateral perturbations, so the length on an ideal
-  slope uniform across, and its dependence on the cell size, are not a guide
+  slope uniform across, and its dependence on the grid spacing, are not a guide
   (the correction in developer.md Sec. 97).
 - `f_lvtemp_scheme = 3` reconstructs the face temperature from three points in
   line along the edge: the donor, the receiver and the cell further upwind of
@@ -339,7 +339,7 @@ explicitly. A missing one stops the run)
   Where the temperature varies linearly the leading term of the diffusion
   vanishes, and the crosswind diffusivity at 45° becomes $`0.034\,u\,\Delta x`$
   (0.09 times first order). For the flow of configuration 9 uniform across (4
-  neighbours) the largest deposit thickness hardly changes with the cell size
+  neighbours) the largest deposit thickness hardly changes with the grid spacing
   (3.54, 3.53 and 3.55 m for 5, 2.5 and 1.25 m) and the length is 50, 50 and
   48.8 m (with a perturbation it splits into channels as above, 80–85 m with
   either scheme). On the 8-neighbour 9-point stencil (d = 1/3) the crosswind
@@ -471,7 +471,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | lv_diagratio | 1/3 | diagonal share d of the flow | **method** 1/3 = the 8-neighbour 9-point stencil with reassignment of blocked shares. Flows down narrow valleys oblique to the grid do not depend on the valley orientation (configuration 11), and the leading error term is isotropic ([Choosing the diagonal ratio d](diagratio.md)). The computation takes a little over 10 % longer. 0 = 4-neighbour (the earlier default; for reproducing earlier results) |
 | lv_cell / lv_q0 / lv_val | — | vent cells and effusion rate | **given** eruption scenario (from total volume and duration) |
 | f_lvtemp | 0 | whether to compute the temperature | **method** 0 = isothermal (as before); 1 for flows that stop by cooling |
-| f_lvtemp_scheme | 3 | face temperature of the heat advection | **method** 3 = MUSCL + van Leer. Cuts the crosswind numerical diffusion of a flow oblique to the grid to about 1/10 of first-order upwind (configuration 10). For a flow that stops as it cools and is uniform across, it also makes the result depend less on the cell size, but with irregularities first-order upwind depends little on the cell size as well (configurations 9 and 9n; correction in developer.md Sec. 97). 1 = first-order upwind (the earlier default; to reproduce earlier results, also set lv_diagratio = 0) |
+| f_lvtemp_scheme | 3 | face temperature of the heat advection | **method** 3 = MUSCL + van Leer. Cuts the crosswind numerical diffusion of a flow oblique to the grid to about 1/10 of first-order upwind (configuration 10). For a flow that stops as it cools and is uniform across, it also makes the result depend less on the grid spacing, but with irregularities first-order upwind depends little on the grid spacing as well (configurations 9 and 9n; correction in developer.md Sec. 97). 1 = first-order upwind (the earlier default; to reproduce earlier results, also set lv_diagratio = 0) |
 | lv_temp0 / lv_tref / lv_tsol | none | eruption, reference and solidification temperatures | **given** set by the lava type and observations (no default) |
 | lv_bvisc / lv_btau | none | temperature sensitivities of the viscosity and yield stress | **given** differ widely between lava types; $`\ln k/\Delta T`$ if cooling by $`\Delta T`$ makes it $`k`$ times larger |
 | lv_emis | none | effective emissivity | **calibrated** an effective value that includes crust insulation; calibrate on the flow length (a default will be set after checking the original sources) |

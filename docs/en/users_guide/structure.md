@@ -265,7 +265,7 @@ transfer carries no sediment (it passes only the water and the dissolved
 water-quality substance) and does not register on flux transects (record)
 (this "passes no sediment" property can be used to approximate the outlet
 of an open-type check dam - see the sabo-facilities paragraph in
-[Sediment and landform change](geomorph.md)). A cross section too large for the cell size
+[Sediment and landform change](geomorph.md)). A cross section too large for the grid spacing
 (conveyance on the order of cell area x depth) makes the receiving side
 diverge -- use realistic dimensions.
 
@@ -757,7 +757,7 @@ volumes from the analytical solution and the ODE.
 The example [underground_mall](../../../examples/underground_mall/en/README.md) computes in this way a
 river flood spreading from the streets on the ground to an underground mall, a subway station
 (three floors) and an underground parking garage (two levels), and compares the runs with and
-without flood barriers and with other weir coefficients and cell sizes.
+without flood barriers and with other weir coefficients and grid spacings.
 
 **Building the grid**
 
@@ -847,8 +847,8 @@ drops), where the water surface becomes flat as the floor fills.
   flow jetting out at the foot of the stairs is not represented).
 - The stair inflow formulas of the literature scatter by about −27 to +18 %
   ([explanation](hydraulics.md#2-culverts-sluices) §2). The depth at the representative cell is
-  lowered a little by the flow towards the entrance, so the discharge also depends on the cell
-  size.
+  lowered a little by the flow towards the entrance, so the discharge also depends on the grid
+  spacing.
 - The timing of opening and closing doors, shutters and flood barriers, the compression of air,
   and the evacuation of people are not represented.
 - The underground floors are not at their geographic positions, so their coordinates (the
@@ -942,7 +942,7 @@ use).
   read the discharge through the crossing from the [flow ledger](#output-and-monitoring)
   `result/structures/culvert000n.csv`.
 - **The discharge is set by the level at one representative cell**: the level at A drops a little below the mean of
-  the pool because of the flow toward the inlet, and the discharge also depends on the cell size (0.4 % from the
+  the pool because of the flow toward the inlet, and the discharge also depends on the grid spacing (0.4 % from the
   analytical solution in the underground test [test/floors](../../../test/floors/en/README.md)).
 - **The approximation of an aqueduct is rough**: while the water surface is free, the discharge is set by the weir
   formula at the inlet and the friction in the trough is ignored. For a long aqueduct the discharge tends to be
@@ -1055,7 +1055,7 @@ For levee overtopping and breach and channel conveyance, see the
 - [test/coastal_drain](../../../test/coastal_drain/en/README.md): drainage with a pumping station drawing directly from the conduit layer (`f_pump_src=1`) and an outfall into sea cells.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): a coastal town whose outfall is closed by a storm surge, compared with and without a pumping station drawing from the conduits (`f_pump_src=1`, discharging out of the domain).
 - [test/floors](../../../test/floors/en/README.md): ground and underground floors placed side by side on one grid and joined at the stairs by culverts; checks that the target discharge of the flow ledger agrees with the weir formula (default and `culv_cw`), conservation of volume, closure of the ledgers, and that the volume on each floor agrees with the analytic drainage over a weir and the ODE of two weirs.
-- [examples/underground_mall](../../../examples/underground_mall/en/README.md): the order in which a river flood spreads from the streets down stairs and ramps to the floors of an underground mall, a subway station and an underground parking garage, the effect of flood barriers (at every entrance, or with one missing), and the differences with the weir coefficient and the cell size.
+- [examples/underground_mall](../../../examples/underground_mall/en/README.md): the order in which a river flood spreads from the streets down stairs and ramps to the floors of an underground mall, a subway station and an underground parking garage, the effect of flood barriers (at every entrance, or with one missing), and the differences with the weir coefficient and the grid spacing.
 - [test/damwq](../../../test/damwq/en/README.md): dam capture, constant release and reservoir storage coupled with water quality, checked against mass balances and analytical complete-mixing values.
 - [test/damops](../../../test/damops/en/README.md): verification of dam operation rules. The constant-release method, the constant-rate constant-release form (restricted level, regulation start flow, release cap), the release and water-level time series and the release of additional release works match the formulas and series at every recorded row; the volume of the closed system is conserved; a restart continuation matches the straight run; settings that do not fit the mode stop at start-up.
 - [test/bmi_dam](../../../test/bmi_dam/en/README.md): verification of the external operation (mode 6). A dam given, through BMI, the same release as a time series matches the time-series dam (mode 4) on every row; the target, level and release of the dam operated by the sample controller; a set for dams not in external operation is ignored; the volume of the closed system is conserved.
@@ -1080,7 +1080,7 @@ that concern the whole chapter are the following.
   not represented. There is no travel time or storage in the pipe either; the transfer is completed within the step.
 - **The discharge is set by the water level of the reference cells**: the flow laws ([the hydraulics supplement](hydraulics.md)
   §1 to §3) are evaluated with the water level (depth) of the reference cells on the intake and outlet sides, so the
-  discharge depends on the cell size as far as the level drops in the flow towards the inlet (0.4 % from the analytic
+  discharge depends on the grid spacing as far as the level drops in the flow towards the inlet (0.4 % from the analytic
   solution in [test/floors](../../../test/floors/en/README.md)). With several source cells, the discharge is divided equally
   by the number of cells, and what a cell cannot give is not drawn from the others (pumps, culverts and diversions alike).
 - **The discharge of a deeply submerged short culvert is too high**: there is no formula for the state in which the flow

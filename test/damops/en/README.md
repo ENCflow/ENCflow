@@ -63,7 +63,7 @@ series given to dam 3 and release work 5. (e) Water-level series given to dam 4 
 **Setting with the lake-level groundwater forcing (`wrk_param_gw.txt`).** `Run.sh` also runs a setting that adds the following to
 `param.txt`. Dams 1 and 3 get `dam_gw = 1`, the building porosity gv of their lake cells (2, 2) and (2, 6) is 0.5 and 0.8
 (`data_damops/gv_gw.txt`; 1 on the other cells), and groundwater with lateral flow only is placed (`f_gwvertical = 0`,
-`f_gwlateral = 1`; soil thickness `sd0` = 1 m, the default specific yield 0.2, initially empty). The lake cells are isolated, so there
+`f_gwlateral = 1`; soil depth `sd0` = 1 m, the default specific yield 0.2, initially empty). The lake cells are isolated, so there
 is no lateral flow, and the exchange between the lakes and the groundwater happens only within the lake cells.
 
 ## Theory
@@ -163,7 +163,7 @@ reaches its highest level 103.585 m (14340 m³) at 148 min when the inflow falls
 | $`S`$, $`A`$ | mean depth in `Log.txt`, area of the valid cells | m, m² |
 | $`S_{\mathrm{total}}`$, $`S_{\mathrm{grnd}}`$ | total water and groundwater storage in `Log.txt` of the groundwater-forcing setting (mean depth over the valid cells) | m |
 | $`h_g`$, $`h_{g,f}`$ | layer-1 groundwater amount of a lake cell (per cell area), forced value | m |
-| $`s_d`$, $`s_{y0}`$, $`z`$ | soil thickness, specific yield, ground elevation | m, −, m |
+| $`s_d`$, $`s_{y0}`$, $`z`$ | soil depth, specific yield, ground elevation | m, −, m |
 | $`A_c`$, $`N`$ | cell area, number of valid cells | m², − |
 
 ## Pass criteria

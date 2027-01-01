@@ -9,7 +9,7 @@
   speed.webp      最大流速
   series.svg      出力点の水位と流速
   grid.webp       4 m 格子にしたときの最高水位の差
-  sens.svg        感度(格子間隔・近傍の数・支配方程式)
+  sens.svg        感度(格子幅・近傍の数・支配方程式)
 """
 import os
 import re

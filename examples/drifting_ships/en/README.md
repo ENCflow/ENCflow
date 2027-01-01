@@ -18,7 +18,7 @@ probability of the destination of one ship are also made with ENCflow alone.
   go out to sea in the experiment, and none in the computation.
 - **The shortfall comes from the computation of the flow, not from the forces on the ships.** The ships of CASE-1 follow the water almost
   exactly (the velocities of the ships and the water differ by 5–8 % of the speed of the water), and other formulas of the forces change
-  the destination of only 4–7 % of the ships. The computed flow changes greatly with the size of the grid. As the grid is refined from 8 to
+  the destination of only 4–7 % of the ships. The computed flow changes greatly with the grid spacing. As the grid is refined from 8 to
   4 and 2 cm (8, 4 and 2 m in the field), the ships from the circle on the other side end 1.4, 0.9 and 0.3 m short of the line that counts
   as out to sea, and in the flow on a 1 cm grid most of them go out to sea (80–90 % by an estimate).
 - **Even so, the flow cannot be said to agree with the experiment.** On the 1 cm grid the ships go out to sea in the third backwash, one
@@ -182,7 +182,7 @@ make figs           # figures (Japanese and English) and tables (printed on the 
 
 Python 3 with numpy, matplotlib and Pillow is needed. Each case runs on one thread. The number of threads can be changed, for example with
 `make run OMP_NUM_THREADS=2`. On a computer with four cores, `make -j4 run` takes about an hour and a half, and `make -j4 sens` two to three
-hours. `make figs` uses only the cases that have results (`grid.webp`, the figure on the size of the grid, needs those of `make sens`).
+hours. `make figs` uses only the cases that have results (`grid.webp`, the figure on the grid spacing, needs those of `make sens`).
 
 ## Results
 
@@ -310,7 +310,7 @@ reason is not known.
 
 ![Mean flow after the wave maker stops, and tracks of the ships from circle C, on grids of 8, 4 and 2 cm](figs/grid.webp)
 
-Table 7. Grid size and the ships from the three circles in CASE-1. The mean velocity is that after the wave maker stops (22–60 s), averaged
+Table 7. Grid spacing and the ships from the three circles in CASE-1. The mean velocity is that after the wave maker stops (22–60 s), averaged
 over x = 5.5–6.5 m within 0.6 m of the side wall on the side of C, and is positive towards the shore. The difference of the levels is the
 one in Table 3 (0–30 s).
 
@@ -420,7 +420,7 @@ in the standard computation.
 - **The friction coefficient of the bed and the contact between ships matter less.** Raising the friction coefficient from 0.2 to 0.3
   changes the destination of 6 % of the ships in CASE-2 (and of none in CASE-1, where ships do not touch the bed). Leaving out the contact
   between ships changes 1 % in CASE-1 and 5 % in CASE-2.
-- **In CASE-1 the size of the grid matters more than the formulas of the forces.** With grids of 8 and 2 cm the ends shift by 0.42 and 0.47
+- **In CASE-1 the grid spacing matters more than the formulas of the forces.** With grids of 8 and 2 cm the ends shift by 0.42 and 0.47
   m, three to seven times as far as with the other formulas. On the 2 cm grid the share that goes out to sea grows in every region (from
   12 % to 23 % for C), and the mean difference from the experiment shrinks from 21.8 to 17.6 points. In CASE-2 an 8 cm
   grid changes the destination of 16 % of the ships and a 2 cm grid that of 12 %, but the share that goes out to sea moves by no more than

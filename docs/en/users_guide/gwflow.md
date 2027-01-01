@@ -321,7 +321,7 @@ layer 2, infiltration water into the conduits) carries no mass (see the
 sections below and [Paths that carry matter and paths that do not](wq.md#paths-that-carry-matter-and-paths-that-do-not)
 in Water quality).
 
-**Outputs for this section**: the water table from `Hg0001...` as ground − soil thickness + Hg / sy0 (the gradient of Hg alone does not show the shape of the water table; Figure 2); seepage (return flow) from wet cells of `H0001...` during rainless periods. There is no seepage column; read it as the decrease of `S_grnd` matched by the increase of `S_surf` ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the water table from `Hg0001...` as ground − soil depth + Hg / sy0 (the gradient of Hg alone does not show the shape of the water table; Figure 2); seepage (return flow) from wet cells of `H0001...` during rainless periods. There is no seepage column; read it as the decrease of `S_grnd` matched by the increase of `S_surf` ([Output and monitoring](#output-and-monitoring)).
 
 ## Weathered bedrock layer (f_gwlayer2=1, &list_gwflow_layer2)
 
@@ -492,7 +492,7 @@ nominal capacity.
     [internal hydraulic structures](structure.md); networks dominated
     by them belong to dedicated 1-D pipe-network models).
   - **Systems dominated by a single trunk main** (catchments where one
-    pipe larger than the cell size controls the behavior). The
+    pipe larger than the grid spacing controls the behavior). The
     homogenization premise breaks down.
 - Other constraints:
   - **Multiple conduit layers cannot be combined in one run** (e.g.
@@ -810,7 +810,7 @@ raises the base of the aquifer to the crest ([fresh/salt two-layer](salt.md#cuto
 cutoff wall to look at leakage, and when the cells are much wider than the wall is thick.
 
 **Accuracy**: a wall oblique to the grid axes leaks more because it becomes a staircase of faces (up to 1.2 times). To match the leakage, divide the
-leakance by that factor. The resistance of the flow over the crest depends on the cell size. The formulas and figures of both are in the
+leakance by that factor. The resistance of the flow over the crest depends on the grid spacing. The formulas and figures of both are in the
 [supplement](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1).
 
 **Outputs for this section**: no raster output. Check the effect of the wall by the difference of `Hg0001...` between the cells on its two sides. The
@@ -903,7 +903,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | Hg2 | rides on f_out_hg (f_gwlayer2=1) | storage depth of the weathered bedrock layer (m) |
 | Hgc | rides on f_out_hg (f_gwconduit=1) | storage of the conduit continuum layer (m per cell area) |
 | Hgs / Cg | rides on f_out_hg | subsurface salt storage of [Fresh and salt water](salt.md) / subsurface mass pool of [Water quality](wq.md) |
-| Sd0001... | automatic (when a model uses the soil thickness) | soil thickness (m) |
+| Sd0001... | automatic (when a model uses the soil depth) | soil depth (m) |
 | Ff0001... | automatic (f_gwfrost=1) | reduction factor of frozen ground (1 = unfrozen, fro_fmin = fully frozen) |
 
 **Ledgers and log** (budget checks)
@@ -940,8 +940,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **Measurements** (probe and transect columns)
 
 - The probe CSV has the subsurface storage depth `hg` (m) and the soil
-  thickness `sd` (m) (always present; without groundwater `hg` is 0, and `sd` is the value when another feature
-  such as landform change uses the soil thickness, 0 otherwise). Subsurface
+  depth `sd` (m) (always present; without groundwater `hg` is 0, and `sd` is the value when another feature
+  such as landform change uses the soil depth, 0 otherwise). Subsurface
   flow does not cross a transect.
 
 **Restart**
@@ -963,7 +963,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **How to read and check**
 
 - Hg is a column-equivalent depth, not a water table (Figure 2(a)). Saturated thickness
-  = Hg / sy0; water table ≈ ground − soil thickness + Hg / sy0 (lateral
+  = Hg / sy0; water table ≈ ground − soil depth + Hg / sy0 (lateral
   flow and Green-Ampt configurations; read the bucket model as the
   capacity ratio Hg / gw_capacity). The saturation Hg / (sy0 × Sd) is a
   precursor of slope failure ([Sediment and landform change](geomorph.md)).
@@ -1132,8 +1132,8 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
 - **Refill of the full soil layer under ponded water**: when a full cell under ponded water loses water to the lateral flow,
   it is refilled from the ponded water in the same step (the refill counts as infiltration). This is our own treatment,
   which regards the ponded water above a full soil layer as connected to the groundwater and does not limit the inflow to the
-  full soil layer by the infiltration capacity. River cells with streambed exchange, frozen cells, cells with
-  $`K_{sv}`$ = 0 and river cells with a σ cross section are not refilled, so where a full cell and a slightly short cell sit
+  full soil layer by the infiltration capacity. Channel cells with streambed exchange, frozen cells, cells with
+  $`K_{sv}`$ = 0 and channel cells with a σ cross section are not refilled, so where a full cell and a slightly short cell sit
   side by side under ponded water there, neighbouring cells can still become full in turn every step in a numerical
   oscillation. Where it oscillates, the same water goes back and forth between the ponded water and the soil layer, and the
   cumulative infiltration and seepage (for water quality, the amount of mass passing through the ground) come out large. A
@@ -1160,7 +1160,7 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
   ([streambed exchange](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)).
 - **A cutoff wall acts only on the soil layer**: the thin cutoff wall does not stop the flow of the weathered bedrock
   layer or the conduit continuum layer. Water stored in the wall is not represented, and the amount of water that passes
-  through the wall is not written out. The resistance of the flow over the crest depends on the cell size
+  through the wall is not written out. The resistance of the flow over the crest depends on the grid spacing
   ([thin cutoff wall](#thin-cutoff-wall-f_gwwall1-list_gwflow_wall)).
 - **What has been verified**: the tests check analytic solutions (the Gaussian spreading of the linearized Boussinesq
   equation, the steady Dupuit solution, the Hantush mound, bank storage after Cooper & Rorabaugh and Hall & Moench, and

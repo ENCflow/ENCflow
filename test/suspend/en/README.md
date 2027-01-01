@@ -75,7 +75,7 @@ method[^roelvink06]).
 
 **Total solids and co-update.** With `morfac = 1` the exchange between the water column and the bed is exactly
 antisymmetric, and advection in a closed basin keeps $`\sum h_s`$, so the total solids do not change beyond rounding.
-The bed elevation $`z`$ and the soil thickness $`s_d`$ move by the same amount.
+The bed elevation $`z`$ and the soil depth $`s_d`$ move by the same amount.
 
 ```math
 \sum h_s + (1-\lambda)\sum (z - z_0) = 0,
@@ -153,7 +153,7 @@ splitting of the explicit exchange (a factor of about $`1/(1-b)`$).
 |---|---|---|
 | $`h`$, $`V`$ | water depth and velocity | m, m/s |
 | $`h_s`$, $`C`$ | suspended-sediment column and concentration $`h_s/h`$ | m, — |
-| $`z`$, $`s_d`$ | bed elevation and soil thickness (initial $`z_0`$, $`s_{d0}`$) | m |
+| $`z`$, $`s_d`$ | bed elevation and soil depth (initial $`z_0`$, $`s_{d0}`$) | m |
 | $`\lambda`$ | porosity (0.4) | — |
 | $`w_f`$ | settling velocity | m/s |
 | $`\beta`$ | near-bed concentration coefficient (`susp_beta`) | — |

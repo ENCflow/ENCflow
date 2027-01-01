@@ -1557,7 +1557,7 @@ L 621.81 242.878945
 " style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_25">
-    <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="342.81" y="15.118945" transform="rotate(-0 342.81 15.118945)">(b) 格子の幅による違い</text>
+    <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="342.81" y="15.118945" transform="rotate(-0 342.81 15.118945)">(b) 格子幅による違い</text>
    </g>
    <g id="legend_2">
     <g id="line2d_127">

@@ -14,7 +14,7 @@ its size and sign agree with an estimate from the leading terms of the modified 
 It also checks that, for the factor morfac that accelerates only the terrain update, morfac = 2 × 25 s gives the same
 terrain as morfac = 1 × 50 s (equivalence of the MORFAC method[^roelvink06]), and that in four configurations of
 depth-dependent creep (`creep_hstar`), where only the soil moves, the bedrock surface stays fixed, the total soil is
-conserved and the soil thickness never goes negative. Nothing is compared with a reference; the analytical solution and
+conserved and the soil depth never goes negative. Nothing is compared with a reference; the analytical solution and
 conservation laws decide.
 
 **Contents**
@@ -112,7 +112,7 @@ hills added. On the centre row, the two hills mirrored beyond x = 0 and x = 101 
 (x = 0.5 m, r = 50 m) they add 7.50e-4 m at τ = 50 s.
 At the probes (r ≤ 20 m) they add less than 1e-7 m and do not affect the criteria.
 
-**Depth-dependent creep.** With `creep_hstar` = $`H_c`$ > 0, transport proportional to both soil thickness and
+**Depth-dependent creep.** With `creep_hstar` = $`H_c`$ > 0, transport proportional to both soil depth and
 slope[^johnstone15] is written in the same form as Landlab's DepthDependentDiffuser.
 
 ```math
@@ -121,7 +121,7 @@ slope[^johnstone15] is written in the same form as Landlab's DepthDependentDiffu
 \frac{\partial z}{\partial \tau} = \frac{\partial s_d}{\partial \tau} = -\nabla\cdot\mathbf{q}
 ```
 
-$`H`$ is the soil thickness $`s_d`$ of the supplying (higher) cell of each edge. Evaluating $`H`$ on the supply side and
+$`H`$ is the soil depth $`s_d`$ of the supplying (higher) cell of each edge. Evaluating $`H`$ on the supply side and
 passing the flux, converted to solid volume, through the supply limiter shared with bed load (one update never takes more
 than the cell's soil) are ENCflow's discretisation choices. Several properties follow. z and $`s_d`$ move by the same
 amount, so the bedrock surface $`z - s_d`$ does not change. The fluxes are antisymmetric and the domain is walled, so the
@@ -142,7 +142,7 @@ the foot, and that the top stops lowering once the initial soil is gone.
 | $`\Delta x`$, $`\Delta t_s`$ | grid spacing (1), terrain time step (0.1, 0.2) | m, s |
 | $`C`$ | coefficient of the fourth-order term of the modified equation | m⁴/s |
 | $`\delta`$ | error $`z - z_a`$ | m |
-| $`s_d`$, $`s_{d0}`$ | soil thickness, initial soil thickness | m |
+| $`s_d`$, $`s_{d0}`$ | soil depth, initial soil depth | m |
 | $`H`$, $`H_c`$ | $`s_d`$ of the supplying cell of an edge, decay depth `creep_hstar` | m |
 
 ## Pass criteria
@@ -164,7 +164,7 @@ shifts the effective diffusivity away from D and the error grows at once (develo
 
 **2. Only the soil moves** (the four depth-dependent configurations). Over all cells of z and $`s_d`$ in
 save_hstar_<configuration>/state.dat: the bedrock surface is unchanged, the relative change of the total soil is small,
-and the soil thickness is non-negative. For bare rock ($`s_{d0}`$ = 0) the second becomes $`\lvert\sum s_d\,\Delta x^2\rvert < 10^{-12}`$.
+and the soil depth is non-negative. For bare rock ($`s_{d0}`$ = 0) the second becomes $`\lvert\sum s_d\,\Delta x^2\rvert < 10^{-12}`$.
 
 ```math
 \max_{i,j}\left|(z - s_d) - (z_0 - s_{d0})\right| < 10^{-12}\ \mathrm{m},
@@ -209,9 +209,9 @@ that step. (c) Error along the centre row at τ = 50 s (save/state.dat; not judg
 (d) Judged values (largest absolute error per probe; log scale). The grey area is the tolerance; the open circle is the
 largest error over all cells (not judged).
 
-![Results: soil thickness and judged values of depth-dependent creep](figs/result_hstar.webp)
+![Results: soil depth and judged values of depth-dependent creep](figs/result_hstar.webp)
 
-**Figure 3** Depth-dependent creep at τ = 50 s. (a) Soil thickness along the centre row divided by the initial thickness.
+**Figure 3** Depth-dependent creep at τ = 50 s. (a) Soil depth along the centre row divided by the initial thickness.
 The grey band is the hilltop part of criterion 4. (b) Judged values (log scale). Zero values are drawn on the bottom line.
 
 | Configuration | P1 r = 0 | P2 r = 10 m | P3 r = 20 m | P4 r = 20 m (y) | Verdict |

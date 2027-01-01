@@ -44,7 +44,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [runoff_contrast/](runoff_contrast/) | 同じ流域・同じ雨で、土と土地利用だけを 5 通りに変え、川の増え方の違いを見る | Green-Ampt の浸透能 gw_ksv_mmh・fn_gw_ksv、粗度のマップ fn_rn、土層の側方流 f_gwlateral、第 2 層 f_gwlayer2 |
 | [vz_tani2023/](vz_tani2023/) | 谷(2023)の VZ 流出モデルの再現。斜面・ゼロ次谷・流域の全 7 事例の流出強度と圧力水頭を論文と比べる | 鉛直不飽和浸透(VZ)流出 fn_vz(柱の共有・土層厚の線形分布) |
 | [river_bank_storage/](river_bank_storage/) | 洪水で河岸にたまる水の量と戻りの遅さを、洪水の長さ・地盤・目詰まり・谷の幅で比べる | 河床交換能の漏水係数形 f_gwbed = 2、水位規定セル &list_bound_stage、地下水の側方流 f_gwlateral、井戸揚水 f_gwpump、水質 fn_wq(川の水の標識 wq_stage_conc)、保存状態を初めの状態に f_state_restore |
-| [pumping_test/](pumping_test/) | 井戸の揚水による地下水位の低下と回復を、米国の 3 つの揚水試験と比べ、透水係数と比湧水量の選び方を示す | 地下水の側方流 f_gwlateral、井戸揚水 f_gwpump(揚水量の時系列 gwp_val)、比湧水量 sy0・土層厚 sd0・初期の飽和度 gw_sat0、プローブ |
+| [pumping_test/](pumping_test/) | 井戸の揚水による地下水位の低下と回復を、米国の 3 つの揚水試験と比べ、透水係数と有効間隙率の選び方を示す | 地下水の側方流 f_gwlateral、井戸揚水 f_gwpump(揚水量の時系列 gwp_val)、有効間隙率 sy0・土層厚 sd0・初期の飽和度 gw_sat0、プローブ |
 | [snowmelt_frost/](snowmelt_frost/) | 同じ雪の量でも、地面の凍り方と雪の降る時期で、春の出水と地下へのしみ込みがどう変わるかを比べる | 積雪・融雪 fn_snow(度日法)、凍土による浸透抑制 f_gwfrost(凍結指数・積雪の断熱 fro_swe0)、気温の標高補正 fn_meteo、Green-Ampt、土層の側方流 f_gwlateral |
 | [snowpack_snotel/](snowpack_snotel/) | 米国の観測網 SNOTEL の 33 の観測所で 10 年分の積雪水量を計算し、日ごとの観測と比べる | 積雪・融雪 fn_snow(度日係数 snow_ddf・融雪の閾値 snow_t_melt・雨と雪の境)、降水と気温の分布ファイルの列(prtype = 3・fn_tempmap)、初期の積雪水量 fn_snow_swe0、完全排水口 stage_eta |
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
@@ -61,7 +61,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [breach_mississippi/](breach_mississippi/) | 川底が堤内地より低い大河川の破堤(ミシシッピ川、1993 年)で、破堤口の流量を USGS の計測と比べる | 河道の破堤 &list_channel_breach(仮想壁面。全壊した辺の扱い f_br_flow)、規定底面運動 fn_bedmotion(解像堤防)、掃流砂と浮遊砂 fn_geomorph、区間流入、水位規定、測線・プローブ |
 | [teton_dam/](teton_dam/) | 1976 年の米国のティートンダムの決壊の洪水を計算し、到達時刻・水位・浸水の範囲を現地の記録と比べる | 浅水流、内部ソース &list_bound_source(ダムから出る流量)、河道マスク fn_rw・河道幅 fn_width(川と峡谷の谷底)、1 セルの盛土を越える流れ f_overfall(&list_enc)、粗度のマップ fn_rn、土へのしみ込み fn_gwflow(Green-Ampt。2 ケースだけ)、状態の保存と復元 f_state_save・f_state_restore(助走と段つなぎ)、プローブ・測線 |
 | [dambreak_bend/](dambreak_bend/) | 直角に曲がる水路のダム破壊流の実験(Soares Frazão ら 2002)で、前縁・水面・遡る段波を計測と比べる | 段を越える流れ f_overfall・前縁の流速 f_front_velocity(&list_enc)、領域マスク(水路と貯水槽)、初期水深 fn_hinit(貯水槽)、水路の終わりの段落ちと自由流出 f_bc_n、プローブ |
-| [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
+| [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子幅と向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [embankment_flume/](embankment_flume/) | 道路の盛土を越える流量と上流の水位を、縮尺 1/9 の水路実験(Kindsvater 1964)と比べる | 段を越える流れ f_overfall・急斜面の重力の補正 f_gravity_correction(&list_enc)、仮想壁面 fn_rw と越流の係数 bank_cw(&list_channel)、区間流入、水位規定、プローブ |
 | [culvert_flume/](culvert_flume/) | 箱形カルバートの流量と上流の水位を、縮尺 1/6 の水路実験(Charbeneau ら 2004)と比べる | 内部水理構造物(カルバートの流入損失係数 culv_ce・堰の係数・流量の台帳)、区間流入の階段状の流量、水位規定の完全排水口、プローブ |
 | [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
@@ -83,7 +83,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [tidal_aquifer/](tidal_aquifer/) | 沿岸帯水層に潮汐が伝わる様子と潮汐法、地下ダムの止水壁を挟む潮汐応答と内陸側に残る塩水を見る | 淡塩2層 fn_salt(地下の塩水 zone・海側境界・止水壁の敷居 f_salt_sill)、潮位 fn_tide、地下水の側方流、止水壁(土層厚 fn_sd)、井戸揚水 f_gwpump、再開による分岐 f_state_restore |
 | [subsurface_dam/](subsurface_dam/) | 沖縄の地下ダムで、海から止水壁の内陸側へ伝わる潮汐を観測と比べ、壁の漏れをどこまで読めるかを調べる | 地下水の薄い止水壁 f_gwwall(漏水係数・天端)、地下水の側方流 f_gwlateral、水位規定セル &list_bound_stage(海の潮位・観測の水位)、初期の飽和度 gw_sat0 |
 | [ashfall_lahar/](ashfall_lahar/) | 降灰で浸透能が下がった斜面の雨が灰を削って泥流になり、扇状地に堆積する過程と、砂防堰堤の効果を見る | 土石流 f_debris(地下水計算と併用する間隙水 f_dbwet=2)、Green-Ampt の浸透能、降雨、砂防堰堤(地形)、4 近傍化 p_diagratio |
-| [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子間隔・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
+| [debris_fan/](debris_fan/) | 斜面崩壊から始まる土石流が扇状地の住宅地に堆積する過程を、格子幅・谷の向き・8 近傍と 4 近傍を変えて比べる | 土石流 f_debris(高橋・中川)、瞬時流動化 fn_dbinit、最大流動深・流体力の出力、4 近傍の対照 p_diagratio |
 | [debris_dam/](debris_dam/) | 豪雨の斜面崩壊から天然ダムの形成と湛水(前半)、越流・決壊・下流の洪水(後半)を、保存と再開で続けてつなぐ | 斜面安定判定 f_slide、土石流 f_debris(高橋・中川)+ 掃流砂 f_fluvial、混合粒径 f_bedmix と侵食の選択子 f_dbsel、Green-Ampt、家屋破壊 fn_bldgdebris、カルバート、保存と再開 f_state_restore = 2 |
 | [debris_fan_flume/](debris_fan_flume/) | 混合粒径の土石流が扇状地をつくり、清水が侵食する水路実験(高橋・中川・山敷 1991)を計算して、図の読み取りと比べる | 土石流 f_debris(高橋・中川)と混合粒径 f_bedmix の併用、侵食を動ける粒径階に限る選択子 f_dbsel、土石流のない構成への復元(交互計算)、区間流入、領域マスク |
 | [joganji_flume/](joganji_flume/) | 国総研の常願寺川 1/100 移動床模型を混合粒径で計算し、水位・河床の変化・表層の粒度を計測と比べ、単一粒径とも並べる | 混合粒径 f_bedmix(粒径階ごとの給砂 fn_inflow_qbmix)、掃流砂 f_fluvial、安息角崩落 f_repose、区間流入の流量の時系列 |
@@ -171,7 +171,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 斜めに寄せる波の砕波 → 岸に沿う力 → 沿岸流 → 底面の摩擦との釣り合い(大型水槽の実験の計測との比較。どこまでも続く海浜として計算すると沖へ広がりすぎ、水槽の両端とポンプごと計算すると計測に近づく): [longshore_lab/](longshore_lab/)。
 - ダムの決壊 → 峡谷を抜ける急な出水 → 平野への広がり → 川に沿って下るうちに小さくなる洪水(現地の到達時刻・水位・浸水範囲の記録との比較): [teton_dam/](teton_dam/)。
 - ダム破壊 → 乾いた水路を進む前縁 → 直角の曲がりの外側の壁で止まって盛り上がる → 下流へ押し出される流れと、上流へ遡る段波(水路実験の計測との比較。前縁の到達は合い、段波は遅れる): [dambreak_bend/](dambreak_bend/)。
-- 給水槽からの急な出水 → 谷を下る洪水 → 建物群の前の跳水 → 道の斜めの波と反射(水理実験の計測との比較。格子の大きさと向きへの依存): [toce_urban/](toce_urban/)。
+- 給水槽からの急な出水 → 谷を下る洪水 → 建物群の前の跳水 → 道の斜めの波と反射(水理実験の計測との比較。格子幅と向きへの依存): [toce_urban/](toce_urban/)。
 - 川の水位の上昇 → 道路の盛土の越流 → 下流の水位の上昇 → 潜り越流と上流の水位の上昇(水路実験の計測との比較。自由越流は合い、潜り越流は流量が多めに出る): [embankment_flume/](embankment_flume/)。
 - 川の流量の増加 → 道路の盛土のカルバートの流入口の水没 → 上流の水位の上昇(水路実験の計測との比較。水没しないうちは流量が少なめ、深く水没すると多めに出る): [culvert_flume/](culvert_flume/)。
 - 斜面崩壊 → 水域突入 → 津波: [landslide_tsunami/](landslide_tsunami/)。
@@ -190,7 +190,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 降雨 → 下水道(管路)→ 噴出・排水: [sewer_hybrid/](sewer_hybrid/)。
 - 川の氾濫 → 街路の浸水 → 地下街の出入口の階段から流入 → 駅の階段を流れ落ちて最も低いホームにたまる・斜路から地下駐車場へ(止水板で止まり、1 か所の欠けで入る): [underground_mall/](underground_mall/)。
 - 豪雨 + 高潮 → 吐口の閉鎖 → 下水道を通った水の噴出 → 低地の浸水(地下水位が高いと増え、雨が先だと長引く。機場で減る): [coastal_compound_flood/](coastal_compound_flood/)。
-- 豪雨 → 水田の貯留(田んぼダムの落水口で絞る)→ 排水路 → 排水機場 → 集落の内水氾濫(排水路から水田への逆流、取組の位置、格子の大きさと表し方で変わる): [paddy_dam/](paddy_dam/)。
+- 豪雨 → 水田の貯留(田んぼダムの落水口で絞る)→ 排水路 → 排水機場 → 集落の内水氾濫(排水路から水田への逆流、取組の位置、格子幅と表し方で変わる): [paddy_dam/](paddy_dam/)。
 - 豪雨 → 水田の貯留(田んぼダム)→ 山地と水田の流出 → 河道 → 流域の出口のピーク(水田面積率・雨・取組率で変わる。手引きの概算式との比べ): [paddy_basin/](paddy_basin/)。
 - 豪雨 → 開発地の速い流出 → 開発地ごとの調整池で絞った放流・浸透施設で減る流出・出口の調節池 → 流域の出口の流量(調整池は寸法を決めた雨では効くが、小さい雨では絞れず、大きい雨では満水になる。開発前が畑だと、遅れた放流が上流の流れと重なる。浸透施設は量を減らすが、地下水位が浅いと土層が満ちて、後から来る強い雨には効かない): [detention_infiltration/](detention_infiltration/)。
 - 山からの涵養 → 扇状地の地下水 → カナートの集水・湧出(揚水井で細る): [qanat/](qanat/)。
@@ -214,7 +214,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 海の潮位 → 帯水層を伝わる潮汐(進むほど小さく、遅くなる)→ 止水壁の漏れ(全体に一様・1 か所だけ)→ 内陸側の小さな振動(沖縄の地下ダムの観測との比較。壁までの振幅は合い、遅れは合わない。通常の壁は設計の値で観測と食い違わず、穴あき管の貫く壁は、潮汐だけでは漏れの量が分からない): [subsurface_dam/](subsurface_dam/)。
 - 理論解のある降雨流出の基準問題と、格子に対する谷の向き・近傍の数の確認: [benchmark/](benchmark/)。
 - 2 次元の洪水モデルの標準のベンチマーク(窪地・障害・平らな氾濫原・谷・ダム破壊・川と氾濫原・市街地の雨と下水の溢水)を、参加モデルの結果の幅・独立に解いた解・模型実験の計測と比べる: [ea_2d_benchmark/](ea_2d_benchmark/)。
-- 斜面崩壊 → 土石流 → 扇状地の住宅地(格子の大きさ・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。
+- 斜面崩壊 → 土石流 → 扇状地の住宅地(格子幅・谷の向きへの依存、粗い格子での 8 近傍と 4 近傍): [debris_fan/](debris_fan/)。
 - 豪雨 → 斜面崩壊 → 土石流 → 天然ダム → 湛水 → 越流 → 決壊 → 洪水 → 家屋の流失(前半の保存から決壊を続ける。仮排水路で防ぐ。決壊が急になる条件の比較): [debris_dam/](debris_dam/)。
 - 給水 → 混合粒径の材料の侵食 → 土石流 → 扇状地 → 清水による侵食と表層の粗粒化(水路実験の図の読み取りとの比較。土石流の式と掃流砂の式の受け持ち): [debris_fan_flume/](debris_fan_flume/)。
 - 雪崩の発生 → 沢を流下 → 走路の雪の連行 → 扇状地の堆積(誘導堤でそらす。大きい雪崩は堤を越える): [snow_avalanche/](snow_avalanche/)。

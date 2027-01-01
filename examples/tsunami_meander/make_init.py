@@ -145,7 +145,7 @@ def build(name, c, dx, rot_deg, suffix, smooth=0.0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dx", type=float, default=0.02, help="cell size (m)")
+    ap.add_argument("--dx", type=float, default=0.02, help="grid spacing (m)")
     ap.add_argument("--rot", type=float, default=0.0, help="angle by which the channel is rotated against the grid (°)")
     ap.add_argument("--smooth", type=float, default=0.0, help="width δ (m) over which the step of the initial water level is smoothed; 0 keeps the step")
     ap.add_argument("--suffix", default="", help="string appended to the tag of the output files")

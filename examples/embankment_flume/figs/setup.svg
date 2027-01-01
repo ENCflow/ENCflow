@@ -984,7 +984,7 @@ L 270.665 415.479062
 " style="fill: none; stroke: #257de0; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_42">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="277.065" y="418.279062" transform="rotate(-0 277.065 418.279062)">道路の幅 = 9 セル(セルの幅 0.11 m、実物で 1.0 m)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="277.065" y="418.279062" transform="rotate(-0 277.065 418.279062)">道路の幅 = 9 セル(格子幅 0.11 m、実物で 1.0 m)</text>
     </g>
     <g id="line2d_39">
      <path d="M 254.665 427.479062 
@@ -992,7 +992,7 @@ L 270.665 427.479062
 " style="fill: none; stroke: #f47230; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_43">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="277.065" y="430.279062" transform="rotate(-0 277.065 430.279062)">道路の幅 = 3 セル(セルの幅 0.34 m、実物で 3.0 m)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="277.065" y="430.279062" transform="rotate(-0 277.065 430.279062)">道路の幅 = 3 セル(格子幅 0.34 m、実物で 3.0 m)</text>
     </g>
     <g id="line2d_40">
      <path d="M 254.665 439.479062 
@@ -1000,7 +1000,7 @@ L 270.665 439.479062
 " style="fill: none; stroke: #00a47c; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_44">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="277.065" y="442.279062" transform="rotate(-0 277.065 442.279062)">道路の幅 = 1 セル(セルの幅 1.02 m、実物で 9.1 m)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="277.065" y="442.279062" transform="rotate(-0 277.065 442.279062)">道路の幅 = 1 セル(格子幅 1.02 m、実物で 9.1 m)</text>
     </g>
    </g>
   </g>

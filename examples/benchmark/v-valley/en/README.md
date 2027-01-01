@@ -199,7 +199,7 @@ at 60 min (45°; 20, 10 and 5 m). The dotted lines for four neighbours are the d
   depressions. The water left in excess with four neighbours agrees with Σ V_p at 20 m (1.05 times) and is
   1.2 times it at 10 m and 1.8 times at 5 m.
 - After the rain stops at 60 min the thin flow with n = 0.1 is slow, so 0.07 to 0.12 of the rain is still
-  in the valley after 6 hours (water thinner than the limit depth dd = 1 mm does not flow). The volume
+  in the valley after 6 hours (water thinner than the threshold depth dd = 1 mm does not flow). The volume
   ratio and the residual are values at 6 hours.
 - Infiltration, interception, the channel features and structures are not used. There is no regression
   reference; the verdict of `check.py` follows guide values.

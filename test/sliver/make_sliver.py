@@ -24,7 +24,7 @@ import math, os, sys
 
 S, RN, DX = 1.0 / 1000.0, 0.03, 100.0
 Z0 = 20.0                          # 上流端の河床 (m)
-WRES, WTINY = 9999.0, 0.01         # 解像したセルの幅・細片の幅 (m)
+WRES, WTINY = 9999.0, 0.01         # 解像したセルの河道幅・細片の河道幅 (m)
 TT, DT_FILE = 10800.0, 3600.0      # 計算時間・出力間隔 (s)
 CASES = [("dg_none", "dg", False), ("dg_tiny", "dg", True), ("ax_none", "ax", False), ("ax_tiny", "ax", True)]
 MPI_CASES = ["dg_tiny", "ax_tiny"]

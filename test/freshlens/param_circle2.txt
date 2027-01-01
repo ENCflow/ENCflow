@@ -8,7 +8,7 @@
 !   Dupuit–Ghyben–Herzberg の円の島の解(Fetter 1972)と比べる:
 !     Strack(1976)の放流ポテンシャル Φ = (1+γ)(η−H)²/(2γ) が
 !     Φ = R (a² − r²)/(4K) になり、界面 ζ = H − (η − H)/γ
-!   検定は Check_freshlens.py order(構成 1 と比べた Φ の傾きの誤差の比 = 格子の大きさの比)。
+!   検定は Check_freshlens.py order(構成 1 と比べた Φ の傾きの誤差の比 = 格子幅の比)。
 !======================================================================
 &list_sysparam
   f_gridsystem = 0          ! ENC 格子

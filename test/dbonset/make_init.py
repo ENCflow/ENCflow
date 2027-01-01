@@ -23,7 +23,7 @@ import math
 import os
 import sys
 
-L, DX = 60.0, 1.0            # 領域の一辺、格子間隔 (m)
+L, DX = 60.0, 1.0            # 領域の一辺、格子幅 (m)
 D = 1.0                      # 層の厚さ(崩壊深。かさ)(m)
 TANPHI = math.tan(math.radians(35.0))
 SGRAV, POROSITY = 1.65, 0.4

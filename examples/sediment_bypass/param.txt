@@ -38,7 +38,7 @@
 &list_geoinfo
   nx = 350                  ! x 方向のセル数(3,500 m)
   ny = 26                   ! y 方向のセル数(260 m)
-  dx = 10                   ! 格子間隔 (m)
+  dx = 10                   ! 格子幅 (m)
   dy = 10
   f_ztype = 1
   fn_z = 'z.txt'            ! 地盤高(make_case.py)

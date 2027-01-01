@@ -277,7 +277,7 @@ figure).
 
 - In the closed runs A–D, S_total = the total rainfall of 61.0 mm is
   conserved to a rounding of 1e-13. The S columns of the Log in E and F are
-  means over the land (798 cells), excluding the river cells of the sea
+  means over the land (798 cells), excluding the channel cells of the sea
   mask, and S_total
   decreases only by the water that left into the river (the drop from the
   cliff and the outfall discharge). The cumulative volume discharged from

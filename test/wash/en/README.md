@@ -108,7 +108,7 @@ rain of that step). The settling velocity $`w_f`$ is the Rubey formula[^rubey33]
 | $`h`$, $`h_s`$, $`C`$ | water depth, suspended-sediment column, concentration $`h_s/h`$ | m, m, — |
 | $`w_f`$, $`\beta`$ | settling velocity (0.02528) and near-bed concentration coefficient (1) | m/s, — |
 | $`C_{eq}`$ | equilibrium concentration of suspended sediment (formula 1) | — |
-| $`z`$, $`s_d`$ | bed elevation and soil thickness (initial $`z_0`$, $`s_{d0}`$) | m |
+| $`z`$, $`s_d`$ | bed elevation and soil depth (initial $`z_0`$, $`s_{d0}`$) | m |
 | $`\lambda`$ | porosity (0.4) | — |
 | $`\tau`$ | settling time constant | s |
 

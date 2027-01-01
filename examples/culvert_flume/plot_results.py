@@ -619,14 +619,14 @@ def fig_sens():
     style(ax)
     ax.axhline(0, color=C_CASE[0], lw=2)
     x = np.linspace(0.42, 1.95, 154)
-    lines = (("free_g1", C_CASE[2], "-", L("セルの幅 1.52 m(水路の幅 = 1 セル)", "cells 1.52 m wide (flume = 1 cell)")),
-             ("free_g9", C_CASE[3], "-", L("セルの幅 0.17 m(開口 = 3 セル)", "cells 0.17 m wide (inlet = 3 cells)")),
+    lines = (("free_g1", C_CASE[2], "-", L("格子幅 1.52 m(水路の幅 = 1 セル)", "cells 1.52 m wide (flume = 1 cell)")),
+             ("free_g9", C_CASE[3], "-", L("格子幅 0.17 m(開口 = 3 セル)", "cells 0.17 m wide (inlet = 3 cells)")),
              ("free_bank", C_REF, (0, (4, 2)), L("両脇の盛土の斜面を地形に入れる", "embankment slopes beside the inlet in the terrain")))
     for name, c, ls, text in lines:
         r = run(name)
         k = x <= r.x[-1]
         ax.plot(x[k], 100 * (r.q_at(x[k]) / free.q_at(x[k]) - 1), color=c, lw=2, ls=ls, label=text)
-    ax.plot([], [], color=C_CASE[0], lw=2, label=L("基本(セルの幅 0.51 m)", "base (cells 0.51 m wide)"))
+    ax.plot([], [], color=C_CASE[0], lw=2, label=L("基本(格子幅 0.51 m)", "base (cells 0.51 m wide)"))
     ax.set_xlim(0.4, 2.0)
     ax.set_ylim(-6, 10)
     ax.set_xlabel(L("上流の水位 HW/D", "headwater HW/D"))

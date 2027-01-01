@@ -65,7 +65,7 @@ grows.
 
 | Real phenomenon | Mechanism in the model | Setting |
 |---|---|---|
-| Rain soaks in on the plain and runs off the bare-rock towers | Distribution of infiltration capacity (plain 40 mm/h, bare rock 1 mm/h) and of soil thickness (plain 1 m, bare rock 0.001 m) | `fn_gw_ksv = 'ksv.txt'`, `fn_sd = 'sd.txt'` |
+| Rain soaks in on the plain and runs off the bare-rock towers | Distribution of infiltration capacity (plain 40 mm/h, bare rock 1 mm/h) and of soil depth (plain 1 m, bare rock 0.001 m) | `fn_gw_ksv = 'ksv.txt'`, `fn_sd = 'sd.txt'` |
 | Infiltrating water dissolves limestone | Dissolution proportional to infiltration (c_eq = 300 mg/L → k_d = 1.2×10⁻⁴) | `f_dissol = 1`, `dissol_ceq` |
 | Bare rock faces also dissolve a little | Dissolution by 0.3 × the runoff generated on bare rock (water flowing in from upstream is treated as saturated and not counted) | `dissol_src = 3`, `dissol_fsurf = 0.3`, `dissol_sdsurf` |
 | The tower water gathers at the foot and dissolves it deeply | Water gathered at the foot by shallow-water flow soaks in and dissolves accordingly | (shallow-water flow and Green-Ampt) |
@@ -135,11 +135,11 @@ With the argument `en` the figures are drawn with English labels into en/figs/
 
 ## Results
 
-![Terrain, denudation depth and soil thickness](figs/maps.png)
+![Terrain, denudation depth and soil depth](figs/maps.png)
 
 Upper left: initial terrain (contours every 5 m), upper right: final terrain (landform time 6000
 years). Lower left: denudation depth z₀ − z (logarithmic; 1.3 m on the plain, deeper at the feet).
-Lower right: final soil thickness (debris apron and residue).
+Lower right: final soil depth (debris apron and residue).
 
 ![Sections through tower 1](figs/sections.png)
 
@@ -225,11 +225,11 @@ infiltrates at the feet, the surface source on the tower faces, and collapse. Sa
 | Foot pits | the surface is only 37 m below the plain, but the bedrock z − sd is at −467 m under 222 m of residue |
 | Rock moved by collapse | 45.9 million m³ (19 % of the 239 million m³ dissolved), of which 21.4 million m³ dissolved as talus (final talus 3,116 m³, up to 0.16 m). Valve fired in 92,288 cell updates |
 
-![Terrain, denudation depth and soil thickness with quasi-steady forcing](figs/maps_steady.png)
+![Terrain, denudation depth and soil depth with quasi-steady forcing](figs/maps_steady.png)
 ![Sections through tower 1 with quasi-steady forcing](figs/sections_steady.png)
 ![Measures for each tower with quasi-steady forcing](figs/towers_steady.png)
 
-In order: terrain, denudation depth and soil thickness (same layout as maps.png of the main case;
+In order: terrain, denudation depth and soil depth (same layout as maps.png of the main case;
 final state at landform time 985,626 years), evolution of the x and y sections through the centre
 of tower 1 (every 164,271 years; dashed = final bedrock surface z − sd), and, for each tower, the
 height above the plain, the equivalent radius of the part higher than the plain + 5 m and the
@@ -267,7 +267,7 @@ rockfall (which is independent of the slope aspect) but a positive feedback in t
 that the flow in 8 directions brings from a tower to its feet differs by about ±10 % between the axis
 side and the diagonal side, and a bottomless foot pit dissolves deeper where more water arrives and
 then gathers even more water, so the difference grows into grooves (developer.md §197.4). Lowering the
-threshold depth of movement `dd` from 1 mm to 1e-5 m slows the growth of the bias in a single test tower
+threshold depth `dd` from 1 mm to 1e-5 m slows the growth of the bias in a single test tower
 (1.25–1.29 → 1.05–1.07 at 164 kyr), but by 1 Myr the bias is back to the same level or more (1.22–1.28 →
 1.29–1.33) and the run takes 1.4 times longer, so this example keeps 1 mm. In the base-level
 configuration (next section), where the pits fill with residue, no grooves form.
@@ -316,11 +316,11 @@ else is as in param_steady.txt.
 | Water table | −5 → −7.8 to −9.5 m (outfall discharge 0 m³; the residue soil soaks up the conduit water) |
 | Rock moved by collapse | 33.8 million m³ (15 % of the 226 million m³ dissolved), of which 17.2 million m³ dissolved as talus (4,993 m³ of talus remains). Valve fired in 6.5 million cell updates (750 cells per update on average: the feet and the flow paths) |
 
-![Terrain, denudation depth and soil thickness with base level and uplift](figs/maps_base.png)
+![Terrain, denudation depth and soil depth with base level and uplift](figs/maps_base.png)
 ![Sections through tower 1 with base level and uplift](figs/sections_base.png)
 ![Measures for each tower with base level and uplift](figs/towers_base.png)
 
-Same layout as the three figures of param_steady.txt (terrain, denudation depth and soil thickness;
+Same layout as the three figures of param_steady.txt (terrain, denudation depth and soil depth;
 sections through tower 1; measures for each tower). The easternmost column of the maps is the river
 of the base level.
 
@@ -388,7 +388,7 @@ until a one-cell drop of 50 m = 79°); the inputs are shared (`./encflow param_b
 | Tower shape | nearly flat top and walls of 77 to 79° (the limiting slope of collapse atan(H_c/r_c) = atan(50/10) = 79°; maximum bedrock slope 83 to 84°) |
 | Rock moved by collapse | 10.5 million m³ (5 % of the 215 million m³ dissolved; 15 % with rf_hc = 10 m), of which 7.4 million m³ dissolved as talus |
 
-![Terrain, denudation depth and soil thickness with rf_hc = 50 m](figs/maps_base_hc50.png)
+![Terrain, denudation depth and soil depth with rf_hc = 50 m](figs/maps_base_hc50.png)
 ![Sections through tower 1 with rf_hc = 50 m](figs/sections_base_hc50.png)
 ![Measures for each tower with rf_hc = 50 m](figs/towers_base_hc50.png)
 
@@ -401,7 +401,7 @@ Guilin). The stage of the previous section in which collapse makes the towers fo
 disappears (only on the small hills does collapse start to reach the tops in the last 164 kyr), and
 the relative height grows linearly as "uplift − lowering of the tops". The inclination of the walls
 is the limiting slope of collapse atan(H_c/r_c): a model form set by the ratio of H_c to the disc
-radius (= the cell size of 10 m).
+radius (= the grid spacing of 10 m).
 
 **Caution (a side effect of the model, not of the coefficients).** The tops go down only 6 mm/kyr
 (the 70 mm/kyr of the surface source is not acting) because the residue that accumulates on the top

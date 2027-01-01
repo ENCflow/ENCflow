@@ -6,8 +6,8 @@
 
 ケース
   free         基本。水路の上流端から流量を階段状に流し、下流端は自由な落ち口にする(param.txt = 注釈付きの雛形)
-  free_g1      格子の幅を 1.524 m(水路の幅 = 1 セル)にする
-  free_g9      格子の幅を 0.169 m(開口の幅 = 3 セル)にする
+  free_g1      格子幅を 1.524 m(水路の幅 = 1 セル)にする
+  free_g9      格子幅を 0.169 m(開口の幅 = 3 セル)にする
   free_bank    流入口の両脇の盛土の斜面と翼壁を地形に入れる
   free_dt      時間刻みを 0.1 s にする(1 ステップの転送量の上限が効く)
   free_ce07    流入損失係数を 0.7(流れに平行な翼壁の設計値)にする
@@ -17,7 +17,7 @@
 
 水路(実験は長さ 110 ft、カルバートは上流端から約 72 ft。README の「計算の設定」):
   流入口の 5 ft と 9 ft 上流で水深を測るので、上流は 20 ft(流れが一様な部分は短くする)、下流は 10 ft だけを格子にする。幅は 5 ft、
-  底は水平。カルバートを通る盛土は、幅 5/3 ft の高い地盤の列にする(水は越えない)。セルの幅は開口の幅 5/3 ft を基本にする。
+  底は水平。カルバートを通る盛土は、幅 5/3 ft の高い地盤の列にする(水は越えない)。格子幅は開口の幅 5/3 ft を基本にする。
 長さは ft で決め、ファイルには m で書く。
 """
 import math
@@ -63,7 +63,7 @@ EPS = 1e-9
 
 
 def spacing(name):
-    """ケースの格子間隔 (ft)"""
+    """ケースの格子幅 (ft)"""
     return next((d for t, d in SPACING.items() if name.endswith("_" + t)), B)
 
 
@@ -166,7 +166,7 @@ def write_input(name):
     if name.startswith("tail_"):
         write_rows(path("stage.txt"), [[f"{t:.6f}", f"{e:.6f}"] for t, e in staircase(STAGE, step)])
     with open(path("geoinfo.txt"), "w", encoding="utf-8") as f:
-        f.write(f"! make_init.py が書いた格子(セルの幅 {g.d * FT:.4g} m)\n&list_geoinfo\n  nx = {g.nx}\n  ny = {g.ny}\n"
+        f.write(f"! make_init.py が書いた格子(格子幅 {g.d * FT:.4g} m)\n&list_geoinfo\n  nx = {g.nx}\n  ny = {g.ny}\n"
                 f"  dx = {g.d * FT:.10g}\n  dy = {g.d * FT:.10g}\n  f_ztype = 1\n  fn_z = 'z.txt'\n  f_rntype = 0\n"
                 "  rn0 = 0.0125              ! 水路の粗度係数(README の「計算の設定」)\n/\n")
     with open(path("record.txt"), "w", encoding="utf-8") as f:

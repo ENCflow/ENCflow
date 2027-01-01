@@ -289,11 +289,11 @@ becomes faster, so dt is 4 s; running the 200 m grid without a width at dt 4 s c
   wide, and a 50 m wide channel is too narrow. We think that on the 200 m grid the cells on either side of the
   channel are far higher than the bed, so the water runs fast inside a narrow trench, while on the 100 m grid the
   side cells are lower, so the water spills over and slows down.
-- In short, **neither channel width = cell width nor a uniform 50 m suits the whole catchment**. This is the limit
+- In short, **neither channel width = grid spacing nor a uniform 50 m suits the whole catchment**. This is the limit
   of representing a valley cross-section that widens with the water level by a single width. The channel width can
   be given cell by cell with `fn_width` (a comparison with widths varied by reach has not been made).
-- The computation of the 50 m grid with a 50 m width (= the cell width) nearly coincides with the computation with
-  the resolved channel. When the width equals the cell width, the subgrid channel returns, as designed, to the
+- The computation of the 50 m grid with a 50 m width (= the grid spacing) nearly coincides with the computation with
+  the resolved channel. When the width equals the grid spacing, the subgrid channel returns, as designed, to the
   representation of a resolved channel.
 
 ## Eight-direction exchange and 4 neighbours
@@ -380,7 +380,7 @@ As the content of how the advection term slows and lowers the wave in this case,
    equivalent to a hydraulic jump at steps and changes in slope. On a stair-like bed in a one-cell-wide channel
    (stair3 of [test/bendloss](../../../test/bendloss/en/README.md)), dropping the advection term makes the velocity
    excessive at each step, the flood wave grows into a bore, and the peak exceeds twice that of the computation with
-   the advection term. Changes in slope and grid-size steps remain in the conditioned-bed elevation too.
+   the advection term. Changes in slope and steps from cell to cell remain in the conditioned-bed elevation too.
 2. **Deceleration by water entering from the side**: in rainfall runoff, most of the channel discharge enters from
    the side, from the slopes and tributaries, and carries no momentum in the downstream direction. The
    momentum-conservative form naturally includes the effect of mixing in this water and decelerating the channel

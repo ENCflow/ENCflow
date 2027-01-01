@@ -48,7 +48,7 @@ measured at flow lengths L = 10–50 m. (f) Erodibility multiplier of the closed
 |---|---|
 | Channel (T2, T3, T5, T7, T8, T11) | 3 × 60 cells, Δx = 1 m, slope 0.01 to the south, n = 0.04. The channel is column 2, one cell wide, with dry ground 2 m above the bed on both sides |
 | Inflow and outflow | Section inflow Q = 0.336 m³/s at cell (2, 1) at the north end; the south edge is a free outflow (`f_bc_s = 1`). Uniform flow at the start (h = 0.3 m, V = 1.12 m/s) |
-| Plucking | From bare rock (the zero soil-thickness file `sdzero.txt`). τ_c = 10 Pa, m = 1.5. k_p = 6 × 10⁻⁵ m/s (T2), 3 × 10⁻⁶ m/s (T3, T7), 6 × 10⁻⁶ m/s (T8, T11) |
+| Plucking | From bare rock (the zero soil-depth file `sdzero.txt`). τ_c = 10 Pa, m = 1.5. k_p = 6 × 10⁻⁵ m/s (T2), 3 × 10⁻⁶ m/s (T3, T7), 6 × 10⁻⁶ m/s (T8, T11) |
 | Abrasion and cover length | β = 0.005 1/m (hump of abrasion and r05a of T11; no abrasion elsewhere). H* = 0.05 m (T2, T8, T11), 0.01 m (T3, T7, hump of abrasion) |
 | Gravel and transport formula | d50 = 0.05 m (T2; τ* = 0.036, immobile), 0.01 m (others; τ* ≈ 0.18). Ashida–Michiue formula, τ*c = 0.05, λ = 0.4, submerged specific gravity 1.65 |
 | Landform updates | T2 uses dt_geomorph = 300 s (6 updates in 1800 s); the others update every step. morfac is 10 for T3 and the hump of abrasion, 50 for T8 and T11 |
@@ -62,7 +62,7 @@ There are 34 configurations. T9 and T10 compute no landform change and look only
 |---|---|---|---|
 | cover | `param_cover.txt` | Plucking only on bare rock with immobile gravel. The first update (t = 300 s) comes after the flow has become steady | T2 |
 | cover_dtg, cover_mf | `param_cover_dtg.txt`, `param_cover_mf.txt` | cover with the update interval 600 s (3 updates) / with morfac = 2 (flow time 900 s) | T2/T7 |
-| cover_rt1 → cover_rt2, cover_rt2_off | `param_cover_rt1.txt`, `param_cover_rt2.txt`, `param_cover_rt2_off.txt` | cover saved at t = 200 s before the first update (zero soil thickness everywhere) and continued to 1800 s. _off is the control that restores the same save without `f_rockinc` (it must stop) | T5 |
+| cover_rt1 → cover_rt2, cover_rt2_off | `param_cover_rt1.txt`, `param_cover_rt2.txt`, `param_cover_rt2_off.txt` | cover saved at t = 200 s before the first update (zero soil depth everywhere) and continued to 1800 s. _off is the control that restores the same save without `f_rockinc` (it must stop) | T5 |
 | pluck | `param_pluck.txt` | Plucking only on bare rock with mobile gravel and no supply | T3 |
 | pluck_mf5, pluck_mf20 | `param_pluck_mf5.txt`, `param_pluck_mf20.txt` | pluck with morfac 5 (flow time 600 s) and 20 (150 s); the same landform time 3000 s | T7 |
 | pluck_rt1 → pluck_rt2 | `param_pluck_rt1.txt`, `param_pluck_rt2.txt` | pluck saved at 150 s and continued to 300 s | T5 |
@@ -219,7 +219,7 @@ plus activity ($`V_p`$ and $`V_a`$ above $`10^{-3}`$ m³ and the largest absolut
 the cells with multiplier 0 with some Ri > 0 in the cells with a positive multiplier (T4-5).
 
 **T5 (restart).** state.dat and geomorph_rockinc.dat of the continued runs of pluck and cover are byte-identical to the straight
-runs (`cmp`). For the save with zero soil thickness everywhere, cover_rt2 accepts it and prints "restored soil depth is zero
+runs (`cmp`). For the save with zero soil depth everywhere, cover_rt2 accepts it and prints "restored soil depth is zero
 everywhere", and cover_rt2_off without `f_rockinc` stops with the message "has no soil depth".
 
 **T9 (steep uniform flow).** Averaged over rows 20–40, the four od3 configurations must satisfy

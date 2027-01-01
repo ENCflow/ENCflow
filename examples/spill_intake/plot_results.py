@@ -8,7 +8,7 @@
   setup.webp    川の水深と、工場・取水口・測る断面の場所、淵と瀬の断面と流速
   maps.webp     1 時間の流れ込みの濃度の分布の時間変化(流量 100 m3/s)
   arrival.svg   取水口の濃度の時間変化: 右岸・左岸と簡単な見積もり、流量による違い
-  banks.svg     距離と、岸の濃度 / 川幅いっぱいに混ざったときの濃度。計算と横断の混合の理論、格子の幅による違い
+  banks.svg     距離と、岸の濃度 / 川幅いっぱいに混ざったときの濃度。計算と横断の混合の理論、格子幅による違い
   mass.svg      流れ込んだ量と、水質基準を超える時間(取水を止める時間)
   release.svg   ダムの放流の有無による、右岸の取水口の濃度の違い(1 時間と 3 時間の流れ込み)
   wando.svg     ワンドの有無による違い: 断面の平均の濃度と実測の経験式、右岸の取水口の濃度
@@ -334,7 +334,7 @@ def tables():
               f"{(w * np.gradient(t)).sum() * 60 / spilled(c):.3f}, {centroid(t, w) - mi.ALL[c]['dur'] / 120:.1f}")
     print("== Banks: concentration / fully mixed at the right and left bank (in brackets: theory with the mixing of the run), "
           "by the distance (km); mixing coefficient / (h u*) from the factory to the section, its value from the slope, the mean of h u* (m2/s), "
-          "and the mixing coefficient / (mean velocity x cell size) down to the intake")
+          "and the mixing coefficient / (mean velocity x grid spacing) down to the intake")
     for c in steady:
         m, out = mixing(c), []
         for s, x, x1, _ in m:
@@ -671,7 +671,7 @@ def draw_banks():
                 ax.plot(np.array(mi.SECTIONS) / 1000, np.maximum(against(c, side), 1e-6), marker=mark, ms=7, color=color, mec="white", mew=1.0, lw=1.6, ls=ls,
                         label=name if side == "R" else None)
     ax.legend(frameon=False, fontsize=8, loc="lower right")
-    ax.set_title(L("(b) 格子の幅による違い", "(b) Effect of the grid size"))
+    ax.set_title(L("(b) 格子幅による違い", "(b) Effect of the grid spacing"))
     for ax in axs:
         ax.axhline(1.0, color=C_EST, lw=1.2, zorder=1)
         ax.set_yscale("log")

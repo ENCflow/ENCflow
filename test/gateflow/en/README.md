@@ -38,7 +38,7 @@ through the diagonal edge A–B. 4 closes A–B and moves its width to A–Q and
 around its opening. (f) The same shape shifted by 0.9 cells along the axis. × marks the diagonal edges closed by 4 (none
 in (e)). (g)(h) Two shapes of plain: a straight channel, and walls sticking out from both banks by one cell.
 
-The cell size is Δx = 0.1 m. Five geometries are run with `f_opening_dynamic` = 4 and 3. Within one geometry, the channels
+The grid spacing is Δx = 0.1 m. Five geometries are run with `f_opening_dynamic` = 4 and 3. Within one geometry, the channels
 are stacked from north to south, separated by rows outside the domain.
 
 | Geometry | Content | Grid | Compared with |
@@ -66,7 +66,7 @@ upstream end, flows out of the opening onto a dry bed, and the cells at the down
 - **height**: the wall is made of high cells, 0.2, 0.4, 0.6, 0.8, 0.95, 1.1 and 1.5 times 0.4 m high (the total head that sets
   the discharge). In the last channel, the wall is made of cells outside the domain.
 - **vwall**: the wall is made of dry cells enclosed by virtual walls 5 m high ([channel models](../../../docs/en/users_guide/channel_models.md)
-  §1). The ground of these cells is level with the bed of the channel. The virtual walls are the levees around river cells in the first
+  §1). The ground of these cells is level with the bed of the channel. The virtual walls are the levees around channel cells in the first
   channel, the ridges of paddy plots in the second, and seawalls facing seaside cells in the third.
 - **plain**: five straight channels (axes at 0°, 18.4°, 26.6°, 36.9° and 45°; the banks are cells outside the domain or cells 1 m
   higher), a V-shaped valley (axis at 26.6°), a uniform slope oblique to the grid, and walls one cell thick sticking out from

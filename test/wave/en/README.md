@@ -123,7 +123,7 @@ the velocity is 0 and the depth 2 m, so it is $`\sqrt{19.6} \times 0.05 / 0.2597
 | $`S`$ | mean depth over all cells (the S on the screen) | m |
 | $`c_0`$ | long-wave speed of the still water | m/s |
 | $`V`$ | speed (magnitude of the velocity) | m/s |
-| $`\Delta x`$, $`\Delta t`$ | cell width (100/385) and time step (0.05) | m, s |
+| $`\Delta x`$, $`\Delta t`$ | grid spacing (100/385) and time step (0.05) | m, s |
 | $`r_f`$ | radius of the wave front (the outermost point on the middle row where the level exceeds the still water + 1 cm; mean of both sides) | m |
 
 ## Pass criteria

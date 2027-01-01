@@ -9,7 +9,7 @@
   setup.svg    縦断(水面と川底)と、6 断面の深さ・水深平均の流速の分布(計測と計算)
   curves.svg   試験 8・9 の 5 つの断面の、水路の中央の濃度の時間変化
   decay.svg    ピークの濃度と通過時間の、距離による変化
-  grid.svg     感度: 格子の幅・混合係数・輸送のスキーム・運動量の移流項・岸のセルの粗度によるピークの濃度の違い
+  grid.svg     感度: 格子幅・混合係数・輸送のスキーム・運動量の移流項・岸のセルの粗度によるピークの濃度の違い
   disp.svg     水深方向の流速差による分散の有無: いちばん細かい格子の濃度の時間変化と、3 通りの格子のピークの濃度
                (破線は、物質を水の計算の流量のまま運んだとき)
   bank.svg     左岸から入ったときの、ピークの濃度の横断の分布
@@ -78,7 +78,7 @@ def L(ja, en):
     return en if EN else ja
 
 
-# 色: 計測 = 黒、計算 = 青(格子の幅は青の濃淡。細かいほうが濃い)、水深方向の流速差による分散を入れたもの = 橙、補助の解の
+# 色: 計測 = 黒、計算 = 青(格子幅は青の濃淡。細かいほうが濃い)、水深方向の流速差による分散を入れたもの = 橙、補助の解の
 # 分散なし = 緑、混合係数・輸送のスキーム・岸のセルの粗度 = 紫・灰
 C_MEAS, C_NOTE, C_GRID = "#191919", "#666666", "#e4e4e4"
 C_CALC, C_SHEAR, C_NOSHEAR, C_OTHER = "#257de0", "#f47230", "#00b894", "#6a4ce2"
@@ -93,7 +93,7 @@ CHANGE = {"t8": "base, to 5.5 km", "flat": "uniform roughness, to 5.5 km", "shor
           "mix0": "no mixing across", "mix06": "mixing across 0.6 h u*", "upwind": "first-order upwind transport",
           "noadv": "no momentum advection", "dx2": "cells of 2 m along the flow", "dx8": "cells of 8 m along the flow",
           "dy1": "cells of 1 m across", "dy4": "cells of 4 m across", "fine": "cells of 2 m along and 1 m across"}
-# 分散の有無の組: (分散なし, 分散あり, 格子の幅 流れの方向 × 横断)
+# 分散の有無の組: (分散なし, 分散あり, 格子幅 流れの方向 × 横断)
 PAIRS = (("t8_nodisp", "t8", "4 × 2 m"), ("dy1_nodisp", "dy1", "4 × 1 m"), ("fine_nodisp", "fine", "2 × 1 m"))
 FLUX = ("t8_nodisp_flux0", "t8_flux0", "4 × 2 m, f_scalar_flux = 0")       # 物質を、水の計算の流量のまま運ぶ組
 
@@ -556,7 +556,7 @@ def fig_grid():
     near, dash, dots = NEAR, (0, (5, 2.5)), (0, (1.5, 1.8))
     groups = [(L("流れの方向の格子幅(横断は 2 m)", "cell length along the flow (2 m across)"), near,
                [("dx8", "8 m", C_FINE["coarse"], "-"), ("short", "4 m", C_FINE["base"], "-"), ("dx2", "2 m", C_FINE["fine"], "-")]),
-              (L("横断の格子幅(流れの方向は 4 m)", "cell width across the canal (4 m along)"), near,
+              (L("横断の格子幅(流れの方向は 4 m)", "grid spacing across the canal (4 m along)"), near,
                [("dy4", "4 m", C_FINE["coarse"], "-"), ("short", "2 m", C_FINE["base"], "-"), ("dy1", "1 m", C_FINE["fine"], "-")]),
               (L("両方の向きを細かくする", "finer in both directions"), near,
                [("short", "4 × 2 m", C_FINE["base"], "-"), ("fine", "2 × 1 m", C_FINE["fine"], "-")]),

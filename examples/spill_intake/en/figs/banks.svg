@@ -1557,7 +1557,7 @@ L 626.995664 241.798594
 " style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_25">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="347.995664" y="14.038594" transform="rotate(-0 347.995664 14.038594)">(b) Effect of the grid size</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="347.995664" y="14.038594" transform="rotate(-0 347.995664 14.038594)">(b) Effect of the grid spacing</text>
    </g>
    <g id="legend_2">
     <g id="line2d_127">

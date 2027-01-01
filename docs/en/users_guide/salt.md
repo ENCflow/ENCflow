@@ -280,8 +280,8 @@ response is [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.m
   between the hydraulic conductivity of a wall and the tidal response use the
   [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall) (example
   [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md)).
-- The thickness of the wall becomes the cell width. The resistance to flow over the crest is set by the cell width and
-  depends on the grid size.
+- The thickness of the wall becomes the grid spacing. The resistance to flow over the crest also changes with the grid
+  spacing.
 - A wall cannot be built in the middle of a run (the soil depth is restored from the saved state, so a restart cannot
   add a wall). Runs with and without the wall are compared side by side from the beginning. With the thin cutoff wall, a
   run can be restarted with a wall from the saved state of a run without one.
@@ -350,7 +350,7 @@ the flow along the bottom starts from 0 (a message on the screen says so).
 ### How to read and check
 
 - Fresh-layer thickness = H − Hss; subsurface fresh water = Hg − Hgs. The elevation of the subsurface interface is
-  ground elevation − soil thickness + Hgs / sy0.
+  ground elevation − soil depth + Hgs / sy0.
 - The quasi-steady state of seawater intrusion can be checked by whether the depth of the interface against the
   distance from the coast follows the Ghyben–Herzberg relation (about 40 times the fresh-water head)
   ([test/freshlens](../../../test/freshlens/en/README.md) compares a freshwater lens on an island with the exact
@@ -402,7 +402,7 @@ the flow along the bottom starts from 0 (a message on the screen says so).
   estuary barrage or sluice across the river as terrain (a step in the ground elevation), not as a virtual wall
   ([examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md)).
 - **Grid dependence of freshwater lenses**: the gradient of the discharge potential of a lens has an error roughly
-  proportional to the cell size; on a circular island with a radius of 11 cells it is 2.75 % gentler than the exact
+  proportional to the grid spacing; on a circular island with a radius of 11 cells it is 2.75 % gentler than the exact
   solution. The water level at the centre comes out 1.1 % higher instead (because the effective position of the
   staircase coastline lies outside the outer edge of the land). Allow for errors of a few percent in either direction
   ([accuracy and limits of the explanation](salt_models.md#12-accuracy-and-limits)).
@@ -465,8 +465,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 ## Verification cases
 
 - [test/saltwedge](../../../test/saltwedge/en/README.md): the thickness of the fresh water at the mouth and the length and
-  shape of a salt wedge arrested by the river flow, compared with the theory of two-layer flow (three discharges, two cell
-  sizes, a river at 45 degrees). It also checks the expulsion by a strong flow, the position of the sea mask, the speed of
+  shape of a salt wedge arrested by the river flow, compared with the theory of two-layer flow (three discharges, two grid
+  spacings, a river at 45 degrees). It also checks the expulsion by a strong flow, the position of the sea mask, the speed of
   salt water advancing in still water, and a restart round trip.
 - [test/salt](../../../test/salt/en/README.md): judges the fresh/salt split of the surface–subsurface exchange and the
   flow along the bottom and virtual walls. C1 (infiltration) and D1, D2 (the flow along the bottom across a levee and a

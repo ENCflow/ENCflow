@@ -48,8 +48,8 @@ import os
 import struct
 import sys
 
-NY, NT, DY = 40, 41, 5.0                # 斜面のセル数・出力の行数(渓流を含む)・格子間隔
-SB, SY = 0.5, 0.2                        # 基盤の勾配・比湧水量
+NY, NT, DY = 40, 41, 5.0                # 斜面のセル数・出力の行数(渓流を含む)・格子幅
+SB, SY = 0.5, 0.2                        # 基盤の勾配・有効間隙率
 R = 10.0 / 1000.0 / 3600.0               # 雨 (m/s)
 DT = 2.0                                 # 時間刻み (s)
 CASES = {"uni_thin": ("uni_thin", 1e-3), "uni_thick": ("uni_thick", 1e-3),

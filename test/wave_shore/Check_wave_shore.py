@@ -113,7 +113,7 @@ print("(2) high α=60°: amplitude a(t) = %s m, growth rate %.3e /s, theory |D| 
 ok = ok and g2
 ps_h0, sd_h0 = small_power(np.loadtxt("result_high0/Z0002.txt"))
 g2b = ps_h0 >= PSMALL_MIN
-print("(2b) high0 (conventional cell-radius kernel): power at wavelengths below 10 m %.0f%% (>= %.0f%%; grid-width bars grow) : %s"
+print("(2b) high0 (conventional cell-radius kernel): power at wavelengths below 10 m %.0f%% (>= %.0f%%; bars one cell wide grow) : %s"
       % (ps_h0, PSMALL_MIN, "PASS" if g2b else "FAIL"))
 ok = ok and g2b
 

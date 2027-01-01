@@ -6,7 +6,7 @@
   overview.svg   縦断と、点 1 の水位(入口のページにも載せる)
   levels.svg     点 1・2 の水位(全体と、水位が上がるとき・下がった後の拡大)
   profiles.svg   縦断の水面の、時刻ごとの変化
-  sens.svg       感度(格子間隔・支配方程式)
+  sens.svg       感度(格子幅・支配方程式)
 """
 import os
 import sys

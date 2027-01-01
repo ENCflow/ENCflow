@@ -89,8 +89,8 @@ T = {
         'e_in': '外から与えるもの', 'e_inl': ['川の流量、雨', '潮位、高潮の水位', '津波の波源', '沖の波\n(波高・周期・向き)'],
         'e_long': ('長い波と流れ', '浅水方程式', '洪水、潮汐、高潮、津波、\n砕けた波が作る流れ'),
         'e_disp': ('分散', 'f_nonhydrostatic', '短めの津波、地すべりの波'),
-        'e_short': ('短い波', '波浪場 fn_wavefield', '1 波ずつでなく、平均した波高・\n向き・押す力を求める'),
-        'e_down': '水深、流速', 'e_up': '波の押す力',
+        'e_short': ('短い波', '波浪場 fn_wavefield', '1 波ずつでなく、平均した波高・\n向き・放射応力を求める'),
+        'e_down': '水深、流速', 'e_up': '放射応力',
         'e_out': '同じ流れを使う機能', 'e_outl': ['下水道、地下水', '塩水', '土砂と地形の変化', '建物、木、瓦礫、船'],
     },
     'en': {
@@ -146,8 +146,8 @@ T = {
         'e_in': 'What you give', 'e_inl': ['River discharge, rain', 'Tide, surge level', 'Tsunami source', 'Waves offshore\n(height, period,\ndirection)'],
         'e_long': ('Long waves and currents', 'shallow water equations', 'Floods, tides, surges, tsunamis,\nwave-driven currents'),
         'e_disp': ('Dispersion', 'f_nonhydrostatic', 'Shorter tsunamis, landslide waves'),
-        'e_short': ('Short waves', 'wave field fn_wavefield', 'Averages, not single waves: height,\ndirection and the push they give'),
-        'e_down': 'depth, velocity', 'e_up': 'push of the waves',
+        'e_short': ('Short waves', 'wave field fn_wavefield', 'Averages, not single waves: height,\ndirection and radiation stress'),
+        'e_down': 'depth, velocity', 'e_up': 'radiation stress',
         'e_out': 'Features on the same flow', 'e_outl': ['Sewers, groundwater', 'Salt water', 'Sediment and bed change', 'Buildings, trees, debris,\nships'],
     },
 }

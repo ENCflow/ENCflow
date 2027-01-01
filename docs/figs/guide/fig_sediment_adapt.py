@@ -49,7 +49,7 @@ T = {
     'b': '(b) Grain size and adaptation length', 'b2': 'q = hV = 1 m²/s, β = 1, Rubey w_f',
     'bx': 'grain size d (m)', 'by': 'adaptation length L (m)',
     'rubey': 'with the Rubey w_f', 'floc': 'mud flocs\n(give w_f = 10⁻⁴–10⁻³ m/s directly)',
-    'cell': 'typical cell size 10 m', 'dom': 'typical domain 1 km', 'def': 'default susp_d50 = 0.2 mm: L ≈ 40 m',
+    'cell': 'typical grid spacing 10 m', 'dom': 'typical domain 1 km', 'def': 'default susp_d50 = 0.2 mm: L ≈ 40 m',
     'clay': 'clay', 'silt': 'silt', 'sand': 'sand',
     'b_note': 'Sand with L shorter than a cell is carried near the local equilibrium concentration (close to bedload '
               'behaviour). Mud with L longer than the domain travels far from where it was entrained before it settles '

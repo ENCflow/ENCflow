@@ -64,7 +64,7 @@ T = {
     'rs':('ため池の貯留容量','fn_rscap: 限界貯留高 [m]\n正値のセルがため池',
          '地表水とは別枠の貯留 hrs。未指定の容量は0。', [('容量 > 0',RIVER_C),('容量 = 0',WHITE)]),
     'sd':('土層厚 sd','f_sdtype: 0 → sd0 / 1 → fn_sd\n地下水・地形変化の各過程で使用',
-         'sy0 は地下水の比湧水量。土層を要する過程の条件に従って入力する。', [('土層あり',SOIL[1]),('土層厚 = 0',WHITE)]),
+         'sy0 は地下水の有効間隙率。土層を要する過程の条件に従って入力する。', [('土層あり',SOIL[1]),('土層厚 = 0',WHITE)]),
     'wall':('海岸堤防の天端・海側','fn_seaside: 海側判定（sw > 0 も海側）\nfn_seawall / seawall0: 陸側セルの天端\nf_seawall_datum / f_seawall_mode',
          '斜めの隣接も対象。河道セルは開口。壁面の仕組みと設定値は本文参照。', [('海側',SEA_C),('天端を持つ陸側',WALL_C),('河口の開口',RIVER_C)]),
     'defaults':'固定値・既定値と、分布ファイルを使い分ける',
@@ -658,7 +658,7 @@ T4 = {'ja': {
 
 
 def pond_panel(ax, x, y, t, stage):
-    cw, gy = 160, y + 110                                        # セルの幅、地表の線
+    cw, gy = 160, y + 110                                        # 格子幅、地表の線
     for k in range(3):
         rect(ax, x + k * cw, gy, cw, 30, '#e4d9c8', zorder=1)
         line(ax, [(x + k * cw, gy - 80), (x + k * cw, gy + 30)], RULE, .7, z=2)

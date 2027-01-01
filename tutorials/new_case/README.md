@@ -647,7 +647,7 @@ gnuplot -c Plot_compare.plt 2 result ref=59.8    # ref= の後に、手で計算
 |---|---|---|
 | 標高 | `fn_z` | GeoTIFF なら `f_input_mode = 4` とし、`nx` と `ny` は書かなくてよい。窪地除去を済ませておく([秩父の Step 1](../chichibu/README.md#窪地除去はなぜ必要か)) |
 | 計算する範囲 | `f_masktype = 1`<br>`fn_mask` | 流域の中のセルを 1、外を 0 にしたもの |
-| 川の位置 | `fn_rw`<br>`rn0_rw` | 川のセルを 1 にしたもの。川の底の高さも整える([秩父の Step 2](../chichibu/README.md#河床の高さを整える)) |
+| 川の位置 | `fn_rw`<br>`rn0_rw` | 河道セルを 1 にしたもの。川の底の高さも整える([秩父の Step 2](../chichibu/README.md#河床の高さを整える)) |
 | 水の出口 | `&list_bound_stage`<br>`&list_bound_edge` | 流域の形に切り抜いたときは出口のセル(秩父)、四角い範囲のまま計算するときは端の辺(谷) |
 | 雨 | `prval` | 観測した雨なら、時刻と強さを並べる([降雨・気象の章](../../docs/users_guide/forcing.md)) |
 | 地面の粗さ | `rn0`、または `fn_rn` | 土地利用ごとの目安がある([地理情報の章](../../docs/users_guide/geoinfo.md#粗度manning-係数)) |

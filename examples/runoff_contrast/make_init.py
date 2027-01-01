@@ -21,7 +21,7 @@ import sys
 
 import numpy as np
 
-DX = 50.0                      # 格子間隔 (m)
+DX = 50.0                      # 格子幅 (m)
 PAVED = 0.5                    # 舗装する斜面セルの割合(河道に近い順)
 KSV = 200.0                    # 森林の浸透能 (mm/h。param.txt の gw_ksv_mmh と同じ)
 RN, RN_RW, RN_PAVED = 0.3, 0.05, 0.02         # 粗度: 斜面・河道(param.txt の rn0・rn0_rw と同じ)・舗装

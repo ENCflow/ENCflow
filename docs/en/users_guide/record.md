@@ -112,7 +112,7 @@ cells must differ.**
   east faces. Only edges within the sequence's major-axis range are counted;
   edges leading outside that range are excluded.
 - **STG:** Integrate cell values: the short-axis flux component times the
-  cell width for each tread, plus the average long-axis flux of the two
+  grid spacing for each tread, plus the average long-axis flux of the two
   cells straddling each riser times its width, with the normal sign. This
   integration passes through cell centres, unlike the blue ENC cell
   boundary in panel (a).
