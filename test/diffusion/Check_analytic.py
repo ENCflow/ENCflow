@@ -5,7 +5,7 @@
 #     u(r, t) = U0 σ/√(σ² + 2νt) exp(−r²/(2(σ² + 2νt)))    (r = |y − yc|)
 #   と比較する。仮想壁面のある構成では、壁で反射する解析解、静水の区画の流速と比較する。
 #   使い方: Check_analytic.py <probesdir> <dy> [tol]
-#             dy  : セル幅 (m)。プローブの行番号 iy(北から数える)から r = |yc − (iy − 0.5) dy| を作る
+#             dy  : 格子幅 (m)。プローブの行番号 iy(北から数える)から r = |yc − (iy − 0.5) dy| を作る
 #             tol : 最大絶対誤差の許容値 (m/s)。既定 TOL
 #           Check_analytic.py wall <probesdir> <dy> [tol]    壁で反射する解析解(param_wall.txt)
 #           Check_analytic.py still <resultdir>              陸の静水が動かない(param_still.txt)

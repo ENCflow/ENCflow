@@ -24,7 +24,8 @@ transport](sediment.md#wave-driven-longshore-transport-fn_wave) and in the [expl
 models](wavefield_models.md).
 
 If you are in a hurry, [the figure of section 1](#forms), the section of the carrier you are interested in
-([waves](#longshore), [rivers](#delta), [tsunamis](#tsunami)) and [section 10](#encflow) are enough.
+([waves](#longshore), [rivers](#delta), [tsunamis](#tsunami)) and [section 10](#encflow) are enough. Words
+you do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -445,7 +446,8 @@ behind can be measured.
 ## 10. ENCflow computes the sand carried by waves and currents along three routes
 
 ENCflow obtains the movement of sand on coasts and at river mouths along the following three routes. On every route,
-the step that turns the difference between sand in and sand out into the height of the ground is the same.
+the step that turns the difference between sand in and sand out into the height of the ground (the **ground
+elevation**) is the same.
 
 ![From the deep-water waves, the sea bed and the river, along three routes, to the movement of sand and the change of the ground](../../figs/coastsed_step_en.svg)
 
@@ -473,7 +475,7 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 | coefficient $`K_2`$ | `wave_k2` (A) | default 0.34 |
 | ratio of the breaking height to the depth | A: `wave_gamma`, B: `wf_gamma` | default 0.78 for both |
 | waves that change from day to day | A: `wave_val`, B: `wf_val` | times are written in minutes |
-| shoreline | the line on which the height of the ground `Z0001…` (`f_out_z = 1`) equals the sea level | the shoreline itself is not kept as a line |
+| shoreline | the line on which the ground elevation `Z0001…` (`f_out_z = 1`) equals the sea level | the shoreline itself is not kept as a line |
 | longshore drift $`Q`$ | B: with `f_wf_outdiag = 1`, add up the component along the shore from the shore seaward: `Qby…` and `Qsy…` (positive towards the south) if the coast runs north–south, `Qbx…` and `Qsx…` if it runs east–west | volume of the grains only. Divide by 0.6 for the volume including the pores |
 
 ### How the difficulties are dealt with
@@ -498,11 +500,11 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 | a beach on which differences along the shore grow, such as bars, rip currents and collapsing cliffs | the same B with a width along the shore. The north and south sides are periodic for both the flow and the waves (`f_bc_n = f_bc_s = 4`, and 4 for the north and south of `wf_bc_side`) | water, sand and waves that leave in the south enter in the north, so the lateral sides do not change the results |
 | waves, currents and sand around a breakwater | the same B, used in plan | solves the shadow of the waves and the currents in the shadow. The bending of the waves into the shadow (diffraction) is not included |
 | land that forms at a river mouth | C. `f_fluvial = 1`, `fluv_bcfeed = 1`, `f_suspend = 1`, `f_bedfines = 1` (write `fines_la` too), `fluv_slope = 1`, `f_repose = 1`, `morfac`. Give the mud of the river with its concentration `inflow_cs` and its settling velocity `susp_wf` | the sand rolls and the mud is suspended. Sand that comes from upstream is needed, too. The pattern is in the [applications](geomorph_applications.md#2-river-mouth-deltas) |
-| river mouth with waves | add A to C (`wave_vmax` is needed). Instead of `fluv_bcfeed = 1`, fix the amount of river sand (`fluv_bcfeed = 0` and `inflow_qb`), and keep the river bed on the land from being eroded with a soil thickness of 0. To see the shadow of the waves and the stirring of mud by waves as well, add B instead of A | if as much sand as the flow can carry is fed in, more sand comes from the river the more the waves carry away from its mouth. A is light, but it carries mud in the same way as sand |
+| river mouth with waves | add A to C (`wave_vmax` is needed). Instead of `fluv_bcfeed = 1`, fix the amount of river sand (`fluv_bcfeed = 0` and `inflow_qb`), and keep the river bed on the land from being eroded with a soil depth of 0. To see the shadow of the waves and the stirring of mud by waves as well, add B instead of A | if as much sand as the flow can carry is fed in, more sand comes from the river the more the waves carry away from its mouth. A is light, but it carries mud in the same way as sand |
 | sand carried by a tsunami or a storm surge | C. `f_fluvial = 1`, `fluv_slope = 1`, `f_suspend = 1`, `sed_rn`, `f_esform = 3` with `f_suspbeta = 1` (compute with `f_esform = 4` as well). `morfac` stays at 1 | the flow changes fast, so the landform alone is not sped up |
 
 For **the surroundings of a groin** (A), start from the following settings. The land is in the north and the sea in
-the south, and the offshore edge is the southern side. The groin is represented by high cells with a soil thickness of
+the south, and the offshore edge is the southern side. The groin is represented by high cells with a soil depth of
 0 (`f_ztype = 1` with `fn_z`, `f_sdtype = 1` with `fn_sd`).
 
 ```
@@ -511,7 +513,7 @@ the south, and the offshore edge is the southern side. The groin is represented 
   fn_boundary = '-'        ! reads &list_bound_edge below; without it all four sides are walls
   fn_geomorph = '-'
   fn_wave     = '-'
-  f_out_z     = 1          ! height of the ground
+  f_out_z     = 1          ! ground elevation
   …
 /
 &list_initial
@@ -522,7 +524,7 @@ the south, and the offshore edge is the southern side. The groin is represented 
   f_bc_s = 2               ! offshore side: lets long waves out
 /
 &list_geomorph
-  dt_geomorph = 1.0        ! interval at which the height of the ground is changed (s)
+  dt_geomorph = 1.0        ! interval at which the ground elevation is changed (s)
   morfac      = 40         ! speeds up the change of the landform 40 times
   f_fluvial   = 1          ! the longshore drift is added on top of this computation
   fluv_d50    = 0.0002     ! grain size of the sand (m)
@@ -689,7 +691,7 @@ flood by a tsunami](boundary.md), and the sea is represented by ordinary cells, 
 /
 ```
 
-The soil thickness (`sd0`, or `f_sdtype = 1` with `fn_sd`) tells where there is sand to erode. Set it to 0 on roads
+The soil depth (`sd0`, or `f_sdtype = 1` with `fn_sd`) tells where there is sand to erode. Set it to 0 on roads
 and levees.
 
 ### Seeing it in examples
@@ -866,7 +868,6 @@ publication, so check which of the two is meant.
 | currents driven by the waves | wave-driven flow `wf_flow` |
 | orientation of the shore | shoreline orientation |
 | shadow of the waves | shadow, exposure 0 |
-| height of the ground, soil thickness | ground elevation `z`, soil depth `sd` |
 | ratio $`R`$ of the strengths of river and waves | $`Q_r/Q_w`$. There is no setting or output for it; obtain it by hand from the values given |
 
 ## References

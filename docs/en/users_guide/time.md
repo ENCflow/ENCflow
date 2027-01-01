@@ -53,7 +53,7 @@ computation. The guide is the Cn_max column (Courant number) on the
 screen; settings that greatly exceed 1 become unstable. For the actual
 relationship between accuracy and computational cost, see
 [Tutorial Steps 1-2](../../../tutorials/wave/en/README.md#coarsening-the-time-step).
-What the Courant number is and how to estimate `dt` from the cell width,
+What the Courant number is and how to estimate `dt` from the grid spacing,
 velocity and depth are explained in
 [Courant number and how to choose the time step](courant.md) (primer);
 why ENCflow fixes `dt` and is mainly explicit, and how that relates to
@@ -225,7 +225,7 @@ leave are all multiplied by the same factor.
 | Water quality | Loads of point and areal sources, decay coefficients, the horizontal mixing coefficient `wq_diff`, the dissolution coefficient `wq_kdis` (the river dispersion `wq_disp_l` and `wq_disp_t` stay as they are, because it grows in proportion to the velocity) |
 
 Concentrations (rain concentration, boundary inflow concentration, solubility) and the sizes of
-the stores (soil thickness, effective porosity, `evap_hglim`) are not changed. The times of the
+the stores (soil depth, effective porosity, `evap_hglim`) are not changed. The times of the
 time series (rainfall, inflow, evapotranspiration, loads) are divided by M. Read the times of
 the results multiplied by M.
 

@@ -146,7 +146,7 @@ analytical solution to 1.0e-4 m).
 
 **8-neighbour 9-point stencil (`creep_diagratio`, default 1/3)**: the 5-point Laplacian
 (`creep_diagratio = 0`) is
-biased by the grid direction at short wavelengths close to the cell size Δ (the
+biased by the grid direction at short wavelengths close to the grid spacing Δ (the
 difference between the decay rates at 45° and 0° for the same wavenumber is
 +2.6 % at a wavelength of 8Δ and +11 % at 4Δ). With `creep_diagratio = d` the
 creep is solved on the 8-neighbour 9-point stencil that gives the axis edges a
@@ -197,7 +197,7 @@ Verification: the four depth-dependent creep configurations of
 [test/creep](../../../test/creep/en/README.md) (agreement with linear diffusion to round-off under a thick soil,
 the bedrock surface $`z - s_d`$ unchanged, conservation of the total soil, $`s_d \ge 0`$, no change on bare rock).
 Configuration C2 of [test/hillsoil](../../../test/hillsoil/en/README.md) compares the steady hillslope combined with
-soil production and uplift (§7) with the analytical solution (soil thickness 0.12 %, curvature 1.1 %), and the coupling
+soil production and uplift (§7) with the analytical solution (soil depth 0.12 %, curvature 1.1 %), and the coupling
 with a stream at the foot of the slope is in [examples/mountain_valley](../../../examples/mountain_valley/en/README.md).
 
 ## 3. Bedload (f_fluvial)
@@ -283,11 +283,11 @@ $`\Delta z`$ (panel (a)). Bed load rolls on the bed surface: a dry cell never su
 ground above the water surface of the supplying cell (a bank face; developer.md §84.2). Numerical overshoot is
 prevented by four stages applied in this order (panel (b)).
 
-1. **Soil limit per edge**: an edge never erodes more than the soil thickness $`s_d`$ of its upwind cell.
+1. **Soil limit per edge**: an edge never erodes more than the soil depth $`s_d`$ of its upwind cell.
 2. **Change limit per edge**: the bed change that one edge causes in its upwind cell in one update is limited by
    `fluv_dzmax` (default 0.05 m; the analogue of a Courant condition for bed waves). The change of a cell is the sum
    over several edges and can exceed this value. The number of limited edges is reported at the end.
-3. **Supply limiter per cell**: where the outflows through several edges together exceed the soil thickness of a
+3. **Supply limiter per cell**: where the outflows through several edges together exceed the soil depth of a
    cell, all the edges whose upwind cell it is are scaled down by the same factor. The sediment volume stays exactly
    conserved, and the number of limited cells is reported at the end.
 4. **Clipping at the bedrock surface**: whatever still crosses the bedrock surface by round-off is clipped at the
@@ -434,7 +434,7 @@ What it cannot do and the limits of accuracy:
   stronger than it really is[^baar19].
 - The verification goes through the secondary-flow transport of suspended sediment (the sat configuration of
   [test/secsusp](../../../test/secsusp/en/README.md): the amount that crossed the judged circles is 1.002–1.051 times
-  the theory with the correction (1.002–1.004 times with half the grid size), and 0.44–0.63 times that of the
+  the theory with the correction (1.002–1.004 times with half the grid spacing), and 0.44–0.63 times that of the
   configuration without it). The bed-load direction uses
   the same $`r`$, and the bed-load test ([test/bendsed](../../../test/bendsed/en/README.md)) has no configuration with the
   correction.
@@ -824,10 +824,10 @@ What it cannot do, and limits of accuracy:
   layers of branches, leaves and prop roots is not included either (the formula uses only the stem diameter).
 - The local scour by the vortices around the foot of the stems (horseshoe vortices) is not included. The original paper adds
   this part as a third term.
-- The erosion and deposition in the one or two rows at the edge of a forest are set by the grid size, because the drag of the
+- The erosion and deposition in the one or two rows at the edge of a forest are set by the grid spacing, because the drag of the
   trees and the turbulence of the stems change within one cell. In the example
   [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) the rows at the edge were scoured about twice as deep as
-  those around them, and with half the grid size the same rows, counted in cells, were affected. Read the depth of the scour a few
+  those around them, and with half the grid spacing the same rows, counted in cells, were affected. Read the depth of the scour a few
   rows inside the edge.
 - The effect of the turbulence that strengthens the vertical mixing and slows the settling of suspended sediment is not
   included, nor is the binding of sand by roots.
@@ -874,7 +874,7 @@ panel (b) is the hiding function ("Transport rate" below).
   The interface composition $`f_{Ik}`$ is that of the substrate when the interface goes down and that of the
   exchange layer when it goes up. The substrate is one uniform mixture, and deposits are mixed into it. If the
   soil layer is thinner than the exchange layer, the exchange layer is the whole soil layer; when sediment
-  deposits on a cell with zero soil thickness, the exchange layer is made with the composition of the
+  deposits on a cell with zero soil depth, the exchange layer is made with the composition of the
   incoming sediment.
 - **Discretization**: the single-size framework (edge fluxes → supply limiter → divergence) is applied per
   class. The outflow through each edge is capped by the amount in the supplying exchange layer,
@@ -908,7 +908,7 @@ panel (b) is the hiding function ("Transport rate" below).
   exchange layer is a simplification. Rockfall and talus (`f_rockfall`) are carried with the composition
   removed from the top of the supplying column, in the order exchange layer → substrate → bedrock, and are not
   capped by the exchange-layer thickness (a collapse does not select grain sizes; ENCflow's choice). When only
-  the soil layer collapses (`rf_bedrock = 0`) the supply is limited to the soil thickness (as for a single
+  the soil layer collapses (`rf_bedrock = 0`) the supply is limited to the soil depth (as for a single
   size); with bedrock collapse (`rf_bedrock = 1`) the composition of the debris from bedrock is given by
   `rf_frac` (given data). The receiver deposits with the incoming composition (the Hirano interface rule), and
   the talus thickness is handled as for a single size. The balance of each class includes what bedrock added to
@@ -916,7 +916,7 @@ panel (b) is the hiding function ("Transport rate" below).
   stirring it requires (`f_wfsed`) is not available for mixed-size bed load yet.
 - **Coupling with debris flow** (`f_debris = 1`): the solids of the flow $`h_s`$ are held as one column per
   class, $`h_{s,k}`$ ($`\sum_k h_{s,k} = h_s`$), and the shallow-water flow carries the columns one by one
-  with the same transport equation as $`h_s`$. The ground elevation, the soil thickness and the total $`h_s`$ are
+  with the same transport equation as $`h_s`$. The ground elevation, the soil depth and the total $`h_s`$ are
   moved by the single-size procedures, and the debris-flow formulas (equilibrium concentration, resistance, rates of
   erosion and deposition) keep the representative size `db_d50` (ENCflow's choice). By default the exchange does not
   select grain sizes[^tnh90][^tny91]. Erosion (exchange $`\Delta h_s > 0`$) removes the thickness
@@ -1153,7 +1153,7 @@ Solving the exchange above in steady uniform flow, the concentration approaches 
 over the distance $`L = q/(\beta w_f)`$ ($`q = hV`$) (panel (a); configurations 3
 and 4 of [test/suspend](../../../test/suspend/en/README.md) compare with the discretised prediction of this decay). $`L`$ does not depend on the entrainment
 formula and is set by the settling velocity. Panel (b) plots $`L`$ against the grain size for $`q`$ = 1 m²/s: tens
-of metres for fine sand, close to a cell size, and kilometres for silt and mud flocs, so mud travels far from where
+of metres for fine sand, close to a grid spacing, and kilometres for silt and mud flocs, so mud travels far from where
 it was entrained before it settles. The curves evaluate the expressions for illustrative values; they are not
 computed results.
 
@@ -1287,7 +1287,7 @@ Usage:
 - **The scoured volume and width depend less on the choice of the grid.** In a trial of 10 days of flow through a breach onto
   flat sand with this formula and the default rearrangement of the discharge that carries the sand
   ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)), changing the direction of the grid (axis,
-  45°) and the cell size (100 m, 50 m) changed the scoured volume by only 1 % and the width by 5 %. With the Itakura–Kishi
+  45°) and the grid spacing (100 m, 50 m) changed the scoured volume by only 1 % and the width by 5 %. With the Itakura–Kishi
   formula and without the rearrangement (`f_scalar_flux = 0`) the volume differed by a factor of 1.4 (developer.md §254).
 - It needs no roughness. The grain roughness `sed_rn` and the critical value `susp_tausc` are not used in this formula.
 - Fixation (`f_fixation`) multiplies $`C_e`$ by $`1/(1 + c_\tau a)`$, as with the Itakura–Kishi formula. The correction for the
@@ -1838,7 +1838,7 @@ at most 0.16 m with direction); the example is
 
 **Soil production.** Weathering keeps $`z`$ and thickens $`s_d`$ (the
 bedrock surface descends) following an exponential law that slows with
-soil thickness[^heimsath97]:
+soil depth[^heimsath97]:
 
 ```math
 \frac{d s_d}{dt} = W_0\,e^{-s_d/s_*}
@@ -1947,17 +1947,17 @@ represented by lowering the wall cell. $`p`$ is the ratio of floor to wall
 dissolution; with `dissol_lat = −1` it is set per cell from the wetted-area
 ratio $`p_w = h_w \sum L / (h_w \sum L + \Delta x \Delta y)`$ (recommended:
 deeper ponding gives the walls a larger share). A fixed value should follow
-the ratio of ponding depth to cell size (about 0.8 for h = 5 m, Δx = 10 m).
+the ratio of ponding depth to grid spacing (about 0.8 for h = 5 m, Δx = 10 m).
 
 **Dependence on the wall direction.** On the grid an oblique wall is a staircase, and more ponded cells touch it per
 unit wall length than touch a wall along the grid axes (cells that touch it only at a corner also give a share), so
 oblique walls retreat faster. For straight walls turned 7.5 to 45° from the axes, the capacity given per unit wall
-length is 1.05 to 1.09 times that of a wall along the axes (automatic mode, ponding 0.1 times the cell size), 1.07 to
+length is 1.05 to 1.09 times that of a wall along the axes (automatic mode, ponding 0.1 times the grid spacing), 1.07 to
 1.16 times (1 times) and 1.11 to 1.31 times (5 times); with a fixed value it is 1.13 to 1.43 times at any depth. A round
 depression widens faster along the diagonals, and a round tower thins faster from the diagonals. Neither another
 weight for the diagonal contact width nor a direction-independent estimate of the wall length removes the difference
-when the ponding is deeper than the cell size (a limit of sharing out per ponded cell; developer.md §197.8). Allow for
-this difference where the ponding gets deeper than the cell size.
+when the ponding is deeper than the grid spacing (a limit of sharing out per ponded cell; developer.md §197.8). Allow for
+this difference where the ponding gets deeper than the grid spacing.
 
 $`c_{\rm eq}`$ (`dissol_ceq`, default 100 mg/L as CaCO₃) is the
 **effective dissolution capacity**: the equilibrium solubility minus the
@@ -2212,10 +2212,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | fn_uplift | none (1 everywhere) | distribution of the uplift multiplier | **given** fixed (0) or falling (negative) base level, fault blocks |
 | dissol_ceq / dissol_rho | 100 mg/L / 2500 kg/m³ | effective dissolution capacity / rock density (§7) | **literature value** representative CaCO₃ concentration of recharge in limestone areas[^white84] and the density of limestone. k_d = 4e-5 m/m, i.e. 40 mm/kyr for a recharge of 1 m/yr (published range 20-100)[^gabrovsek09] |
 | dissol_src / dissol_sink | 1 / 0 | water source / sink term | **method** 1: infiltration, 2: rainfall on the ground, 3: infiltration + runoff on bare rock, 4: recharge to the rock (exchange into the conduit layer; zero where the conduit head is above the soil head), 5: 4 + runoff. The sink term is the inlet inflow of the conduit continuum layer |
-| dissol_fsurf / dissol_sdsurf | 0.3 / 0.1 m | capacity ratio of the runoff in the surface source / soil thickness counted as bare rock | **literature value** ratio of rain on bare rock (50-80 mg/L) to recharge under soil (100-300) / **numerical setting** |
+| dissol_fsurf / dissol_sdsurf | 0.3 / 0.1 m | capacity ratio of the runoff in the surface source / soil depth counted as bare rock | **literature value** ratio of rain on bare rock (50-80 mg/L) to recharge under soil (100-300) / **numerical setting** |
 | dissol_dzmax | 0 | cap on the dissolution per cell and update | **numerical setting** 0 = off. A safety valve of the fluv_dzmax type (the excess is discarded as saturation) |
 | dissol_fsink / dissol_fres | 1.0 / 0 | capacity ratio of the sink inflow / residue fraction | **empirical value** to be calibrated / **given** 0 = no residue |
-| dissol_lat | 0 | share p of lateral dissolution | **method** 0 = floor only, −1 = automatic from the wetted-area ratio (recommended). A fixed value follows the ratio of ponding depth to cell size |
+| dissol_lat | 0 | share p of lateral dissolution | **method** 0 = floor only, −1 = automatic from the wetted-area ratio (recommended). A fixed value follows the ratio of ponding depth to grid spacing |
 | rock_kp / rock_tauc | 0 (no plucking) / none | plucking rate coefficient (m/s) / threshold (Pa) (bedrock incision of §7) | **calibration value** no standard value. k_p is the incision rate of bare rock at τ_b = 2τ_c |
 | rock_m | 1 | plucking exponent | **conventional value** linear (same as berode_m of bank erosion) |
 | rock_beta | 0 (no abrasion) | abrasion coefficient β (1/m) | **calibration value** no standard value. The largest incision rate by abrasion (cover fraction 1/2) is β q_c / 4. A guide is the match with the model of Sklar & Dietrich[^sklar04] in §7 (about 4–5 × 10⁻⁶ /m at their reference site, inversely proportional to the square of the rock tensile strength). Inoue et al.[^inoue16] used β ≈ 0.001 /m from a field experiment in the Ishikari River and 0.0001 /m to reproduce a flume experiment |
@@ -2312,7 +2312,7 @@ the secondary-flow transport (`susp_secflow`), are in the table of the [wave fie
 | 2026-12-05 | The erosion depth of dry-slope erosion (`f_splash`) is capped again by the soil depth at the time it is applied (cells whose soil a slope failure or debris flow reduced in the same update; §6) | Runs that combine `f_splash` with `f_debris` (including `f_slide`). Before, erosion could cut below the bedrock surface, leaving cells with negative soil depth and negative groundwater storage (in configuration l of test/splashslide, 31 cells with negative soil depth, the lowest −4.8 mm; now 0. The discharge out of the system goes from 35.72 to 8.22 m³) | | §48.9 |
 | 2026-12-05 | The availability of fines in the ledger of fines in the bed (`f_bedfines`) is $`f = \min(1,\ s_f/\min(L_a, s_d))`$ (the exchange layer is capped at the soil depth; [ledger of fines in the bed in the chapter](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines)) | Runs with `f_bedfines`, in cells whose soil is thinner than the exchange-layer thickness $`L_a`$ (thin soil on a non-erodible base, deposits on soil of depth 0). Before, $`s_f/L_a`$ made the availability for erosion and entrainment smaller than the composition, and fines stayed behind (in the feed run of test/bedfines, the fines deposited on the columns of soil depth 0 reached 3.58 mm even at the outlet column; now 0.8–3.4 μm). Cells whose soil is at least $`L_a`$ do not change | | §84.20 |
 | 2026-11-29 | In cells with a building porosity (`fn_gv`), the edge flux of bed load is multiplied by the passage ratio of the edge, and the exchange between the flow and the bed by $`g_v`$ (§1) | Landform change in runs with a building porosity. Before, the total solids were not conserved in house cells | | §148.4 |
-| 2026-11-05 | The default diagonal share of hillslope creep and of the curvature of dry-slope erosion goes from 0 to 1/3 (4-neighbour 5-point → 8-neighbour 9-point; §2, §6) | The grid-direction bias at short wavelengths close to the cell size disappears (on a hill with σ = 2Δ, the difference between the axis-side and diagonal cells at the same distance goes from −1.92 % to −0.03 % for the creep and from −8.4 % to −0.27 % for the κ of dry-slope erosion) | `creep_diagratio = 0`, `spl_diagratio = 0` | §96 |
+| 2026-11-05 | The default diagonal share of hillslope creep and of the curvature of dry-slope erosion goes from 0 to 1/3 (4-neighbour 5-point → 8-neighbour 9-point; §2, §6) | The grid-direction bias at short wavelengths close to the grid spacing disappears (on a hill with σ = 2Δ, the difference between the axis-side and diagonal cells at the same distance goes from −1.92 % to −0.03 % for the creep and from −8.4 % to −0.27 % for the κ of dry-slope erosion) | `creep_diagratio = 0`, `spl_diagratio = 0` | §96 |
 | 2026-11-04 | The effective gravity $`g_e`$ in the driving stress of bedrock erosion by debris flows (`rock_kdb`) is taken from the magnitude of the ground slope instead of the slope in the flow direction (§7) | Bedrock erosion by debris flows that cross a slope obliquely. Before, $`g_e`$ was overestimated (+7 % at slope 0.4 with the flow 45° off the downhill direction). Runs with `f_gravity_correction = 0`, and uniform slopes with the flow along the steepest slope, are unchanged | | §91 |
 | 2026-11-03 | Bed load does not leave through the faces of a section inflow (the normal face of the inflow cell, and the diagonal face opened on a wall side for the inflow section; §3) | Runs that combine a section inflow with bed load and a fixed supply (`inflow_qb`) or no supply. Before, when the flow in the inflow cell swung sideways, bed load left the domain through faces that carry no water (in the tidedom run of stage 7 of example delta, the net outflow through the open boundaries went from 15,041 to 567 m³, and the share of the supply kept in the domain from 69 % to 99 %) | | §19.12 |
 | 2026-10-27 | Hillslope creep no longer counts the bed-load outflow through open boundaries a second time (creep carries no sediment out of the domain; §2) | Runs that combine creep with bed load and open boundaries. Before, the boundary cells were dug out (in the channel without supply of test/sedfeed, the eastern end cell by 19.8 m at 300 s and 110 m at 1800 s, whatever the creep coefficient) | | §19.10 |

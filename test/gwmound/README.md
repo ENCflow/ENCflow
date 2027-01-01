@@ -7,8 +7,8 @@
 平らな地表の真ん中の長方形にだけ雨を降らせて全量を浸透させ、地下水位の盛り上がりの成長と、雨を止めた後の減衰を、
 Hantush (1967)[^hantush67] の解析解と比べます。9 点 × 6 時刻の盛り上がりのずれは解の最大値の 0.15 % 以内で、浸透した
 水の量は Log.txt の印字の全桁で涵養の積算と一致します。浸透は[地下水の章の Green-Ampt](../../docs/users_guide/gwflow.md#green-amptf_gwvertical2list_gwflow_greenampt)、
-側方流は[側方流動](../../docs/users_guide/gwflow.md#側方流動f_gwlateral1list_gwflow_lateral)と
-[解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流動f_gwlateral--1)にあります。
+側方流は[側方流](../../docs/users_guide/gwflow.md#側方流f_gwlateral1list_gwflow_lateral)と
+[解説 §4](../../docs/users_guide/gwflow_models.md#4-側方流f_gwlateral--1)にあります。
 
 Green-Ampt の鉛直浸透で飽和帯に入った水が、土層の側方流(非線形 Boussinesq、`f_gwlateral = 1`)で周りへ広がる経路を
 確かめます。reference は持たず、合否は検定 `Check_gwmound.py` で決めます。例題
@@ -207,10 +207,10 @@ reference は持たず、合否は `Check_gwmound.py` の検定で決まりま�
 ## 関連文書
 
 - [地下水の章](../../docs/users_guide/gwflow.md)の [Green-Ampt](../../docs/users_guide/gwflow.md#green-amptf_gwvertical2list_gwflow_greenampt)
-  と[側方流動](../../docs/users_guide/gwflow.md#側方流動f_gwlateral1list_gwflow_lateral) — `gw_ksv_mmh`・`gw_psif`・`gw_ksh_mmh`、
+  と[側方流](../../docs/users_guide/gwflow.md#側方流f_gwlateral1list_gwflow_lateral) — `gw_ksv_mmh`・`gw_psif`・`gw_ksh_mmh`、
   安定条件
 - [地下水モデルの解説 §3](../../docs/users_guide/gwflow_models.md#3-green-amptf_gwvertical--2)・
-  [§4](../../docs/users_guide/gwflow_models.md#4-側方流動f_gwlateral--1) — 浸透の式と側方流の式
+  [§4](../../docs/users_guide/gwflow_models.md#4-側方流f_gwlateral--1) — 浸透の式と側方流の式
 - developer.md §162(この検定と例題 detention_infiltration の記録。検定は §162.2)
 - [test/gwlateral](../gwlateral/README.md)(側方流の小山の広がり。8 近傍の等方性)・[test/gwbank](../gwbank/README.md)
   (同じ側方流の、河道の水位の上げ下げによる河岸貯留)・

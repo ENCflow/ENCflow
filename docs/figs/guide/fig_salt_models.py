@@ -59,7 +59,7 @@ T = {
         'co_r3': '標高と水頭',
         'co_r3_t': '界面 ζ = z − sd + hgs / sy\n地下水位 η = z − sd + hg / sy(土層が満杯なら + h)\n'
                    '淡水の水頭 Φf = η、塩水の水頭 Φs = η + ε ζ',
-        'co_foot': 'hg・hgs は柱状換算の水深(飽和帯の厚さ × 比湧水量 sy)。sd は土層厚。',
+        'co_foot': 'hg・hgs は柱状換算の水深(飽和帯の厚さ × 有効間隙率 sy)。sd は土層厚。',
         # 3. surface
         'sf_title': '地表の塩水層: 流れに乗って運ばれる分と、底を這う分',
         'sf_sub': '水深 h のうち最下部の塩水層 hss を追う。浅水流の運動方程式は変えない',
@@ -235,7 +235,7 @@ T = {
         'co_r3': 'Elevations and heads',
         'co_r3_t': 'interface ζ = z − sd + hgs / sy\nwater table η = z − sd + hg / sy (+ h when the soil is full)\n'
                    'fresh head Φf = η, salt head Φs = η + ε ζ',
-        'co_foot': 'hg and hgs are column-equivalent depths (saturated thickness × specific yield sy). sd is the soil thickness.',
+        'co_foot': 'hg and hgs are column-equivalent depths (saturated thickness × specific yield sy). sd is the soil depth.',
         'sf_title': 'Surface salt layer: the part carried by the flow and the part creeping along the bottom',
         'sf_sub': 'The salt layer hss at the bottom of the depth h is tracked. The momentum equations of the shallow-water flow are unchanged.',
         'sf_a': 'Carried by the flow', 'sf_b': 'Creeping along the bottom', 'sf_c': 'Sill and room on the receiving side',

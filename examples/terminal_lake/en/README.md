@@ -207,7 +207,7 @@ water body itself, lower the compression factor.
   The volume of the shallow lake after shrinking (0.4 m deep) comes out about 20 % too large
   because of the compression (table above).
 - **The grid** is 200 m, and the lake at its smallest is about 70 cells. The position of the
-  shore cannot be represented more finely than the grid width.
+  shore cannot be represented more finely than the grid spacing.
 
 ## References
 

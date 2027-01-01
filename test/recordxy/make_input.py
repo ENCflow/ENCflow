@@ -9,7 +9,7 @@
   格子      8 列 × 12 行、Δx = 100 m、Δy = 50 m(縦横の大きさを変えて x と y の取り違えも見つける)。地表は平ら(10 m)
   初期水深  セル (i, j) に 1.0 + 0.01 i + 0.1 j (m)(j は北の行から 1)。記録の最初の行の水深から、記録したセルが分かる
   地理参照  北西隅の外縁が (500000, 4000600)。ULXMAP・ULYMAP は北西隅のセルの中心 (500050, 4000575)
-  経緯度    北西隅の外縁が東経 140°・北緯 44°、セルの大きさ 0.00125° × 0.00045°(北緯 44° でほぼ 100 m × 50 m)。
+  経緯度    北西隅の外縁が東経 140°・北緯 44°、格子幅 0.00125° × 0.00045°(北緯 44° でほぼ 100 m × 50 m)。
             ULXMAP・ULYMAP は北西隅のセルの中心 (140.000625, 43.999775)
 
   data_recordxy/hinit.txt             ローカル座標の初期水深(行列テキスト。先頭行が北)
@@ -22,10 +22,10 @@ import struct
 
 OUT = 'data_recordxy'
 NX, NY = 8, 12                    # 列数・行数
-DX, DY = 100.0, 50.0              # セルの大きさ (m)
+DX, DY = 100.0, 50.0              # 格子幅 (m)
 XUL, YUL = 500000.0, 4000600.0    # 地理参照: 北西隅の外縁 (m)
 LON0, LAT0 = 140.0, 44.0          # 経緯度の格子: 北西隅の外縁 (度)
-DLON, DLAT = 0.00125, 0.00045     # 経緯度の格子のセルの大きさ (度)
+DLON, DLAT = 0.00125, 0.00045     # 経緯度の格子の格子幅 (度)
 Z0 = 10.0                         # 地表 (m)
 
 
@@ -35,7 +35,7 @@ def h0(i, j):
 
 
 def write_bil(stem, rows, xul=XUL, yul=YUL, csx=DX, csy=DY):
-    """bil と hdr を書く。(xul, yul) は北西隅の外縁、(csx, csy) はセルの大きさ(hdr の ULXMAP・ULYMAP はセルの中心)"""
+    """bil と hdr を書く。(xul, yul) は北西隅の外縁、(csx, csy) は格子幅(hdr の ULXMAP・ULYMAP はセルの中心)"""
     with open(os.path.join(OUT, stem + '.bil'), 'wb') as f:
         for r in rows:
             f.write(struct.pack('<%df' % len(r), *r))

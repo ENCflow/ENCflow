@@ -57,12 +57,12 @@ and a well.
 | evap | 10 × 10, Δx = 10 m | Flat z = 0 | Depth 0.5 m, entirely salt | Constant evaporation 2400 mm/day = 0.1 m/h | dt 10 s, 2 h | 1, 3, 10 |
 | pump0, 1, 2 | 4 × 8, Δx = 10 m | Flat z = 0 | Depth 1 m, the bottom 0.3 m salt | 3.2 m³/s from all 32 cells to outside the domain (no outlet) | dt 1 s, 800 s | 1, 4, 10 |
 | xfer | 9 × 8, Δx = 10 m | Column 5 is a ridge at z = 5 m | West (columns 1–4) depth 1 m with the bottom 0.3 m salt; east (columns 6–9) fresh 0.2 m | 3.2 m³/s from the 32 western cells to the 32 eastern cells | dt 1 s, 500 s | 1, 5, 10 |
-| exin | 8 × 8, Δx = 10 m | Soil thickness 1.5 m, $`s_y`$ = 0.2 (capacity 0.3 m), Green-Ampt $`K_{sv}`$ = 3600 mm/h, $`\psi_f`$ = 0 | Depth 1 m with the bottom 0.4 m salt; aquifer empty | Infiltration (surface → ground) | dt 1 s, 600 s | 1, 6, 10 |
+| exin | 8 × 8, Δx = 10 m | Soil depth 1.5 m, $`s_y`$ = 0.2 (capacity 0.3 m), Green-Ampt $`K_{sv}`$ = 3600 mm/h, $`\psi_f`$ = 0 | Depth 1 m with the bottom 0.4 m salt; aquifer empty | Infiltration (surface → ground) | dt 1 s, 600 s | 1, 6, 10 |
 | exingv | Same | Same, building porosity 0.8 (uniform) | Same | Same | Same | 1, 6, 10 |
 | lockgv | 16 × 8, Δx = 10 m | Flat z = 0, building porosity 0.4, 0.7, 1.0 (`gv_lock.txt`) | Still water 1 m deep with a 0.5 m salt layer at the bottom of the western half (columns 1–8) | Salt flow along the bed only (the water does not move) | dt 1 s, 600 s | 1, 7, 10 |
 | lockwf | 8 × 16, Δx = 10 m | Column 4 is a channel (bed 0 m, width 10, 5, 2 m row by row); the rest is dry floodplain at z = 2 m | Depth 1 m in the channel, with a 0.5 m salt layer at the bottom of the channel in the southern half (rows 9–16) | Same | dt 1 s, 600 s | 1, 7, 10 |
 | exout | 20 × 8, Δx = 2 m | Slope z = 1 → 0 m (columns 1–17) and depression z = −0.5 m (columns 18–20), aquifer base −1 m, $`K_{sv}`$ = 360 mm/h, lateral $`K_{sh}`$ = 0.01 m/s | Surface dry; aquifer entirely salt up to 80 % of its capacity | Seepage (ground → surface) and re-infiltration | dt 0.5 s, 3600 s | 1, 8, 10 |
-| gwsea | 12 × 8, Δx = 2 m | Land z = 1 m, soil thickness 3 m (base −2 m), $`K_{sh}`$ = 0.01 m/s | Land dry, aquifer empty | Tide level fixed at 0.5 m, well (column 8, row 4) 2e-5 m³/s | dt 0.25 s, 10,000 s | 1, 8, 9, 10 |
+| gwsea | 12 × 8, Δx = 2 m | Land z = 1 m, soil depth 3 m (base −2 m), $`K_{sh}`$ = 0.01 m/s | Land dry, aquifer empty | Tide level fixed at 0.5 m, well (column 8, row 4) 2e-5 m³/s | dt 0.25 s, 10,000 s | 1, 8, 9, 10 |
 
 ## Theory
 
@@ -190,7 +190,7 @@ pump until salt water reaches it, so $`O_{pump}`$ is at most the demand $`q\,T`$
 | $`g_v`$, $`w_f`$ | Building porosity, plan-area ratio of the channel (output A = $`g_v w_f`$) | — |
 | $`A`$, $`A_{\mathrm{tot}}`$ | Cell area, domain area | m² |
 | $`E`$, $`q`$, $`d`$ | Evaporation rate, discharge of the pump and of the well, pumped depth | m/s, m³/s, m |
-| $`s_d`$, $`s_y`$, $`C`$ | Soil thickness, specific yield, aquifer capacity | m, —, m |
+| $`s_d`$, $`s_y`$, $`C`$ | Soil depth, specific yield, aquifer capacity | m, —, m |
 | $`\eta_{sea}`$, $`z_b`$ | Tide level, aquifer base | m |
 
 ## Pass criteria
@@ -398,7 +398,7 @@ reference. The CI runs `./Run.sh` (serial) and `./Run_MPI.sh 2` on every push. `
 | `Check_cases.sh` | Calls `Check_saltledger.py` with the arguments of each case |
 | `Check_saltledger.py` | The checks themselves (Python standard library only) |
 | `param_<case>.txt` | The 13 configurations |
-| `data_saltledger/`, `make_data.py` | Inputs (sea mask, ground elevation, depth, salt layer, soil thickness, building porosity, channel width and channel mask, intake and outlet cells) and the script that regenerates them |
+| `data_saltledger/`, `make_data.py` | Inputs (sea mask, ground elevation, depth, salt layer, soil depth, building porosity, channel width and channel mask, intake and outlet cells) and the script that regenerates them |
 | `Fig.py` | Figures 1–3 |
 
 ## Related documents

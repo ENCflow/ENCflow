@@ -86,7 +86,7 @@ formula (above) gives 36 m³/s and the critical flow over a broad crest, $`q = (
 39 m³/s, so the overflow was about 5 times larger[^chow59]. With a 2-cell crest, 199 m³/s passed at an overflow depth of
 1.79 m, 0.89 times Honma's formula and about 0.8 times the critical flow over a broad crest. When a weir or dam is built
 from the terrain, make the crest of the spillway at least 2 cells long in the flow direction. The excess of a 1-cell
-crest appears even when the drop is smaller than the cell width. If 2 cells are not possible, `f_overfall = 1` in
+crest appears even when the drop is smaller than the grid spacing. If 2 cells are not possible, `f_overfall = 1` in
 `&list_enc` brings the discharge of a 1-cell crest to critical flow. High steps, oblique overflow and submergence are
 covered in [Overflow and free overfall](overflow.md).
 
@@ -251,7 +251,7 @@ vol. 43 no. 2, has not been checked). The Honma formula lies within the spread o
 coefficient, so choose $`C`$ that fits over the depth range of interest. The upstream depth in
 the formula is the depth at the representative cell (the first cell of the intake cell set),
 which is lower than the depth farther away by the drawdown of the water surface towards the
-entrance (by an amount that depends on the cell size).
+entrance (by an amount that depends on the grid spacing).
 The example [underground_mall](../../../examples/underground_mall/en/README.md) shows how the volumes
 entering the underground floors change when the coefficient of the stairs is fitted to the step-drop
 formula (0.385) and to the NILIM formula (0.29).
@@ -529,7 +529,7 @@ the setting that does not open the diagonal edges of a breach (`f_br_diag = 0`),
 
 **Figure 5:** The three types of edge boundary (schematic; square cells, regular octagon of the default diagonal
 ratio). (a) Projection of the critical velocity of free outflow onto the three open faces. The arrow length is
-$`\max(\hat{\mathbf{d}}\cdot\mathbf{n}_k, 0)`$, and for still water the total is the cell width Δ. (b) Radiation:
+$`\max(\hat{\mathbf{d}}\cdot\mathbf{n}_k, 0)`$, and for still water the total is the grid spacing Δ. (b) Radiation:
 outflow above the reference level, inflow below it. (c) Mirror cells of the side Neumann condition (an east edge).
 
 **Periodic (type 4).** Used for the pair of the north and south edges. The same field is taken to repeat without end at every

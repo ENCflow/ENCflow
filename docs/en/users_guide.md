@@ -27,6 +27,9 @@ field in [Verification and validation](validation.md). The checks and how to run
 [test catalogue](../../test/README.en.md), and setups by phenomenon are in the
 [examples catalogue](../../examples/README.en.md). Each chapter also links to the related checks and examples.
 
+Words you do not know can be looked up in the [glossary](glossary.md), which lists, field by field, a short
+explanation, the Japanese term and the page with the details.
+
 ## Table of contents
 
 **Part I: The big picture** (this page)
@@ -110,7 +113,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Bars, meanders and the collapse of banks and levees](users_guide/river_banks.md) — how bars form, the flow in bends, the collapse of banks, meandering and braided rivers, levee breaches and scour holes (primer)
   - [Slope failures and debris flows](users_guide/debris_flow.md) — why slopes fail in rain, when a failure becomes a debris flow, concentration and speed, where it stops, relatives such as lahars and avalanches (primer)
   - [Sediment on coasts and at river mouths](users_guide/coastal_sediment.md) — the parts of waves and currents, longshore drift, movement of the shoreline, beach erosion and recovery, deltas, sand carried by tsunamis (primer)
-  - [Erosion of slopes and landforms over long times](users_guide/landscape.md) — erosion by rain, creep, soil thickness, how valleys grow, how rivers cut rock, cliffs and limestone (primer)
+  - [Erosion of slopes and landforms over long times](users_guide/landscape.md) — erosion by rain, creep, soil depth, how valleys grow, how rivers cut rock, cliffs and limestone (primer)
   - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) — creep, bedload and mixed grain sizes, longshore transport, suspended sediment, hillslope erosion, dry-slope erosion, rockfall and talus, weathering and uplift, dissolution, bedrock incision, MORFAC
   - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) — single-layer mixture, resistance laws, erosion and deposition laws, triggering and the safety factor, moving bed layer, curvature term, the models referred to
   - [Applications of sediment and landform change](users_guide/geomorph_applications.md) — setups for tsunami deposits, river-mouth deltas, volcanic flows, lahars, snow avalanches, sabo facilities and natural dams
@@ -138,6 +141,7 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
+- [Glossary](glossary.md) — short explanations of the words in the documents, the Japanese terms, and the pages with the details
 - [Full parameter index](users_guide/params_index.md) — reverse lookup from all 951 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 

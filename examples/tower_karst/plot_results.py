@@ -179,8 +179,8 @@ else:
 ax.set_title(T("削剥深(平野 %.1f m、裾はより深い)", "Denudation depth\n(plain %.1f m, deeper at the foot)") % dp)
 ax = axes[1, 1]
 im = ax.imshow(sdf, extent=ext, origin="lower", cmap="YlOrBr", vmin=0, vmax=max(sdf.max(), 1.0))
-plt.colorbar(im, ax=ax, label=T("土層厚 sd (m)", "Soil thickness sd (m)"))
-ax.set_title(T("最終の土層厚(岩屑の裾野 + 残渣)", "Final soil thickness (debris apron + residue)"))
+plt.colorbar(im, ax=ax, label=T("土層厚 sd (m)", "Soil depth sd (m)"))
+ax.set_title(T("最終の土層厚(岩屑の裾野 + 残渣)", "Final soil depth (debris apron + residue)"))
 for ax in axes.flat:
     ax.set_xlabel("x (m)")
     ax.set_ylabel("y (m)")

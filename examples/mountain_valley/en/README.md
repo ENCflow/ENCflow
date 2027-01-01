@@ -35,7 +35,7 @@ chosen to make the phenomena easy to see, not a reproduction of any particular c
   slowly the thicker it is (the soil production function measured with cosmogenic nuclides;
   Heimsath et al. 1997), and the soil settles at the thickness that balances erosion (uplift).
 - **Hillslope creep**: the soil moves slowly downslope by freeze–thaw, bioturbation and the like
-  (a diffusive process; Culling 1960). The flux depends on both the slope and the soil thickness
+  (a diffusive process; Culling 1960). The flux depends on both the slope and the soil depth
   (Johnstone & Hilley 2015), and the time for a hillslope to adjust to a new erosion rate is of
   the order of the slope length squared divided by the diffusivity (Fernandes & Dietrich 1997).
 - **Supply to the stream becomes cover and tools**: the sediment delivered to the stream from the

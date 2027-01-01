@@ -487,7 +487,7 @@ composition without double counting) is not implemented.
 (entrainment only; stopping is left to `f_dbstop`). A simple law for the
 growth of avalanches and rock avalanches that pick up the snow or the
 colluvium of their path; the entrainable layer is given by the soil
-thickness $`s_d`$. Only dense cells with $`C \ge c_{\min}`$ entrain (no
+depth $`s_d`$. Only dense cells with $`C \ge c_{\min}`$ entrain (no
 runaway of dilute fringes). It has the form of the entrainment law of the operational avalanche model RAMMS
 (an entrainment rate proportional to the avalanche speed[^christen08]); the erosion depth does not depend on
 the flow depth and is proportional to the distance the flow has passed.
@@ -650,7 +650,7 @@ properties as seen from the debris-flow side.
   takes the composition of the flow as it is. This follows the view that the erosion of a steep sediment
   bed, of the kind that generates a debris flow, does not pick up particles selectively by size but strips
   all the particles over some depth[^tnh90] (the source term of the continuity equation of the coarse
-  particles has the same form[^tny91]). The ground elevation, the soil thickness and the total solids of the
+  particles has the same form[^tny91]). The ground elevation, the soil depth and the total solids of the
   flow agree with the single-size computation within round-off when all the classes are given the same grain
   size and the composition is uniform (with a composition that varies in space they agree with the first-order
   upwind `f_scalar_scheme = 1`, and differ by about 0.3 % of the bed change with MUSCL;

@@ -172,7 +172,7 @@ raindrop washoff has the same form as the exponential washoff of SWMM (with an e
   and it is divided between them by the ratio of the loads of the transects around each. The concentration is the ratio
   of the transect loads of the sediment run and the tracer run.
 
-The time step is 0.1 s and the computed time 420 s (the rain lasts until 300 s). The moving-front depth limit `dd` and
+The time step is 0.1 s and the computed time 420 s (the rain lasts until 300 s). The threshold depth `dd` and
 the lower limit of the depth in the friction term `dv` are 1e-4 m, because with the default of 1e-3 m the flow about
 1 mm deep on the street stops. The roughness is uniform at n = 0.015 and not fitted to the measurements.
 

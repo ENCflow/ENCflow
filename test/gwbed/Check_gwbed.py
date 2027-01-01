@@ -137,7 +137,7 @@ elif mode == "leak":
     ksh = 360000.0 / 1000.0 / 3600.0           # K_sh (m/s)
     lam = 86.4 / 86400.0                       # λ (1/s)
     dt = 0.25
-    dperp = dy                                 # 界面の法線方向の格子間隔(軸 Δy、斜め Δs/√2 = Δy)
+    dperp = dy                                 # 界面の法線方向の格子幅(軸 Δy、斜め Δs/√2 = Δy)
     f = lam * dperp / (lam * dperp + ksh)
     c = f * ksh * sd * (l_ax / dy + l_diag / math.sqrt(dx * dx + dy * dy)) / A
     q = 1.0 - 3.0 * c * dt                     # 1 ステップの Δ の比

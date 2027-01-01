@@ -58,7 +58,7 @@ solver is unchanged; the example is built from inputs alone.
 | The flap of the outfall stays closed while the tide is high | An outfall on a cell next to the sea. Water flows to the sea only while the head in the pipes is above the tide | `fn_gwc_outfall` |
 | Water with nowhere to go comes out of the inlets in low places | When the pipes are full and the head exceeds the surface water level, water leaves through the inlets to the surface | (automatic) |
 | The pumping station pumps regardless of the tide | A pump that draws water from the conduits and discharges it outside the seawall (out of the domain) | `&list_struct_pump` (`f_pump_src = 1`) |
-| A high water table keeps the rain from infiltrating | Green-Ampt infiltration. Room in the soil = (1 − initial saturation) × soil thickness × specific yield | `f_gwvertical = 2`, `gw_sat0`, `sd0`, `sy0` |
+| A high water table keeps the rain from infiltrating | Green-Ampt infiltration. Room in the soil = (1 − initial saturation) × soil depth × specific yield | `f_gwvertical = 2`, `gw_sat0`, `sd0`, `sy0` |
 
 ![Mechanism](figs/mechanism.png)
 
@@ -344,7 +344,7 @@ of surcharged water.
 
 - **Conveyance of a trunk laid as a one-cell-wide line**: the conduit continuum layer divides each
   cell side into one axial and two diagonal edges, and by default every edge has a passing width
-  of 0.414 Δx. A branch network spread over an area carries "conveyance density × cell width"
+  of 0.414 Δx. A branch network spread over an area carries "conveyance density × grid spacing"
   through the axial and diagonal edges together. Flow along a one-cell-wide line passes through the
   axial edge only, so it can carry "conveyance density × 0.414 Δx". The conveyance density of the
   trunk cells is therefore given as the full-pipe conveyance C divided by 0.414 Δx (8.28 m) (given
@@ -376,7 +376,7 @@ of surcharged water.
 - `tival` (height and length of the surge): the time the outfall is closed. With `seawall0` below
   the surge, the sea overtops the seawall.
 - `prval` (intensity and length of the rain); `LAGS` in gen_data.py (lags).
-- `gw_sat0` (water table), `gw_ksv_mmh` (infiltration capacity), `sd0` (soil thickness).
+- `gw_sat0` (water table), `gw_ksv_mmh` (infiltration capacity), `sd0` (soil depth).
 - `pump_rule` (capacity of the pumping station and the level at which it starts).
 - In gen_data.py: `CDA_OUT` (size of the outfall), `B_T`, `H_T` (cross-section of the trunk),
   `D_B`, `PITCH_B` (branch network), `DEP_D` (depth of the depression), `X_LOW` (width of the

@@ -254,7 +254,7 @@ logarithmic above 10 m³/s).
   half last 10 days or more (Schuster & Costa 1986); countermeasures are taken in that time.
 - **Countermeasures**: The drain pipe is a culvert that carries water only; clogging of the inlet and sediment
   in the pipe are not represented. Excavating a channel through the dam is not included (the prescribed bed
-  motion that lowers the ground with time does not change the soil-layer thickness, so it cannot be combined
+  motion that lowers the ground with time does not change the soil depth, so it cannot be combined
   with the erosion after the excavation).
 
 The limits from the overtopping on (how the dam fails, the shape of the breach, sediment transport in gentle
@@ -272,7 +272,7 @@ reaches) are in [breach.md](breach.md).
   …` and `fluvial supply limiter … fired`, printed at the end, are cumulative counts and amounts. A thin deposit
   left on steep bedrock stops, returns to the bed, becomes saturated by rain or flowing water and is mobilized
   again, repeatedly, so the cumulative number of mobilizations is far larger than the number of cells of the
-  failure slope (500). Look at the soil-thickness output (`Sd`) for the size of the failure.
+  failure slope (500). Look at the soil-depth output (`Sd`) for the size of the failure.
 - **The values are schematic**: The terrain, soil layer, rain and discharge were chosen so that the whole chain
   fits in a short computation. For a real site, decide the failure conditions (thickness, saturation and
   strength of the soil layer) and the properties of the sediment against records and surveys.

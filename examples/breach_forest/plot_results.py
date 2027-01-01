@@ -503,7 +503,7 @@ def fig_fronts():
                     L(f"計算 dd = {mi.DD_FINE} m(点線)", f"model, dd = {mi.DD_FINE} m (dotted)")],
                loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.text(0.5, 0.955, L(f"計算の氾濫域は水深が移動限界水深 dd 以上(既定 {H_FRONT * 1000:g} mm、点線は {mi.DD_FINE} m)",
-                           f"model: depth of the threshold depth of movement dd or more (default {H_FRONT * 1000:g} mm; "
+                           f"model: where the depth is at least the threshold depth dd (default {H_FRONT * 1000:g} mm; "
                            f"{mi.DD_FINE} m for the dotted lines)"),
              ha="center", fontsize=8)
     fig.tight_layout(rect=(0, 0.04, 1, 0.95))
@@ -625,7 +625,7 @@ def fig_sens():
             (L("前縁の流速と格子", "front velocity and grid"),
              [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("noveg_fv1", C_NOVEG, "--"), ("veg_fv1", C_VEG, "--"),
               ("noveg_dx05", C_NOVEG, ":"), ("veg_dx05", C_VEG, ":")]),
-            (L("移動限界水深 dd", "threshold depth of movement dd"),
+            (L("移動限界水深 dd", "threshold depth dd"),
              [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("noveg_dd5", C_NOVEG, "--"), ("veg_dd5", C_VEG, "--")]),
             (L("粗い格子(家屋は空隙率)", "coarse grids (houses as porosity)"),
              [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("noveg_dx10", C_NOVEG, "--"), ("veg_dx10", C_VEG, "--"),

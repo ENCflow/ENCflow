@@ -5,7 +5,7 @@
 [Back to the user's guide index](../users_guide.md)
 
 Handles the hydraulic structure of channels that cannot be resolved at
-the cell size -- levees, subgrid channel width, cross-section shape,
+the grid spacing -- levees, subgrid channel width, cross-section shape,
 and breach. Enabled via `fn_channel`. These are features of the ENC grid;
 on the legacy STG grid, writing `fn_channel` stops the run at start-up
 ([ENC grid §9](encgrid.md#9-stg-grid-legacy)).
@@ -176,8 +176,8 @@ a transect on the landward side ([Output and monitoring](#output-and-monitoring)
 
 ## Subgrid channel width
 
-Represents the conveyance and storage of rivers narrower than the cell
-size as a subgrid channel of rectangular cross section. Enabled by
+Represents the conveyance and storage of rivers narrower than the grid
+spacing as a subgrid channel of rectangular cross section. Enabled by
 specifying `fn_width`.
 
 ```
@@ -196,13 +196,13 @@ portion of the cell**. The landside portion of the cell is treated as
 nonexistent, and the water exchange between the channel and the landside
 (overtopping inundation and return flow) takes place **directly with the
 adjacent landside cells**. There is no model switching as the river width
-crosses the cell size, so a single width dataset connects the thin
+crosses the grid spacing, so a single width dataset connects the thin
 upstream streams to the large downstream river (formulation, design
 rationale and accuracy limits in [the explanation](channel_models.md) §2).
 
 ### Channel cells have no landside
 
-In a cell whose width W is narrower than the cell size Δ, the part of the cell area that is not channel (1 − W/Δ)
+In a cell whose width W is narrower than the grid spacing Δ, the part of the cell area that is not channel (1 − W/Δ)
 does not exist in the computation, even where it is really landside, a bank or a high-water bed. This is a drawback not
 to forget: the smaller W/Δ, the more it affects the hydraulics of the floodplain, in the following ways.
 
@@ -246,9 +246,9 @@ the channel is in [the next section](#making-the-channel-mask-and-width-coarse-g
 
 - If no levee is specified, the channel has **no wall (natural banks)**. For embanked rivers specify bank0 / fn_bank
   explicitly (`bank0 = 0` still activates the levee; [Giving the crest](#giving-the-crest)).
-- Cells whose width is at least twice the cell size give **the same results whatever the width value**, and are treated
+- Cells whose width is at least twice the grid spacing give **the same results whatever the width value**, and are treated
   almost like a resolved channel (incision; walls only where a levee is specified). The upstream and downstream end
-  cells of a channel hold half the channel length, so their area fraction reaches 1 only at twice the cell size. Paint
+  cells of a channel hold half the channel length, so their area fraction reaches 1 only at twice the grid spacing. Paint
   reaches you want treated as resolved with a single large value (e.g. 9999). They still differ from a resolved channel
   without a width in how the outlet at an open edge boundary is set and in that they cannot be part of a dam capture
   zone ([the explanation](channel_models.md) §2).
@@ -366,12 +366,12 @@ The conveyance is the median; the bends are the difference from the fine grid.
 ### Simple method (channel mask alone)
 
 Make the cells covered 50 % or more channel cells and give no channel width (no fn_width). It is easy to make, but the
-conveyance changes greatly in oblique rivers, bends and widths that are not a multiple of the cell size. Since the
+conveyance changes greatly in oblique rivers, bends and widths that are not a multiple of the grid spacing. Since the
 direction of the error changes from place to place, errors can cancel and seem to fit. Use it only for first rough
 estimates, and remake the reaches whose stage you read with the recommended method.
 
 A one-cell-wide channel mask made from the flow lines of the elevation is also this simple method if no channel width is
-given. In reaches diagonal to the grid the passage width is 0.71 of the cell size, so for a river about as wide as a cell
+given. In reaches diagonal to the grid the passage width is 0.71 of the grid spacing, so for a river about as wide as a cell
 the flood level comes out too high in many places. In a trial that ran a constant discharge, equivalent to a basin-mean
 rainfall of 72 mm/h, through ten reaches of the 100 m grid of Chichibu, the mean difference of the water level from a
 fine-grid solution (a grid that follows the line of the river; river width 100 m) was as follows (developer.md §260.9).
@@ -740,7 +740,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 |---|---|---|
 | H0001... / E0001... | f_out_h / f_out_e | on channel cells H is the depth within the channel width (pore-area basis; on section-shape cells, the depth that gives the water level); inundation of the protected land is the H on the far side of the levee |
 | Q0001... / Qd0001... | f_out_qq / f_out_qd | unit-width discharge and direction; on width cells Q (and its components m, n) is the channel discharge spread over the cell width, and only the velocities V, u, v are in-channel values |
-| Z0001... / Sd0001... | f_out_z / automatic | on width cells the elevation and soil thickness of the channel bed; bed-change volume = ΔZ × f_w × A |
+| Z0001... / Sd0001... | f_out_z / automatic | on width cells the elevation and soil depth of the channel bed; bed-change volume = ΔZ × f_w × A |
 | A0000 | automatic (with a channel width or fn_gv) | effective area factor gv × f_w, the factor that converts H and the like to cell averages, volumes and wet area ([Input and output formats](io.md#how-state-variables-are-written)) |
 | X0000 | always | domain mask; the channel mask fn_rw is not written (check the input) |
 

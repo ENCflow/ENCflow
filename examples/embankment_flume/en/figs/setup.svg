@@ -984,7 +984,7 @@ L 255.480273 414.515469
 " style="fill: none; stroke: #257de0; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_42">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="261.880273" y="417.315469" transform="rotate(-0 261.880273 417.315469)">road = 9 cells (cell size 0.11 m; 1.0 m in the prototype)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="261.880273" y="417.315469" transform="rotate(-0 261.880273 417.315469)">road = 9 cells (grid spacing 0.11 m; 1.0 m in the prototype)</text>
     </g>
     <g id="line2d_39">
      <path d="M 239.480273 426.516094 
@@ -992,7 +992,7 @@ L 255.480273 426.516094
 " style="fill: none; stroke: #f47230; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_43">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="261.880273" y="429.316094" transform="rotate(-0 261.880273 429.316094)">road = 3 cells (cell size 0.34 m; 3.0 m in the prototype)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="261.880273" y="429.316094" transform="rotate(-0 261.880273 429.316094)">road = 3 cells (grid spacing 0.34 m; 3.0 m in the prototype)</text>
     </g>
     <g id="line2d_40">
      <path d="M 239.480273 438.516719 
@@ -1000,7 +1000,7 @@ L 255.480273 438.516719
 " style="fill: none; stroke: #00a47c; stroke-width: 1.6; stroke-linecap: square"/>
     </g>
     <g id="text_44">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="261.880273" y="441.316719" transform="rotate(-0 261.880273 441.316719)">road = 1 cell (cell size 1.02 m; 9.1 m in the prototype)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="261.880273" y="441.316719" transform="rotate(-0 261.880273 441.316719)">road = 1 cell (grid spacing 1.02 m; 9.1 m in the prototype)</text>
     </g>
    </g>
   </g>

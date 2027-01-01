@@ -143,7 +143,7 @@ so $`h + h_g`$ is constant in each cell, and at 60 s $`h + h_g`$ exceeds that of
 **Rules of the variable lists.** The 12 base outputs (h, z, pre, e, vv, qq, ux, uy, hmax, vvmax, qqmax, rn) and 4 base inputs
 (h, z, pre, rn) exist in every case. When groundwater is enabled, the groundwater storage $`h_g`$ (`soil_water__leq-depth`), and
 when snow is enabled, the snow water equivalent swe (`snowpack__liquid-equivalent_depth`) are added to both the outputs and the
-inputs; when a feature uses the soil thickness (here Green-Ampt), the soil thickness sd (`soil__thickness`) is added to the
+inputs; when a feature uses the soil depth (here Green-Ampt), the soil depth sd (`soil__thickness`) is added to the
 outputs only. Variables of disabled features are absent, and get and set fail as for an unknown name (no zero field is
 returned). Being in the input list (existence) and having set accepted (acceptance) are separate, but a set of $`h_g`$ is
 accepted with any vertical model when groundwater is enabled (the bucket, Green-Ampt and no vertical model keep no groundwater
@@ -160,7 +160,7 @@ the next step ([When external inputs take effect](../../../bmi/README.en.md#when
 | $`\psi_f`$ | Capillary pressure head at the wetting front gw_psif (default 0; 1e-4 m in ga) | m |
 | $`\Delta\theta`$ | Moisture deficit (= specific yield sy0 = 0.2) | — |
 | $`F`$, $`F_{\mathrm{eff}}`$ | Cumulative infiltration (= $`h_g`$) and its regularized value | m |
-| $`s_d`$ | Soil thickness sd0 = 1 m | m |
+| $`s_d`$ | Soil depth sd0 = 1 m | m |
 | $`c`$ | Bucket capacity gw_capacity = 0.2 m | m |
 | $`P`$ | Precipitation intensity 36 mm/h | m/s |
 | $`D`$ | Degree-day factor snow_ddf (default 4 mm/°C/day) | mm/°C/day |
@@ -370,7 +370,7 @@ without set (Log_ga_noset.txt).
 | `Log_ga_noset.txt` | Log.txt of the first run of F (ga without a set); compared with the Log.txt of the third run of F |
 | `result_none/` | Results of none. Log.txt, the output at t = 0 and the summary files (9998, 9999) are overwritten by the last run of D (closed without stepping) |
 | `result_full/` | Results of the static-driver run (they overwrite the results of the Python runs) |
-| `result_ga/` | Results of the third run of F (same-value set; its Log.txt equals that of the run without a set; the soil thickness Sd is also written) |
+| `result_ga/` | Results of the third run of F (same-value set; its Log.txt equals that of the run without a set; the soil depth Sd is also written) |
 | `Screen_driver.log` | Screen output of the static driver (variable lists, grid information, checks) |
 | `../../bmi/python/test_vars.py` | The body of the checks (A–F) |
 | `../../bmi/test_bmi.f90` | Static driver `test_encflow_bmi` |

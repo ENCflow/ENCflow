@@ -57,7 +57,7 @@ def data(name):
 
 
 def grid(path):
-    """param の格子: 列数・行数・セル幅。"""
+    """param の格子: 列数・行数・格子幅。"""
     nx, ny = int(num('nx', path)), int(num('ny', path))
     return nx, ny, num('lx', path) / nx
 

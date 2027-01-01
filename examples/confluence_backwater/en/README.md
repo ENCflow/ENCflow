@@ -341,7 +341,7 @@ The main-river stage at the confluence is that on the north bank (P1). Brackets:
 - The channel mask and the channel width are made by the user in preprocessing. ENCflow only reads them and contains no
   tool to make them. The three methods of this example are a few dozen lines in `main_widths()` of make_coarse.py.
 - **Start from the covered fraction**: make every cell covered 5 % or more a channel cell and give it the width
-  fraction × cell size; oblique reaches and bends then fit without hand correction.
+  fraction × grid spacing; oblique reaches and bends then fit without hand correction.
 - **Check the reaches along a grid axis whose banks lie inside cells**: there, partial cells side by side convey more.
   If a reach that controls the stage, such as a narrows, a bridge or a weir, lies there, the stage upstream changes a
   lot, as in this example. Add up the covered fraction column by column and pack it, from the cell nearest the

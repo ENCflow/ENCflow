@@ -162,14 +162,14 @@ Q_{peak} = i\,(2 B L + W L) = 4.86\ \mathrm{m^3/s}
 **立ち上がり。** 出口の流量が理論から最も離れるのは立ち上がりで、0° は 47 分に 0.41 m³/s(理論のピークの 8.5 %)少なく、
 45° は 41 分に 0.37 m³/s(7.6 %)多く出ます。向きで遅れと進みが逆になり、$`t_{50}`$ の差(+1 分・−2 分)も同じ向きです。
 斜面の脚では、理論が平衡に達する角($`t_e`$ = 29.4 分)が丸くなり、29 分の差は 0.17・0.19 m³/s(平衡の 7〜8 %)です。
-降り始めの約 6 分は、斜面の水深が限界水深の 1 mm に達するまで流れません(理論では 1 分から流れる)。
+降り始めの約 6 分は、斜面の水深が移動限界水深の 1 mm に達するまで流れません(理論では 1 分から流れる)。
 
 **平衡。** 出口の流量は、雨の止む 90 分までに、格子上の流域の面積で決まる平衡(0° で 4.860、45° で 4.898 m³/s)に
 達します。45° のピークが理論の 4.86 m³/s より大きいのは、流域のセルが 0.8 % 多いためです。斜面の脚の平衡は
 2.386(0°)・2.358 m³/s(45°)で、理論の 2.40 m³/s より 0.6・1.7 % 小さく出ます(計測線の下流端のセルから下流の区間へ
 向かう斜めのエッジが、線の範囲の外になるぶん。examples/benchmark/v-shaped)。
 
-**逓減の末期。** 斜面の脚の水深が限界水深の 1 mm に近づく 135 分ごろから、斜面の流れは理論より早く止まります。150 分の
+**逓減の末期。** 斜面の脚の水深が移動限界水深の 1 mm に近づく 135 分ごろから、斜面の流れは理論より早く止まります。150 分の
 斜面の脚の流量は、理論の 0.101 m³/s に対して 0.008(0°)・0.016 m³/s(45°)、180 分の出口の流量は、理論の 0.299 m³/s に
 対して 0.233・0.203 m³/s(22・32 % 小さい)です。
 
@@ -184,7 +184,7 @@ Q_{peak} = i\,(2 B L + W L) = 4.86\ \mathrm{m^3/s}
 - 水深は判定に含めません。斜めの 1 列のセルで表した水路の水深は理論の 1.25 倍(結果の節)、水路に接する斜面の
   1 列目のセルの水深は等流の値からずれます(examples/benchmark/v-shaped)。水深を読むときは、水路を横断方向に 3 セル以上で
   解像してください。
-- 限界水深(`dd` の既定 1 mm)未満の薄い水は流れないので、斜面は降り始めの約 6 分は流れ出さず、逓減の末期は
+- 移動限界水深(`dd` の既定 1 mm)未満の薄い水は流れないので、斜面は降り始めの約 6 分は流れ出さず、逓減の末期は
   理論より早く 0 になります(結果の節)。
 - 格子は 20 m だけです。格子収束(10・5 m)、4 近傍(`p_diagratio = 0`。45° で水路の隣どうしが角でしか接しない
   ので流出が 0 になる)、基礎式の比較、サブグリッド河道幅は examples/benchmark/v-shaped で見ます。
@@ -220,6 +220,6 @@ MPI(np = 2)で回します。
 
 ## 参考文献
 
-[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052.(ENC 格子の原論文。この問題で格子の向きと格子間隔への依存をスタガード格子と比べる)
+[^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052.(ENC 格子の原論文。この問題で格子の向きと格子幅への依存をスタガード格子と比べる)
 [^ob73]: Overton, D. E. and Brakensiek, D. L. (1973): A kinematic model of surface runoff response. *Proc. Symp. on the Results of Research on Representative and Experimental Basins*, IAHS Publ. 96.(斜面の運動学的波の閉じた式)
 [^dg96]: Di Giammarco, P., Todini, E. and Lamberti, P. (1996): A conservative finite elements approach to overland flow: the control volume finite element formulation. *Journal of Hydrology*, 175, 267–291. doi:10.1016/S0022-1694(96)80014-X.(この V 字流域の問題と運動学的波の解)

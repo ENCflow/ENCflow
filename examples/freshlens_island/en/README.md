@@ -149,7 +149,7 @@ at the response to a sea level raised at once, not to a sea level rising over ti
 
 | File | Contents |
 |---|---|
-| `gen_case.py` | Writes the topography, soil thickness, sea mask and initial salt water to `data/` (called by make) |
+| `gen_case.py` | Writes the topography, soil depth, sea mask and initial salt water to `data/` (called by make) |
 | `param_tarama.txt` | The island modelled on Tarama Island (base). Saves the final state |
 | `param_tarama_thick.txt`, `param_tarama_thin.txt` | The pairs within the literature ranges that make the lens thicker or thinner (K = 1×10⁻² with 820 mm/year, 3×10⁻² with 400 mm/year) |
 | `param_cliff_050.txt`, `param_cliff_100.txt` | Cliff-coast island with sea level +0.5 and +1.0 m (from the saved state of param_tarama) |

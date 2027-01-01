@@ -76,7 +76,7 @@ def field(res, name, n, nx, ny):
 
 
 def grid(name):
-    """格子の大きさと、川の横断面ごとのセルの並び [(河口からの距離 m, [(j, i)…])…](河口から上流へ)、川のセル、海のセル"""
+    """格子の大きさと、川の横断面ごとのセルの並び [(河口からの距離 m, [(j, i)…])…](河口から上流へ)、河道セル、海のセル"""
     kind, dx, length = M.GRIDS[name]
     rd = lambda v: [[int(c) for c in r.split()] for r in open(os.path.join(M.OUT, '%s_%s.txt' % (v, name)))]   # noqa: E731
     x, sw = rd('x'), rd('sw')

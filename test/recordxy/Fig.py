@@ -28,7 +28,7 @@ RUNS = (('local', 'cell'), ('local', 'xy'), ('geo', 'cell'), ('geo', 'xy'), ('ll
 GRID = {'local': T('ローカル座標', 'local coordinates'), 'geo': T('地理参照(bil + hdr)', 'georeferenced (bil + hdr)'),
         'll': T('経緯度(bil + hdr)', 'lat-lon (bil + hdr)')}
 SPEC = {'cell': T('セル番号指定', 'cell indices'), 'xy': T('実座標指定', 'real coordinates')}
-# 結果図の平面の座標: 見出しの座標から引く値、図の上の格子の南西端、セルの大きさ
+# 結果図の平面の座標: 見出しの座標から引く値、図の上の格子の南西端、格子幅
 FRAME = {'local': ((0.0, 0.0), (0.0, 0.0), (DX, DY)),
          'geo': ((XUL, YUL - LY), (0.0, 0.0), (DX, DY)),
          'll': ((0.0, 0.0), (LON0, LATS), (DLON, DLAT))}
@@ -39,7 +39,7 @@ def run_label(mode, spec):
 
 
 def plan(ax, cmap_alpha=1.0, numbers=True, sw=(0.0, 0.0), cell=(DX, DY)):
-    """格子を初期水深で塗る。sw は図の上の南西端、cell はセルの大きさ(既定はローカル座標の m)。"""
+    """格子を初期水深で塗る。sw は図の上の南西端、cell は格子幅(既定はローカル座標の m)。"""
     (x0, y0), (cx, cy) = sw, cell
     x1, y1 = x0 + NX * cx, y0 + NY * cy
     hh = np.array([[h0(i, j) for i in range(1, NX + 1)] for j in range(1, NY + 1)])
@@ -127,14 +127,14 @@ def setup():
              '地理参照  x = xul + (i − 0.5) Δx\n'
              '              y = yul − (j − 0.5) Δy\n'
              '(xul, yul) は北西隅の外縁。経緯度の格子は\n'
-             'Δx・Δy がセルの大きさの度(0.00125°・0.00045°)',
+             'Δx・Δy が格子幅の度(0.00125°・0.00045°)',
              'cell-centre coordinates in the header\n'
              'local      x = (i − 0.5) Δx\n'
              '              y = (ny − j + 0.5) Δy\n'
              'georef.   x = xul + (i − 0.5) Δx\n'
              '              y = yul − (j − 0.5) Δy\n'
              '(xul, yul): outer NW corner. On the lat-lon grid,\n'
-             'Δx, Δy are the cell size in degrees (0.00125°, 0.00045°)'),
+             'Δx, Δy are the grid spacing in degrees (0.00125°, 0.00045°)'),
            ha='left', va='top', color=F.TEXT, fontsize=8)
     b.set_title(T('(b) 行番号 j と、セル中心の y(m。経緯度は度)', '(b) Row j and the y of the cell centre (m; lat-lon in degrees)'))
     F.save(fig, 'setup.webp')

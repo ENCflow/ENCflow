@@ -277,7 +277,7 @@ def check_stream():
 
 # ---------------------------------------------------------------- 入れ子の格子
 def check_nest():
-    print("== nested grid of the same cell size")
+    print("== nested grid of the same grid spacing")
     pick = lambda a: [r[M.NI - 1:M.NI - 1 + M.NNX] for r in a[M.NJ - 1:M.NJ - 1 + M.NNY]]      # noqa: E731
     worst, wet = [], 0
     for fname in ("state.dat", "wq.dat"):

@@ -20,7 +20,8 @@ chapter](geomorph.md#debris-flow--landslide-f_debris--fn_dbinit--f_slide), and t
 defaults in the [explanation](massflow.md).
 
 If you are in a hurry, [the figure of section 1](#forms), the section of the stage you are interested in
-([failing](#fail), [flowing](#flow), [stopping](#stop)) and [section 9](#encflow) are enough.
+([failing](#fail), [flowing](#flow), [stopping](#stop)) and [section 9](#encflow) are enough. Words you do not
+know can be looked up in the [glossary](../glossary.md).
 
 > **Not for decisions on evacuation.** The computations on this page are for studying the mechanisms and for comparing
 > the effects of different conditions. To find out about the dangers around you, use the maps of sediment disaster
@@ -72,7 +73,7 @@ from stage to stage.
 
 | Stage | Question | Quantities that matter | Guide value of the slope of the valley floor[^nilim904] |
 |---|---|---|---|
-| Fails ([section 2](#fail), [section 3](#mobilise)) | when, where and how deep the slope fails | angle of the slope, thickness and strength of the soil, water in the soil | 15° or more |
+| Fails ([section 2](#fail), [section 3](#mobilise)) | when, where and how deep the slope fails | angle of the slope, thickness (**soil depth**) and strength of the soil, water in the soil | 15° or more |
 | Flows ([section 4](#flow)) | how concentrated and how fast it is, and how much it grows on the way | slope of the valley, depth, amount of sediment on the valley floor, amount of water | 10–20° |
 | Stops ([section 5](#stop)) | how far it comes and how thick the deposit is | easing of the slope, opening of the valley, volume, grain size | 2–15° |
 
@@ -83,7 +84,8 @@ This page uses the following slope and valley as its example. The values are for
 place.
 
 > **The example slope and valley**: on a slope inclined at 35°, a layer of soil 1 m thick lies on rock. The soil
-> weighs 18 kN per m³ (when it holds water), its friction angle is 35° and its cohesion is 3 kPa. At the foot of the
+> weighs 18 kN per m³ (when it holds water). The angle that expresses the friction between its grains (the **friction
+> angle**) is 35°, and the strength with which its grains stick together (the **cohesion**) is 3 kPa. At the foot of the
 > slope runs a valley with a slope of 15°, and beyond the valley mouth spreads a fan with a slope of 5°.
 
 <a id="fail"></a>
@@ -93,9 +95,10 @@ place.
 ### The driving force and the resisting force
 
 Two forces act on the soil of a slope. The **driving force** is the part of the weight of the soil that pulls it down
-along the slope. The **resisting force** is the friction on the surface of the rock and the cohesion of the soil. The
-friction is proportional to the force with which the soil presses on the slope. The cohesion is the force that makes
-the grains stick together; the hold of tree roots on the soil is counted here as well.
+along the slope. The **resisting force** is the friction on the surface of the rock under the soil (the
+**bedrock surface**) and the cohesion of the soil. The friction is proportional to the force with which the soil
+presses on the slope. The cohesion is the force that makes the grains stick together; the hold of tree roots on the
+soil is counted here as well.
 
 ![Forces on the soil of a slope, water in the soil and the factor of safety, and water gathering in hollows](../../figs/debrisflow_slope_en.svg)
 
@@ -106,7 +109,7 @@ rest; below 1 the slope fails.
 F_s = \frac{c + (\gamma D - \gamma_w h_w)\cos^2\theta\,\tan\phi}{\gamma D\,\sin\theta\,\cos\theta}
 ```
 
-$`D`$ is the thickness of the soil, $`\theta`$ the angle of the slope, $`\gamma`$ the unit weight of the soil (when it
+$`D`$ is the soil depth, $`\theta`$ the angle of the slope, $`\gamma`$ the unit weight of the soil (when it
 holds water), $`\gamma_w`$ the unit weight of water (9.8 kN/m³), $`\phi`$ the friction angle, $`c`$ the cohesion and
 $`h_w`$ the depth of the water measured from the base of the soil. The formula assumes a wide slope with the same
 angle and the same thickness everywhere.[^montgomery94]
@@ -114,7 +117,7 @@ angle and the same thickness everywhere.[^montgomery94]
 ### Water lifts the grains
 
 Rain soaks into the soil and builds up on the rock, which hardly lets water through. Grains under water become lighter
-by their buoyancy, and the force that presses on the surface of the rock decreases. The pressure of the water that
+by their buoyancy, and the force that presses on the bedrock surface decreases. The pressure of the water that
 fills the spaces between the grains is called the **pore water pressure**; one can also say that the friction
 decreases as this pressure rises. The driving force does not decrease, so the factor of safety falls.
 
@@ -161,10 +164,10 @@ factor of safety falls below 1 (trial calculation with the settings of [section 
 | 3 × 10⁻⁴ m/s | 3.9 hours | 4.4 hours |
 | 10⁻³ m/s (easily) | 3.3 hours | 4.8 hours |
 
-In soil that hardly lets water through, there is no difference, because the water hardly moves sideways during the
-rain. In soil that lets it through easily, the hollow fails an hour and a half earlier. On a real slope the thickness
-and the strength of the soil also vary from place to place, so the place of the failure cannot be narrowed down to a
-single point.
+In soil that hardly lets water through, there is no difference, because the water hardly moves sideways during the rain.
+In soil that lets it through easily, the hollow fails an hour and a half earlier. On a real slope the soil depth and the
+strength of the soil also vary from place to place, so the place of the failure cannot be narrowed down to a single
+point.
 
 Besides rain, the shaking of an earthquake can also make a slope fail, and so can a river or construction work that
 cuts away its foot. This page deals only with shallow failures caused by rain.
@@ -173,8 +176,9 @@ cuts away its foot. This page deals only with shallow failures caused by rain.
 
 ## 3. When does failed soil turn into a flow?
 
-Some failed soil stops at the foot of the slope, and some turns into a debris flow and runs down the valley. What
-makes the difference is **water**.
+Some failed soil stops at the foot of the slope, and some turns into a debris flow and runs down the valley. The
+change of failed soil into a flow is called **fluidisation** (also mobilization). What makes the difference is
+**water**.
 
 ![Three ways in which a debris flow starts, and the water that soil grains need to become a flow](../../figs/debrisflow_start_en.svg)
 
@@ -192,8 +196,9 @@ The ways in which debris flows start are divided into three.[^zencho06]
 
 ### How much water does it take?
 
-Of the volume of deposited soil, about 60 % is grains and 40 % pores. Let us express the **concentration** of a flow
-as the share of the total volume that the soil grains take up. Then soil whose pores are filled with water has a
+Of the volume of deposited soil, about 60 % is grains and 40 % pores. We express how
+much sediment a flow holds by the share of the total volume that the soil grains take up (the **volume
+concentration**; on this page simply the **concentration**). Soil whose pores are filled with water has a
 concentration of 0.6. At this concentration the grains are packed together. On a steep slope the water in the pores
 supports them and the soil starts to move, but to keep flowing down to the gentler part of a valley the mixture has to
 become thinner.
@@ -405,9 +410,9 @@ grains, it is the ordinary [shallow water flow](shallow_water.md).
 
 | Step | Feature | Idea |
 |---|---|---|
-| 1–2 rain soaks in and builds up in the soil | [rain](forcing.md) `fn_precip`, [groundwater](gwflow.md) `fn_gwflow` | rain enters the soil up to the rate at which it can soak in, and the water that builds up on the rock flows to lower places |
+| 1–2 rain soaks in and builds up in the soil | [rain](forcing.md) `fn_precip`, [groundwater](gwflow.md) `fn_gwflow` | rain enters the soil up to the rate at which it can soak in, and the water that builds up on the rock flows to lower places (**lateral flow**, `f_gwlateral`) |
 | 3 check for failure | [`f_slide = 2`](geomorph.md#how-to-trigger) | computes the factor of safety of every cell with the formula of section 2. The ground is not moved |
-| 4 soil turns into a flow | `f_slide = 1`, or `fn_dbinit`, which gives the place and the depth of the failure | the soil of the cells whose factor of safety has fallen below 1 is added to the flow together with the water in its pores |
+| 4 soil turns into a flow (fluidisation) | `f_slide = 1`, or `fn_dbinit`, which gives the place and the depth of the failure | the soil of the cells whose factor of safety has fallen below 1 is added to the flow together with the water in its pores |
 | 5 moves as one | [resistance laws](massflow.md#2-resistance-laws-f_dbres) `f_dbres` | choose from five formulas for debris flows |
 | 6 scours and settles | [erosion and deposition laws](massflow.md#3-erosion-and-deposition-laws-f_dbed) `f_dbed` | the exchange with the valley floor follows from the difference between the concentration of the flow and the equilibrium concentration |
 | 7 stops | [`f_dbstop = 1`](massflow.md#stopping-f_dbstop-and-pore-water-f_dbwet) | sediment that has become slow, and more concentrated than the flow can carry, goes back to the ground |
@@ -419,7 +424,7 @@ goes, use 4 to 7.
 
 | Symbol on this page | Setting or output of ENCflow | Note |
 |---|---|---|
-| Thickness of the soil $`D`$ | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | the upper limit both of the depth of the failure and of the depth that can be eroded from the valley floor |
+| Soil depth $`D`$ | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | the upper limit both of the depth of the failure and of the depth that can be eroded from the valley floor |
 | Cohesion $`c`$ | `slide_c` (Pa) | default 0. For 3 kPa write 3000 |
 | Friction angle $`\phi`$ | `slide_phi` for the check of the slope, `db_phi` for the flow (degrees) | defaults 30 and 35. The two are given separately |
 | Unit weight of the soil $`\gamma`$ | `slide_gamma` (N/m³) | default 18000 |
@@ -478,7 +483,7 @@ settings and with `gw_ksh_mmh` set to 100, 1000 and 3600.
   …
 /
 &list_geoinfo
-  sd0 = 1.0               ! thickness of the soil (m)
+  sd0 = 1.0               ! soil depth (m)
   sy0 = 0.2               ! share of pores that water can enter and leave
   …
 /
@@ -504,19 +509,19 @@ settings and with `gw_ksh_mmh` set to 100, 1000 and 3600.
 ```
 
 To **see where failed soil goes**, prepare the distribution of the failure depth `dbinit.txt` and start from the
-following settings. They are for a debris flow rich in stones. The thickness of the soil must be at least as large as
-the depth of the failure. If the valley floor is given a thickness, it can be eroded too.
+following settings. They are for a debris flow rich in stones. The soil depth must be at least as large as the
+depth of the failure. If the valley floor is given a soil depth, it can be eroded too.
 
 ```
 &list_sysparam
   fn_geomorph = '-'         ! reads &list_geomorph below
   fn_initial  = '-'         ! reads &list_initial below
-  f_out_z     = 1           ! writes the height of the ground
+  f_out_z     = 1           ! writes the ground elevation
   …
 /
 &list_geoinfo
   f_sdtype = 1
-  fn_sd    = 'sd.txt'       ! distribution of the soil thickness (m); where it is 0 there is rock and nothing is eroded
+  fn_sd    = 'sd.txt'       ! distribution of the soil depth (m); where it is 0 there is rock and nothing is eroded
   …
 /
 &list_initial
@@ -586,7 +591,7 @@ ponds upstream (100 to 200 minutes). The terrain is schematic; the example does 
   flows. In its place, resistance formulas that depend on the concentration are used.
 - **The slope is judged one cell at a time.** Small failures that are held by the soil around them, and failures that
   slide deep down along a curved surface, are not handled. The shaking of earthquakes is not included either.
-- **The depth of the failure is the whole thickness of the soil or the upper limit `slide_dmax`.** The computation
+- **The depth of the failure is the whole soil depth or the upper limit `slide_dmax`.** The computation
   does not search for the depth of the slip surface.
 - **The reach is decided by the laws and the coefficients.** As the trial calculation above shows, it changes
   several-fold for the same soil.
@@ -678,13 +683,9 @@ report, check which of the two it is.
 
 | Name on this page | ENCflow documents and settings |
 |---|---|
-| valley floor, ground | bed, ground elevation `z` |
-| thickness of the soil | soil thickness (soil depth) `sd` |
+| valley floor | bed |
 | cohesion, friction angle | effective cohesion, shear resistance angle (internal friction angle) |
-| concentration | volumetric concentration $`C`$ |
 | concentration of deposited soil, 0.6 | $`C_* = 1 - \lambda`$ ($`\lambda`$ is the porosity `fluv_porosity`, default 0.4) |
-| turning failed soil into a flow | mobilization (fluidisation) |
-| computation that gathers the water in the soil | lateral flow `f_gwlateral` |
 
 ## References
 

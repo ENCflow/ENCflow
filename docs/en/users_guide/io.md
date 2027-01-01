@@ -489,7 +489,7 @@ on the in-cell channel length L_ch on diagonal and end cells;
 | water volume of the cell | H × A0000 × A (on σ-section cells the rectangular-equivalent depth vh × gv × f_w × A, as in the S column of the log) |
 | wet area / inundated area | Σ A0000 × A over the cells with H > threshold |
 | eroded / deposited bed volume | (Z − Z0000) × f_w × A (bed changes by bedload and suspended sediment are concentrated on the channel bed f_w × A) |
-| Z and Sd on channel cells | elevation and soil thickness of the channel bed (not cell averages) |
+| Z and Sd on channel cells | elevation and soil depth of the channel bed (not cell averages) |
 
 The run statistics (H9999, D9999, F9999) are likewise in-channel /
 outside-building values painted over the whole cell. To exclude channel
@@ -549,8 +549,8 @@ come from `FILENUMBER.csv`.
 | Froude / Courant number | flag | Fr (f_out_fr), Cn (f_out_cn) | sub/supercritical regime, time-step check |
 | Rainfall intensity | flag | Pr (f_out_pre) | intensity of the liquid precipitation reaching the ground (mm/h): the given precipitation × runoff_rate after the elevation correction, interception and the rain/snow split (the same quantity as the precipitation entering the water budget; [Rainfall and meteorology](forcing.md#output-and-monitoring)) |
 | Ground elevation / morphological change | flag (Z0000 always) | Z (f_out_z) | erosion/deposition thickness = Z(time) − Z0000 (negative = erosion); volume = × f_w × A (on channel-width cells the change of the channel bed), with [Sediment and Morphodynamics](geomorph.md) enabled |
-| Subsurface storage / water table | flag | Hg (f_out_hg; also Hg2 / Hgc / Hgs / Cg) | Hg is a column-equivalent depth (m). Saturated thickness = Hg / sy0; water table ≈ ground − soil thickness + Hg / sy0 (lateral / Green-Ampt configurations; see the figure in [Groundwater](gwflow.md)) |
-| Soil thickness | automatic | Sd | only when a model that uses sd is enabled |
+| Subsurface storage / water table | flag | Hg (f_out_hg; also Hg2 / Hgc / Hgs / Cg) | Hg is a column-equivalent depth (m). Saturated thickness = Hg / sy0; water table ≈ ground − soil depth + Hg / sy0 (lateral / Green-Ampt configurations; see the figure in [Groundwater](gwflow.md)) |
+| Soil depth | automatic | Sd | only when a model that uses sd is enabled |
 | Fixation degree | automatic | Fx | 0 to 1; only with f_fixation ([Sediment and landform change](geomorph.md)) |
 | Bed composition | automatic (Fa by flag) | Dm, Fa1_... (f_out_bmix) | mean grain size of the exchange layer (m) and the fraction of each size class; only with f_bedmix ([Sediment and landform change](geomorph.md)) |
 | Cumulative bedrock incision | automatic | Ri | total plucked and abraded thickness by flowing water (m); only with f_rockinc. The bedrock surface is Z − Sd ([Sediment and landform change](geomorph.md)) |

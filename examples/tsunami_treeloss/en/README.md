@@ -25,7 +25,7 @@ The values are chosen to make the process visible; they do not reproduce a parti
    discharge behind it by 30 %, but the measure of the fluid force U²h is 41–65 m³/s², more than the 36 m³/s² of the place where
    one third of the houses were washed away in 2011.
 5. **Which trees remain, and how many, cannot be predicted.** When the wave is close to the limit, the positions of the
-   remaining trees change with the small undulation of the floor, and their share with the grid size (26–56 %). The time when
+   remaining trees change with the small undulation of the floor, and their share with the grid spacing (26–56 %). The time when
    half of the trees are lost also ranges from 3 to 17 minutes, depending on the root depth and on the coefficient of the
    stem-wake turbulence.
 

@@ -237,9 +237,9 @@ def fig_result():
     cb.set_label(T('水深 (m)', 'depth (m)'))
     cb.outline.set_visible(False)
     ax[0, 1].legend(handles=[Line2D([], [], ls='none', marker='s', ms=4, color=F.SERIES[1],
-                                    label=T('濡れた後、限界水深 1 mm 未満に乾いたセル', 'cells wetted, then dried below the 1 mm threshold'))],
+                                    label=T('濡れた後、移動限界水深 1 mm 未満に乾いたセル', 'cells wetted, then dried below the 1 mm threshold'))],
                     loc='upper left', bbox_to_anchor=(-0.02, -0.17), fontsize=7.5)
-    F.note(ax[0, 0], 0.0, -0.2, T('地盤の色の所は水深が限界水深 1 mm 未満。等高線は地盤高(1 m ごと)',
+    F.note(ax[0, 0], 0.0, -0.2, T('地盤の色の所は水深が移動限界水深 1 mm 未満。等高線は地盤高(1 m ごと)',
                                     'Ground colour: depth below the 1 mm threshold; contours: bed (every 1 m)'),
            va='top', fontsize=7.5, transform=ax[0, 0].transAxes)
     wave_profiles(ax[1, 0])

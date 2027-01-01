@@ -41,7 +41,7 @@ TESTS = {"8E": (1, 0.225, 2.27, "8E"),       # 不規則波。Hm0 0.225 m、ピ�
          "6J": (2, 0.182, 2.5, "6J"),        # 規則波。ポンプの流量が 47 % 多い
          "2": (2, 0.182, 2.5, None)}         # 規則波。ポンプなし
 
-# ケース: (試験, 形 beach = 帯・basin = 水槽全体, param.txt から差し替える行, 格子間隔 (m))。8E は param.txt そのもの
+# ケース: (試験, 形 beach = 帯・basin = 水槽全体, param.txt から差し替える行, 格子幅 (m))。8E は param.txt そのもの
 CASES = {"8E": ("8E", "beach", {}, DX), "6N": ("6N", "beach", {}, DX)}
 for _t in ("8E", "6N", "2", "6D", "6J"):
     CASES[_t + "_basin"] = (_t, "basin", {}, DX)

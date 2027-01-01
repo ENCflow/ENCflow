@@ -439,7 +439,7 @@ moving average; the RMSE is over 25 to 100 s, except the last column over 90 to 
   the centre of the eddy, drops from 4.8 cm to 3.8 cm (measured 4.8 cm). The maximum level as the mean of the 9 points is
   7.5 cm (7.9 cm on the 10 cm grid) and the RMSE of the water level 1.13 cm (1.04 cm); the arrival of the bore hardly
   changes (within 0.2 s). The differences of the water levels and the flow in the harbor from the measurement are not
-  explained by the grid size.
+  explained by the grid spacing.
 - **Corner rule for walls** (fix_corner): it moves the computation away from the measurement. Less water rounds the
   corners of the two breakwater tips at the mouth into the harbor, and the maximum level drops by 0.3 to 0.8 cm at all 9
   points (mean 7.3 cm; measured 9.0 cm). The peaks of the strong flows hardly change (u at D04 from 0.64 to 0.63 m/s, v

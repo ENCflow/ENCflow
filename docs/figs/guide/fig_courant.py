@@ -12,8 +12,8 @@ from _terms import canvas, export, text, line, arrow, INK, MUTED, RULE, BLUE, OR
 PALE, GRID, WHITE = '#edf4fc', '#c7d0d7', '#ffffff'
 T = {
     'ja': {
-        'd_title': 'クーラン数 = 1 回の計算で進む距離 ÷ セル幅',
-        'd_sub': '波の速さ a = 5 m/s、セル幅 Δx = 10 m',
+        'd_title': 'クーラン数 = 1 回の計算で進む距離 ÷ 格子幅',
+        'd_sub': '波の速さ a = 5 m/s、格子幅 Δx = 10 m',
         'd_cells': '{c:g} セル分',
         'd_foot': '○: 初めの位置　●: 1 回進めた後の位置。位置は距離に比例して描いています。',
         'w_title': '流れに乗って、波の情報も伝わる',
@@ -33,7 +33,7 @@ T = {
         'x_note': '平均値が小さくても、このセルには\n小さい刻みが必要かもしれません。',
         'x_foot': '値は説明用に設定したものです。実際のログでは、さらに表示区間内の最大を取ります。',
         's_title': '時間刻みは「見積もる → 試す → 確かめる」',
-        's_steps': [('格子幅を確認', '短い方の格子間隔を m で確認する'),
+        's_steps': [('格子幅を確認', '短い方の格子幅を m で確認する'),
                     ('大きな速さを見積もる', '流速 + √(重力加速度 × 水深)'),
                     ('刻みを計算する', '目標クーラン数 × 格子幅 ÷ 速さ'),
                     ('小さめに丸めて試す', '出水ピークなど、厳しい時期まで確認する'),
@@ -46,8 +46,8 @@ T = {
         'c_foot': '全体を 0.2 秒にするのではなく、必要な処理だけを 5 回進めます。\n内部計算を細かくしても、プロセス間の情報交換の誤差は別に確認します。',
     },
     'en': {
-        'd_title': 'Courant number = distance travelled in one step ÷ cell width',
-        'd_sub': 'wave speed a = 5 m/s, cell width Δx = 10 m',
+        'd_title': 'Courant number = distance travelled in one step ÷ grid spacing',
+        'd_sub': 'wave speed a = 5 m/s, grid spacing Δx = 10 m',
         'd_cells': '{c:g} cells',
         'd_foot': '○: initial position　●: position after one step. Positions are drawn to scale.',
         'w_title': 'Wave information is carried by the current too',
@@ -67,9 +67,9 @@ T = {
         'x_note': 'Even if the mean is small, this cell\nmay need a smaller time step.',
         'x_foot': 'Illustrative values. The log additionally takes the maximum over the display interval.',
         's_title': 'Time step: estimate → try → check',
-        's_steps': [('check the cell width', 'the shorter grid spacing, in m'),
+        's_steps': [('check the grid spacing', 'take the shorter one, in m'),
                     ('estimate a large speed', 'velocity + √(gravity × depth)'),
-                    ('compute the step', 'target Courant number × cell width ÷ speed'),
+                    ('compute the step', 'target Courant number × grid spacing ÷ speed'),
                     ('round down and try', 'check through the demanding period, e.g. the flood peak'),
                     ('compare the results', 'Cn_max, water balance, waveforms, and a run with half the dt')],
         's_loop': 'too large?\nshrink dt and retry',

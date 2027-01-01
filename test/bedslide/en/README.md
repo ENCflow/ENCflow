@@ -131,7 +131,7 @@ the control.
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`z,\ z_0`$ | Ground elevation (including the moving layer), its initial value | m |
-| $`s_d,\ s_{d0}`$ | Soil-layer thickness (including the layer), its initial value | m |
+| $`s_d,\ s_{d0}`$ | Soil depth (including the layer), its initial value | m |
 | $`h_b`$ | Thickness of the moving bed layer (bulk, including pores; output Hb) | m |
 | $`h,\ h_0`$ | Water depth, its initial value | m |
 | $`\rho_w,\ \rho_s`$ | Water density 1000, bulk density of the slide mass (`bs_rho`) | kg/m³ |

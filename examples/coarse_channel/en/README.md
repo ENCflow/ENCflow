@@ -247,8 +247,8 @@ Bands assembled from the centreline separate the relation between width, directi
 - **The shortfall is the width lost at the staircase banks**: the width of the represented area minus the conveyance
   width is 0.14–0.40 cell at 11.3–33.7° (panel (c); almost independent of the width, and larger the closer the direction
   is to a grid axis), and 0.04–0.15 cell at 45°.
-- The fine grid (Δx = 20 m) loses 0.22–0.72 cell for rivers with the same number of cells (the ratio of depth to cell
-  size differs, 0.035 and 0.175, so the lost width is not proportional to the cell size).
+- The fine grid (Δx = 20 m) loses 0.22–0.72 cell for rivers with the same number of cells (the ratio of depth to grid
+  spacing differs, 0.035 and 0.175, so the lost width is not proportional to the grid spacing).
 - **With the covered fraction, the partial cells at the banks fill the staircase**, so oblique rivers 6 and 10 cells wide
   give 0.98–1.00 times.
 
@@ -546,7 +546,7 @@ fine-grid cases (Δx = 20 m; 30 s to 2 min each with 4 threads) one at a time. C
 - **Flooding of the floodplain**: the floodplain area of section 7 is counted from the geometry of the band; how water
   leaving the channel spreads and how deep it gets have not been computed (a case with flooding computed is supplement 1
   of [confluence_backwater](../../confluence_backwater/en/README.md)).
-- **A single flow strength**: one condition with a depth of 3.50 m and a depth ÷ cell size of 0.035.
+- **A single flow strength**: one condition with a depth of 3.50 m and a depth ÷ grid spacing of 0.035.
 - **Only the default configuration of the advection term and the reassignment of openings**: the conveyance of the same
   band changes by a few per cent with the advection configuration (developer record §134.10). With the dynamic
   reassignment of openings switched off, the covered-fraction rules drop to 0.65–0.87 times (developer record §135.6).

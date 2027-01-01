@@ -270,7 +270,7 @@ by the solution.
   There is no coupling with the snowpack computation (SWE); converting SWE to sd is preprocessing.
 - Runs 2–5 are only a uniform slope with no change along the flow, and do not check how thin flow at the margins takes
   up snow and spreads sideways ([mixture flows](../../../docs/en/users_guide/massflow.md) §3). The amount of snow along
-  the path, the limiting depth and the grid dependence of an avalanche running down a gully are in
+  the path, the threshold depth and the grid dependence of an avalanche running down a gully are in
   [examples/snow_avalanche](../../../examples/snow_avalanche/en/README.md).
 - The analytical solution of the steady uniform Voellmy flow is checked by run 1 of
   [test/volcano](../../volcano/en/README.md), and the uniform flow with the resistance evaluated along the slope by

@@ -7,9 +7,9 @@
 This test covers the two triggering mechanisms of landslide-type mass flows: instantaneous fluidisation with a given
 failure depth (`fn_dbinit`) and the slope-stability test with the infinite-slope safety factor (`f_slide`).
 Configurations 1–4 include run-out and deposition and have no analytical solution, so they check the solid and water
-ledgers (conservation), the co-moving update of elevation and soil thickness, and that failure and deposition happen
+ledgers (conservation), the co-moving update of elevation and soil depth, and that failure and deposition happen
 (activity). Configurations 5–8 use a plane of uniform gradient: they compare the output safety factor with the formula
-and compare the soil thickness left by the options of the test with exact values and ranges. The formulas are in
+and compare the soil depth left by the options of the test with exact values and ranges. The formulas are in
 §4 of [Mass flows](../../../docs/en/users_guide/massflow.md).
 
 The solid ledger closes within 1.3e-12 m³ and the water ledger within 5.5e-12 m³, and the output safety factor agrees
@@ -141,7 +141,7 @@ H = (z - s_d) + h_w + \kappa\,(h + h_s)
 
 $`J`$ is the steepest descent of the total head $`H`$ (the same operation as for the terrain), and $`\kappa`$ is the
 connection between the surface water and the saturated zone, ramped from 0 to 1 while the subsurface storage goes from
-99.9 % to 100 % of its capacity (our own regularisation). With planar terrain, soil thickness and saturated thickness,
+99.9 % to 100 % of its capacity (our own regularisation). With planar terrain, soil depth and saturated thickness,
 $`H`$ is also planar and $`J`$ follows analytically. On land without surface water $`H = z - (1 - r_{g0}) s_d`$, so a
 uniform layer has $`J = \tan\theta`$ (the same value as the classical formula) and the layer of `g` has
 $`J = \sqrt{0.34^2 + 0.28^2} = 0.4405`$. Under still water $`J = (1 - \kappa)\tan\theta`$; when saturated $`J = 0`$ and
@@ -156,7 +156,7 @@ $`d`$ (the ratio 0.5 is our own constant).
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`h`$, $`h_s`$, $`h_g`$ | water depth, sediment of the mixture as thickness, subsurface storage | m |
-| $`z`$, $`s_d`$ (subscript 0) | bed elevation, soil thickness (their initial values) | m |
+| $`z`$, $`s_d`$ (subscript 0) | bed elevation, soil depth (their initial values) | m |
 | $`D`$, $`d`$, $`h_w`$ | failure depth, judged thickness of the layer, saturated thickness | m |
 | $`\lambda`$, $`C_*`$ | porosity (0.4), packing concentration $`1 - \lambda`$ | — |
 | $`r_{sat}`$, $`r_{g0}`$ | saturation of the released pore water (`db_relsat`), initial saturation of layer 1 (`gw_sat0`) | — |
@@ -237,7 +237,7 @@ cells in or next to the fluidised cells). `ledger` (`gdyn`) checks the solid and
 and `dmax1` (`d1`) checks that the interior lowering of the bed, $`s_d`$, $`h_s`$, $`h_g`$ and $`h`$ are within $`10^{-12}`$ m of
 the exact values 0.5, 1.5, 0.3, 0.45 and 0.09 m, with the ledgers below $`10^{-9}`$.
 
-**Configurations 7 and 8 (`wet`, `noflow`, `film`).** These check the soil thickness of interior cells. `w1` requires
+**Configurations 7 and 8 (`wet`, `noflow`, `film`).** These check the soil depth of interior cells. `w1` requires
 $`\max\lvert z - z_0\rvert \le 10^{-12}`$ with $`s_d`$ still 1 m, and `w0` and `w2` require $`\max s_d = 0`$. Configuration 8
 excludes two rows of edge cells: `n1` requires $`\min s_d > 1.4`$ and `n0` $`\max s_d < 1.2`$, and the film cases check the
 number of fluidisations $`n`$ = 1 (`f1`), 2 (`f0`), 0 (`k1`), 2 (`k0`) through the range below
@@ -275,13 +275,13 @@ depth $`h + h_s`$ of configuration 1 at 10 s. (c) Terrain change averaged over t
   less (0.763 m on average), does not reach the slope break within 10 s, and deposits just below the failure area at
   x = 15.5 m.
 
-![Results: safety factor and soil thickness of configurations 2 and 3](figs/fslide.webp)
+![Results: safety factor and soil depth of configurations 2 and 3](figs/fslide.webp)
 
 **Figure 3** Configurations 2 and 3. (a) Minimum safety factor over the run, Fs9999, of configuration 2 (grey: flat
 cells never evaluated). The red columns at x = 1.5–24.5 m (mostly 0.46–0.47) and x = 25.5 m (0.85–1.00) failed in the
 retrogressive failure described below; the yellow columns at x = 0.5 m and 26.5–28.5 m (0.9999) did not fail after
 the simultaneous failure at 298 s; the blue cells below the slope break were evaluated once deposition gave them a
-gradient. (b) Soil thickness at 400 s (dark grey: sd = 0). (c) Soil thickness and maximum flow depth D9999 averaged over
+gradient. (b) Soil depth at 400 s (dark grey: sd = 0). (c) Soil depth and maximum flow depth D9999 averaged over
 the 20 rows. (d) The formula for the slope's safety factor, Fs9999 of configuration 3 (median of the slope cells at
 400 s, 0.9431) and the median of the time of maximum flow depth Dt9999 of configuration 2 (299 s).
 
@@ -316,12 +316,12 @@ below are read from those frames.
   after that the thin layers returned to the bed repeatedly saturate (Fs 0.5645) and fluidise with a period of about 2 s,
   giving 25162 cell-fluidisations in total and 452 cells with sd = 0 at 400 s.
 
-![Results: safety factor and soil thickness of configurations 5–8](figs/selectors.webp)
+![Results: safety factor and soil depth of configurations 5–8](figs/selectors.webp)
 
 **Figure 4** Configurations 5–8. (a) Safety factor of the land cases of configuration 5 (row j = 15) and the formula.
 `u0` and `u1` are equal. (b) Lake cases. Under the lake, `l1` gives tanφs/tanθ = 1.1941, `l0` 0.48 times that, `lq1`
 0.9431 and `le1` 1.1928 (overlapping `l1`). The shoreline cells (band) are not compared. (c) Maximum relative difference
-between the output safety factor and the formula (bottom two: ratio of two cases). (d) Soil thickness of the interior
+between the output safety factor and the formula (bottom two: ratio of two cases). (d) Soil depth of the interior
 cells of configurations 6–8 (minimum to maximum) and the accepted ranges.
 
 | Case | Quantity | Formula, expected | Computed |

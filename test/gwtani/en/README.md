@@ -183,7 +183,7 @@ and restore, the results should be byte-identical to the straight run.
 | $`h_e`$ | interface saturated thickness | m |
 | $`H`$, $`z_b`$ | total head and bedrock elevation | m |
 | $`q`$ | groundwater discharge to the neighbouring cell | m³/s |
-| $`\Delta`$, $`\Delta t`$ | cell side (5) and time step (2) | m, s |
+| $`\Delta`$, $`\Delta t`$ | grid spacing (5) and time step (2) | m, s |
 | $`i`$ | cell number counted from the divide | — |
 | $`g`$ | slope of the steady saturated thickness | — |
 | $`c`$ | kinematic wave speed | m/s |

@@ -66,7 +66,7 @@ The numbers and words in the tables follow these rules.
 - **Names of settings**: a value written with, for example, `f_overfall = 1` was computed with that setting. The value with the default is
   given beside it.
 - **Range of agreement**: agreement can be claimed only near the conditions, grids and settings compared. Find a row close to your own
-  computation, and where the terrain, depth, velocity or cell width differs, do not assume that it agrees.
+  computation, and where the terrain, depth, velocity or grid spacing differs, do not assume that it agrees.
 
 ## Summary by field
 
@@ -109,8 +109,8 @@ real disaster is not known. For practical use, compare the results with records 
 ## 1. Shallow water, channels and inundation
 
 Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front advancing
-onto a dry bed (it lags), strong bores oblique to the grid axes (they lag with the default settings), the discharge over steps higher than a
-cell width (throttled too much with the default settings), the discharge of narrow V-shaped valleys (somewhat small), the loss at confluences
+onto a dry bed (it lags), strong bores oblique to the grid axes (they lag with the default settings), the discharge over steps higher than the
+grid spacing (throttled too much with the default settings), the discharge of narrow V-shaped valleys (somewhat small), the loss at confluences
 (too small with the default setting), the discharge through narrow openings in a wall (too large with the default setting, the more so for
 narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the benchmark of the UK Environment Agency,
 most flood levels lie within the range of the results of other models that solve the same equations.
@@ -152,7 +152,7 @@ with short periods (4 and 6 hours) that grow in shallow water and the lag of the
 | Cross-channel profile and discharge of flow down a V-shaped valley | Exact solution in which the velocity of each line of cells depends only on its flow depth | Discharge within 1 % with 4 neighbours, 0.84–0.97 times with the default 8 neighbours | [test/vchannel](../../test/vchannel/en/README.md) |
 | Thin flow on a steep slope, and onset of bed-load erosion | Analytical solutions of the along-slope and horizontally projected formulas | Depth 1.002–1.004 times. Position where erosion starts +0.5 to +5 % | [test/slopefric](../../test/slopefric/en/README.md) |
 | Long wave crossing a steep lake bed, and waves on a thin layer down a slope | Linear long-wave travel time, wave speed of the thin-layer equations | With `f_gravity_correction = 3`, travel time within 0.2–1.0 % and wave speed 1.007 times. With the default 2, travel time up to 1.10 times and wave speed +16 % | [test/steepwave](../../test/steepwave/en/README.md) |
-| Spreading of a jet by eddy viscosity, and its reflection at a wall | Analytical solution of the diffusion equation | Largest difference 0.14 % of the initial velocity (0.05 % with half the cell width), 0.43 % beside the wall | [test/diffusion](../../test/diffusion/en/README.md) |
+| Spreading of a jet by eddy viscosity, and its reflection at a wall | Analytical solution of the diffusion equation | Largest difference 0.14 % of the initial velocity (0.05 % with half the grid spacing), 0.43 % beside the wall | [test/diffusion](../../test/diffusion/en/README.md) |
 | Levels of the depression filling in the pre-processing | Independent computation (the same levels by another method) | Difference 0 | [test/filldep](../../test/filldep/en/README.md) |
 | Uniform flow with the drag of vegetation or buildings, and backwater of a forest belt | Balance of forces with the drag, 1-D gradually varied flow equation | Depth and velocity of uniform flow within 1e-4. Height of the backwater within 0.4 % | [test/vegdrag](../../test/vegdrag/en/README.md)<br>[test/bldgdrag](../../test/bldgdrag/en/README.md) |
 | Conveyance of channels made from occupancy fractions on a coarse grid | Manning's uniform flow, independent computation (fine grid) | Discharge 0.90–1.03 times for rivers oblique to the grid (1.6–3 cells wide). 0.40–1.03 times when the channel is chosen by 50 % occupancy | [coarse_channel](../../examples/coarse_channel/en/README.md) |
@@ -443,7 +443,7 @@ landforms.
 | Subject | Compared with | Agreement | Cases |
 |---|---|---|---|
 | Hillslope creep | Analytical solution of linear diffusion (Gaussian hill) | 0.02 % of the height of the hill. Differences between directions below 0.3 % | [test/creep](../../test/creep/en/README.md)<br>[test/stencil9](../../test/stencil9/en/README.md) |
-| Soil produced by weathering, and a steady hillslope | Analytical solution | Soil thickness 1.6e-15. On the steady hillslope 0.12 % for the soil thickness and 1.1 % for the curvature | [test/hillsoil](../../test/hillsoil/en/README.md) |
+| Soil produced by weathering, and a steady hillslope | Analytical solution | Soil depth 1.6e-15. On the steady hillslope 0.12 % for the soil depth and 1.1 % for the curvature | [test/hillsoil](../../test/hillsoil/en/README.md) |
 | Dissolution of limestone | Analytical values set by the amount of water | Within 5.5e-8 (1.2e-6 in the set-up whose ponded water changes) | [test/dissol](../../test/dissol/en/README.md) |
 | Bed load on a steep gravel bed (partitioning of the resistance) | Formula of Ashida and Michiue | 0.9995–1.0008 times | [test/taupart](../../test/taupart/en/README.md) |
 | Distribution of the bed load (a channel that becomes deeper, a straight channel) | Amount of deposit that follows from the uniform-flow transport rate; the cross-section keeps its shape | Deposit below the step 1.03 times. Sand moved sideways (rms): 0.6 cm when it follows the water flux, 5.0 cm with the geometric passage widths | [test/fluvroute](../../test/fluvroute/en/README.md) |
@@ -453,7 +453,7 @@ landforms.
 | Pickup formulas of sand and the vertical concentration profile (fast flows, rivers) | Equilibrium concentration formula, discretised prediction of the rate of approach to it | Equilibrium concentration within 5.1e-6, rate of approach within 3.7e-4. The formulas themselves are not compared with measurements | [test/suspbeta](../../test/suspbeta/en/README.md) |
 | Bed of a trench along the flow and mixing of suspended sediment across it (rearranged discharge) | That the trench does not change; theory of diffusion | The trench changes by at most 0.03 mm and the mixing is 0.9995 times the theory. Without the rearrangement the trench deepens by 0.08–0.12 m in 3 minutes | [test/scalarflux](../../test/scalarflux/en/README.md) |
 | Sand moved by the turbulence in the wakes of stems | Formulas of the equilibrium concentration and of bed load | Equilibrium concentration within 2.4e-7, bed change by bed load within 5.4e-7. The formula of the coefficient itself is not compared with measurements | [test/vegturb](../../test/vegturb/en/README.md) |
-| Suspended sediment carried by the secondary flow of a bend | Theoretical flux (formula applied to the computed flow) | 0.989–1.051 times; 0.993–1.039 without rearranging the carrying discharge. The larger deviations are grid errors (within 1.1 % on half the grid size). Smaller than the theory near the walls | [test/secsusp](../../test/secsusp/en/README.md) |
+| Suspended sediment carried by the secondary flow of a bend | Theoretical flux (formula applied to the computed flow) | 0.989–1.051 times; 0.993–1.039 without rearranging the carrying discharge. The larger deviations are grid errors (within 1.1 % on half the grid spacing). Smaller than the theory near the walls | [test/secsusp](../../test/secsusp/en/README.md) |
 | Incision of bedrock by flowing water | Analytical solution of the self-cover, steady long profile | Self-cover 4.1e-8. The steady slope is 0.5–2.2 % gentler. Incision rate of the example within 2.2 % | [test/rockinc](../../test/rockinc/en/README.md)<br>[bedrock_cover](../../examples/bedrock_cover/en/README.md) |
 | Erosion by rain of cliffs and slopes without surface flow (a formula of ENCflow's own) | Independent computation (1-D recomputation), analytical solution of each column | Agree to the printed digit (0.1 mm) | [test/splash](../../test/splash/en/README.md)<br>[test/splashstrata](../../test/splashstrata/en/README.md)<br>[test/splashsat](../../test/splashsat/en/README.md) |
 | Spacing of valleys cut into a cliff | Linear theory (linearisation of the erosion formula of ENCflow's own; the fastest-growing wavelength is 4.4 times the correlation length) | Undulations 4 m long shrink to 0.67 times and those 20 m long grow to 2.59 times. In the example the grown valleys are 5–6 correlation lengths apart | [test/splashlc](../../test/splashlc/en/README.md)<br>[badland](../../examples/badland/en/README.md) |

@@ -100,7 +100,7 @@ cd ~/ENCflow
   fn_boundary = '-'         ! 流域の出口
   dir_data = 'data'
   dir_result = 'result'
-  dd = 0.0001               ! 水がないとみなす深さ (m)。斜面の数 mm の流れを止めない
+  dd = 0.0001               ! 移動限界水深 (m)。斜面の数 mm の流れを止めない
   dv = 0.0001
 /
 &list_precip

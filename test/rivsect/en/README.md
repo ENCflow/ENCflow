@@ -206,9 +206,9 @@ when the flow is oblique to the grid (developer.md §221; in Japanese).
   default settings was 0.56 to 0.87 for a trapezoid and 0.56 to 0.81 for a V shape. The depth needed to carry the same discharge was 8
   to 38 % larger. With the matched edge depth the ratio is 0.77 to 0.92 for the V shape and 0.77 to 0.96 for the trapezoid, but for a
   trapezoid with shallow bank cells that runs along the grid (0°) it stays at 0.77 (developer.md §221).
-- **Halving the cell size does not reduce the error much.** With the V-shaped section on a 2.5 m grid (9.2 cells) and the default
+- **Halving the grid spacing does not reduce the error much.** With the V-shaped section on a 2.5 m grid (9.2 cells) and the default
   settings, the discharge ratio is 0.88, 0.75 and 0.80 (0°, 26.6° and 45°; 0.82, 0.67 and 0.81 on the 5 m grid; `./Run.sh fine`).
-- **In a river with a given bank crest height, leaving out the advection term of the river cells is another way.** This is
+- **In a river with a given bank crest height, leaving out the advection term of the channel cells is another way.** This is
   `f_channel_advection = 0` ([River channels](../../../docs/en/users_guide/channel.md#limits-on-coarse-grids); example
   [ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river)). It removes the part
   of cause 2. Even then, a shortfall of 9–16 % remains in the V-shaped section (the part of cause 1).

@@ -8,8 +8,8 @@
   figs/maps_40m.png    格子 40 m の 3 つの向きの堆積厚と最大流動深(左: ENC の 8 近傍、右: 4 近傍)
   figs/maps_20m.png    同じく格子 20 m
   figs/maps_5m.png     同じく格子 5 m
-  figs/overlay.png     扇状地の堆積厚 0.5 m と最大流動深 1 m の線を、向き・格子間隔ごとに重ねた図(上 8 近傍、下 4 近傍)
-  figs/dependence.png  格子間隔に対する、向きによる地図の差と主な指標(8 近傍と 4 近傍)
+  figs/overlay.png     扇状地の堆積厚 0.5 m と最大流動深 1 m の線を、向き・格子幅ごとに重ねた図(上 8 近傍、下 4 近傍)
+  figs/dependence.png  格子幅に対する、向きによる地図の差と主な指標(8 近傍と 4 近傍)
   figs/series.png      前縁の位置の時間変化、谷と扇状地の堆積の縦断分布、扇状地での堆積の広がり
 数表(標準出力): 各ケースの指標、向きの差と格子の差のまとめ、地図の差。
 ケースの座標はすべて谷沿いの座標 (s, n)(make_init.py)。体積・面積は各ケースの格子のセルで数え、
@@ -45,7 +45,7 @@ CSTAR = 1.0 - M.LAMBDA          # 堆積物の固体濃度 C*
 H_FRONT = 0.5                   # 前縁の判定の流動深 (m)
 DEP_THR = (0.1, 0.5, 1.0)       # 土砂の厚さの範囲の閾値 (m)
 F_THR = 10.0                    # 最大流体力の範囲の閾値 (m³/s²。× ρw で 10 kN/m)
-DXS = M.DXS                     # 3 つの向きで比べる格子間隔
+DXS = M.DXS                     # 3 つの向きで比べる格子幅
 DXS_ALL = M.DXS + (M.DX_REF,)   # 収束の確認の 2.5 m(0° だけ)を含む
 THETAS = M.THETAS
 REF_KEY = (M.DX_REF, 0.0, 8)    # 比の基準(最も細かい格子・0°・8 近傍)
@@ -281,7 +281,7 @@ RANGE_KEYS = [("T_fan", "sediment reaching the fan"),
 
 
 def print_ranges(mets):
-    """README 用の表(Markdown): 各格子間隔の 3 つの向きの、基準(8 近傍・2.5 m・0°)に対する比の範囲。"""
+    """README 用の表(Markdown): 各格子幅の 3 つの向きの、基準(8 近傍・2.5 m・0°)に対する比の範囲。"""
     ref = mets.get(REF_KEY)
     if ref is None:
         return
@@ -318,7 +318,7 @@ def common_grid(ds=5.0):
 
 
 def l1_orientation(cases):
-    """同じ格子間隔の 0° に対する 22.5°・45° の地図の差(堆積厚・最大流動深の L1 の相対差)。
+    """同じ格子幅の 0° に対する 22.5°・45° の地図の差(堆積厚・最大流動深の L1 の相対差)。
     谷沿いの共通の 5 m 格子へ双一次補間して、扇頂の 100 m 上流から 600 m 下流までで比べる。"""
     S, N = common_grid()
     print()
@@ -508,8 +508,8 @@ def grid_panel(ax, dx, th, box=GRID_BOX):
 def fig_grid():
     fig, axs = plt.subplots(2, 2, figsize=(13.6, 8.6))
     fig.subplots_adjust(left=0.06, right=0.98, top=0.88, bottom=0.17, wspace=0.12, hspace=0.38)
-    fig.suptitle(T("谷底と格子のセル: 谷の向きと格子の大きさで、谷底のセルのつながり方が変わる(入力から描いた図)",
-                   "Valley floor and grid cells: how the floor cells connect depends on the valley orientation and the cell size "
+    fig.suptitle(T("谷底と格子のセル: 谷の向きと格子幅で、谷底のセルのつながり方が変わる(入力から描いた図)",
+                   "Valley floor and grid cells: how the floor cells connect depends on the valley orientation and the grid spacing "
                    "(drawn from the inputs)"), fontsize=11, x=0.06, ha="left")
     notes = {
         (40.0, 0.0): T("谷底(破線の間)にセルの中心がない。谷は谷底より 3.5 m 高い 2 列(幅 80 m)で表される",
@@ -896,7 +896,7 @@ def contour_set(ax, c, color, ls_t="-", ls_d="--"):
 
 def fig_overlay(cases):
     """扇状地の堆積厚 0.5 m と最大流動深 1 m の線を重ねる。上: 8 近傍、下: 4 近傍。
-    左 3 列 = 格子 40・20・5 m の 3 つの向き、右端 = 谷の向き 0° の格子間隔。"""
+    左 3 列 = 格子 40・20・5 m の 3 つの向き、右端 = 谷の向き 0° の格子幅。"""
     cols = [(f"{dx:g} m", [(dx, th) for th in THETAS], "th") for dx in (40.0, 20.0, 5.0)]
     cols.append((T("谷の向き 0°", "valley at 0°"), [(dx, 0.0) for dx in DXS_ALL], "dx"))
     fig, axs = plt.subplots(2, 4, figsize=(19, 9.4), constrained_layout=True)
@@ -941,7 +941,7 @@ DEP_KEYS = [("T_fan", "扇状地に届いた土砂(堆積 + 流動中)(m³)", "s
 
 
 def fig_dependence(cases, mets, l1):
-    """格子間隔に対する、向きによる差と主な指標(8 近傍と 4 近傍)。2.5 m は谷の向き 0° だけ。"""
+    """格子幅に対する、向きによる差と主な指標(8 近傍と 4 近傍)。2.5 m は谷の向き 0° だけ。"""
     fig, axs = plt.subplots(2, 4, figsize=(19, 8.8), constrained_layout=True)
     axl = axs.flat
     xt = list(DXS_ALL)[::-1]
@@ -982,7 +982,7 @@ def fig_dependence(cases, mets, l1):
         ax.set_xticks(xt)
         ax.set_xticklabels([f"{x:g}" for x in xt])
         ax.minorticks_off()
-        ax.set_xlabel(T("格子間隔 Δx (m)", "grid spacing Δx (m)"))
+        ax.set_xlabel(T("格子幅 Δx (m)", "grid spacing Δx (m)"))
         ax.grid(alpha=0.3)
     handles = [Line2D([], [], color=nbcol[8], marker="o", ls="-", label=T("ENC の 8 近傍(塗り)", "ENC 8 neighbours (filled)")),
                Line2D([], [], color=nbcol[4], marker="o", mfc="none", ls="-", label=T("4 近傍(白抜き)", "4 neighbours (open)"))]
@@ -998,7 +998,7 @@ def fig_dependence(cases, mets, l1):
 
 
 def style(k):
-    """線の色(格子間隔)と線種(向き)。"""
+    """線の色(格子幅)と線種(向き)。"""
     dx, th, nb = k
     ls = {0.0: "-", 22.5: "--", 45.0: ":"}[th]
     return COL_DX[dx], ls

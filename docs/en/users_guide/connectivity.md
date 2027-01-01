@@ -13,6 +13,8 @@ This page explains what they mean. It then explains a problem that occurs in man
 come with that instead. No equations are used.
 
 If you are in a hurry, sections [1](#terms) and [4](#enc) are enough.
+Words you do not know can be looked up in the
+[glossary](../glossary.md).
 
 **Contents**
 
@@ -193,7 +195,7 @@ the valley line around H. Both make the valley pass through H, which is not on t
 The ENC grid treats each cell as an octagon with its corners cut off. The cut corners become diagonal sides,
 through which water is exchanged with the diagonal neighbours that touch at a corner. In this way **it
 exchanges water with all 8 touching neighbours** (panel (d) of the figure in section 3). Each of the 8 sides is
-given a passage width; by default, on square cells, all 8 are equal, 0.414 times the cell width (the figure
+given a passage width; by default, on square cells, all 8 are equal, 0.414 times the grid spacing (the figure
 at the top of [Choosing the diagonal share d](diagratio.md)).
 
 The computation applies the finite volume method to this virtual octagonal cell and conserves water exactly
@@ -240,7 +242,7 @@ Being connected through the 8-neighbourhood also has a flip side and limits.
 - **An oblique river whose cells touch only at corners does not separate its two banks.** Along an oblique river one
   cell wide, the land cells on either side of it touch at corners as well and are linked through the diagonal sides.
   If the river has no levees, water that has spilled onto the land can pass through these sides to the other bank
-  without entering the river. Where the inundation of the two banks is to be kept apart, arrange the river cells like
+  without entering the river. Where the inundation of the two banks is to be kept apart, arrange the channel cells like
   stairs too. If the river has virtual-wall levees (`fn_bank`, `bank0`), these sides are closed and water does not pass
   ([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) §1).
 - **A diagonal line of cells has a cap on the width it can carry.** Even a line of resolved cells carries only

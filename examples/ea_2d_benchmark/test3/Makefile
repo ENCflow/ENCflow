@@ -8,7 +8,7 @@
 #   make clean    リンクと生成物を削除する
 # 時間は、4 コアの計算機で 2 スレッドを使ったときの目安。スレッド数は OMP_NUM_THREADS で指定する
 
-# _dx<m> は格子間隔(p は小数点)、_src は運動量を持たない流入、_adv<n> は移流項の選択、_li は局所慣性方程式、
+# _dx<m> は格子幅(p は小数点)、_src は運動量を持たない流入、_adv<n> は移流項の選択、_li は局所慣性方程式、
 # _n<値> は粗度係数
 SENS	= dx2p5 dx1p25 src adv2 adv1 li n0p009 n0p011
 REFS	= result_ref/profiles.csv

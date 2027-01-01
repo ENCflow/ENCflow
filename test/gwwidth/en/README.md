@@ -160,7 +160,7 @@ pond stage used up the demand, the groundwater's part would not evaporate.
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`A`$, $`A_{\mathrm{dom}}`$ | Cell area (100 m²), total area of the valid cells (9600 m²) | m² |
-| $`W`$, $`\Delta`$ | Channel width (2 m), cell width (10 m) | m |
+| $`W`$, $`\Delta`$ | Channel width (2 m), grid spacing (10 m) | m |
 | $`L_{ch}`$, $`d_k`$ | Channel length inside the cell, distance to the neighbouring channel cell $`k`$ (Δ orthogonal, √2 Δ diagonal) | m |
 | $`w_{\mathrm{frac}}`$ | Plan-area fraction of the channel (0.2, 0.1 on the end cells; 1 without a width) | — |
 | $`g_v`$ | Building porosity (1 in this valley) | — |
@@ -204,7 +204,7 @@ with ponds against configuration 4 without them). The total of the last Log.txt 
 ```
 
 **4. Concentration = 1 mg/L** (configurations 1, 2 and 3). On every cell deeper than 1 mm (at least one) of every map
-(hourly and the last step; the map of maxima is left out). 1 mm is the default of the dry threshold `dd`; cells with a depth
+(hourly and the last step; the map of maxima is left out). 1 mm is the default of the threshold depth `dd`; cells with a depth
 of `dd` or less are not checked, because their concentration is written as 0.
 
 ```math

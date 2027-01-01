@@ -10,7 +10,7 @@
   series6b.svg    6B の水深と流速
   scale.svg       6A と 6B を、相似の時間と大きさにそろえて重ねたもの
   gate.svg        貯水池の水深の下がり方と、門の流量係数(壁の角の規則 f_opening_dynamic = 4 の結果も)
-  sens.svg        感度(格子間隔・近傍の数・移流項・支配方程式)
+  sens.svg        感度(格子幅・近傍の数・移流項・支配方程式)
 """
 import os
 import sys

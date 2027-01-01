@@ -66,7 +66,7 @@ speed (see Theory).
 | Domain | 1200 m × 180 m (60 × 9 cells, Δx = 20 m) | 2000 m × 300 m (100 × 15 cells, Δx = 20 m) | 400 m × 200 m (40 × 20 cells, Δx = 10 m) |
 | Terrain | flat floor of slope 0.01 | slope 0.01; a 7-cell floor (rows 5–11, cross slope 0.01 towards the centre) and walls rising 12 m per cell (31°) | flat (z = 10 m) |
 | Roughness | n = 0.035 | n = 0.035 | n = 0.025 |
-| Soil thickness | 2 m | floor 2 m, walls 0 | 1 m |
+| Soil depth | 2 m | floor 2 m, walls 0 | 1 m |
 | Boundaries | Q = 180 m³/s from all 9 cells of the west edge (split equally), free outflow on the east edge, lateral Neumann on the north and south edges | Q = 200 m³/s from the 7 floor cells of the west edge (by conveyance), free outflow on the east edge, walls on the north and south edges | walls on all 4 edges |
 | Initial state | depth 0.66 m | depth 0.5 m (all cells) | 2 m in the west half, 0.5 m in the east half |
 | Bed load | MPM (`f_qbform = 2`), d50 = 2 cm, τ*c = 0.047, capacity feed | as uni + bed-slope direction correction (`fluv_slope = 1`) | Ashida–Michiue (`f_qbform = 1`), d50 = 2 mm, bed-slope and secondary-flow direction corrections (`fluv_slope = 1`, `f_secflow = 1`) |
@@ -78,7 +78,7 @@ speed (see Theory).
 | Domain | 800 m × 90 m (80 × 9 cells, Δx = 10 m) | 700 m × 110 m (140 × 22 cells, Δx = 5 m; only cells within 42 m of the channel axis are computed) |
 | Terrain | flat channel of slope 0.001; from x = 400 m on, a flat bed 4 m deeper | slope 0.002, a parabolic cross-section with a half width of 30 m at the water surface and a depth of 2 m at the centre; deepened from x = 580 m on |
 | Roughness | n = 0.03 | n = 0.03 |
-| Soil thickness | 20 m | 5 m for x > 60 m |
+| Soil depth | 20 m | 5 m for x > 60 m |
 | Boundaries | Q = 225 m³/s from the west edge (2.5 m²/s, split equally), the uniform-flow level prescribed on the east edge, walls on the north and south edges | Q = 161.5 m³/s from the west edge (by conveyance), level prescribed on the east edge, cells outside the channel are not computed |
 | Initial state | uniform-flow depth (1.68 m above the step, 5.68 m below it) | uniform-flow depth |
 | Bed load | MPM, d50 = 2 mm, τ*c = 0.05, capacity feed, bed-slope direction correction (`fluv_slope = 1`) | MPM, d50 = 2 mm, τ*c = 0.05, capacity feed; no direction correction |
@@ -89,7 +89,7 @@ speed (see Theory).
 | Domain | 1000 m × 90 m (100 × 9 cells, Δx = 10 m); only the four channels in rows 2, 4, 6 and 8 are computed |
 | Terrain | channels of slope 1/50, 1/100, 1/143 and 1/100; the fourth is 4 m wide (the others 10 m) |
 | Roughness | n = 0.04 |
-| Soil thickness | 5 m |
+| Soil depth | 5 m |
 | Boundaries | Q = 1.5, 3.4, 5.1 and 1.3 m³/s from the west end of each channel, free outflow on the east edge |
 | Initial state | uniform-flow depths 0.15, 0.30, 0.43 and 0.30 m |
 | Bed load | Ashida–Michiue, τ*c = 0.05, equilibrium feed, bed-slope direction correction (`fluv_slope = 1`); grain size 10 mm in steep0 and steep1, and an equal mixture of 5 mm and 20 mm in steepm0 and steepm1 (mixed sizes, `f_bedmix = 1`) |
@@ -428,7 +428,7 @@ has no serial saves, so it looks only at the checks.
 
 | File | Contents |
 |---|---|
-| `make_init.py` | generates the terrain, soil thickness, initial depth, computed cells, inflow cells and boundary conditions; shares its constants with `Check_fluvroute.py` and `Fig.py` |
+| `make_init.py` | generates the terrain, soil depth, initial depth, computed cells, inflow cells and boundary conditions; shares its constants with `Check_fluvroute.py` and `Fig.py` |
 | `param_<configuration>.txt` | parameters of each configuration (13) |
 | `Run.sh`, `Run_MPI.sh` | input generation, the 13 runs, checks |
 | `Check_fluvroute.py` | checks 1–6 |

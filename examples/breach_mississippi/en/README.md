@@ -342,12 +342,12 @@ ground were not varied.
 | Corner rule `f_opening_dynamic = 4` (resolved levee) | surveyed scour | −1.5 % | −1.8 % to −0.9 % |
 
 - **Errors in the estimated roughness or ground level cannot explain why the discharge over ground that cannot erode is half the measured one.**
-  The base run gives 0.51 times the measured discharge, and changing the roughness, the ground level or the cell size only moves it between 0.46
+  The base run gives 0.51 times the measured discharge, and changing the roughness, the ground level or the grid spacing only moves it between 0.46
   and 0.55 times.
 - **With the surveyed scour the discharge depends on the roughness of the land.** The 1.11 times of the base run becomes 1.28 times with 0.7
   times the roughness coefficient and 0.99 times with 1.3 times. How close the run comes to the measurement therefore also depends on the
   estimated roughness.
-- **The cell size and the corner rule change the discharge by 5 % or less.** The corner rule closes the diagonal flow that cuts the corner of an
+- **The grid spacing and the corner rule change the discharge by 5 % or less.** The corner rule closes the diagonal flow that cuts the corner of an
   opening in a wall ([Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule), section 5.4).
 
 **Runs with ground moved by sediment transport** (virtual wall; volume and shape of the scour on August 11; the sand layer is 25 m thick, so

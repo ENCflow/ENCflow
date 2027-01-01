@@ -31,13 +31,13 @@ including the thin soil at the downstream end.
 
 ## Setup
 
-![Setup: plan and section of the closed box, schematic of the ledger of one cell, plan of the straight channel and the longitudinal soil thickness](figs/setup.webp)
+![Setup: plan and section of the closed box, schematic of the ledger of one cell, plan of the straight channel and the longitudinal soil depth](figs/setup.webp)
 
 **Figure 1** (a) Plan of the closed box. A circular cosine water hump sits on still water (contours: initial depth).
-(b) Section through the centre of the box. (c) Schematic of the ledger of one cell. Of the soil thickness $`s_d`$, the
+(b) Section through the centre of the box. (c) Schematic of the ledger of one cell. Of the soil depth $`s_d`$, the
 part $`s_f`$ is fines; entrainment E and settling D exchange only with $`s_f`$, and the bed load carries fines at the
 composition $`ff`$ of the supplying cell. $`s_f`$ is a split of the column thickness; there is no stratigraphy. (d) Plan
-of the straight channel and its boundaries. (e) Longitudinal profile of the soil thickness $`s_{d0}`$ and the initial
+of the straight channel and its boundaries. (e) Longitudinal profile of the soil depth $`s_{d0}`$ and the initial
 stock $`s_{f0}`$ of the channel. In bfeed, the exchange layer $`L_a`$ = 20 m is thicker than the soil in every cell, so
 the exchange layer is the whole soil.
 
@@ -68,7 +68,7 @@ the exchange layer is the whole soil.
 
 ## Theory
 
-**The ledger.** Each cell keeps, of its soil thickness $`s_d`$, the thickness of fines $`s_f`$, with
+**The ledger.** Each cell keeps, of its soil depth $`s_d`$, the thickness of fines $`s_f`$, with
 $`0 \le s_f \le s_d`$. The initial value is $`s_{f0}`$ = fines_frac0 × $`s_{d0}`$. There is no vertical stratigraphy;
 $`s_f`$ is the total of the column. The fraction available for entrainment (availability) is the fraction of fines in
 the exchange layer, the top $`L_a`$ (fines_la, a numerical mixing thickness) of the soil, with the fines counted from the
@@ -124,15 +124,15 @@ rounding.
 ```
 
 **Special cases.** For each configuration, the following properties follow from the equations.
-- all ($`s_f = s_d`$ = 10 m): $`f = 1`$ whatever the soil thickness, and the limit by the stock equals the limit by the
-  soil thickness. The computation performs the same operations as without the ledger, and the results agree byte for
+- all ($`s_f = s_d`$ = 10 m): $`f = 1`$ whatever the soil depth, and the limit by the stock equals the limit by the
+  soil depth. The computation performs the same operations as without the ledger, and the results agree byte for
   byte.
 - mix ($`s_f`$ = 5 m ≫ $`L_a`$ = 0.05 m): $`f = 1`$, so $`ff`$ of the bed load is also 1 and the bed load carries only
   fines. The coarse part $`s_d - s_f`$ = 5 m does not move, and $`\Delta s_f = \Delta z`$.
 - coarse ($`s_f = 0`$): $`f = 0`$, so there is no entrainment and $`h_s`$ stays 0; $`ff = 0`$, so $`s_f`$ also stays 0.
 - feed: only the deposited fines can be entrained from the coarse bed, so the bed does not drop below its initial level,
   and $`s_f = z - z_0`$. On the mobile columns ($`s_d \ge L_a`$), $`f = s_f/L_a < 1`$ while the stock is thinner than
-  $`L_a`$; on the columns with soil thickness 0 the deposited fines are the whole soil, so $`f = 1`$.
+  $`L_a`$; on the columns with soil depth 0 the deposited fines are the whole soil, so $`f = 1`$.
 - bfeed: there is no entrainment ($`\tau_{*c}`$ = 100), and $`L_a`$ = 20 m is thicker than the soil in every cell, so
   $`f = s_f/s_d`$ everywhere. The initial composition is 0.5, and since $`t_{out} \le s_d`$,
   $`s_f/t_{out} \ge 0.5 \ge 1 - (s_d - s_f)/t_{out}`$, so $`ff = 0.5`$ satisfies both limits. Every edge carries fines at
@@ -141,7 +141,7 @@ rounding.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $`s_d`$ | soil thickness (mobile layer; output Sd) | m |
+| $`s_d`$ | soil depth (mobile layer; output Sd) | m |
 | $`s_f`$, $`s_{f0}`$ | thickness of fines (the stock; output Sf), its initial value | m |
 | $`L_a`$ | exchange layer thickness (fines_la) | m |
 | $`f`$ | availability for entrainment | − |
@@ -212,7 +212,7 @@ $`\sum h_s`$, $`(1-\lambda)\sum(z - z_0)`$ and $`(1-\lambda)\sum(s_f - s_{f0})`$
 residuals of mix are the values of criteria (2b) and (2c). (c) The stock $`s_f`$ in feed (10, 20, 30 minutes) and
 $`z - z_0`$ at 30 minutes. Means of the 10 channel rows; the 10- and 20-minute lines include the 0.1 mm rounding of the
 output. (d) $`\Delta z`$ and $`\Delta s_f`$ in bfeed at 10 minutes (means of the 10 channel rows). The dashed line is
-$`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched columns have soil thickness 0.
+$`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched columns have soil depth 0.
 
 | Item | Configuration | Value | Threshold |
 |---|---|---|---|
@@ -228,7 +228,7 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
 | (4c) | feed | $`\max s_f`$ = 5.874e-3 m | > 1e-6 |
 | (5) | off, all | `result_off/Sf*`: 0 files, `result_all/Sf*`: 3 files | 0 files, 1 or more |
 | (6a), (6b) | bfeed | at the inlet $`\max\lvert z - z_0\rvert`$ = 0.00e+00, $`\max\lvert s_f - s_{f0}\rvert`$ = 0.00e+00 | < 1e-9 |
-| (6c) | bfeed | $`\min(s_f, s_d - s_f)`$ = 0.00e+00 (cells with soil thickness 0) | > −1e-12 |
+| (6c) | bfeed | $`\min(s_f, s_d - s_f)`$ = 0.00e+00 (cells with soil depth 0) | > −1e-12 |
 | (6d) | bfeed | $`\max\lvert z - z_0\rvert`$ = 1.840e-2 m, $`\max\lvert s_f - s_{f0}\rvert`$ = 9.200e-3 m | > 1e-6 |
 | (6e) | bfeed | $`\max\lvert s_f - 0.5\,s_d\rvert`$ = 8.88e-16 m | < 1e-12 |
 | Restart | rt1 → rt2 | state.dat and geomorph_fines.dat byte-identical to mix | byte-identical |
@@ -246,12 +246,12 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
   to 4.02 mm in column 54 (means of the 10 channel rows). The total stock is 2.205, 2.515 and 2.524 m·cell at 10, 20 and
   30 minutes (from the Sf output), growing by 0.4 % in the last 10 minutes. The stock is thinner than $`L_a`$ = 10 mm,
   and with the availability for re-entrainment $`f \le`$ 0.59, entrainment and settling are nearly in balance. This
-  $`f`$ means $`\beta C < C_{eq}`$, so on the columns with soil thickness 0 (1–5 and 55–60), where $`f = 1`$, entrainment
+  $`f`$ means $`\beta C < C_{eq}`$, so on the columns with soil depth 0 (1–5 and 55–60), where $`f = 1`$, entrainment
   exceeds settling, and the stock stays at 0.4–3.0 μm (means of the 10 channel rows).
 - **bfeed.** The inlet does not move at all, $`s_f = 0.5\,s_d`$ holds within 8.9e-16 m in every cell, and in cells with
   $`\lvert\Delta z\rvert`$ > 0.1 mm, $`\Delta s_f/\Delta z`$ is 0.500000 to six digits. The channel lowers more downstream
   (−5.9 mm in column 50, −4.9 to −18.4 mm on the downstream ramp, columns 51–54; the maxima of (6d) are ramp cells), and
-  the columns 55–60 with soil thickness 0 receive 0.022–0.023 mm of sediment with 50 % fines. The lost sediment
+  the columns 55–60 with soil depth 0 receive 0.022–0.023 mm of sediment with 50 % fines. The lost sediment
   $`(1-\lambda)\sum(z - z_0)`$ = −1.020595759 m³ agrees in all digits with the net outflow through the open boundaries in
   the log's ledger, 1.020595759 m³.
 
@@ -297,7 +297,7 @@ build with strict math flags, the saves of the 6 configurations are recorded as 
 
 | File | Contents |
 |---|---|
-| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`, `sdfeed.txt`) of the channel; shares the channel rows and the soil formulas with `Check_bedfines.py` and `Fig.py` |
+| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil depth (`sdinit.txt`, `sdfeed.txt`) of the channel; shares the channel rows and the soil formulas with `Check_bedfines.py` and `Fig.py` |
 | `param_off.txt` and 7 others | parameters of each configuration |
 | `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 8 computations, judge, `cmp` |
 | `Check_bedfines.py` | the pass criteria (1)–(6) |
@@ -312,7 +312,7 @@ build with strict math flags, the saves of the 6 configurations are recorded as 
 - [Sediment transport supplement](../../../docs/en/users_guide/sediment.md) §4 (exchange equation of suspended load),
   §8 (parameters and the basis of their defaults)
 - developer.md §84.10 (design and verification of the ledger), §84.20 (capping the exchange layer of the availability at
-  the soil thickness), §122.5 (availability of mixed sizes)
+  the soil depth), §122.5 (availability of mixed sizes)
 - docs/meander_plan.md §3.6c (study of the design of the ledger)
 - [test/suspend](../../suspend/en/README.md), [test/fluvial](../../fluvial/en/README.md),
   [test/sedfeed](../../sedfeed/en/README.md), [test/bedmix](../../bedmix/en/README.md),

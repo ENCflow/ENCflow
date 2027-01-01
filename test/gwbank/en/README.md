@@ -5,7 +5,7 @@
 [日本語](../README.md)
 
 When a flood raises the river stage, river water enters the aquifer of the banks, and it returns to the river when the
-stage falls. This temporary storage is called **bank storage**. This test raises and lowers the stage of the river cell (a
+stage falls. This temporary storage is called **bank storage**. This test raises and lowers the stage of the channel cell (a
 prescribed-stage cell) with a one-day flood wave and compares the volume of water that enters and leaves the banks, and
 the water table, with the solution of Cooper & Rorabaugh[^cooper63] without resistance of the streambed and banks and the
 solution of Hall & Moench[^hall72] for a semipervious bank. The storage differs from the solutions by 0.19 % and 0.60 % of
@@ -14,8 +14,8 @@ their maximum, and the water table by 0.0007 m and 0.0023 m. The equations of th
 parameters in the [groundwater chapter](../../../docs/en/users_guide/gwflow.md#streambed-exchange-f_gwbed1-2-list_gwflow_bed).
 
 It checks, for both the rising and the falling stage, the path by which the river stage enters the lateral groundwater
-flow (in a saturated river cell the surface water depth is part of the total head) and the path by which the water
-returning from the banks seeps out in the river cell. There is no reference; pass or fail is decided by the check
+flow (in a saturated channel cell the surface water depth is part of the total head) and the path by which the water
+returning from the banks seeps out in the channel cell. There is no reference; pass or fail is decided by the check
 `Check_gwbank.py`.
 
 **Contents**
@@ -35,32 +35,32 @@ returning from the banks seeps out in the river cell. There is no reference; pas
 **Figure 1** Set-up. (a) Plan. A strip of one column normal to the river: the northernmost cell is the river (a
 prescribed-stage cell) and the 200 cells south of it (1000 m) are the bank aquifer. Dots are the 5 points of the
 water-table check. (b) Long section. The aquifer is 40 m thick, its initial water table is at 39.0 m, the same as the
-normal stage, and the aquifer of the river cell has its base 0.5 m lower, so the river penetrates the aquifer. (c)
+normal stage, and the aquifer of the channel cell has its base 0.5 m lower, so the river penetrates the aquifer. (c)
 Close-up near the river. The two shades of blue are the normal depth and the range of the flood rise. The distance x is
-measured from the centre of the river cell (the effective bank), and the computed storage is counted in the cells outside
-the edge of the river cell. (d) The flood wave and the times of the water-table check (dotted lines).
+measured from the centre of the channel cell (the effective bank), and the computed storage is counted in the cells outside
+the edge of the channel cell. (d) The flood wave and the times of the water-table check (dotted lines).
 
 | Item | Value |
 |---|---|
 | Domain, grid | 1 column × 201 rows, Δx = Δy = 5 m. The northernmost row is the river (`rw = 1`), the 200 rows south of it the banks. Uniform along the river |
-| Topography, soil | Banks: surface 40.0 m, soil depth 40 m (base 0 m). River cell: bed 38.5 m, soil depth 39 m (base −0.5 m; saturated thickness 39 m = b) |
+| Topography, soil | Banks: surface 40.0 m, soil depth 40 m (base 0 m). Channel cell: bed 38.5 m, soil depth 39 m (base −0.5 m; saturated thickness 39 m = b) |
 | Aquifer | Hydraulic conductivity K = 1e-3 m/s (`gw_ksh_mmh = 3600`), specific yield Sy = 0.2. Initial water table 39.0 m (`gw_sat0 = 0.975`; saturated thickness b = 39 m, D = K b/Sy = 0.195 m²/s) |
-| Boundaries | The river cell is a prescribed-stage cell (`&list_bound_stage`, data_gwbank/stage.txt). The south end and the sides are no-flux |
+| Boundaries | The channel cell is a prescribed-stage cell (`&list_bound_stage`, data_gwbank/stage.txt). The south end and the sides are no-flux |
 | Flood wave | River stage 39.0 m + s(t), a cosine with rise h0 = 0.5 m and duration τ = 1 day, given as a polyline with a point every 10 minutes. The bank surface is 0.5 m above the peak stage, so the river does not spill |
-| Vertical infiltration | Green-Ampt (`gw_psif = 0`, `gw_ksv_mmh = 360000` = 0.1 m/s). Surface water exists only in the river cell |
+| Vertical infiltration | Green-Ampt (`gw_psif = 0`, `gw_ksv_mmh = 360000` = 0.1 m/s). Surface water exists only in the channel cell |
 | Time step, duration | dt = 15 s (below the lateral-flow stability limit of 18.75 s; comment in the parameter file), 5 days |
 | Output | Maps of groundwater storage Hg (bil, float32) every 30 minutes (241 maps), Log.txt |
 
 | Configuration | Parameters → results | Streambed exchange | Solution | Criteria |
 |---|---|---|---|---|
-| open | `param_open.txt` → result_open | none (`f_gwbed = 0`). The infiltration capacity of the river cell is 0.1 m/s, so what flows out laterally is refilled from the surface water at the next step | Cooper & Rorabaugh | 1, 2 |
+| open | `param_open.txt` → result_open | none (`f_gwbed = 0`). The infiltration capacity of the channel cell is 0.1 m/s, so what flows out laterally is refilled from the surface water at the next step | Cooper & Rorabaugh | 1, 2 |
 | leak | `param_leak.txt` → result_leak | leakance form (`f_gwbed = 2`). K_b = 1e-4 m/s (360 mm/h), λ = 5e-5 1/s (4.32 1/day), M = K_b/λ = 2 m, a = K/λ = 20 m | Hall & Moench (a = 20 m) | 1, 2 |
 
-The initial water table of the river cell is at 38.025 m, with the same degree of saturation as the banks, and the cell is
+The initial water table of the channel cell is at 38.025 m, with the same degree of saturation as the banks, and the cell is
 filled from the surface water at the first step (in leak the water table is 0.975 m < M below the bed, so the cell is a
 connected stream and is filled without being limited by the infiltration capacity). At this step water of the banks is
-drawn into the river cell (about 0.02 m³ per metre of river; developer.md §157.2). The river is a single cell so that no
-surface flow occurs between river cells (in a three-column strip the Courant number is 6–9 and the slightest difference
+drawn into the channel cell (about 0.02 m³ per metre of river; developer.md §157.2). The river is a single cell so that no
+surface flow occurs between channel cells (in a three-column strip the Courant number is 6–9 and the slightest difference
 diverges; developer.md §157.2).
 
 ## Theory
@@ -113,22 +113,22 @@ to a relative 1e-7, and approach the solution without resistance as $`a \to 0`$ 
 developer.md §157.2). Cooper & Rorabaugh showed that in a semi-infinite aquifer the storage declines only slowly after the
 flood has passed: 14 % of the maximum is still there at 10 times the duration of the flood, and 4 % at 100 times.
 
-**Effective bank.** Water is exchanged by the difference between the head at the centre of the prescribed-stage river cell
-and the head of the bank cell, so the effective bank is at the centre of the river cell ($`x = 0`$). The computed storage is
+**Effective bank.** Water is exchanged by the difference between the head at the centre of the prescribed-stage channel cell
+and the head of the bank cell, so the effective bank is at the centre of the channel cell ($`x = 0`$). The computed storage is
 the increase of groundwater storage in the bank cells ($`x \ge \Delta y/2`$), so the storage of the solution is likewise
-integrated outward from the edge of the river cell.
+integrated outward from the edge of the channel cell.
 
 ```math
 V^{\mathrm{an}}(t) = S_y \int_{\Delta y/2}^{\infty} h(x, t)\,dx
 ```
 
 **Discrete leakance form.** The Darcy discharge of the edge between river and bank is multiplied by the series-resistance
-factor $`\lambda d_\perp/(\lambda d_\perp + K)`$, so the conductance between the centre of the river cell and the centre of
+factor $`\lambda d_\perp/(\lambda d_\perp + K)`$, so the conductance between the centre of the channel cell and the centre of
 the first bank cell is $`K b/(\Delta y + a)`$ = $`K b`$/25 m (this allocation is specific to ENCflow; models §9).
 
 **Tolerance estimate.** The tolerances (1 % of the maximum of the solution for the storage, 1 % of $`h_0`$ = 0.005 m for the
-water table) are set from estimates of the nonlinear effect of the transmissivity, the spatial discretization (the cell
-size relative to the diffusion length $`\ell`$ of the flood wave), and the time step and stage polyline (0.1 % or less).
+water table) are set from estimates of the nonlinear effect of the transmissivity, the spatial discretization (the grid
+spacing relative to the diffusion length $`\ell`$ of the flood wave), and the time step and stage polyline (0.1 % or less).
 
 ```math
 \frac{h_0}{2b} = 0.0064,
@@ -141,7 +141,7 @@ size relative to the diffusion length $`\ell`$ of the flood wave), and the time 
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`h`$ | Rise of the water table (from the initial 39.0 m) | m |
-| $`x`$ | Distance from the centre of the river cell | m |
+| $`x`$ | Distance from the centre of the channel cell | m |
 | $`K`$, $`S_y`$, $`b`$, $`T`$ | Hydraulic conductivity (1e-3), specific yield (0.2), saturated thickness (39), transmissivity $`Kb`$ | m/s, —, m, m²/s |
 | $`D`$ | Diffusivity (0.195) | m²/s |
 | $`s`$, $`h_0`$, $`\tau`$ | Rise of the river stage, its amplitude (0.5) and duration (86400) | m, m, s |
@@ -152,7 +152,7 @@ size relative to the diffusion length $`\ell`$ of the flood wave), and the time 
 | $`V`$ | Bank storage per metre of river | m² (m³/m) |
 | $`d_\perp`$ | Grid spacing normal to the interface (5) | m |
 | $`\ell`$ | Diffusion length of the flood wave | m |
-| $`\Delta y`$ | Cell size (5) | m |
+| $`\Delta y`$ | Grid spacing (5) | m |
 
 ## Pass criteria
 
@@ -178,7 +178,7 @@ h^{\mathrm{num}}(x, t) = \frac{h_{g,j}(t) - h_{g,j}(0)}{S_y},
 \left\lvert h^{\mathrm{num}}(x, t) - h(x, t) \right\rvert \le 0.005\ \mathrm{m}
 ```
 
-For reference, the difference when the solution is integrated from the centre of the river cell, the maximum storage and
+For reference, the difference when the solution is integrated from the centre of the channel cell, the maximum storage and
 its time, and the fraction left at the end (5τ) are printed (not judged). There is no comparison with a reference
 (regression).
 
@@ -188,7 +188,7 @@ its time, and the fraction left at the end (5τ) are printed (not judged). There
 
 **Figure 2** (a) Bank storage in time (dots = computed, lines = solution). The dotted lines mark the peak stage (12 h) and
 the end of the flood (24 h). (b) Storage error of criterion 1 (solid lines) and the tolerance (grey band). The dotted
-lines are for the solution integrated from the centre of the river cell (info). (c) Water-table error of criterion 2 (the
+lines are for the solution integrated from the centre of the channel cell (info). (c) Water-table error of criterion 2 (the
 largest of the 5 points at each time) and the tolerance. (d)(e) Profiles of the water-table rise (dots = computed,
 lines = solution). Open diamonds are the rise of the river stage at $`x = 0`$; in leak the water table near the bank stays
 below the river stage.
@@ -208,24 +208,24 @@ below the river stage.
   semipervious bank the maximum storage of the solution is 15.5 % smaller, and its time is 1.5 hours later in the solution
   (1 hour in the computation). The flood stage returns within a day, but the groundwater of the banks keeps returning to
   the river for days.
-- **The effective bank is at the centre of the river cell**: when the solution is integrated from the centre of the river
+- **The effective bank is at the centre of the channel cell**: when the solution is integrated from the centre of the channel
   cell, the computed storage looks up to 2.8 % (open, 12 h) and 2.4 % (leak, 13.5 h) smaller during the rise. The difference
-  is the stage rise entering half the river cell, $`S_y s(t) \Delta y/2`$, and it disappears when the stage returns. When the
-  water table is compared with observations, measure the distance from the centre of the river cell (the same as "the
+  is the stage rise entering half the channel cell, $`S_y s(t) \Delta y/2`$, and it disappears when the stage returns. When the
+  water table is compared with observations, measure the distance from the centre of the channel cell (the same as "the
   effective coast is at the centre of the sea cell" in [test/gwtide](../../gwtide/en/README.md)).
 - **The difference of open is a nonlinear effect**: the computed storage of open stays larger than the solution throughout
   the 5 days (+0.056 % even at 120 h), and the largest difference is 0.20, 0.19 and 0.26 % for Δy = 10, 5 and 2.5 m; it does
   not decrease with a finer grid. With twice the aquifer thickness (b = 78 m) it drops to 0.07 %, so it appears to be the
   nonlinear effect of the transmissivity increasing with the rising water table (the analytical solution is linear; the
   runs with other Δy and b are trial runs not included in Run.sh, developer.md §157.2).
-- **The difference of leak is set by the grid size**: the largest difference of leak is 1.20, 0.60 and 0.36 % for Δy = 10, 5
+- **The difference of leak is set by the grid spacing**: the largest difference of leak is 1.20, 0.60 and 0.36 % for Δy = 10, 5
   and 2.5 m, decreasing roughly in proportion to Δy (also trial runs). This is the error of the discrete form that connects
-  the centre of the river cell and the centre of the first bank cell by a single conductance with the aquifer Δy and the
+  the centre of the channel cell and the centre of the first bank cell by a single conductance with the aquifer Δy and the
   bank resistance a in series; it grows as the grid becomes coarse compared with a.
 - In both configurations the water-table error is largest near the bank (x = 5 m). In leak the computation is 0.0023 m
   higher than the solution at 6 h (0.47 of the tolerance), and from 48 h on the error is 0.0001 m or less.
 - At the first output (30 minutes) the storage is smaller than the solution by 0.040 % (open) and 0.030 % (leak) of the
-  maximum, because bank water was drawn into the river cell while it was refilled at the first step (the computed storage of
+  maximum, because bank water was drawn into the channel cell while it was refilled at the first step (the computed storage of
   leak is −0.0008 m²/m).
 - Unfavourable points: the storage error of leak is 0.6 of the tolerance, a small margin, and at Δy = 10 m (half of a) it
   exceeds the 1 % tolerance. The grid must be fine enough compared with a.

@@ -67,7 +67,7 @@ developers; if you compute with the defaults, §1 and §6 are enough.
 - **Scalar transport**: with first-order upwind (`f_scalar_scheme = 1`),
   this crosswind diffusion and the longitudinal $`u\Delta(1 - Cr)/2`$ exceed
   the physical dispersion by one to two orders of magnitude and are
-  proportional to the cell size. The default **link-wise MUSCL
+  proportional to the grid spacing. The default **link-wise MUSCL
   (`f_scalar_scheme = 3`)** reconstructs diagonal links
   along the diagonal too, so the leading crosswind term vanishes; in
   [test/tracer](../../../test/tracer/en/README.md) the crosswind diffusion
@@ -170,7 +170,7 @@ $`D \approx u\Delta(1 - Cr)/2`$ ($`Cr = u\Delta t/\Delta`$), is added. The
 time step of the shallow water computation is set by the Courant condition
 of gravity waves, so the $`Cr`$ of scalars is about 0.1 to 0.2, and both the
 longitudinal and the crosswind diffusion are in practice **proportional to
-the cell size**. [test/tracer](../../../test/tracer/en/README.md) measures
+the grid spacing**. [test/tracer](../../../test/tracer/en/README.md) measures
 both in a straight channel with uniform flow and confirms that they agree with
 the theoretical values of the modified equation (4.7 m²/s longitudinal and
 2.7 m²/s crosswind at u = 1.0 m/s and Δ = 10 m, against 4.5 and 2.9; the
@@ -304,7 +304,7 @@ stream reproduces ENCflow's centre velocity within 0.1 % and $`\sigma^2`$
 within 0.3 % (a check that the explanation of which family is smoothed is
 correct). With a finer grid of Δ = 0.5 m (and half the time step), the
 diffusion coefficient becomes 0.52 times with scheme 2 and 0.51 times with
-scheme 3, that is, proportional to the cell size.
+scheme 3, that is, proportional to the grid spacing.
 
 <a id="scalar"></a>
 
@@ -345,7 +345,7 @@ stays uniform.
   upwind (switching to MUSCL changes them in the direction of higher peaks;
   developer.md §78).
 - **The answer changes with the grid.** The numerical diffusion is
-  proportional to the cell size, so changing the grid changes the result,
+  proportional to the grid spacing, so changing the grid changes the result,
   which makes it no basis for calibration. This is the main reason why the
   default was made MUSCL.
 - **Integral quantities of substances that are only carried are unaffected.**
@@ -456,12 +456,12 @@ remains.
   shows no crosswind diffusion for a flow along a grid axis and, at 45°,
   $`0.357\,u\Delta`$ as the modified equation predicts (theory
   $`0.354\,u\Delta`$). The diffusion along the flow makes the length of a flow
-  that stops as it cools, and the shape of its deposit, depend on the cell
-  size when the flow is perfectly uniform across (with first-order upwind at
+  that stops as it cools, and the shape of its deposit, depend on the grid
+  spacing when the flow is perfectly uniform across (with first-order upwind at
   Δ = 5 m the largest deposit thickness is 3–6 % thinner than on finer grids).
   However, a flow that stops as it cools and is uniform across is unstable: the
   slightest perturbation splits it into channels, and its length then hardly
-  depends on the scheme or the cell size ("Numerical diffusion of the heat
+  depends on the scheme or the grid spacing ("Numerical diffusion of the heat
   advection" in [Lava flow](lavaflow.md), the correction in developer.md §97,
   in Japanese). The default `f_lvtemp_scheme = 3` is
   the same van Leer link-wise MUSCL as the surface scalars, and the crosswind
@@ -790,11 +790,11 @@ channels), check how the result depends on the grid.
   mixing by breaking waves (`wf_break_visc`; [Coastal wave field](wavefield.md)).
   As §4.1 shows, however, a viscosity smaller than the numerical diffusion
   hardly changes the result. If you want the viscosity to decide the mixing,
-  choose a cell size at which the viscosity clearly exceeds the numerical
+  choose a grid spacing at which the viscosity clearly exceeds the numerical
   diffusion $`0.15\,|u|\Delta`$.
-- **Refining the grid**: the numerical diffusion is proportional to the cell
-  size. When you discuss, for example, the spreading of a jet, compare the
-  results on two or more cell sizes.
+- **Refining the grid**: the numerical diffusion is proportional to the grid
+  spacing. When you discuss, for example, the spreading of a jet, compare the
+  results on two or more grid spacings.
 
 <a id="sublattice"></a>
 
@@ -974,7 +974,7 @@ with a limiter.
 | Edges of trenches and channels on a bed that moves with suspended sediment | The concentration has a step across the flow, so MUSCL falls back to first order, and the mixing with the neighbouring rows keeps scouring strips one cell wide (§3.2) | Rearranging the carrying discharge (`f_scalar_flux = 1`; §3.5) | Up to $`0.096\,u\Delta`$ remains in directions between an axis and 45°. The diffusion along the flow does not decrease |
 | Reproducing existing calculations calibrated with first-order upwind | -- | The previous results with `f_scalar_scheme = 1` | Concentration-dependent processes change in the direction of lower peaks |
 | Advective transport with groundwater, $`c_g`$ | First-order upwind diffusion | Deliberately kept first order (stands in for physical dispersion; §3.4) | Explicit dispersivity and MUSCL in the same future work |
-| Lava temperature | With first-order upwind, 4-neighbour diffusion (no diffusion from diagonal edges; crosswind 0 along the axes and $`0.354\,u\Delta`$ at 45°); the length of a flow that stops as it cools and is uniform across depends on the cell size (less so with irregularities; §3.4) | Link-wise MUSCL (`f_lvtemp_scheme = 3`; crosswind 0.09 times first order at 45°, creates no new temperature extrema; §3.4) | The limiter falls back to first order near temperature extrema, so temperature structures a few cells wide are blunted. `f_lvtemp_scheme = 1` (with `lv_diagratio = 0` for the flow) gives the results of the earlier default. The flow is on 8 neighbours by default (`lv_diagratio = 1/3`; §7), with the same MUSCL on the diagonal edges |
+| Lava temperature | With first-order upwind, 4-neighbour diffusion (no diffusion from diagonal edges; crosswind 0 along the axes and $`0.354\,u\Delta`$ at 45°); the length of a flow that stops as it cools and is uniform across depends on the grid spacing (less so with irregularities; §3.4) | Link-wise MUSCL (`f_lvtemp_scheme = 3`; crosswind 0.09 times first order at 45°, creates no new temperature extrema; §3.4) | The limiter falls back to first order near temperature extrema, so temperature structures a few cells wide are blunted. `f_lvtemp_scheme = 1` (with `lv_diagratio = 0` for the flow) gives the results of the earlier default. The flow is on 8 neighbours by default (`lv_diagratio = 1/3`; §7), with the same MUSCL on the diagonal edges |
 | Cross-stream profiles of jets, shear layers and longshore currents (momentum) | The oblique family is smoothed across the stream; $`\approx 0.15\,u\Delta`$ in the cell velocity (scheme 3) | MUSCL on the flow-direction faces (scheme 3; about half of scheme 2; §4.3) | Lateral faces are first order. Physical viscosity acts only when it exceeds the numerical diffusion. Compare by refining the grid |
 | Checkerboard pattern in deep, slow stagnant zones | Circulations running oppositely on the parity sub-lattices are not damped | Build the lateral faces from opposite-parity parallel links (§4.4; always on) | -- |
 | Lateral faces at walls, pond edges, shelves and diagonally blocked openings | Fluxes that disagree with the mass create kinetic energy and blow up in finite time | Actual-flow flux (axis), opening ratio (diagonal), depth window for one-sided links (§4.5; always on) | Disagreeing signs of the flow; the lag of the bore in wall rows |
@@ -987,7 +987,7 @@ with a limiter.
   discharge as they are (all are defaults). If a computation needs the natural
   mixing of a substance across the flow, give it with the dispersion
   coefficients (§3.5). There is no setting that makes the crosswind numerical
-  diffusion of the velocity smaller than this; only the cell size acts (the 4-neighbour grid with `p_diagratio = 0`
+  diffusion of the velocity smaller than this; only the grid spacing acts (the 4-neighbour grid with `p_diagratio = 0`
   removes the diffusion along the axes, but it grows in oblique directions and
   the conveyance of oblique flows is lost; §2.3,
   [Passage-width adjustment](passage_width.md)).
@@ -995,8 +995,8 @@ with a limiter.
   totals are hardly affected by the crosswind numerical diffusion.
 - When you discuss concentration peaks, arrival times of fronts, plume widths,
   the spreading of jets or the profiles of longshore currents, check how the
-  result depends on the cell size with calculations at different cell sizes.
-  The numerical diffusion is proportional to the cell size.
+  result depends on the grid spacing with calculations at different grid spacings.
+  The numerical diffusion is proportional to the grid spacing.
 - When you add a physical eddy viscosity to the momentum, compare it with the
   numerical diffusion by the ratio of §4.1 before deciding its size. The
   zero-equation model with the default coefficient hardly changes results on
@@ -1017,7 +1017,7 @@ with a limiter.
   Laplacian of creep and of the curvature of dry hillslope erosion
   (`creep_diagratio` and `spl_diagratio` = 0, the earlier default) is biased by
   the grid direction at short wavelengths close to
-  the cell size (not numerical diffusion, but a bias in the direction of the
+  the grid spacing (not numerical diffusion, but a bias in the direction of the
   discretisation error). The default is the isotropic 9-point stencil with
   `creep_diagratio` and `spl_diagratio` = 1/3
   ([Sediment transport and hillslope processes](sediment.md) §2 and §6, developer.md §96). The flow

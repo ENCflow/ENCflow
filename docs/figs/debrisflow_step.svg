@@ -7315,7 +7315,7 @@ z
     </g>
    </g>
    <g id="text_26">
-    <!-- 濃さと勾配から、 -->
+    <!-- 濃度と勾配から、 -->
     <g style="fill: #6b6a66" transform="translate(205.44 367.267313) scale(0.092 -0.092)">
      <defs>
       <path id="NotoSansCJKjp-Regular-5fc6" d="M 2810 2093
@@ -7424,6 +7424,66 @@ L 5446 4659
 L 5446 4198
 L 4749 4198
 L 4749 4659
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-4231" d="M 2470 4141
+L 2470 3584
+L 1440 3584
+L 1440 3187
+L 2470 3187
+L 2470 2125
+L 4960 2125
+L 4960 3187
+L 5997 3187
+L 5997 3584
+L 4960 3584
+L 4960 4141
+L 4486 4141
+L 4486 3584
+L 2931 3584
+L 2931 4141
+L 2470 4141
+z
+M 4486 3187
+L 4486 2509
+L 2931 2509
+L 2931 3187
+L 4486 3187
+z
+M 4851 1318
+C 4582 986 4211 717 3770 506
+C 3334 723 2970 992 2720 1318
+L 4851 1318
+z
+M 1530 1715
+L 1530 1318
+L 2502 1318
+L 2259 1222
+C 2515 858 2861 550 3270 301
+C 2662 90 1978 -38 1280 -109
+C 1357 -211 1453 -397 1485 -512
+C 2291 -416 3072 -243 3757 45
+C 4365 -237 5088 -422 5869 -525
+C 5933 -403 6048 -211 6150 -109
+C 5466 -38 4819 96 4269 294
+C 4813 608 5261 1024 5549 1574
+L 5248 1734
+L 5165 1715
+L 1530 1715
+z
+M 774 4742
+L 774 2893
+C 774 1965 730 659 198 -256
+C 314 -307 512 -435 595 -518
+C 1152 448 1235 1901 1235 2893
+L 1235 4307
+L 6035 4307
+L 6035 4742
+L 3635 4742
+L 3635 5376
+L 3142 5376
+L 3142 4742
+L 774 4742
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Regular-2d03" d="M 3085 2253
@@ -7536,7 +7596,7 @@ z
 " transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#NotoSansCJKjp-Regular-5fc6"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5c8" transform="translate(100 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4231" transform="translate(100 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5db" transform="translate(200 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-2d03" transform="translate(300 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-9fe5" transform="translate(400 0)"/>

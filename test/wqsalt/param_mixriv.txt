@@ -34,7 +34,7 @@
 /
 
 &list_channel
-  fn_width = 'width_rivers.txt'  ! サブグリッド河道幅 2 m(セルの幅の 1/5)
+  fn_width = 'width_rivers.txt'  ! サブグリッド河道幅 2 m(格子幅の 1/5)
 /
 
 &list_initial

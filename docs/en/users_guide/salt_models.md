@@ -37,7 +37,7 @@ is in developer.md §47, §146, §149, §151, §154, §196 and §266 (in Japanes
   salt wedge in an estuary with `salt_ni` and `salt_alpha` on observations. The effective coast for the tide is the
   centre of the sea cell.
 - Limits: the interface is always sharp, and vertical flow, mixing of the layers and salinity are not represented. A
-  freshwater lens has an error of a few percent roughly proportional to the cell size, and a salt wedge comes out about
+  freshwater lens has an error of a few percent roughly proportional to the grid spacing, and a salt wedge comes out about
   1.5 cells too long. A cutoff wall is represented by a step in the base without leakage, or by the resistance of a thin wall.
 
 **Contents**
@@ -187,7 +187,7 @@ water**, and track the thickness of the salt water at the bottom as a **part** o
 | $`h_{ss}`$ | thickness of the salt layer at the bottom of the surface water ($`\le h`$) | Hss |
 | $`h_{gs}`$ | the salt zone at the bottom of the subsurface storage (column-equivalent depth; $`\le h_g`$) | Hgs |
 
-With the soil thickness $`s_d`$ and the specific yield $`s_y`$, the elevations of the subsurface interface and of the
+With the soil depth $`s_d`$ and the specific yield $`s_y`$, the elevations of the subsurface interface and of the
 water table are
 
 ```math
@@ -400,7 +400,7 @@ gradient of the discharge potential of a freshwater lens gentler (the curvature 
 
 **The same cap and passage widths as the total.** The cap of the limit form (f_gwbed = 1) of the
 [river-bed exchange capacity](gwflow.md) (f_gwbed) also applies, in the same form (capacity × passage width × passing
-salt thickness), to the flux of the salt zone at the boundary between river and non-river cells. In the leakance form
+salt thickness), to the flux of the salt zone at the boundary between river and non-channel cells. In the leakance form
 (f_gwbed = 2), the flux of the salt zone is multiplied by the same series-resistance factor λd⊥/(λd⊥ + K) as the total
 (keeping the ratio of total and salt on the same edge; [groundwater models](gwflow_models.md) §9). The reallocation of
 diagonal passage widths blocked at the edge of the domain (f_gw_opening) also uses the same table as the total.
@@ -542,7 +542,7 @@ zone and the sea boundary all use the same value.
   groundwater flow from under the river bed toward the banks.
 - It is not added to vertical infiltration. The infiltration capacity of [Green-Ampt](gwflow.md),
   $`K_{sv}(1 + \psi_f n_e / F)`$, does not contain the ponded depth itself, so there is nothing to add the weight of
-  the salt layer to. River cells under the leakance form of the river-bed exchange capacity (f_gwbed = 2) infiltrate
+  the salt layer to. Channel cells under the leakance form of the river-bed exchange capacity (f_gwbed = 2) infiltrate
   with a formula that contains the ponded depth, $`K_b + \lambda h`$, when the river and the groundwater are
   disconnected, but it is not added there either (our own simplification). The weight of a seawater salt layer is at
   most 2.5 % of the ponded depth, and it nearly cancels
@@ -603,10 +603,10 @@ appears as the volume by which the salt layer shrank. To follow the salinity and
 Rules of thumb for setting up a run, derived from §1–§10 (the numbers are those of the checks and examples, and they
 change with the target).
 
-**Grid size.** The error in the gradient of the discharge potential of a freshwater lens is roughly proportional to
-the cell size (2.75 % with the radius of a circular island resolved by 11 cells and 5.76 % with 5.5 cells;
+**Grid spacing.** The error in the gradient of the discharge potential of a freshwater lens is roughly proportional to
+the grid spacing (2.75 % with the radius of a circular island resolved by 11 cells and 5.76 % with 5.5 cells;
 [§12](#12-accuracy-and-limits)). To keep the error to a few percent, resolve the radius of the island or the lens with
-10 cells or more. The resistance to flow over the crest of a cutoff wall changes with the grid size, whether the wall is
+10 cells or more. The resistance to flow over the crest of a cutoff wall changes with the grid spacing, whether the wall is
 represented by a step in the base or by a thin wall.
 
 **Length of the spin-up.** In the land cells next to the sea, salt water comes in from the sea and goes out again even
@@ -635,7 +635,7 @@ extent of the computation and the grid.
   [test/saltwedge](../../../test/saltwedge/en/README.md)), because the thickness of the fresh water left at the mouth is
   set by the limit of the flow there. With the mask offshore, the fresh water in the cell at the mouth comes out about 6 %
   thinner.
-- **Cell size**: the tip comes out about 1.5 cells too far upstream, so to represent the length of a wedge within 10 %,
+- **Grid spacing**: the tip comes out about 1.5 cells too far upstream, so to represent the length of a wedge within 10 %,
   resolve it with 15 cells or more. One cell across the river is possible, but in a river oblique to the grid three or more
   are a good guide (passage width; §4).
 - **Calibration**: when the position of the tip has been observed, match it with `salt_ni`. Compared with 14 observations
@@ -667,9 +667,9 @@ like) or through the advection of thin water
 | no vertical flow (Dupuit approximation) | the rise of the salt-water surface under a well (upconing) appears only as a change of thickness | coarse near wells and over distances comparable to the aquifer thickness. In a thick aquifer the lag of the tide can be overestimated ([§2](#2-tidal-response-of-coastal-aquifers)) |
 | no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented. In estuaries with a strong tide (partially or well mixed), the shape of a wedge itself does not apply | match the length of the wedge by calibrating `salt_ni` and `salt_alpha` |
 | tip of a salt wedge | the thin tip spreads over the width of the cells and lies about 1.5 cells upstream of the theory. In a river at 45 degrees to the grid and 3 cells wide, a flow strong enough to push the salt water out (a depth-averaged velocity of 1.05 times $`\sqrt{g'H}`$) still leaves 0.47 m of salt water (a tenth of the depth) in the cell at the mouth (at most 0.02 m from 1.15 times on; none in a river along the grid, or at 45 degrees and one cell wide) | a wedge only a few cells long is coarse. Resolve a wedge with 15 cells or more ([§11](#11-using-encflow)) |
-| error from the grid | the gradient of the discharge potential of a freshwater lens has an error roughly proportional to the cell size. With the radius of a circular island resolved by 11 cells, the gradient is 2.75 % gentler than the exact solution (the curvature at the centre is smaller), and 5.76 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | the effective position of the staircase coastline lies slightly offshore of the nearest sea-cell centre (on the circular island, 1.023 with the radius to the centre of the outermost land cell taken as 1; the nearest sea-cell centre is at 1.004). The water table at the centre is therefore 1.1 % higher than the exact solution instead (2.6 % on the elliptical island). Allow for errors of a few percent in either direction ([test/freshlens](../../../test/freshlens/en/README.md)) |
+| error from the grid | the gradient of the discharge potential of a freshwater lens has an error roughly proportional to the grid spacing. With the radius of a circular island resolved by 11 cells, the gradient is 2.75 % gentler than the exact solution (the curvature at the centre is smaller), and 5.76 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | the effective position of the staircase coastline lies slightly offshore of the nearest sea-cell centre (on the circular island, 1.023 with the radius to the centre of the outermost land cell taken as 1; the nearest sea-cell centre is at 1.004). The water table at the centre is therefore 1.1 % higher than the exact solution instead (2.6 % on the elliptical island). Allow for errors of a few percent in either direction ([test/freshlens](../../../test/freshlens/en/README.md)) |
 | sea cells are entirely salt | no upper layer of river water spreading offshore. A bay whose sea water is diluted as a whole (brackish) is not represented | the thickness of the fresh water left at the mouth follows from the discharge, so the length of a salt wedge is hardly affected ([§4](#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)). To look at the salt offshore, include the sea outside the mouth in the computation |
-| a cutoff wall is a cell with a raised base, or a thin wall | with a raised base, the leakage of the wall cannot be given and the thickness of the wall becomes the cell width. A wall that leaks is represented with the thin cutoff wall (f_gwwall) | with both, the resistance to flow over the crest depends on the grid size ([fresh/salt two-layer model](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill), [groundwater models](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1) §10) |
+| a cutoff wall is a cell with a raised base, or a thin wall | with a raised base, the leakage of the wall cannot be given and the thickness of the wall becomes the grid spacing. A wall that leaks is represented with the thin cutoff wall (f_gwwall) | with both, the resistance to flow over the crest depends on the grid spacing ([fresh/salt two-layer model](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill), [groundwater models](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1) §10) |
 | viscosity, concentration | the viscosity of seawater (about 1.075 times that of fresh water) and the concentration of salt by evaporation are not represented | follow the concentration with [water quality](wq.md) |
 | wells take fresh water first | wells pump fresh water first and have no screen depth | the time at which salt water starts to enter the well water does not come out ([handoff 00aq](../../handoff/00aq.md)) |
 | one rule for transfer by structures | `f_salt_struct` is common to all structures, and there is no type that draws from the top first (overflow weirs, skimmers) | for runs in which the intake height differs between structures, show a range with the two ends of the rule (1 and 2) |

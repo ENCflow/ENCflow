@@ -343,7 +343,7 @@ Ht9998 × Δx².)
 - **Make the soil much thicker than the cliff**: when the soil `sd0` approaches 0, the
   groundwater capacity falls below the storage, water overflows to the surface and the
   premise of no overland flow breaks down. This is why the base level of erosion is given
-  by `spl_zbase` and not by the soil thickness.
+  by `spl_zbase` and not by the soil depth.
 - **Cap on erosion per update**: `spl_dzmax = 0.2` m is a safety valve that acts on some
   cells in the stage when the valley heads retreat fastest (6.0×10⁴ cell-updates in total).
   With 0.5 m the time series hardly changes (the valley head moves by one cell at most), but

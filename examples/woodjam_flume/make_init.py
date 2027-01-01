@@ -10,7 +10,7 @@
   cd     C_D = 1.7、φ = 0.3                                          全 548 回
   fit    C_D = 1.7、φ = 1/a                                          全 548 回
   fine   C_D = 1.7 × (1 + 35 FM)、φ = 1/a(FM = 枝葉の体積 ÷ 丸太の実材積)  枝葉入りの 214 回
-  grid   fit の係数で、格子の幅と、流木を置くセルを変える             系列 A08・A11
+  grid   fit の係数で、格子幅と、流木を置くセルを変える             系列 A08・A11
   nat    既定の係数で、流木の量だけを 1 つの広いセルに与える             流れてきて溜まった集積の 41 点(data_eth/natural.csv)
 
 計算の作り方(README の「計算の設定」)
@@ -29,7 +29,7 @@ DATA = os.path.join(HERE, "data_eth", "tests.csv")
 NATURAL = os.path.join(HERE, "data_eth", "natural.csv")
 G = 9.8                           # 計算本体と同じ重力加速度 (m/s2)
 
-# ---- 計算の設定(水路ごと)。格子の幅 (m)、集積の上流・下流の長さ (m)、箱形の集積の高さ (m)、時間刻み (s)、計算時間 (s)、出力間隔 (s)
+# ---- 計算の設定(水路ごと)。格子幅 (m)、集積の上流・下流の長さ (m)、箱形の集積の高さ (m)、時間刻み (s)、計算時間 (s)、出力間隔 (s)
 FLUME = {"small": {"dx": 0.01, "up": 0.3, "down": 0.3, "ha": 0.42, "dt": 0.002, "tt": 20.0, "dt_file": 2.0},
          "large": {"dx": 0.05, "up": 1.5, "down": 1.5, "ha": 1.10, "dt": 0.006, "tt": 36.0, "dt_file": 3.6}}
 N_BED = 0.010                     # 水路の粗度係数(仮定。勾配は、集積がないときの水深が実験の h0 になるように決める)
@@ -37,16 +37,16 @@ CD0, CD1, PHI0, K_FM = 1.0, 1.7, 0.3, 35.0
 LONGER = {"fine": 2.0}            # 計算時間の倍率。抵抗の大きい組は、集積の上流に水が溜まるのに時間がかかる
 MAXROWS = 30                      # 1 つの計算に並べる実験の数の上限(流入区間は 1 計算に 50 までの制限がある)
 SETS = {"def": "既定の係数(C_D = 1.0、φ = 0.3)", "phi": "C_D = 1.0、φ = 1/a", "cd": "C_D = 1.7、φ = 0.3",
-        "fit": "C_D = 1.7、φ = 1/a", "fine": "C_D = 1.7 (1 + 35 FM)、φ = 1/a", "grid": "格子の幅と流木を置くセルを変える",
+        "fit": "C_D = 1.7、φ = 1/a", "fine": "C_D = 1.7 (1 + 35 FM)、φ = 1/a", "grid": "格子幅と流木を置くセルを変える",
         "nat": "流れてきて溜まった集積(既定の係数)"}
-# grid の計算: 名前 → (格子の幅 (m)、流木を置くセル、与える流木)。
+# grid の計算: 名前 → (格子幅 (m)、流木を置くセル、与える流木)。
 #   セル: "inner" = 集積の範囲より 1 つ少ないセル(本番と同じ。README の「集積の置き方」)、"full" = 集積の範囲のセルの全部
 #   流木: "box" = 箱の全部、"wet" = 水面より下の分だけ(漸変流の式の水面。mean_depth)
 GRID = {"dx005": (0.005, "inner", "box"), "dx020": (0.02, "inner", "box"), "dx050": (0.05, "inner", "box"),
         "full": (0.01, "full", "box"), "dx100": (0.1, "full", "box"), "dx200": (0.2, "full", "box"),
         "dx100w": (0.1, "full", "wet"), "dx200w": (0.2, "full", "wet")}
 GRID_SERIES = ("A08", "A11")      # 詰まった集積(a = 2.50)と緩い集積(a = 4.27)
-NAT_DX = {"small": 0.25, "large": 1.25}   # nat のセルの幅 (m)。集積の長さより広く、水深いっぱいにならない(どちらも実物で 7.5 m)
+NAT_DX = {"small": 0.25, "large": 1.25}   # nat の格子幅 (m)。集積の長さより広く、水深いっぱいにならない(どちらも実物で 7.5 m)
 TEMPLATE = ("fit", "A08")         # param.txt(注釈付きの雛形)が指す計算
 
 
@@ -201,7 +201,7 @@ def write_input(ddir, run):
                 f"  dx = {dx:g}\n  dy = {dx:g}\n  f_ztype = 1\n  fn_z = 'z.txt'\n  f_masktype = 1\n  fn_mask = 'mask.txt'\n"
                 f"  f_rntype = 0\n  rn0 = {N_BED:g}\n/\n")
     with open(path("boundary.txt"), "w", encoding="utf-8") as f:
-        f.write("! make_init.py が書いた境界(実験ごとに、上流端の流量 = 単位幅流量 × 格子の幅、下流端の水位 = 底 + h0)\n&list_bound_inflow\n")
+        f.write("! make_init.py が書いた境界(実験ごとに、上流端の流量 = 単位幅流量 × 格子幅、下流端の水位 = 底 + h0)\n&list_bound_inflow\n")
         for n, r in enumerate(rows, 1):
             q = r["test"]["q"] * dx
             f.write(f"  inflow_cell(:,1,{n}) = 1, {r['j']}\n  inflow_val(:,1,{n}) = 0, {q:.8f}\n  inflow_val(:,2,{n}) = 9999, {q:.8f}\n")

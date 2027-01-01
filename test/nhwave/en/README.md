@@ -138,7 +138,7 @@ dispersion.
 | $`k`$, $`k_x`$, $`k_y`$ | wavenumber ($`k = m\pi/L`$) | 1/m |
 | $`\omega`$, $`T`$ | angular frequency and period ($`T = 2\pi/\omega`$) | 1/s, s |
 | $`g`$ | gravitational acceleration (9.8) | m/s² |
-| $`\Delta x`$, $`\Delta t`$ | cell width (1) and time step (0.02) | m, s |
+| $`\Delta x`$, $`\Delta t`$ | grid spacing (1) and time step (0.02) | m, s |
 | $`p_d`$ | share of a side given to the diagonal edges (default $`2/(2+\sqrt2)`$) | — |
 | $`\Lambda`$ | eigenvalue of the ENC discrete Laplacian (infinite grid) | 1/m² |
 | $`\Lambda_{\mathrm{wall}}`$ | Rayleigh quotient on the walled grid without reassignment | 1/m² |

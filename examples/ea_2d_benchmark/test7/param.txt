@@ -30,7 +30,7 @@
 &list_geoinfo
   nx = 268
   ny = 740
-  dx = 20                   ! 格子間隔 (m)。報告書の指定
+  dx = 20                   ! 格子幅 (m)。報告書の指定
   dy = 20
   f_ztype = 1
   fn_z = 'z.txt'            ! 地盤高 (m)
@@ -38,8 +38,8 @@
   fn_mask = 'mask.txt'      ! 計算領域(1)と領域の外(0)
   f_rntype = 1
   fn_rn = 'rn.txt'          ! 粗度係数。川 0.028、氾濫原 0.04。報告書の指定
-  fn_rw = 'rw.txt'          ! 川のセル(1)
-  depth_rw = 0.0            ! 川のセルの地盤高は、すでに川底の高さ
+  fn_rw = 'rw.txt'          ! 河道セル(1)
+  depth_rw = 0.0            ! 河道セルの地盤高は、すでに川底の高さ
   rn0_rw = 0.028
 /
 &list_initial
@@ -51,5 +51,5 @@
   fn_bank = 'crest.txt'     ! 岸の天端。公式データの岸の線の高さ
   f_bank_datum = 2          ! 天端は標高 (m) で与える
   f_bank_mode = 0           ! 天端を越える流れは堰の公式で計算する(既定)
-  f_channel_advection = 0   ! 川のセルどうしの間の移流項を落とす(既定は 1)。理由は README の「川の移流項」
+  f_channel_advection = 0   ! 河道セルどうしの間の移流項を落とす(既定は 1)。理由は README の「川の移流項」
 /

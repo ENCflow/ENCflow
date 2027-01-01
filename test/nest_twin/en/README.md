@@ -31,7 +31,7 @@ are all byte-identical.
 **Figure 1** Setup and comparison. (a) wave: a closed tank of 100 m square (walls on all four sides) with still water 1 m
 deep and a cosine-shaped mound of radius 15 m and height 1 m at the centre. (b) chichibu: a 500 m grid of the Chichibu
 basin; only the 2,870 cells inside the basin mask are computed. The surface is dry at the start and the rain is uniform
-over the basin. Blue marks the river cells (123 cells), P the probes and F the discharge lines. (c) What is run. The top
+over the basin. Blue marks the channel cells (123 cells), P the probes and F the discharge lines. (c) What is run. The top
 two bars are stand-alone runs of `encflow`; the bottom two are the two instances in one process (the driver `twin`). In one
 round `twin` does "select instance 1 → one step → select instance 2 → one step" and skips an instance that has finished
 (wave after 160 rounds). At the end the result directories of the same case are compared.
@@ -40,7 +40,7 @@ round `twin` does "select instance 1 → one step → select instance 2 → one 
 |---|---|---|
 | Origin | Same as `param.txt` of test/wave (only the output directory differs) | The 500 m setting of test/chichibu, shortened to 1 hour |
 | Domain, grid | 100 m × 100 m, 385 × 385 cells (Δx = 0.260 m) | 112 × 60 cells (Δx = 500 m); 2,870 cells in the basin |
-| Terrain, roughness | Flat (z = 0), n = 0 | Real terrain (`../chichibu/data_chichibu_500m`), n = 0.15, river cells n = 0.02 |
+| Terrain, roughness | Flat (z = 0), n = 0 | Real terrain (`../chichibu/data_chichibu_500m`), n = 0.15, channel cells n = 0.02 |
 | Boundaries | Walls on all four sides | The basin edge is a wall |
 | Initial state | Still water 1 m + mound (`f_user_routine = "wave_hump"`) | Dry surface (h = 0) |
 | Forcing | None | Uniform rain 0 → 200 → 0 mm/h (polyline at 0, 30, 60 min; 100 mm in total) |
@@ -76,7 +76,7 @@ group-B variable were missing from the frame, a step of wave would read a value 
 the results would change.
 
 **Why these two cases.** wave is wet everywhere; chichibu is a basin whose dry surface is wetted by rain. The grid sizes
-(385 × 385 and 112 × 60), the time steps (0.05 s and 12.5 s), the basin mask and river cells, and the presence of rain,
+(385 × 385 and 112 × 60), the time steps (0.05 s and 12.5 s), the basin mask and channel cells, and the presence of rain,
 probes and lines all differ, so a value leaking from one case to the other would change the results through array sizes,
 times or wet/dry states. The step counts differ too, and in the 128 rounds after wave has finished only chichibu advances.
 

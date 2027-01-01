@@ -85,7 +85,7 @@ below is optional:
   f_mask = 1               ! domain masking
   nx = 0                   ! usually detected automatically
   ny = 0
-  csx = 0.0                ! cell size (m) for non-georeferenced txt output
+  csx = 0.0                ! grid spacing (m) for non-georeferenced txt output
   csy = 0.0
 /
 ```
@@ -114,7 +114,7 @@ below is optional:
 - **Grid information**: grid dimensions and coordinates are taken from the
   Z0000 hdr or GeoTIFF. For txt, dimensions are counted from the file. Without
   georeferencing, coordinates are local metres from the southwest corner.
-  Cell size comes from the parameter file (`fn_param` or the argument) or
+  Grid spacing comes from the parameter file (`fn_param` or the argument) or
   `csx`, `csy`; it defaults to 1 m if neither is supplied, so pass the
   parameter file for txt output. Only for bil output without an hdr (a case
   without georeferencing and `f_output_mode = 2`) must `nx` and `ny` be

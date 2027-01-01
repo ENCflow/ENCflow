@@ -36,7 +36,7 @@
 | 境界 | 4 辺とも閉じた壁 |
 | 初期 | 全セルに水深 0.05 m。地下は空 |
 | 粗度 | n = 0.03 |
-| 比湧水量 | sy0 = 0.2(構成 b・c・d。両方の入力に書く) |
+| 有効間隙率 | sy0 = 0.2(構成 b・c・d。両方の入力に書く) |
 | 時間刻み | Δt = 0.2 s(地下水の各モデルも同じ刻み。管路の側方流は 1 ステップを 25 回に分ける) |
 | 計算時間 | 900 s。Log.txt は 300 s ごと、分布と save は 900 s |
 | 出力 | Log.txt(`f_disp_debug = 1` で貯留の列を全桁)、H・Hg(構成により Hg2・Ff・Hgc)、save/ |
@@ -46,7 +46,7 @@
 | 構成 | 有効にするモデル | 最小入力で省く既定値("(default)" の行) | 0 の明示 | 与件 |
 |---|---|---|---|---|
 | a | バケツ(`f_gwvertical = 1`) | gw_infil_mmh = 10 mm/h、gw_capacity = 0.2 m(2 行) | — | — |
-| b | Green-Ampt + 側方流動 + 風化基岩層(`f_gwvertical = 2`・`f_gwlateral = 1`・`f_gwlayer2 = 1`) | sd0 = 1 m、gw_ksv_mmh = 10 mm/h、gw_ksh_mmh = 360 mm/h、gw2_depth = 3 m、gw2_sy = 0.05、gw2_infil_mmh = 1 mm/h(6 行) | gw_psif、gw2_ksh_mmh、gw2_sat0 | sy0 |
+| b | Green-Ampt + 側方流 + 風化基岩層(`f_gwvertical = 2`・`f_gwlateral = 1`・`f_gwlayer2 = 1`) | sd0 = 1 m、gw_ksv_mmh = 10 mm/h、gw_ksh_mmh = 360 mm/h、gw2_depth = 3 m、gw2_sy = 0.05、gw2_infil_mmh = 1 mm/h(6 行) | gw_psif、gw2_ksh_mmh、gw2_sat0 | sy0 |
 | c | Green-Ampt + 凍土(`f_gwfrost = 1`、`fn_meteo`) | sd0、gw_ksv_mmh、fro_fifull = 20 ℃·day(3 行) | gw_psif、fro_fmin | sy0、temp0 = −8.64 ℃ |
 | d | Green-Ampt + 管路連続体層(`f_gwconduit = 1`) | sd0、gw_ksv_mmh、gwc_cap = 0.01 m、gwc_depth = 3 m、gwc_sy = 0.05、gwc_slot_sy = 0.001、gwc_leak_mmh = 10 mm/h(7 行) | gw_psif | sy0、gwc_inlet = 0.01 個/m²、gwc_cnd_m2s = 0.002 m²/s、gwc_leak_layer = 1 |
 
@@ -76,7 +76,7 @@ x & (x \ne 0:\ \text{明示。値だけを表示})
 どこかのバイトが違います。表示の行数は、既定値を採用した値の数(4 構成で 18)を確かめます。
 
 **既定値が効く式。** 各モデルの式は[地下水モデルの解説](../../docs/users_guide/gwflow_models.md) §2〜§8 にあります。
-バケツ、Green-Ampt[^green11]、層 2、側方流動[^boussinesq04]の式は次のとおりです($`\Delta\theta = s_y`$)。
+バケツ、Green-Ampt[^green11]、層 2、側方流[^boussinesq04]の式は次のとおりです($`\Delta\theta = s_y`$)。
 
 ```math
 \begin{aligned}
@@ -84,7 +84,7 @@ x & (x \ne 0:\ \text{明示。値だけを表示})
 &\text{Green-Ampt:} && \Delta h_g = \min\left(f_{ac}\,f_v\,\Delta t_s,\ h,\ s_d\,s_y - h_g\right),
 \quad f_v = K_{sv}\left(1 + \frac{\psi_f\,s_y}{F_{\mathrm{eff}}}\right)\\
 &\text{層 2:} && \Delta h_{g2} = \min\left(K_{v2}\,\Delta t_s,\ h_g,\ d_2\,s_{y2} - h_{g2}\right)\\
-&\text{側方流動:} && q_k = K_{sh}\,h_e\,\frac{H_c - H_n}{\Delta s_k}\,L_k,
+&\text{側方流:} && q_k = K_{sh}\,h_e\,\frac{H_c - H_n}{\Delta s_k}\,L_k,
 \quad H = (z - s_d) + \frac{h_g}{s_y}
 \end{aligned}
 ```
@@ -118,7 +118,7 @@ z - d_c + c_c/s_{yc} + (h_{gc} - c_c)/s_{\mathrm{slot}} & (h_{gc} > c_c)
 $`H_s = (z - s_d) + h_g/s_y`$ は土層の水頭です。
 
 **湛水し続けたセルの値。** 下流の壁際のセルは 900 s のあいだ湛水し続け、貯留は容量より十分小さいので、上の
-$`\min`$ は毎ステップ速さの項を選びます。計算時間 $`T`$ = 900 s の貯留は次の値になります(構成 b は側方流動による
+$`\min`$ は毎ステップ速さの項を選びます。計算時間 $`T`$ = 900 s の貯留は次の値になります(構成 b は側方流による
 出入りを除く)。
 
 ```math
@@ -150,8 +150,8 @@ h_g^{(d)} \le \left(K_{sv} + k_{\mathrm{leak}}\right) T = 5.0\ \mathrm{mm}
 | $`h_g`$, $`h_{g2}`$, $`h_{gc}`$ | 土層(バケツ)・層 2・管路層の貯留(柱状換算水深) | m |
 | $`K`$, $`c`$ | バケツの浸透能(gw_infil_mmh)・容量(gw_capacity) | mm/h, m |
 | $`K_{sv}`$, $`\psi_f`$, $`F_{\mathrm{eff}}`$ | 鉛直飽和透水係数(gw_ksv_mmh)・湿潤前線の毛管圧力水頭(gw_psif = 0)・正則化した累積浸透深 | mm/h, m, m |
-| $`s_d`$, $`s_y`$ | 土層厚(sd0)・比湧水量(sy0 = 0.2) | m, — |
-| $`K_{v2}`$, $`d_2`$, $`s_{y2}`$ | 層 2 の浸透能(gw2_infil_mmh)・厚さ(gw2_depth)・比湧水量(gw2_sy) | mm/h, m, — |
+| $`s_d`$, $`s_y`$ | 土層厚(sd0)・有効間隙率(sy0 = 0.2) | m, — |
+| $`K_{v2}`$, $`d_2`$, $`s_{y2}`$ | 層 2 の浸透能(gw2_infil_mmh)・厚さ(gw2_depth)・有効間隙率(gw2_sy) | mm/h, m, — |
 | $`K_{sh}`$ | 側方飽和透水係数(gw_ksh_mmh) | mm/h |
 | $`q_k`$, $`h_e`$, $`L_k`$, $`\Delta s_k`$ | エッジの流量・界面の飽和帯厚・通過幅・中心間の距離 | m³/s, m, m, m |
 | $`H`$, $`H_s`$, $`H_c`$ | 側方流の全水頭・土層の水頭・管路層の水頭 | m |
@@ -215,7 +215,7 @@ S_grnd は Log.txt の地下の貯留の領域平均で、構成 b は層 2、�
   すべて管路へ移ります(Hg = 0)。交換の向きは管路の水頭と土層の水頭 $`H_s = (z - s_d) + h_g/s_y`$ の比較で決まるので、
   この境の位置には sd0 の既定値が効きます。
 - a と b の S_grnd と地表の貯留 S_surf は 14 桁まで一致します。$`\psi_f = 0`$ の Green-Ampt はバケツと同じ一定の浸透能
-  (10 mm/h)になり、層 2 への浸透と側方流動は地下の総量を変えないためです。
+  (10 mm/h)になり、層 2 への浸透と側方流は地下の総量を変えないためです。
 - 都合の悪い点: 容量にしか使われない `gw_capacity`(a)と `gw2_depth`・`gw2_sy`(b)は、900 s の貯留(最大 2.5 mm・
   0.25 mm)が容量(0.2 m・0.15 m)に遠く届かないので、結果に効きません。この 3 つの既定値が変わっても 2 本の run は
   一致し、行数も 18 のままで、この検定は通ります。
@@ -228,11 +228,11 @@ S_grnd は Log.txt の地下の貯留の領域平均で、構成 b は層 2、�
 - 既定値の物理的な妥当性(土性・観測との比較)は、この検定の範囲の外です。根拠は
   [地下水モデルの解説](../../docs/users_guide/gwflow_models.md#11-パラメータと既定値の根拠) §11 と developer.md §64.2 にあります。
   モデルの式は [test/frost](../frost/README.md)(凍土)、[test/conduit](../conduit/README.md)(管路層)、
-  [test/gwlateral](../gwlateral/README.md)(側方流動)、[test/gwseep](../gwseep/README.md)(浸透から湧出までの台帳)などで
+  [test/gwlateral](../gwlateral/README.md)(側方流)、[test/gwseep](../gwseep/README.md)(浸透から湧出までの台帳)などで
   確かめます。
 - namelist の初期値として持つ数値設定・方式の既定(`gw_eps`・`gw_diagratio`・`f_gw_opening`・`gwc_cw`・`gwc_co`・
   `gwc_eps_h`・`gwc_nsubmax`・`fro_tf`・`fro_ct`)は、どちらの入力にも書かないので比べません。
-- 井戸揚水、層 2 の側方流動、管路層と層 2 の交換(`gwc_leak_layer = 2`)、マップでの指定(`fn_gw_ksv` など。マップを
+- 井戸揚水、層 2 の側方流、管路層と層 2 の交換(`gwc_leak_layer = 2`)、マップでの指定(`fn_gw_ksv` など。マップを
   指定したスカラーには既定を置かない)の構成は含みません。
 
 ## 実行

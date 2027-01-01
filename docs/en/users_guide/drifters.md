@@ -266,7 +266,7 @@ without drifting objects saves its state, an old `drifters.dat` in the same plac
 
 ## Reading the results
 
-- **Read the share of a zone, not the probability of one cell.** The value per cell changes with the size of the cell. With half the cell size it
+- **Read the share of a zone, not the probability of one cell.** The value per cell changes with the size of the cell. With half the grid spacing it
   becomes about 1/4. If no zone can be chosen, add up the cells from the highest probability and draw the area where the sum reaches 50 % or 90 %;
   this gives a map that does not depend on the grid.
 - **Do not read 0 as "it does not come here".** Where the computed flow is wrong, a place that many ships really reach can show 0.

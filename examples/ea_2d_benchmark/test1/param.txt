@@ -27,7 +27,7 @@
 &list_geoinfo
   nx = 71
   ny = 10
-  dx = 10                   ! 格子間隔 (m)。報告書の指定
+  dx = 10                   ! 格子幅 (m)。報告書の指定
   dy = 10
   f_ztype = 1
   fn_z = 'z.txt'            ! 地盤高 (m)

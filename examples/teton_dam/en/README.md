@@ -134,7 +134,7 @@ which 1.7 times the recorded volume leaves by 14:00.
   The two are taken as one river, and its bed is the mean of the two weighted by their areas.
 - **Width of the rivers**: taken from the water areas of the river network. A reach of 4.7 km downstream of Idaho Falls is now the lake of a dam;
   there the width of the cross-section surveyed in 1976 (150 m) is used.
-- **River cells**: one row of cells follows the centre line and is given the width of the river
+- **Channel cells**: one row of cells follows the centre line and is given the width of the river
   ([how to make them](../../../docs/en/users_guide/channel.md#making-the-channel-mask-and-width-coarse-grids)). On the 100 m grid the Snake River is
   wider than a cell in many places; there the width in each cell follows from the share of the cell covered by water.
 
@@ -365,7 +365,7 @@ Menan Buttes, downstream the reach from the county line to Shelley.
   - The arrival times down to the Menan bridge change by at most 17 minutes and the peak discharges at the six sections by at most 3.4 %. The
     maximum levels upstream are 0.1 m lower and the flooded area is 4 % smaller, both slightly closer to the records.
   - In the river below, the leading edge reaches Idaho Falls 108 minutes and Shelley 116 minutes later. This comes from the arrangement of the
-    river cells. On the 100 m grid the river is wider than a cell, and two river cells lie side by side. In ENCflow such cells count more water
+    channel cells. On the 100 m grid the river is wider than a cell, and two channel cells lie side by side. In ENCflow such cells count more water
     surface than the river has: 199 m for a river 140 m wide on average between Roberts and Shelley (138 m on the 200 m grid). A wider surface needs
     more water to rise, and the leading edge becomes slower.
   - In a trial with a straight river, too, the leading edge ran at 0.7 to 0.8 times the correct speed when the cells lay side by side ([river

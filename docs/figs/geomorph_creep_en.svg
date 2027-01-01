@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:description>Curves of the depth-dependent creep factor, soil production and steady soil depth under uplift, and the explicit stability limit of creep versus cell size. Closed forms for illustrative values.</dc:description>
+    <dc:description>Curves of the depth-dependent creep factor, soil production and steady soil depth under uplift, and the explicit stability limit of creep versus grid spacing. Closed forms for illustrative values.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -55,7 +55,7 @@ L 739.2 304.32
 " clip-path="url(#p2686adfba4)" style="fill: none; stroke: #d8d6d1; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_1">
-    <!-- Equations of hillslope creep and soil production  |  Depth dependence, steady soil thickness, explicit stability -->
+    <!-- Equations of hillslope creep and soil production  |  Depth dependence, steady soil depth, explicit stability -->
     <g style="fill: #282c30" transform="translate(16.8 22.66125) scale(0.12 -0.12)">
      <defs>
       <path id="NotoSansCJKjp-Bold-26" d="M 582 0
@@ -392,22 +392,6 @@ L 326 -1370
 C 467 -1408 608 -1434 819 -1434
 z
 " transform="scale(0.015625)"/>
-      <path id="NotoSansCJKjp-Bold-4c" d="M 506 0
-L 1434 0
-L 1434 909
-L 1933 1491
-L 2803 0
-L 3827 0
-L 2483 2106
-L 3712 3584
-L 2682 3584
-L 1459 2048
-L 1434 2048
-L 1434 5107
-L 506 5107
-L 506 0
-z
-" transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Bold-59" d="M 102 0
 L 1082 0
 L 1408 659
@@ -534,35 +518,31 @@ z
      <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(3897.546875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(3927.953125 0)"/>
      <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(3959.453125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(3982.15625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(4024.25 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4088.25 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(4118.65625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4c" transform="translate(4171.359375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4f" transform="translate(4231.765625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(4295.859375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(4353.953125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(4403.453125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-d" transform="translate(4452.953125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(4485.453125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(4508.15625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-59" transform="translate(4564.65625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-51" transform="translate(4620.859375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(4685.265625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4716.765625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(4747.171875 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4799.875 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(4830.28125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(4872.375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(4895.078125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(4942.28125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(4982.078125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-43" transform="translate(5041.171875 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(5105.578125 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(5135.984375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(5167.484375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(5197.890625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Bold-5a" transform="translate(5239.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-45" transform="translate(3982.15625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(4046.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-51" transform="translate(4104.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(4166.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-49" transform="translate(4208.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-d" transform="translate(4272.359375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(4304.859375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-46" transform="translate(4327.5625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-59" transform="translate(4384.0625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-51" transform="translate(4440.265625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(4504.671875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4536.171875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-44" transform="translate(4566.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4619.28125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(4649.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-1" transform="translate(4691.78125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-54" transform="translate(4714.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(4761.6875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-42" transform="translate(4801.484375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-43" transform="translate(4860.578125 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4924.984375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4d" transform="translate(4955.390625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-4a" transform="translate(4986.890625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-55" transform="translate(5017.296875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Bold-5a" transform="translate(5059.390625 0)"/>
     </g>
    </g>
    <g id="text_2">
@@ -4177,39 +4157,27 @@ L 0 2
      </g>
     </g>
     <g id="text_51">
-     <!-- cell size Δx (m) -->
-     <g style="fill: #282c30" transform="translate(605.051812 242.16) scale(0.084 -0.084)">
-      <defs>
-       <path id="NotoSansCJKjp-Regular-5b" d="M 224 0
-L 2854 0
-L 2854 474
-L 960 474
-L 2797 3162
-L 2797 3475
-L 422 3475
-L 422 3002
-L 2054 3002
-L 224 314
-L 224 0
-z
-" transform="scale(0.015625)"/>
-      </defs>
-      <use xlink:href="#NotoSansCJKjp-Regular-44"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(48.59375 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(104 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(132.40625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(160.8125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(183.21875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(230.015625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-5b" transform="translate(257.515625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(303.921875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(359.328125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(381.734375 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-59" transform="translate(447.328125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(497.125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-9" transform="translate(519.53125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(553.328125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-a" transform="translate(645.921875 0)"/>
+     <!-- grid spacing Δx (m) -->
+     <g style="fill: #282c30" transform="translate(596.349938 242.16) scale(0.084 -0.084)">
+      <use xlink:href="#NotoSansCJKjp-Regular-48"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(56.40625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(95.203125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(122.703125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(184.703125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(207.109375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(253.90625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(314.3125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(370.609375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(421.609375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(449.109375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(510.109375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(566.515625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(588.921875 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-59" transform="translate(654.515625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(704.3125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-9" transform="translate(726.71875 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4e" transform="translate(760.515625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-a" transform="translate(853.109375 0)"/>
      </g>
     </g>
    </g>

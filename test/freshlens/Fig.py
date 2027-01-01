@@ -475,9 +475,9 @@ def detail(R):
     g.axhline(0, color=F.THEORY, lw=1.0)
     g.set_xlim(0, 0.3)
     g.set_ylim(-10, 5)
-    g.set_xlabel(T('格子の大きさ Δx (m)', 'grid size Δx (m)'))
+    g.set_xlabel(T('格子幅 Δx (m)', 'grid spacing Δx (m)'))
     g.set_ylabel(T('傾きの誤差 c1/C − 1 (%)', 'slope error c1/C − 1 (%)'))
-    g.set_title(T('(c) 円の島の傾きの誤差と格子(判定 1・6)', '(c) Slope error of the circle and grid size (criteria 1, 6)'))
+    g.set_title(T('(c) 円の島の傾きの誤差と格子(判定 1・6)', '(c) Slope error of the circle and grid spacing (criteria 1, 6)'))
     g.legend(loc='upper right', fontsize=7.5)
     F.grid(g)
 

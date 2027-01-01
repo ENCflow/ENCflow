@@ -7077,8 +7077,8 @@ z
      </g>
     </g>
     <g id="text_75">
-     <!-- ponded depth / cell size  h / Δx -->
-     <g style="fill: #282c30" transform="translate(511.997719 618.972) scale(0.084 -0.084)">
+     <!-- ponded depth / grid spacing  h / Δx -->
+     <g style="fill: #282c30" transform="translate(503.295844 618.972) scale(0.084 -0.084)">
       <use xlink:href="#NotoSansCJKjp-Regular-51"/>
       <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(62 0)"/>
       <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(122.59375 0)"/>
@@ -7094,23 +7094,26 @@ z
       <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(661.3125 0)"/>
       <use xlink:href="#NotoSansCJKjp-Regular-10" transform="translate(683.71875 0)"/>
       <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(722.921875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(745.328125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(793.921875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(849.328125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4d" transform="translate(877.734375 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(906.140625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(928.546875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(975.34375 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-5b" transform="translate(1002.84375 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(1049.25 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1104.65625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1127.0625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1149.46875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1210.171875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-10" transform="translate(1232.578125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1271.78125 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(1294.1875 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-59" transform="translate(1359.78125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(745.328125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-53" transform="translate(801.734375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(840.53125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(868.03125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(930.03125 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(952.4375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(999.234375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(1059.640625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(1115.9375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(1166.9375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(1194.4375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(1255.4375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1311.84375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1334.25 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-49" transform="translate(1356.65625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1417.359375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-10" transform="translate(1439.765625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(1478.96875 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-104" transform="translate(1501.375 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-59" transform="translate(1566.96875 0)"/>
      </g>
     </g>
    </g>

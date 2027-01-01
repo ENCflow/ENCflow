@@ -232,7 +232,7 @@ configuration at 90 min (item 4; the colour range is the tolerance, 100 ± 1e-3 
   ponded water in the same step and the cell stays full
   ([groundwater models §4](../../../docs/en/users_guide/gwflow_models.md#4-lateral-flow-f_gwlateral--1)). This refill is
   ENCflow's own treatment and does not depend on the Green-Ampt infiltration capacity; it does not represent the rate at which
-  water enters the full soil layer under the ponded water. In the cells that are not refilled (river cells with a σ cross
+  water enters the full soil layer under the ponded water. In the cells that are not refilled (channel cells with a σ cross
   section or with river-bed conductance, cells with zero infiltration capacity, and frozen cells), a numerical oscillation in
   which full and not-full cells swap every step can remain (this configuration has no such cells; developer.md §198).
 - Only the surface concentration maps are judged (item 4; the maps are printed with 4 decimals). The concentration maps are

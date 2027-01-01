@@ -49,7 +49,7 @@
 /
 
 &list_gwflow
-  f_gwlateral = 1           ! 非線形 Boussinesq 側方流動
+  f_gwlateral = 1           ! 非線形 Boussinesq 側方流
   f_gwlayer2 = 1            ! 層2(側方流つき)
   dt_gwflow = 250           ! 地下水の時間刻み dts = 250 s(層1の勾配の上限 200 s を超える)
   gw_sat0 = 1.0             ! 土層は満杯から(hg = sy0·sd0 = 0.002 m)

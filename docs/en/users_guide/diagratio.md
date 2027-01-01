@@ -37,7 +37,7 @@ directions to correct the passage widths (for the shallow water flow,
 ## 1. Summary
 
 - $`d`$ changes only the behaviour at the scale of the grid. For wavelengths well above
-  the cell size every $`d`$ solves the same equation (the coefficient of the Laplacian
+  the grid spacing every $`d`$ solves the same equation (the coefficient of the Laplacian
   is exactly 1).
 - What changes is (1) the direction bias of the conveyance of one-cell-wide channels
   and conduits, (2) the direction bias of the discretisation error of diffusion and
@@ -62,7 +62,7 @@ directions to correct the passage widths (for the shallow water flow,
   erosion, groundwater lateral flow) 1/3 is isotropic and recommended. The conduit layer,
   whose conduits follow the raster one cell wide, uses 0.586.
 - The defaults rarely cause trouble. Change them when the direction bias of shapes close
-  to the cell size (hills of a few cells, the drawdown cone of a well) matters (§4).
+  to the grid spacing (hills of a few cells, the drawdown cone of a well) matters (§4).
 
 <a id="criteria"></a>
 
@@ -76,12 +76,12 @@ directions to correct the passage widths (for the shallow water flow,
 
 ### 2.1 Distribution of the passage widths
 
-On square cells (cell size Δ) the passage width of an axis edge is $`(1 - d)\Delta`$ and that
+On square cells (grid spacing Δ) the passage width of an axis edge is $`(1 - d)\Delta`$ and that
 of a diagonal edge is $`(d/2)\sqrt2\,\Delta`$, the side lengths of the octagon in the figure at the top
 ([ENC grid](encgrid.md) §2, [passage-width adjustment](passage_width.md) §2). The weights of a diffusive flux
 (passage width / distance between centres) are $`(1 - d)`$ on the axes and $`d/2`$ on the
 diagonals. For any $`d`$ the sum of the weights gives the coefficient 1 of the Laplacian,
-so the behaviour at wavelengths well above the cell size does not depend on $`d`$.
+so the behaviour at wavelengths well above the grid spacing does not depend on $`d`$.
 $`d = 0`$ is the four-neighbour grid (the diagonal edges are not used).
 
 <a id="conveyance"></a>

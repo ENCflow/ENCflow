@@ -311,7 +311,7 @@ comment. Three groups are used here.
   settings in a single file (in practical use, terrain data and the
   like can be split into separate files).
 - `&list_geoinfo` -- computational domain and grid. A 100 m square is
-  covered with a 350x350 grid (cell size about 29 cm).
+  covered with a 350x350 grid (grid spacing about 29 cm).
 - `&list_initial` -- initial conditions. Onto still water 1 m deep, the
   user routine `wave_hump` superimposes a circular cosine-shaped mound
   of water level.
@@ -378,7 +378,7 @@ computational cost. Let's try it in the next Step.
 > **New to the Courant number?** That it measures "how many cells per
 > step", that for a water surface the wave speed √(gh) is added to the
 > velocity, that `Cn_max` is the maximum over the display interval, and how
-> to estimate `dt` for your own case from the cell width, velocity and
+> to estimate `dt` for your own case from the grid spacing, velocity and
 > depth are all explained in
 > [Courant number and how to choose the time step](../../../docs/en/users_guide/courant.md)
 > (a primer for newcomers to the numerical computation of flow).

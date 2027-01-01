@@ -57,7 +57,7 @@ T = {
         solid_head='4  Solidify stopped cells (lv_wsol > 0)',
         solid_note='Convert cells where $\\max |u_e|$ < lv_vsol.\n$u_e$: depth-averaged edge speed. Δt: lava update interval.',
         transfer=r'$\Delta z = \min(\mathrm{hl},\; \mathrm{lv\_wsol}\,\Delta t)$'+'\n'+r'$\mathrm{hl} \leftarrow \mathrm{hl}-\Delta z \qquad z \leftarrow z+\Delta z$',
-        rock_note='Irreversible, non-erodible bedrock; soil thickness sd is not increased.',
+        rock_note='Irreversible, non-erodible bedrock; soil depth sd is not increased.',
         water_head='5  Water responds to the new terrain',
         water_note='Surface water follows the updated bed z in the same run.\nUnsolidified hl is excluded from the water bed: no heat exchange\nor direct damming by unsolidified lava.',
         model='Solidification uses a speed threshold and a rate, not cooling.\nOutputs: lava thickness Hl and bed elevation Z (f_out_z).',
@@ -195,7 +195,7 @@ def build(lang):
         draw_panel(ax, t)
     # Detail stays out of the cross-sections; each column follows its panel.
     for left, side in [(.04, 'left'), (.535, 'right')]:
-        notes = _axes(fig, [left, .037, .425, .348])
+        notes = _axes(fig, [left, .044, .425, .348])
         line(notes, [(0, 1.03), (1, 1.03)], RULE, .8, clip_on=False)
         y = 1
         if side == 'left':
@@ -209,11 +209,11 @@ def build(lang):
             paragraph(notes, 0, y, t['stop_note'], 1, size=8.6, color=MUTED)
         else:
             y = _heading(notes, y, t['solid_head'], LAVA_EDGE)
-            y = paragraph(notes, 0, y, t['solid_note'], 1, size=8.7, gap=.018)
-            y = paragraph(notes, 0, y, t['transfer'], 1, size=9.2, color=LAVA_EDGE, gap=.018)
-            y = paragraph(notes, 0, y, t['rock_note'], 1, size=8.6, gap=.042)
+            y = paragraph(notes, 0, y, t['solid_note'], 1, size=8.7, gap=.010)
+            y = paragraph(notes, 0, y, t['transfer'], 1, size=9.2, color=LAVA_EDGE, gap=.010)
+            y = paragraph(notes, 0, y, t['rock_note'], 1, size=8.6, gap=.032)
             y = _heading(notes, y, t['water_head'], C_C)
-            y = paragraph(notes, 0, y, t['water_note'], 1, size=8.7, gap=.039)
+            y = paragraph(notes, 0, y, t['water_note'], 1, size=8.7, gap=.026)
             paragraph(notes, 0, y, t['model'], 1, size=8.4, color=MUTED)
     foot = _axes(fig, [.04, .015, .92, .025])
     line(foot, [(0, 1.14), (1, 1.14)], RULE, .8, clip_on=False)

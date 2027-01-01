@@ -36,7 +36,7 @@ the oblique transect 3 on this grid with Δx ≠ Δy).
 differs from cell to cell, so the depth in the first line of a record tells which cell was recorded. P marks a probe
 and F a transect; ■ is the start R and the arrow head the end L. The georeferenced grid has the same layout, with the
 outer north-west corner at (500000, 4000600). The lat-lon grid has the same layout as well, with the outer north-west
-corner at 140° E, 44° N and cells of 0.00125° × 0.00045°. (b) The row index j counts from the north, while the real
+corner at 140° E, 44° N and a grid spacing of 0.00125° × 0.00045°. (b) The row index j counts from the north, while the real
 coordinate y is positive northward (the latitude on the lat-lon grid). The header converts the cell-centre position to
 real coordinates by flipping it north–south.
 
@@ -44,7 +44,7 @@ real coordinates by flipping it north–south.
 |---|---|
 | Grid | 8 columns × 12 rows, Δx = 100 m, Δy = 50 m (different sizes in x and y, so that mixing up x and y is also caught). Flat ground (10 m), n = 0.03 |
 | Initial depth | 1.0 + 0.01 i + 0.1 j (m) in cell (i, j) (i counts from the west column, j from the north row, both from 1) |
-| Georeference | local coordinates (no georeference; origin at the south-west corner), absolute coordinates of a projected coordinate system (bil + hdr; outer north-west corner at (500000, 4000600); ULXMAP and ULYMAP of the hdr are the centre of the north-west cell, (500050, 4000575)), and longitude and latitude (bil + hdr; outer north-west corner at 140° E, 44° N, cells of 0.00125° × 0.00045°, nearly 100 m × 50 m at 44° N; the grid spacing dx = 100 m, dy = 50 m is given in the namelist) |
+| Georeference | local coordinates (no georeference; origin at the south-west corner), absolute coordinates of a projected coordinate system (bil + hdr; outer north-west corner at (500000, 4000600); ULXMAP and ULYMAP of the hdr are the centre of the north-west cell, (500050, 4000575)), and longitude and latitude (bil + hdr; outer north-west corner at 140° E, 44° N, grid spacing 0.00125° × 0.00045°, nearly 100 m × 50 m at 44° N; the grid spacing dx = 100 m, dy = 50 m is given in the namelist) |
 | Probes | cells (1, 1), (8, 12), (3, 2), (6, 9) (the north-west corner, the south-east corner and 2 interior points) |
 | Transects | cells (2, 1) → (2, 12) (north–south), (1, 5) → (8, 5) (east–west), (2, 3) → (7, 11) (diagonal) |
 | Boundaries | default (walls along the domain edges) |
@@ -81,7 +81,7 @@ x_c = \left(i - \tfrac{1}{2}\right)\Delta x, \qquad y_c = \left(n_y - j + \tfrac
 ```
 
 On a georeferenced grid they are measured from the outer north-west corner $`(x_{ul}, y_{ul})`$. On a grid in projected
-coordinates the cell sizes $`\Delta x`$, $`\Delta y`$ are in m; on the lat-lon grid they are the cell sizes of the hdr
+coordinates the grid spacings $`\Delta x`$, $`\Delta y`$ are in m; on the lat-lon grid they are the grid spacings of the hdr
 (XDIM, YDIM) in degrees, and the coordinates are in degrees too.
 
 ```math
@@ -95,7 +95,7 @@ given.
 **From real coordinates to cell indices.** A point given in real coordinates is first converted to the distances
 $`(x_i, y_i)`$ measured east and south from the outer north-west corner, and then to cell indices. In local coordinates
 $`(x_i, y_i) = (x,\ n_y\Delta y - y)`$, and on the georeferenced grid $`(x_i, y_i) = (x - x_{ul},\ y_{ul} - y)`$ (on
-the lat-lon grid these are differences in degrees, divided by the cell sizes in degrees).
+the lat-lon grid these are differences in degrees, divided by the grid spacings in degrees).
 
 ```math
 i = \left\lfloor \frac{x_i}{\Delta x} \right\rfloor + 1, \qquad j = \left\lfloor \frac{y_i}{\Delta y} \right\rfloor + 1
@@ -108,8 +108,8 @@ measurement). The real-coordinate specification writes the length of the given s
 $`\sqrt{l_x^2 + l_y^2}`$ ($`l_x = \lvert i_L - i_R\rvert\,\Delta x`$, $`l_y = \lvert j_L - j_R\rvert\,\Delta y`$). The
 cell-index specification writes the length of the straight line through the centres of the end cells, extended along
 the long direction to the outer edges of the end cells. The long direction is the one with the larger difference in
-cell counts (x when they are equal). The length is in m; on the lat-lon grid too, the cell sizes are the grid spacing of
-the namelist (dx = 100 m, dy = 50 m).
+cell counts (x when they are equal). The length is in m; on the lat-lon grid too, it uses the grid spacing of the namelist
+(dx = 100 m, dy = 50 m).
 
 ```math
 L = (n_l + 1)\,\Delta l\,\sqrt{1 + \left(\frac{n_s\,\Delta s}{n_l\,\Delta l}\right)^2}
@@ -142,12 +142,12 @@ against 1.11 m for cell (1, 1)).
 |---|---|---|
 | $`i`$, $`j`$ | cell indices (from the west column, from the north row, both from 1) | — |
 | $`n_x`$, $`n_y`$ | numbers of columns and rows (8, 12) | — |
-| $`\Delta x`$, $`\Delta y`$ | cell sizes (100, 50; 0.00125, 0.00045 degree on the lat-lon grid) | m (degree) |
+| $`\Delta x`$, $`\Delta y`$ | grid spacings (100, 50; 0.00125, 0.00045 degree on the lat-lon grid) | m (degree) |
 | $`x_{ul}`$, $`y_{ul}`$ | outer north-west corner of the georeference (500000, 4000600; 140, 44 degrees on the lat-lon grid) | m (degree) |
 | $`L`$ | transect length (`length of transect` in the header) | m |
 | $`l_x`$, $`l_y`$ | x and y lengths between the centres of the end cells of a transect | m |
 | $`n_l`$, $`n_s`$ | differences in cell counts between the end cells along the long and short directions | — |
-| $`\Delta l`$, $`\Delta s`$ | cell sizes along the long and short directions | m |
+| $`\Delta l`$, $`\Delta s`$ | grid spacings along the long and short directions | m |
 | $`x_c`$, $`y_c`$ | real coordinates of the cell centre | m (degree) |
 | $`x_h`$, $`y_h`$ | coordinates written in the header | m (degree) |
 | $`x_i`$, $`y_i`$ | distances east and south of the outer north-west corner | m (degree) |

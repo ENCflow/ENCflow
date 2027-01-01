@@ -639,7 +639,7 @@
                             !   shared by flowing water and debris flows)
   !fn_rock = 'rock.txt'     ! distribution of the erodibility multiplier of the
                             !   bedrock (>= 0; 0 = not eroded). Unset = 1 everywhere.
-                            !   To start from bare rock, give a soil-thickness file
+                            !   To start from bare rock, give a soil-depth file
                             !   of zeros (f_sdtype=1, fn_sd)
   !rock_kdb = 1.0e-4        ! rate coefficient of rock erosion by debris flows (m/s;
                             !   lowering rate of bare rock at τ_d = 2τ_cd; calibration
@@ -671,7 +671,7 @@
                             !   head is above the soil head), 5: 4 + runoff)
   !dissol_fsurf = 0.3       ! surface source: share of the runoff's capacity
                             !   spent on its own rock face. 0 = default 0.3
-  !dissol_sdsurf = 0.1      ! soil thickness below which the surface source
+  !dissol_sdsurf = 0.1      ! soil depth below which the surface source
                             !   applies (m). 0 = default 0.1
   !dissol_sink = 1          ! add the inflow into the sinks (inlets of the
                             !   conduit continuum layer) = dolines (requires

@@ -9,7 +9,7 @@
   maps.webp    流れと、9 隻 × 30 回の船の位置
   share.svg    終わりに船のいた領域の割合(実験、船の計算、瓦礫モデル、論文の著者の計算)
   tracks.webp  実験の出発点から流した船の軌跡と、終わりの位置
-  grid.webp    格子の大きさ(8・4・2 cm)と、造波が終わった後の平均の流れ・C の円から出た船の動き(CASE-1。make sens の結果も使う)
+  grid.webp    格子幅(8・4・2 cm)と、造波が終わった後の平均の流れ・C の円から出た船の動き(CASE-1。make sens の結果も使う)
   debris.webp  実験の出発点から流した瓦礫(瓦礫モデル)と船の、位置の時間の変化
   place.webp   3 か所の船が通る割合・座礁する割合の地図(drift_ships.py の --map)
   prob.webp    ENCflow の漂流物の機能(fn_drifters)による、3 か所の船の行き先の確率の地図と、実験の終わりの位置
@@ -83,7 +83,7 @@ TRACKS = mi.read_csv("tracks.csv")
 FLOW = {k: np.array([r[k] for r in mi.read_csv("flow.csv")]) for k in mi.read_csv("flow.csv")[0]}
 T_END = 60.0
 SHOREWARD = 6.1                                            # 論文の写真-1 の 9 隻は、どれもこれより岸寄りにある (m)
-GRIDS = ((8, "1_ships_dx8"), (4, "1_start"), (2, "1_ships_dx2"))         # 格子の大きさ (cm) と、図-4 の円から船を流した CASE-1 の計算
+GRIDS = ((8, "1_ships_dx8"), (4, "1_start"), (2, "1_ships_dx2"))         # 格子幅 (cm) と、図-4 の円から船を流した CASE-1 の計算
 ALONG = (5.5, 6.5, 0.6)                                    # 側壁に沿う流れを平均する範囲。x の両端と、C の側の側壁からの幅 (m)
 
 
@@ -439,7 +439,7 @@ def mean_flow(case):
 
 
 def fig_grid():
-    """格子の大きさで変わる、平均の流れと、C の円から出た船(出発点ごとに 1 隻)"""
+    """格子幅で変わる、平均の流れと、C の円から出た船(出発点ごとに 1 隻)"""
     levels = (-6, -3, -1.5, -0.5, 0.5, 1.5, 3, 6)
     cmap = ListedColormap(("#257de0", "#6aabf1", "#b6d5f8", "#efefef", "#fac7c3", "#f28f8b", "#dc3c3d"))
     norm = BoundaryNorm(levels, cmap.N)
@@ -798,8 +798,8 @@ def table_moves():
 
 
 def table_grid():
-    """格子の大きさと、CASE-1 の円から出た船の終わりの位置・C の側の側壁に沿う平均の流れ"""
-    print("\nGrid size and the ships that start in the circles of Figure 4 in CASE-1: x at the end (m, median of the ships) from A, B, C; where the ships from B end (%%);"
+    """格子幅と、CASE-1 の円から出た船の終わりの位置・C の側の側壁に沿う平均の流れ"""
+    print("\nGrid spacing and the ships that start in the circles of Figure 4 in CASE-1: x at the end (m, median of the ships) from A, B, C; where the ships from B end (%%);"
           " mean cross-shore velocity (cm/s, + towards the shore) after the wave maker stops, at x = %g-%g m within %g m of the side wall on the side of C" % ALONG)
     for cm, c in GRIDS:
         if done(c):

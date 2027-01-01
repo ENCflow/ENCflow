@@ -260,7 +260,7 @@ and the margins. (e) Distance from the vent to the flow front. (f) Amount of lav
 - **Remaining lava**: lava still flowing at the end of a lava stage (2.5–4.5% of the total) is taken as
   solidified in place.
 - **Size**: 10 eruptions make a small young volcano 120–150 m high. Real stratovolcanoes are built by
-  far more eruptions. On the 50 m grid, the width of valleys is set by the cell size.
+  far more eruptions. On the 50 m grid, the width of valleys is set by the grid spacing.
 - **Grain size of the ash**: the ash carried has one size (1 mm bedload). The suspension of fine ash
   that is carried far (`f_suspend`) is not used.
 - **Lava of the final stage**: the values are illustrative and not calibrated. Cooling is represented

@@ -41,7 +41,7 @@ discharge in the row at the edge are those of the rows further inside.
 crosses mark the edges that are closed because they would connect land cells across the river. (c) A breach of two sites. (d) Section of
 the over cases (levee and seawall). (e) Section of the river of the leak case. (f) Section of the deeply submerged seawall.
 
-The cell size is Δx = 10 m. One grid holds a row of panels separated by columns outside the domain. The wall of a panel runs at an angle
+The grid spacing is Δx = 10 m. One grid holds a row of panels separated by columns outside the domain. The wall of a panel runs at an angle
 θ from the grid columns. Because tanθ = 0, 1/3, 1/2 and 1 (θ = 0°, 18.4°, 26.6° and 45°), the staircase pattern repeats every one to
 three rows. The discharge is counted over 18 rows, leaving out 6 rows at each end, so that no fraction of the pattern remains.
 
@@ -117,7 +117,7 @@ R_0 = (1 - r)(\cos\theta + \sin\theta) + r\cos\theta = \cos\theta + (1 - r)\sin\
 With the default r it is 1 at 0° and 45° and at most 1.082, at θ = 22.5°. With r = 0 (4-neighbour) it is the length of the staircase
 itself, cosθ + sinθ, or 1.414 at 45°.
 
-**Rivers joined at corners.** Where river cells join only at a corner, the land cells of the two banks also face each other at that
+**Rivers joined at corners.** Where channel cells join only at a corner, the land cells of the two banks also face each other at that
 corner, and the diagonal edge between them crosses the river (the crosses in Figure 1(b)). No wall stands on this edge, so with
 `f_wall_length = 0` water passes whatever the height of the levees. `= 1` takes the river as connected and therefore the land as
 separated, closes the edge, and gives the length of the wall that belongs to the corner (rΔ/2 on each bank) in equal parts to the four axis

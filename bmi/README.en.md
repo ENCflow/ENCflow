@@ -234,7 +234,7 @@ tells whether a variable exists.
 | --- | --- | --- | --- | --- |
 | `soil_water__leq-depth` | subsurface storage (layer 1, column-equivalent) | m | fn_gwflow (groundwater module enabled) | Allowed (**replacement**) with any vertical model: the bucket, Green-Ampt or none (lateral only). Green-Ampt takes the cumulative infiltration to be this storage itself, so the replaced value sets the infiltration capacity of the next step |
 | `snowpack__liquid-equivalent_depth` | snow water equivalent | m | fn_snow | Allowed (**replacement**) |
-| `soil__thickness` | soil thickness | m | a feature that uses it (lateral / Green-Ampt groundwater, geomorph) | No (get only) |
+| `soil__thickness` | soil depth | m | a feature that uses it (lateral / Green-Ampt groundwater, geomorph) | No (get only) |
 | `surface_water_sediment~suspended__volume-per-area` | suspended sediment (volume per unit area) | m | suspended-sediment transport of geomorph | No (get only) |
 | `surface_water_solute__mass_concentration` | volume-averaged solute concentration | mg/L | fn_wq | No (get only) |
 | `glacier_ice__thickness` | ice thickness | m | fn_glacier | No (get only) |
@@ -476,7 +476,7 @@ formulas of the same design criteria.
   If only a map of the probability of the destinations is needed, ENCflow
   alone can compute it without Python
   ([Where drifting objects go](../docs/en/users_guide/drifters.md)).
-- **Where drifting ships go depends on the size of the grid.** Ships are
+- **Where drifting ships go depends on the grid spacing.** Ships are
   carried by the eddies near breakwaters and shores and by the flow along the
   shore, and both come out too weak on a coarse grid. Comparing water levels
   with measurements does not reveal this. Also run the case with the grid

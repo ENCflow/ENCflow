@@ -8,7 +8,7 @@ This case checks the mechanism that drives longshore transport from the shorelin
 offshore waves as given forcing (`fn_wave`), using a sinusoidal shoreline perturbation on a beach of uniform slope. With
 10 configurations it checks that the perturbation decays under low-angle waves (α = 20°) at the rate of the linear theory
 of Ashton & Murray (2006) and grows under high-angle waves (α = 60°), that the shoreline smoothing length `wave_lsm`
-suppresses grid-width bars, that the partial shadowing of a submerged breakwater (`f_wave_shadow`) makes the lee beach
+suppresses bars one cell wide, that the partial shadowing of a submerged breakwater (`f_wave_shadow`) makes the lee beach
 rest, that the computation does not change when the process is disabled, that swapping the direction of the drift
 between right and left only swaps right and left in the result, and that a run saved and restarted on the way agrees with
 the straight run. The mechanism is described in the chapter
@@ -63,7 +63,7 @@ Figure 4 (a) and (b), under the results, and that of turn in Figure 5.
 |---|---|---|---|---|
 | low | 110° (α = 20°) | — | Low angle: the perturbation decays by diffusion | 1, 3 |
 | high | 150° (α = 60°) | — | High angle: the perturbation grows | 2, 3 |
-| high0 | 150° (α = 60°) | `wave_lsm` = 0 (cell-radius-2 kernel) | Record that grid-width bars grow | 2b |
+| high0 | 150° (α = 60°) | `wave_lsm` = 0 (cell-radius-2 kernel) | Record that bars one cell wide grow | 2b |
 | bar | 110° (α = 20°) | Straight shoreline + breakwater, `f_wave_shadow` = 1 | The lee rests, the updrift edge accretes, downdrift erodes | 5 |
 | bar0 | 110° (α = 20°) | Straight shoreline + breakwater, `f_wave_shadow` = 0 | Control without shadowing | 5 |
 | off | 110° (α = 20°) | `f_wave_longshore` = 0 | The computation does not change when disabled | 4 |
@@ -119,7 +119,7 @@ G(L) = \left[1 - 4w\,\sin^2\!\left(\frac{\pi\,\Delta x}{L}\right)\right]^{N}
 ```
 
 With σ = 5 m, $`G`$ = 0.99 (200 m), 0.64 (33 m) and 0.01 (10 m): the orientation of the 200 m perturbation survives
-almost intact, and that of bumps close to the grid width almost vanishes. The `wave_lsm` = 0 of high0 is a Gaussian
+almost intact, and that of bumps close to the grid spacing almost vanishes. The `wave_lsm` = 0 of high0 is a Gaussian
 kernel of radius 2 cells (variance 1 cell², dry cells as depth 0); it keeps 0.29 of the orientation of 10 m bumps, and
 the local slope term does not act (the kernel transfer factors are derived).
 
@@ -247,7 +247,7 @@ The rate r is the negated slope of the least-squares line fitted to ln a at the 
 a(0) > a(2.5\ \mathrm{h}) > a(5\ \mathrm{h})
 ```
 
-**2. The high-angle perturbation grows at the theoretical rate without grid-width bars** (high). r and D are both
+**2. The high-angle perturbation grows at the theoretical rate without bars one cell wide** (high). r and D are both
 negative. $`P_{<10}`$ is the fraction of the power of the discrete Fourier transform of the 0.8 m contour in the
 measurement section at morphological 5 h (missing columns filled with the mean, mean removed) at wavelengths below
 10 m (excluding the mean component).
@@ -262,7 +262,7 @@ P_{<10} = \frac{\sum_{L_m < 10\ \mathrm{m}} \lvert \hat y_m \rvert^2}{\sum_{m \g
 L_m = \frac{160\,\Delta x}{m}
 ```
 
-**2b. With the old kernel grid-width bars grow** (high0). A record that a physical smoothing length is needed.
+**2b. With the old kernel, bars one cell wide grow** (high0). A record that a physical smoothing length is needed.
 
 ```math
 P_{<10} \ge 20\,\%
@@ -399,7 +399,7 @@ the straight run (colours saturate beyond ±15 mm). When E is read back, the dif
     from it. The cause of the slowdown in the second half and of the 33 m component has not been isolated (this
     configuration has `f_wave_shadow` = 0). The tolerance of criterion 2 (0.5–1.5 times) is wide enough to pass with
     this slowdown included.
-- In high0 (cell-radius kernel), the power below 10 m reaches 27 %, and bumps close to the grid width line the contour
+- In high0 (cell-radius kernel), the power below 10 m reaches 27 %, and bumps close to the grid spacing line the contour
   (Figure 2 (d)). The amplitude of the L = 200 m component is 6.00 → 8.53 → 8.71 m, hardly growing in the second half
   (derived).
 - The volume sum is 0.03 m³ or less in absolute value for all 10 configurations, including those not judged (high0, bar,

@@ -75,7 +75,7 @@ channel cells.
 |---|---|
 | z | Computational elevation of the ground / bed |
 | sd / z − sd | Erodible soil depth / elevation of the soil base (bedrock top) |
-| h / dd | Water depth / wet-dry depth threshold; h ≤ dd defines a dry cell |
+| h / dd | Water depth / threshold depth; h ≤ dd defines a dry cell |
 | hs | Solid sediment volume expressed as a column depth. A dilute scalar in suspended-sediment mode; h + hs is the flow depth in debris-flow mode |
 | hb | Bulk depth of the moving layer, pores included. Part of sd with its top at z, not extra thickness above z |
 
@@ -247,9 +247,9 @@ curvature of the hillslope is −U/D_eff (D_eff = D (1 − e^{−H_ss/H_c})); C2
 
 ![Equations of hillslope creep and soil production: depth-dependent factor, steady soil depth, explicit stability](../../figs/geomorph_creep_en.svg)
 
-Panel (a) is the factor of depth-dependent creep: with soil three times H_c deep it is almost the linear diffusion, thinner soil moves more slowly, and nothing moves from bare rock. Panel (b) balances soil production against uplift; the crossing is the steady soil depth H_ss = H* ln(W0/U) (no steady soil depth exists when the uplift is at least the bare-rock production W0). Panel (c) is the upper limit of dts from the explicit stability condition; halving the cell size gives a quarter of the limit. The curves are the equations for illustrative values, not computed results.
+Panel (a) is the factor of depth-dependent creep: with soil three times H_c deep it is almost the linear diffusion, thinner soil moves more slowly, and nothing moves from bare rock. Panel (b) balances soil production against uplift; the crossing is the steady soil depth H_ss = H* ln(W0/U) (no steady soil depth exists when the uplift is at least the bare-rock production W0). Panel (c) is the upper limit of dts from the explicit stability condition; halving the grid spacing gives a quarter of the limit. The curves are the equations for illustrative values, not computed results.
 
-**Outputs for this section**: landform change in `Z0001...` (`f_out_z=1`). With depth-dependent creep (`creep_hstar > 0`) the soil thickness `Sd0001...` changes too. The process is slow, so match the morphological acceleration morfac with `dt_file` ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: landform change in `Z0001...` (`f_out_z=1`). With depth-dependent creep (`creep_hstar > 0`) the soil depth `Sd0001...` changes too. The process is slow, so match the morphological acceleration morfac with `dt_file` ([Output and monitoring](#output-and-monitoring)).
 
 ## Bedload (f_fluvial)
 
@@ -536,7 +536,7 @@ and the thickness of the erodible soil layer (`sd0` or `fn_sd`). The grain sizes
 - **Rockfall and talus** (`f_rockfall`): what collapses is carried with the composition removed from the top
   of the supplying column, in the order exchange layer → substrate → bedrock, and the receiver deposits it
   with the incoming composition. A collapse does not select grain sizes, so unlike bed load and repose
-  collapse it is not capped by the exchange-layer thickness, and the ground elevation, soil thickness and talus
+  collapse it is not capped by the exchange-layer thickness, and the ground elevation, soil depth and talus
   thickness are the same as for a single grain size. Bedrock collapse (`rf_bedrock = 1`) requires the
   composition of the debris from bedrock, `rf_frac` (given data, like the feed composition).
 - **Suspended sediment**: adding `f_suspend = 1` makes the finest class (class 1) the suspended load.
@@ -723,12 +723,12 @@ hiding/exposure function (a two-component ledger).
 | fines_frac0 | 0 | Initial fraction of fines (sf = fines_frac0 x sd). 0 = a purely coarse bed, 1 = the whole layer is fines (the same as without f_bedfines) |
 
 - Hillslope erosion f_wash also draws on the stock sf (set fines_frac0 = 1 when the hillslope soil is fines that
-  can be washed off; the availability is then 1 whatever the soil thickness).
+  can be washed off; the availability is then 1 whatever the soil depth).
 - The capacity feed at open boundaries (fluv_bcfeed = 1) enters with the composition of the inflow cell (both the
   bed level and the stock at the inlet stay fixed).
 - Dry hillslope erosion, the moving bottom layer, weathering, the bed-load source inflow_qb and the debris moved by
   bedrock collapse (`rf_bedrock = 1`) are treated as coarse (in bedrock collapse the source's sf drops only by what
-  exceeds the soil thickness left after the collapse, and that part is carried as coarse too).
+  exceeds the soil depth left after the collapse, and that part is carried as coarse too).
 - The exchange layer is the top L_a of the soil; in cells whose soil is thinner than L_a (a thin soil over bedrock,
   for example) the whole soil is the exchange layer and the availability is the composition sf/sd (the
   non-erodible substrate below is not counted, as in the exchange layer of the mixed-size bed f_bedmix).
@@ -1428,7 +1428,7 @@ Processes for millennial-scale landform evolution experiments (used in
 combination with morfac and restart chains).
 
 Weathering keeps `z` fixed and increases `sd`, lowering the soil base `z − sd`.
-The production rate decays exponentially with soil thickness; weathering is
+The production rate decays exponentially with soil depth; weathering is
 not limited to bare rock. Uplift / subsidence shifts `z` while keeping `sd`,
 so the soil base shifts by the same amount.
 
@@ -1448,7 +1448,7 @@ choose the landform duration to represent. For a fresh run with complete update
 intervals, it is `(tt − t0) × morfac / (365.25 × 86400)` years. See
 "[Run control](#run-control-common-to-all-processes)" for conversion using the actual update count.
 
-**Outputs for this section**: soil thickness `Sd0001...` (grows by weathering) and ground `Z0001...` (rises by uplift). Read them in morphological time: the hydraulic time t(s) of FILENUMBER.csv × morfac / (365.25 × 86400) is the elapsed years ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: soil depth `Sd0001...` (grows by weathering) and ground `Z0001...` (rises by uplift). Read them in morphological time: the hydraulic time t(s) of FILENUMBER.csv × morfac / (365.25 × 86400) is the elapsed years ([Output and monitoring](#output-and-monitoring)).
 
 ## Bedrock incision by flowing water (f_rockinc)
 
@@ -1502,9 +1502,9 @@ both are 0). `rock_kp`, `rock_tauc` and `rock_beta` are calibration values
 without a standard value in the literature, so they have no defaults. τ_b is obtained from the same
 Manning closure as bedload (the depth and velocity of the cell).
 
-To start from bare rock, give a soil-thickness file of zeros
+To start from bare rock, give a soil-depth file of zeros
 (`f_sdtype = 1`, `fn_sd`); a uniform value `sd0 = 0` cannot be used. A restart
-from a save whose soil thickness is zero everywhere stops in the other
+from a save whose soil depth is zero everywhere stops in the other
 landform-change configurations as a configuration mistake, but with
 `f_rockinc = 1` it is accepted as a legitimate bare-rock state (an information
 message only). An
@@ -1685,11 +1685,11 @@ Panel (a) shows the choice of dissolving water dissol_src and the sink term, (b)
 | dissol_rho | 2500 | Rock density (kg/m³) |
 | dissol_src | 1 | Water amount of the diffuse term (1: infiltration, 2: rainfall on the ground, 3: infiltration + runoff generated on bare rock × dissol_fsurf, 4: recharge to the rock = exchange from the soil or layer 2 into the conduit layer (zero where the conduit head is above the soil head), 5: 4 + runoff on bare rock) |
 | dissol_fsurf | 0.3 | Surface source (dissol_src = 3, 5): share of the runoff's capacity spent on its own rock face. Ratio of the capacity of rain on bare rock (50 to 80 mg/L) to that of recharge under soil (100 to 300) |
-| dissol_sdsurf | 0.1 | Soil thickness (m) below which the surface source applies; cells thinner than this count as bare rock with the factor (1 − sd/limit) |
+| dissol_sdsurf | 0.1 | Soil depth (m) below which the surface source applies; cells thinner than this count as bare rock with the factor (1 − sd/limit) |
 | dissol_sink | 0 | Sink-inflow term (1 = on; requires the inlets of f_gwconduit) |
 | dissol_fsink | 1.0 | Ratio of the dissolution capacity of the sink inflow (calibration value; surface runoff that bypasses the soil is below 1) |
 | dissol_fres | 0 | Volume fraction of insoluble residue, 0 to 1. When bedrock dissolves by a thickness w, z goes down by (1 − fraction) w and fraction × w is added to the soil sd (terra rossa). 0 leaves sd unchanged by the dissolution of bedrock (the dissolution of talus lowers sd) |
-| dissol_lat | 0 | Lateral dissolution: the share (0 to 1) of a ponded cell's dissolution capacity given to the neighbouring cells whose floor is above its water surface (rock walls), in proportion to the contact width; the rest goes to the floor. 0 = floor only. **−1 = automatic per cell from the wetted-area ratio hΣL/(hΣL + Δx²) (recommended)**. A fixed value should follow the ratio of ponding depth to cell size (about 0.8 for h = 5 m, Δx = 10 m in a one-cell pit walled on all 8 sides) |
+| dissol_lat | 0 | Lateral dissolution: the share (0 to 1) of a ponded cell's dissolution capacity given to the neighbouring cells whose floor is above its water surface (rock walls), in proportion to the contact width; the rest goes to the floor. 0 = floor only. **−1 = automatic per cell from the wetted-area ratio hΣL/(hΣL + Δx²) (recommended)**. A fixed value should follow the ratio of ponding depth to grid spacing (about 0.8 for h = 5 m, Δx = 10 m in a one-cell pit walled on all 8 sides) |
 | fn_dissol | "" | Distribution of the soluble fraction (>= 0). 0 = insoluble (not limestone), 1 = reference, > 1 = multiplier where dissolution concentrates, such as joints and fracture zones (the seed of stone-forest pillars and clefts). Unspecified = 1 in every cell |
 | dissol_dzmax | 0 | Cap on the dissolution per cell and update (m). 0 = off. The excess capacity is discarded (saturation). A safety valve against the runaway of the positive feedback at sinks within one storm, used to raise morfac (examples/karst). The number of clips is printed at the end |
 
@@ -1699,7 +1699,7 @@ cells that stand above its water surface. The automatic mode splits by the
 wetted-area ratio (walls h·ΣL against the floor Δx²), so deeper ponding
 gives the walls a larger share. Wall retreat is represented by lowering the wall
 cell (the raster convention of bank erosion `f_berode`). Oblique walls retreat faster than walls along the grid axes
-(by 5 to 16 % with the automatic mode and ponding up to the cell size;
+(by 5 to 16 % with the automatic mode and ponding up to the grid spacing;
 [supplement](sediment.md#limestone-dissolution-f_dissol)). With p = 0 a cell
 with a sink becomes a one-cell-wide deep hole (examples/karst). With p > 0 the
 depressions become wider and shallower (the deepest doline 22.4 → 10.7 m, twice the
@@ -1742,7 +1742,7 @@ keeps dissolving under the residue remains (quasi-steady run of examples/tower_k
 surface −468 m). At the end "dissolution removed talus ... m3" reports the part dissolved as
 talus.
 
-**Outputs for this section**: ground `Z0001...` (lowered by dissolution; nothing appears in `Hs`) and soil thickness `Sd0001...` (grows by the dissolution of bedrock with a residue fraction > 0, falls by the dissolution of talus). At the end the dissolved rock volume (m³) is printed as "dissolution removed ... m3 of rock". Restart in `geomorph_dissol.dat` (the water accumulated within an update interval) ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: ground `Z0001...` (lowered by dissolution; nothing appears in `Hs`) and soil depth `Sd0001...` (grows by the dissolution of bedrock with a residue fraction > 0, falls by the dissolution of talus). At the end the dissolved rock volume (m³) is printed as "dissolution removed ... m3 of rock". Restart in `geomorph_dissol.dat` (the water accumulated within an update interval) ([Output and monitoring](#output-and-monitoring)).
 
 ## Output and monitoring
 
@@ -1753,7 +1753,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | File | How | Contents |
 |---|---|---|
 | Z0001... | f_out_z = 1 | evolving ground elevation (m); erosion/deposition thickness = Z − Z0000 (negative = erosion) |
-| Sd0001... | automatic | soil thickness (m); reduced by erosion, increased by weathering (f_wthr) |
+| Sd0001... | automatic | soil depth (m); reduced by erosion, increased by weathering (f_wthr) |
 | Hs0001... | f_out_hs = 1 | sediment column (m, pore-area basis): sediment in transport by suspension, washoff and debris flow |
 | D9999 / Dt9999 | f_out_dmax / f_out_dmaxt | maximum flow depth h + hs and its time (the "inundation depth" of a debris flow) |
 | F9999 | f_out_fmax | maximum fluid force (ρm/ρw)(h + hs)V² (building damage index) |
@@ -1797,7 +1797,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **Measurements** (probe and transect columns)
 
 - The probe CSV has the ground elevation `z` (m), the sediment column `hs` (m) and the soil
-  thickness `sd` (m) (with mixed sizes, the mean grain size of the exchange layer `Dm` (mm) last). Transects carry no sediment discharge (water Q only).
+  depth `sd` (m) (with mixed sizes, the mean grain size of the exchange layer `Dm` (mm) last). Transects carry no sediment discharge (water Q only).
 
 **Restart**
 
@@ -1853,7 +1853,7 @@ When the type of phenomenon is known, start from the following
 | River-mouth delta | f_fluvial (capacity feed) + f_suspend (inflow concentration) + f_bedfines + fluv_slope + f_repose (+ f_fixation) | - | - | - | sand 0.0005; mud via susp_wf = 1e-3 m/s | 30 | Sea as ordinary cells + initial water level. A higher mud concentration makes the channels narrower and deeper (0.00015 and 0.001 compared). morfac 100-200. examples/delta |
 | Bed change of a gravel-bed river | f_fluvial | - | - | - | 0.02-0.1 | - | Bedload dominates |
 | Long-term landform evolution | f_creep + f_wthr + f_uplift | - | - | - | - | - | creep_d 3.2e-11-1.6e-9 m²/s (0.001-0.05 m²/yr), wthr_p0 10-100 mm/kyr, uplift0 0.1-5 mm/yr. Together with morfac |
-| Bedrock incision in mountain streams | f_fluvial + f_rockinc (+ f_wthr + f_uplift + f_creep) | - | - | - | 0.01-0.1 | - | H* from the grain size to the bed relief (a few cm to tens of cm). Calibrate k_p and τ_c (on steep slopes τ_b matches the uniform-flow balance with the default f_opening_dynamic = 3). Bare rock via a zero soil-thickness file. Soil supply from the slopes by creep with creep_hstar > 0 (calibrate H_c). docs/mountain_stream_plan.md |
+| Bedrock incision in mountain streams | f_fluvial + f_rockinc (+ f_wthr + f_uplift + f_creep) | - | - | - | 0.01-0.1 | - | H* from the grain size to the bed relief (a few cm to tens of cm). Calibrate k_p and τ_c (on steep slopes τ_b matches the uniform-flow balance with the default f_opening_dynamic = 3). Bare rock via a zero soil-depth file. Soil supply from the slopes by creep with creep_hstar > 0 (calibrate H_c). docs/mountain_stream_plan.md |
 | Rock erosion by debris flows | f_debris + f_rockinc (rock_kdb) | - | - | - | - | 30-35 | Calibrate k_d and τ_cd (a lowering of mm to cm per event is a guide; τ_cd of the order of kPa concentrates the erosion in steep reaches). H* a few cm (a deposit about 5 cm thick shields the bed in observations). Alternate with flood runs via f_state_restore = 2. docs/mountain_stream_plan.md §12 |
 | Karst landforms (dissolution, dolines) | f_dissol (+ dissol_sink + the inlets of f_gwconduit, dissol_lat = −1, f_rockfall) | - | - | - | - | - | c_eq 50-300 mg/L (low for rain on bare rock, high under soil), rho_r 2500-2700. Limit to limestone with fn_dissol. To add rockfall and talus, rf_bedrock = 1, rf_hc 5-10 m in the examples, rf_phi 35°. Together with morfac |
 | Landslide tsunami (bed layer) | f_bedslide | 0.1-0.2 | 300-1000 | - | - | - | mu and xi of the inertia-free bed layer (bs_mu/bs_xi). Calibrated separately from the mixture values |

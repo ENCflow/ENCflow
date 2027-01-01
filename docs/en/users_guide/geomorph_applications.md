@@ -250,7 +250,7 @@ pays off).
   f_dbstop=1 → overtopping breach → entrainment of downstream deposits).
   The collapse-depth distribution fn_dbinit is for sector-collapse
   origins. When an erosion-triggered start works on sheet flow on slopes
-  (about 1 mm deep), make the movement threshold depth `dd`
+  (about 1 mm deep), make the threshold depth `dd`
   ([Shallow water flow computation](swflow.md)) well below the flow depth (about 0.2 mm).
   When it is comparable with the flow depth (the default 1 mm), cells switch
   between flowing and stopped, and grid-scale stripes of erosion and deposit
@@ -545,4 +545,4 @@ flood in a village and damage to houses, and a comparison of the conditions that
     several computations with slightly different conditions and grid spacings and check the spread of the
     results.
   - Excavating the dam as a countermeasure cannot be combined with erosion, because
-    [prescribed bed motion](bedmotion.md) does not change the soil thickness.
+    [prescribed bed motion](bedmotion.md) does not change the soil depth.

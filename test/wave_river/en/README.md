@@ -87,7 +87,7 @@ E_{i+u_i,\ j+u_j} & d_d < h_{i,j} \le h_b \\
 ```
 
 $`(u_i, u_j)`$ is the reverse of the wave direction rounded to one of 8 directions; in this test (150°) it is (1, 1),
-that is east and south (row j increases southward). $`d_d`$ is the wet/dry depth. Shallow cells with $`E \ge 0.5`$ form
+that is east and south (row j increases southward). $`d_d`$ is the threshold depth. Shallow cells with $`E \ge 0.5`$ form
 the surf zone (flat cells and cells where the waves point away from the shore are excluded). Without the rule the channel
 pool (depth 1.2 m) is a source, and the downstream end of the riffle (depth 0.5 m) receives $`E = 1`$ from the pool to its
 south-east and becomes surf zone.

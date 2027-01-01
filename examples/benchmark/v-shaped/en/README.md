@@ -213,7 +213,7 @@ the ridge, where the equilibrium depth differs by ±1 %).
   the channel (n 0.15) is the average of the two, 0.0825, so the velocity on the edge from the foot cell
   into the channel is slower than the hillslope uniform flow (0.3 m/s), and water pools in the foot cell
   by that much. The discharge is unaffected (the column "depth ratio foot (1st row)" of `check.py`).
-- The hillslope discharge drops to zero at about 130 min. Water thinner than the limit depth dd = 1 mm
+- The hillslope discharge drops to zero at about 130 min. Water thinner than the threshold depth dd = 1 mm
   does not flow, so the long tail of the kinematic wave (0.04 m³/s at 180 min) does not appear. With dd
   and the depth floor of the friction term dv in `&list_sysparam` set to 0.1 mm (20 m, 0°), the recession
   continues to 180 min and follows the theoretical tail (0.11 against 0.10 m³/s at 150 min, 0.045 against
@@ -308,7 +308,7 @@ it stays raster. When the channel cells are given a width distribution (`fn_widt
 storage of such a cell are computed for the channel part of the cell only, while the flow equations are
 the same two-dimensional shallow-water equations as on the hillslopes and the exchange with the
 neighbouring cells goes through the same cell edges (there is no other model and no coupling; when the
-river width crosses the cell size there is no switch of model, and one width distribution connects the
+river width crosses the grid spacing there is no switch of model, and one width distribution connects the
 headwater rills to the large river; [channel chapter](../../../../docs/en/users_guide/channel.md)).
 
 Here the same catchment is laid on a 40 m grid, coarser than the channel, and with the eight-neighbour
@@ -357,7 +357,7 @@ The theoretical t50 is 39 min and 90 % of the peak is reached at 47 min (eight n
   The condition is that the river runs smoothly at the resolution of the grid (it is not suited to a river
   that meanders within one cell; [channel chapter](../../../../docs/en/users_guide/channel.md)).
 - **The width works only where the channel on the grid is wider than the real one.** A cell whose width
-  is not smaller than the cell size is treated as a resolved channel, so giving a width of 20 m on grids
+  is not smaller than the grid spacing is treated as a resolved channel, so giving a width of 20 m on grids
   of 20 m or finer changes almost nothing (checked at 20 m: the outlet discharge differs by at most 0.2 %
   of the peak, the depth by 3 mm or less). At 45° the channel looks N Δx/√2 wide (N = number of diagonal
   rows of channel cells = 2⌊14.1 m / Δx⌋ + 1: 14.1 m at 20 m, 21.2 at 10 m,
@@ -376,7 +376,7 @@ The theoretical t50 is 39 min and 90 % of the peak is reached at 47 min (eight n
   do not affect the comparison of discharge, but when depths are to be read, resolve the channel with
   three or more cells across (on a grid coarser than the channel the sub-grid channel width brings the
   depth close to the theory; see the addendum above).
-- Water thinner than the limit depth dd = 1 mm does not flow, so the end of the recession (after about
+- Water thinner than the threshold depth dd = 1 mm does not flow, so the end of the recession (after about
   130 min on the hillslopes) reaches zero earlier than the theory (setting dd and dv to 0.1 mm recovers the
   tail; see the results section).
 - The roughness on the edge between the hillslope foot and the channel is the average of the two sides.

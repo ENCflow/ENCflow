@@ -113,7 +113,7 @@ Write the following in `param.txt`. Rain of 30 mm/h falls for 3 hours, and all o
   fn_boundary = '-'         ! outlet of the catchment
   dir_data = 'data'
   dir_result = 'result'
-  dd = 0.0001               ! depth regarded as dry (m); keeps flow a few mm deep on the slopes from stopping
+  dd = 0.0001               ! threshold depth (m); keeps flow a few mm deep on the slopes from stopping
   dv = 0.0001
 /
 &list_precip

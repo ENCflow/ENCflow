@@ -39,7 +39,7 @@ and three-cell crests). (c) Of the three domains of oblique, the one whose levee
 the first valley of valley. The numbers are ground levels, and the arrows are the edges from a floor cell to the next floor
 cell downstream and to the side-wall cells diagonally downstream.
 
-The cell width is Δx = 10 m. The five geometries are run with `f_overfall` = 0 and 1 (fine only with 0).
+The grid spacing is Δx = 10 m. The five geometries are run with `f_overfall` = 0 and 1 (fine only with 0).
 
 | Geometry | Contents | Grid | Compared quantity |
 |---|---|---|---|
@@ -256,7 +256,7 @@ C of free overflow over three-cell crests:
   surface. On the small side, the gravity correction (`f_gravity_correction = 2`) multiplies the water-surface-slope
   term on the edge of the step by $`1/(1 + (\Delta z/\Delta x)^2)`$.
 - **With a three-cell crest, the discharge over low steps is right even with 0** (0.82 to 1.00 times). For walls higher
-  than twice the cell width, or drops for which $`h_c D/\Delta x^2`$ exceeds 1 to 3, it becomes small for the same reason
+  than twice the grid spacing, or drops for which $`h_c D/\Delta x^2`$ exceeds 1 to 3, it becomes small for the same reason
   as above, down to 0.10 to 0.20 times for a wall of 30Δx.
 - One-cell crests with `f_overfall = 1` give C = 1.00 because the cap is active. For steps whose drop is smaller than the
   head, C exceeds 1 because of the rule that relaxes the cap (1.35 at D/E = 0.61).

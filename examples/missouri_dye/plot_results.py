@@ -9,7 +9,7 @@
   plume.webp     上から見た染料の濃度。計算の分布の上に、計測した点を同じ色の目盛りで重ねる
   profiles.svg   断面 1〜10 の、川幅の方向の濃度の分布(計測と計算)
   spread.svg     分布の重心・広がり・両岸の濃度の、距離による変化
-  grid.svg       格子の計算で実際に働く混合の強さと、格子の幅
+  grid.svg       格子の計算で実際に働く混合の強さと、格子幅
 
 量の定義(数表と README):
   断面の平均     濃度を川幅の方向に平均した値(流量の重みは付けない)。岸までは、端の点の値で延ばす
@@ -65,7 +65,7 @@ def along(case, number=9998):
         return g.x, g.n[::-1], h[::-1], np.where(h > 0, u, 0.0)[::-1], c[::-1]
     x, n = np.arange(-mi.UP + 16, mi.XS[-1] + 400, 16.0), np.arange(-116, 117, 4.0)
     px, py = g.point(x[None, :], n[:, None])
-    fi, fj = (px - g.x0) / g.dx - 0.5, (g.y0 - py) / g.dy - 0.5       # 周りの 4 セルの、川のセルだけの重みつき平均
+    fi, fj = (px - g.x0) / g.dx - 0.5, (g.y0 - py) / g.dy - 0.5       # 周りの 4 セルの、河道セルだけの重みつき平均
     i, j = np.floor(fi).astype(int), np.floor(fj).astype(int)
     a, b = fi - i, fj - j
     speed, tot, out = np.hypot(u, v), 0.0, [0.0, 0.0, 0.0]
@@ -441,7 +441,7 @@ GRIDS = {"coarse": "32 m × 8 m", "plan8": "8 m × 8 m", "plan8_flux0": "8 m × 
 
 
 def draw_grid():
-    """格子の幅による、広がりと実際の混合の違い"""
+    """格子幅による、広がりと実際の混合の違い"""
     show = [c for c in GRIDS if finished(c)]
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 3.7), width_ratios=[1.25, 1])
     km, ax = mi.XS / 1000, axes[0]

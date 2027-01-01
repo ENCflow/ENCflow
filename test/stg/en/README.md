@@ -119,7 +119,7 @@ supported; each stops at initialization with a message.
 | $`h_{i,j}`$ | depth of cell (i, j) | m |
 | $`M_{i,j}`$, $`N_{i,j}`$ | unit discharges on the east and south sides | m²/s |
 | $`r`$ | rain intensity (60 mm/h) | m/s |
-| $`\Delta x`$, $`\Delta y`$ | cell size (10) | m |
+| $`\Delta x`$, $`\Delta y`$ | grid spacing (10) | m |
 | $`\Delta t`$ | time step (0.5) | s |
 | $`n_x`$, $`n_y`$ | number of cells (40, 24) | — |
 | $`C`$ | set of computed cells (836, all but the outer ring) | — |

@@ -34,7 +34,7 @@ import time
 import numpy as np
 
 NX = NY = 100                     # 格子数(run_cycles.py と同じ 5 km 四方)
-DX = 50.0                         # 格子間隔 (m)
+DX = 50.0                         # 格子幅 (m)
 TT = 86400                        # 計算時間 (s)。1 日
 DT = 10.0                         # 時間刻み (s)。溶岩は毎ステップ更新(冷却の後退 Euler の刻み)
 DZ_FOOT = 0.05                    # 溶岩の広がりの判定厚 (m)

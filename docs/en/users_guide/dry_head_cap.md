@@ -166,7 +166,7 @@ as with 2, water does not climb onto a bank above the water level
   erosion from the downstream end advances more easily than with 2 (with 2,
   the flow that crosses the sill of sediment deposited at the downstream end
   with the mean depth of both sides keeps the sill). Make the last few columns
-  at the downstream end a non-erodible bed (a distribution with soil thickness
+  at the downstream end a non-erodible bed (a distribution with soil depth
   0; `f_sdtype = 1` and `fn_sd`;
   [test/sedfeed](../../../test/sedfeed/en/README.md)).
 - **Deeply submerged bank slopes.** The harmonic mean of the first term is

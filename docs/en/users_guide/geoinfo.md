@@ -54,7 +54,7 @@ sea and channel masks 0. Soil depth is handled only when a process that uses it 
 
 Align spatial files to the same cell counts, extent, location, resolution
 and CRS in preprocessing. Equal matrix dimensions alone do not ensure
-matching cells when origins or cell sizes differ. Rows run north to south,
+matching cells when origins or grid spacings differ. Rows run north to south,
 columns west to east ([input/output](io.md), [coordinates](coordinates.md)).
 
 ## Grid definition
@@ -134,7 +134,7 @@ roughness of the bank cells by $`(P/b)^{2/3}`$ in `fn_rn`. $`P`$ is the length o
 (the wetted perimeter in the cross-section) and $`b`$ the width of the cell across the flow. The velocity then equals that
 of the Manning formula with the hydraulic radius area / $`P`$ (example:
 [examples/canal_tracer](../../../examples/canal_tracer/en/README.md)). In a channel with sloping banks, the extra resistance
-of the advection term changes with the cell size, so fit the roughness to the discharge again when you change the grid
+of the advection term changes with the grid spacing, so fit the roughness to the discharge again when you change the grid
 ([advection term](advection.md#445-limits-of-the-default-rules) §4.4.5).
 
 ## Domain mask (restricting the computed area)
@@ -503,7 +503,7 @@ can be checked in the following outputs.
 |---|---|---|
 | Z0000 | always | the ground elevation as read (after mag_z, the channel excavation depth_rw and user routines) |
 | X0000 | always | effective domain mask (0: outside, 1: land, 2: sea); in general it does not coincide with the input fn_mask ([domain mask](#domain-mask-restricting-the-computed-area)) |
-| Sd0001... | automatic (when a model uses the soil thickness) | soil thickness (m) |
+| Sd0001... | automatic (when a model uses the soil depth) | soil depth (m) |
 | Hrs0001... | f_out_hrs = 1 | storage depth of ponds and of the capture zones of dams and lakes (m) |
 | Z0001... | f_out_z = 1 | ground elevation moved by landform change, solidification or bed motion |
 | A0000 | automatic (when fn_gv or a channel width is active) | effective area factor gv × f_w (0–1), the factor that converts column quantities to cell averages, volumes and wet area ([Input and output formats](io.md#how-state-variables-are-written)) |
@@ -541,7 +541,7 @@ its product with the channel area fraction).
 
 The labels in the Basis column are explained in [How to read the basis of a default](../users_guide.md#how-to-read-the-basis-of-a-default). Most of the geographic information is given data
 (topography, masks, distribution files); only the quantities below have
-defaults. The basis of soil thickness and specific yield is also in
+defaults. The basis of soil depth and specific yield is also in
 [Groundwater models](gwflow_models.md) §11.
 
 | Parameter | Default | Meaning | Basis |
@@ -550,7 +550,7 @@ defaults. The basis of soil thickness and specific yield is also in
 | rn0_rw | −1 (no override) | fixed roughness of channel cells | **given** a positive value overrides channel cells only; guides in [Channel models](channel_models.md) §5 |
 | mag_z | 1 | multiplier of the ground elevation | **given** for sensitivity runs and unit conversion; normally 1 |
 | min_gv / min_bb | 0.001 | floors of the void ratio and building size | **numerical** avoids division by zero |
-| sd0 | 0 (1 m when groundwater needs it) | soil thickness | **literature value** thin soil of forested slopes 0.5–1.5 m[^tani97] |
+| sd0 | 0 (1 m when groundwater needs it) | soil depth | **literature value** thin soil of forested slopes 0.5–1.5 m[^tani97] |
 | sy0 | 0.2 | specific yield (effective porosity) | **literature value** effective porosity − initial water content of sandy loam to loam[^rawls83] |
 | f_vegsub | 1 | formula when all layers are submerged | **method** the formula of Baptist et al. (2007)[^baptist07] including the flow above the canopy (one of the vegetation formulas of Delft3D). The drag up to the vegetation top (0) overestimates the resistance under deep submergence ([explanation](vegetation.md#6-submerged-vegetation) §6) |
 | f_seawall_datum / f_seawall_mode | 2 / 0 | crest datum and hydraulic mode of seawalls | **method** absolute elevation and overtopping only by default (crest heights of the seawall register can be used as they are) |
@@ -560,7 +560,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - The standard procedure for roughness is to map the values of the guide
   table onto a land-use map and write a distribution file; calibrate on
   the arrival times and depths of observed inundation.
-- Read soil thickness and specific yield from texture and terrain (hints
+- Read soil depth and specific yield from texture and terrain (hints
   in [Groundwater models](gwflow_models.md) §11).
 
 ## Tests and examples
@@ -594,7 +594,7 @@ defaults. The basis of soil thickness and specific yield is also in
 Details for ponds and seawalls are in "What cannot be done" of their sections. Those that concern the whole chapter are
 the following.
 
-- **The grid is one grid of uniform spacing**: the cell size cannot vary from place to place (to solve part of the
+- **The grid is one grid of uniform spacing**: the grid spacing cannot vary from place to place (to solve part of the
   domain more finely, use [nesting](nest.md)). The terrain is one ground elevation per cell; streets, channels and walls
   narrower than a cell are represented by the channel mask, the [sub-grid channel](channel.md), levees and seawalls
   (`fn_bank`, `fn_seawall`) or the porosity of buildings.

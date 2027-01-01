@@ -180,7 +180,7 @@ the ground beyond it.
 | $`n`$ | Manning roughness coefficient (0.03) | s/m^(1/3) |
 | $`g`$ | gravitational acceleration (9.8) | m/s² |
 | $`c`$ | conveyance relative to Manning | — |
-| $`\Delta`$ | side length of a cell (1) | m |
+| $`\Delta`$ | grid spacing (1) | m |
 | $`p_d`$ | share of a side given to the diagonal edges (`p_diagratio`) | — |
 | $`L_{\mathrm{axis}}`$, $`L_{\mathrm{diag}}`$ | passage widths of the axis and diagonal edges | m |
 | $`n_b`$ | blocked fraction of the diagonal shares at the two ends of a side (0 to 2) | — |

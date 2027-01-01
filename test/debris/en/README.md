@@ -338,7 +338,7 @@ squares are the same quantities taken on the flat alone (columns 31 and beyond);
   0.2 mm (the last slope row 40 has a deposit of 1.770 mm).
 - The flow is a thin sheet flow. In the screen output of configuration 1 the maximum speed is 0 up to 15 s and
   0.18 m/s at 20 s, and the maximum depth at 30 s is 4.1 mm. The flow does not move until 18 s, when the depth of the
-  200 mm/h rain reaches the threshold depth of movement dd = 1 mm (default), so in the 30-s configurations the flow moves only in the
+  200 mm/h rain reaches the threshold depth dd = 1 mm (default), so in the 30-s configurations the flow moves only in the
   last 12 s or so.
 - In configuration 2 the sediment has not crossed the slope break at 30 s (column 30 is net erosion, and hs on the flat
   is 8.5e-11 m).
@@ -450,7 +450,7 @@ nearly constant downstream of 100 m. (b) Difference between the erosion and the 
 - Activity check (3) looks at deposition or arrival from column 30, where the slope eases (the slope cell just above the
   slope break), and does not judge that sediment reaches the flat. On the flat alone (column 31 on), configurations 1,
   2, 4 and 6 do not reach the thresholds. Only configuration 5 judges the flat alone.
-- The flow is a sheet flow 1–5 mm deep, comparable with the threshold depth of movement dd = 1 mm. Cells with h ≤ dd put all their
+- The flow is a sheet flow 1–5 mm deep, comparable with the threshold depth dd = 1 mm. Cells with h ≤ dd put all their
   sediment on the bed, so in a sheet flow on a slope the cells can alternate between flowing and stopping
   (developer.md §28.14). The sensitivity to dd has not been checked.
 - Configurations 7 and 9–11 use straight uniform channels one cell wide and compare the implementation of the
