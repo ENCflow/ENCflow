@@ -419,11 +419,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "06221843edae0b35cb8266ed809b0fec9bee16993dfce48cc3dc627d05a24330",
-      "target_sha256": "e5397970d9d450ed0ecc6128a0836b15bd983fafba1af2117469ac95d0d87612",
+      "source_sha256": "0b996cd42d7ebb1398f631478d44d771e3202e2d47ec46f7ea6e0293c9b1e2b5",
+      "target_sha256": "26a7ce261194c0f2927e5124aea28810c2b6be25ae09ca1fa41c7412a762ee4d",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "6973f9469a0ec0e3bdaf1073a9808d095200e0b967a7de929c66d00a2d9588f9",
-      "target_sha256": "4ffb1d5afe3d866114be240e92b58e55212217fe3188836419e3e8b11474ef68",
+      "source_sha256": "9f61ef42ac4de07bf8e0ff92ff535a3d97ce60608ce99e3f1999f4999114c855",
+      "target_sha256": "327dc9c7246f4885320d6479b3eb85e2a37be4f6795e010a0370fd1f3b36b610",
       "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-31"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/river_banks.md",
@@ -680,11 +680,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "dd30fba78f61346c1129f2ea7c24d4cebafe16529a35c3c18341077fd9bce0e4",
-      "target_sha256": "36dee4fb7064838f30fd03a539066a14fb2f6ca81082b6945d2082fbddbb7362",
-      "reviewer": "Claude (Claude Code session; after merging main dafd6acf, compared side by side the lines this branch adds to the pair recorded on main)",
+      "source_sha256": "b455bf4e66370b375a25c5e934e8d55eefce2994b21be86f768602142aad3bf8",
+      "target_sha256": "971b694f392fdd312e0f1d3dc8bfb210d0ff192bce9fb2f8e66e095e49bab180",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-29"
+      "reviewed_on": "2027-01-01"
     },
     {
       "source": "docs/users_guide/sfm.md",
