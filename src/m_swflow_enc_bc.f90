@@ -54,7 +54,7 @@ module subroutine bc_init(p, g, b)
     bcs%bc_eta_cell = b%edge%eta_cell
   end if
 
-  ! 水位規定セルの印(適応的ルンゲクッタの途中の段で、水位を動かさないセル。§282)。k /= 0 は周期境界の
+  ! 水位規定セルの印(適応的ルンゲクッタの途中の段で、水位を動かさないセル。§283)。k /= 0 は周期境界の
   ! 写しの行(§272)
   bcs%have_stage = (b%nstage > 0)
   if (bcs%have_stage) then
