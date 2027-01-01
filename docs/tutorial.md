@@ -50,6 +50,8 @@ ENCflow の使い方を、実行できる例題つきで段階的に学ぶため
 2. [tutorials/chichibu](../tutorials/chichibu/README.md) — 実地形データ、降雨、計測、水収支
 3. [ユーザーガイド 第I部](users_guide.md) — 骨格、fn_\* の原則、パラメータファイルの読み方
 
+ENCflow が何を計算でき、いくつもの現象をどうつないで解いているかを、先に見渡しておきたい方は、
+[ENCflow の全体像](users_guide/overview.md)(入門。流れの数値計算が初めての人にも読めます)を読んでください。
 wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt` の
 決め方に戸惑ったら、[クーラン数と時間刻みの決め方](users_guide/courant.md)
 (流れの数値計算が初めての人向けの入門)を読んでください。
