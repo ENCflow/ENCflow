@@ -5,7 +5,7 @@
 [日本語](../README.md)
 
 In dry-slope erosion f_splash, the concave-landform feedback makes shorter disturbances grow faster when the curvature κ is
-taken from the grid Laplacian, so the valley spacing sticks to the grid size. `spl_lc` takes κ from the terrain smoothed
+taken from the grid Laplacian, so the valley spacing sticks to the grid spacing. `spl_lc` takes κ from the terrain smoothed
 over a correlation length ℓ and moves the maximum of the growth rate to a wavelength of ≈ 4.4ℓ. This case superposes
 disturbances of 4 m and 20 m wavelength on a cliff edge and checks that with grid κ (configuration g) the 4 m amplitude
 grows ×6.91, faster than 20 m (×1.97), while with ℓ = 2 m (configuration l) 20 m grows ×2.59 and 4 m shrinks to ×0.67.

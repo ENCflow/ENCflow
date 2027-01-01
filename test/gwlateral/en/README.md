@@ -45,7 +45,7 @@ end). (e) The 8 edges. In a wall column the outward diagonals are blocked; in a 
 | Item | Value |
 |---|---|
 | Domain and grid | Configuration 1: 121 × 121 cells. Configurations 2, 3, 5: 3 × 40 cells. Configuration 4: 1 × 40 cells. Δx = Δy = 1 m |
-| Topography | Configurations 1–4: flat (z = 0). The bottom of the soil layer, sd0 = 2 m deep, is a flat impermeable base. Configuration 5: a uniform southward slope S = 0.1 (z = 4 − 0.1 s), soil-layer thickness sd0 = 0.01 m |
+| Topography | Configurations 1–4: flat (z = 0). The bottom of the soil layer, sd0 = 2 m deep, is a flat impermeable base. Configuration 5: a uniform southward slope S = 0.1 (z = 4 − 0.1 s), soil depth sd0 = 0.01 m |
 | Boundaries | No-flux walls on all four sides (the domain edges) |
 | Groundwater | Specific yield sy0 = 0.2, lateral conductivity `gw_ksh_mmh = 36000` (K_sh = 0.01 m/s). Configuration 5 also uses layer 2 (`gw2_depth = 0.1`, `gw2_sy = 0.2`, `gw2_ksh_mmh = 3600` = 0.001 m/s) |
 | Initial groundwater storage | Configuration 1: hg = H0 + A exp(−r²/(2σ²)). Configurations 2–4: hg = H0 + A cos(π s/L). H0 = 0.2 m (saturated thickness 1 m), A = 4 mm, σ = 4 m, L = 40 m, s is the distance from the north end. Configuration 5: the soil layer is full (`gw_sat0 = 1`, hg = 0.002 m) and layer 2 empty |
@@ -159,7 +159,7 @@ than $`D k^2`$ by a relative $`k^2\Delta^2/12`$ = 0.051 %. The criteria compare 
 
 **Stability limits (configuration 5).** The lateral flow is explicit, so the groundwater time step $`\Delta t`$
 (`dt_gwflow`) has two limits, printed for each layer at start-up. The diffusion limit keeps the head differences from
-oscillating, with an upper bound $`h_{\max}`$ of the layer thickness (the largest soil-layer thickness for layer 1,
+oscillating, with an upper bound $`h_{\max}`$ of the layer thickness (the largest soil depth for layer 1,
 `gw2_depth` for layer 2). The slope limit concerns the part of the head difference in the flux $`q_k`$ that comes from
 the difference of the soil-layer bottom $`z_b`$ (advection that leaves in proportion to the upstream saturated
 thickness): the downslope edges together must not empty the cell's storage in one step. It has the same form as the
@@ -198,7 +198,7 @@ $`0.002 \times (1 - 1.25) = -0.0005`$ m.
 | $`H_0`$, $`A`$ | background storage (0.2) and amplitude of the undulation (0.004) | m |
 | $`\eta`$ | undulation of storage $`h_g - H_0`$ | m |
 | $`H`$ | total head | m |
-| $`z`$, $`s_d`$ | ground elevation (0) and soil-layer thickness (2) | m |
+| $`z`$, $`s_d`$ | ground elevation (0) and soil depth (2) | m |
 | $`s_y`$ | specific yield (0.2) | — |
 | $`K_{sh}`$ | lateral saturated conductivity (0.01) | m/s |
 | $`D`$ | linearised diffusivity (0.05) | m²/s |
@@ -209,7 +209,7 @@ $`0.002 \times (1 - 1.25) = -0.0005`$ m.
 | $`\lambda`$ | decay rate of the undulation | 1/s |
 | $`f_{\mathrm{wall}}`$ | north–south conductance of the strip relative to the interior | — |
 | $`n_x`$, $`n_b`$ | number of columns of the strip and mean number of blocked diagonals | — |
-| $`\Delta`$ | side length of a cell (1) | m |
+| $`\Delta`$ | grid spacing (1) | m |
 | $`\Delta t`$ | groundwater time step (250 in configuration 5) | s |
 | $`\Delta t_{\mathrm{diff}}`$, $`\Delta t_{\mathrm{slope}}`$ | diffusion limit and slope limit | s |
 | $`h_{\max}`$ | upper bound of the layer thickness (0.01 for layer 1 and 0.1 for layer 2 in configuration 5) | m |

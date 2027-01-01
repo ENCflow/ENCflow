@@ -467,7 +467,7 @@ spreading is 1.5 m.
 - **Size, number, collisions and rotation of the boxes**: a distribution of volume knows neither the size nor the direction of a single piece.
   That pieces drifting as a group are slower, and that they collide and spread sideways, is not calculated.
 - **Boxes moved one by one**: this calculation includes the inertia, the collisions and the rotation, but only the shoreward motion agrees. The
-  sideways spreading is too small and depends on the cell size. The way back to the sea and the positions of the single boxes around the fixed
+  sideways spreading is too small and depends on the grid spacing. The way back to the sea and the positions of the single boxes around the fixed
   box do not agree. That the volume occupied by the boxes hinders the flow is not included.
 - **Getting caught**: in the debris calculation, debris that is caught on rubble or on rows of buildings and stops is not included. Places that
   debris cannot pass must be taken out of the calculated area or made into walls.

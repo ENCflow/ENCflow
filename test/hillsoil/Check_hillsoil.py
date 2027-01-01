@@ -104,7 +104,7 @@ def check_wthr():
         ok &= report("(W1) %s" % c, zbad == 0, "cells with changed z %d" % zbad)
         if nzero > 0:
             ok &= report("(W1) %s" % c, zerobad == 0,
-                         "of the %d cells with multiplier 0, cells with changed soil thickness %d" % (nzero, zerobad))
+                         "of the %d cells with multiplier 0, cells with changed soil depth %d" % (nzero, zerobad))
     return ok
 
 
@@ -166,7 +166,7 @@ def check_c2():
               " (analytic solution %s)" % (c, hss, deff, u / deff, jm + 1, rel, rel_a))
         ok = report("(C2) %s steadiness" % c, steady < TOL_C2_STEADY,
                     "max|dz/dt| / U = %.2e (tolerance %.0e)" % (steady, TOL_C2_STEADY)) and ok
-        ok = report("(C2) %s soil thickness" % c, eh < TOL_C2_HSS,
+        ok = report("(C2) %s soil depth" % c, eh < TOL_C2_HSS,
                     "hillslope of rows %d-%d: max|H/H_ss − 1| = %.2e (tolerance %.0e)" % (C2_J1, C2_J2, eh, TOL_C2_HSS)) and ok
         ok = report("(C2) %s curvature" % c, ec < TOL_C2_CURV,
                     "hillslope of rows %d-%d: max|∇²z/(−U/D_eff) − 1| = %.2e (tolerance %.0e)"

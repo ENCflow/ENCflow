@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/gwseep の図: 水質の地下経路(浸透 → 側方流動 → 湧出)の台帳。
+"""test/gwseep の図: 水質の地下経路(浸透 → 側方流 → 湧出)の台帳。
 
   python3 Fig.py        → figs/setup.webp(配置)・figs/gwseep.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -92,7 +92,7 @@ def setup():
     box(2.0, 5.4, 6.0, 2.0, T('地表の水', 'surface water'),
         T('mass_surface(初期 %.0f g)' % M0, 'mass_surface (initially %.0f g)' % M0))
     box(2.0, 0.4, 6.0, 2.4, T('土層の地下水', 'groundwater in the soil layer'),
-        T('mass_gw(初期 0)\n側方流動: 地下の濃度 × 1/R', 'mass_gw (initially 0)\nlateral flow: groundwater C × 1/R'))
+        T('mass_gw(初期 0)\n側方流: 地下の濃度 × 1/R', 'mass_gw (initially 0)\nlateral flow: groundwater C × 1/R'))
     kw = dict(arrowstyle='-|>', color=F.FLOW, lw=1.4, mutation_scale=11)
     c.annotate('', xy=(3.6, 2.85), xytext=(3.6, 5.35), arrowprops=kw)
     c.annotate('', xy=(6.4, 5.35), xytext=(6.4, 2.85), arrowprops=kw)
@@ -127,14 +127,14 @@ def setup():
             ha='left', va='bottom')
     b.annotate('', xy=(31.0, Z[j - 1, 31] - 0.1), xytext=(22.0, Z[j - 1, 22] - 0.1),
                arrowprops=dict(arrowstyle='-|>', color=F.FLOW, lw=1.2, mutation_scale=9), zorder=7)
-    F.label(b, 21.5, Z[j - 1, 26] - 0.75, T('側方流動 K_sh = %s mm/h(非線形 Boussinesq)' % format(int(P['KSH']), ','),
+    F.label(b, 21.5, Z[j - 1, 26] - 0.75, T('側方流 K_sh = %s mm/h(非線形 Boussinesq)' % format(int(P['KSH']), ','),
                                           'lateral flow K_sh = %s mm/h (nonlinear Boussinesq)' % format(int(P['KSH']), ',')),
             ha='left', va='top')
     b.annotate('', xy=(38.5, 0.75), xytext=(38.5, 0.05),
                arrowprops=dict(arrowstyle='-|>', color=F.FLOW, lw=1.2, mutation_scale=9), zorder=7)
     F.label(b, 39.6, 0.85, T('土層が満ちた所で湧出', 'seepage where the\nsoil layer is full'), ha='right', va='bottom')
     F.label(b, 1.0, 1.25,
-            T('土層 %.1f m(点の網。比産出率 %.1f → 貯留の容量 %.2f m)\nその下は不透水の基盤' % (SD, SY, SD * SY),
+            T('土層 %.1f m(点の網。有効間隙率 %.1f → 貯留の容量 %.2f m)\nその下は不透水の基盤' % (SD, SY, SD * SY),
               'soil layer %.1f m (dotted; specific yield %.1f → storage capacity %.2f m)\nimpermeable base below it'
               % (SD, SY, SD * SY)), ha='left', va='center')
     F.label(b, 12.0, 3.5, T('初期水深 %.2f m(全域。この縮尺では線)\n表面の水は斜面を流れ下り、下流の端にたまる' % H0,

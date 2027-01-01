@@ -299,7 +299,7 @@ and the diffusion term is computed when `wf_break_visc > 0` even with
   the same $`\nu`$ changes. It is safer to recalibrate $`\alpha`$ of model 2
   for each grid spacing.
 - Where a channel is 1–2 cells wide the transverse gradient is set by the
-  cell width, so the effect of the term is grid dependent. Use at least about
+  grid spacing, so the effect of the term is grid dependent. Use at least about
   10 cells across the channel when the transverse velocity distribution is
   the subject.
 - Diffusion does not pass the walls standing on the cell boundaries
@@ -365,7 +365,7 @@ results of the diffusion term are listed.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2026-12-24 | The diffusion term does not pass the edges crossed by a virtual wall (river levees, seawalls, ridges and outlets of paddy plots; §3) | Computations with the diffusion term (`f_diffusion_term`) or the breaking eddy viscosity (`nh_break_visc`, `wf_break_visc`) in which there is water on both sides of a virtual wall. Before, the velocities on the two sides of the wall mixed even when no water crossed it. In a 60 s trial with a river 2 m deep (50 m wide) and the water outside its levees both started at 1 m/s (grid spacing 10 m), the velocity of the river cells beside the wall was 0.71 m/s with a constant viscosity of 1 m²/s and 0.40 m/s with 5 m²/s (now 0.98 m/s in both, the same as without the diffusion term). With the zero-equation model (default coefficients) the difference was 0.3 %. Computations without walls, without the diffusion term, or with one side of the walls always dry do not change | §224 |
+| 2026-12-24 | The diffusion term does not pass the edges crossed by a virtual wall (river levees, seawalls, ridges and outlets of paddy plots; §3) | Computations with the diffusion term (`f_diffusion_term`) or the breaking eddy viscosity (`nh_break_visc`, `wf_break_visc`) in which there is water on both sides of a virtual wall. Before, the velocities on the two sides of the wall mixed even when no water crossed it. In a 60 s trial with a river 2 m deep (50 m wide) and the water outside its levees both started at 1 m/s (grid spacing 10 m), the velocity of the channel cells beside the wall was 0.71 m/s with a constant viscosity of 1 m²/s and 0.40 m/s with 5 m²/s (now 0.98 m/s in both, the same as without the diffusion term). With the zero-equation model (default coefficients) the difference was 0.3 %. Computations without walls, without the diffusion term, or with one side of the walls always dry do not change | §224 |
 
 The § numbers of the development record refer to docs/developer.md (in Japanese).
 

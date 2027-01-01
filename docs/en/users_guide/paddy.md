@@ -37,7 +37,7 @@ Terms used in this chapter:
 - **Ponding depth and decrease in depth**: the ponding depth is the water depth above the field surface; the decrease in
   depth (percolation) is the depth by which the water of a paddy field falls in a day through infiltration and the like.
 
-There are two representations of the paddy fields, matched to the grid size and chosen by the input (Figure 1).
+There are two representations of the paddy fields, matched to the grid spacing and chosen by the input (Figure 1).
 
 - **A: subgrid tanks** (give the paddy area fraction `fn_pd_frac` or `pd_frac`): the paddy fields in a cell are lumped
   into one tank per class (see [How it works](#how-it-works) below). The same formulas can be used from basin models of
@@ -141,7 +141,7 @@ rate per unit paddy area is
 q_c = \frac{Q_c(H_c, h_D)}{A_{\mathrm{plot}}}
 ```
 
-Because $`q_c`$ does not depend on the grid size, the same paddy fields respond in the same way on a grid of
+Because $`q_c`$ does not depend on the grid spacing, the same paddy fields respond in the same way on a grid of
 100 m and on a grid of 20 m (the same form as an earlier study that represented paddy fields in a coarse
 distributed runoff model as tanks on the area fraction of each cell[^nihei2024]). Every step (right after the
 shallow water flow) the tanks advance in this order.

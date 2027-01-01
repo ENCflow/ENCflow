@@ -16,7 +16,7 @@ looks at the following.
   discharge of 0.11 m³/s per metre of stair width) are reached
 - When the cars on the lower level of the parking garage are flooded and start to float
 - The effect of flood barriers at the entrances on the ground, and what happens if only one is missing
-- How the results change with the stair-inflow formula (the weir coefficient) and the cell size
+- How the results change with the stair-inflow formula (the weir coefficient) and the grid spacing
 - What happens when the inflow is larger and underground floors fill up to their ceilings (how the inflow into a
   full floor is stopped, and the limits of that)
 

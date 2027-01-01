@@ -22,7 +22,7 @@ I_COAST, I_SEA, I_WEIR = 75, 88, 63      # 陸の最終列・海域マスクの�
 J_RIVER = range(11, 14)                  # 河道の行(1 始まり)
 Z_LAND, Z_SEA, Z_CREST, Z_BOT = 3.0, -5.0, 1.0, -10.0
 Z_BED_UP, Z_BED_MOUTH = 1.0, -4.0        # 河床: 上流端・河口
-SY = 0.2                                 # 比湧水量(param の sy0 と同じ値)
+SY = 0.2                                 # 有効間隙率(param の sy0 と同じ値)
 E_POOL = 1.2                             # 堰ありの初期湛水位(堰上流の河道)
 AMP, PERIOD = 0.6, 745.2                 # 潮位振幅 (m)・M2 周期 (min)
 

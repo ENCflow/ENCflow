@@ -818,7 +818,7 @@ same as without the limit.
 The cells beyond a lateral Neumann side ([§6.6](#66-lateral-neumann-boundaries-f_bc--3-original)) are copies (mirror cells) of
 the cells along the side. They are not computed and have no O_i. The amount entering from a copy is scaled by the rate of
 the original cell and then limited, face by face, to the amount the original cell holds. If the original cell is
-shallower than the threshold depth of movement `dd`, nothing is carried from its copy either, as with giving cells
+shallower than the threshold depth `dd`, nothing is carried from its copy either, as with giving cells
 inside the grid.
 
 The transport of suspended sediment by the secondary flow

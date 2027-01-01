@@ -68,7 +68,7 @@
 
 &list_gwflow
   f_gwvertical = 2          ! Green-Ampt(psif = 0 で一定の浸透能)
-  f_gwlateral = 1           ! 非線形 Boussinesq 側方流動
+  f_gwlateral = 1           ! 非線形 Boussinesq 側方流
   f_gwlayer2 = 1            ! 風化基岩層(層2の側方流つき)
   dt_gwflow = 10.0          ! 5 ステップごとに更新(分割の時刻 30006 s はこの周期の途中)
 /

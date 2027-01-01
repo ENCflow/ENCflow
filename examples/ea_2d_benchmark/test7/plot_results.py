@@ -53,7 +53,7 @@ BASE, P = load()
 
 
 def along(c, name):
-    """分布 name の、川の断面ごとの水位: 断面の線に近い川のセルのうち、最も低いセルの値"""
+    """分布 name の、川の断面ごとの水位: 断面の線に近い河道セルのうち、最も低いセルの値"""
     g, z = c.grid
     h, out = c.field(name), []
     for a in refs.sections()[0].values():

@@ -6,14 +6,14 @@
 
 このページは、土砂・地形変化の計算に初めて触れる人のための入口です。流れの計算には[浅水方程式](shallow_water.md)、水質の計算には
 [移流分散方程式](advection_dispersion.md)という、もとになる 1 つの式がありました。土砂には、そういう 1 つの式がありません。
-川底を転がる礫と、谷を下る土石流と、何万年もかけて丸くなる丘とでは、土砂を動かすものも、動き方も、速さも違うからです。式が
+川底(**河床**)を転がる礫と、谷を下る土石流と、何万年もかけて丸くなる丘とでは、土砂を動かすものも、動き方も、速さも違うからです。式が
 違えば、使う機能も違います。
 
 その代わり、**どの現象にも、同じ 4 つの問いを立てられます**。このページでは、山から海までの土砂の動きを眺め、4 つの問いと、
 現象を見分けるものさしを説明してから、現象ごとに使う機能を選びます。現象のしくみと計算の考え方は、5 つの入門のページで順に
 説明します。このページには、式はほとんど出てきません。
 
-急ぐ人は、[1 節の図](#journey)と [4 節の表](#select)だけで足ります。
+急ぐ人は、[1 節の図](#journey)と [4 節の表](#select)だけで足ります。分からない言葉は、[用語集](../glossary.md)で引けます。
 
 **目次**
 
@@ -41,13 +41,13 @@
   石灰岩は水に溶けます(**溶食**)。土は、乾いたり湿ったりするたびに、ゆっくり下へ動きます(**クリープ**)。長雨や豪雨で地下水が
   上がると、斜面の土が一度に崩れることがあります(**崩壊**)。
 - **渓流・谷**: 崩れた土や谷底の土砂が水と一体になり、速く流れ下ります(**土石流**。火山の灰などが流れるものは**ラハール**)。
-  崩れた土が川をせき止めると**天然ダム**ができ、水があふれると決壊することがあります。土砂を運ぶ流れは、川底の岩も削ります
+  崩れた土が川をせき止めると**天然ダム**ができ、水があふれると決壊することがあります。土砂を運ぶ流れは、河床の岩も削ります
   (**下刻**)。
 - **貯水池**: 流れが遅くなるので、川が運んできた土砂がたまります(**堆砂**)。礫や砂は入口に、細かい泥は奥まで行って積もります。
   底のゲートを開けて流し出すのが**排砂**です。
-- **川**: 礫や粗い砂は川底を転がり、跳ねながら(**掃流砂**)、細かい砂は水の中に浮いて(**浮遊砂**)、泥は水と一緒に流れ去る
-  ように(**ウォッシュロード**)運ばれます。運ばれる量が場所で違うと、川底が上がったり下がったりします(**河床変動**)。川底には
-  **砂州**ができ、岸が崩れ、川は**蛇行**します。洪水が堤防を越えると、堤防が削られて切れ(**破堤**)、切れた所のまわりが深く
+- **川**: 礫や粗い砂は河床を転がり、跳ねながら(**掃流砂**)、細かい砂は水の中に浮いて(**浮遊砂**)、泥は水と一緒に流れ去る
+  ように(**ウォッシュロード**)運ばれます。運ばれる量が場所で違うと、河床が上がったり下がったりします(**河床変動**)。河床には
+  **砂州**ができ、岸が崩れ、川は**蛇行**します。洪水が堤防を越えると、堤防が削られて切れ(**破堤**)、切れた所(**破堤口**)のまわりが深く
   掘れます(**落堀**)。
 - **河口**: 川が海に入って遅くなり、土砂を落とします。砂は河口の近くに積もって**河口砂州**や**デルタ**をつくり、泥は遠くまで
   広がります。
@@ -76,29 +76,29 @@
 
 ![どの現象にも共通の 4 つの問い](../figs/geoguide_questions.svg)
 
-1. **何が動かすか。** 流れが底をこする力か、重力か、波か。動かすものが決まると、要る入力(流量、雨、斜面の傾き、波の高さ)が
+1. **何が動かすか。** 流れが底をこする力(**掃流力**)か、重力か、波か。動かすものが決まると、要る入力(流量、雨、斜面の傾き、波の高さ)が
    決まります。
 2. **いつ動き出すか。** 動かす力が、とどめる力(粒の重さ、摩擦、粘土の粘り、草木の根)を超えたときです。ふだんは動かないのに、
    出水や豪雨のときだけ大きく動くのは、この境目があるからです。
 3. **どれだけ運ばれるか。** 流れには、その強さで決まる「運べる量」があります。足元に土砂がなければ、実際に運ばれる量は「ある量」で
-   頭打ちになります。岩がむき出しの川底がこれに当たります。細かい粒では、運べる量に届くまでに、距離も要ります。
+   頭打ちになります。岩がむき出しの河床がこれに当たります。細かい粒では、運べる量に届くまでに、距離も要ります。
 4. **地面はどう変わるか。** 入ってくる土砂と、出ていく土砂の差の分だけ、地面が上がるか下がります。
 
-問い 4 には、間違えやすい点が 1 つあります。**地面の高さを変えるのは、運ばれる量の多さではなく、入る量と出る量の差です。**
+問い 4 には、間違えやすい点が 1 つあります。**地面の高さ(地盤高)を変えるのは、運ばれる量の多さではなく、入る量と出る量の差です。**
 
 > **手計算の例。** 川幅 30 m の川の、長さ 100 m の区間を考えます。上流から入る砂が、下流へ出る砂より、1 日に 30 m³(粒だけの
-> 体積)多いとします。積もった砂にはすき間が 4 割ほどあるので、かさは 30 ÷ 0.6 = 50 m³ です。区間の広さは 3000 m² なので、川底は
+> 体積)多いとします。積もった砂にはすき間が 4 割ほどあるので、かさは 30 ÷ 0.6 = 50 m³ です。区間の広さは 3000 m² なので、河床は
 > 1 日に 50 ÷ 3000 ≒ 1.7 cm 上がります。入る砂が 1030 m³ で出る砂が 1000 m³ でも、入る砂が 30 m³ で出る砂が 0 でも、答えは同じです。
 
 主な現象について 4 つの問いに答えると、次のようになります。
 
 | 現象 | 1 何が動かすか | 2 いつ動き出すか | 3 どれだけ運ばれるか | 4 地面の変化 |
 |---|---|---|---|---|
-| 掃流砂 | 流れが川底をこする力 | こする力が、粒の重さによる抵抗を超えたとき | 流れの強さで決まる、運べる量 | 運べる量が下流へ減る所で上がり、増える所で下がる |
-| 浮遊砂 | 流れの渦 | 渦が、粒の沈む速さに勝ったとき | 運べる量に、距離をかけて近づく | 沈む量が巻き上がる量より多い所で上がる |
-| ウォッシュロード | 流れの渦 | 流れがあれば、いつも | 上流から来る量で決まる | 川底は変わらず、流れの止まる所で積もる |
+| 掃流砂 | 掃流力 | 掃流力が、粒の重さによる抵抗を超えたとき | 流れの強さで決まる、運べる量 | 運べる量が下流へ減る所で上がり、増える所で下がる |
+| 浮遊砂 | 流れの渦 | 渦が、粒の沈む速さ(**沈降速度**)に勝ったとき | 運べる量に、距離をかけて近づく | 沈む量が巻き上がる量より多い所で上がる |
+| ウォッシュロード | 流れの渦 | 流れがあれば、いつも | 上流から来る量で決まる | 河床は変わらず、流れの止まる所で積もる |
 | 崩壊、河岸の崩れ | 重力 | 重さが、土の摩擦と粘りを超えたとき。地下水が上がると崩れやすい | 崩れた土の全部 | 崩れた所が下がり、止まった所が上がる |
-| 土石流 | 重力(水と土砂が一体) | 崩れた土が水を含むか、谷底の土砂が大水で動いたとき | 谷の勾配で決まる濃さまで、谷底を削って増える | 急な谷で削り、緩い所で止まって積もる |
+| 土石流 | 重力(水と土砂が一体) | 崩れた土が水を含むか、谷底の土砂が大水で動いたとき | 谷の勾配で決まる濃度(流れに占める土砂の割合)まで、谷底を削って増える | 急な谷で削り、緩い所で止まって積もる |
 | 沿岸漂砂 | 砕ける波と、波がつくる流れ | 砕ける波が砂を巻き上げたとき | 波の高さと、岸に当たる角度で決まる | 隣から入る量と隣へ出る量の差で、汀線が動く |
 | クリープ | 重力と、土を揺する乾湿・凍結・生き物 | いつも、ごくゆっくり | 斜面の傾きにほぼ比例 | 尾根が低く丸くなり、くぼみが埋まる |
 
@@ -106,8 +106,8 @@
 
 地面が変わると、水の深さと集まり方が変わって、問い 1 に戻ります。この戻り(**帰還**、フィードバック)には、2 つの向きがあります。
 
-- **落ち着く向き(負の帰還)**: 川底が上がると、そこは浅くなり、下流へ向かって急になります。流れが速まって運べる量が増えるので、
-  川底の上がり方は、だんだん鈍ります。
+- **落ち着く向き(負の帰還)**: 河床が上がると、そこは浅くなり、下流へ向かって急になります。流れが速まって運べる量が増えるので、
+  河床の上がり方は、だんだん鈍ります。
 - **育つ向き(正の帰還)**: わずかなくぼみに水が集まると、そこがさらに削れて、もっと水が集まります。斜面の谷、砂州、蛇行、デルタの
   分かれ道は、こうして小さな違いから育ちます。
 
@@ -125,22 +125,22 @@
 
 ### 粒は、どれだけ速く沈むか
 
-粒は、小さいほどゆっくり沈みます。次の表は、きれいな水の中で石英の粒が沈む速さを、Rubey の式[^rubey33] で求めた試算です。右端は、
+粒は、小さいほどゆっくり沈みます。次の表は、きれいな水の中での石英の粒の沈降速度を、Rubey の式[^rubey33] で求めた試算です。右端は、
 次の川での運ばれ方です。
 
 > **例の川**: 幅 30 m、水深 2 m、流速 1 m/s(流量 60 m³/s)の、緩く曲がる川。流れが底をこする強さを表す摩擦速度は 0.08 m/s とします。
 
-| 粒 | 沈む速さ | 1 m 沈む時間 | 例の川での運ばれ方 |
+| 粒 | 沈降速度 | 1 m 沈む時間 | 例の川での運ばれ方 |
 |---|---|---|---|
 | 礫(10 mm) | 33 cm/s | 3 秒 | 動き出すかどうかの境目 |
-| 粗い砂(1 mm) | 10 cm/s | 10 秒 | 川底を転がり、跳ねる(掃流砂) |
+| 粗い砂(1 mm) | 10 cm/s | 10 秒 | 河床を転がり、跳ねる(掃流砂) |
 | 中くらいの砂(0.5 mm) | 6 cm/s | 16 秒 | 転がるものと、浮くものの両方 |
 | 細かい砂(0.2 mm) | 2.5 cm/s | 40 秒 | 水の中に浮く(浮遊砂) |
 | シルト(0.02 mm) | 0.04 cm/s | 46 分 | 水と一緒に流れ去る(ウォッシュロード) |
 | 粘土(0.002 mm) | 0.0004 cm/s | 3 日 | 同上。自然の水では、粒がくっつき合って、もっと速く沈む |
 
 同じ粒でも、流れが強ければ浮き、弱ければ転がり、もっと弱ければ止まります。0.5 mm の砂は、例の川では転がったり浮いたりしますが、
-貯水池では沈んで止まります。**「砂だから掃流砂」と粒の大きさだけで決めず、流れの強さと組にして考えます。** 区分のしかたは、
+貯水池では沈んで止まります。**「砂だから掃流砂」と粒の大きさ(粒径)だけで決めず、流れの強さと組にして考えます。** 区分のしかたは、
 [川の土砂と河床の変化の入門](river_sediment.md)で説明します。
 
 <a id="scale-mixture"></a>
@@ -151,7 +151,7 @@
 |---|---|---|---|
 | 濁った川 | 1 L に 10 g の濁水で、0.4 % | 水の流れは、ほとんど変わらない | 水の流れを解き、その流れに土砂を運ばせる |
 | 土石流 | 30〜54 %(日本の砂防の指針が計画に使う範囲[^nilim16]) | 水と土砂が一体で動き、緩い所で止まる | 水と土砂を、1 つの流れとして解く |
-| 積もった土砂、崩れる前の土 | 60 % 前後(同じ指針の、川底の土砂の値) | 止まっている | 力の釣り合いで、崩れるかどうかを決める |
+| 積もった土砂、崩れる前の土 | 60 % 前後(同じ指針の、河床の土砂の値) | 止まっている | 力の釣り合いで、崩れるかどうかを決める |
 
 薄い濁りなら、土砂は水に乗った荷物として扱えます。濃くなると、土砂が流れの重さと抵抗を変えるので、別の式が要ります。
 **土砂が水に運ばれているか、水ごと動いているか**が、計算の仕組みを分ける、いちばん大きな境目です。
@@ -160,12 +160,12 @@
 
 ### 地面は、どれだけの時間で変わるか
 
-![地面の高さが 1 m 変わるのにかかる時間](../figs/geoguide_metre.svg)
+![地盤高が 1 m 変わるのにかかる時間](../figs/geoguide_metre.svg)
 
-地面の高さが 1 m 変わるのにかかる時間は、現象によって 12 桁も違います。土石流の先端が止まれば数秒で 1 m 積もり、出水中の砂の川底は
-5〜10 日で 1 m 変わります(どちらも試算です。川底は、水深 4 m、勾配 1/3000、粒の大きさ 0.5 mm の川で、Meyer-Peter・Müller の
+地盤高が 1 m 変わるのにかかる時間は、現象によって 12 桁も違います。土石流の先端が止まれば数秒で 1 m 積もり、出水中の砂の河床は
+5〜10 日で 1 m 変わります(どちらも試算です。河床は、水深 4 m、勾配 1/3000、粒径 0.5 mm の川で、Meyer-Peter・Müller の
 式[^mpm48] で求めた流砂量が、100 m の間に 1〜2 割変わる所の値です。流れの抵抗がすべて砂粒にかかるとしたので、速めに出ています。
-[10 倍ほど遅くなる見積もり](river_sediment.md#amount)もできます)。ダムのすぐ下流では、川底が 1〜20 年で 1 m 下がります[^ww84]。
+[10 倍ほど遅くなる見積もり](river_sediment.md#amount)もできます)。ダムのすぐ下流では、河床が 1〜20 年で 1 m 下がります[^ww84]。
 耕した畑の侵食は 250〜650 年[^montgomery07]、流域の平均の侵食は 5 千年〜2 万年、むき出しの岩の侵食は 8 万〜19 万年です[^portenga11]。
 
 流れの計算は、1 秒かそれより短い時間刻みで進みます。数日の出水や 1 回の土石流なら、そのままの時間で計算できます。百年分、1 万年分の
@@ -181,7 +181,7 @@
 ## 4. 現象から、使う機能を選ぶ
 
 ここからは、ENCflow の機能の話です。土砂・地形変化は、`&list_sysparam` の `fn_geomorph` を書くと有効になり、`&list_geomorph` の
-`f_…` で、計算する過程を 1 つずつ選びます。礫の川底の変化なら、次の入力で動きます。
+`f_…` で、計算する過程を 1 つずつ選びます。礫の河床の変化なら、次の入力で動きます。
 
 ```
 &list_sysparam
@@ -190,13 +190,13 @@
   …                     ! ほかの設定は、流れの計算と同じ
 /
 &list_geoinfo
-  sd0 = 5.0             ! 掘れる土の厚さ (m)。必ず 0 より大きい値を書く
+  sd0 = 5.0             ! 土層厚(掘れる土の厚さ。m)。必ず 0 より大きい値を書く
   …
 /
 &list_geomorph
   f_fluvial = 1         ! 掃流砂を計算する
-  fluv_d50 = 0.01       ! 川底の粒の大きさ (m)
-  fluv_slope = 1        ! 川底が傾いた所で、重力が粒を低いほうへ引く
+  fluv_d50 = 0.01       ! 河床の粒径 (m)
+  fluv_slope = 1        ! 河床が傾いた所で、重力が粒を低いほうへ引く
 /
 ```
 
@@ -224,15 +224,15 @@
 
 ### 川の土砂と河床の変化
 
-運ばれ方の区分、動き出す境目、川底の上がり下がりのしくみは、[入門のページ](river_sediment.md)で説明します。
+運ばれ方の区分、動き出す境目、河床の上がり下がりのしくみは、[入門のページ](river_sediment.md)で説明します。
 
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
-| 礫や粗い砂の川底の上昇・低下 | [掃流砂](geomorph.md#掃流砂f_fluvial) `f_fluvial` | 入口からの給砂 `fluv_bcfeed`、混合粒径 `f_bedmix` | [joganji_flume](../../examples/joganji_flume/README.md) |
-| 細かい砂の川底の変化 | `f_fluvial` + [浮遊砂](geomorph.md#浮遊砂f_suspend) `f_suspend` | 川の流砂量の式 `f_esform = 4` | [breach_mississippi](../../examples/breach_mississippi/README.md) |
-| 泥(ウォッシュロード)の通過と堆積 | `f_suspend`(泥の沈む速さ `susp_wf` と、流れ込む濃さ `inflow_cs` を与える)+ [細粒分の帳簿](geomorph.md#河床の細粒分の帳簿f_bedfines) `f_bedfines`(川底にたまった泥の量を、もとの砂礫と分けて数える) | 川底の砂礫も動かすなら `f_fluvial` | [reservoir_sediment](../../examples/reservoir_sediment/README.md) |
+| 礫や粗い砂の河床の上昇・低下 | [掃流砂](geomorph.md#掃流砂f_fluvial) `f_fluvial` | 入口からの給砂 `fluv_bcfeed`、混合粒径 `f_bedmix` | [joganji_flume](../../examples/joganji_flume/README.md) |
+| 細かい砂の河床の変化 | `f_fluvial` + [浮遊砂](geomorph.md#浮遊砂f_suspend) `f_suspend` | 川の流砂量の式 `f_esform = 4` | [breach_mississippi](../../examples/breach_mississippi/README.md) |
+| 泥(ウォッシュロード)の通過と堆積 | `f_suspend`(泥の沈降速度 `susp_wf` と、流れ込む水の濃度 `inflow_cs` を与える)+ [細粒分の帳簿](geomorph.md#河床の細粒分の帳簿f_bedfines) `f_bedfines`(河床にたまった泥の量を、もとの砂礫と分けて数える) | 河床の砂礫も動かすなら `f_fluvial` | [reservoir_sediment](../../examples/reservoir_sediment/README.md) |
 | 貯水池の堆砂と排砂 | `f_fluvial` + `f_suspend` + `f_bedfines` | 加速 `morfac`、ゲートの開閉 [`fn_bedmotion`](bedmotion.md) | [reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[sediment_bypass](../../examples/sediment_bypass/README.md) |
-| 川底の表面が粗くなる(アーマー化) | `f_fluvial` + [混合粒径](geomorph.md#混合粒径f_bedmix) `f_bedmix` | — | [joganji_flume](../../examples/joganji_flume/README.md)<br>[test/bedmix](../../test/bedmix/README.md) |
+| 河床の表面が粗くなる(アーマー化) | `f_fluvial` + [混合粒径](geomorph.md#混合粒径f_bedmix) `f_bedmix` | — | [joganji_flume](../../examples/joganji_flume/README.md)<br>[test/bedmix](../../test/bedmix/README.md) |
 
 <a id="select-banks"></a>
 
@@ -246,7 +246,7 @@
 | 粘る土の河岸の後退 | `f_fluvial` + [側岸侵食](geomorph.md#河岸の後退と崩落) `f_berode` | `f_repose`、塊で落ちる岸なら [`f_rockfall`](geomorph.md#崩落と崖錐f_rockfall)(`rf_bank = 1`) | [meander](../../examples/meander/README.md)<br>[test/berode](../../test/berode/README.md) |
 | 蛇行の発達と短絡 | `f_fluvial` + `f_repose` + [湾曲の二次流](geomorph.md#湾曲部の横断形状) `f_secflow` と `fluv_slope`(2 つは組で使う) | [砂州の定着](geomorph.md#内岸砂州の定着) `f_fixation`、`f_suspend` と `f_bedfines` | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md) |
 | 堤防の決壊(破堤)と氾濫 | [破堤](channel.md#破堤list_channel_breach) `&list_channel_breach` か、堤防の地盤を下げる [`fn_bedmotion`](bedmotion.md#5-応用-c-解像堤防の破堤) | [家屋の破壊](bldgdebris.md) `fn_bldgdebris` | [levee_breach](../../examples/levee_breach/README.md) |
-| 破堤した所のまわりの侵食と堆積 | 上の行 + `f_fluvial` + `f_suspend` | 川の流砂量の式 `f_esform = 4` | [breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_flume](../../examples/breach_flume/README.md) |
+| 破堤口のまわりの侵食と堆積 | 上の行 + `f_fluvial` + `f_suspend` | 川の流砂量の式 `f_esform = 4` | [breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_flume](../../examples/breach_flume/README.md) |
 
 <a id="select-debris"></a>
 
@@ -288,7 +288,7 @@
 | 雨水が流れる裸地・畑の侵食と濁水 | [斜面浸食](geomorph.md#斜面浸食f_wash) `f_wash` + `f_suspend` + 雨 [`fn_precip`](forcing.md) | 雨のしみ込み [`fn_gwflow`](gwflow.md) | [test/wash](../../test/wash/README.md)<br>[badland_storm](../../examples/badland_storm/README.md) |
 | 水の流れが見えない崖に刻まれる谷 | [乾式斜面侵食](geomorph.md#乾式斜面侵食f_splash) `f_splash`(谷を育てる `spl_cb` も書く)+ 雨 `fn_precip` + 雨をしみ込ませる `fn_gwflow` | 谷の間隔を決める `spl_lc`、`f_creep` | [badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md) |
 | 尾根や丘が丸くなる | [クリープ](geomorph.md#斜面クリープf_creep) `f_creep` | 風化 `f_wthr` | [test/creep](../../test/creep/README.md)<br>[badland_round](../../examples/badland_round/README.md) |
-| 岩の川底が掘れる | `f_fluvial` + [岩盤下刻](geomorph.md#流水による岩盤下刻f_rockinc) `f_rockinc` | 土石流が削る分は、別の計算(`f_debris` + `f_rockinc` の `rock_kdb`)で求める | [bedrock_cover](../../examples/bedrock_cover/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md) |
+| 岩の河床が掘れる | `f_fluvial` + [岩盤下刻](geomorph.md#流水による岩盤下刻f_rockinc) `f_rockinc` | 土石流が削る分は、別の計算(`f_debris` + `f_rockinc` の `rock_kdb`)で求める | [bedrock_cover](../../examples/bedrock_cover/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md) |
 | 山と谷の発達 | `f_fluvial` + `f_rockinc` + [隆起](geomorph.md#長期地形発達f_wthr--f_uplift) `f_uplift` + `morfac` | `f_creep`、`f_wthr` | [mountain_valley](../../examples/mountain_valley/README.md) |
 | 崖の崩落と後退 | [崩落と崖錐](geomorph.md#崩落と崖錐f_rockfall) `f_rockfall` | `f_splash`、`f_creep` | [mesa](../../examples/mesa/README.md) |
 | 石灰岩の地形 | [溶食](geomorph.md#石灰岩の溶食f_dissol) `f_dissol` + 雨 `fn_precip` + 地下水 `fn_gwflow`(使わないなら `dissol_src = 2`) | `f_rockfall`、`f_uplift` | [karst](../../examples/karst/README.md)<br>[tower_karst](../../examples/tower_karst/README.md)<br>[stone_forest](../../examples/stone_forest/README.md) |
@@ -307,9 +307,9 @@
 
 | 決めること | 設定 | 書かないとき |
 |---|---|---|
-| 粒の大きさ | 掃流砂は `fluv_d50`。浮遊砂は `susp_d50`、泥は沈む速さ `susp_wf` | 掃流砂は 1 cm の礫、浮遊砂は 0.2 mm の砂。対象の場所の値に、必ず直す |
-| 掘れる土の厚さ | `sd0`(一様)か、`f_sdtype = 1` と `fn_sd`(分布)。分布が 0 の所は、岩や護岸のように掘れない | 計算の始めに止まる |
-| 上流から入る土砂 | [給砂](geomorph.md#流砂量式と河床の更新) `fluv_bcfeed`、[流入の土砂](boundary.md#区間流入list_bound_inflow) `inflow_qb`・`inflow_cs` | 土砂を含まない水が入る。入口の川底は掘れて下がる |
+| 粒径 | 掃流砂は `fluv_d50`。浮遊砂は `susp_d50`、泥は沈降速度 `susp_wf` | 掃流砂は 1 cm の礫、浮遊砂は 0.2 mm の砂。対象の場所の値に、必ず直す |
+| 土の厚さ(**土層厚**)。掘れる深さの上限 | `sd0`(一様)か、`f_sdtype = 1` と `fn_sd`(分布)。分布が 0 の所は、岩や護岸のように掘れない | 計算の始めに止まる |
+| 上流から入る土砂 | [給砂](geomorph.md#流砂量式と河床の更新) `fluv_bcfeed`、[流入の土砂](boundary.md#区間流入list_bound_inflow) `inflow_qb`・`inflow_cs` | 土砂を含まない水が入る。入口の河床は掘れて下がる |
 | 見る時間 | 計算の終わり `tt` と、加速 [`morfac`](geomorph.md#実行制御全プロセス共通) | 加速しない(`morfac = 1`) |
 
 <a id="required"></a>
@@ -320,18 +320,18 @@
 
 | 機能 | 必ず書く値 | 意味 |
 |---|---|---|
-| 細粒分の帳簿 `f_bedfines` | `fines_la` | 泥と川底の粒が混ざる層の厚さ (m)。数 cm〜0.1 m |
-| 混合粒径 `f_bedmix` | `bmix_d` と、`bmix_frac0`(か `fn_bmix`) | 粒の大きさ (m) を細かい順に 2〜8 つと、それぞれの割合(合計 1) |
+| 細粒分の帳簿 `f_bedfines` | `fines_la` | 泥と河床の粒が混ざる層の厚さ (m)。数 cm〜0.1 m |
+| 混合粒径 `f_bedmix` | `bmix_d` と、`bmix_frac0`(か `fn_bmix`) | 粒径 (m) を細かい順に 2〜8 つと、それぞれの割合(合計 1) |
 | 側岸侵食 `f_berode` | `berode_kb` | 流れが岸を削る速さの係数 (m/s)。過去の岸の後退に合わせる |
 | 定着 `f_fixation` | `fix_tfix`、`fix_ctau` | 乾いてから定着するまでの目安の時間(時間)と、定着した所が動きにくくなる度合い |
 | 崩落 `f_rockfall` | `rf_hc` | 崖や岸が、塊で落ち始める高さ (m) |
-| 岩盤下刻 `f_rockinc` | `rock_hstar` と、`rock_beta` か `rock_kp`・`rock_tauc` | 岩が砂利で隠れる厚さの目安 (m) と、砂利がすり減らす強さ、流れがはがす強さ |
+| 岩盤下刻 `f_rockinc` | `rock_hstar` と、`rock_beta` か `rock_kp`・`rock_tauc` | 岩が砂利で隠れる厚さの目安 (m) と、砂利がすり減らす強さ(研磨)、流れが塊ごとはがす強さ(剥離) |
 | 動く底層 `f_bedslide` | `fn_bsinit`(か `bs_hplunge`) | 崩れる場所と深さの分布(か、土石流から引き継ぐ水深) |
 | 沿岸漂砂 `fn_wave` | `wave_h0`、`wave_t`(か、時系列 `wave_val`) | 沖の波の高さ (m) と周期 (秒) |
 | 遡上域の輸送 `f_wfswash` | `wfswash_tanbe` | 波打ち際の、つり合ったときの勾配 |
 | 木の流出 `fn_vegloss` | `vl_mcrit` か `vl_droot` | 木を倒す力の大きさか、根の深さ |
 
-これ以外の係数は、書かなければ既定値で動き、使った値が `(default)` を付けて表示されます。既定値は出発点です。粒の大きさのような、場所で決まる値は、
+これ以外の係数は、書かなければ既定値で動き、使った値が `(default)` を付けて表示されます。既定値は出発点です。粒径のような、場所で決まる値は、
 必ず直します。
 
 ### 一緒に使う機能、使えない機能
@@ -379,7 +379,7 @@
 | 橋脚や構造物のまわりの[局所洗掘](usecases.md#uc-local-scour) | 平面的に広い洗掘と堆積まで |
 | 堤防の中の水による破壊([パイピング・すべり](usecases.md#uc-piping)) | 破堤の時刻と形を与えて、その後を計算する |
 | 濁った水が湖の底へ潜り込む流れ([密度流](usecases.md#uc-density-current)) | 水深平均の濃度で運ぶ |
-| 粘土がくっつき合うこと(凝集)と、泥が締まること(圧密) | くっつき合った粒の沈む速さを、`susp_wf` に与える |
+| 粘土がくっつき合うこと(凝集)と、泥が締まること(圧密) | くっつき合った粒の沈降速度を、`susp_wf` に与える |
 | [落石](usecases.md#uc-rockfall-trajectory)が 1 個ずつ跳ねて転がる道筋 | 崩れた岩が、崖の下に積もる形(崖錐) |
 | [風が運ぶ砂](usecases.md#uc-aeolian)、[波に削られる海の崖](usecases.md#uc-sea-cliff)、[凍結と融解](usecases.md#uc-periglacial)による土の動き | — |
 
@@ -395,10 +395,10 @@ ENCflow の計算を計測と比べた例でも、合う所と合わない所が
 
 | 比べた相手 | 合った所 | 合わない所 |
 |---|---|---|
-| 大河川の堤防が切れた所の洗掘([breach_mississippi](../../examples/breach_mississippi/README.md)) | 掘れた土の量が、測量の 0.96 倍 | 5 m より深い溝は、幅が測量の半分、長さが 3 分の 2 |
-| 川の模型([joganji_flume](../../examples/joganji_flume/README.md)) | 川底が変わった面積と、削れた土の量 | 変わった場所(相関係数 0.1〜0.2) |
-| 土石流がつくる扇状地の水路実験([debris_fan_flume](../../examples/debris_fan_flume/README.md)) | 扇状地の長さ、流れの土砂の濃さ | 幅と、扇の頂の厚さが大きすぎる |
-| 津波が砂丘を削る大型水路の実験([tsunami_dune](../../examples/tsunami_dune/README.md)) | 奥へ運ばれた砂の総量(`f_esform = 2` で、計測の 0.6〜1.1 倍) | 浮いている砂の濃さ(計測の 4 割以下)と、積もる場所。別の式(`f_esform = 3`)では濃さは合うが、運ばれる量が、多くの実験で 1.5〜2.6 倍になる |
+| 大河川の破堤口の洗掘([breach_mississippi](../../examples/breach_mississippi/README.md)) | 掘れた土の量が、測量の 0.96 倍 | 5 m より深い溝は、幅が測量の半分、長さが 3 分の 2 |
+| 川の模型([joganji_flume](../../examples/joganji_flume/README.md)) | 河床が変わった面積と、削れた土の量 | 変わった場所(相関係数 0.1〜0.2) |
+| 土石流がつくる扇状地の水路実験([debris_fan_flume](../../examples/debris_fan_flume/README.md)) | 扇状地の長さ、流れの土砂の濃度 | 幅と、扇の頂の厚さが大きすぎる |
+| 津波が砂丘を削る大型水路の実験([tsunami_dune](../../examples/tsunami_dune/README.md)) | 奥へ運ばれた砂の総量(`f_esform = 2` で、計測の 0.6〜1.1 倍) | 浮いている砂の濃度(計測の 4 割以下)と、積もる場所。別の式(`f_esform = 3`)では濃度は合うが、運ばれる量が、多くの実験で 1.5〜2.6 倍になる |
 
 こうした比べを分野ごとに並べた[検証の一覧](../validation.md#7-土砂地形変化)があります。実際の斜面の地形変化や、実際の土石流・雪崩の記録とは、まだ
 比べていません。
@@ -429,10 +429,10 @@ ENCflow の計算を計測と比べた例でも、合う所と合わない所が
 
 | 例 | 見るもの | 計算時間の目安 |
 |---|---|---|
-| [test/fluvial](../../test/fluvial/README.md) | 水の山が崩れて、川底の砂が削れ、周りに積もる | 10 秒(1 スレッド) |
+| [test/fluvial](../../test/fluvial/README.md) | 水の山が崩れて、河床の砂が削れ、周りに積もる | 10 秒(1 スレッド) |
 | [test/slide](../../test/slide/README.md) | 地下水が上がった斜面が、崩れるかどうかの判定 | 13 秒(1 スレッド) |
 | [badland](../../examples/badland/README.md) | 崖に谷が刻まれ、間隔がそろっていく | 1〜1 分半 |
-| [breach_flume](../../examples/breach_flume/README.md) | 堤防の切れた所から水があふれ、砂の底が掘れる | 1〜2 分(1 スレッド) |
+| [breach_flume](../../examples/breach_flume/README.md) | 破堤口から水があふれ、砂の底が掘れる | 1〜2 分(1 スレッド) |
 | [debris_fan](../../examples/debris_fan/README.md) | 崩れた土が谷を下り、扇状地の住宅地に積もる | 2 分(4 スレッド) |
 | [meander](../../examples/meander/README.md) | 川が曲がりを大きくし、外岸が下がって内岸に砂がたまる | 1 ケース 15 分(4 スレッド) |
 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 貯水池に 20 年分の砂と泥がたまる | 45 分(1 スレッド) |
@@ -444,7 +444,7 @@ ENCflow そのものが初めてなら、先に[チュートリアル](../tutori
 
 ## 追補: 似た言葉の整理
 
-### A.1 粒の大きさの呼び名
+### A.1 粒径の呼び名
 
 | 呼び名 | 日本の地盤の分類[^jgs] (mm) | 欧米でよく使う分類[^wentworth22] (mm) |
 |---|---|---|
@@ -461,9 +461,9 @@ ENCflow そのものが初めてなら、先に[チュートリアル](../tutori
 | 言葉 | 意味 |
 |---|---|
 | 流砂 | 流れが運ぶ土砂の全体。掃流砂・浮遊砂・ウォッシュロードを含む |
-| 掃流砂(bed load) | 川底から離れず、転がり、滑り、跳ねて動く土砂 |
-| 浮遊砂(suspended load) | 渦に支えられ、川底と入れ替わりながら、水の中を運ばれる土砂 |
-| ウォッシュロード(wash load) | 川底にほとんど見つからない細かい粒からなる流砂。どれだけ流れるかは、流れの強さより、上流から来る量で決まる[^einstein50] |
+| 掃流砂(bed load) | 河床から離れず、転がり、滑り、跳ねて動く土砂 |
+| 浮遊砂(suspended load) | 渦に支えられ、河床と入れ替わりながら、水の中を運ばれる土砂 |
+| ウォッシュロード(wash load) | 河床にほとんど見つからない細かい粒からなる流砂。どれだけ流れるかは、流れの強さより、上流から来る量で決まる[^einstein50] |
 | 漂砂 | 海岸で、波と流れが運ぶ砂。岸に沿うものが沿岸漂砂、岸に直角なものが岸沖漂砂 |
 | 給砂 | 計算や実験で、上流の端から土砂を入れること |
 
@@ -476,9 +476,9 @@ ENCflow そのものが初めてなら、先に[チュートリアル](../tutori
 |---|---|
 | 侵食(浸食) | 地面が削られること全般 |
 | 洗掘 | 水の流れが、狭い範囲を深く掘ること |
-| 下刻 | 川が川底の岩を削り、谷を深くすること |
-| 河床変動 | 川底の高さが、土砂の出入りで変わること。上がるのが上昇(堆積)、下がるのが低下(侵食) |
-| 落堀(おっぽり) | 堤防の切れた所のまわりに、氾濫の流れが掘った、池のような深いくぼみ |
+| 下刻 | 川が河床の岩を削り、谷を深くすること |
+| 河床変動 | 河床の高さが、土砂の出入りで変わること。上がるのが上昇(堆積)、下がるのが低下(侵食) |
+| 落堀(おっぽり) | 破堤口のまわりに、氾濫の流れが掘った、池のような深いくぼみ |
 | 堆砂 | 貯水池に土砂がたまること |
 | 崖錐 | 崖から落ちた岩が、崖の下に積もった斜面 |
 
@@ -499,14 +499,14 @@ ENCflow そのものが初めてなら、先に[チュートリアル](../tutori
 ## 参考文献
 
 [^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *American Journal of Science*, 25(148), 325–338.(原論文は未照合。式は[流砂の解説](sediment.md#4-浮遊砂f_suspend)と同じ形で、水の動粘性係数は 1.0 × 10⁻⁶ m²/s、粒の水中比重は 1.65 とした)
-[^nilim16]: 国土交通省 国土技術政策総合研究所 (2016): 砂防基本計画策定指針(土石流・流木対策編)解説. 国土技術政策総合研究所資料, 第904号. <https://www.nilim.go.jp/lab/bcg/siryou/tnn/tnn0904pdf/ks0904.pdf>(流動中の土石流の濃度は 0.30 から 0.9 C* まで。C* は川底の堆積土砂の容積濃度で、0.6 程度)
+[^nilim16]: 国土交通省 国土技術政策総合研究所 (2016): 砂防基本計画策定指針(土石流・流木対策編)解説. 国土技術政策総合研究所資料, 第904号. <https://www.nilim.go.jp/lab/bcg/siryou/tnn/tnn0904pdf/ks0904.pdf>(流動中の土石流の濃度は 0.30 から 0.9 C* まで。C* は河床の堆積土砂の容積濃度で、0.6 程度)
 [^mpm48]: Meyer-Peter, E. and Müller, R. (1948): Formulas for bed-load transport. *Proc. 2nd Meeting IAHSR*, Stockholm, 39–64.(原論文は未照合。式は $`8(\tau_* - 0.047)^{1.5}`$ の形で使った)
-[^ww84]: Williams, G. P. and Wolman, M. G. (1984): Downstream effects of dams on alluvial rivers. *U.S. Geological Survey Professional Paper*, 1286. doi:10.3133/pp1286.(米国の 21 のダムの下流、287 断面。川底の低下は 0〜7.5 m ほどで、多くは最初の 10〜20 年に起きた。要約による。図の幅は、10 年で 7.5 m と、20 年で 1 m から求めた)
+[^ww84]: Williams, G. P. and Wolman, M. G. (1984): Downstream effects of dams on alluvial rivers. *U.S. Geological Survey Professional Paper*, 1286. doi:10.3133/pp1286.(米国の 21 のダムの下流、287 断面。河床の低下は 0〜7.5 m ほどで、多くは最初の 10〜20 年に起きた。要約による。図の幅は、10 年で 7.5 m と、20 年で 1 m から求めた)
 [^montgomery07]: Montgomery, D. R. (2007): Soil erosion and agricultural sustainability. *Proceedings of the National Academy of Sciences*, 104(33), 13268–13272. doi:10.1073/pnas.0611508104.(表 1。従来の耕し方の畑の侵食は、448 の計測の中央値が 1.5 mm/年、平均が 3.9 mm/年)
 [^portenga11]: Portenga, E. W. and Bierman, P. R. (2011): Understanding Earth's eroding surface with ¹⁰Be. *GSA Today*, 21(8), 4–10. doi:10.1130/G111A.1.(流域の平均の侵食は中央値 54・平均 218 m/百万年、露出した岩は中央値 5.4・平均 12 m/百万年)
 [^roelvink06]: Roelvink, J. A. (2006): Coastal morphodynamic evolution techniques. *Coastal Engineering*, 53(2–3), 277–287. doi:10.1016/j.coastaleng.2005.10.015.(加速係数の方法。要旨による)
 [^gomez89]: Gomez, B. and Church, M. (1989): An assessment of bed load sediment transport formulae for gravel bed rivers. *Water Resources Research*, 25(6), 1161–1186. doi:10.1029/WR025i006p01161.(本文は未照合。12 の式の比べの結論は、Barry ら(2004)の引用による)
-[^einstein50]: Einstein, H. A. (1950): The bed-load function for sediment transportation in open channel flows. *U.S. Department of Agriculture Technical Bulletin*, 1026. <https://ageconsearch.umn.edu/record/156389>(ウォッシュロードを、川底の粒より細かい粒からなる流砂とし、その量は流れと関係づけられないとした)
+[^einstein50]: Einstein, H. A. (1950): The bed-load function for sediment transportation in open channel flows. *U.S. Department of Agriculture Technical Bulletin*, 1026. <https://ageconsearch.umn.edu/record/156389>(ウォッシュロードを、河床の粒より細かい粒からなる流砂とし、その量は流れと関係づけられないとした)
 [^jgs]: 日本建築総合試験所: わかりやすい試験シリーズ 土-06 地盤材料の工学的分類. <https://www.gbrc.or.jp/assets/test_series/documents/so_06.pdf>(図 1 の粒径の区分)
 [^wentworth22]: Wentworth, C. K. (1922): A scale of grade and class terms for clastic sediments. *The Journal of Geology*, 30(5), 377–392. <https://zenodo.org/record/1431467>(表 I の境目)
 [^mlit06]: 土砂災害警戒避難に関わる前兆現象情報検討会 (2006): 土砂災害警戒避難に関わる前兆現象情報の活用のあり方について. 国土交通省. <https://www.mlit.go.jp/common/001021004.pdf>(土石流・がけ崩れ・地すべりの説明)

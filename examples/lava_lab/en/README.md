@@ -181,7 +181,7 @@ Table 2 Thickness at 24.5 cm in the flow without an obstacle (mm). The time is c
 | Computed | 3.97 | 6.37 | 6.77 | 7.02 | 7.15 | 7.21 | 7.25 | 7.31 | 7.33 | 7.33 |
 
 - **At the 9 points from 16 seconds on, the thickness agrees within 0.3 mm.** At the first point (4 seconds) it is 1.3 mm too small.
-  The front takes 6 seconds to cross one cell, so the value at this point depends on the size of the grid (4.64 mm on the 0.25 cm
+  The front takes 6 seconds to cross one cell, so the value at this point depends on the grid spacing (4.64 mm on the 0.25 cm
   grid).
 - **The computed thickness is almost the same as in the steady theory of a thin layer.** At X = 24.5 cm both are 7.34 mm, and the
   difference is within 0.3 % for X = 10–40 cm. The 3 % by which it exceeds the measurement is thus not an error of the computation but

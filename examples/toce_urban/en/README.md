@@ -1,4 +1,4 @@
-# toce_urban — A flume experiment of a flood flowing through an idealised city (Testa et al. 2007) computed and compared with the depth gauges (dependence on grid size and grid orientation, coarse grids with the buildings as porosity)
+# toce_urban — A flume experiment of a flood flowing through an idealised city (Testa et al. 2007) computed and compared with the depth gauges (dependence on grid spacing and grid orientation, coarse grids with the buildings as porosity)
 
 > English mirror of examples/toce_urban/README.md. The Japanese file is the master copy.
 
@@ -13,7 +13,7 @@ is a mix of oblique waves and reflections, so the experiment is often used to va
 The example uses the published original data (topography, building positions, pump discharge and gauge records) as
 they are, computes **the 12 experiments** (2 topographies × 2 building layouts × 3 inflows), and, for the two
 experiments with the original topography and the Low inflow that the literature computes, checks how much the
-results change with **the grid size** (10, 5, 2.5 and 1.25 cm) and **the grid orientation** (0°, 22.5°, 45° and −8°
+results change with **the grid spacing** (10, 5, 2.5 and 1.25 cm) and **the grid orientation** (0°, 22.5°, 45° and −8°
 to the rows of buildings). It also checks the effect of **the diffusion term** of the momentum equations, and how well
 the results match when the buildings are not resolved on coarse grids (10, 17.5 and 35 cm) but represented by **the
 building porosity and size**.
@@ -26,7 +26,7 @@ building porosity and size**.
   shallow-water computations (0.72 to 1.5 cm) and smaller than the diffusive-wave computations (1.20 to 2.9 cm). The
   gauges that are hard to match (P5 at a crossing in the aligned layout, P6 and P8 around building 13 in the staggered
   layout) are the same as in the published computations.
-- **Grid size**: with at least 3 cells per side of a building (5 cm grid), the error against the measurements does not
+- **Grid spacing**: with at least 3 cells per side of a building (5 cm grid), the error against the measurements does not
   depend on the grid. With 1 to 2 cells (10 cm), the error of the staggered layout grows by 30 % and the jump in front
   of the first buildings comes out too low. The computations on 2.5 cm and 1.25 cm still differ by 0.25 to 0.30 cm in the
   gauge series (about 5 % of the depth).
@@ -60,7 +60,7 @@ building porosity and size**.
 - [Settings of the computation](#settings-of-the-computation)
 - [How to run](#how-to-run)
 - [Results](#results)
-- [Grid size](#grid-size)
+- [Grid spacing](#grid-spacing)
 - [Grid orientation](#grid-orientation)
 - [Diffusion term](#diffusion-term)
 - [Coarse grids with the buildings as porosity](#coarse-grids-with-the-buildings-as-porosity)
@@ -193,7 +193,7 @@ cd examples/toce_urban
 make              # links to the executable, and the input and settings of all cases (make_init.py)
 make run          # the 12 experiments (2.5 cm grid, 0°)
 make figs         # figures and tables (Japanese and English)
-make sens         # 46 cases: grid sizes and orientations, four neighbours, inflows, diffusion, porosity (optional)
+make sens         # 46 cases: grid spacings and orientations, four neighbours, inflows, diffusion, porosity (optional)
 ```
 
 On a 4-core computer with 4 threads, a case on the modified topography takes 3 to 4 minutes and a case on the original
@@ -338,7 +338,7 @@ upstream (15 s and 25 s). Inside the city, shallow shadows form behind the build
 water also accumulates in front of the second row. The river bed on the left (north) of the valley carries a flow that
 goes around the city and brings water downstream before the city does (as in Section 7 of the paper).
 
-## Grid size
+## Grid spacing
 
 ![Grid spacings of 10, 5, 2.5 and 1.25 cm](figs/grid.png)
 
@@ -398,7 +398,7 @@ bars) and against the 0° computation (light bars; the RMSE between the gauge se
 - **The error against the measurements does not depend on the orientation of the grid** (aligned 0.88 to 0.92 cm,
   staggered 1.01 to 1.05 cm). The arrival differences also agree within 0.15 s.
 - **The computations differ from each other by 0.18 to 0.31 cm**, at most 0.6 cm at a single gauge (P4, staggered,
-  22.5°). This is about the same as the change from a 5 cm to a 2.5 cm grid (0.29 and 0.32 cm; "Grid size"): the
+  22.5°). This is about the same as the change from a 5 cm to a 2.5 cm grid (0.29 and 0.32 cm; "Grid spacing"): the
   dependence on the grid orientation stays within the size of the discretisation error of the grid spacing.
 
 ### Eight and four neighbours
@@ -469,7 +469,7 @@ as by default.
 ![Coarse grids with the buildings as porosity and size](figs/porosity.png)
 
 Representing the buildings as holes (cells outside the domain) needs at least 3 cells per side of a building (a grid of
-5 cm or finer; "Grid size"). On coarser grids, the buildings can be represented by the building porosity `fn_gv` of
+5 cm or finer; "Grid spacing"). On coarser grids, the buildings can be represented by the building porosity `fn_gv` of
 the geographic information (the fraction of the cell not covered by buildings) and the mean building size `fn_bb`
 ("Drag of building clusters" in [Geographic information](../../../docs/en/users_guide/geoinfo.md),
 [ENC grid](../../../docs/en/users_guide/encgrid.md) §3 and §5). The porosity multiplies the storage of the cell (the
@@ -583,7 +583,7 @@ With 1 thread, a run takes about 1 s on 35 cm, 4 s on 17.5 cm and 20 s on 10 cm.
   next to the buildings come out too low. The solution on the 2.5 cm grid also has a band of 0.25 to 0.30 cm in the gauge
   series (the change when the spacing is halved), and the dependence on the grid orientation (0.2 to 0.3 cm) is about the
   same. The buildings are staircases of the grid, and details of the flow along their walls (separation at the
-  corners and so on) are set by the grid size.
+  corners and so on) are set by the grid spacing.
 - **Coarse grids with the buildings as porosity**: the porosity has no direction, so differences in how easily water
   passes through a layout (aligned or staggered) are not represented. The passage ratio of an edge is built from the
   porosities of the two cells, so where on the edge a building blocks the flow is not represented either. Phenomena of

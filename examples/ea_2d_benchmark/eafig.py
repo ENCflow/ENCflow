@@ -5,7 +5,7 @@
   python3 plot_results.py tables   数表(標準出力)
 
 色の約束: 幅 = 灰(濃い = 浅水流方程式を省略せずに解くモデル、薄い = 報告書が例外とした計算も含む)、ENCflow = 青、
-独立の解・計測 = 黒、感度の対照 = 橙(格子間隔・地形)・緑(数値解法)・紫(支配方程式)
+独立の解・計測 = 黒、感度の対照 = 橙(格子幅・地形)・緑(数値解法)・紫(支配方程式)
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
 import os

@@ -3,7 +3,7 @@
 
   python3 make_inputs.py     input/ と、感度のケースの入力と設定を書く
     param_rivadv.txt                              川の移流項を落とさない(既定の設定)
-    param_river200.txt・param_river600.txt        川のセルだけに、一定の流量(200・600 m³/s)を流す(input_river200/ など)。
+    param_river200.txt・param_river600.txt        河道セルだけに、一定の流量(200・600 m³/s)を流す(input_river200/ など)。
     param_river200adv.txt・param_river600adv.txt  同上で、川の移流項を落とさない。refs.py の不等流の水面形と比べる
 
 20 m 格子のセルの表(data_ea2013/test7_cells.csv.gz: 川と氾濫原の別、地盤高、川の占める割合、岸の天端)と、川の横断面
@@ -22,7 +22,7 @@ import refs  # noqa: E402
 
 RN = (refs.RN, 0.04)                                          # 川・氾濫原の粗度係数(報告書の指定)
 SECTIONS = ("M015", "M025", "M035", "M045")                   # 川の出力の断面(流量の測線 1〜4)
-ADV = {"川のセルどうしの間の移流項を落とす(既定は 1)。": "川のセルどうしの間の移流項も計算する(既定)。"}
+ADV = {"河道セルどうしの間の移流項を落とす(既定は 1)。": "河道セルどうしの間の移流項も計算する(既定)。"}
 
 
 def main():
@@ -39,7 +39,7 @@ def main():
     m, S = riv | plain, {"M%03d" % k: v for k, v in refs.sections()[0].items()}
 
     def across(name, zmax=99.0):
-        """横断面の線の通る川のセル(左岸から)と、線がセルを通る長さ (m)"""
+        """横断面の線の通る河道セル(左岸から)と、線がセルを通る長さ (m)"""
         a, out = S[name], {}
         for q in np.arange(a[0, 0], a[-1, 0], 2.0):
             c = g.cell(np.interp(q, a[:, 0], a[:, 2]), np.interp(q, a[:, 0], a[:, 3]))
@@ -96,7 +96,7 @@ def main():
     ea2d.check_grid(HERE, g)
     ea2d.write_param(HERE, "rivadv", {"tt": 86400, "dt_disp": 4320, "f_channel_advection": 1},
                      note=dict({"報告書が指定した 72 時間": "感度は 24 時間まで"}, **ADV))
-    # 川のセルだけに一定の流量を流す。初めの水面は、いちばん近い断面の、不等流の水面形の水位
+    # 河道セルだけに一定の流量を流す。初めの水面は、いちばん近い断面の、不等流の水面形の水位
     near = np.argmin([np.hypot(g.X - v[:, 2].mean(), g.Y - v[:, 3].mean()) for v in S.values()], axis=0)
     for Q in refs.FLOWS:
         level = refs.backwater(Q, True)                       # {断面の番号: 水位}

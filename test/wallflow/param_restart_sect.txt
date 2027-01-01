@@ -43,7 +43,7 @@
 /
 
 &list_bedmotion
-  fn_bmlist = 'motion.txt'  ! 川のセルの河床を上げて戻す変位の表
+  fn_bmlist = 'motion.txt'  ! 河道セルの河床を上げて戻す変位の表
 /
 
 &list_geoinfo

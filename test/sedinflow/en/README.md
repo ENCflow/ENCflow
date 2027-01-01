@@ -123,7 +123,7 @@ the tolerance (grey, < 1e-9 m³). The water ledger is a reference value and is n
   segment. The maximum suspended sediment, 2.68 mm, is near the front of the flow at (14, 50), where the concentration
   $`h_s/h`$ is 0.024, 24 times the inflow concentration.
 - At 8 s, 413 cells are wet (x ≤ 17 m, y = 36–64 m), and the maximum depth is 0.243 m at the centre of the inflow segment.
-- Ground elevation and soil thickness move by the same amount; the maximum of $`s_d - (s_{d0} + z - z_0)`$ is 1.2e-14 m
+- Ground elevation and soil depth move by the same amount; the maximum of $`s_d - (s_{d0} + z - z_0)`$ is 1.2e-14 m
   (computed from state.dat; the Check does not judge it).
 
 ## Limitations

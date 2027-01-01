@@ -9,7 +9,7 @@
   high.png     流入 High の 4 構成の P2〜P10
   inlet.png    給水槽の水位 P1(12 の実験)
   maps.png     水深の分布(元の地形・流入 Low の整列と千鳥、3 つの時刻)
-  grid.png     格子間隔 10・5・2.5・1.25 cm(元の地形・流入 Low)
+  grid.png     格子幅 10・5・2.5・1.25 cm(元の地形・流入 Low)
   orient.png   格子の向き 0°・22.5°・45°・元のデータの軸(同)
   neighbors.png  8 近傍(既定)と 4 近傍(p_diagratio = 0)の、向き 0° と 45°(同)
   tank.png     給水槽の貯留を入れた流入(槽の面積 1・2 m²)と、ポンプの流量のままの流入(同)
@@ -48,7 +48,7 @@ def L(ja, en):
     return en if EN else ja
 
 
-# 色: 計測 = 黒、ENCflow(基準の格子)= 青。格子間隔は青の濃淡(粗い = 淡い)、格子の向きは 4 色の固定の順
+# 色: 計測 = 黒、ENCflow(基準の格子)= 青。格子幅は青の濃淡(粗い = 淡い)、格子の向きは 4 色の固定の順
 C_MEAS = "#191919"
 C_MODEL = "#257de0"
 C_DX = {"dx10": "#84b9f3", "dx5": "#519ced", "": "#257de0", "dx1p25": "#0e3d7e"}
@@ -615,7 +615,7 @@ def main():
                  "dx1p25": ("1.25 cm", "1.25 cm")}
     dxl = {v: L(*p) for v, p in dxl_ja_en.items()}
     sens_figure("grid.png", ["oa_l", "os_l"], dxv, C_DX, {v: "-" for v in dxv}, dxl,
-                {"dx10": "10", "dx5": "5", "": "2.5", "dx1p25": "1.25"}, L("格子間隔 (cm)", "grid spacing (cm)"))
+                {"dx10": "10", "dx5": "5", "": "2.5", "dx1p25": "1.25"}, L("格子幅 (cm)", "grid spacing (cm)"))
     rv = ["", "r22p5", "r45", "rdtm"]
     rl_ja_en = {"": ("0°(基準)", "0° (base)"), "r22p5": ("22.5°", "22.5°"), "r45": ("45°", "45°"),
                 "rdtm": ("−8°(元のデータの軸)", "−8° (data axes)")}

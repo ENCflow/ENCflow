@@ -272,7 +272,7 @@ gain, orange = loss; ground colour = dry cells; the dashed frame is X).
 - In dem and bank the separation is well above the water level; a levee crest close to the water level (overtopping) is not
   covered.
 - The culvert carries no momentum (no jet at the outlet) and does not represent delay and storage in the pipe (the estimate in
-  developer.md §161.1). The discharge is set by the level of one representative cell and depends on the grid size (the
+  developer.md §161.1). The discharge is set by the level of one representative cell and depends on the grid spacing (the
   difference in discharge due to the gap between the representative cell and the pool mean is in
   [test/floors](../../floors/en/README.md)).
 - The aqueduct approximation (while the surface is free, the inlet weir formula without friction in the flume) is not checked.

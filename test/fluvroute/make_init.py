@@ -12,7 +12,7 @@
 #   steep: 幅 1 セルの急なまっすぐな水路 4 本(勾配 S_T・川幅 W_T。等流の水深から始める)。流入口は平衡給砂、下流の端は
 #          自由流出。流れも砂も一様なので、河床は動かないはず(河床勾配の項を足しても。§152.14)
 #   python3 make_init.py <z|sd|h|mask|inflow> <uni|cross|box|step|para|steep> > file
-#   python3 make_init.py <rw|width> steep > file       川のセル・川幅(4 本目の水路だけ)
+#   python3 make_init.py <rw|width> steep > file       河道セル・川幅(4 本目の水路だけ)
 #   python3 make_init.py bc <step|para|steep> > file   境界条件のファイル(区間流入。step・para は下流の辺の規定水位も)
 import math
 import sys

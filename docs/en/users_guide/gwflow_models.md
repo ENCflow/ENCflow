@@ -34,7 +34,7 @@ docs/handoff_gwflow_tani.md, docs/gwconduit_plan.md and developer.md §16,
 (weathered bedrock layer) and $`h_{gc}`$ (conduit layer) are all **column
 depths**, the water volume divided by the cell area. The saturated
 thickness of the soil layer is $`h_g/s_y`$ and its capacity $`s_d\,s_y`$
-($`s_d`$ = soil thickness `sd`, $`s_y`$ = specific yield `sy0`, both owned
+($`s_d`$ = soil depth `sd`, $`s_y`$ = specific yield `sy0`, both owned
 by the [geographic information](geoinfo.md)); the excess over the capacity
 exfiltrates to the surface water $`h`$.
 
@@ -54,7 +54,7 @@ the updates are thinned, the more easily the limits are exceeded.
 **Position.** It is a shallow-groundwater model for runoff analysis. The
 design lets Tani's mechanism[^tani97] emerge from "a generic vertical
 model plus a generic lateral model": the distribution of the soil
-thickness $`s_d(x)`$ sets the vertical arrival time $`T_v = s_d\,n_e/K_s`$,
+depth $`s_d(x)`$ sets the vertical arrival time $`T_v = s_d\,n_e/K_s`$,
 and places with a thin soil saturate first and govern the timing of the
 runoff response. A uniform thickness gives lateral-flow control
 (TOPMODEL-like), a sharply thinning one gives vertical-infiltration control
@@ -74,7 +74,7 @@ $`K`$ = 10 mm/h is the saturated conductivity of sandy loam
 default capacity of the Green-Ampt model (switching models does not change
 the storage). Because the capacity is given directly by `gw_capacity`, the
 bucket cannot be combined with the lateral flow or the second layer, which
-use the soil thickness.
+use the soil depth.
 
 ## 3. Green-Ampt (f_gwvertical = 2)
 
@@ -100,7 +100,7 @@ $`K_{sv}\Delta t_s`$ (when there is enough ponded water; 22 mm for a sandy loam 
 $`\Delta\theta`$ = 0.2; independent of $`\Delta t_s`$). `gw_psif` = 0
 (default) degenerates to the constant capacity $`K_{sv}`$. $`K_{sv}`$ and
 $`\psi_f`$ can be given as maps by land use; cells with $`K_{sv} = 0`$ are
-impervious (pavement). In river cells with a channel width and in cells with a
+impervious (pavement). In channel cells with a channel width and in cells with a
 building porosity (fn_gv), the surface water covers only part of the cell, and
 1 m of infiltrated surface depth raises the subsurface storage (per cell area)
 by less than 1 m. The third bound $`s_d\Delta\theta - h_g`$ is therefore
@@ -120,7 +120,7 @@ forest soils (often above 100 mm/h; our own guide), on the side that does not
 over-estimate the infiltration loss of floods. The $`K_s`$, $`\psi_f`$ and
 effective porosity by texture are in the
 [recommended values of the chapter](gwflow.md#recommended-values-by-pattern).
-The default soil thickness of 1 m is the thin soil of forested slopes
+The default soil depth of 1 m is the thin soil of forested slopes
 (0.5–1 m)[^tani97] and the customary value of distributed models.
 
 ## 4. Lateral flow (f_gwlateral = 1)
@@ -141,7 +141,7 @@ $`h_e`$ is the saturated thickness at the interface, the two-cell mean
 capped by the thickness of the upstream (higher-head) cell. The
 state-dependent diffusivity $`K_{sh}h_{gw}`$ has the same functional form as
 the lateral flow of RRI[^sayama12], and the saturated thickness cannot
-exceed the soil thickness $`s_d`$ by the structure of the split model. The
+exceed the soil depth $`s_d`$ by the structure of the split model. The
 ponded water $`h`$ of an unsaturated cell drives the vertical infiltration,
 not the lateral flow, so it is added to the head only in saturated cells.
 Because of this switch, where a full cell and a slightly short cell sit side
@@ -161,9 +161,9 @@ ponded water above a full soil layer as connected to the groundwater and
 does not limit it by the infiltration capacity (the Green-Ampt capacity is
 the speed at which a wetting front advances into dry soil, not the speed at
 which a shortfall of a full soil layer is filled). Cells whose vertical flow
-is limited by another value (river cells with streambed exchange §9, cells
+is limited by another value (channel cells with streambed exchange §9, cells
 whose infiltration is reduced by frozen ground §8, cells with
-$`K_{sv}`$ = 0) and river cells with a σ cross section are not refilled, so
+$`K_{sv}`$ = 0) and channel cells with a σ cross section are not refilled, so
 the oscillation can remain there. Where it oscillates, the same water goes
 back and forth between the ponded water and the soil layer, and the
 cumulative infiltration and seepage come out large (the total water and
@@ -407,7 +407,7 @@ circular pipe (diameter $`D`$, roughness $`n`$):
 ```math
 C = \frac{1}{n}A R^{2/3},\quad A = \frac{\pi D^2}{4},\quad R = \frac{D}{4};
 \qquad
-c_{nd} = C \times \frac{\text{pipes}}{\text{cell width}},
+c_{nd} = C \times \frac{\text{pipes}}{\text{grid spacing}},
 \quad
 c = \frac{A \times \text{pipe length in the cell}}{\Delta x\,\Delta y},
 \quad
@@ -421,7 +421,7 @@ height $`c/s_y`$ = 0.2 m, larger than the value of a pipe of D = 0.4 m (0.031), 
 pipe data are known. $`s_{slot} = s_y/50`$ is a numerical setting: the smaller it is, the stiffer the pressure
 response after the pipe is full and the more sub-cycles the lateral transfer needs (our own guide).
 
-**Conveyance of a network spread over an area.** The conversion $`c_{nd} = C \times`$ pipes / cell width above is
+**Conveyance of a network spread over an area.** The conversion $`c_{nd} = C \times`$ pipes / grid spacing above is
 for a network spread over an area. With the linear law, the axial and diagonal edges together carry $`c_{nd}\,\Delta`$
 per cell width at unit gradient (whatever the direction of the gradient). With the square-root law, the gradient of
 the diagonal edges acts inside the square root, so the areal discharge for a uniform gradient $`G`$ is 1.08 times
@@ -469,8 +469,8 @@ formulas for the following three reasons.
 
 **Water level of a well in a gridded calculation (in general).** In a calculation that places a well in one cell of a grid,
 the water level of that cell is not the level inside the well. It corresponds to the level in a well of a radius $`r_o`$ set
-by the cell size. For a square grid that exchanges water with the four neighbouring cells, $`r_o`$ is about 0.2 times the
-cell size[^konikow09]. Since $`r_o`$ is usually much larger than the radius $`r_w`$ of the real well, the level in the real
+by the grid spacing. For a square grid that exchanges water with the four neighbouring cells, $`r_o`$ is about 0.2 times the
+grid spacing[^konikow09]. Since $`r_o`$ is usually much larger than the radius $`r_w`$ of the real well, the level in the real
 pumped well is lower than that of the cell.
 
 **Pumping in ENCflow.** The demand $`Q_n(t)`$ of well $`n`$ is shared equally among its $`N_n`$ cells
@@ -507,7 +507,7 @@ well cell equals $`Q`$, the radius $`r_o`$ to which the level of the well cell c
 With $`d`$ = 0 (only the four along the axes), $`r_o`$ = 0.21 $`\Delta x`$, which agrees with the value of the literature
 above. With the default $`d`$ = 1/3, $`r_o`$ = 0.163 $`\Delta x`$. The values found from calculated results were 0.163 to
 0.165 $`\Delta x`$ for cells of 5 to 40 m, and 0.173 $`\Delta x`$ for 80 m
-([examples/pumping_test](../../../examples/pumping_test/en/README.md#cell-size)).
+([examples/pumping_test](../../../examples/pumping_test/en/README.md#grid-spacing)).
 
 With this radius, the level $`h_w`$ in the real well (radius $`r_w`$) follows from the level $`h_c`$ of the well cell. Both
 are measured from the bottom of the aquifer.
@@ -525,7 +525,7 @@ the first hours to days of pumping, use a smaller $`s_y`$, because of the water 
 ([choosing K and Sy](../../../examples/pumping_test/en/README.md#choosing-k-and-sy)). Check with the level in the real well,
 found by the formula above, whether it can pump the planned amount. The level of the well cell changes with $`\Delta x`$, so do
 not read it as the level in the well. To look at the changes up to about a day after the start of pumping, make $`\Delta x`$ a
-quarter of the distance of interest or smaller (in the [grid study](../../../examples/pumping_test/en/README.md#cell-size) of
+quarter of the distance of interest or smaller (in the [grid study](../../../examples/pumping_test/en/README.md#grid-spacing) of
 the example, the drawdown at 80 m with $`\Delta x`$ = 20 m is within 7 % of the theory from 3 hours on).
 
 **Limits.** The water that drains late, the vertical flow around a well that reaches only part of the aquifer, and the well
@@ -833,7 +833,7 @@ diagonal links ($`d`$ = 0) it is the length of the staircase itself (1.41 at 45�
 
 **Limits.**
 
-- **The resistance of the flow over the crest depends on the cell size.** If the wall leaks little, the computed loss is equivalent to an
+- **The resistance of the flow over the crest depends on the grid spacing.** If the wall leaks little, the computed loss is equivalent to an
   extra length $`\Delta(1/r - 1)`$. It equals the theoretical $`\ell`$ when $`\Delta`$ is 0.15 to 0.45 times the thickness of the aquifer;
   larger cells overestimate the loss and smaller cells underestimate it (Figure 6(b)). The overflow itself is usually set by the gradient in
   the aquifer, so the difference appears mainly in the water level on the landward side of the wall.
@@ -863,7 +863,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | gw_infil_mmh / gw_capacity | 10 mm/h / 0.2 m | bucket capacity rate and storage (§2) | **literature value** sandy-loam $`K_s`$[^rawls83] / **derived** 1 m soil × $`s_y`$ 0.2 |
 | gw_ksv_mmh | 10 mm/h | vertical saturated conductivity $`K_{sv}`$ (§3) | **literature value** sandy loam 10.9 mm/h[^rawls83]; below forest soils |
 | gw_psif | 0 m | capillary pressure head $`\psi_f`$ at the wetting front | **compatibility** 0 = constant capacity; texture values in the recommended table[^rawls83] |
-| sd0 / sy0 (geographic information) | 1 m / 0.2 | soil thickness / specific yield | **literature value** thin soil of forested slopes[^tani97]; $`s_y`$ = effective porosity − initial water content |
+| sd0 / sy0 (geographic information) | 1 m / 0.2 | soil depth / specific yield | **literature value** thin soil of forested slopes[^tani97]; $`s_y`$ = effective porosity − initial water content |
 | gw_sat0 | 0 | initial saturation of the soil layer | **calibration** 0 = empty; long runs use spin-up → save → restart |
 | dt_gwflow | 0 s | update interval of the groundwater (§1) | **numerical** 0 = every step; the stability conditions (§4, §6) depend on $`\Delta t_s`$ |
 | gw_ksh_mmh | 360 mm/h | lateral saturated conductivity $`K_{sh}`$ (§4) | **calibration** about 30 times a sandy-loam matrix; a starting point chosen from the range of one to two orders above the matrix through macropores and pipe flow[^beven82][^mosley79] |
@@ -899,7 +899,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   classes of Rawls et al.[^rawls83]). Read the texture from soil maps and
   allow for $`K`$ an order of magnitude larger in forest soils because of
   macropores[^beven82].
-- For the soil thickness use landslide surveys (portable penetrometer) or
+- For the soil depth use landslide surveys (portable penetrometer) or
   borehole logs when available; otherwise 0.5–1.5 m on forested
   slopes[^tani97] is a guide.
 - The lateral $`K_{sh}`$ is in practice calibrated on the recession curve of
@@ -951,7 +951,7 @@ Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
-| 2026-12-21 | In runs that combine Green-Ampt with the lateral flow, a cell that was full under ponded water and falls below its capacity through the lateral flow is refilled from the ponded water in the same step (§4). In river cells with a channel width and in cells with a building porosity, the remaining capacity in the infiltration bound is converted to a surface depth before the comparison (§3) | Runs in which full and not-full cells under ponded water swapped every step. The infiltration and seepage that went back and forth disappear (cumulative infiltration at 90 min of test/gwseep 4133.7 → 862.6 g). Where ponded water stands on a full soil layer, the subsurface storage at output times is at its capacity (before, it was short by one step of lateral flow). In river cells with a channel width the soil layer fills exactly to its capacity. Cells with $`K_{sv}`$ = 0 under ponded water that are surrounded by refilled cells go back and forth more (§4). Among the examples, the salt water in the aquifer of estuary_barrage after 20 days (on the terrain of the time; without the barrage −6 %, with the barrage −18 %, clogged bed +21 % and +70 %) and the seawater that soaks into the ground during the slow drainage of coastal_salinity_recovery (−25 %) change much | | §198 |
+| 2026-12-21 | In runs that combine Green-Ampt with the lateral flow, a cell that was full under ponded water and falls below its capacity through the lateral flow is refilled from the ponded water in the same step (§4). In channel cells with a channel width and in cells with a building porosity, the remaining capacity in the infiltration bound is converted to a surface depth before the comparison (§3) | Runs in which full and not-full cells under ponded water swapped every step. The infiltration and seepage that went back and forth disappear (cumulative infiltration at 90 min of test/gwseep 4133.7 → 862.6 g). Where ponded water stands on a full soil layer, the subsurface storage at output times is at its capacity (before, it was short by one step of lateral flow). In channel cells with a channel width the soil layer fills exactly to its capacity. Cells with $`K_{sv}`$ = 0 under ponded water that are surrounded by refilled cells go back and forth more (§4). Among the examples, the salt water in the aquifer of estuary_barrage after 20 days (on the terrain of the time; without the barrage −6 %, with the barrage −18 %, clogged bed +21 % and +70 %) and the seawater that soaks into the ground during the slow drainage of coastal_salinity_recovery (−25 %) change much | | §198 |
 | 2026-12-20 | On a restart from a state saved with frozen ground (`f_gwfrost`), the reduction factor of frozen ground is recomputed right after the restart from the restored freezing index (§8) | Only the Ff output at the restart time. Before, a value computed from `fro_fi0` was written (infiltration and the ledger do not change) | | §192.4 |
 | 2026-12-20 | On a restart from a saved state without `fn_gwflow`, the run stops if save files of layer 2, the conduit layer or frozen ground exist, warns if storage of layer 1 remains, and evapotranspiration does not draw from that storage (the same for a restart with all models disabled) | Runs restarted without groundwater from a state saved with groundwater. Before, the storage in the save files was silently dropped, and evapotranspiration drew from layer-1 storage that the ledger did not count | | §192.2 |
 | 2026-12-20 | Four inputs that were silently ignored now stop at start-up: an outfall placed on a sea cell, a negative `gwc_inlet` without a map, exchange with layer 1 without a soil-layer system (`gwc_leak_layer = 1`), and snow insulation without the snow computation (`fro_swe0 > 0` without `fn_snow`) (§6, §8) | Settings with these inputs stop. Before, an outfall on a sea cell did not discharge, a negative inlet density meant no surface exchange, the interlayer exchange went to a layer 1 that was not a soil-layer system, and snow insulation did not act, and the run went on to the end | Remove or correct the input concerned (put an outfall on a land cell next to the sea) | §192.1 |

@@ -5267,7 +5267,7 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-50" transform="translate(3844.910882 0.203125)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-58" transform="translate(3905.510827 0.203125)"/>
     </g>
-    <!-- per paddy area $Q_c/A_{\mathrm{plot}}$ does not depend on the grid size. -->
+    <!-- per paddy area $Q_c/A_{\mathrm{plot}}$ does not depend on the grid spacing. -->
     <g style="fill: #282c30" transform="translate(30.72 341.9424) scale(0.096 -0.096)">
      <defs>
       <path id="DejaVuSans-Oblique-34" d="M 2309 -84
@@ -5300,19 +5300,6 @@ Q 3909 1772 4009 2142
 Q 4109 2513 4109 2881
 Q 4109 3528 3796 3883
 Q 3484 4238 2919 4238
-z
-" transform="scale(0.015625)"/>
-      <path id="NotoSansCJKjp-Regular-5b" d="M 224 0
-L 2854 0
-L 2854 474
-L 960 474
-L 2797 3162
-L 2797 3475
-L 422 3475
-L 422 3002
-L 2054 3002
-L 224 314
-L 224 0
 z
 " transform="scale(0.015625)"/>
      </defs>
@@ -5369,10 +5356,13 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(2357.918945 0.40625)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2419.918884 0.40625)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-54" transform="translate(2442.318863 0.40625)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2489.11882 0.40625)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5b" transform="translate(2516.61879 0.40625)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-46" transform="translate(2564.118744 0.40625)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(2619.518692 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-51" transform="translate(2489.11882 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-42" transform="translate(2551.118759 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-44" transform="translate(2607.418701 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a" transform="translate(2658.418655 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4f" transform="translate(2685.918625 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-48" transform="translate(2746.918564 0.40625)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(2803.318512 0.40625)"/>
     </g>
    </g>
    <g id="text_39">
@@ -5984,6 +5974,19 @@ C 2938 742 2573 435 1952 435
 C 1466 435 992 666 659 1018
 L 307 608
 C 710 186 1280 -83 1946 -83
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-5b" d="M 224 0
+L 2854 0
+L 2854 474
+L 960 474
+L 2797 3162
+L 2797 3475
+L 422 3475
+L 422 3002
+L 2054 3002
+L 224 314
+L 224 0
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Regular-59" d="M 96 0

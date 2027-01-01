@@ -8,7 +8,7 @@ A dry 45° sand pile (apex 3 m) is placed in a domain enclosed by walls, and onl
 `f_repose` is updated 600 times without water, to check that the slopes relax to the angle of repose of 30°. The shape
 after the collapse is not compared with an analytic solution: the criteria are the conservation of sediment volume,
 that the final slopes do not exceed tan30° and the steepest one reaches tan30° (no relaxing too far), that the apex
-comes down (the avalanching acts), and the co-update of the soil thickness. The equations are in the
+comes down (the avalanching acts), and the co-update of the soil depth. The equations are in the
 [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
 
 After 60 s (600 updates) the apex comes down from 3.00 m to 2.083 m, and the largest slope between neighbouring cells
@@ -40,7 +40,7 @@ same volume (see Theory).
 | Domain, grid | 41 m × 41 m (41 × 41 cells, Δx = Δy = 1 m); walls on all four sides |
 | Ground | a cone in the middle; the height at the cell centre is max(0, 3 − r) (r is the distance (m) from the centre of the domain; flank slope 1.0 = 45°, apex 3 m); `make_init.py` writes it to `zinit.txt` with 6 decimals |
 | Water | none (initial depth 0, no rain, no inflow) |
-| Avalanching | `f_repose = 1`, angle of repose φ_r = 30° (`repose_phi`), relaxation rate relax = 0.5 (`repose_relax`), cap on the change per edge and update `fluv_dzmax` = 0.05 m, porosity 0.4, soil thickness 10 m; no bed load |
+| Avalanching | `f_repose = 1`, angle of repose φ_r = 30° (`repose_phi`), relaxation rate relax = 0.5 (`repose_relax`), cap on the change per edge and update `fluv_dzmax` = 0.05 m, porosity 0.4, soil depth 10 m; no bed load |
 | Time | dt = 0.1 s, 60 s; the ground is updated every step (`dt_geomorph = 0`), so 600 updates |
 | Output | H, Z and Sd at 0 and 60 s into `result/`, and the final state into `save/state.dat` |
 
@@ -84,7 +84,7 @@ not necessarily a cone.
 
 **What is compared.** The criteria do not compare the shape; they check properties that must follow from the rule.
 In the closed domain no sediment leaves, so the sum of the changes of the ground is 0. Once the avalanching stops, the
-slope of every edge is at most the slope of the angle of repose. The soil thickness $`s_d`$ moves with the ground
+slope of every edge is at most the slope of the angle of repose. The soil depth $`s_d`$ moves with the ground
 (co-update), so $`s_d - s_{d0} = z - z_0`$ holds.
 
 ```math
@@ -106,11 +106,11 @@ s_d - s_{d0} = z - z_0
 | $`\mathrm{relax}`$ | relaxation rate (0.5) | — |
 | $`\alpha`$ | initial flank angle (45°) | deg |
 | $`H_0`$, $`H_1`$ | initial apex (3 m), and the apex of the 30° cone with the same volume | m |
-| $`s_d`$, $`s_{d0}`$ | soil thickness and its initial value (10) | m |
+| $`s_d`$, $`s_{d0}`$ | soil depth and its initial value (10) | m |
 
 ## Pass criteria
 
-`Check_repose.py` reads the ground level $`z`$ and the soil thickness $`s_d`$ from `save/state.dat` and forms the
+`Check_repose.py` reads the ground level $`z`$ and the soil depth $`s_d`$ from `save/state.dat` and forms the
 difference $`\Delta z`$ from `zinit.txt`. Each item is judged by the following inequality.
 
 **1. Volume is conserved.** The sum is over all cells (each cell is 1 m², so the value equals the volume in m³).
@@ -208,8 +208,8 @@ the changes of the ground).
   For the combination with flowing water (collapse of banks, flanks of bars), the examples
   [examples/meander](../../../examples/meander/en/README.md) and [examples/delta](../../../examples/delta/en/README.md)
   use `f_repose`.
-- Non-erodible ground (soil thickness 0) does not collapse, and an edge whose supplying side is non-erodible is not
-  counted in the ledger either (developer.md §84.14). The soil thickness in this test is 10 m, and no non-erodible
+- Non-erodible ground (soil depth 0) does not collapse, and an edge whose supplying side is non-erodible is not
+  counted in the ledger either (developer.md §84.14). The soil depth in this test is 10 m, and no non-erodible
   walls are included.
 - Bank erosion is checked by [test/berode](../../berode/en/README.md), and the direction correction of bed load in a
   bend by [test/bendsed](../../bendsed/en/README.md).

@@ -374,7 +374,7 @@ def _wall_angle(ax):
     ax.text((xc1 + xc2) / 2, -1.1, "Δx = %g m" % DX, ha="center", va="top", fontsize=8.5)
     ax.text(-0.3, -3.4, T("隣のセルとの段差は H_c まで崩れずに残る\n→ %g m 格子の壁の傾きは atan(H_c/Δx)\n= atan(%g/%g) ≈ %.0f° が上限(格子幅で決まる形)"
                           % (DX, HC, DX, ang),
-                          "a step to the neighbour stands up to H_c\n→ on a %g m grid the wall angle is at most\natan(H_c/Δx) = atan(%g/%g) ≈ %.0f° (set by the cell size)"
+                          "a step to the neighbour stands up to H_c\n→ on a %g m grid the wall angle is at most\natan(H_c/Δx) = atan(%g/%g) ≈ %.0f° (set by the grid spacing)"
                           % (DX, HC, DX, ang)),
             fontsize=8.5, va="top")
     ax.set_xlim(-0.4, 4 * DX + 4.2)

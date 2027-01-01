@@ -19,7 +19,7 @@
   dir_result = 'result_surface'
   f_govequation = 0         ! 地表の流れは力学波(1 にすると拡散波)
   f_output_mode = 2         ! 分布は bil
-  dd = 0.0001               ! 限界水深 (m)。斜面の薄い流れを止めない
+  dd = 0.0001               ! 移動限界水深 (m)。斜面の薄い流れを止めない
   dv = 0.0001               ! 摩擦項の水深の下限 (m)
 /
 

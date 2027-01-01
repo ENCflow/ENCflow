@@ -8,7 +8,7 @@
 #   python3 make_init.py h     → 初期水深(円環の外は 0)
 import sys, math
 
-DX = 0.5                         # 格子間隔 (m)
+DX = 0.5                         # 格子幅 (m)
 RIN, ROUT = 12.0, 18.0           # 円環の内径・外径 (m)
 H0, U0, G = 1.0, 0.5, 9.8        # 中央の半径の水深 (m)、初期の流速 (m/s)、重力加速度
 RMID = 0.5 * (RIN + ROUT)

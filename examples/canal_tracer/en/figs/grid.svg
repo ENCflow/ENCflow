@@ -651,7 +651,7 @@ L 560.041668 20.038594
 " style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_24">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: middle" x="433.812983" y="14.038594" transform="rotate(-0 433.812983 14.038594)">cell width across the canal (4 m along)</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: middle" x="433.812983" y="14.038594" transform="rotate(-0 433.812983 14.038594)">grid spacing across the canal (4 m along)</text>
    </g>
    <g id="legend_2">
     <g id="line2d_66">

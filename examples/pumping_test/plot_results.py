@@ -8,8 +8,8 @@
   profile.svg    揚水の終わりの、井戸からの距離と地下水位の低下
   time.svg       揚水中の地下水位の低下の時間変化
   ratio.svg      計算 ÷ 実測の時間変化(全部の観測井)
-  recovery.svg   Grand Island: 揚水を止めた後の回復と、比湧水量の感度
-  grid.svg       Grand Island: 格子の幅の影響(理論解との比べ)
+  recovery.svg   Grand Island: 揚水を止めた後の回復と、有効間隙率の感度
+  grid.svg       Grand Island: 格子幅の影響(理論解との比べ)
 
 量の定義(数表と README):
   s        地下水位の低下 (m)。計算では、初めの飽和帯の厚さ − hg/Sy(hg = 地下水の量の柱状の水深)
@@ -71,7 +71,7 @@ C_WATER, C_GROUND = "#cce3fd", "#c9c1b3"
 NAMES = {"wichita": ("Wichita", "カンザス州"), "grand_island": ("Grand Island", "ネブラスカ州"), "cape_cod": ("Cape Cod", "マサチューセッツ州")}
 STATE = {"wichita": "Kansas", "grand_island": "Nebraska", "cape_cod": "Massachusetts"}
 NEAR = (0.5, 2.0)                 # 距離の区分(初めの飽和帯の厚さ b に対する比)
-T_GRID = 47 * 60.0                # 格子の幅の影響を比べる時刻 (分)。揚水を止める少し前
+T_GRID = 47 * 60.0                # 格子幅の影響を比べる時刻 (分)。揚水を止める少し前
 
 
 def L(ja, en):
@@ -354,7 +354,7 @@ def table_recovery():
 
 
 def table_sy():
-    """比湧水量の感度: 井戸 2〜9 の、計算 ÷ 実測の平均と、実測に合う Sy"""
+    """有効間隙率の感度: 井戸 2〜9 の、計算 ÷ 実測の平均と、実測に合う Sy"""
     test = "grand_island"
     names = (("sy", "sy092"), ("sy", "sy161"), ("test", test))
     wells = [w for w in WELLS[test] if near(test, WELLS[test][w][0]) > 0 and WELLS[test][w][0] < 200.0]
@@ -374,14 +374,14 @@ def table_sy():
 
 
 def table_grid():
-    """格子の幅: 47 時間の揚水の後の低下(止める前の時刻で比べる)"""
+    """格子幅: 47 時間の揚水の後の低下(止める前の時刻で比べる)"""
     test = "grand_island"
     names = [("dx", "dx005"), ("test", test), ("dx", "dx020"), ("dx", "dx040"), ("dx", "dx080")]
     t = T_GRID
     base = PLAN[("test", test)]
     rs = (20.0, 40.0, 80.0, 160.0, 240.0)
     hours = (3, 8, 24, 47)                          # 80 m の所の比を書く時刻 (時間)。Δx = 80 m の比が最も小さいのは 7〜8 時間後
-    print("\n== grand_island: drawdown after 47 h of pumping (m) against the cell size")
+    print("\n== grand_island: drawdown after 47 h of pumping (m) against the grid spacing")
     print(f"{'dx (m)':>6s} {'well cell':>9s} {'radius/dx':>9s}" + "".join(f" {f'r = {r:g} m':>12s}" for r in rs) +
           "   80 m, / analytical: " + ", ".join(f"{h} h" for h in hours))
     print(f"{'theory':>6s} {'':9s} {'':9s}" + "".join(f" {float(theory(base, r, t)):12.4f}" for r in rs))
@@ -622,7 +622,7 @@ def fig_recovery():
     h = [dots(ax, [], []), ax.plot([], [], color=C_TEST, lw=1.9)[0], ax.plot([], [], color=C_PEN, lw=1.4)[0]]
     lab = [L("実測", "measured"), L("計算(試験の解析の値)", "calculated (values from the test)"),
            L("計算(井戸の貫入を考えた解析の値)", "calculated (values corrected for partial penetration)")]
-    # (b) 比湧水量
+    # (b) 有効間隙率
     w = "3"
     r = WELLS[test][w][0]
     t = np.geomspace(10.0, tp - 5.0, 120)
@@ -638,7 +638,7 @@ def fig_recovery():
     bx.set_ylim(1.0, 0)
     log_axis(bx.xaxis, (0.2, 0.5, 1, 2, 6, 12, 24, 48))
     bx.set_xlabel(L("揚水を始めてからの時間 (時間)", "time since the pump was started (h)"))
-    bx.set_title(L(f"(b) 比湧水量 Sy の影響({r:.0f} m の観測井)", f"(b) Effect of the specific yield Sy ({r:.0f} m from the well)"), loc="left", fontsize=9.2)
+    bx.set_title(L(f"(b) 有効間隙率 Sy の影響({r:.0f} m の観測井)", f"(b) Effect of the specific yield Sy ({r:.0f} m from the well)"), loc="left", fontsize=9.2)
     fig.tight_layout(w_pad=1.6, rect=(0, 0.075, 1, 1))
     fig.legend(h, lab, loc="lower center", ncol=3, frameon=False, fontsize=8.4, handlelength=1.8)
     savefig(fig, "recovery.svg")

@@ -314,12 +314,14 @@ notebook that runs in the browser alone is also available.
 1. [Installation](docs/en/install.md) — a single `make install`
 2. [Tutorial](docs/en/tutorial.md) — from the minimal example to real-terrain catchments and making your own case
 3. [User's Guide](docs/en/users_guide.md) — reference for every setting
-4. [examples/](examples/README.en.md) — sample configuration files
-5. [test/](test/README.en.md) — verified examples, doubling as regression tests
-6. [Using ENCflow with AI agents](docs/en/ai_guide.md) — delegating
+4. [Glossary](docs/en/glossary.md) — short explanations of the words in
+   the documents, with the Japanese terms
+5. [examples/](examples/README.en.md) — sample configuration files
+6. [test/](test/README.en.md) — verified examples, doubling as regression tests
+7. [Using ENCflow with AI agents](docs/en/ai_guide.md) — delegating
    case building, execution, and analysis to an AI in the words of the
    phenomenon
-7. [Reading the documents on your own computer](docs/en/reading.md) —
+8. [Reading the documents on your own computer](docs/en/reading.md) —
    reading the downloaded documents with their tables, figures,
    equations and footnotes (VS Code settings)
 

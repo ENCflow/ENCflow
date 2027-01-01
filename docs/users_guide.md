@@ -23,6 +23,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 まとめてあります。検証ケースの内容と実行の手順は [test の一覧](../test/README.md) に、現象ごとの設定例は
 [examples の一覧](../examples/README.md) にあります。各章からも、関係する検証ケースや例題へリンクしています。
 
+分からない言葉は、[用語集](glossary.md)で引けます。分野ごとに、短い説明・英語・くわしいページを並べてあります。
+
 ## 目次
 
 **第I部 全体像**(このページ)
@@ -90,7 +92,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温と標高補正・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
   - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・雨雪の分離と度日法の融雪
   </details>
-- [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換・止水壁 <details><summary>解説(1 件)</summary>
+- [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換・止水壁 <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能・薄い止水壁
   </details>
 - [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)(&list_vz / &list_vz_column / &list_vz_zone)— 山地斜面の降雨流出を共有参照柱の 1 次元 Richards 式で求める(谷 2023)
@@ -134,6 +136,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
+- [用語集](glossary.md) — 文書の言葉の短い説明・英語との対応・くわしいページ
 - [全パラメータ索引](users_guide/params_index.md) — 全 951 パラメータの名前から章を引く
 - [検証の一覧](validation.md) — 解析解・実験・現地の観測との比較(合う所・合わない所・比べていないもの)
 

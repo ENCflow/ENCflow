@@ -4860,7 +4860,7 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-5fe" transform="translate(800 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-576" transform="translate(900 0)"/>
     </g>
-    <!-- 形も濃さも変わらない。 -->
+    <!-- 形も濃度も変わらない。 -->
     <g style="fill: #6b6a66" transform="translate(23.04 141.36875) scale(0.095 -0.095)">
      <defs>
       <path id="NotoSansCJKjp-Regular-43ac" d="M 5414 5274
@@ -4942,36 +4942,6 @@ L 755 3712
 C 1158 3610 1664 3526 2131 3488
 L 1990 2330
 C 1536 2368 1050 2445 627 2592
-z
-" transform="scale(0.015625)"/>
-      <path id="NotoSansCJKjp-Regular-5c8" d="M 1997 1997
-L 1498 2112
-C 1318 1734 1190 1402 1190 1050
-C 1190 179 1958 -262 3174 -269
-C 3885 -269 4429 -198 4826 -128
-L 4851 384
-C 4403 282 3853 218 3200 224
-C 2253 230 1696 499 1696 1107
-C 1696 1414 1805 1690 1997 1997
-z
-M 1011 4038
-L 1024 3526
-C 2029 3443 2950 3443 3712 3514
-C 3930 2982 4237 2419 4486 2054
-C 4256 2080 3782 2118 3424 2150
-L 3386 1722
-C 3846 1690 4621 1619 4928 1549
-L 5190 1907
-C 5094 2016 4998 2125 4909 2246
-C 4672 2579 4390 3072 4192 3565
-C 4621 3622 5126 3712 5517 3827
-L 5459 4326
-C 5024 4179 4493 4077 4032 4013
-C 3904 4384 3789 4806 3738 5107
-L 3194 5037
-C 3251 4870 3309 4672 3354 4538
-L 3546 3962
-C 2842 3910 1952 3923 1011 4038
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Regular-36ba" d="M 4608 3770
@@ -5116,7 +5086,7 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-43ac"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5f5" transform="translate(100 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5fc6" transform="translate(200 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5c8" transform="translate(300 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4231" transform="translate(300 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5f5" transform="translate(400 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-36ba" transform="translate(500 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-602" transform="translate(600 0)"/>
@@ -6177,6 +6147,38 @@ z
    <g id="text_12">
     <!-- さらに後 -->
     <g style="fill: #282c30" transform="translate(560.8 83.995156) scale(0.1 -0.1)">
+     <defs>
+      <path id="NotoSansCJKjp-Regular-5c8" d="M 1997 1997
+L 1498 2112
+C 1318 1734 1190 1402 1190 1050
+C 1190 179 1958 -262 3174 -269
+C 3885 -269 4429 -198 4826 -128
+L 4851 384
+C 4403 282 3853 218 3200 224
+C 2253 230 1696 499 1696 1107
+C 1696 1414 1805 1690 1997 1997
+z
+M 1011 4038
+L 1024 3526
+C 2029 3443 2950 3443 3712 3514
+C 3930 2982 4237 2419 4486 2054
+C 4256 2080 3782 2118 3424 2150
+L 3386 1722
+C 3846 1690 4621 1619 4928 1549
+L 5190 1907
+C 5094 2016 4998 2125 4909 2246
+C 4672 2579 4390 3072 4192 3565
+C 4621 3622 5126 3712 5517 3827
+L 5459 4326
+C 5024 4179 4493 4077 4032 4013
+C 3904 4384 3789 4806 3738 5107
+L 3194 5037
+C 3251 4870 3309 4672 3354 4538
+L 3546 3962
+C 2842 3910 1952 3923 1011 4038
+z
+" transform="scale(0.015625)"/>
+     </defs>
      <use xlink:href="#NotoSansCJKjp-Regular-5c8"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5fc" transform="translate(100 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5de" transform="translate(200 0)"/>

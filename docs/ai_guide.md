@@ -236,8 +236,8 @@ ls                                  # ENCflow・ENCflow-old・work_backup が並
 
 - エージェントが機能の選び方に迷っていたら
   [用途集](users_guide/usecases.md)を読むよう指示してください。
-- パラメータの意味は[全パラメータ索引](users_guide/params_index.md)と
-  各章、注釈付きの実例は [examples/List_samples](../examples/List_samples/)
+- 言葉の意味は[用語集](glossary.md)、パラメータの意味は
+  [全パラメータ索引](users_guide/params_index.md)と各章、注釈付きの実例は [examples/List_samples](../examples/List_samples/)
   にあります — 「〜を参照して」と一言添えるだけで精度が上がります。
 - ビルドや実行の環境づくり自体も「src で make install して test/wave の
   Run.sh が PASS するところまで確認して」と頼めます。

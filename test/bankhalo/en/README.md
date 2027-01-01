@@ -145,7 +145,7 @@ executable.
 | $`q`$, $`q_{\mathrm{cap}}`$ | unit discharge across the levee, its cap | m²/s |
 | $`c`$, $`l`$ | channel cell, bank cell (subscripts) | — |
 | $`b_c`$, $`b_l`$ | length of wall bordering the cell (sum of the lengths carried by its wall edges) | m |
-| $`\Delta t`$, $`\Delta x`$, $`\Delta y`$ | time step (0.5), cell size (10) | s, m |
+| $`\Delta t`$, $`\Delta x`$, $`\Delta y`$ | time step (0.5), grid spacing (10) | s, m |
 | $`g`$ | gravitational acceleration (9.8) | m/s² |
 
 ## Pass criteria

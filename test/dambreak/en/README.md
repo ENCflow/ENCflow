@@ -136,7 +136,7 @@ width the whole side. This rule is ENCflow's own
 | $`c_l`$, $`c_m`$ | long-wave speeds of the deep water and the middle state | m/s |
 | $`h_m`$, $`u_m`$ | depth and velocity of the middle state | m, m/s |
 | $`s`$ | bore speed | m/s |
-| $`\Delta`$ | side length of a cell (2) | m |
+| $`\Delta`$ | grid spacing (2) | m |
 
 ## Pass criteria
 

@@ -127,7 +127,7 @@ ZMIN, ZMAX = 6.8, 12.3
 
 
 def crest_section(ax, x0, y0, cw, hz, datum, t):
-    """横断面 1 つ(堤内地・河道・堤内地の 3 セル)。x0, y0: 左上。cw: セル幅 px。hz: 高さ px。"""
+    """横断面 1 つ(堤内地・河道・堤内地の 3 セル)。x0, y0: 左上。cw: 格子幅 px。hz: 高さ px。"""
     sc = hz / (ZMAX - ZMIN)
     X = lambda u: x0 + u * cw
     Y = lambda z: y0 + (ZMAX - z) * sc
@@ -312,13 +312,13 @@ def wall_axis_plan(ax, x0, y0, cs, t):
 
 
 def wall_corner_plan(ax, x0, y0, cs, t):
-    """(b) 対角に並ぶ川のセル。川と陸の境が壁。真ん中の角で、閉じる辺と、配る先の軸の辺 4 本を示す。"""
+    """(b) 対角に並ぶ河道セル。川と陸の境が壁。真ん中の角で、閉じる辺と、配る先の軸の辺 4 本を示す。"""
     n = 4
     for j in range(n):
         for i in range(n):
             rect(ax, x0 + i * cs, y0 + j * cs, cs, cs, CHAN_F if i == j else LAND_F, 'none', zorder=1)
     grid(ax, x0, y0, n, n, cs)
-    for i in range(n):                                  # 川のセルの、陸との境
+    for i in range(n):                                  # 河道セルの、陸との境
         X, Y = x0 + i * cs, y0 + i * cs
         for p, q, on in (((X, Y), (X + cs, Y), i > 0), ((X, Y), (X, Y + cs), i > 0),
                          ((X, Y + cs), (X + cs, Y + cs), i < n - 1), ((X + cs, Y), (X + cs, Y + cs), i < n - 1)):
@@ -733,7 +733,7 @@ T4 = {'ja': {
               '残ります。',
               'f_br_diag = 1 では、サイトの辺の端を受け持つ斜めエッジも、同じ実効天端まで下がります。破堤口の両端の斜めエッジは、'
               '残る堤防にもまたがるので、サイトの側の半分だけが下がります。開く長さは破堤幅と同じです。',
-              '流量は examples/levee_breach の補足(セル幅 10 m、越流水深 1.5〜1.7 m、100 分の流量)の計測値です。'],
+              '流量は examples/levee_breach の補足(格子幅 10 m、越流水深 1.5〜1.7 m、100 分の流量)の計測値です。'],
     'foot': '(a) は模式図。(b) は計測値(解説 §4 の表)。'},
  'en': {
     'title': 'Diagonal coupling of breaches (f_br_diag) and the breach discharge',
@@ -754,7 +754,7 @@ T4 = {'ja': {
               'With f_br_diag = 1 the diagonal edges that carry the end parts of a site side are lowered to the same '
               'effective crest. The diagonal edges at both ends of the breach also cover the levee that remains, so '
               'only the half on the side of the site is lowered. The opened length equals the breach width.',
-              'The discharges are measured in the supplement of examples/levee_breach (cell size 10 m, overflow '
+              'The discharges are measured in the supplement of examples/levee_breach (grid spacing 10 m, overflow '
               'depth 1.5–1.7 m, discharge at 100 min).'],
     'foot': '(a) is schematic. (b) shows measured values (table in §4).'}}
 

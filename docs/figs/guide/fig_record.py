@@ -3,7 +3,7 @@
 The original probe, end cells, coordinate endpoints and grid sizes are kept.
 The ENC cut follows the short-axis-positive faces of the DDA cell sequence
 (m_record.f90: set_flux / flux_edges / side); it is not the STG quadrature
-path through cell centres. Both panels use the same displayed cell size.
+path through cell centres. Both panels use the same displayed grid spacing.
 All coordinates illustrate placement, not a simulation or an input dataset.
 Generate only this figure: python docs/figs/make_guide_figs.py record
 """

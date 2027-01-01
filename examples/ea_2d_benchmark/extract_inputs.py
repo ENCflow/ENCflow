@@ -33,7 +33,7 @@ import numpy as np
 SRC = ("Derived from the data set of the 2D benchmarking exercise of the Environment Agency (project SC120002, report "
        "Neelz and Pender 2013). Contains public sector information licensed under the Open Government Licence v3.0. "
        "(c) Environment Agency")
-X7, Y7, NX7, NY7, DX7 = 383400.0, 234020.0, 268, 740, 20.0      # Test 7 の格子(南西の角、セル数、格子間隔)
+X7, Y7, NX7, NY7, DX7 = 383400.0, 234020.0, 268, 740, 20.0      # Test 7 の格子(南西の角、セル数、格子幅)
 SUB = 8                                                          # Test 7: セルの 1 辺を分ける数(占有率と河床高の平均)
 
 
@@ -75,7 +75,7 @@ class Archive:
 
 
 def grid(text):
-    """Arc/Info ASCII grid → (z[行, 列](北の行から)、南西の角 x0, y0、格子間隔)。欠測は nan"""
+    """Arc/Info ASCII grid → (z[行, 列](北の行から)、南西の角 x0, y0、格子幅)。欠測は nan"""
     f = io.StringIO(text)
     h = {}
     for _ in range(6):
@@ -408,9 +408,9 @@ def main():
           "South-west corner x0 = %g, y0 = %g, nx = %d, ny = %d" % (x0, y0, nx, ny),), "i,j,z_m", [["%d" % (i + 1), "%d" % (j + 1), "%.3f" % z[j, i]] for j, i in zip(*np.nonzero(m))])
     # Test 7: 20 m 格子
     S, river, plain, z, share, crest = severn(A)
-    print("Test 7: %d river cells, %d floodplain cells" % (river.sum(), plain.sum()))
+    print("Test 7: %d channel cells, %d floodplain cells" % (river.sum(), plain.sum()))
     write(os.path.join(out, "test7_cells.csv.gz"), ("Test 7: cells of 20 m inside the modelled area: column i (from the west), row j (from the north), kind (r = river, f = floodplain), bed elevation, "
-          "share of the cell occupied by the river, crest level of the bank at river cells (25 = closed, empty = no floodplain near). South-west corner x0 = %g, y0 = %g, nx = %d, ny = %d" %
+          "share of the cell occupied by the river, crest level of the bank at channel cells (25 = closed, empty = no floodplain near). South-west corner x0 = %g, y0 = %g, nx = %d, ny = %d" %
           (X7, Y7, NX7, NY7),), "i,j,kind,z_m,share,crest_m",
           [["%d" % (i + 1), "%d" % (j + 1), "r" if river[j, i] else "f", "%.3f" % z[j, i], "%.3f" % share[j, i] if river[j, i] else "", "%.3f" % crest[j, i] if crest[j, i] > -900 else ""]
            for j, i in zip(*np.nonzero(river | plain))])

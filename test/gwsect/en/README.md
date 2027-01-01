@@ -72,7 +72,7 @@ the totals are the values in the wq.csv ledger.
 
 ## Theory
 
-**Cross-section shape σ.** The surface width of a σ cell is $`\sigma(h)`$ times the channel width (the cell width when
+**Cross-section shape σ.** The surface width of a σ cell is $`\sigma(h)`$ times the channel width (the grid spacing when
 there is no channel width). The rectangular-equivalent depth $`v_h`$, the cross-section area divided by the width, is the
 integral of $`\sigma`$, and the surface water volume of the cell is $`g_v\,w_{\mathrm{frac}}\,A\,v_h(h)`$
 ([channel models explained](../../../docs/en/users_guide/channel_models.md) §3). $`m = 0`$ is a rectangle and 0.5 a
@@ -185,7 +185,7 @@ $`A_{\mathrm{dom}}`$.
 ```
 
 **3. Concentration = 1 mg/L** (configurations 1, 2 and 3). On every cell deeper than 1 mm (at least one) of every map
-(hourly and the last step; the map of maxima is left out). 1 mm is the default of the dry threshold `dd`; cells with a depth
+(hourly and the last step; the map of maxima is left out). 1 mm is the default of the threshold depth `dd`; cells with a depth
 of `dd` or less are not checked, because their concentration is written as 0.
 
 ```math

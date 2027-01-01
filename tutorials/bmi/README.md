@@ -301,7 +301,7 @@ finished
 ```python
 with ENCflow("param.txt") as model:
     ny, nx = model.grid_shape                 # 格子の形(行数 ny, 列数 nx)
-    dy, dx = model.grid_spacing               # セルの大きさ (m)
+    dy, dx = model.grid_spacing               # 格子幅 (m)
     print("grid:", nx, "x", ny, "cells of", dx, "m")
     print("variables you can get:")
     for name in model.output_var_names:

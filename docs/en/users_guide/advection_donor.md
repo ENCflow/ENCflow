@@ -117,7 +117,7 @@ water-surface step of 1.16 m forms within one cell in the pond at 180 min (Figur
 
 ## 3. Jumps at the wet/dry switch
 
-- The film on the bank decreases slowly after the rain and at some point falls below the critical depth dd (default
+- The film on the bank decreases slowly after the rain and at some point falls below the threshold depth dd (default
   1 mm). With 0 (no countermeasure), a film below dd is treated as "dry" and drops out of the donors; the brake is
   released at once and the water held back is let go. This is the jump on the recession limb of the hydrograph (on
   transect 4 of the 200 m grid of Chichibu in §5, +217 m³/s and +147 m³/s within 2 minutes at 275 and 285 min;

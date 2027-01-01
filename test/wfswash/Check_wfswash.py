@@ -54,7 +54,7 @@ L0 = G * TP * TP / (2.0 * math.pi)
 HSR = math.sqrt(2.0) * 0.6            # 不規則波の飽和 √2 γmax(wf_gammax の既定 0.6)
 PORO = 0.4              # fluv_porosity
 DX = DY = 5.0
-DD = 0.001              # 限界水深 dd の既定
+DD = 0.001              # 移動限界水深 dd の既定
 MORFAC = 5.0            # param_flow の morfac
 TOL_UNI = 1.0e-8         # mild・steep: 汀線のセル以外の変化と、行の間の差の上限 (m。check_profile の注記)
 NX = 60

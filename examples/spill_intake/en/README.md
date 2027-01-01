@@ -26,7 +26,7 @@ The main results are as follows.
   38 minutes.
 - **Where dead water (side pools) lines the banks, the concentration stays above the standard for hours after the main part of the
   pollution has passed.** For 100 kg in 1 hour, 69 minutes become 261 minutes.
-- **The grid size changes the concentration at the far bank and the time for which the intake stops.** With cells of 8 m, the concentration at
+- **The grid spacing changes the concentration at the far bank and the time for which the intake stops.** With cells of 8 m, the concentration at
   the far bank is 1.2 times that on the 4 m grid. With cells of 2 m the flow near the banks is slower, and 69 minutes become
   77 minutes.
 
@@ -236,7 +236,7 @@ end of the spill. The mass that reaches the standard is the amount that, spilled
 
 ### A monitoring station on the far bank can miss the pollution
 
-![Distance from the factory and concentration at the banks ÷ fully mixed concentration: computed and theory, and the effect of the grid size](figs/banks.svg)
+![Distance from the factory and concentration at the banks ÷ fully mixed concentration: computed and theory, and the effect of the grid spacing](figs/banks.svg)
 
 These are the concentrations while 100 kg/h enters a river with a discharge of 100 m³/s.
 
@@ -434,10 +434,10 @@ time series shifted by 10 minutes each.
   of the spill, but measure the concentration to decide the restart.
 - **Mixing across the river**: Give the guide value itself to `wq_disp_t` (0.6 for a river with gentle bends). It needs no change in a run
   whose discharge changes on the way.
-- **Grid size**: To see the difference between the banks, use a grid of up to about 100 n times the depth (n is the Manning roughness; 3 times
+- **Grid spacing**: To see the difference between the banks, use a grid of up to about 100 n times the depth (n is the Manning roughness; 3 times
   for the n = 0.030 of this example). On a coarser grid the numerical diffusion becomes as strong as the guide value of the mixing. The part of
   the numerical diffusion can be worked out backwards from a run without mixing, as in `mix0`. When the time for which the intake stops
-  matters, also run a grid with half the cell size and compare.
+  matters, also run a grid with half the grid spacing and compare.
 - **Short spills**: For a spill shorter than 10 minutes, also add the
   [dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) along the flow (`wq_disp_l` = 5.93). Without it, the peak
   concentration is overestimated (`disp` in [Sensitivity](#sensitivity)).
@@ -473,7 +473,7 @@ time series shifted by 10 minutes each.
   underestimated. For spills shorter than 10 minutes, the peak concentration is overestimated as well
   ([explanation of the water-quality model, §7.1](../../../docs/en/users_guide/wq_models.md#71-how-a-substance-spreads-in-rivers-and-lakes)).
   `wq_disp_l` of the [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) adds it.
-- **The exchange of water with the side pools changes with the grid size.** A 4 m grid represents the eddies at the mouth of a pool only
+- **The exchange of water with the side pools changes with the grid spacing.** A 4 m grid represents the eddies at the mouth of a pool only
   roughly.
 - **Adsorption, settling and decay are not included.** When hexavalent chromium is reduced to the trivalent form, it attaches to sand and mud.
   In laboratory tests with aquifer sand, part of it attached to the grains within hours, and the change to the trivalent form took months

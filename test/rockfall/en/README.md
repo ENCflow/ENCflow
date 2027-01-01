@@ -6,7 +6,7 @@
 
 On a vertical plateau standing on a plain, with no flowing water, **rockfall and talus** `f_rockfall` acts, and the case
 checks the conservation of the collapsed volume, the height of the free face at the end (at most the critical height
-H_c), the talus balance, and the co-update of the ground elevation z and the soil thickness sd. Eight configurations run
+H_c), the talus balance, and the co-update of the ground elevation z and the soil depth sd. Eight configurations run
 on the same plateau: the variants of the rules (standard, window, support, undercut, sea cells, bedrock) and talus
 dissolution combined with limestone dissolution `f_dissol`. Further configurations check that the way of measuring the
 height of the free face, `rf_iso`, does not depend on the direction of the slope: six cones on a plain (the slope at which
@@ -299,7 +299,7 @@ On the plateau the cap multiplier 0.1 applies, giving −0.2315 m (final 9.7685 
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`z,\ z_0`$ | ground elevation, initial ground elevation | m |
-| $`s_d,\ s_{d0}`$ | soil thickness, initial soil thickness | m |
+| $`s_d,\ s_{d0}`$ | soil depth, initial soil depth | m |
 | $`h_t`$ | talus thickness (output Ht) | m |
 | $`d_e,\ L_e`$ | height difference across the edge, centre distance (axis 1 m, diagonal √2 m) | m |
 | $`H_c,\ H_w`$ | critical height (`rf_hc`; the value across an axis edge), drop measured with the window | m |
@@ -573,7 +573,7 @@ dissolution) with the serial copies by `cmp`. Fig.py reads the initial terrain, 
 | `Run.sh` / `Run_MPI.sh` | run and check |
 | `Check_rockfall.py` / `Check_talus.py` / `Check_cone.py` / `Check_shoulder.py` | criteria (1)–(8) / criteria T1–T4 of talus dissolution / criteria C1 and C2 of the cones / criteria S1 and S2 of the plateau with a curved section |
 | `Fig.py` | draws Figures 1–6 |
-| `result*/` | ground elevation, soil thickness and talus thickness (Z, Sd, Ht; 0000 initial, 9998 final) |
+| `result*/` | ground elevation, soil depth and talus thickness (Z, Sd, Ht; 0000 initial, 9998 final) |
 | `save*/` | final `state.dat` and the private `geomorph_rockfall.dat` (talus thickness; column state and u for the support and undercut versions). `_serial` are the copies made by Run.sh |
 | `Screen*.log` | screen output of each configuration (ledgers "rockfall moved", "exported to sea cells", "columns started by undercut" and others) |
 

@@ -11,7 +11,7 @@
 #   python3 make_init.py z <型> > zinit_<型>.txt   (h、sd も同様)
 #   python3 make_init.py qbmix > qbmix.txt          (粒径階ごとの給砂の時系列。時刻 (min) と 3 粒径階)
 #   python3 make_init.py rw > rw_suw.txt            (構成 suw の河道マスク: 水路の中央の行 J_SUB だけ 1)
-#   python3 make_init.py width > width_suw.txt      (構成 suw の河道幅: 中央の行だけ W_SUB(セル幅より狭い))
+#   python3 make_init.py width > width_suw.txt      (構成 suw の河道幅: 中央の行だけ W_SUB(格子幅より狭い))
 #   python3 make_init.py mesa z|cap|seaz|sw          (段 2b の崩落・クリープの台地。test/rockfall と同じ形: 41 × 41 m の
 #                                                    平地に 21 × 21 セル(一辺 21 m)・高さ 10 m の台地。cap = 台地の上 1 m だけの土層、
 #                                                    seaz・sw = 西側 x < 10 m を海セルにした地形とマスク)

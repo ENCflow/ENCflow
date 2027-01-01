@@ -42,7 +42,7 @@ aquifers (aquifers not covered by a layer that keeps water out) of sand and grav
 - [Setup of the calculation](#setup-of-the-calculation)
 - [How to run](#how-to-run)
 - [Results](#results)
-- [Sensitivity: the specific yield and the cell size](#sensitivity-the-specific-yield-and-the-cell-size)
+- [Sensitivity: the specific yield and the grid spacing](#sensitivity-the-specific-yield-and-the-grid-spacing)
 - [Choosing K and Sy](#choosing-k-and-sy)
 - [What this model cannot represent, and the limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)
 - [Source and terms of use of the data](#source-and-terms-of-use-of-the-data)
@@ -105,7 +105,7 @@ Table 3. Setup of the calculation.
 
 | Item | Wichita | Grand Island | Cape Cod |
 |---|---|---|---|
-| Cell size | 20 m | 10 m | 10 m |
+| Grid spacing | 20 m | 10 m | 10 m |
 | Area calculated | 1.62 km square | 1.01 km square | 1.01 km square |
 | Soil depth `sd0` | 14.2 m | 33.5 m | 57.3 m |
 | Initial saturation `gw_sat0` | 0.576 | 0.909 | 0.899 |
@@ -278,7 +278,7 @@ The ratios are in the rows `other` of Table 4.
   smaller than with `test`.
 - **Cape Cod**: K from the flowmeter is 1.04 times as large, and the results are almost the same.
 
-## Sensitivity: the specific yield and the cell size
+## Sensitivity: the specific yield and the grid spacing
 
 ### Specific yield
 
@@ -296,14 +296,14 @@ Table 8. Ratio with different values of the specific yield (Grand Island; mean o
 0.092 and 0.161 are the apparent specific yields that Wenzel (1936) found for 6 and 24 hours. No single Sy fits all the times ((b) in the figure
 above). **Choose it to suit the length of time you want to look at.**
 
-### Cell size
+### Grid spacing
 
-![Effect of the cell size, compared with the theory](figs/grid.svg)
+![Effect of the grid spacing, compared with the theory](figs/grid.svg)
 
-Table 9. Drawdown with different cell sizes (`test` at Grand Island). The four columns on the right are calculated ÷ theory for the cell 80 m from the
+Table 9. Drawdown with different grid spacings (`test` at Grand Island). The four columns on the right are calculated ÷ theory for the cell 80 m from the
 well.
 
-| Cell size | Drawdown of the well cell (after 47 hours) | After 3 hours | After 8 hours | After 24 hours | After 47 hours |
+| Grid spacing | Drawdown of the well cell (after 47 hours) | After 3 hours | After 8 hours | After 24 hours | After 47 hours |
 |---|---|---|---|---|---|
 | 5 m | 2.06 m | 0.99 | 0.99 | 1.00 | 1.00 |
 | 10 m | 1.78 m | 0.97 | 0.99 | 0.99 | 1.00 |
@@ -315,8 +315,8 @@ well.
 - **At the beginning of pumping, the coarser the grid, the larger the error.** With cells of 80 m, the drawdown falls to 0.74 times the theory after 7
   to 8 hours, and it takes about 29 hours to come back to 0.9 times. To look at changes shorter than a day, use cells of a quarter of the distance
   you want to look at or smaller (here, cells of 20 m are off by 6 % after 3 hours).
-- **The drawdown of the well cell changes by a factor of more than 2 with the cell size.** This is because it corresponds to the level in a well of
-  radius 0.163 Δx. Plotted at that radius, it falls almost on the line of the theory in (a) of the figure for every cell size.
+- **The drawdown of the well cell changes by a factor of more than 2 with the grid spacing.** This is because it corresponds to the level in a well of
+  radius 0.163 Δx. Plotted at that radius, it falls almost on the line of the theory in (a) of the figure for every grid spacing.
 
 ## Choosing K and Sy
 

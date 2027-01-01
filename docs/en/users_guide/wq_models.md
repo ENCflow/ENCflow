@@ -324,7 +324,7 @@ $`r`$ is the buildup rate (`wq_bd_rate` or the map `fn_wq_map` with
 $`\tau = \rho g n^2 |\mathbf{V}|^2/h^{1/3}`$ the bed shear stress closed with
 the Manning law (N/m²). The buildup update is the exact exponential form
 (unconditionally stable) and the washoff acts only on cells deeper than the
-moving-front depth limit `dd` (1 mm by default).
+threshold depth `dd` (1 mm by default).
 
 - **The raindrop term** $`k_r P`$ (`wq_wash_kr`) corresponds to the exponential form of §5.1 (with an exponent of 1).
   It is related to the coefficient of SWMM by $`k_r\,[1/\mathrm{m}] = 1000\,c_1\,[1/\mathrm{mm}]`$.
@@ -683,12 +683,12 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
 - **Comparison with the numerical diffusion**: a mixing smaller than the numerical diffusion of the transport (§1.2) has
   no effect ([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). With the default settings, the numerical diffusion across
   the flow is almost 0 when the flow follows an axis of the grid or a direction of 45°. In other directions a guide value is 0.01–0.02
-  times velocity × cell size (trial runs for a plume a few cells wide; it is smaller for a plume that has spread;
+  times velocity × grid spacing (trial runs for a plume a few cells wide; it is smaller for a plume that has spread;
   [table by direction](diagonal_diffusion.md#scalar-flux)). In a straight channel that runs obliquely across the grid and where $`u_*`$ is
   6 % of the velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.7–1.4 times the depth. When the
   substance is carried by the discharges of the water as they are (`f_scalar_flux = 0`, §1.2), it grows to 0.02–0.06 times depending on the
   direction, and it is not 0 in flows along the axes either.
-- **Upper limit of the cell size**: by the guide value above (0.015 times velocity × cell size), the numerical diffusion equals the mixing
+- **Upper limit of the grid spacing**: by the guide value above (0.015 times velocity × grid spacing), the numerical diffusion equals the mixing
   of a gently curving river, $`0.6\,h\,u_*`$, when the cells are $`40\,u_*/V`$ times the depth. The Manning formula gives
   $`u_*/V = \sqrt{g}\,n/h^{1/6}`$, so in a river a few metres deep this is about $`100\,n`$ times the depth (3 times for $`n`$ = 0.030
   and 1.5 times for 0.015). The smaller the roughness of a large river, the finer the cells must be relative to the depth.
@@ -719,11 +719,11 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   strongly within it. In the river of the same example, a change of `wq_disp_t` from 0.3 to 1.0 made the concentration 2 km
   downstream 0.51 times at the bank of the release and 9.3 times at the far bank. When a decision depends on the far bank,
   compute both ends of the range and show the range of the results.
-- **Time that a substance along the bank takes to pass**: the slow flow near the bank decides it, so the cell size also acts through
+- **Time that a substance along the bank takes to pass**: the slow flow near the bank decides it, so the grid spacing also acts through
   the velocity near the bank. In the river of the example [spill_intake](../../../examples/spill_intake/en/README.md) (3 m deep), a
   change of the cells from 4 m to 2 m made the flow within 8 m of the banks 10–12 % slower, and the time above the
   water quality standard for a release of 1 hour grew from 69 to 77 minutes. When the time matters, also run a grid with
-  half the cell size and compare.
+  half the grid spacing and compare.
 - **Peak of a short release** (an accident or an injection): when the release is shorter than the guide value of §7.1
   ($`4\sigma_t`$), turn on the dispersion. In the example canal_tracer, on cells of 4 m × 2 m, 4 m × 1 m and 2 m × 1 m (along the flow ×
   across), the peaks at 0.9–2.7 km were 1.59–1.88, 1.52–1.71 and 1.89–2.25 times the measured values without the dispersion, and
@@ -749,7 +749,7 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   one cell wide and the floodplain cannot have different ones.
 - **In a river one cell wide that bends, the numerical diffusion of the advection is large.** Each time the river changes direction on
   the grid, the second-order advection falls back to first-order upwind. In a river that repeats two cells east and one cell
-  northeast (cells of 50 m, 1.2 m/s), about 18 m²/s was added on balance (0.3 times velocity × cell size).
+  northeast (cells of 50 m, 1.2 m/s), about 18 m²/s was added on balance (0.3 times velocity × grid spacing).
 - **Turning off the reassignment of blocked openings weakens the dispersion in rivers one cell wide.** The form for these rivers
   (2. of §7.2) reads from the reassignment ([adjustment of the passage width](passage_width.md); `f_opening_dynamic`, default 3) that
   a link is closed on both sides. With `f_opening_dynamic = 0` (also with 1 in a run without the channel mask `fn_rw`), the dispersion
@@ -782,7 +782,7 @@ step (the precipitate is kept in the surface buildup pool $`B`$).
 \Delta c_q = \min\!\left[(C_s v_h - c_q)\left(1 - e^{-k\,\Delta t/v_h}\right),\ B\right]
 ```
 
-In a cell that has dried up ($`v_h \le`$ the limit depth dd), all the substance of the water
+In a cell that has dried up ($`v_h \le`$ the threshold depth dd), all the substance of the water
 column moves to $`B`$. The dissolution formula is the exact solution, within the step, of the
 first-order dissolution $`dC/dt = (k/v_h)(C_s - C)`$ with the mass-transfer coefficient $`k`$
 (`wq_kdis`; without `wq_kdis`, $`k \to \infty`$ = instantly up to saturation. Expressing the
@@ -793,8 +793,8 @@ exact solution within the step, so the numerical solution agrees with it whateve
 (case disk of [test/wqsalt](../../../test/wqsalt/en/README.md) confirms it with Δt = 10 s).
 The substance of the surface buildup pool, including what entered by buildup and settling,
 dissolves as precipitate (without `wq_kdis`, settling with `f_wq_settle = 1` dissolves back in
-the same step in unsaturated water). The substance of a thin water film at or below the limit
-depth moves to the precipitate, so with `wq_kdis` the release is delayed in cells at the wet-dry
+the same step in unsaturated water). The substance of a thin water film at or below the threshold depth
+moves to the precipitate, so with `wq_kdis` the release is delayed in cells at the wet-dry
 edge.
 
 ### 8.2 Dissolution by infiltrating water
@@ -817,7 +817,7 @@ removed water only, stays in the soil).
 ### 8.3 Simplifications and representative solubilities
 
 Judging precipitation only by comparing the concentration of the water column with the
-solubility, using the limit depth to judge drying up, and assuming that infiltrating water
+solubility, using the threshold depth to judge drying up, and assuming that infiltrating water
 dissolves up to saturation are simplifications of this model (our own). Representative
 solubilities are about 360 g per kg of water for sodium chloride (25 °C; it changes little
 with temperature)[^haynes14] and roughly 2-2.6 g per litre of water for gypsum (calcium sulfate

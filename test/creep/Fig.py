@@ -428,9 +428,9 @@ def result_hstar():
     a.set_xlim(0, LX)
     a.set_ylim(-0.05, 2.45)
     a.set_xlabel(T('x (m)(y = %.1f m の行)' % XC, 'x (m) (row y = %.1f m)' % XC))
-    a.set_ylabel(T('土層厚 sd / 初期の sd0', 'soil thickness sd / initial sd0'))
+    a.set_ylabel(T('土層厚 sd / 初期の sd0', 'soil depth sd / initial sd0'))
     a.set_title(T('(a) τ = %g s の土層厚(岩盤面が動かないので、地表の低下 z0 − z = sd0 − sd)' % TAU,
-                  '(a) Soil thickness at τ = %g s (bedrock fixed, so surface lowering z0 − z = sd0 − sd)' % TAU))
+                  '(a) Soil depth at τ = %g s (bedrock fixed, so surface lowering z0 − z = sd0 − sd)' % TAU))
     a.legend(loc='upper center', bbox_to_anchor=(0.5, 0.97))
     F.grid(a)
 

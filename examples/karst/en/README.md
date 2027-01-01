@@ -249,7 +249,7 @@ edges steeper than the angle of repose of talus (35°), at most by the excess ov
 |---|---|---|
 | Rock moved by collapse (ledger) | — | 634 m³ (19,000 edge updates), of which 617 m³ dissolved as talus (final talus up to 0.02 m) |
 | Deepest doline (surface) | 10.7 m | 9.6 m |
-| Soil thickness of the deepest doline | 1.7 m (residue) | 1.7 m (residue; the talus dissolves and does not remain) |
+| Soil depth of the deepest doline | 1.7 m (residue) | 1.7 m (residue; the talus dissolves and does not remain) |
 | Mean denudation of the 8 neighbours | 2.01 m | 2.13 m |
 | Cells with denudation depth > 1 m / > 2 m | 162 / 68 | 164 / 69 |
 

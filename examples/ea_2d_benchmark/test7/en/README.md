@@ -13,7 +13,7 @@ this exchange.
 
 Most of the other participating models solve the river with one-dimensional cross-sections and link it to the two-dimensional floodplains.
 ENCflow solves both on the same grid, so the river is represented by cells of 20 m. This page also shows how that was done and what the
-coarseness does. The only setting that differs from the defaults is that the advection term between river cells is dropped
+coarseness does. The only setting that differs from the defaults is that the advection term between channel cells is dropped
 ([reason](#advection-term-in-the-river)).
 
 **What this example shows**
@@ -56,9 +56,9 @@ floodplains. Grey is the range of the participating models.
 | Inflow | at the upstream end of the river. It starts to rise after 1 hour, grows from 200 to 1,000 m³/s until 8.4 hours and is back at 200 m³/s after 31 hours |
 | Downstream end | rating curve (the outflow follows from the level) |
 | Structures | the culvert of the Pool Brook (5 m in diameter, between the river and floodplain 3), and an opening in the levee of floodplain 1 (10 m wide, invert at 10 m) |
-| Grid and time step | 20 m (5,240 river cells, 16,519 floodplain cells), 0.8 s (largest Courant number 0.51). The run covers 72 hours |
+| Grid and time step | 20 m (5,240 channel cells, 16,519 floodplain cells), 0.8 s (largest Courant number 0.51). The run covers 72 hours |
 | Output points | four river sections (M015, M025, M035, M045) and 18 points on the floodplains |
-| Shallow-water settings | defaults ([dynamic wave](../../../../docs/en/users_guide/shallow_water.md), eight neighbours, momentum-conserving advection of second order). Only the advection term between river cells is dropped (`f_channel_advection = 0`) |
+| Shallow-water settings | defaults ([dynamic wave](../../../../docs/en/users_guide/shallow_water.md), eight neighbours, momentum-conserving advection of second order). Only the advection term between channel cells is dropped (`f_channel_advection = 0`) |
 
 ![Ground elevation, position of the river and output points, and the river bed in four sections](figs/setup.webp)
 
@@ -69,11 +69,11 @@ crests of the banks and through structures. In ENCflow the river, too, consists 
 follows ([make_inputs.py](../make_inputs.py) and [extract_inputs.py](../../extract_inputs.py)).
 
 - **River bed**: the cross-sections are interpolated along a smooth centre line through their positions and averaged over each 20 m cell.
-  Cells with at least 5 % river are river cells, the others floodplain. In the right part of the figure above, the black line is the
+  Cells with at least 5 % river are channel cells, the others floodplain. In the right part of the figure above, the black line is the
   official cross-section and the blue lines are the beds of the cells. The river is 5 to 7 cells wide, bank cells included.
 - **River width**: bank cells are given the width that the river occupies within them (`fn_width` of
   [Rivers and banks](../../../../docs/en/users_guide/channel.md)).
-- **Banks and levees**: the elevations of the bank lines of the official data are given as the crest (`fn_bank`) of the river cells. The
+- **Banks and levees**: the elevations of the bank lines of the official data are given as the crest (`fn_bank`) of the channel cells. The
   flow over the crest is computed with a weir formula, so that the height of a levee narrower than the cells takes full effect. Roads and
   levees on the floodplains are represented by raising the cells they cross to the crest (the 40 m wide opening under the road A4104 is at
   11.4 m).
@@ -203,8 +203,8 @@ about 10 cm higher or lower.
 
 ## Advection term in the river
 
-By default the advection term is computed between river cells as well. In this river it acts as additional resistance and makes the levels too
-high, so it was dropped with `f_channel_advection = 0`. The table compares trial runs, in which the river cells alone carry a constant
+By default the advection term is computed between channel cells as well. In this river it acts as additional resistance and makes the levels too
+high, so it was dropped with `f_channel_advection = 0`. The table compares trial runs, in which the channel cells alone carry a constant
 discharge for 16 hours (at the end the levels change by less than 5 mm per hour), with steady water-surface profiles computed from the
 cross-sections.
 

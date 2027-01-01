@@ -39,7 +39,7 @@ DX = L / NX
 TA = param_value('temp0')                # 気温 (℃)
 FIFULL = param_value('fro_fifull')       # 完全凍結の凍結指数 (℃·day)
 SD = param_value('sd0')                  # 土層厚 (m)
-SY = param_value('sy0')                  # 比湧水量
+SY = param_value('sy0')                  # 有効間隙率
 DFI = -TA * C.DT / 86400.0               # 1 ステップの凍結指数の増分 (℃·day)。fro_tf = 0
 
 
@@ -109,7 +109,7 @@ def setup():
             ha='left', va='center')
     F.label(b, L - 1.0, 0.26, T('気温 $T_a$ = %g ℃(一定・一様)' % TA, 'air temperature $T_a$ = %g ℃ (constant, uniform)' % TA),
             ha='right', va='center')
-    F.label(b, 1.0, -0.66, T('土層 厚さ %g m・比湧水量 %g(容量 %g m)。初めは空。\n地温・凍結深は解かない(凍結指数 FI だけ)'
+    F.label(b, 1.0, -0.66, T('土層 厚さ %g m・有効間隙率 %g(容量 %g m)。初めは空。\n地温・凍結深は解かない(凍結指数 FI だけ)'
                              % (SD, SY, SD * SY),
                              'soil %g m thick, specific yield %g (capacity %g m); empty at first.\n'
                              'No soil temperature or frost depth (freezing index FI only)' % (SD, SY, SD * SY)),

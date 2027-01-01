@@ -61,7 +61,7 @@ The wall has a step so that edges along the grid, diagonal edges and edges at th
 ## Theory
 
 **Rule.** The edges of the wall are the edges in the eight directions that connect cells on both sides of the wall: for a river
-levee, those between a river cell and a cell that is not a river cell; for a seawall, those between a sea-side cell and a land
+levee, those between a channel cell and a cell that is not a channel cell; for a seawall, those between a sea-side cell and a land
 cell that has a crest. On these edges the flux of sediment along the bed is set to 0, even when water overtops the crest.
 
 ```math

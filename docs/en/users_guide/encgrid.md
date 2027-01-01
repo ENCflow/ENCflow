@@ -175,7 +175,7 @@ The upwind side is decided by the direction of the new velocity of the step
 (the denominator of the semi-implicit friction term in §5.2 is at least 1 and
 friction does not change the direction, so the direction is fixed by the sign
 of the numerator before the friction is evaluated; developer.md §95).
-An edge whose two cells are both below the threshold depth of movement $`d_d`$ (`dd`)
+An edge whose two cells are both below the threshold depth $`d_d`$ (`dd`)
 carries no flux. Mass is conserved exactly in this form: each flux
 $`q_k`$ is computed once per edge and used with opposite signs by its two
 cells.
@@ -741,7 +741,7 @@ diffusion and the non-hydrostatic correction is on the pages [Advection](advecti
 
 | Parameter | Default | Meaning | Basis |
 |---|---:|---|---|
-| dd | 0.001 m | threshold depth of movement; an edge with both cells below it carries no flux; depth left by the ex_flux reduction | **numerical** 1 mm is empirical. Larger values stop thin fronts and increase the outflow reduction; smaller values compute more thin tongues, raising the cost and the sensitivity to friction |
+| dd | 0.001 m | threshold depth; an edge with both cells below it carries no flux; depth left by the ex_flux reduction | **numerical** 1 mm is empirical. Larger values stop thin fronts and increase the outflow reduction; smaller values compute more thin tongues, raising the cost and the sensitivity to friction |
 | dv | 0.001 m | lower bound of the depth $`h_f`$ in the friction term | **numerical** bounds the divergence of $`h^{-4/3}`$. Keep it comparable to dd |
 | vv | 0.01 m/s | lower bound of the velocity in the friction term | **numerical** limits the one-step acceleration when the friction vanishes at the start of motion from rest. Being semi-implicit, a smaller value means less friction right after the start |
 | gg | 9.8 m/s² | gravitational acceleration | **customary value** rounded standard gravity 9.80665 |

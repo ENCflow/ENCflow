@@ -7631,8 +7631,8 @@ z
     </g>
    </g>
    <g id="text_22">
-    <!-- 流量は examples/levee_breach の補足(セル幅 10 m、越流水深 1.5〜1.7 m、100 分の流量)の -->
-    <g style="fill: #282c30" transform="translate(453.12 365.405112) scale(0.092 -0.092)">
+    <!-- 流量は examples/levee_breach の補足(格子幅 10 m、越流水深 1.5〜1.7 m、100 分の流量)の -->
+    <g style="fill: #282c30" transform="translate(453.12 365.409425) scale(0.092 -0.092)">
      <defs>
       <path id="NotoSansCJKjp-Regular-5b71" d="M 3712 2310
 L 3712 -237
@@ -8270,8 +8270,8 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-9068" transform="translate(1552.859375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-9909" transform="translate(1652.859375 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-9" transform="translate(1752.859375 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-62c" transform="translate(1786.65625 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-65c" transform="translate(1886.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-52b2" transform="translate(1786.65625 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-3bf8" transform="translate(1886.65625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-418b" transform="translate(1986.65625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(2086.65625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-12" transform="translate(2109.0625 0)"/>

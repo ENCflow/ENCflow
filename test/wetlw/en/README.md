@@ -119,7 +119,7 @@ ratio, so the check uses the ratio to configuration 0.
 | $`\Delta`$ | grid spacing (1) | m |
 | $`\delta`$ | erosion depth $`z_0 - z`$ | m |
 | $`R`$ | grid-scale roughness (sum of squares of the Laplacian) | m² |
-| $`h_s`$, $`z`$, $`s_d`$ | column amount of suspended sediment, bed elevation, soil thickness | m |
+| $`h_s`$, $`z`$, $`s_d`$ | column amount of suspended sediment, bed elevation, soil depth | m |
 
 ## Pass criteria
 
@@ -223,7 +223,7 @@ the serial ones when the feature was implemented (developer.md §84.16).
 | `Check_spread.py` | comparison with configuration 0 (items (1)–(3)) |
 | `Fig.py` | Figures 1 and 2 |
 | `save_0*/`, `save_l*/` | last state (`state.dat`) |
-| `result_0/`, `result_l/` | text output of the water depth H, soil thickness Sd and others (0 and 8 s) and Log.txt |
+| `result_0/`, `result_l/` | text output of the water depth H, soil depth Sd and others (0 and 8 s) and Log.txt |
 
 ## Related documents
 

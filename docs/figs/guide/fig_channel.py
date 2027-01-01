@@ -11,7 +11,7 @@ from _schematic import (drawing_style, text, block, paragraph, line, curve,
                         arrow as flow_arrow, INK, MUTED, RULE)
 
 T = {"ja": {
-    "a": "(a) 断面: 河道セル 1 つ(セル幅 dx)とその両側の堤内地セル",
+    "a": "(a) 断面: 河道セル 1 つ(格子幅 dx)とその両側の堤内地セル",
     "b": "(b) 平面: 壁エッジと破堤サイト(f_br_diag = 1)",
     "c": "(c) 破堤 &list_channel_breach",
     "W": "河道セル(fn_rw)の河道幅 W(fn_width、W < dx)",
@@ -29,7 +29,7 @@ T = {"ja": {
     "ws": "水位(河道部分の状態量)",
     "series": "br_series(:,k,n) = t, f",
 }, "en": {
-    "a": "(a) Section: one channel cell (cell width dx) and the landside cells on both sides",
+    "a": "(a) Section: one channel cell (grid spacing dx) and the landside cells on both sides",
     "b": "(b) Plan: wall edges and a breach site (f_br_diag = 1)",
     "c": "(c) Breach &list_channel_breach",
     "W": "width W of the channel cell (fn_rw) (fn_width, W < dx)",

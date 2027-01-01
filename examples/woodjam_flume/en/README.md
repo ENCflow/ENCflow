@@ -120,7 +120,7 @@ Table 3. Setup of the calculation for jams packed as a box.
 
 | Item | Scale 1/30 | Scale 1/6 |
 |---|---|---|
-| Cell size | 0.01 m | 0.05 m |
+| Grid spacing | 0.01 m | 0.05 m |
 | Length upstream and downstream of the jam | 0.3 m each | 1.5 m each |
 | Time step | 0.002 s | 0.006 s |
 | Simulated time | 20 s (40 s for the set `fine`) | 36 s (72 s for the set `fine`) |
@@ -153,7 +153,7 @@ Table 4. Choice of the coefficients. The diameter `dw_dlog` is that of the test 
 | `cd` | 1.7 | 0.3 | all boxes |
 | `fit` | 1.7 | 1/a | all boxes |
 | `fine` | 1.7(1 + 35 FM) | 1/a | boxes with branches and leaves |
-| `grid` | 1.7 | 1/a | 2 series of boxes, with other cell sizes and placements of the wood |
+| `grid` | 1.7 | 1/a | 2 series of boxes, with other grid spacings and placements of the wood |
 | `nat` | 1.0 (default) | 0.3 (default) | all jams formed by arriving wood |
 
 The values 1.7 and 35 were chosen to fit the tests with boxes. In the formula for the rise by Follett et al. (2020), 1.7 roughly corresponds
@@ -326,10 +326,10 @@ was not measured, so the estimate of the thesis, a = 5 − 1.35 F₀, is used).
 
 ## Sensitivity: the grid and the placement of the wood
 
-Table 9. Change of the rise when the cell size and the placement of the wood are changed for a box 0.1 m long (difference from the base setup;
+Table 9. Change of the rise when the grid spacing and the placement of the wood are changed for a box 0.1 m long (difference from the base setup;
 mean of 7 tests for the dense and 9 tests for the loose jam).
 
-| Cell size | Number of cells with wood | Wood given | Dense (a = 2.50) | Loose (a = 4.27) |
+| Grid spacing | Number of cells with wood | Wood given | Dense (a = 2.50) | Loose (a = 4.27) |
 |---|---|---|---|---|
 | 0.01 m (base) | 9 | all | – | – |
 | 0.005 m | 19 | all | −0.1 % | 0.0 % |

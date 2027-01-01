@@ -23,7 +23,7 @@ FT3, ACREFT = 0.3048 ** 3, 43560 * 0.3048 ** 3                 # ft3、エーカ
 T0, T_BREACH = 11.0, 11.95                                     # t = 0 と決壊の時刻(6 月 5 日 0 時からの時間)
 Q_TETON, Q_HENRYS, Q_SNAKE = 27.0, 71.0, 233.0                 # 川の流量 (m3/s)(README の「計算の設定」)
 
-# ケース: (格子間隔 (m), 地形 crest = 盛土の天端を残す・mean = セルの平均の標高だけ, 粗度の倍率, ダムの流量, 乾いた床へ進む前縁の流速 f_front_velocity,
+# ケース: (格子幅 (m), 地形 crest = 盛土の天端を残す・mean = セルの平均の標高だけ, 粗度の倍率, ダムの流量, 乾いた床へ進む前縁の流速 f_front_velocity,
 #          陸のセルから取り除く水: 速さ (mm/h) と、量の上限 (m)。None は取り除かない)
 CASES = {"base": (200, "crest", 1.0, "hec", 0, None),
          "fine": (100, "crest", 1.0, "hec", 0, None),
@@ -201,7 +201,7 @@ def write_param(case, stage):
            "fn_rn": "'rn%s.txt'" % ("" if rough == 1.0 else "_%03d" % round(100 * rough)), "fn_src_val(1)": "'q_%s.txt'" % ("teton" if stage == "warm" else q),
            "f_front_velocity": str(front), "fn_gwflow": "'-'" if loss else "''"}
     if loss:
-        sub.update({"fn_gw_ksv": "'ksv_%d.txt'" % loss[0], "sd0": "%g" % (loss[1] / 0.2)})     # 0.2 は比湧水量 sy0 の既定
+        sub.update({"fn_gw_ksv": "'ksv_%d.txt'" % loss[0], "sd0": "%g" % (loss[1] / 0.2)})     # 0.2 は有効間隙率 sy0 の既定
     out = []
     for line in open(os.path.join(HERE, "param.txt"), encoding="utf-8"):
         m = re.match(r"^(\s*)([\w()]+)(\s*=\s*)([^!\n]*?)(\s*)(!.*)?$", line.rstrip("\n"))

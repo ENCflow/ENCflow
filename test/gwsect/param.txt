@@ -60,7 +60,7 @@
 
 &list_gwflow
   f_gwvertical = 2          ! Green-Ampt の浸透
-  f_gwlateral = 1           ! 地下水の側方流動(谷底で湧き出す)
+  f_gwlateral = 1           ! 地下水の側方流(谷底で湧き出す)
 /
 
 &list_gwflow_greenampt

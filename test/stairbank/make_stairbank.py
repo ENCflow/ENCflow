@@ -9,7 +9,7 @@
 #     python3 make_stairbank.py params           param_<構成名>.txt を書き出す
 import math, os, re, sys
 
-DX, SLOPE, Z0 = 50.0, 0.0065, 400.0          # 格子間隔 (m)、河床勾配、上流端の河床の標高 (m)
+DX, SLOPE, Z0 = 50.0, 0.0065, 400.0          # 格子幅 (m)、河床勾配、上流端の河床の標高 (m)
 RN_RIVER, RN_LAND = 0.04, 0.05               # 粗度(河道のセル・ほか)
 H_SHELF, H_WALL = 10.0, 60.0                 # 段・角のセルの高さ、壁の高さ(いちばん近い河道のセルの河床から。m)
 DT, REC = 0.75, 30                           # 時間刻み (s)、プローブ・測線の記録間隔 (s)

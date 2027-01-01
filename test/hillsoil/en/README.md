@@ -5,10 +5,10 @@
 [日本語](../README.md)
 
 This case compares bedrock weathering = soil production of the landform module (`f_wthr = 1` in `&list_geomorph`) and the map
-`fn_wthr` of multipliers of its production rate with the analytical solution for the soil thickness (W1). The update is the exact
+`fn_wthr` of multipliers of its production rate with the analytical solution for the soil depth (W1). The update is the exact
 integral of the exponential, so the relative error from the analytical solution is at the level of rounding (at most 1.62e-15;
 tolerance 1e-12). It also checks a steady hillslope where uplift, weathering and depth-dependent creep balance (C2): the soil
-thickness on the hillslopes agrees with the steady analytical value to 0.12 % and the second difference across the valley with
+depth on the hillslopes agrees with the steady analytical value to 0.12 % and the second difference across the valley with
 the steady curvature to 1.1 % (tolerances 1 % and 5 %). The model is described in the chapter
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) and in §7 of the
 [sediment transport supplement](../../../docs/en/users_guide/sediment.md).
@@ -32,7 +32,7 @@ analytical solutions, conservation, byte identity and the messages of the stops.
 ![Setup: W1 multipliers and initial soil, C2 plan and cross-section](figs/setup.webp)
 
 **Figure 1** Setup. (a) The multiplier m of the production rate in W1 (`wmap.txt`). The □ marks the cell that wthr_bad sets to
-−0.5. (b) The initial soil thickness $`s_{d0}`$ of W1 (`sdinit.txt`). (c) Plan of C2. The middle column is the stream and the
+−0.5. (b) The initial soil depth $`s_{d0}`$ of W1 (`sdinit.txt`). (c) Plan of C2. The middle column is the stream and the
 shaded band marks the judged rows (j = 7–18). (d) Cross-section of C2. Initially a plateau 0.5 m above the stream bed (soil
 0.3 m); the dashed and dotted lines are the steady analytical solutions for W0 = 3U and 6U.
 
@@ -50,7 +50,7 @@ shaded band marks the judged rows (j = 7–18). (d) Cross-section of C2. Initial
 | Configuration | Content | Criteria |
 |---|---|---|
 | `param_wthr_none.txt` | W1 uniform: no `fn_wthr` (W = W0 in all cells) | 1 |
-| `param_wthr_map.txt` | W1 map: the multiplier map `wmap.txt` and the initial soil thickness `sdinit.txt` | 1 |
+| `param_wthr_map.txt` | W1 map: the multiplier map `wmap.txt` and the initial soil depth `sdinit.txt` | 1 |
 | `param_wthr_map_rt1.txt` → `param_wthr_map_rt2.txt` | wthr_map saved at 50 s, restored and continued to 100 s (the multiplier map is read again at the restart) | 3 |
 | `param_wthr_bad.txt` | a negative multiplier −0.5 in one cell (i = 4, j = 11) (`wmap_bad.txt`) | 2 |
 | `param_wthr_nof.txt` | `fn_wthr` given with `f_wthr = 0` (only uplift is switched on to enable landform change) | 2 |
@@ -63,7 +63,7 @@ kept in pairs in `make_init.py`, `param*.txt` and `Check_hillsoil.py`. Change th
 
 ## Theory
 
-**Soil production and the analytical solution (W1).** Weathering keeps the ground height z and increases the soil thickness
+**Soil production and the analytical solution (W1).** Weathering keeps the ground height z and increases the soil depth
 $`s_d`$, lowering the bedrock surface $`z - s_d`$. The production rate is the exponential law that slows as the soil
 thickens[^heimsath97], multiplied by the multiplier m of each cell.
 
@@ -89,7 +89,7 @@ bedrock surface should be lowered by fluvial incision instead of weathering). In
 
 **Steady hillslope (C2).** The hillslopes rise with the bedrock by uplift U, weathering makes soil, and depth-dependent
 creep[^johnstone15] carries the soil to the stream. Uplift moves z, weathering moves $`s_d`$, and creep moves z and $`s_d`$ by the
-same amount, so the ground height and the bedrock surface follow the equations below. H is the soil thickness of the supplying
+same amount, so the ground height and the bedrock surface follow the equations below. H is the soil depth of the supplying
 cell of an edge.
 
 ```math
@@ -100,7 +100,7 @@ cell of an edge.
 \mathbf{q} = -D\left(1 - e^{-H/H_c}\right)\nabla z
 ```
 
-At steady state the bedrock surface does not move ($`W_0 e^{-H/s_*} = U`$), so the soil thickness is a uniform $`H_{ss}`$, and z
+At steady state the bedrock surface does not move ($`W_0 e^{-H/s_*} = U`$), so the soil depth is a uniform $`H_{ss}`$, and z
 does not move ($`\nabla\cdot\mathbf{q} = U`$), so the curvature across the valley is constant.
 
 ```math
@@ -140,13 +140,13 @@ ground height. The soil in the stream is the soil delivered by creep, and the be
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`z`$, $`z_0`$ | ground height, initial ground height | m |
-| $`s_d`$, $`s_{d0}`$, $`s_d^{\mathrm{ana}}`$ | soil thickness, initial soil thickness, analytical soil thickness | m |
+| $`s_d`$, $`s_{d0}`$, $`s_d^{\mathrm{ana}}`$ | soil depth, initial soil depth, analytical soil depth | m |
 | $`W_0`$, $`W`$ | production rate on bare rock `wthr_p0`, production rate times the multiplier | m/s |
 | $`m`$ | multiplier of the production rate `fn_wthr` | — |
 | $`s_*`$ | decay depth of the production `wthr_sdstar` | m |
 | $`U`$ | uplift rate `uplift0` | m/s |
 | $`D`$, $`D_{\mathrm{eff}}`$ | creep diffusivity `creep_d`, its steady effective value | m²/s |
-| $`H`$, $`H_c`$, $`H_{ss}`$ | soil thickness of the supplying cell of an edge, decay thickness `creep_hstar`, steady soil thickness | m |
+| $`H`$, $`H_c`$, $`H_{ss}`$ | soil depth of the supplying cell of an edge, decay thickness `creep_hstar`, steady soil depth | m |
 | $`\mathbf{q}`$ | creep flux (bulk volume) | m²/s |
 | $`\zeta_k`$ | z along the cross-section of a row (k counts cells from the stream; $`\zeta_0`$ is the stream cell) | m |
 | $`L`$ | number of hillslope cells on one side (5) | — |
@@ -190,7 +190,7 @@ the stream.
 \frac{\max_{i,j}\left|z(5\times10^{6}) - z(4.5\times10^{6})\right|}{U\,\Delta\tau} < 0.01
 ```
 
-(b) Soil thickness and (c) second difference across the valley, from the double-precision values of `save_<config>/state.dat`;
+(b) Soil depth and (c) second difference across the valley, from the double-precision values of `save_<config>/state.dat`;
 $`\zeta_0`$ is the stream cell and $`\zeta_{L+1} = \zeta_L`$.
 
 ```math
@@ -215,18 +215,18 @@ rounding of the 10 printed digits of the ledger, so the difference is divided by
 
 ## Results
 
-![Results: final soil thickness of W1 and the judged values](figs/result_w1.webp)
+![Results: final soil depth of W1 and the judged values](figs/result_w1.webp)
 
-**Figure 2** Results of W1 (τ = 1e12 s). (a) Final soil thickness against the multiplier m. The lines are the analytical solutions
-for each initial soil thickness 0–0.3 m, and the □ marks the configuration without `fn_wthr` (multiplier 1). (b) The judged
+**Figure 2** Results of W1 (τ = 1e12 s). (a) Final soil depth against the multiplier m. The lines are the analytical solutions
+for each initial soil depth 0–0.3 m, and the □ marks the configuration without `fn_wthr` (multiplier 1). (b) The judged
 values (relative error per cell, log scale). The grey range is the tolerance; cells with an error of exactly 0 are drawn on the
 dotted line at the bottom.
 
-![Results: C2 cross-section, approach to steady state, deviations of soil thickness and curvature per row](figs/result_c2.webp)
+![Results: C2 cross-section, approach to steady state, deviations of soil depth and curvature per row](figs/result_c2.webp)
 
 **Figure 3** Results of C2 (τ = 5e6 s). (a) Heights above the stream in row 12 and the analytical solution (dashed). (b) The largest
 change of z between outputs divided by U Δτ (only the last interval is judged). (c)(d) The largest relative difference of the
-soil thickness and of the second difference across the valley from the analytical values, per row. The shaded band marks the
+soil depth and of the second difference across the valley from the analytical values, per row. The shaded band marks the
 judged rows and the dashed line the tolerance.
 
 | Configuration | Judged values | Verdict |
@@ -240,7 +240,7 @@ judged rows and the dashed line the tolerance.
 |---|---:|---:|---:|
 | $`H_{ss}`$, $`U/D_{\mathrm{eff}}`$ | 0.5493 m, 0.1000 1/m | 0.8959 m, 0.0884 1/m | — |
 | (a) steadiness | 1.18e-3 | 2.02e-4 | 0.01 |
-| (b) soil thickness | 1.19e-3 | 1.68e-4 | 0.01 |
+| (b) soil depth | 1.19e-3 | 1.68e-4 | 0.01 |
 | (c) second difference | 9.40e-3 | 1.07e-2 | 0.05 |
 | (d) $`\sum (z - z_0)\,\Delta x^2`$ | 146.2036 m³ | 115.8793 m³ | — |
 | (d) outflow $`V_{\mathrm{out}}`$ (solid) | 1352.2778 m³ | 1370.4724 m³ | — |
@@ -250,7 +250,7 @@ judged rows and the dashed line the tolerance.
 | analytical values at the same cells | 0.5000, 0.9000, 1.2000, 1.4000, 1.5000 m | 0.4422, 0.7959, 1.0613, 1.2381, 1.3266 m | — |
 
 - W1 agrees with the analytical solution to rounding (Figure 2). In the configuration without `fn_wthr`, 24 of the 96 cells have
-  an error of exactly 0. The final soil thickness is 0.714–0.804 m for the uniform rate and 0 (a cell with multiplier 0 and
+  an error of exactly 0. The final soil depth is 0.714–0.804 m for the uniform rate and 0 (a cell with multiplier 0 and
   initial soil 0) to 1.029 m for the map.
 - The heights in row 12 of C2 are 0.0010–0.0026 m below the analytical values (0.1–0.3 % relative), and the surface still rises
   at 1.18e-3 times U (3U) and 2.02e-4 times U (6U). The change between outputs shrinks by a factor of about 0.53 (3U) and about
@@ -267,7 +267,7 @@ judged rows and the dashed line the tolerance.
 - The soil in the stream thickens downstream from 7.8e-4 m at the north end to 1.9e-2 m at the south end, and the ground height of
   the stream rises by that amount, but the bedrock surface moves by only 5.6e-13 m (3U) (fixed bed).
 - At the end the warning `fluvial supply limiter (soil depth) fired in 1016189 cell-updates` (3U; 1015985 for 6U) is printed. It
-  counts the supply limiter, which lets no cell release more than its soil thickness in one update, and the count is 3 % of all
+  counts the supply limiter, which lets no cell release more than its soil depth in one update, and the count is 3 % of all
   cell updates (264 cells × 125000 updates). The bed-load capacity of the stream is 1.83e-3 m²/s from a uniform-flow estimate
   ($`\tau_*`$ = 0.18, Ashida–Michiue formula[^ashida72]), 6 times the supply from the hillslopes (2.88e-4 m³/s of solids even at the
   outlet), so the stream is supply-limited with thin soil, and most of the counts are likely in the stream cells (no per-cell count
@@ -315,7 +315,7 @@ them, e.g. `python3 make_init.py wmap > wmap.txt`).
 |---|---|
 | `param_wthr_*.txt` | the 6 configurations of W1 (uniform, map, first and second halves of the restart, 2 input errors) |
 | `param_c2_*.txt`, `param_c2s*.txt` | the 2 configurations of C2 and the 3 configurations of the restart round trip |
-| `make_init.py` | input generation (W1 multipliers, negative multiplier, initial soil; C2 terrain, initial depth, soil thickness, hillslope multipliers; `c2q` prints the uniform-flow velocity and discharge of the stream) |
+| `make_init.py` | input generation (W1 multipliers, negative multiplier, initial soil; C2 terrain, initial depth, soil depth, hillslope multipliers; `c2q` prints the uniform-flow velocity and discharge of the stream) |
 | `wmap.txt`, `wmap_bad.txt`, `sdinit.txt` | inputs of W1 |
 | `c2_z.txt`, `c2_h.txt`, `c2_sd.txt`, `c2_hill.txt` | inputs of C2 |
 | `Run.sh`, `Run_MPI.sh` | runs and checks. `Run.sh` copies save_wthr_none, save_wthr_map, save_c2_w3 and save_c2_w6 to `save_*_serial` |

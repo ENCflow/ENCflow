@@ -4,7 +4,7 @@
     f_dbed = 4 with db_hent (no entrainment where h_t < db_hent) and f_dbed = 5 (E = E_r h_t |V|), the rates of
     src/m_geomorph_debris.f90 evaluated with the values of examples/snow_avalanche (delta_e = 0.05,
     E_r = 0.01 /m, db_hent = 0.3 m). Closed-form curves.
-(b) Size of the avalanche over the released volume for snow laid on the whole slope, for three critical depths
+(b) Size of the avalanche over the released volume for snow laid on the whole slope, for three threshold depths
     dd: computed results of examples/snow_avalanche (the table of its README).
 (c) Speed on a uniform slope (gradient 0.5) of a 0.5 m sheet that entrains the layer below with delta_e = 0.02
     (mu = 0.2, xi = 1500): the ordinary differential equation of test/avalanche/Check_sheet.py (lines) without
@@ -44,7 +44,7 @@ T = {
               'f_dbed = 5 は流動深に比例し、薄い流れはほとんど削らない。db_hent は流動深だけで切る独自の簡略化で'
               '(雪の降伏応力 τc を流動深に直した τc/(ρgμ\u00a0cos\u00a0θ) が目安)、応力そのものは比べない。',
     'b': '(b) 全面に雪を置いた計算の雪崩の大きさ', 'b2': '(発生量 + 連行量)/ 発生量。例題 snow_avalanche',
-    'bx': '限界水深 dd', 'by': '雪崩の大きさ(発生量の何倍か)',
+    'bx': '移動限界水深 dd', 'by': '雪崩の大きさ(発生量の何倍か)',
     'dd': ['1 mm', '0.1 mm', '0.01 mm'],
     'g4': 'f_dbed = 4、下限なし(allsnow)', 'gt': 'f_dbed = 4、db_hent = 0.3 m(allsnow_t)',
     'g5': 'f_dbed = 5、E_r = 0.01 /m(allsnow_h)',
@@ -80,7 +80,7 @@ T = {
               'τc/(ρgμ\u00a0cos\u00a0θ)); stresses are not compared.',
     'b': '(b) Avalanche size, snow on the whole slope', 'b2': '(release + entrained) / release. '
                                                              'examples/snow_avalanche',
-    'bx': 'critical depth dd', 'by': 'avalanche size (× release)',
+    'bx': 'threshold depth dd', 'by': 'avalanche size (× release)',
     'dd': ['1 mm', '0.1 mm', '0.01 mm'],
     'g4': 'f_dbed = 4, no minimum (allsnow)', 'gt': 'f_dbed = 4, db_hent = 0.3 m (allsnow_t)',
     'g5': 'f_dbed = 5, E_r = 0.01 /m (allsnow_h)',
@@ -211,6 +211,6 @@ def build(lang):
 def draw(lang):
     return run(build, 'massflow_entrain', lang,
                'Depth eroded per metre travelled against the flow depth for the entrainment laws f_dbed = 4 and 5 and '
-               'the minimum depth db_hent; the size of the avalanche for three critical depths in examples/snow_avalanche; '
+               'the minimum depth db_hent; the size of the avalanche for three threshold depths in examples/snow_avalanche; '
                'the speed on a uniform slope with and without the momentum of the entrained mass (ordinary differential '
                'equation and computed points of test/avalanche).')

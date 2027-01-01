@@ -132,7 +132,7 @@ def load(name):
              V=(hg[:, 1:] - base[1:]).sum(axis=1) * dy, R=(cg[:, 1:] / CR).sum(axis=1) * dy)
     w = np.genfromtxt(os.path.join(res, 'wq.csv'), delimiter=',', names=True)
     d['wt'] = w['time_s'] - T0
-    d['intake'] = w['out_intake_g'] / CR / dy        # 汲んだ川の水 (m³/m。セルの幅 Δx = Δy)
+    d['intake'] = w['out_intake_g'] / CR / dy        # 汲んだ川の水 (m³/m。格子幅 Δx = Δy)
     return d
 
 

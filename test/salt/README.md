@@ -39,7 +39,7 @@ C1 と D1・D2 の終状態は解析値に倍精度の丸め(相対 8.3e-16 以�
 | 格子 | ENC 格子。四周は閉じた壁(B は西の 1 列が海) |
 | 密度 | $`\rho_f`$ = 1000 kg/m³、$`\rho_s`$ = 1025 kg/m³($`\varepsilon`$ = 0.025) |
 | 地表の塩水層 | `f_salt_surf = 1`(A・C・D)。底の塩水の流れは慣性を持つ形(`f_salt_current = 1`。既定)。界面粗度 `salt_ni` は A が 0.025、ほかは既定の 0.01。サブサイクルの上限 `salt_nsubmax` は A が 500、ほかは既定の 200 |
-| 地下の塩水 zone | `f_salt_gw = 1`(B・C)。土層の側方流 `f_gwlateral = 1`(非線形 Boussinesq)、比湧水量 $`s_y`$ = 0.2 |
+| 地下の塩水 zone | `f_salt_gw = 1`(B・C)。土層の側方流 `f_gwlateral = 1`(非線形 Boussinesq)、有効間隙率 $`s_y`$ = 0.2 |
 | 交換の配分 | `f_salt_exch = 1`(C1〜C4a)、`= 2`(C4b) |
 | 出力 | A: result/ に H・Hss・E(0・300・600 s)、Log.txt、台帳 salt.csv。C・D: 終状態を倍精度で `save_exch_*/`・`save_wall_*/` に保存(`f_state_save = 1`) |
 
@@ -159,7 +159,7 @@ H_g = H_{gs} = s_y\,(\eta_{sea} - z_b) = 0.2 \times 2.5 = 0.5\ \mathrm{m}
 | $`h_{ss}`$ / Hss | 地表の水の最下部の塩水層の厚さ | m |
 | $`h_g`$ / Hg、$`h_{gs}`$ / Hgs | 土層の地下貯留(合計)と、その最下部の塩水(どちらも柱状換算の水深) | m |
 | $`z`$、$`z_b = z - s_d`$ | 地盤高、帯水層の底 | m |
-| $`s_d`$、$`s_y`$ | 土層厚、比湧水量 | m、— |
+| $`s_d`$、$`s_y`$ | 土層厚、有効間隙率 | m、— |
 | $`\eta`$、$`\zeta`$ | 地下水位、地下の界面の標高 | m |
 | $`\varepsilon`$ | 密度差の比 $`(\rho_s - \rho_f)/\rho_f`$ | — |
 | $`\Phi_s`$ | 塩水の駆動水頭 | m |

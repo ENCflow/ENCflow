@@ -84,7 +84,7 @@ T1 = {'ja': {
  'surf': 'セルの地表の水 $h$(浅水流)', 'next': '隣のセル・河道へ',
  'na': ['セルの水田を種類ごとに 1 つのタンクにまとめる。同じ種類の水田は同じ湛水深 $H_c$ を持つ。',
         '落水口は代表区画面積 $A_{\\mathrm{plot}}$ ごとに 1 か所($N_c = a_c\\,\\Delta x\\,\\Delta y/A_{\\mathrm{plot}}$)。'
-        '水田面積あたりの流出強度 $Q_c/A_{\\mathrm{plot}}$ は格子の大きさによらない。',
+        '水田面積あたりの流出強度 $Q_c/A_{\\mathrm{plot}}$ は格子幅によらない。',
         '落水口から出た水と畦畔を越えた水は、セルの地表の水として浅水流で流れる。'],
  'plotn': '区画', 'drain': '排水路', 'road': '農道',
  'kw': '畦畔(仮想壁面)', 'ko': '落水口(装置則)', 'kc1': '種類 1 の区画', 'kc2': '種類 2 の区画',
@@ -111,7 +111,7 @@ T1 = {'ja': {
         'depth $H_c$.',
         'There is one outlet per representative plot area $A_{\\mathrm{plot}}$ '
         '($N_c = a_c\\,\\Delta x\\,\\Delta y/A_{\\mathrm{plot}}$). The outflow per paddy area '
-        '$Q_c/A_{\\mathrm{plot}}$ does not depend on the grid size.',
+        '$Q_c/A_{\\mathrm{plot}}$ does not depend on the grid spacing.',
         'Water from the outlets and over the levees becomes surface water of the cell and flows as shallow water.'],
  'plotn': 'plot', 'drain': 'drain', 'road': 'farm road',
  'kw': 'levee (virtual wall)', 'ko': 'outlet (device law)', 'kc1': 'class 1 plots',

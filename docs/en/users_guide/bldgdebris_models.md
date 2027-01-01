@@ -269,7 +269,7 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
   bed, the contact between bodies and the force by which the bodies push back on the flow. Compared with the basin experiment above, the
   mean position of the boxes on their way to the shore agrees with an error of 0.2 m where there is no fixed obstacle (0.3 to 0.5 m with
   other settings of the flow). The sideways spreading appears when the force on the flow is included, but it is only 40 to 70 % of the measured
-  one and depends on the cell size. The way back to the sea does not agree ([comparison in the example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
+  one and depends on the grid spacing. The way back to the sea does not agree ([comparison in the example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
   For ships there is a sample with forces that depend on the heading and the depth, and with mooring lines, `bmi/python/drift_ships.py`
   ([usage](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships)). Compared with a model experiment of a group of ships afloat in a
   bay, the destinations show the same tendency in shallow water, where ships run aground. In deeper water, where no ship runs aground, far too

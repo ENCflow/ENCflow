@@ -307,7 +307,7 @@ the list of variables you can read:
 ```python
 with ENCflow("param.txt") as model:
     ny, nx = model.grid_shape                 # grid shape (rows ny, columns nx)
-    dy, dx = model.grid_spacing               # cell size (m)
+    dy, dx = model.grid_spacing               # grid spacing (m)
     print("grid:", nx, "x", ny, "cells of", dx, "m")
     print("variables you can get:")
     for name in model.output_var_names:

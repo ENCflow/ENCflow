@@ -88,6 +88,8 @@ or if you do not know which feature to use, read
 [A guide map to sediment and landform change](users_guide/geomorph_guide.md)
 (also a primer: the phenomena from the mountains to the sea and how to choose
 the features; it leads on to five primers, one per family of phenomena).
+Any other word can be looked up in the [glossary](glossary.md), which lists, field
+by field, a short explanation and a link to the page with the details.
 
 To assemble your own case, follow the procedure of
 [tutorials/new_case](../../tutorials/new_case/en/README.md) and begin by copying

@@ -142,7 +142,7 @@ normal depth $`h(x_0) = (Q(x_0)\,n/(B\sqrt{S_0}))^{3/5}`$ at $`x_0`$ = 205 m.
 | $`h`$, $`h_n`$, $`u_n`$ | depth, normal depth, normal-flow velocity | m, m, m/s |
 | $`\bar h_{\mathrm{str},r}`$, $`\bar h_{\mathrm{zig},r}`$ | mean depth over the middle 40 cells of reach $`r`$, straight and zigzag | m |
 | $`\Delta H_r`$, $`K_r`$ | head loss and loss coefficient of bend $`r`$ | m, — |
-| $`\Delta`$ | cell size (10) | m |
+| $`\Delta`$ | grid spacing (10) | m |
 | $`q_L`$, $`P`$, $`L_s`$ | lateral inflow (per unit length), rain (1,440 mm/h), side-slope width | m²/s, m/s, m |
 | $`B`$, $`A`$ | channel width (10), cross-sectional area | m, m² |
 | $`S_f`$, $`Fr`$ | friction slope, Froude number | —, — |

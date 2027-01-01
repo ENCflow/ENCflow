@@ -31,7 +31,7 @@
   fn_z = 'z_long.txt'       ! 川は 5e-4 の勾配、川の外は 20 m 高い乾いた地面(make_wqdisp.py)
   fn_rw = 'rw_long.txt'
   f_masktype = 1
-  fn_mask = 'mask_long.txt' ! 計算するのは、川のセルと、その隣の乾いたセルだけ
+  fn_mask = 'mask_long.txt' ! 計算するのは、河道セルと、その隣の乾いたセルだけ
   rn0 = 0.03
 /
 

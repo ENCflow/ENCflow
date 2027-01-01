@@ -158,7 +158,7 @@ at 0° and 45°, and at most 8 % too long in between (at 22.5°)[^dorst87].
 
 **Length carried by an edge (`f_wall_length = 1` of `&list_enc`; default).** A wall
 is crossed by edges along the grid axes and by diagonal edges. With the default
-`p_diagratio` the passage width of every edge is 0.414Δ (Δ: cell width), but this is
+`p_diagratio` the passage width of every edge is 0.414Δ (Δ: grid spacing), but this is
 the width that lets flow in any direction pass equally over open water
 ([Passage-width adjustment](passage_width.md) §2), not a length measured along a
 wall. One cell of a wall along a grid axis is crossed by one axis edge and two
@@ -252,9 +252,9 @@ discharge represent only the channel portion of the cell. The landside portion o
 and the exchange between channel and landside takes place directly with the adjacent landside cells. This differs from
 models that carry two water levels (slope and channel) per cell, such as RRI[^sayama12]: it cannot represent storage or
 inundation of the landside portion within the cell, and in exchange there is no model switching as the river width
-crosses the cell size, so a single formulation solves from the thin uppermost streams to the large downstream river
+crosses the grid spacing, so a single formulation solves from the thin uppermost streams to the large downstream river
 (developer.md §18). The inundation area is resolved at cell granularity; where flooding inside the channel cell itself
-must be resolved, make the cell size finer than the river width and move to a resolved channel. How the missing
+must be resolved, make the grid spacing finer than the river width and move to a resolved channel. How the missing
 landside inside channel cells affects the hydraulics of the floodplain (a narrower floodplain along the river, overflow
 going straight into the next cell, the ground elevation beside the river and the treatment of rain), with guides to its
 size, is summed up in [Channels](channel.md#subgrid-channel-width).
@@ -323,11 +323,11 @@ boundary faces take $`q_b`$.
   levees (§1) are not counted as open. Inflow faces keep $`q = 1`$ and deliver the
   prescribed discharge.
 - **Insensitivity to the width value.** The width is only ever used in ratios capped at 1 (the plan-area
-  fraction and the conveyance cap), so any value beyond the cell size gives strictly
+  fraction and the conveyance cap), so any value beyond the grid spacing gives strictly
   identical results. Strictly, only the cells at the upstream and
-  downstream ends of a channel need twice the cell size to saturate the
+  downstream ends of a channel need twice the grid spacing to saturate the
   plan-area fraction, so paint reaches to be treated as resolved with at
-  least 2 × the cell size (e.g. 9999). They still differ from a resolved
+  least 2 × the grid spacing (e.g. 9999). They still differ from a resolved
   channel without a width in how the outlet at an open edge boundary is set
   (from the channel direction and the upstream channel velocity;
   developer.md §68.30, Japanese) and in that they cannot be cells of a dam
@@ -349,7 +349,7 @@ boundary faces take $`q_b`$.
   confluences and bifurcations and the separation of nearby parallel
   channels cannot be specified exactly, so unintended connections or
   breaks can occur. Where the topology of the river network dominates the
-  result this limits the accuracy; refine the cell size at suspect
+  result this limits the accuracy; refine the grid spacing at suspect
   locations. Applying the width to a small river that meanders within one
   cell underestimates the channel length and makes discharge and velocity
   too large.
@@ -403,7 +403,7 @@ volume is preserved and only the depth is re-read.
 
 **Inaccurate widths.** With σ active the width enters only the plan-area
 fraction of storage and the conveyance cap, and neither depends on the
-depth. When the width is overstated (the cell size or a uniform
+depth. When the width is overstated (the grid spacing or a uniform
 convenience value), the low-flow state admits an equivalent interpretation
 as a multi-thread section (many thin braided threads flowing across the
 overly wide bed), but at high flow ($`h \ge D`$) the section becomes a

@@ -255,7 +255,7 @@ def write_input(name, group, cs):
         write_rows(path("rw.txt"), rw)
         extra = "  fn_rw = 'rw.txt'          ! 河道マスク。盛土の上流側を 1 にして、その縁に仮想壁面を置く\n  rn0_rw = %g\n" % RN["A"]
     with open(path("geoinfo.txt"), "w", encoding="utf-8") as f:
-        f.write(f"! make_init.py が書いた格子(セルの幅 {g.d * FT:.4g} m、水路 {len(cs)} 本)\n&list_geoinfo\n  nx = {g.nx}\n  ny = {len(z)}\n"
+        f.write(f"! make_init.py が書いた格子(格子幅 {g.d * FT:.4g} m、水路 {len(cs)} 本)\n&list_geoinfo\n  nx = {g.nx}\n  ny = {len(z)}\n"
                 f"  dx = {g.d * FT:.10g}\n  dy = {g.d * FT:.10g}\n  f_ztype = 1\n  fn_z = 'z.txt'\n  f_masktype = 1\n  fn_mask = 'mask.txt'\n"
                 f"  f_rntype = 1\n  fn_rn = 'rn.txt'\n{extra}/\n")
     with open(path("boundary.txt"), "w", encoding="utf-8") as f:

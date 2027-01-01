@@ -48,7 +48,7 @@ toward the outer bank; they balance at the transverse slope where their transver
 | Inflow | section inflow Q = 6 m³/s into the 10 channel cells at the west end (constant; no sediment feed) |
 | Exit | free outflow through the exit edge (north for left, south for right) |
 | Initial | depth 0.6 m in the channel; the banks are dry |
-| Bed load | Ashida–Michiue, d50 = 1 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity λ = 0.4, limit of bed change per update `fluv_dzmax` = 0.05 m, soil thickness 10 m |
+| Bed load | Ashida–Michiue, d50 = 1 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity λ = 0.4, limit of bed change per update `fluv_dzmax` = 0.05 m, soil depth 10 m |
 | Direction correction (on) | `fluv_slope = 1` (μs = 1.0, μk = 0.45), `f_secflow = 1` (N* = 7.0); all equal to the defaults, given explicitly in the parameter files |
 | Time | dt = 0.05 s, 600 s; the bed is updated every step |
 | Output | H, Z, Sd at 0 and 600 s into `result_<configuration>/`; the final state into `save_<configuration>/state.dat` (used by the criteria) |

@@ -220,7 +220,7 @@ times in the diagonal one.
 - **This test checks only that the substance spreads as the given coefficients say.** Whether the coefficients suit a real channel is the
   subject of the [example canal_tracer](../../../examples/canal_tracer/en/README.md), which compares with a tracer experiment in a canal.
 - **In a river one cell wide that bends, the numerical diffusion of the advection is added to the dispersion.** It is proportional to velocity
-  × cell size. In this run (1.18 m/s, cells of 50 m) it is about 18 m²/s on balance. In rivers with a small dispersion coefficient, or with
+  × grid spacing. In this run (1.18 m/s, cells of 50 m) it is about 18 m²/s on balance. In rivers with a small dispersion coefficient, or with
   large cells, the numerical diffusion is the larger one.
 - **When D_L/D_T is larger than 5.83, the spreading across the flow becomes larger than the given value in flows that follow neither the axes
   of the grid nor 45°.** The increase is larger the narrower the cloud, and small when the cloud is wider than a few cells. The spreading along

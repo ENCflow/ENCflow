@@ -8,7 +8,7 @@
 #   make clean    リンクと生成物を削除する
 # 時間は、4 コアの計算機で 2 スレッドを使ったときの目安。スレッド数は OMP_NUM_THREADS で指定する
 
-# _dx<m> は格子間隔、_li は局所慣性方程式
+# _dx<m> は格子幅、_li は局所慣性方程式
 SENS	= dx20 dx5 li
 REFS	= result_ref/series.csv
 

@@ -211,7 +211,7 @@ def setup():
     d.axis('off')
     d.set_title(T('(d) 水路(feed・bfeed)の平面。勾配 %.3f で西が高い、初期水深 %.1f m。斜線は土層厚 0' % (S, H0),
                   '(d) Channel (feed, bfeed), plan: slope %.3f (higher in the west),\ndepth %.1f m at t = 0; '
-                  'hatched: soil thickness 0' % (S, H0)))
+                  'hatched: soil depth 0' % (S, H0)))
 
     # (e) 水路の土層厚と在庫の縦断
     ii = np.arange(1, NX + 1)

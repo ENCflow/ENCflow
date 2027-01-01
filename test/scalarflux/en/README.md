@@ -58,7 +58,7 @@ on the banks; orange arrow: a diagonal link that connects the cells of the two b
 | mix, mix1 | `param_mix.txt` | A channel of uniform flow with a level cross-section (0.5 m deep). Sand of twice the equilibrium concentration enters only in the middle row (mix); in mix1 all rows have the equilibrium concentration. `susp_disp_t = 0.6`. mixoff and mixoff1 have no rearrangement | squares of 10 m, 60 × 21 | 20 min, Δt = 0.8 s |
 | pond, pond4 | `param_pond.txt` | A river with levees crosses an uneven pond diagonally; with a levee breach, buildings and dry ground. The concentration is uniform from the start (100 mg/L). pond4 uses `f_opening_dynamic = 4` | 10 m × 8 m, 44 × 34 | 5 min, Δt = 0.4 s |
 | stream | `param_stream.txt` | A stream one cell wide and 1 m below its banks flows at 45°, and thin water on one bank crosses the stream to the other. The water has 100 mg/L in the stream and 0 mg/L on the bank. streamoff has no rearrangement | squares of 10 m, 16 × 16 | 10 min, Δt = 0.4 s |
-| nest | `param_nest.txt` | The terrain and the initial water of the pond with a different (random) concentration in every cell, and a child grid (22 × 22) of the same cell size inside it | 10 m × 8 m, 44 × 34 | 80 s, Δt = 0.4 s |
+| nest | `param_nest.txt` | The terrain and the initial water of the pond with a different (random) concentration in every cell, and a child grid (22 × 22) of the same grid spacing inside it | 10 m × 8 m, 44 × 34 | 80 s, Δt = 0.4 s |
 | outlet | `param_outlet.txt` | A river with a width leaves through the western edge. The outlet cell lies at the border between the bands of 2 and of 4 ranks. Used only to compare parallel runs | squares of 10 m, 6 × 8 | 1 s, Δt = 0.1 s |
 
 - The cloud is a normal distribution with a standard deviation of 20 m and 100 mg/L at its centre. All four sides are side Neumann edges
@@ -129,7 +129,7 @@ on the links that receive the discharge, the water surface of the giving cell is
 of the stream does not climb the banks, and their concentration stays 0. The water is computed before the rearrangement, so its state does
 not depend on it.
 
-**Nested grid.** If the child has the cell size and the time step of the parent, and the values of the parent are put in the band along its
+**Nested grid.** If the child has the grid spacing and the time step of the parent, and the values of the parent are put in the band along its
 edges, it computes exactly what the parent computes inside the band. If the band is too narrow, some links inside it would need
 discharges from outside the child grid, and the concentration departs from that of the parent.
 

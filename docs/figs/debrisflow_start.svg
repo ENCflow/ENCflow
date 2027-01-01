@@ -1864,7 +1864,7 @@ z
     </g>
    </g>
    <g id="text_2">
-    <!-- (a) は模式図。(b) は、土の粒 0.6 m³ が、濃さの違う流れになるときの体積。 -->
+    <!-- (a) は模式図。(b) は、土の粒 0.6 m³ が、濃度の違う流れになるときの体積。 -->
     <g style="fill: #6b6a66" transform="translate(23.04 49.54875) scale(0.095 -0.095)">
      <defs>
       <path id="NotoSansCJKjp-Regular-9" d="M 1530 -1254
@@ -2483,34 +2483,64 @@ L 4749 4198
 L 4749 4659
 z
 " transform="scale(0.015625)"/>
-      <path id="NotoSansCJKjp-Regular-5c8" d="M 1997 1997
-L 1498 2112
-C 1318 1734 1190 1402 1190 1050
-C 1190 179 1958 -262 3174 -269
-C 3885 -269 4429 -198 4826 -128
-L 4851 384
-C 4403 282 3853 218 3200 224
-C 2253 230 1696 499 1696 1107
-C 1696 1414 1805 1690 1997 1997
+      <path id="NotoSansCJKjp-Regular-4231" d="M 2470 4141
+L 2470 3584
+L 1440 3584
+L 1440 3187
+L 2470 3187
+L 2470 2125
+L 4960 2125
+L 4960 3187
+L 5997 3187
+L 5997 3584
+L 4960 3584
+L 4960 4141
+L 4486 4141
+L 4486 3584
+L 2931 3584
+L 2931 4141
+L 2470 4141
 z
-M 1011 4038
-L 1024 3526
-C 2029 3443 2950 3443 3712 3514
-C 3930 2982 4237 2419 4486 2054
-C 4256 2080 3782 2118 3424 2150
-L 3386 1722
-C 3846 1690 4621 1619 4928 1549
-L 5190 1907
-C 5094 2016 4998 2125 4909 2246
-C 4672 2579 4390 3072 4192 3565
-C 4621 3622 5126 3712 5517 3827
-L 5459 4326
-C 5024 4179 4493 4077 4032 4013
-C 3904 4384 3789 4806 3738 5107
-L 3194 5037
-C 3251 4870 3309 4672 3354 4538
-L 3546 3962
-C 2842 3910 1952 3923 1011 4038
+M 4486 3187
+L 4486 2509
+L 2931 2509
+L 2931 3187
+L 4486 3187
+z
+M 4851 1318
+C 4582 986 4211 717 3770 506
+C 3334 723 2970 992 2720 1318
+L 4851 1318
+z
+M 1530 1715
+L 1530 1318
+L 2502 1318
+L 2259 1222
+C 2515 858 2861 550 3270 301
+C 2662 90 1978 -38 1280 -109
+C 1357 -211 1453 -397 1485 -512
+C 2291 -416 3072 -243 3757 45
+C 4365 -237 5088 -422 5869 -525
+C 5933 -403 6048 -211 6150 -109
+C 5466 -38 4819 96 4269 294
+C 4813 608 5261 1024 5549 1574
+L 5248 1734
+L 5165 1715
+L 1530 1715
+z
+M 774 4742
+L 774 2893
+C 774 1965 730 659 198 -256
+C 314 -307 512 -435 595 -518
+C 1152 448 1235 1901 1235 2893
+L 1235 4307
+L 6035 4307
+L 6035 4742
+L 3635 4742
+L 3635 5376
+L 3142 5376
+L 3142 4742
+L 774 4742
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Regular-9dff" d="M 352 4947
@@ -3043,7 +3073,7 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-5bf" transform="translate(1637.796875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-575" transform="translate(1735.796875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5fc6" transform="translate(1835.796875 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5c8" transform="translate(1935.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4231" transform="translate(1935.796875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5e1" transform="translate(2035.796875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-9dff" transform="translate(2135.796875 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5b9" transform="translate(2235.796875 0)"/>
@@ -5275,6 +5305,36 @@ L 570 154
 C 1197 525 1830 1069 2202 1453
 z
 " transform="scale(0.015625)"/>
+      <path id="NotoSansCJKjp-Regular-5c8" d="M 1997 1997
+L 1498 2112
+C 1318 1734 1190 1402 1190 1050
+C 1190 179 1958 -262 3174 -269
+C 3885 -269 4429 -198 4826 -128
+L 4851 384
+C 4403 282 3853 218 3200 224
+C 2253 230 1696 499 1696 1107
+C 1696 1414 1805 1690 1997 1997
+z
+M 1011 4038
+L 1024 3526
+C 2029 3443 2950 3443 3712 3514
+C 3930 2982 4237 2419 4486 2054
+C 4256 2080 3782 2118 3424 2150
+L 3386 1722
+C 3846 1690 4621 1619 4928 1549
+L 5190 1907
+C 5094 2016 4998 2125 4909 2246
+C 4672 2579 4390 3072 4192 3565
+C 4621 3622 5126 3712 5517 3827
+L 5459 4326
+C 5024 4179 4493 4077 4032 4013
+C 3904 4384 3789 4806 3738 5107
+L 3194 5037
+C 3251 4870 3309 4672 3354 4538
+L 3546 3962
+C 2842 3910 1952 3923 1011 4038
+z
+" transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Regular-5b7" d="M 1427 4467
 L 806 4480
 C 845 4326 851 4058 851 3910
@@ -6075,8 +6135,8 @@ z
     </g>
    </g>
    <g id="text_18">
-    <!-- 濃さ 0.45 の土石流 -->
-    <g style="fill: #282c30" transform="translate(64.647281 322.448594) scale(0.098 -0.098)">
+    <!-- 濃度 0.45 の土石流 -->
+    <g style="fill: #282c30" transform="translate(64.647281 322.438641) scale(0.098 -0.098)">
      <defs>
       <path id="NotoSansCJKjp-Regular-16" d="M 1677 -83
 C 2464 -83 3213 499 3213 1523
@@ -6124,7 +6184,7 @@ z
 " transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#NotoSansCJKjp-Regular-5fc6"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5c8" transform="translate(100 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4231" transform="translate(100 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(200 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-11" transform="translate(222.40625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(277.90625 0)"/>
@@ -6296,10 +6356,10 @@ z
     </g>
    </g>
    <g id="text_21">
-    <!-- 濃さ 0.30 の土石流 -->
-    <g style="fill: #282c30" transform="translate(64.647281 358.928594) scale(0.098 -0.098)">
+    <!-- 濃度 0.30 の土石流 -->
+    <g style="fill: #282c30" transform="translate(64.647281 358.918641) scale(0.098 -0.098)">
      <use xlink:href="#NotoSansCJKjp-Regular-5fc6"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5c8" transform="translate(100 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4231" transform="translate(100 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(200 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-11" transform="translate(222.40625 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-f" transform="translate(277.90625 0)"/>

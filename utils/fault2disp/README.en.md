@@ -194,7 +194,7 @@ coordinates externally and use Pattern B.
 
 | Input | Default | Meaning |
 |---|---|---|
-| nx, ny, dx, dy | 0 | Grid dimensions and cell sizes (m); optional with georeferenced fn_z |
+| nx, ny, dx, dy | 0 | Grid dimensions and grid spacings (m); optional with georeferenced fn_z |
 | x_ll, y_ll | 0 | Outer lower-left grid coordinates (m); zero gives relative coordinates (Pattern A) |
 | fn_z | '' | Terrain file; adds u_h·∇z and can supply georeferencing |
 | f_input_mode | 1 | fn_z format: 1 = text, 2 = bil+hdr, 4 = GeoTIFF (same as ENCflow) |

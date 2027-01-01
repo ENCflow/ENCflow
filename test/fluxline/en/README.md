@@ -162,7 +162,7 @@ theoretical $`q_n`$.
 | $`n`$ | number of treads of a transect stepping along rows | — |
 | $`\Delta j`$ | row difference between the two end cells | — |
 | $`d`$ | share given to the diagonal edges (default of `p_diagratio`, 0.5858) | — |
-| $`\Delta`$ | cell side length (1) | m |
+| $`\Delta`$ | grid spacing (1) | m |
 | φ | angle of a transect (tilt from the north–south direction normal to the flow) | ° |
 
 ## Pass criteria

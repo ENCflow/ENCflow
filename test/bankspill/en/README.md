@@ -69,8 +69,8 @@ the [guide](../../../docs/en/users_guide/dry_head_cap.md)).
 
 ## Theory
 
-**Uniform flow.** The uniform flow of the one-cell-wide channel is the unit-width Manning formula multiplied by the cell
-width (no wall friction)[^chow59]. A normal depth $`h_n`$ of 5.2 m gives 4,030 m³/s, 7.8 m gives 7,921 m³/s, and the
+**Uniform flow.** The uniform flow of the one-cell-wide channel is the unit-width Manning formula multiplied by the grid
+spacing (no wall friction)[^chow59]. A normal depth $`h_n`$ of 5.2 m gives 4,030 m³/s, 7.8 m gives 7,921 m³/s, and the
 height of the hollow ground, 7.2 m, gives 6,932 m³/s.
 
 ```math

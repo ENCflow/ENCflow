@@ -138,7 +138,7 @@ def setup():
                         'uniform rain %s mm/h (polyline at %s min)\nbasin edge: wall; dry at the start' % (rain, tmin)),
             ha='left', va='top')
     hp, = bx.plot([], [], ls='none', marker='o', ms=5, color=F.TEXT, mec='white')
-    bx.legend([hr, hf, hp], [T('河道のセル', 'river cells'), T('F: 流量の測線', 'F: discharge lines'),
+    bx.legend([hr, hf, hp], [T('河道のセル', 'channel cells'), T('F: 流量の測線', 'F: discharge lines'),
                              T('P: プローブ', 'P: probes')], loc='lower center', ncol=3, markerscale=1.8)
     cb2 = fig.colorbar(im2, ax=bx, fraction=0.025, pad=0.01)
     cb2.set_label(T('地盤高 (m)', 'elevation (m)'))

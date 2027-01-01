@@ -2597,7 +2597,7 @@ z
     </g>
    </g>
    <g id="text_5">
-    <!-- 水が底をこする力、 -->
+    <!-- 水が底をこする力 -->
     <g style="fill: #6b6a66" transform="translate(35.52 222.666406) scale(0.095 -0.095)">
      <defs>
       <path id="NotoSansCJKjp-Regular-59e1" d="M 352 3738
@@ -2800,11 +2800,83 @@ z
      <use xlink:href="#NotoSansCJKjp-Regular-5cc" transform="translate(498 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-5fe" transform="translate(598 0)"/>
      <use xlink:href="#NotoSansCJKjp-Regular-2c71" transform="translate(698 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-575" transform="translate(798 0)"/>
     </g>
-    <!-- 重力、波。岩が土に -->
-    <g style="fill: #6b6a66" transform="translate(35.52 236.441406) scale(0.095 -0.095)">
+    <!-- (掃流力)、重力、波。岩が土に -->
+    <g style="fill: #6b6a66" transform="translate(35.52 235.91) scale(0.095 -0.095)">
      <defs>
+      <path id="NotoSansCJKjp-Regular-4a9f" d="M 2726 4371
+L 2726 4026
+L 5165 4026
+L 5165 3571
+L 2566 3571
+L 2566 3194
+L 5619 3194
+L 5619 5165
+L 2624 5165
+L 2624 4794
+L 5165 4794
+L 5165 4371
+L 2726 4371
+z
+M 5606 1850
+L 4333 1850
+L 4333 2477
+L 5606 2477
+L 5606 1850
+z
+M 2656 1850
+L 2656 -38
+L 3091 -38
+L 3091 1466
+L 3898 1466
+L 3898 -518
+L 4333 -518
+L 4333 1466
+L 5229 1466
+L 5229 403
+C 5229 346 5210 326 5139 320
+C 5069 320 4870 320 4614 326
+C 4672 211 4723 51 4742 -64
+C 5082 -64 5306 -70 5466 6
+C 5613 70 5645 192 5645 397
+L 5645 1702
+L 6048 1702
+L 6048 2874
+L 2227 2874
+L 2227 1690
+L 2650 1690
+L 2650 2477
+L 3898 2477
+L 3898 1850
+L 2656 1850
+z
+M 1069 5370
+L 1069 4083
+L 269 4083
+L 269 3635
+L 1069 3635
+L 1069 2323
+L 179 2054
+L 301 1594
+L 1069 1843
+L 1069 45
+C 1069 -45 1037 -70 960 -70
+C 883 -77 634 -77 358 -64
+C 416 -198 480 -397 493 -512
+C 902 -518 1146 -499 1299 -422
+C 1459 -352 1517 -218 1517 45
+L 1517 1984
+L 2202 2214
+L 2138 2656
+L 1517 2458
+L 1517 3635
+L 2234 3635
+L 2234 4083
+L 1517 4083
+L 1517 5370
+L 1069 5370
+z
+" transform="scale(0.015625)"/>
       <path id="NotoSansCJKjp-Regular-a106" d="M 1018 3456
 L 1018 1466
 L 2938 1466
@@ -2988,15 +3060,21 @@ L 2931 5357
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#NotoSansCJKjp-Regular-a106"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-2c71" transform="translate(100 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-575" transform="translate(200 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5ae7" transform="translate(300 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-576" transform="translate(400 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-3e7f" transform="translate(500 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5bf" transform="translate(600 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-33bb" transform="translate(700 0)"/>
-     <use xlink:href="#NotoSansCJKjp-Regular-5de" transform="translate(800 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-9"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-4a9f" transform="translate(33.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5b71" transform="translate(133.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-2c71" transform="translate(233.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-a" transform="translate(333.796875 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-575" transform="translate(367.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-a106" transform="translate(467.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-2c71" transform="translate(567.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-575" transform="translate(667.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5ae7" transform="translate(767.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-576" transform="translate(867.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-3e7f" transform="translate(967.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5bf" transform="translate(1067.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-33bb" transform="translate(1167.59375 0)"/>
+     <use xlink:href="#NotoSansCJKjp-Regular-5de" transform="translate(1267.59375 0)"/>
     </g>
     <!-- 変わることもある -->
     <g style="fill: #6b6a66" transform="translate(35.52 250.193398) scale(0.095 -0.095)">

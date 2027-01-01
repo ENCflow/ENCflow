@@ -44,7 +44,7 @@ def footer(ax, y, s):
 
 # ---------------------------------------------------------------- 図 2 河道のセルは堤内地を持たない
 T2 = {'ja': {
-    'title': '河道のセルは堤内地を持たない(幅 W がセル幅 Δ より狭いとき)',
+    'title': '河道のセルは堤内地を持たない(幅 W が格子幅 Δ より狭いとき)',
     'pa': '(a) 実際の横断面',
     'pb': '(b) 計算での横断面(河道のセルは幅 W の河道だけ)',
     'cells': ['堤内地のセル', '河道のセル', '堤内地のセル'],
@@ -54,7 +54,7 @@ T2 = {'ja': {
     'over_b': 'あふれた水は帯を飛ばして\n隣のセルへ直接入る',
     'wall': '堤防を指定すると、\n壁はセルの辺に立つ',
     'rain_b': 'セル全面の雨が\n河道へ直接入る',
-    'notes': ['幅 W がセル幅 Δ より狭いセルでは、セルの面積のうち河道でない部分(1 − W/Δ)が計算にありません。'
+    'notes': ['幅 W が格子幅 Δ より狭いセルでは、セルの面積のうち河道でない部分(1 − W/Δ)が計算にありません。'
               'Δ = 250 m・W = 8 m ならセルの 97 % です。',
               '川沿いの氾濫原は川 1 本あたりおよそ Δ − W 狭くなり、浸水面積と、同じ水量での浸水深が変わります。',
               'あふれた水は川沿いの帯を飛ばして隣の堤内地のセルへ直接入り、堤内地から戻る水も同じです。堤防の壁も'
@@ -64,7 +64,7 @@ T2 = {'ja': {
               '川沿いの浸水そのものを見たい区間は、セルを川幅程度まで細かくして解像した河道にします。'],
     'foot': '模式図。W/Δ は見やすい大きさにしています。'},
  'en': {
-    'title': 'A channel cell has no landside part (when the width W is smaller than the cell size Δ)',
+    'title': 'A channel cell has no landside part (when the width W is smaller than the grid spacing Δ)',
     'pa': '(a) Real cross-section',
     'pb': '(b) Cross-section in the computation (a channel cell is only the channel of width W)',
     'cells': ['landside cell', 'channel cell', 'landside cell'],
@@ -74,7 +74,7 @@ T2 = {'ja': {
     'over_b': 'overflow skips the strip and enters\nthe neighbouring cell directly',
     'wall': 'with a levee, the wall\nstands on the cell side',
     'rain_b': 'rain on the whole cell\ngoes into the channel',
-    'notes': ['In a cell whose width W is smaller than the cell size Δ, the part of the cell that is not channel '
+    'notes': ['In a cell whose width W is smaller than the grid spacing Δ, the part of the cell that is not channel '
               '(1 − W/Δ) is not in the computation: 97 % of the cell for Δ = 250 m and W = 8 m.',
               'The floodplain along the river becomes narrower by about Δ − W per river, which changes the flooded '
               'area and the flood depth for the same water volume.',
@@ -88,7 +88,7 @@ T2 = {'ja': {
               'resolve the channel.'],
     'foot': 'Schematic. W/Δ is enlarged for visibility.'}}
 
-D2, W2 = 260, 70          # セル幅 Δ と川幅 W(px)
+D2, W2 = 260, 70          # 格子幅 Δ と川幅 W(px)
 ZS = 40                   # 1 m の px
 ZG, ZN, ZW = 3.0, 3.4, 3.5   # 堤内地の地盤・自然堤防・あふれ始めの水位(河床 0)
 

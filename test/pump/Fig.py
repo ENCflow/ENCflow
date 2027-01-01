@@ -40,7 +40,7 @@ def param_value(key):
 
 
 SD = param_value('sd0')                  # 土層厚 (m)
-SY = param_value('sy0')                  # 比湧水量
+SY = param_value('sy0')                  # 有効間隙率
 NWELL1 = sum(1 for line in open(os.path.join(HERE, 'data_pump', 'wells.txt')) if line.strip())
 
 
@@ -155,7 +155,7 @@ def setup():
     F.label(b, xc[15], 0.27, T('井戸 1(全セルに等分配)', 'well 1 (shared by all cells)'), ha='center', va='center')
     F.label(b, 1.0, 0.12, T('地表の水 $h_0$ = %g m(初期)' % C.H0, 'surface water $h_0$ = %g m (initial)' % C.H0),
             ha='left', va='center')
-    F.label(b, 1.0, -0.62, T('土層 厚さ %g m・比湧水量 %g(容量 %g m)。初めは空。\n井戸は土層の貯留から汲む'
+    F.label(b, 1.0, -0.62, T('土層 厚さ %g m・有効間隙率 %g(容量 %g m)。初めは空。\n井戸は土層の貯留から汲む'
                              % (SD, SY, SD * SY),
                              'soil %g m thick, specific yield %g (capacity %g m); empty at first.\n'
                              'The wells pump from the soil storage' % (SD, SY, SD * SY)),

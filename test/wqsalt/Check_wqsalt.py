@@ -165,7 +165,7 @@ def check_mix(args):
 
 
 def river_moments(c, h, a, cells, dx):
-    """川のセル(西から順の (i, j))に沿った、質量 C·a·h·A の和 [g] と、リンクの長さで測った分散 [m2]"""
+    """河道セル(西から順の (i, j))に沿った、質量 C·a·h·A の和 [g] と、リンクの長さで測った分散 [m2]"""
     s, dist = [], 0.0
     for n, (i, j) in enumerate(cells):
         if n > 0:

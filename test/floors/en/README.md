@@ -247,7 +247,7 @@ opening changes from 1 to 0. (b) Culvert discharge (Q of the ledger, logarithmic
   ceiling (shallow-water flow does not represent the ceiling) are not represented. Nor is the travel time on the stairs.
 - Only wide pools (30 m pools for 0.5 m stairs) are checked. On long, narrow floors such as the corridors of an underground mall, the
   drawdown towards the inlet becomes larger, and the difference from a discharge measured with the depth away from the inlet also
-  depends on the grid size.
+  depends on the grid spacing.
 - Submerged overflow, with the level of the lower storey above the inlet crest, and reverse flow are not exercised.
 - The opening of configuration 2 is a linear multiplier of the discharge; the nonlinear relation between gate opening and discharge and
   the speed of opening and closing are not represented. The closing is asymptotic, and 0.50 % of the maximum still flows after

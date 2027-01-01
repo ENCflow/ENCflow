@@ -8,7 +8,7 @@ closed-form (developer.md §91); no result files are needed.
 from _terms import *
 
 T = {'ja': {
- 'c_title': '(a) 1 次元の意味: 地盤に直角な静水圧と水平の格子間隔',
+ 'c_title': '(a) 1 次元の意味: 地盤に直角な静水圧と水平の格子幅',
  'c_h': 'h(鉛直の水深)', 'c_hn': 'h cosθ(地盤に直角な厚さ)',
  'c_dx': 'Δx(格子は水平に等間隔)', 'c_ds': 'Δx / cosθ(地盤に沿う長さ)',
  'c_pb': '底面の圧力 p_b = ρ g cosθ · h cosθ = ρ g h cos²θ',

@@ -383,7 +383,7 @@ interval between debris flows (once in how many years) is chosen by the user.
   At slope 0.20, once in 100 years, the lowering rate of the middle three columns rises 1.45 times
   over 10 cycles, and in 150 cycles with uplift the centre column becomes a slot 7–10 m deep. Rock
   erosion in ENCflow is vertical only, with no lateral erosion, so nothing stops the positive
-  feedback of gathering flow and the channel narrows to the grid width. For a question about the
+  feedback of gathering flow and the channel narrows to the grid spacing. For a question about the
   long profile we use a one-cell channel whose cross-section cannot change. Floods in one cell have
   a depth close to the uniform-flow value and pluck less than the middle column of 5 cells, so k_p
   is tuned to give a steady slope of about 0.355 with floods only (the numbers in this item are

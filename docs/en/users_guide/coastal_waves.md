@@ -21,7 +21,8 @@ write the settings is described in the chapters [Coastal wave field](wavefield.m
 [explanation of the wave field models](wavefield_models.md).
 
 If you are in a hurry, [the figure of section 1](#scales), [the table of section 2](#deep-shallow),
-[section 7](#interaction) and [section 10](#encflow) are enough.
+[section 7](#interaction) and [section 10](#encflow) are enough. Words you do not know can be
+looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -254,10 +255,10 @@ breaking, and little is reflected.
 
 ## 4. Broken waves raise the water level and drive currents
 
-Waves push the water in the direction in which they travel. The push is proportional to the square of the wave
-height.[^lhs64] As long as the wave height stays the same, the push from the front and from the back is equal and nothing
-happens. When the waves break and become lower, the push weakens towards the shore, and the difference drives the water
-shoreward.
+Waves push the water in the direction in which they travel. This push (the **radiation stress**) is proportional to the
+square of the wave height.[^lhs64] As long as the wave height stays the same, the push from the front and from the back
+is equal and nothing happens. When the waves break and become lower, the push weakens towards the shore, and the
+difference drives the water shoreward.
 
 ![Height of the storm waves and mean water level; current along the shore and return flow offshore](../../figs/coastwave_surf_en.svg)
 
@@ -267,7 +268,8 @@ wave height starts to drop at a depth of about 7 m (360 m from the shoreline).
 ### The mean water level rises (setup)
 
 The water pushed shoreward raises the surface at the water's edge. It rises until the slope of the surface balances the
-push of the waves. This rise of the water level, averaged over dozens of waves, is called **setup** (wave setup).
+difference of the radiation stress. This rise of the water level, averaged over dozens of waves, is called **setup**
+(wave setup).
 
 On the example beach the level at the water's edge rises by 0.17 m with the usual waves and by 0.43 m with the storm waves
 (trial calculation). Seaward of where the waves start to break it falls slightly instead (by 2 cm with the storm waves).
@@ -551,7 +553,7 @@ length of the side of a cell the **grid spacing**.
 | Dispersion | none | yes | through the formula for the wave speed |
 | Suited to | tides, storm surges, tsunamis, floods | wind waves, shorter tsunamis | wind waves |
 | Grid spacing | set by the terrain and the depth | about 1/20 of the wavelength | set by the terrain and the width of the surf zone |
-| Good at | the spread of flooding, the connection of rivers and sea | run-up, overtopping, diffraction, reflection | wave heights over a wide area, the push of the waves |
+| Good at | the spread of flooding, the connection of rivers and sea | run-up, overtopping, diffraction, reflection | wave heights over a wide area, the radiation stress |
 | Bad at | wind waves | wide areas, long times | the surface of single waves, run-up |
 | Example models | many computations of floods, surges and tsunamis | SWASH,[^zijlema11] FUNWAVE-TVD[^shi12] | SWAN,[^swan] the wave part of XBeach[^xbeach] |
 
@@ -564,11 +566,11 @@ Solving every single wave gives run-up and overtopping as well, but takes time. 
 spacing of 2 m takes 125 times the work of solving the same area with 10 m: there are 25 times as many cells, and the
 time step shrinks to 1/5.
 
-The way that averages gives up knowing where the crests are and follows only the strength and the direction of the waves.
-Combined with the long-wave equations, it can compute the water levels and currents made by broken waves
-([section 4](#surf)) over a wide area. The wave computation passes the "push" to the flow, and the flow computation returns
-the depth and the velocity to the waves. This combination is widely used to compute currents on coasts and the movement of
-sand.[^xbeach]
+The phase-averaged way gives up knowing where the crests are and follows only the strength and the direction of the
+waves. Combined with the long-wave equations, it can compute the water levels and currents made by broken waves
+([section 4](#surf)) over a wide area. The wave computation passes the radiation stress to the flow, and the flow
+computation returns the depth and the velocity to the waves (**two-way coupling**). This combination is widely used to
+compute currents on coasts and the movement of sand.[^xbeach]
 
 <a id="difficulty"></a>
 
@@ -618,10 +620,10 @@ ENCflow combines the first and the third way of [section 8](#methods) on the sam
   and the currents made by waves are not split into separate models. The water of the river and of the sea push against each
   other on the same grid, and the "not the sum of the parts" of section 7 comes out without any special setting.
 - **Short waves** are added by writing [`fn_wavefield`](wavefield.md). It computes the height and direction averaged over
-  many waves and passes the push of the broken waves to the flow (`wf_flow = 2`). The effect of the current on the waves can
-  be included too (`f_wf_current = 1`).
+  many waves and passes the radiation stress of the waves to the flow (`wf_flow = 2`). The effect of the current on the
+  waves can be included too (`f_wf_current = 1`).
 - **Shorter long waves** (a tsunami whose front splits into a train of waves, waves made by landslides) need dispersion,
-  which [`f_nonhydrostatic = 1`](nonhydrostatic.md) adds.
+  which [`f_nonhydrostatic = 1`](nonhydrostatic.md) adds (**non-hydrostatic correction**).
 
 The features for rain, sewers, groundwater, salt water, sediment, buildings, trees and debris use the same depth and
 velocity. "The sewers on the day of a storm surge" or "trees swept away by a tsunami" become one computation when the
@@ -637,8 +639,8 @@ Before writing the settings, decide how to represent the sea, because the other 
 | How it is written | mark the sea cells with [`fn_sw`](geoinfo.md) and give the level with [`fn_tide`](tide.md) | put the height of the sea bed into the terrain and fill it with water up to the sea level with [`f_htype = 2`](initial.md) and `e0` |
 | Flow inside the sea | not solved | solved |
 | Suited to | flooding by storm surges and tides, tides that travel up a river, drainage of rain from a town | tsunamis, wind waves, currents on coasts and in harbours, sand on the sea bed |
-| Seaward edge | not needed | a side that lets long waves out ([`f_bc_*` = 2](boundary.md#edge-boundaries-list_bound_edge)), or a line of cells whose level follows a time series ([`&list_bound_stage`](boundary.md#prescribed-water-level-cells-list_bound_stage)) |
-| Side edges, across the shore | walls (the default) will do | to let the current along the shore pass, use sides where "the same coast goes on outside" for both the flow and the waves (`f_bc_*` = 3 and `wf_bc_side` = 2), or join the north and south sides (4 for both). [How to choose](boundary.md#periodic-boundary-f_bc_n--f_bc_s--4) |
+| Seaward edge | not needed | a side that lets long waves out (**long-wave radiation**; [`f_bc_*` = 2](boundary.md#edge-boundaries-list_bound_edge)), or a line of cells whose level follows a time series (**prescribed water level cells**; [`&list_bound_stage`](boundary.md#prescribed-water-level-cells-list_bound_stage)) |
+| Side edges, across the shore | walls (the default) will do | to let the current along the shore pass, use sides where "the same coast goes on outside" for both the flow and the waves (lateral Neumann; `f_bc_*` = 3 and `wf_bc_side` = 2), or join the north and south sides (**periodic boundary**; 4 for both). [How to choose](boundary.md#periodic-boundary-f_bc_n--f_bc_s--4) |
 | Wind waves (`fn_wavefield`) | cells of the sea mask do not let waves pass | can be used |
 
 **To compute a storm surge and high waves together, use a sea that is solved.** Give the level of the surge to the line of
@@ -712,7 +714,7 @@ it is. The essential settings are these.
   wf_hm0       = 3.0
   wf_trep      = 10.0
   wf_dir       = 0.0             ! towards the east
-  wf_flow      = 2               ! pass the push of the waves to the flow
+  wf_flow      = 2               ! pass the radiation stress to the flow
   f_wf_current = 1               ! the current changes the waves
   dt_wave      = 60              ! interval at which the waves are solved again (s)
 /
@@ -782,10 +784,10 @@ A sum can overestimate and it can underestimate. Which way it goes has to be fou
    [section 4](#surf).
 4. Overlap everything and put it next to the runs in which one forcing is taken out.
 
-**At the end, look at the time series of the water level.** When waves and currents are coupled both ways, a swaying that does not
-exist in reality can grow if the interval at which the waves are solved again (`dt_wave`) is long. At the river mouth above, with the
-waves solved again every 300 seconds, the level at the mouth swayed with a period of 10 minutes and eddies lined up beside the jet.
-With 60 seconds it settled in about 40 minutes.
+**At the end, look at the time series of the water level.** With the two-way coupling of waves and currents, a
+swaying that does not exist in reality can grow if the interval at which the waves are solved again (`dt_wave`) is long. At
+the river mouth above, with the waves solved again every 300 seconds, the level at the mouth swayed with a period of 10
+minutes and eddies lined up beside the jet. With 60 seconds it settled in about 40 minutes.
 
 ![Water level at the mouth against time for two intervals at which the waves are solved again](../../../examples/estuary_compound/en/figs/sway.svg)
 
@@ -799,10 +801,10 @@ interval as its period and does not die out. It is made by the way of computing.
 |---|---|---|
 | 1 lengths that differ by orders of magnitude | only the long waves are drawn on the grid; the short waves are solved as averaged heights and directions | [explanation of the wave field](wavefield_models.md#1-position-and-overall-structure) |
 | 2 no dispersion | added by `f_nonhydrostatic = 1`. For waves longer than 3 times the depth the error of the speed is within 3 %. The grid spacing has to be half the depth or smaller, and the computation takes 1.3 to 6 times as long | [non-hydrostatic correction](nonhydrostatic.md) |
-| 3 the seaward edge | the side that lets long waves out (`f_bc_*` = 2) passes waves that hit it squarely. Part of the waves that hit it at an angle bounces back (17 % at 45°). A line of cells with a prescribed level reflects the outgoing waves too. Either way, keep the edge away from what you want to see. For the side edges, see the table in [two ways to represent the sea](#there-are-two-ways-to-represent-the-sea) | [limits of the boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy) |
+| 3 the seaward edge | the long-wave radiation side (`f_bc_*` = 2) passes waves that hit it squarely. Part of the waves that hit it at an angle bounces back (17 % at 45°). Prescribed water level cells reflect the outgoing waves too. Either way, keep the edge away from what you want to see. For the side edges, see the table in [two ways to represent the sea](#there-are-two-ways-to-represent-the-sea) | [limits of the boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy) |
 | 4 a narrow surf zone | no special treatment. Take at least 10 cells across the surf zone as a rule of thumb (our own) and compare with a run at half the grid spacing. At the river mouth above, the river level differed by no more than 0.01 m between grids of 10 m and 20 m | — |
-| 5 waves and currents | the waves are solved again every `dt_wave` seconds with the depth and the velocity of that time. When the two are coupled both ways, shorten the interval from its default of 3600 s to about 60 s. A small eddy viscosity (`p_diffusion_nu`) and the mixing by breaking waves (`wf_break_visc`) hold back ripples of the size of a cell | [coupling both ways](wavefield.md#change-of-waves-by-currents-f_wf_current) |
-| 6 the first disturbance | start from a surface close to the settled state (`e0`, or `f_htype = 3`). The push of the waves is built up over `wf_tramp` seconds. Check with a time series that the swaying has gone | [ramp-up of the force](wavefield.md#ramp-up-of-the-force-wf_tramp) |
+| 5 waves and currents | the waves are solved again every `dt_wave` seconds with the depth and the velocity of that time. With two-way coupling, shorten the interval from its default of 3600 s to about 60 s. A small eddy viscosity (`p_diffusion_nu`) and the mixing by breaking waves (`wf_break_visc`) hold back ripples of the size of a cell | [two-way coupling](wavefield.md#change-of-waves-by-currents-f_wf_current) |
+| 6 the first disturbance | start from a surface close to the settled state (`e0`, or `f_htype = 3`). The radiation stress is built up over `wf_tramp` seconds. Check with a time series that the swaying has gone | [ramp-up of the force](wavefield.md#ramp-up-of-the-force-wf_tramp) |
 | 7 land and sea that change places | thin water is treated in the same way as in a river flood | [primer on shallow water flow](shallow_water.md) |
 | 8 few records | each phenomenon is compared with theory, experiments and field data, and what does not agree is shown as well. No comparison has been made yet with a day on which a surge, a flood and high waves coincided | [list of verifications and validations](../validation.md) |
 
@@ -959,17 +961,11 @@ current and tidal current, and the surf zone and the swash zone are explained in
 
 | Word on this page | Documents and settings of ENCflow |
 |---|---|
-| computation that averages the waves | phase-averaged wave field (`fn_wavefield`) |
-| push of the waves | radiation stress. Its differences from place to place push the flow |
+| computation that averages the waves (phase-averaged) | wave field (`fn_wavefield`) |
 | speed at which water is transported, speed that a current meter measures | Lagrangian mean velocity, Eulerian mean velocity |
-| waves and flow that act on each other both ways | two-way coupling (`wf_flow` ≥ 1 and `f_wf_current = 1`) |
-| side that lets long waves out | long-wave radiation side (`f_bc_*` = 2) |
-| side where "the same coast goes on outside" | lateral Neumann side (`f_bc_*` = 3 for the flow, `wf_bc_side` = 2 for the waves) |
-| joining the north and south sides | periodic boundary (`f_bc_n = f_bc_s = 4`; for the waves, 4 for north and south in `wf_bc_side`) |
-| line of cells with a prescribed level | prescribed water-level cells (`&list_bound_stage`) |
+| two-way coupling of waves and currents | wave–current coupling (`wf_flow` ≥ 1 and `f_wf_current = 1`) |
 | cells where the water of the river comes in | segment inflow (`&list_bound_inflow`) |
 | sea that only gives a level, sea that is solved | cells of the sea mask (`sw = 1`), ordinary cells |
-| adding dispersion | non-hydrostatic correction (`f_nonhydrostatic`) |
 
 ## References
 

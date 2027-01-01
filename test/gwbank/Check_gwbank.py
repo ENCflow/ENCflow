@@ -151,7 +151,7 @@ def main():
     vmax = max(r[2] for r in rows)
     label = 'Cooper & Rorabaugh (no bed resistance)' if a is None else f'Hall & Moench (a = K/lambda = {a:.0f} m)'
     print(f'Check_gwbank {case}: {res} vs {label}, D = {D:.4f} m2/s, {len(rows)} outputs')
-    print('     t (h)   V model   V exact  diff/Vmax   [V exact from the river-cell centre: diff/Vmax]')
+    print('     t (h)   V model   V exact  diff/Vmax   [V exact from the channel-cell centre: diff/Vmax]')
     rc = 0
     emax = (0.0, 0.0)
     for t, vn, va, vt, _ in rows:

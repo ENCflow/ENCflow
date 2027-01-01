@@ -189,7 +189,7 @@ def setup():
     ax.axis("off")
     rows = [
         (T("領域", "domain"), T("1000 × 1000 m、Δx = 10 m、四周は壁\n(内陸排水)", "1000 × 1000 m, Δx = 10 m, closed walls\n(internal drainage)")),
-        (T("土層", "soil"), T("0.5 m(比産出率 0.2)。管路層へ 10 mm/h で抜ける", "0.5 m (specific yield 0.2); drains to the\nconduit layer at 10 mm/h")),
+        (T("土層", "soil"), T("0.5 m(有効間隙率 0.2)。管路層へ 10 mm/h で抜ける", "0.5 m (specific yield 0.2); drains to the\nconduit layer at 10 mm/h")),
         (T("吸込穴", "sinks"), T("1×10⁻⁴ 個/m²(1 ha に 1 個)、堰係数 2.66", "1×10⁻⁴ per m² (one per ha), weir coefficient 2.66")),
         (T("溶食", "dissolution"), T("c_eq 100 mg/L、ρ_r 2500 kg/m³\n(k_d = 4×10⁻⁵)、残渣率 0.1\n浸透量 + 吸込穴への流入", "c_eq 100 mg/L, ρ_r 2500 kg/m³\n(k_d = 4×10⁻⁵), residue 0.1\ninfiltration + inflow to sinks")),
         (T("時間", "time"), T("dt 2 s、地形更新 10 分 × morfac 1000\n1 日 = 1000 豪雨 = 25 年(年 40 回)\n60 日 = 地形時間 1500 年", "dt 2 s, update every 10 min × morfac 1000\n1 day = 1000 storms = 25 years (40 per year)\n60 days = landform time 1500 years")),
