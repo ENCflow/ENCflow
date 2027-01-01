@@ -237,7 +237,7 @@ start minus the salt that was above the crest (1 m of the 20 m aquifer, 5 %).
 - **No vertical flow or mixing**: in the Dupuit planar model, the vertical convergence of the flow near the crest and the
   mixing by dispersion are not represented. Salt left below the crest stays forever without dilution.
 - **The cutoff wall is an impermeable step**: the wall does not leak and is as thick as a cell (20 m). The resistance of
-  flow over the wall depends on the grid size ([model notes](../../../docs/en/users_guide/salt_models.md) §12). A thin wall
+  flow over the wall depends on the grid spacing ([model notes](../../../docs/en/users_guide/salt_models.md) §12). A thin wall
   between cells that stops salt water is checked in [test/gwwall](../../gwwall/en/README.md).
 - **The end value is set by the dry threshold**: the +0.0010 m of sill is the value of `salt_eps`.
 - **Not checked**: tides (the tide is fixed), planar spread (the strip is uniform east–west), and walls whose crest is

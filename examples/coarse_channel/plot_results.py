@@ -291,7 +291,7 @@ def fig_axis():
         line(ax, xs, ys, rep, top=1.8)
     ax.set_ylim(0.0, 1.8)
     ax.set_xlim(0.1, 3.1)
-    style(ax, T("川幅 ÷ セル幅 B/Δx", "channel width ÷ cell size B/Δx"), YLAB)
+    style(ax, T("川幅 ÷ 格子幅 B/Δx", "channel width ÷ grid spacing B/Δx"), YLAB)
     legend(fig, ax, ncol=3, y=1.0)
     fig.subplots_adjust(left=0.09, right=0.98, top=0.84, bottom=0.13)
     save(fig, "axis.png")
@@ -688,7 +688,7 @@ def fig_occ():
         ax.set_xticklabels([f"{x:g}" for x in xs])
         ax.minorticks_off()
         ax.set_ylim(0.3, 2.0)
-        style(ax, T("川幅 ÷ セル幅 B/Δx", "channel width ÷ cell size B/Δx"), YLAB if angs == ("a00",) else None)
+        style(ax, T("川幅 ÷ 格子幅 B/Δx", "channel width ÷ grid spacing B/Δx"), YLAB if angs == ("a00",) else None)
         title(ax, ttl)
     legend(fig, axs[0], ncol=2 if EN else 4, y=1.0)
     fig.subplots_adjust(left=0.06, right=0.99, top=0.80 if EN else 0.84, bottom=0.13, wspace=0.08)
@@ -726,7 +726,7 @@ def fig_occ_sens():
         ax.set_xticklabels([f"{x:g}" for x in xs])
         ax.minorticks_off()
         ax.set_ylim(0.7, 1.4)
-        style(ax, T("川幅 ÷ セル幅 B/Δx", "channel width ÷ cell size B/Δx"), YLAB if ax is axs[0] else None)
+        style(ax, T("川幅 ÷ 格子幅 B/Δx", "channel width ÷ grid spacing B/Δx"), YLAB if ax is axs[0] else None)
         title(ax, ttl)
         ax.legend(frameon=False, fontsize=7.8, loc="upper right", ncol=1 if ax is axs[0] else 2)
     fig.subplots_adjust(left=0.07, right=0.99, top=0.9, bottom=0.13, wspace=0.06)
@@ -748,7 +748,7 @@ def fmin_values():
 
 
 def fmin_area(angs, b, rep):
-    """向き angs・ずれ 3 つの面積の勘定の平均(fp_bias はセル幅、ch_bias は割合)と、fp_bias の最小・最大"""
+    """向き angs・ずれ 3 つの面積の勘定の平均(fp_bias の単位は格子幅、ch_bias は割合)と、fp_bias の最小・最大"""
     a = [A.occ_area(an, b, o, rep) for an in angs for o in mc.OCC_OFF]
     fb = [x["fp_bias"] for x in a]
     return float(np.mean(fb)), float(min(fb)), float(max(fb)), float(np.mean([x["ch_bias"] for x in a]))
@@ -784,7 +784,7 @@ def fig_fmin():
     axs[1].set_xticklabels([f"{c:g} %" for c in xs])
     axs[1].set_xlim(0, 57)
     axs[0].set_ylim(0.35, 1.12)
-    style(axs[0], T("河道にする占有率の下限(幅は占有率 × セル幅)", "cutoff of the covered fraction (width = fraction × cell)"), YLAB)
+    style(axs[0], T("河道にする占有率の下限(幅は占有率 × 格子幅)", "cutoff of the covered fraction (width = fraction × cell)"), YLAB)
     style(axs[1], T("河道にする占有率の下限", "cutoff of the covered fraction"),
           T("氾濫原の幅の偏り(セル幅。両岸の合計)", "error in floodplain width (cells, both banks)"))
     title(axs[0], T("(a) 河道の通水(斜めの川 11.3〜33.7°)", "(a) Conveyance of the channel (oblique, 11.3–33.7°)"))

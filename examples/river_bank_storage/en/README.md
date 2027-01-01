@@ -325,7 +325,7 @@ the dotted lines are the net inflow from the river into the banks (increase of b
 - **Uniform aquifer and constant clogging**: there is no layering or heterogeneity of the aquifer. The degree of clogging is
   constant through the flood, without the scouring of the bed or the deposition of fines in floods.
 - **The tag of river water mixes completely within a cell**: no physics of dispersion (mixing length) is included. How far
-  river water reaches and the composition are set by the cell size and the numerical diffusion of transport. Decay and
+  river water reaches and the composition are set by the grid spacing and the numerical diffusion of transport. Decay and
   sorption of substances (such as the removal of nitrate in the banks) are not treated.
 - **A single-column section**: groundwater flow along the river, meanders and channel shape, and the travel of the flood
   wave down the river are not represented.
@@ -349,7 +349,7 @@ the dotted lines are the net inflow from the river into the banks (increase of b
   shorter than the guide in the users guide (a at least 4 times the grid), so a discretization error of the leakance form
   remains. The deviation from the linear theory (up to 3.2 %) is only about 1 % larger than for `sand_1d` (2.2 %).
 - **The share of river water depends on the grid**: the reach of river water, the composition of the returning water and the
-  amount left in the banks change with the cell size and with the mixing with the groundwater under the channel cell (Δy
+  amount left in the banks change with the grid spacing and with the mixing with the groundwater under the channel cell (Δy
   wide and 20 m thick). In `gravel_30d_narrow_fine`, on the halved grid, bank storage changes by only 0.1 %, while the
   share of river water in the returning water changes from 69 % to 80 % and the river water left on day 120 from 20 m³/m to
   15.6 m³/m. Read the numbers as indications of the trend, and refine the grid to check before discussing compositions.

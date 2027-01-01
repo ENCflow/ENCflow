@@ -1,0 +1,61 @@
+!======================================================================
+! stopfile: 合図のファイル(dir_result の stop.txt)で計算を切り上げる検定のもとの設定(developer.md §279)
+!
+!   40 × 16 セル(Δx = Δy = 10 m)の平らな閉じた池(水深 1 m)に、初めの流れを与えて水面を揺らし、雨 120 mm/h を降らせ続ける。
+!   水は出ていかないので、平均の水深は 1 m と雨の積算の和になる。揺れは少しずつ弱まり、水位は雨で上がるので、
+!   どの時刻で切り上げても、流れは止まっていない。
+!
+!   終わりは 1 億ステップ先なので、合図がなければ終わらない。Check_stopfile.py が、この設定の dir_result・tt などを
+!   替えた写し(wrk_*.txt)を作って回す。検定の一覧は README.md
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 1.0                  ! 1 秒ちょうど(ステップの番号 × dt を誤差なしで tt に書ける)
+  t0 = 0
+  tt = 1.0e8                ! 1 億ステップ先
+  dt_disp = 60
+  dt_file = 120
+  dt_recrd = 10
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  fn_record = '-'
+  dir_result = 'result_cut'
+  dir_save = 'save_cut'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_out_vv = 1
+  f_out_vvmax = 1           ! 最大流速 V9999
+  f_out_hmaxt = 1           ! 最大水深の発生時刻 Ht9999
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 1.0
+  f_uvtype = 0
+  u0 = 0.3                  ! 東南東向きの初めの流れ。縁の壁にぶつかって、水面が東西と南北に揺れる
+  v0 = 0.1
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 16                   ! np = 4 でもランクあたり 4 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.01                ! 滑らかな床(揺れが長く続く)
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 120.0   ! (min, mm/h)。最後の値を続ける
+/
+
+&list_record
+  pbxytype = 0
+  pbxy(:,1) = 40, 8         ! 東の壁ぎわ
+  flxytype = 0
+  flxy(:,1) = 20, 16, 20, 1 ! 池の中ほどの南北の線(東向きが正)
+/

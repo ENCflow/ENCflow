@@ -174,7 +174,7 @@ def setup_stream():
     a.set_title(T('(a) 平面(1 マス = 10 m)', '(a) Plan (one square = 10 m)'), pad=14)
     a.set_xlabel(T('列(縦の目盛りは行。下が南)', 'column (vertical axis: row, south is down)'))
 
-    # (b) 断面: 川のセル (9, 9) と、川からの距離が同じ向きに並ぶ両岸のセル。高さは川の床から
+    # (b) 断面: 河道セル (9, 9) と、川からの距離が同じ向きに並ぶ両岸のセル。高さは川の床から
     m, half = 8, 4
     cells = [(m - w // 2, m + (w + 1) // 2) for w in range(-half, half + 1)]          # (行, 列)。列 − 行 = w
     zb = np.array([z[c] + M.SSL * (sum(c) - 2 * m) * M.SDX / SQ2 for c in cells]) - z[m, m]        # 川に沿う勾配の分を除く

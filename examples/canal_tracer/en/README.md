@@ -27,7 +27,7 @@ The main results are as follows.
   banks does not match the measurement in the downstream sections.
 - **Without the spreading by the velocity difference over the depth (the dispersion), the result does not fit.** The peaks at
   0.9-2.7 km become 1.59-1.88 times the measured ones.
-- **The cell size changes the result by about 10 %.** On six grids, with cells of 2-8 m along the flow and 1-4 m across it, the peaks at
+- **The grid spacing changes the result by about 10 %.** On six grids, with cells of 2-8 m along the flow and 1-4 m across it, the peaks at
   0.9-2.7 km are 0.89-1.25 times the measured ones (within 13 % of the base grid).
 - **If the substance is carried by the water's own discharges (`f_scalar_flux = 0`), the run without the dispersion looks closer to
   the measurement.** Its peaks are 0.94-1.20 times the measured ones, because the numerical diffusion of the grid stands in
@@ -352,12 +352,12 @@ experiment, so the result is compared with the auxiliary solution that includes 
 
 ## Sensitivity
 
-![Peak concentration relative to the measurement for different cell sizes, mixing coefficients and transport schemes, without the momentum advection, and with another roughness of the bank cells](figs/grid.svg)
+![Peak concentration relative to the measurement for different grid spacings, mixing coefficients and transport schemes, without the momentum advection, and with another roughness of the bank cells](figs/grid.svg)
 
 Each case changes one condition of test 8. All except `flat` cover only the short reach to 2.7 km.
 
 All cases except `flat` keep the roughness of the reference. As it was not fitted again, the discharge changes too, by up to
-7 % with the cell size or without the advection term. The differences in the concentration include this effect.
+7 % with the grid spacing or without the advection term. The differences in the concentration include this effect.
 
 **Table 7. Sensitivity** (peak concentration and passage time as ratios to the measurement)
 
@@ -376,7 +376,7 @@ All cases except `flat` keep the roughness of the reference. As it was not fitte
 | `dy4` | cells of 4 m across | 26.3 | 0.75 | 0.99 | 1.07 | 1.00 | - | 0.98 | 0.25 | 0.37 |
 | `fine` | cells of 2 m along and 1 m across | 26.6 | 0.78 | 1.01 | 1.11 | 1.07 | - | 0.93 | 0.26 | 0.38 |
 
-- **Cell width across the canal**: with 1 m (`dy1`), the mixing across that the computation actually has is $`0.24\,h\,u_*`$, the same
+- **Grid spacing across the canal**: with 1 m (`dy1`), the mixing across that the computation actually has is $`0.24\,h\,u_*`$, the same
   as the given value ($`0.19\,h\,u_*`$ in the base case). The peaks at 0.9-2.7 km are 0.96-1.06 times the measured ones, close to
   the 0.98-1.10 times of the base case. With 4 m (`dy4`) the canal is only
   6 cells wide. The velocity differs less between the banks and the middle (0.85 times the mean near the banks, 0.77 times in
@@ -410,7 +410,7 @@ All cases except `flat` keep the roughness of the reference. As it was not fitte
 ![Concentration over time without and with the dispersion, and peak concentration on three grids](figs/disp.svg)
 
 These computations of test 8 combine three things: with or without the dispersion, the discharge that carries the substance, and
-the cell size. The roughness is the same in all of them.
+the grid spacing. The roughness is the same in all of them.
 
 - **Without the dispersion** (cases whose names contain `_nodisp`): the two lines `wq_disp_l` and `wq_disp_t` are replaced by one
   line with the constant mixing coefficient `wq_diff`. Its value equals the mixing across the canal, about 0.015 m²/s, and the
@@ -468,8 +468,8 @@ The measured peaks of the two tests themselves differ by a factor of 1.1-1.2 (Ta
   bank cell on the side of the intake. Where the river flows obliquely to the grid, keep the cells across the flow within 100 n
   times the depth (n is the Manning roughness; 2 times in this canal). On coarser cells the computation mixes too early
   ([explanation](../../../docs/en/users_guide/wq_models.md#73-how-to-use-it)).
-- **Fit the roughness again when the grid changes.** In a channel with sloping banks, the discharge depends on the cell
-  size even with the same roughness ("Sensitivity").
+- **Fit the roughness again when the grid changes.** In a channel with sloping banks, the discharge depends on the grid
+  spacing even with the same roughness ("Sensitivity").
 - **Unknown amount**: the concentration is proportional to the amount released. Compute 1 kg and multiply later.
 
 ## Limits of the model and of the accuracy
@@ -493,8 +493,8 @@ The measured peaks of the two tests themselves differ by a factor of 1.1-1.2 (Ta
   between the bank and the middle: the edge depth differs between the two directions, and the momentum of the water that
   reaches the bank is lost ([explanation, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)).
   This example reduces the first part with the setting that gives the edge depth the same value in both directions ("Settings
-  of the computation"). The rest is contained in the fitted roughness. Its size depends on the cell size, so the discharge
-  depends on the cell size even with the same roughness (Table 7).
+  of the computation"). The rest is contained in the fitted roughness. Its size depends on the grid spacing, so the discharge
+  depends on the grid spacing even with the same roughness (Table 7).
 
 ## Data sources and terms of use
 

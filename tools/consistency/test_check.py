@@ -2667,5 +2667,153 @@ class NmlfileTest(unittest.TestCase):
         self.assertGreater(int(re.search(r"\d+", notes[1]).group()), 50)
 
 
+GLOSS_JA = """\
+# 用語集
+
+## 1. 格子
+
+| 用語 | 英語 | 意味 | くわしいページ | ほかの言い方 |
+|---|---|---|---|---|
+| セル | cell | 小さな区画 | [クーラン数](a.md) | 同じ意味: メッシュ。使わない: マス目 |
+| 格子幅 | grid spacing | セルの一辺の長さ | [クーラン数](a.md) | 同じ意味: セル幅(幅を数えるとき)。使わない: 格子間隔、格子の幅 |
+| 移動限界水深 | threshold depth | 動かないとみなす水深 | [格子](a.md) | 使わない: 限界水深(`dd`) |
+
+## 2. 流れ
+
+| 用語 | 英語 | 意味 | くわしいページ | ほかの言い方 |
+|---|---|---|---|---|
+| 限界流、限界水深 | critical flow, critical depth | フルード数が 1 の流れ | [越流](a.md) | |
+| 河道セル | channel cell | 川として扱うセル | [地理情報](a.md) | 使わない: 川のセル |
+
+## 3. 文書を書く人へ
+
+- 表のない節。
+"""
+GLOSS_EN = """\
+# Glossary
+
+## 1. Grid
+
+| Term | Japanese | Meaning | Page | Other names |
+|---|---|---|---|---|
+| cell | セル | A small piece | [Courant](a.md) | also: mesh |
+| grid spacing | 格子幅 | The side of a cell | [Courant](a.md) | also: cell size |
+| threshold depth | 移動限界水深 | The depth below which water is taken not to move | [Grid](a.md) | avoid: threshold depth of movement |
+
+## 2. Flow
+
+| Term | Japanese | Meaning | Page | Other names |
+|---|---|---|---|---|
+| critical flow, critical depth | 限界流、限界水深 | Froude number 1 | [Overflow](a.md) | |
+| channel cell | 河道セル | A cell treated as river | [Geography](a.md) | avoid: river cell |
+
+## 3. For writers
+
+- A section without a table.
+"""
+
+
+def glossary_repo(files=None, ja=GLOSS_JA, en=GLOSS_EN):
+    root = Path(tempfile.mkdtemp())
+    write(root, "docs/glossary.md", ja)
+    write(root, "docs/en/glossary.md", en)
+    for name, body in (files or {}).items():
+        write(root, name, body)
+    return root
+
+
+class GlossaryTest(unittest.TestCase):
+    def errors(self, files=None, **pages):
+        return check.check_glossary(glossary_repo(files, **pages))[0]
+
+    def test_matching_pages_pass(self):
+        errors, notes = check.check_glossary(glossary_repo({"docs/a.md": "格子幅は 10 m。\n"}))
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 5 row(s) in each version; 7 word(s) not to use searched in 1 file(s)"])
+
+    def test_missing_page(self):
+        root = glossary_repo()
+        (root / "docs/en/glossary.md").unlink()
+        self.assertEqual(check.check_glossary(root)[0], ["docs/en/glossary.md: not found"])
+
+    def test_rows_of_the_two_versions(self):
+        row = "| cell | セル | A small piece | [Courant](a.md) | also: mesh |\n"
+        errors = self.errors(en=GLOSS_EN.replace(row, ""))             # 1 行足りない: 節ごとに最初の 1 つだけ
+        self.assertEqual(len(errors), 1, errors)
+        self.assertTrue(errors[0].startswith("docs/en/glossary.md:7: the row | grid spacing | 格子幅 | does not match "
+                                             "| セル | cell | at docs/glossary.md:7"), errors)
+        last = "| channel cell | 河道セル | A cell treated as river | [Geography](a.md) | avoid: river cell |\n"
+        errors = self.errors(en=GLOSS_EN.replace(last, ""))            # 末尾の 1 行がない
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn('1 row(s) in "2. Flow", but "2. 流れ" of docs/glossary.md has 2', errors[0])
+        errors = self.errors(en=GLOSS_EN.replace("| cell | セル |", "| cells | セル |"))      # 対訳が違う
+        self.assertTrue(errors[0].startswith("docs/en/glossary.md:7: the row | cells | セル | does not match"), errors)
+
+    def test_form_of_the_tables(self):
+        for old, new, want in (
+                ("| 小さな区画 |", "| |", "docs/glossary.md:7: the cell 意味 is empty"),
+                ("小さな区画", "あ" * 81, "docs/glossary.md:7: the meaning has 81 characters (limit 80)"),
+                ("| 意味 | くわしいページ |", "| くわしいページ | 意味 |", "docs/glossary.md:5: the header row must be"),
+                ("| 河道セル | channel cell |", "| 河道セル | channel cell | x |", "docs/glossary.md:16: the row has 6 cells"),
+                ("| 河道セル |", "| セル |", "docs/glossary.md:16: セル is already a term in line 7")):
+            errors = self.errors(ja=GLOSS_JA.replace(old, new, 1))
+            self.assertTrue(any(e.startswith(want) for e in errors), (want, errors))
+
+    def test_word_not_to_use_that_is_also_a_term(self):
+        errors = self.errors(ja=GLOSS_JA.replace("使わない: 川のセル", "使わない: 格子幅"))
+        self.assertTrue(errors[0].startswith("docs/glossary.md:16: 格子幅 is listed as a word not to use, but"), errors)
+
+    def test_words_found_in_every_kind_of_file(self):
+        files = {"docs/a.md": "# a\n\n格子間隔は 10 m。\n", "examples/x/param.txt": "&list_a\n  dx = 1.0 ! 格子の幅 (m)\n/\n",
+                 "examples/x/plot.py": "x = 1\nlabel = ('川のセル', 'River cells')\n",
+                 "examples/x/figs/a.svg": '<svg>\n<path d="M0"/>\n<text x="1">マス目</text>\n<!-- 格子間隔 -->\n</svg>\n'}
+        found = [e.split(" is a word")[0] for e in self.errors(files)]
+        self.assertEqual(found, ['docs/a.md:3: "格子間隔"', 'examples/x/figs/a.svg:3: "マス目"',
+                                 'examples/x/figs/a.svg:4: "格子間隔"', 'examples/x/param.txt:2: "格子の幅"',
+                                 'examples/x/plot.py:2: "川のセル"', 'examples/x/plot.py:2: "river cell"'])
+        self.assertIn('write "格子幅" (docs/glossary.md; developer.md §280)', self.errors(files)[0])
+
+    def test_wrapped_words(self):
+        files = {"docs/a.md": "水は 1 つの格子間\n隔を進む。\n\n> The threshold depth\n> of movement is 1 mm.\n",
+                 "a/p.txt": "! 川の\n!   セルの水深\n"}
+        self.assertEqual([e.split(" is a word")[0] for e in self.errors(files)],
+                         ['a/p.txt:1: "川のセル"', 'docs/a.md:1: "格子間隔"', 'docs/a.md:4: "threshold depth of movement"'])
+
+    def test_words_joined_by_a_hyphen(self):
+        errors = self.errors({"docs/a.md": "Distance from the river-cell centre.\n"})
+        self.assertEqual([e.split(" is a word")[0] for e in errors], ['docs/a.md:1: "river cell"'])
+
+    def test_line_breaks_written_in_a_string(self):                     # 図のラベルの \n
+        errors = self.errors({"a/Fig.py": "x = 1\nlabel = T('中心は川の\\nセル', 'integrated from the\\nriver-cell centre')\n"})
+        self.assertEqual([e.split(" is a word")[0] for e in errors], ['a/Fig.py:2: "川のセル"', 'a/Fig.py:2: "river cell"'])
+
+    def test_places_that_are_not_counted(self):
+        for body in ("格子幅(格子間隔とも呼ぶ)。", "小さなマス目(**セル**)に分ける。", "A channel cell (river cell) is wet.",
+                     "堰の限界水深は 0.4 m。", "移動限界水深 `dd` を下げる。", "本川のセルと支川のセル。",
+                     "The number of main-river cells.", "[^a]: 山田 (2000): 格子間隔の影響. 論文集, 1.",
+                     "[図](figs/格子間隔.svg) と https://example.org/格子間隔"):
+            self.assertEqual(self.errors({"docs/a.md": body + "\n"}), [], body)
+
+    def test_word_with_a_code_needs_it_in_the_same_line(self):
+        for body, n in (("限界水深 `dd` を下げる。", 1), ("dd = 0.001 ! 限界水深 (m)", 1), ("限界水深 add", 0), ("限界水深\n\n`dd`", 0)):
+            self.assertEqual(len(self.errors({"docs/a.md": body + "\n"})), n, body)
+
+    def test_comments_of_the_source(self):                              # src の Fortran。コードの DD は dd と同じ
+        files = {"src/m_a.f90": "real :: d  ! 格子間隔の\n!   逆数\nIF (D(I,J) .GT. DD) THEN ! 限界水深\nhc = 1.0 ! 堰の限界水深\n",
+                 "docs/a.md": "限界水深 DD\n"}
+        self.assertEqual([e.split(" is a word")[0] for e in self.errors(files)],
+                         ['src/m_a.f90:1: "格子間隔"', 'src/m_a.f90:3: "限界水深"'])
+
+    def test_files_that_are_not_searched(self):
+        names = ("docs/developer/001.md", "docs/developer.md", "docs/handoff/00a.md", "docs/a_plan.md", "utils/a/a.f90",
+                 "tools/a/a.py", "test/a/reference/param.txt", "CLAUDE.md")
+        self.assertEqual(self.errors({n: "格子間隔\n" for n in names}), [])
+
+    def test_real_repository_is_clean(self):
+        errors, notes = check.check_glossary(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+        self.assertGreater(int(re.search(r"\d+", notes[0]).group()), 200)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -158,7 +158,7 @@ def write_param(here, case, kv=None, inp=None, enc=None, note=None, param="param
             if m.group(1) == "dt":
                 c = "! 時間刻み (s)"
             if m.group(1) == "dx" and "dx" in kv:
-                c = "! 格子間隔 (m)"
+                c = "! 格子幅 (m)"
             a = "  %s = %s" % (m.group(1), v)
         for x, y in (note or {}).items():
             c = c.replace(x, y)

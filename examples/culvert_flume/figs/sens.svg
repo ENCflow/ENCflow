@@ -508,7 +508,7 @@ L 187.679375 31.986055
 " style="fill: none; stroke: #00a47c; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_22">
-     <text style="font-size: 7.6px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="193.759375" y="34.646055" transform="rotate(-0 193.759375 34.646055)">セルの幅 1.52 m(水路の幅 = 1 セル)</text>
+     <text style="font-size: 7.6px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="193.759375" y="34.646055" transform="rotate(-0 193.759375 34.646055)">格子幅 1.52 m(水路の幅 = 1 セル)</text>
     </g>
     <g id="line2d_43">
      <path d="M 172.479375 43.386055 
@@ -517,7 +517,7 @@ L 187.679375 43.386055
 " style="fill: none; stroke: #8a5bd6; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_23">
-     <text style="font-size: 7.6px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="193.759375" y="46.046055" transform="rotate(-0 193.759375 46.046055)">セルの幅 0.17 m(開口 = 3 セル)</text>
+     <text style="font-size: 7.6px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="193.759375" y="46.046055" transform="rotate(-0 193.759375 46.046055)">格子幅 0.17 m(開口 = 3 セル)</text>
     </g>
     <g id="line2d_44">
      <path d="M 172.479375 54.786055 
@@ -535,7 +535,7 @@ L 187.679375 66.186055
 " style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_25">
-     <text style="font-size: 7.6px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="193.759375" y="68.846055" transform="rotate(-0 193.759375 68.846055)">基本(セルの幅 0.51 m)</text>
+     <text style="font-size: 7.6px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="193.759375" y="68.846055" transform="rotate(-0 193.759375 68.846055)">基本(格子幅 0.51 m)</text>
     </g>
    </g>
   </g>

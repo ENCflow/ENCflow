@@ -60,12 +60,16 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 「8 近傍」「4 近傍」「8 連結」「4 連結」といった言葉に戸惑ったら、
 [8 近傍と 4 近傍](users_guide/connectivity.md)(同じく入門。ENC 格子が角で接するセルとも水を
 やり取りすることの意味と、ほかの多くのモデルで格子に斜めの谷にできる疑似窪地)を読んでください。
+雨を降らせる例題に出てくる「流出」「浸透」「飽和域」「貯留関数法」「等価粗度」といった言葉に戸惑ったら、
+[降雨流出のしくみとモデル](users_guide/runoff_guide.md)(同じく入門。降った雨が川の水になるまでの道と、
+モデルの選び方)を読んでください。
 水質の例題に出てくる「移流」「拡散」「分散」「数値拡散」といった言葉に戸惑ったら、
 [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md)(同じく入門。川や湖に入った物質の
 広がり方と、計算での扱い)を読んでください。
 土砂や地形変化の例題に出てくる「掃流砂」「浮遊砂」「土石流」「漂砂」といった言葉や、どの機能を使うかに
 戸惑ったら、[土砂と地形変化の見取り図](users_guide/geomorph_guide.md)(同じく入門。山から海までの現象と、
 使う機能の選び方。現象ごとの 5 つの入門へ進めます)を読んでください。
+そのほかの言葉は、[用語集](glossary.md)で引けます。分野ごとに、短い説明と、くわしいページへのリンクを並べてあります。
 
 自分のケースを組むときは、[tutorials/new_case](../tutorials/new_case/README.md) の
 手順で、近いケースを写すところから始めます。設定の書き方は、
@@ -90,6 +94,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 | [沿岸の波浪場](users_guide/wavefield.md) | [沿岸の波と流れ](users_guide/coastal_waves.md)(入門)、[沿岸の波浪場の解説](users_guide/wavefield_models.md) |
 | [内部水理構造物](users_guide/structure.md)・[境界条件](users_guide/boundary.md)・[河道](users_guide/channel.md) | [構造物と境界の水理則](users_guide/hydraulics.md) |
 | [河道](users_guide/channel.md) | [河道の解説](users_guide/channel_models.md) |
+| [降雨流出](users_guide/runoff.md) | [降雨流出のしくみとモデル](users_guide/runoff_guide.md)(入門) |
 | [降雨・気象](users_guide/forcing.md) | [降雨・気象のモデル](users_guide/forcing_models.md) |
 | [地下水](users_guide/gwflow.md) | [地下水モデル](users_guide/gwflow_models.md) |
 | [淡塩2層](users_guide/salt.md) | [淡塩2層モデル](users_guide/salt_models.md) |

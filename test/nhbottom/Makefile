@@ -59,8 +59,8 @@ submarine.txt:
 FORCE:
 
 clean:
-	rm -rf result result_* save_bm bm bm_ls
-	rm -f uplift uplift_mpi *.o *.mod encflow encflow_mpi a.out Screen*.log z.txt submarine.txt
+	rm -rf result result_* save_* bm bm_ls bm_rt
+	rm -f uplift uplift_mpi *.o *.mod encflow encflow_mpi a.out Screen*.log wrk_rt* z.txt submarine.txt
 
 cleanref:
 	rm -rf reference

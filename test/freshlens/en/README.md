@@ -215,7 +215,7 @@ water (light blue); the black lines are the exact water table η and interface �
 
 **Figure 3** (a) Rise of the water table η − H along the east-west section relative to the exact solution (not judged).
 (b) Cells of case 2 with fresh water down to the base (light blue) and the edge of the exact extent (dashed). The black
-dots are cells that reached the base outside the exact extent. (c) Slope error of the circle against grid size. The grey
+dots are cells that reached the base outside the exact extent. (c) Slope error of the circle against grid spacing. The grey
 areas are the tolerance of criterion 1 and the range of criterion 6. (d) Subsurface salt volume relative to the last
 output (salt ledger `salt.csv`).
 

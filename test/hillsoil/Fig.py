@@ -294,9 +294,9 @@ def result_w1():
     a.set_xlim(-0.34, 2.1)
     a.set_ylim(-0.03, 1.1)
     a.set_xlabel(T('生成速度の倍率 m', 'multiplier m of the production rate'))
-    a.set_ylabel(T('τ = %.0e s の土層厚 sd (m)' % tgeo, 'soil thickness sd at τ = %.0e s (m)' % tgeo))
+    a.set_ylabel(T('τ = %.0e s の土層厚 sd (m)' % tgeo, 'soil depth sd at τ = %.0e s (m)' % tgeo))
     a.set_title(T('(a) 終了時の土層厚(W0 = %g mm/kyr、sd* = %g m、約 %.1f 万年)' % (C.WT_P0, C.WT_SDS, tgeo / C.YR_S / 1e4),
-                  '(a) Final soil thickness (W0 = %g mm/kyr, sd* = %g m, about %.0f kyr)' % (C.WT_P0, C.WT_SDS, tgeo / C.YR_S / 1e3)))
+                  '(a) Final soil depth (W0 = %g mm/kyr, sd* = %g m, about %.0f kyr)' % (C.WT_P0, C.WT_SDS, tgeo / C.YR_S / 1e3)))
     a.legend(loc='upper left')
     F.grid(a)
 

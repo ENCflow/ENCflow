@@ -143,7 +143,7 @@ G_k = \int_{100\,\rm s}^{160\,\rm s}\sum_{j=3}^{7}\sum_{l=1}^{3} w\,\max\Bigl(0,
 ```
 
 **Grain-independent processes (checks 9 to 11).** Rockfall and talus, depth-dependent creep and longshore transport (CERC
-formula) do not depend on the grain size, so the elevation $`z`$ and the soil thickness $`s_d`$ are the same as for a single
+formula) do not depend on the grain size, so the elevation $`z`$ and the soil depth $`s_d`$ are the same as for a single
 size. Rockfall carries the composition removed from the top of the supplying column in the order exchange layer → substrate →
 bedrock (not capped by the exchange-layer thickness; ENCflow's choice), so the talus shows the substrate composition. The
 composition of the debris from the bedrock is rf_frac (given).
@@ -153,7 +153,7 @@ composition of the debris from the bedrock is rf_frac (given).
 | $`F_k`$, $`f_k`$ | fraction of class $`k`$ in the exchange layer and the substrate | — |
 | $`f_{Ik}`$ | interface composition | — |
 | $`L_a`$, $`L_e`$ | exchange-layer thickness (given) and the actual thickness | m |
-| $`s_d`$, $`z`$ | soil (mobile-layer) thickness, ground elevation | m |
+| $`s_d`$, $`z`$ | soil depth (thickness of the mobile layer), ground elevation | m |
 | $`\lambda`$ | porosity (0.4) | — |
 | $`d_k`$, $`d_m`$ | grain size of a class, mean grain size of the exchange layer | m |
 | $`\tau_{*k}`$, $`\tau_{*ck}`$, $`\tau_{*cm}`$ | Shields number, its critical value, the critical value of the mean size (0.05) | — |

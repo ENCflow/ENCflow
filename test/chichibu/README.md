@@ -39,7 +39,7 @@ P1・P2(点)。流域の外は壁で、出口の河道セルも閉じていま�
 | 境界 | 流域の外は壁(流域マスク)。出口も閉じていて、水は流域から出ない |
 | 初期 | 水なし |
 | 降雨 | 流域一様。0 分に 0、30 分に 200 mm/h、60 分に 0 の三角形(総雨量 100 mm)。強度は 1 分ごとに更新(`dt_prupdate` の既定)。浸透・遮断・蒸発なし |
-| 計算 | 力学波(`f_govequation = 0`)、Δt = 2.5 s、6 時間。ENC の設定は既定(`f_advection_scheme = 3`・`f_opening_dynamic = 3`・`f_advection_donor = 4`・`f_dry_head_cap = 4`・`f_advection_bend = 2`・`f_advection_lateral = 2` など)で、`p_adv_upwind_index = 0.1`(既定 0.5)と、限界水深・仮想水深 `dd = dv = 0.1 mm`(既定 1 mm)だけを変える |
+| 計算 | 力学波(`f_govequation = 0`)、Δt = 2.5 s、6 時間。ENC の設定は既定(`f_advection_scheme = 3`・`f_opening_dynamic = 3`・`f_advection_donor = 4`・`f_dry_head_cap = 4`・`f_advection_bend = 2`・`f_advection_lateral = 2` など)で、`p_adv_upwind_index = 0.1`(既定 0.5)と、移動限界水深・仮想水深 `dd = dv = 0.1 mm`(既定 1 mm)だけを変える |
 | 出力 | `Log.txt` を 10 分ごと(S は全有効桁、最大単位幅流量 Q_max の列も)。測線 1〜4 の流量とプローブ 2 点の水深を 1 分ごと、水深の分布を 10 分ごと(どれも判定には使わない) |
 
 **派生実験の設定。** `param_*.txt` は、developer.md §68 などの実験の設定です。どれも reference を持たず、

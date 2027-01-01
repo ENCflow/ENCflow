@@ -197,7 +197,7 @@ Schemes 1 and 2 are the results of `./Run.sh -s`.
 - The check only requires more than half of the smooth gyre to remain, so it detects only gross destruction. The
   decay rate of the sub-lattice mode is only shown and does not fail the test when it becomes slower (`Run.sh` does
   not pass `--require-decay`).
-- Only a flat, frictionless, deep (5 m), slow (Froude number 0.03) flow with one grid size (10 m) and one gyre size is
+- Only a flat, frictionless, deep (5 m), slow (Froude number 0.03) flow with one grid spacing (10 m) and one gyre size is
   covered. Bed friction (another source of damping of the mode in real runs), wet–dry edges, and one-sided lateral
   faces facing walls or dry cells (advection.md §4.2) are not included.
 - Output is every 5 minutes, so τ of mixed is obtained from the first single interval and includes the factor

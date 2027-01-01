@@ -7,7 +7,7 @@ module m_paddy
   !   種類ごとに湛水深 hp_c(その種類の水田面積の上の水深 m。田面から)のタンクを 1 つ持つ。
   !   セル内の区画はすべて同じ水深とし、落水口は代表区画面積 A_plot ごとに 1 か所: セルの
   !   落水口の数 N_c = a_c·dx·dy/A_plot、セルの流出 N_c·Q_dev(hp_c, h_D)。水田面積あたりの
-  !   流出強度 Q_dev/A_plot は格子の大きさによらない(Nihei et al. 2024 の RRI のサブグリッドの
+  !   流出強度 Q_dev/A_plot は格子幅によらない(Nihei et al. 2024 の RRI のサブグリッドの
   !   タンクと同じ形。paddy_plan.md §2)。1 ステップ(swflow の直後):
   !     (1) 雨の回収: 水田の上の雨 a·pre·dt/gv を s%h から引き、各タンクに pre·dt を足す
   !         (boundary_h が連続式の後に足した雨と同じ式。m_zonerunoff の zr_recover_rain と同型。

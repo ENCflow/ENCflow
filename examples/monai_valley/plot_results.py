@@ -53,7 +53,7 @@ SENS = {"base": ("基本(1.4 cm、n = 0.012)", "base (1.4 cm, n = 0.012)"), "dx2
         "nhbr": ("非静水圧 + 砕波", "non-hydrostatic + breaking"),
         "nh28": ("非静水圧、砕波なし、格子 2.8 cm", "non-hydrostatic, no breaking, 2.8 cm grid"), "cap2": ("エッジ水深 = 上流側", "upstream edge depth"),
         "dthalf": ("時間刻み 1/2", "half the time step"), "grav2": ("急斜面の補正あり(既定)", "steep-slope correction (default)"),
-        "dd1": ("限界水深 1 mm(既定)", "depth threshold 1 mm (default)")}
+        "dd1": ("移動限界水深 1 mm(既定)", "depth threshold 1 mm (default)")}
 
 
 def L(ja, en):

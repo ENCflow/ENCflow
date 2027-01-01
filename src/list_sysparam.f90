@@ -13,7 +13,7 @@ module list_sysparam
 
     real :: t0 = 0                                ! 計算開始時刻 (s)
     real :: tt = 0                                ! 計算終了時刻 (s)
-    real :: dt = 0                                ! 時間ステップ (s)
+    real :: dt = 0                                ! 時間刻み (s)
     real :: dt_disp = 60                          ! 画面表示時間刻み (s)
     real :: dt_file = 3600                        ! ファイル出力時間刻み (s)
     real :: dt_recrd = 60                         ! プローブ出力時間刻み (s)
@@ -26,7 +26,7 @@ module list_sysparam
                                                   !   "YYYY-MM-DD" または "YYYY-MM-DD hh:mm"
                                                   !   (蒸発散・水質など暦を使う機能で必須。§27)
     character(len=80) :: tt_c = ""                ! 計算終了時刻 (d, h, m, s)
-    character(len=80) :: dt_c = ""                ! 時間ステップ (d, h, m, s)
+    character(len=80) :: dt_c = ""                ! 時間刻み (d, h, m, s)
     character(len=80) :: t_cycle_c = ""           ! 強制の反復周期 (d, h, m, s。§32.4)
     character(len=80) :: dt_disp_c = ""           ! 画面表示時間刻み (s)
     character(len=80) :: dt_file_c = ""           ! ファイル出力時間刻み (s)
@@ -36,7 +36,7 @@ module list_sysparam
     character(len=80) :: et_file_c = ""           ! ファイル出力終了時間 (s)
     character(len=80) :: et_recrd_c = ""          ! プローブ出力終了時間 (s)
 
-    real :: dd = 0.001                            ! この水深以上なら水の移動を計算する(限界水深)
+    real :: dd = 0.001                            ! この水深以上なら水の移動を計算する(移動限界水深)
     real :: dv = 0.001                            ! これ以下なら強制的にこの水深にする(仮想水深)
     real :: vv = 0.01                             ! これ以下なら摩擦項計算時の流速をこの流速に
     real :: gg = 9.8                              ! 重力加速度 (m/s^2)
@@ -162,7 +162,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   type(t_list_sysparam), intent(inout) :: list
   real :: t0                                 ! 計算開始時刻 (s)
   real :: tt                                 ! 計算終了時刻 (s)
-  real :: dt                                 ! 時間ステップ (s)
+  real :: dt                                 ! 時間刻み (s)
   real :: dt_disp                            ! 画面表示時間刻み (s)
   real :: dt_file                            ! ファイル出力時間刻み (s)
   real :: dt_recrd                           ! プローブ出力時間刻み (s)
@@ -173,7 +173,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   character(:), allocatable :: t0_c          ! 計算開始時刻 (d, h, m, s)
   character(:), allocatable :: date0_c       ! t=0 の暦
   character(:), allocatable :: tt_c          ! 計算終了時刻 (d, h, m, s)
-  character(:), allocatable :: dt_c          ! 時間ステップ (d, h, m, s)
+  character(:), allocatable :: dt_c          ! 時間刻み (d, h, m, s)
   character(:), allocatable :: t_cycle_c     ! 強制の反復周期 (d, h, m, s)
   character(:), allocatable :: dt_disp_c     ! 画面表示時間刻み (d, h, m, s)
   character(:), allocatable :: dt_file_c     ! ファイル出力時間刻み (d, h, m, s)
@@ -182,7 +182,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   character(:), allocatable :: st_recrd_c    ! プローブ出力開始時間 (d, h, m, s)
   character(:), allocatable :: et_file_c     ! ファイル出力終了時間 (d, h, m, s)
   character(:), allocatable :: et_recrd_c    ! プローブ出力終了時間 (d, h, m, s)
-  real :: dd                                 ! この水深以上なら水の移動を計算する(限界水深)
+  real :: dd                                 ! この水深以上なら水の移動を計算する(移動限界水深)
   real :: dv                                 ! これ以下なら強制的にこの水深にする(仮想水深)
   real :: vv                                 ! これ以下なら摩擦項計算時の流速をこの流速に
   real :: gg                                 ! 重力加速度 (m/s^2)

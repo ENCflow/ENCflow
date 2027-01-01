@@ -3,7 +3,7 @@ module m_gwflow_bucket
   ! セルごとの貯留(容量 cap)へ一定浸透能 rate で表面水を移す最簡モデル。
   ! 水平流なし・鉛直交換のみ。geoinfo の土壌設定(sd, sy0)に依存しない
   ! 「依存ゼロの実験用」であることが存在価値(容量は gw_capacity で直接
-  ! 指定する抽象貯留)。このため側方流動(f_gwlateral=1)とは組めない
+  ! 指定する抽象貯留)。このため側方流(f_gwlateral=1)とは組めない
   ! (容量の二重定義。m_gwflow_init が停止する。土層厚を容量とする定数
   ! 浸透能モデルは m_gwflow_greenampt の gw_psif=0 で表現できる)。
   !

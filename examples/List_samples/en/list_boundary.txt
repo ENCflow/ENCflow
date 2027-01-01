@@ -209,7 +209,7 @@
 !     inflow_qb(:,k,n) = t, Qb   : bed-load discharge series of the inflow
 !                                  (time (min), m3/s solid volume). Added to
 !                                  the bed of the inflow cells, divided
-!                                  equally, as a source (z and soil thickness
+!                                  equally, as a source (z and soil depth
 !                                  rise; the bed load carries it on. Sec. 84.9)
 !     inflow_qbfrac(:,n) = 0.3, 0.4, 0.3 : class composition of the feed with
 !                                  mixed grain sizes (f_bedmix=1; one value

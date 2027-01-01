@@ -1,7 +1,7 @@
 """landscape_*: figures for docs/users_guide/landscape.md (ja/en), the primer on erosion of slopes and long-term landforms.
 
 Eight figures, no ENCflow output: (1) who raises and who lowers the ground, and how fast, (2) how rain and overland flow detach
-soil, (3) slow creep of soil, a scarp and a rounded hill, (4) soil thickness as a balance, (5) why valleys grow and what sets
+soil, (3) slow creep of soil, a scarp and a rounded hill, (4) soil depth as a balance, (5) why valleys grow and what sets
 their spacing, (6) a river cutting rock with its gravel, (7) retreat of cliffs and solution of limestone, (8) the two clocks and
 the three surfaces in ENCflow.  The curves are the formulas quoted in the page; the maps of (5b) come from the small model in this
 script (uplift, stream incision K A^0.5 S and linear creep on a 5 m grid), not from ENCflow.
@@ -50,9 +50,9 @@ T = {
         'c_b': '(b) 高さ 5 m の段差が、丸くなる', 'c_bx': '段差からの距離 (m)', 'c_by': '高さ (m)', 'c_t': ['はじめ', '1,000 年', '1 万年', '10 万年'],
         'c_c': '(c) 例の丘: 下るほど、運ぶ土が増える', 'c_cx': '尾根からの距離 (m)', 'c_cy': '谷からの高さ (m)', 'c_q': '← 幅 1 m を、1 年に通る土の量', 'c_u': 'L', 'c_n': '運ぶ土が増える分だけ、\n下ほど急になる → 丸い丘',
         # 4 soil
-        's_title': '土の厚さは、できる速さと、なくなる速さで決まる',
+        's_title': '土の厚さ(土層厚)は、できる速さと、なくなる速さで決まる',
         's_sub': '(a) は、裸の岩で 50 mm/千年、厚さ 0.5 m ごとに 1/2.7 になる式で計算した値。(b) は断面の模式図。',
-        's_a': '(a) 厚いほど、下の岩は土になりにくい', 's_ax': '土の厚さ (m)', 's_ay': '土ができる速さ(mm/千年)',
+        's_a': '(a) 厚いほど、下の岩は土になりにくい', 's_ax': '土層厚 (m)', 's_ay': '土ができる速さ(mm/千年)',
         's_e': ['削られる速さ 60', '削られる速さ 20', '削られる速さ 5'], 's_h': ['0.46 m', '1.15 m'],
         's_b': '(b) つり合う厚さ',
         's_3': [('ゆっくり削られる', '厚い土。\nつり合いは 1.15 m'), ('例の丘', 'つり合いは 0.46 m'), ('速く削られる', '土ができるより速い。\n岩がむき出しになる')],
@@ -71,7 +71,7 @@ T = {
         'k_a': '(a) 砂利の量と、岩の削れ方',
         'k_3': [('砂利が少ない', '岩をたたく道具が足りない'), ('半分だけ覆う', '道具があり、岩も見えている。\nいちばん速く削れる'), ('砂利が多い', '砂利が岩を覆って、守る')],
         'k_b': '(b) 削れる速さ', 'k_bx': '流れてくる砂利 ÷ 運べる砂利', 'k_by': '削れる速さ(最大を 1)',
-        'k_c': '(c) 下流が下がると、段が上流へ進む', 'k_cx': '河口からの距離 (km)', 'k_cy': '川底の高さ (m)', 'k_ct': ['はじめ', '1 万年', '5 万年', '20 万年'], 'k_drop': '下流が、100 m 下がる',
+        'k_c': '(c) 下流が下がると、段が上流へ進む', 'k_cx': '河口からの距離 (km)', 'k_cy': '河床の高さ (m)', 'k_ct': ['はじめ', '1 万年', '5 万年', '20 万年'], 'k_drop': '下流が、100 m 下がる',
         # 7 cliff
         'f_title': '崖は後ろへ下がり、石灰岩は溶ける',
         'f_sub': '断面の模式図。',
@@ -86,9 +86,9 @@ T = {
         'e_a': '(a) 水の時計と、地形の時計',
         'e_w': '水の時計', 'e_g': '地形の時計', 'e_wn': '雨と流れを、0.1 秒〜数秒ごとに計算する', 'e_gn': '何回かに 1 回、地形を更新する。\n1 回分を、morfac 倍の長さとして数える',
         'e_b': '(b) 動く面',
-        'e_p': [('水の流れで削る', 'f_wash・f_suspend\nf_fluvial', '地面が下がり、土が減る'), ('流れなしで削る・下る', 'f_creep・f_splash\nf_rockfall', '地面が動く\n(f_creep は、既定では\n土の厚さを変えない)'),
-                ('岩が土に変わる', 'f_wthr', '地面はそのまま。\n岩の面が下がる'), ('川が岩を削る', 'f_rockinc', '岩の面が下がる'), ('持ち上がる', 'f_uplift', '両方の面が上がる'), ('岩が溶ける', 'f_dissol', '両方の面が下がる')],
-        'e_z': '地面(Z)', 'e_s': '土(Sd)', 'e_r': '岩の面(Z − Sd)', 'e_old': '点線: 動く前',
+        'e_p': [('水の流れで削る', 'f_wash・f_suspend\nf_fluvial', '地面が下がり、土が減る'), ('流れなしで削る・下る', 'f_creep・f_splash\nf_rockfall', '地面が動く\n(f_creep は、既定では\n土層厚を変えない)'),
+                ('岩が土に変わる', 'f_wthr', '地面はそのまま。\n岩盤面が下がる'), ('川が岩を削る', 'f_rockinc', '岩盤面が下がる'), ('持ち上がる', 'f_uplift', '両方の面が上がる'), ('岩が溶ける', 'f_dissol', '両方の面が下がる')],
+        'e_z': '地面(Z)', 'e_s': '土(Sd)', 'e_r': '岩盤面(Z − Sd)', 'e_old': '点線: 動く前',
     },
     'en': {
         'o_title': 'Landforms follow the difference between uplift and erosion',
@@ -115,9 +115,9 @@ T = {
         'c_s': ['Frost or water swells the soil', 'It lifts square to the slope', 'It settles straight down', 'Step by step, downhill'],
         'c_b': '(b) A 5 m step becomes round', 'c_bx': 'distance from the step (m)', 'c_by': 'height (m)', 'c_t': ['start', '1,000 yr', '10,000 yr', '100,000 yr'],
         'c_c': '(c) The example hill: more soil to carry further down', 'c_cx': 'distance from the ridge (m)', 'c_cy': 'height above the valley (m)', 'c_q': '← soil passing a width of 1 m in a year', 'c_u': 'L', 'c_n': 'More soil needs a steeper\nslope: the hill is round',
-        's_title': 'Soil thickness is a balance between making and losing soil',
+        's_title': 'Soil depth is a balance between making and losing soil',
         's_sub': '(a): 50 mm per 1000 yr on bare rock, divided by 2.7 for every 0.5 m of soil. (b): schematic sections.',
-        's_a': '(a) Thicker soil slows the rock below', 's_ax': 'soil thickness (m)', 's_ay': 'soil production (mm per 1000 yr)',
+        's_a': '(a) Thicker soil slows the rock below', 's_ax': 'soil depth (m)', 's_ay': 'soil production (mm per 1000 yr)',
         's_e': ['erosion rate 60', 'erosion rate 20', 'erosion rate 5'], 's_h': ['0.46 m', '1.15 m'],
         's_b': '(b) Thickness in balance',
         's_3': [('Slow erosion', 'Thick soil,\nbalanced at 1.15 m'), ('The example hill', 'Balanced at 0.46 m'), ('Fast erosion', 'Soil cannot keep up:\nbare rock')],
@@ -148,8 +148,8 @@ T = {
         'e_w': 'water', 'e_g': 'ground', 'e_wn': 'rain and flow every 0.1 s to a few seconds', 'e_gn': 'The ground is updated once in several steps.\nEach update counts as morfac times as long',
         'e_b': '(b) The surfaces that move',
         'e_p': [('Flowing water cuts', 'f_wash, f_suspend\nf_fluvial', 'The ground is lowered,\nthe soil gets thinner'), ('Without flowing water', 'f_creep, f_splash\nf_rockfall', 'The ground moves\n(f_creep: by default\nSd does not change)'),
-                ('Rock turns into soil', 'f_wthr', 'The ground stays,\nthe rock surface sinks'), ('A river cuts rock', 'f_rockinc', 'The rock surface sinks'), ('Uplift', 'f_uplift', 'Both surfaces rise'), ('Rock dissolves', 'f_dissol', 'Both surfaces sink')],
-        'e_z': 'ground (Z)', 'e_s': 'soil (Sd)', 'e_r': 'rock surface (Z − Sd)', 'e_old': 'dashed: before',
+                ('Rock turns into soil', 'f_wthr', 'The ground stays,\nthe bedrock surface sinks'), ('A river cuts rock', 'f_rockinc', 'The bedrock surface sinks'), ('Uplift', 'f_uplift', 'Both surfaces rise'), ('Rock dissolves', 'f_dissol', 'Both surfaces sink')],
+        'e_z': 'ground (Z)', 'e_s': 'soil (Sd)', 'e_r': 'bedrock surface (Z − Sd)', 'e_old': 'dashed: before',
     },
 }
 
@@ -168,7 +168,7 @@ def sheet(x, excess=40.0, slope=0.2, n=0.05, gather=1.0):
 
 
 def soil_balance(e):
-    """Steady soil thickness (m) for an erosion rate e (m/yr); None if rock is bare."""
+    """Steady soil depth (m) for an erosion rate e (m/yr); None if rock is bare."""
     return HS * math.log(P0 / e) if e < P0 else None
 
 
@@ -543,7 +543,7 @@ def build_creep(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 4. soil thickness
+# ---------------------------------------------------------------- 4. soil depth
 def build_soil(lang):
     t = T[lang]
     fig, ax = canvas(760, W)

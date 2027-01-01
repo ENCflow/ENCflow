@@ -32,12 +32,12 @@ basin means. (c) Rain, uniform over the basin. The model updates the intensity e
 
 | Item | Value |
 |---|---|
-| Terrain | Chichibu basin, 100 m grid of 560 × 300 (the same terrain, basin mask and river cells as [test/chichibu](../../chichibu/en/README.md); reads `../chichibu/data_chichibu`) |
+| Terrain | Chichibu basin, 100 m grid of 560 × 300 (the same terrain, basin mask and channel cells as [test/chichibu](../../chichibu/en/README.md); reads `../chichibu/data_chichibu`) |
 | Window | computed window: columns 78–499, rows 16–295 (columns and rows of the active cells ± 1). The allocated extent of the band arrays is that ± a halo of 2: columns 76–501, rows 14–297 |
 | Interception | fixed interception ratio (`f_icmodel = 1`). The map `Chichibu_100m_icalpha.txt` is a gradient along the columns, α(i) = 0.8 (i − 1)/(nx − 1), with a basin mean of 0.432 |
 | Rain | uniform over the basin. A triangle 0 → 200 → 0 mm/h (100 mm in total over 1 hour). The intensity is updated every minute (the default `dt_prupdate`) |
 | Boundaries | the default walls (no water leaves the domain) |
-| Computation | dynamic wave (`f_govequation = 0`; all terms), Δt = 2.5 s, 1 hour. Roughness 0.02 in the river cells, 0.15 elsewhere |
+| Computation | dynamic wave (`f_govequation = 0`; all terms), Δt = 2.5 s, 1 hour. Roughness 0.02 in the channel cells, 0.15 elsewhere |
 | Output | `Log.txt` every 10 minutes (S with all significant digits, plus the column of the largest unit discharge Q_max). Two probes and four transects are recorded every minute (not used for judging) |
 
 **The distribution pathway.** Rank 0 reads the interception map into a temporary array over the whole domain,
@@ -193,7 +193,7 @@ CLAUDE.md).
 
 | File | Contents |
 |---|---|
-| `param.txt` | parameters. The terrain, basin mask, river cells and interception map are read from `../chichibu/data_chichibu` |
+| `param.txt` | parameters. The terrain, basin mask, channel cells and interception map are read from `../chichibu/data_chichibu` |
 | `Run.sh`, `Run_MPI.sh` | run, compare with the reference (item 1) and judge the water balance (item 2) |
 | `Check_icmap.py` | item 2 (water balance; standard library only; builds $`\bar\alpha`$ and $`P_{\mathrm{held}}`$ from `param.txt` and the map file) |
 | `reference/` | the `Log.txt` and `param.txt` compared against, and the build record (`env/`) |

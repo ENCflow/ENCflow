@@ -534,7 +534,7 @@ the channel is narrower than the cell, how far a breach has opened -- such
 information about terrain smaller than a cell reaches the flow through the
 passage widths. On a 4-neighbour grid the only way to pass the same
 information to the flow is a finer grid. In that sense we regard **the
-effective resolution of the ENC grid as higher than its cell size suggests**.
+effective resolution of the ENC grid as higher than its grid spacing suggests**.
 
 The following computations support this view.
 
@@ -574,7 +574,7 @@ The following computations support this view.
    breaches 1 to 5 cells wide is 0.96 to 0.98 times that of a computation
    with the levee resolved in the DEM (0.4 times without the linkage;
    [channel models page](channel_models.md) §4). The subgrid channel width reduces to the resolved channel when the
-   width equals the cell width (peak difference within 0.05 % on the 50 m
+   width equals the grid spacing (peak difference within 0.05 % on the 50 m
    grid of chichibu), and brings the conveyance and storage of channels
    narrower than a cell into a coarse grid.
 

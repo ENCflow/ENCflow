@@ -4,7 +4,7 @@
 
 [日本語](../README.md)
 
-A wall that is much thinner than a cell, such as the cutoff wall of a subsurface dam or a sheet-pile wall, can be placed on
+A wall that is much thinner than the grid spacing, such as the cutoff wall of a subsurface dam or a sheet-pile wall, can be placed on
 the faces between cells with a leakance (hydraulic conductivity of the wall ÷ its thickness) and a crest elevation (the
 **thin cutoff wall**, `f_gwwall = 1`). This test compares the tidal response across the wall, the steady flow through the
 wall, the flow over the crest, and the stopping of a salt wedge with theory. On the inland side of the wall the amplitude
@@ -137,7 +137,7 @@ q = K\left(D + \frac{\eta_u + \eta_d}{2}\right)\frac{\eta_u - \eta_d}{\Delta}\cd
 | $`a`$ | resistance of the wall as a length of aquifer, $`K/\lambda`$ | m |
 | $`F`$, $`r`$ | flow factor of a face with a wall; share of the upstream saturated zone above the crest | — |
 | $`H_u`$, $`z_c`$, $`z_b`$ | upstream water table; elevation of the crest; elevation of the aquifer base (the higher of the two sides) | m |
-| $`d_\perp`$, $`\Delta`$ | grid spacing normal to the face; cell size | m |
+| $`d_\perp`$, $`\Delta`$ | distance between the centres of the two cells at the face, normal to the face; grid spacing | m |
 | $`\hat h`$, $`\omega`$, $`\mu`$ | complex amplitude of the level; angular frequency; complex decay rate | m, 1/s, 1/m |
 | $`h_1`$, $`h_2`$, $`L`$ | fixed levels (12, 8) and their distance (60) | m |
 | $`h_u`$, $`h_d`$ | levels of the cells upstream and downstream of the wall (from the base) | m |
@@ -164,7 +164,7 @@ at least 2 % of the amplitude just inland of the wall are compared.
 Inland of the impervious wall the check is $`\max_j \lvert \hat H_j \rvert / A \le 10^{-6}`$ (no movement).
 
 **2. Steady flow** (steady, bed). The levels of all cells differ by at most 1e-4 m in steady and 1e-3 m in bed (except the
-river cells of bed; see the results). In steady the change of level over the last output interval must also be at most
+channel cells of bed; see the results). In steady the change of level over the last output interval must also be at most
 1e-5 m.
 
 **3. Flow in plan** (plan). In the region with the wall parallel to the flow the levels are within 1e-4 m of the steady
@@ -241,7 +241,7 @@ interface of barrier. Inland of the wall the interface is down at the base of th
   2.50e-4 m²/s with a wall of K/λ = 100 m (as if the 60-m aquifer were 160 m long). Even with an impervious wall
   4.07e-4 m²/s flows over a crest at 10 m.
 - **With the resistance of a riverbed on the same face the two act in series**: the flow of bed is 1.904e-4 m²/s, equal to
-  the solution for an aquifer 60 + 100 + 50 m long. The output level of the river cells is taken after the lateral flow has
+  the solution for an aquifer 60 + 100 + 50 m long. The output level of the channel cells is taken after the lateral flow has
   lowered it by $`q\,\Delta t/(S_y \Delta)`$ = 8 mm from the refilled value, so those cells are left out of the comparison.
 - **The overflow balances at a level 0.095 m above the crest** (fill). While the storage fills, no water reaches the seaward
   side of the wall and its level falls by 0.36 m; it recovers when the overflow begins.
@@ -257,7 +257,7 @@ interface of barrier. Inland of the wall the interface is down at the base of th
 
 ## Limitations
 
-- **The resistance of the flow over the crest depends on the cell size**: the additional resistance of the flow that is
+- **The resistance of the flow over the crest depends on the grid spacing**: the additional resistance of the flow that is
   squeezed from the full thickness of the aquifer into the gap above the crest is represented by the length of one cell,
   $`\Delta(1/r - 1)`$. It agrees with the solution of the flow in a vertical section only for a particular Δ
   ([groundwater models §10](../../../docs/en/users_guide/gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1)). This test

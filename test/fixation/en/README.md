@@ -30,14 +30,14 @@ the ground equal, to round-off, to those of the run without the subsidence.
 
 ## Setup
 
-![Setup: plan, cross-section, inflow hydrograph, profile of soil thickness](figs/setup.webp)
+![Setup: plan, cross-section, inflow hydrograph, profile of soil depth](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. The southern 3 rows (rows 13–15) of a channel 10 m wide (rows 6–15) form a bar 0.1 m above
 the bed, and dry banks 2 m above the bed lie on both sides. Discharge is given to rows 6–12 of the western column, and the
-east edge is a free outflow. The hatched columns have soil thickness 0 (non-erodible), and the criteria look only at the
+east edge is a free outflow. The hatched columns have soil depth 0 (non-erodible), and the criteria look only at the
 dashed reach (columns 26–49). (b) Cross-section in the judged reach. The low-water depth of 0.06 m is shallower than the
 height of the bar, so the bar is dry. The dashed line is an example of the flood surface (off at 20 minutes), which
-submerges the bar. (c) Inflow discharge. (d) Soil thickness. The non-erodible columns at both ends and the ramps stop
+submerges the bar. (c) Inflow discharge. (d) Soil depth. The non-erodible columns at both ends and the ramps stop
 the scour at the inflow end, which has no sediment supply, and at the free-outflow east end.
 
 | Item | Value |
@@ -49,7 +49,7 @@ the scour at the inflow end, which has no sediment supply, and at the free-outfl
 | Inflow | rows 6–12 of column 1 (split evenly over the 7 cells); 0.1 m³/s for 0–10 minutes, rising to 1.7 m³/s over 10–11 minutes, then constant |
 | Roughness | n = 0.03 |
 | Bed load | Ashida–Michiue formula, d50 = 2 mm, τ*c = 0.05, submerged specific gravity 1.65, porosity 0.4, cap on the bed change per update `fluv_dzmax` = 0.005 m |
-| Soil thickness | 0 (non-erodible) in columns 1–5 and 55–60, 10 m in columns 25–50, linear ramps in between (same in all rows) |
+| Soil depth | 0 (non-erodible) in columns 1–5 and 55–60, 10 m in columns 25–50, linear ramps in between (same in all rows) |
 | Fixation | fixation time T_fix = 0.1 h = 360 s (`fix_tfix`), `morfac` = 1; the coefficients of each configuration are in the table below |
 | Time | dt = 0.05 s, 30 minutes (1800 s); the ground is updated every step |
 | Output | H, V, Z and Sd (and Fx with fixation) at 0, 10, 20 and 30 minutes into `result_<configuration>/`, and the final state into `save_<configuration>/` (with `geomorph_fixation.dat` when fixation is on) |
@@ -381,7 +381,7 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 
 | File | Contents |
 |---|---|
-| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py`. With `bm` it also makes the displacement history of configuration sub (`bm_*.txt`) |
+| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil depth (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py`. With `bm` it also makes the displacement history of configuration sub (`bm_*.txt`) |
 | `param_off.txt` and 12 others | parameters of each configuration |
 | `Run.sh`, `Run_MPI.sh` | generate the inputs, carry out the 13 runs, judge, compare the restart |
 | `Check_fixation.py` | the pass criteria (items 1–11) |

@@ -1180,7 +1180,7 @@ L 696.194098 227.24
     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #555555" x="697.901147" y="144.935025" transform="rotate(-0 697.901147 144.935025)">Sy = 0.217</text>
    </g>
    <g id="text_40">
-    <text style="font-size: 9.2px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="419.133388" y="15.294922" transform="rotate(-0 419.133388 15.294922)">(b) 比湧水量 Sy の影響(35 m の観測井)</text>
+    <text style="font-size: 9.2px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="419.133388" y="15.294922" transform="rotate(-0 419.133388 15.294922)">(b) 有効間隙率 Sy の影響(35 m の観測井)</text>
    </g>
    <g id="line2d_86">
     <path d="M 424.158442 21.863293 

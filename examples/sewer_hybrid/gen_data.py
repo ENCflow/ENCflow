@@ -34,7 +34,7 @@ def pipe_params(D, n, length_per_cell):
 
 C_b, cap_b, sy_b = pipe_params(0.4, 0.013, 10.0)   # 枝管
 C_t, cap_t, sy_t = pipe_params(1.0, 0.013, 10.0)   # 幹線
-dens_b = C_b / dx                                   # セル幅 10 m に 1 本
+dens_b = C_b / dx                                   # 格子幅 10 m に 1 本
 dens_t = C_t / dx
 cap_trunkcell = cap_t + cap_b                       # 幹線セルは幹線+枝管の合算
 sy_trunkcell = cap_trunkcell / 1.0                  # 管高は幹線 1.0 m が支配

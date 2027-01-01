@@ -90,7 +90,7 @@ the actual withdrawal is 36 m³ for well 1 and 0.072 m³ for well 2.
 | $`K_s`$ | Infiltration capacity (1e-4 m/s) | m/s |
 | $`Q_1`$, $`Q_2`$ | Pumping rates of wells 1 and 2 (0.01 and 2e-5 m³/s) | m³/s |
 | $`N_n`$ | Number of cells of well $`n`$ (441 for well 1, 1 for well 2) | — |
-| $`A`$, $`\Delta x`$ | Domain area (1764 m²), cell width (2 m) | m², m |
+| $`A`$, $`\Delta x`$ | Domain area (1764 m²), grid spacing (2 m) | m², m |
 | $`h_g`$ | Subsurface storage (column-equivalent depth; the Hg map) | m |
 | $`S_{\mathrm{surf}}`$, $`S_{\mathrm{total}}`$ | Domain means of the surface water and the total water (columns 3 and 5 of Log.txt) | m |
 | $`t_d`$ | Time when the surface dries (500 s) | s |

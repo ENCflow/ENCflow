@@ -120,7 +120,7 @@ the stand-alone run of the static driver), and every comparison is bit for bit.
 | $`r_0, c_0`$ | Row and column offsets of the footprint (132, 132; counting from 0) | — |
 | $`n_b`$ | Band width (3) | cells |
 | $`x_{0,k}, y_{0,k}`$ | Origin of grid k (south-west corner) | m |
-| $`\Delta x, \Delta y`$ | Cell size (0.2597) | m |
+| $`\Delta x, \Delta y`$ | Grid spacing (0.2597) | m |
 | $`h`$, $`\lvert \boldsymbol{u} \rvert`$ | Depth, flow speed (`surface_water_flow__speed`) | m, m/s |
 | $`h_A`$ | Final depth of A | m |
 

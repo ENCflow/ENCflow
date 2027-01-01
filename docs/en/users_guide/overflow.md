@@ -23,7 +23,7 @@ in docs/developer.md §201.
   by itself on the state of the flow, the gradient or the height of a step: steps of terrain cells are solved with the
   shallow water equations, however high they are (§3.1).
 - In the default computation, the discharge over a terrain step is right when the level crest is two cells or more long
-  in the flow direction, the step in front is about the cell width or lower, and the drop beyond is up to about 10 cell
+  in the flow direction, the step in front is about the grid spacing or lower, and the drop beyond is up to about 10 cell
   widths. With a one-cell crest it is too large, and with higher steps it is too small (§3.2).
 - `f_overfall = 1` (the default is 0) corrects both. It uses no threshold of the drop: it recognises the edge of a step
   from how the ground continues beyond the higher cell, so the flow on uniform steep slopes does not change (§3.3).
@@ -156,7 +156,7 @@ water surface (upward in the direction of flow)[^tuflow].
 ### 2.2 The gravity term on the edge of a step
 
 The ground of the grid is constant in each cell, so on an edge with a drop $`D`$ the force of the water-surface gradient
-(per unit mass) is $`g D/\Delta x`$. When $`D`$ exceeds the cell width $`\Delta x`$, it exceeds the acceleration of
+(per unit mass) is $`g D/\Delta x`$. When $`D`$ exceeds the grid spacing $`\Delta x`$, it exceeds the acceleration of
 gravity and pulls the water on the step harder than in reality (dashed line in Figure 2 (b)). Water that has left the
 edge only falls vertically, so what pushes the water on the step out horizontally is just the hydrostatic pressure of
 the water above the ground of the higher side, roughly $`g h/\Delta x`$ (blue in the same figure).
@@ -183,7 +183,7 @@ the discharge on every edge of a uniform slope is set by the critical-flow formu
 
 If only floods on plains are computed, the gradient of the ground has an upper limit, so it is possible to regard every
 edge whose drop exceeds some value as a step and use a free-overfall formula. If thin flows on steep slopes such as
-mountains and badlands are computed as well, this method cannot be used: on a slope of 1 with a cell width of 10 m, every
+mountains and badlands are computed as well, this method cannot be used: on a slope of 1 with a grid spacing of 10 m, every
 edge has a drop of 10 m.
 
 The critical-flow formula contains neither the gradient of the slope nor the roughness. If every edge of a steep slope is
@@ -248,7 +248,7 @@ discharge without a free-overfall formula?" The answer depends on the number of 
 The next table shows trials of flow from a pond over a level crest and down a drop: the ratio of the discharge to the
 critical-flow discharge given by the total head on the crest.
 
-| Number of crest cells | Height of the step (relative to the cell width) | No correction (`f_gravity_correction = 0`) | Default | `f_overfall = 1` |
+| Number of crest cells | Height of the step (relative to the grid spacing) | No correction (`f_gravity_correction = 0`) | Default | `f_overfall = 1` |
 |---|---|---|---|---|
 | 1 | 2 or less both in front and beyond | 1.5 to 25 | 0.85 to 9.9 | 1.00 to 1.12 |
 | 1 | 5 or more in front or beyond | 1.9 to 36 | 0.06 to 5.6 | 1.00 |
@@ -257,8 +257,8 @@ critical-flow discharge given by the total head on the crest.
 | 2, 5 | drop beyond of 2 to 10 | 0.77 to 0.90 | 0.86 to 1.00 | 0.86 to 1.04 |
 | 2, 5 | drop beyond of 30 to 100 | 0.73 to 0.81 | 0.06 to 1.03 | 0.98 to 1.04 |
 
-(One-dimensional, cell width 10 m, critical depth 0.02, 0.1 and 0.4 times the cell width, roughness coefficient 0.005.
-The excess of a one-cell crest grows as the overflow depth becomes smaller relative to the cell width.)
+(One-dimensional, grid spacing 10 m, critical depth 0.02, 0.1 and 0.4 times the grid spacing, roughness coefficient 0.005.
+The excess of a one-cell crest grows as the overflow depth becomes smaller relative to the grid spacing.)
 
 - **Crests of two cells or more.** The excess pull acts only within the cell next to the edge; the flow becomes critical in
   the cell upstream of it, which sets the discharge. Even without the correction, the discharge stays within 0.73 to
@@ -325,7 +325,7 @@ D = \max_{k}\left\{\,(z_R - z_{R,k}) - \max(z_S - z_{S,k},\ 0)\,\right\}
 
 $`z_{R,k}`$ and $`z_{S,k}`$ are the ground levels of the neighbours of R and of S in the same direction $`k`$. The
 subtraction keeps the side walls of steep valleys from being taken for crests. On an edge that climbs obliquely from the
-valley floor to the side wall, the next side-wall cell downstream is lower by the slope of the valley × the cell width. The
+valley floor to the side wall, the next side-wall cell downstream is lower by the slope of the valley × the grid spacing. The
 side wall keeps rising beyond and is not a crest. The floor cell descends by the same amount to the next floor cell
 downstream, so the subtraction gives 0. For the same reason $`D`$ is nearly 0, and there is no limit, on edges that climb
 slightly along the crest of a levee. On edges that cross a levee standing on level ground there is no descent on the
@@ -349,7 +349,7 @@ flow, so none is put there.
 **Figure 5:** Results of the verification case [test/overfall](../../../test/overfall/en/README.md). Orange is the
 default 0, blue is 1.
 
-- **Free overflow.** For one-cell and three-cell crests alike, with drops of 0.3 to 30 times the cell width and walls in
+- **Free overflow.** For one-cell and three-cell crests alike, with drops of 0.3 to 30 times the grid spacing and walls in
   front of 0.5 to 30 times, the discharge is 0.83 to 1.02 times critical flow (the default gives 0.11 to 8.55 times for
   one cell and 0.10 to 1.00 times for three cells). The exception is 1.35 times for a one-cell crest whose drop is only
   0.6 times the total head.
@@ -367,7 +367,7 @@ default 0, blue is 1.
 
 | Width of the crest | Representation | Notes |
 |---|---|---|
-| Two cells or more in the flow direction | terrain cells | `f_overfall = 1` if the step in front is higher than the cell width or the drop beyond exceeds 10 cell widths. With side slopes and a crest of three cells or more, `f_gravity_correction = 3` gives a better upstream water level (§5.4) |
+| Two cells or more in the flow direction | terrain cells | `f_overfall = 1` if the step in front is higher than the grid spacing or the drop beyond exceeds 10 cell widths. With side slopes and a crest of three cells or more, `f_gravity_correction = 3` gives a better upstream water level (§5.4) |
 | One cell | terrain cells and `f_overfall = 1` | join the crest cells by their sides (note below). Do not use the depth and velocity of the crest cells |
 | Thinner than the grid (channels, coasts, paddy ridges) | virtual walls (`fn_bank`, `fn_seawall`, paddy plots) | the velocity of the river does not affect the overflow. Examine the uncertainty of the overflow coefficient by changing `bank_cw` |
 | Thinner than the grid (road and railway embankments, secondary levees) | an embankment one cell wide and `f_overfall = 1` | the difference from the experiments on a road embankment is in §5.4. Virtual walls can be placed only along the edges of channels, the sea mask and paddy plots. The embankment takes up the area of one cell. [teton_dam](../../../examples/teton_dam/en/README.md) shows how to keep crests from finer elevation data |
@@ -384,14 +384,14 @@ There is no switch to a formula: the water crosses the crest cells by the shallo
 is right depends on the number of crest cells. The next table shows trials of flow over a levee with a crest 5 m wide, a
 height of 4 m and side slopes of 1:2 (roughness coefficient 0.02; ratio to critical flow).
 
-| Cell width | Number of crest cells | Default: overflow depth 0.3 m | Default: 1.0 m | `f_overfall = 1`: 0.3 m | `f_overfall = 1`: 1.0 m |
+| Grid spacing | Number of crest cells | Default: overflow depth 0.3 m | Default: 1.0 m | `f_overfall = 1`: 0.3 m | `f_overfall = 1`: 1.0 m |
 |---|---|---|---|---|---|
 | 1 m | 5 | 0.90 | 0.93 | 0.91 | 0.94 |
 | 2.5 m | 3 | 0.82 | 0.88 | 0.84 | 0.91 |
 | 5 m | 1 | 1.70 | 1.22 | 1.00 | 1.00 |
 | 10 m | 1 | 3.23 | 1.96 | 1.00 | 1.00 |
 
-Honma's free overflow is 0.91 in this ratio. When the downstream level rises (overflow depth 1 m, cell width 2.5 m,
+Honma's free overflow is 0.91 in this ratio. When the downstream level rises (overflow depth 1 m, grid spacing 2.5 m,
 `f_overfall = 1`), the ratio stays at 0.95 or more up to $`t/E \approx 0.9`$ and becomes 0.79 at 0.95. This is more than
 Honma's submerged formula because the water level recovers on the downstream slope, the same tendency as in the
 experiments on embankments (§1.3). The difference from those experiments themselves is in §5.4.
@@ -417,7 +417,7 @@ To lower the crest by erosion, lower the ground of the breach with [prescribed b
   `f_overfall = 1`, the results on uniform slopes do not change, and the mean depth on bumpy slopes differs by less than
   1 % (§3.4).
 - **Cliffs, waterfalls, check dams, edges of cuts.** To look at the discharge, or the upstream water level, where water
-  crosses or falls off a step higher than the cell width, set `f_overfall = 1`. Even for a cliff smoothed over 2 to 3 cells
+  crosses or falls off a step higher than the grid spacing, set `f_overfall = 1`. Even for a cliff smoothed over 2 to 3 cells
   by the DEM, the discharge leaving the upper surface is 0.95 to 1.02 times critical flow (trials).
 - **Terrain with both.** In a DEM of mountains, slopes and cliffs are mixed. `f_overfall = 1` tells them apart edge by
   edge, so there is no need to specify places. A slope that keeps rising, such as the side wall of a valley, is treated
@@ -493,7 +493,7 @@ height of the weir 2.5 to 4.5 cm and the overflow depth 1 to 3 cm; the overflow 
 conditions have an opening 10 cm wide in the middle of the weir, others have none. The flow, too weak to move the sand
 away from the weir, ran for 24 hours or more.
 
-The computation uses a cell width of 1 cm, a roughness coefficient of 0.015 and `f_overfall = 1`, and the bed stays flat.
+The computation uses a grid spacing of 1 cm, a roughness coefficient of 0.015 and `f_overfall = 1`, and the bed stays flat.
 The scour was examined separately with a computation in which the sand moves ([movable bed](geomorph.md)).
 
 | Quantity | Experiment | Computation |
@@ -528,7 +528,7 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
 In an experiment in which the gate of a reservoir is opened suddenly and the water flows into a dry channel (Soares Frazão
 and Zech, 2002)[^soares02], the bed of the reservoir is 0.33 m below that of the channel, and the water enters the channel
 over the step. The example [dambreak_bend](../../../examples/dambreak_bend/en/README.md) computes it on a grid of 2.06 cm
-(the step is 16 times the cell width). The flow out of the reservoir and the times when the front advancing in the channel
+(the step is 16 times the grid spacing). The flow out of the reservoir and the times when the front advancing in the channel
 reaches 7 points are as follows.
 
 | Setting | Discharge (ratio to the critical flow for the water level of the reservoir) | Arrival times of the front (ratio to the experiment) |
@@ -551,7 +551,7 @@ measured at the same discharge (smallest and largest, prototype dimensions).
 
 | Representation of the roadway | Discharge, free overflow | Discharge, submerged overflow | Difference of the upstream level: free overflow | Submerged overflow |
 |---|---|---|---|---|
-| 18 cells (cell size 0.5 m) | 0.97 to 1.01 | 1.05 to 1.42 | −1 to +6 cm | −7 to +1 cm |
+| 18 cells (grid spacing 0.5 m) | 0.97 to 1.01 | 1.05 to 1.42 | −1 to +6 cm | −7 to +1 cm |
 | 9 cells (1 m) | 0.97 to 1.02 | 1.04 to 1.23 | −1 to +6 cm | −5 to +1 cm |
 | 9 cells, `f_gravity_correction = 3` | 1.01 to 1.04 | 1.06 to 1.21 | −1 to 0 cm | −5 to 0 cm |
 | 3 cells (3 m) | 0.97 to 1.08 | 0.95 to 0.97 | −2 to +6 cm | −1 to +4 cm |

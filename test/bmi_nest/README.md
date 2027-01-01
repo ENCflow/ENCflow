@@ -109,7 +109,7 @@ Log.txt)で決まります。
 | $`r_0, c_0`$ | 足元の行・列のずれ(132、132。0 始まり) | — |
 | $`n_b`$ | 帯の幅(3) | セル |
 | $`x_{0,k}, y_{0,k}`$ | 格子 k の原点(南西の隅) | m |
-| $`\Delta x, \Delta y`$ | セル幅(0.2597) | m |
+| $`\Delta x, \Delta y`$ | 格子幅(0.2597) | m |
 | $`h`$、$`\lvert \boldsymbol{u} \rvert`$ | 水深、流速の大きさ(`surface_water_flow__speed`) | m、m/s |
 | $`h_A`$ | A の最終の水深 | m |
 

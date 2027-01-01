@@ -27,6 +27,9 @@ field in [Verification and validation](validation.md). The checks and how to run
 [test catalogue](../../test/README.en.md), and setups by phenomenon are in the
 [examples catalogue](../../examples/README.en.md). Each chapter also links to the related checks and examples.
 
+Words you do not know can be looked up in the [glossary](glossary.md), which lists, field by field, a short
+explanation, the Japanese term and the page with the details.
+
 ## Table of contents
 
 **Part I: The big picture** (this page)
@@ -44,7 +47,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Time-step design policy](users_guide/timestep_policy.md) — why mainly explicit with a fixed step, relation to variable steps and sub-cycling, solving the equations accurately vs reproducing the phenomenon (intermediate to advanced)
   </details>
 - [Coordinate systems](users_guide/coordinates.md) — absolute vs. local coordinates, EPSG, geographic (lat-lon) grids
-- [Input and output formats](users_guide/io.md) — output locations and file names, text / bil / GeoTIFF, output file organization, a run stopped part-way, screen display columns
+- [Input and output formats](users_guide/io.md) — output locations and file names, text / bil / GeoTIFF, output file organization, ending a run early, screen display columns
 - [Writing user routines](users_guide/user_routines.md) — giving topography and initial conditions in code (procedure, index contract, pitfalls)
 - [Suspend and restart](users_guide/restart.md) — state files, time continuation, use as initial conditions
 - [Nesting (multi-level grids)](users_guide/nest.md) (fn_nest, &list_nest) — child grids solved inside a parent grid in the same run (multi-level, two-way, Flather radiation, non-hydrostatic band) <details><summary>Explanations (1)</summary>
@@ -88,12 +91,19 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Channels](users_guide/channel.md) (&list_channel) — levees, channel width, making the channel mask, cross-section shape, breach <details><summary>Explanations (1)</summary>
   - [Channels explained](users_guide/channel_models.md) — crest and opening correction of the virtual walls, plan-area fraction of the subgrid width, equivalent depth of the section shape σ, breach crest
   </details>
+- [Rainfall-runoff](users_guide/runoff.md) — choosing how to combine rainfall losses, flow through the soil and overland flow, minimal inputs, order of calibration, options that cannot be combined <details><summary>Explanations (1)</summary>
+  - [How rain becomes runoff, and how models represent it](users_guide/runoff_guide.md) — paths from rain to river, effects of climate, geology and land use, lumped and distributed models, what "physically based" means, choosing a model (primer)
+  </details>
 - [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) — precipitation, interception, air temperature and elevation corrections, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
   - [Rainfall and meteorology models explained](users_guide/forcing_models.md) — interception models, elevation corrections of temperature and precipitation, Hamon and Thornthwaite potential evapotranspiration, rain–snow partition and degree-day snowmelt
   </details>
 - [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange, cutoff walls <details><summary>Explanations (1)</summary>
   - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange, thin cutoff wall
   </details>
+- [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) — the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (Tani 2023)
+- [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) — rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; can be combined with VZ)
+- [Paddy-field storage and paddy-field dams](users_guide/paddy.md) (&list_paddy) — storage of paddy fields and the discharge laws of their outlets, tanks on the area fraction and resolved plots, how runoff changes with the adoption ratio
+- [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
 - [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses, tidal propagation and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
   - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, salt wedges in river mouths, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
   </details>
@@ -103,7 +113,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Bars, meanders and the collapse of banks and levees](users_guide/river_banks.md) — how bars form, the flow in bends, the collapse of banks, meandering and braided rivers, levee breaches and scour holes (primer)
   - [Slope failures and debris flows](users_guide/debris_flow.md) — why slopes fail in rain, when a failure becomes a debris flow, concentration and speed, where it stops, relatives such as lahars and avalanches (primer)
   - [Sediment on coasts and at river mouths](users_guide/coastal_sediment.md) — the parts of waves and currents, longshore drift, movement of the shoreline, beach erosion and recovery, deltas, sand carried by tsunamis (primer)
-  - [Erosion of slopes and landforms over long times](users_guide/landscape.md) — erosion by rain, creep, soil thickness, how valleys grow, how rivers cut rock, cliffs and limestone (primer)
+  - [Erosion of slopes and landforms over long times](users_guide/landscape.md) — erosion by rain, creep, soil depth, how valleys grow, how rivers cut rock, cliffs and limestone (primer)
   - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) — creep, bedload and mixed grain sizes, longshore transport, suspended sediment, hillslope erosion, dry-slope erosion, rockfall and talus, weathering and uplift, dissolution, bedrock incision, MORFAC
   - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) — single-layer mixture, resistance laws, erosion and deposition laws, triggering and the safety factor, moving bed layer, curvature term, the models referred to
   - [Applications of sediment and landform change](users_guide/geomorph_applications.md) — setups for tsunami deposits, river-mouth deltas, volcanic flows, lahars, snow avalanches, sabo facilities and natural dams
@@ -127,14 +137,11 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md) — how advection, diffusion and dispersion differ, how a substance mixes in a river, choice of the coefficients, estimate of the peak concentration, numerical diffusion (primer)
   - [Water-quality models](users_guide/wq_models.md) — first-order decay, settling and Kd partitioning, transport via groundwater, buildup and washoff, reservoirs and sewer surcharge, mixing and dispersion, evaporative concentration, precipitation and dissolution
   </details>
-- [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
-- [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) — the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (Tani 2023)
-- [Storage function runoff of zones](users_guide/sfm.md) (&list_sfm / &list_sfm_zone) — rainfall runoff from a tank S = K·q^P per zone (Kimura 1961; can be combined with VZ)
-- [Paddy-field storage and paddy-field dams](users_guide/paddy.md) (&list_paddy) — storage of paddy fields and the discharge laws of their outlets, tanks on the area fraction and resolved plots, how runoff changes with the adoption ratio
 - [Measurement](users_guide/record.md) (&list_record) — probes, flux transects, summary output, post-hoc measurement from distributed output
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
+- [Glossary](glossary.md) — short explanations of the words in the documents, the Japanese terms, and the pages with the details
 - [Full parameter index](users_guide/params_index.md) — reverse lookup from all 951 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
@@ -372,10 +379,14 @@ distribution files (`H0001.txt` etc.), the computation log `Log.txt`,
 and a copy of the parameters used. The file naming scheme and formats
 are collected in the [input and output chapter](users_guide/io.md).
 
-To give up a run part-way, press `Ctrl+C` (hold the `Ctrl` key and press
-`C`). The distributions and the records up to that moment remain, but the
-distributions of the maxima (`H9999.txt` etc.) do not, because they are
-written only at the end of a run
+To end a run early and use the results up to that moment, type
+`touch result/stop.txt` in another terminal. The run ends within about a
+second, after writing the distributions of the maxima (`H9999.txt` etc.).
+The command also appears on the screen at the start of the run
+([Ending a run early](users_guide/io.md#ending-a-run-early)).
+`Ctrl+C` (hold the `Ctrl` key and press `C`) stops a run as well, but then
+only the distributions and the records up to that moment remain, not the
+distributions of the maxima
 ([When a run is stopped part-way](users_guide/io.md#when-a-run-is-stopped-part-way)).
 
 When a computation stops midway, ENCflow identifies the cause and
@@ -414,7 +425,7 @@ choose the features together with an explanation of how the phenomena work.
 
 | What you want to do | Chapters |
 |---|---|
-| [Rainfall-runoff (flood runoff analysis)](users_guide/usecases.md#uc-runoff) | [Rainfall and weather](users_guide/forcing.md) + [Groundwater](users_guide/gwflow.md) |
+| [Rainfall-runoff (flood runoff analysis)](users_guide/usecases.md#uc-runoff) | [Rainfall-runoff](users_guide/runoff.md) + [Rainfall and weather](users_guide/forcing.md) + [Groundwater](users_guide/gwflow.md) |
 | [River flood inundation (fluvial)](users_guide/usecases.md#uc-river-flood) | [Geographic information](users_guide/geoinfo.md) + [Boundary conditions](users_guide/boundary.md) (+ [Channels](users_guide/channel.md), [Structures](users_guide/structure.md)) |
 | [Levee breach flooding](users_guide/usecases.md#uc-levee-breach) | [Channels](users_guide/channel.md), or [Prescribed bed motion](users_guide/bedmotion.md) |
 | [Pluvial flooding with sewer drainage and surcharge](users_guide/usecases.md#uc-sewer) | [Groundwater](users_guide/gwflow.md) |

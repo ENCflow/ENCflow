@@ -47,7 +47,7 @@ row of the channel. (d) List of configurations and common parameters.
 | Flow | Manning n = 0.03 |
 | Soil layer | Differs per configuration (table below) |
 | Bed load | Ashida–Michiue formula (`f_qbform = 1`), $`d_{50}`$ = 1 mm, $`\tau_{*c}`$ = 0.05, submerged specific gravity s = 1.65, porosity λ = 0.4, cap on the change per update `fluv_dzmax` = 0.05 m |
-| Wetting and drying | Depth threshold for a dry cell $`d_d`$ = 0.001 m (`dd` in `&list_sysparam`; default) |
+| Wetting and drying | Threshold depth $`d_d`$ = 0.001 m (`dd` in `&list_sysparam`; default) |
 | Time | Δt = 0.05 s for 60 s (1200 steps). Landform update every step, morfac 1 |
 | Output | Final `save*/state.dat` (double precision; read by the checks and the figures), text output at t = 0 and 60 s, maximum depth of the run `H9999.txt` |
 
@@ -168,7 +168,7 @@ not move. $`(s_d - s_{d0}) - (z - z_0)`$ is 0 apart from rounding.
 | $`z_c`$, $`z_n`$, $`d_k`$ | Ground elevation of the cells before and behind edge k, distance between their centres | m |
 | γ, $`\mu_s`$, $`\mu_k`$ | Coefficient of the bed-slope term, coefficients of static and dynamic friction (defaults 1.0 and 0.45) | − |
 | u, r | Supplier (upwind) and receiver cells of an edge | − |
-| $`d_d`$ | Depth threshold for a dry cell (`dd`) | m |
+| $`d_d`$ | Threshold depth (`dd`) | m |
 | $`V_c`$, $`f_c`$ | Bed load leaving cell c and its scaling factor | m³/s, − |
 | λ | Porosity of the bed (`fluv_porosity`) | − |
 | $`\Delta t_s`$ | Landform time step (here Δt × morfac = 0.05 s) | s |

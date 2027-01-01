@@ -476,8 +476,8 @@ candidate depth of the step and the smaller grid spacing (about four decay dista
 
 **Iteration.** The iteration runs on seeds plus margin only; outside, $`\phi = 0`$
 for a single grid. On a nested child boundary strip, the parent supplies known
-$`\phi`$ values with `nest_nh = 1` (the default). The active set keeps no state between steps, so a restart does not
-change it (the states that a restart does not save are under "[Restrictions, restart and nesting](#restrictions-restart-and-nesting)" in §8).
+$`\phi`$ values with `nest_nh = 1` (the default). The active set is decided anew in every step and keeps no state between
+steps (the values saved for a restart are under "[Restrictions, restart and nesting](#restrictions-restart-and-nesting)" in §8).
 
 The difference from the whole-domain solution decays exponentially with the
 margin: in a hump-wave test (developer.md §69.2) it was 9.4e-4 / 4.0e-4 / 1.0e-4 m for margins of
@@ -715,9 +715,9 @@ Points to note and limitations:
   flume joins the tank (cells with a depth of 0.02 m or less where the depth is 0.2 to 0.3 m, velocities of up to
   3.9 m/s), and its result cannot be used. The limit is not a value with a physical basis; it is a numerical
   setting for the corners of walls.
-- **Restart.** $`N^{n-1}`$ of the previous step is not saved. The first step of a run, the first step after a restart
-  and a cell that has just started to be solved non-hydrostatically use $`N^{n}`$ alone. An uninterrupted run and a
-  restarted run differ by that one step ([Restart](restart.md)).
+- **First step and restart.** The first step of a run and a cell that has just started to be solved non-hydrostatically
+  have no value of the previous step and use $`N^{n}`$ alone. A restart reads the saved $`N^{n-1}`$ and continues with it
+  ([Restart](restart.md#agreement-with-an-uninterrupted-run)).
 - **What has been checked.** Accuracy has been checked for linear waves on a uniform current, a solitary wave and an
   undular bore on a flat bed, and the example of bores in flumes. The combinations with `f_nh_slope = 1`,
   `f_nh_adaptive = 1` and `f_nh_bottom = 1` have only been checked for running without stopping, agreement of serial
@@ -837,11 +837,21 @@ Allow for this when reading wave heights along a bank.
 
 - **Restrictions**: the correction cannot be combined with debris flow (`f_debris`), nor with the two-way exchange of
   paddy storage (`f_pd_exchange = 1`) or resolved paddy plots (`fn_pd_plot`) (the run stops at start-up).
-- **Restart**: the private state of the correction is not saved at a restart. The default configuration keeps no state
-  between steps and is not affected; with the following four, the first step after restoring differs from an
-  uninterrupted run: the bottom-acceleration term (`f_nh_bottom = 1`; the acceleration is taken as 0), breaking
-  criterion 1 (no history), the advective terms (`f_nh_advection = 1`; no extrapolation with the previous step) and the
-  breaking eddy viscosity (`nh_break_visc > 0`; no $`\nu_b`$) ([Restart](restart.md)).
+- **Restart**: the values carried to the next step are saved, and a restart (`f_state_restore = 1`) reads them and continues,
+  so it agrees with an uninterrupted run ([Restart](restart.md#agreement-with-an-uninterrupted-run)). Only the values of the
+  functions in use are saved.
+  - The automatic width of the margin along forced boundaries (`nh_bc_margin = 0`, the default). The restarted run uses the
+    same width as the first run.
+  - The bottom-acceleration term (`f_nh_bottom = 1`): $`z_b`$ and $`\partial z_b/\partial t`$ of the previous step.
+  - Breaking criterion 1: the cells that were breaking in the previous step.
+  - The advective terms (`f_nh_advection = 1`): $`N^{n-1}`$ of the previous step.
+  - The breaking eddy viscosity (`nh_break_visc > 0`): $`\nu_b`$ used by the diffusion term of the next step.
+  - $`\phi`$ passed to nested child grids.
+
+  A restart from a saved state without these values (saved by a hydrostatic run, or by an earlier version) is announced on
+  the screen. The width of the margin is then set from the largest depth of the saved state, and the other values start as in
+  the first step of a run, so the run does not agree with an uninterrupted run. `f_state_restore = 2`, which reads the state
+  as the initial condition of a new time axis, starts in the same way (without the message).
 - **Nesting**: with `nest_nh = 1` (the default) the band of a child grid receives the parent's $`\phi`$ as Dirichlet
   values, and with `nest_nh = 0` it is hydrostatic ($`\phi = 0`$) ([Nesting](nest.md); the parent–child identity test
   is the nh configuration of [test/nest_identity](../../../test/nest_identity/en/README.md), and
@@ -895,7 +905,7 @@ defaults is given here.
 | nh_hmin | 0.1 m | cells shallower than this stay hydrostatic | **empirical** wet/dry fronts, very shallow water and bores after breaking are left to the momentum-conservative advection as bores (§4). Must exceed dd |
 | nh_solver | 2 (CG) | iterative solver | **verification case** CG takes 13–83 iterations per step on average on flat beds (§3); Jacobi takes 416 sweeps on average at $`\Delta x = H/8`$ in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) (some steps stop at the cap of 500) |
 | nh_tol / nh_itmax | 1e-6 / 500 | convergence criterion and iteration cap | **numerical** the condition number does not depend on the number of cells ($`\kappa \approx 1 + (H/\Delta x)^2`$), so the cap is generous; a step that does not converge prints a warning and continues (§3) |
-| nh_bc_margin / nh_margin / nh_break_margin | 0 (automatic $`\max(2, \lceil 2H/\min(\Delta x, \Delta y)\rceil)`$) | margin around forced boundaries, seeds and breaking cells; $`H`$ is the maximum initial depth over valid cells for `nh_bc_margin`, and the maximum candidate depth of the step for the other two | **derived** four times the e-folding distance $`H/2`$ of the Green function (§5); in the hump-wave test the margins 4 / 8 / 16 cells differ by 9.4e-4 / 4.0e-4 / 1.0e-4 m |
+| nh_bc_margin / nh_margin / nh_break_margin | 0 (automatic $`\max(2, \lceil 2H/\min(\Delta x, \Delta y)\rceil)`$) | margin around forced boundaries, seeds and breaking cells; $`H`$ is the maximum initial depth over valid cells for `nh_bc_margin` (a restart keeps the width set by the first run), and the maximum candidate depth of the step for the other two | **derived** four times the e-folding distance $`H/2`$ of the Green function (§5); in the hump-wave test the margins 4 / 8 / 16 cells differ by 9.4e-4 / 4.0e-4 / 1.0e-4 m |
 | nh_chi_on | 0.06 | detection threshold of the active set (dispersion ratio $`\chi`$) | **derived** from the dispersion relation of §2: the value of $`(kH)^2/4 / (1 + (kH)^2/4)`$ at a 3% phase-speed difference from hydrostatic |
 | nh_amin / nh_arel | 1e-5 m/s² / 1e-3 | absolute and relative floors of the detector | **numerical** keeps the ratio detector from picking up round-off-level short waves (§5) |
 | nh_break_type / nh_break_slope | 3 / 0.3 | breaking detector (surface slope) | **verification case** a local, Galilean-invariant, stateless detector; the run-up in [test/nhbreak](../../../test/nhbreak/en/README.md) is compared with the experimental law (§6) |
@@ -919,7 +929,7 @@ The READMEs of the cases give the figures, tables and the list of derived cases.
 | [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | splits into 3 crests on the shelf (KdV also predicts 3); with the two-sided mean edge depth (`f_hcap_upwind = 0`) the leading crest grows to 0.204 m (KdV: 0.172 m); it decays with 1 and 2; hydrostatic gives a bore with 1 crest |
 | [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the measured wavenumber agrees with the dispersion relation of the scheme of §2 within −0.1% with the current and −0.7% against it (+1.2% and −5.9% from the relation of the frame moving with the current); the change of amplitude caused by the time step agrees with the linear analysis within 2%; the configurations with `f_nh_advection = 1` agree with the relation of the frame moving with the current to −0.06% and −1.1%; in the configurations with `f_time_center = 1` the factor of the amplitude over 40 m stays within 0.1% when the time step is halved |
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
-| [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (1.2% above the model's linear theory); the acceleration term matters in the near field of the landslide |
+| [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (1.2% above the model's linear theory); the acceleration term matters in the near field of the landslide. A run saved halfway and restarted is bit-identical to an uninterrupted run |
 | [nest_identity](../../../test/nest_identity/en/README.md) | parent–child identity of nested grids | the interior of a non-hydrostatic child (band = parent's $`\phi`$ as known cells, `nest_nh = 1`) matches the parent within 1e-10 |
 | [wallpond](../../../test/wallpond/en/README.md) | a pond behind the walls | in the short-wave configuration `nh`, the strip level is the same with and without a pond behind channel levees and seawalls, and the pond level does not move (the projection adds no discharge on wall edges) |
 
@@ -957,6 +967,7 @@ first). The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2027-01-01 | A restart (`f_state_restore = 1`) now carries over the margin width along forced boundaries that the first run set automatically (`nh_bc_margin = 0`), the values that the bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity keep for the next step, and the $`\phi`$ passed to nested child grids (§8) | Only restarted runs change; they now agree with an uninterrupted run. The width used to be set again from the largest depth at the time of the restart, and the first step ran without the carried values. In the settings of submarine landslides (configuration 2 of [nhbottom](../../../test/nhbottom/en/README.md) and the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) saved at 17 s and restarted, the depth at 40 s differed by up to 0.3–0.7 m (less than 1 mm for the waves on a current of [nhcurrent](../../../test/nhcurrent/en/README.md)). States saved by earlier versions can still be read, but they lack these values, so the run starts as before (and a message appears on the screen) | §69.14 |
 | 2026-12-19 | A negative width of the active-set margin `nh_margin` or of the breaking margin `nh_break_margin` now stops the run at start-up (`nh_break_margin` used to stop it only for type 2, the Froude number) | Runs given a negative value used to run with the automatic margin; they now stop. Giving 0 (automatic) gives the same results as before | §186.2 |
 | 2026-12-19 | Fixed a bug by which the projection of the non-hydrostatic correction also added discharge on the wall edges of seawalls (`seawall0`, `fn_seawall`) (the edges of channel levees were already left uncorrected) | In runs that use the non-hydrostatic correction together with seawalls, the correction carried water across the closed wall between the sea side and the land side (in the configuration `nh_swet` of the verification case [wallpond](../../../test/wallpond/en/README.md), the pond level moved by 3 mm in 30 s and the strip level departed by 13 mm from the run without a pond). Run them again. Runs without seawalls do not change | §186.1 |
 | 2026-12-04 | Fixed a bug by which a run with the bottom-slope terms (`f_nh_slope = 1`) on several OpenMP threads could mix the coefficients of another cell and direction into the velocity correction (work variables were missing from the private list of a parallel loop) | Such runs on two or more threads gave results that changed from run to run (in the non-hydrostatic configurations of the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md), most output files changed and the stopped and moving volumes of the submerged bottom layer moved by 5 %). Run them again. Runs on one thread and runs with `f_nh_slope = 0` (the default) do not change | §164 |

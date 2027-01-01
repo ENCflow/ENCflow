@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:description>Depth eroded per metre travelled against the flow depth for the entrainment laws f_dbed = 4 and 5 and the minimum depth db_hent; the size of the avalanche for three critical depths in examples/snow_avalanche; the speed on a uniform slope with and without the momentum of the entrained mass (ordinary differential equation and computed points of test/avalanche).</dc:description>
+    <dc:description>Depth eroded per metre travelled against the flow depth for the entrainment laws f_dbed = 4 and 5 and the minimum depth db_hent; the size of the avalanche for three threshold depths in examples/snow_avalanche; the speed on a uniform slope with and without the momentum of the entrained mass (ordinary differential equation and computed points of test/avalanche).</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -12463,9 +12463,75 @@ z
      </g>
     </g>
     <g id="text_37">
-     <!-- 限界水深 dd -->
-     <g style="fill: #282c30" transform="translate(368.250937 245.532) scale(0.084 -0.084)">
+     <!-- 移動限界水深 dd -->
+     <g style="fill: #282c30" transform="translate(359.850937 245.532) scale(0.084 -0.084)">
       <defs>
+       <path id="NotoSansCJKjp-Regular-71ef" d="M 3910 4416
+L 5197 4416
+C 5024 4083 4774 3795 4486 3546
+C 4275 3750 3949 3994 3654 4179
+L 3910 4416
+z
+M 4109 5376
+C 3827 4883 3277 4307 2477 3910
+C 2573 3834 2720 3680 2784 3578
+C 2982 3686 3168 3808 3341 3930
+C 3629 3750 3949 3494 4154 3290
+C 3686 2970 3136 2739 2586 2605
+C 2675 2515 2790 2336 2835 2221
+C 4122 2586 5325 3347 5824 4691
+L 5523 4838
+L 5434 4819
+L 4269 4819
+C 4390 4973 4499 5126 4589 5286
+L 4109 5376
+z
+M 4211 1952
+L 5536 1952
+C 5350 1555 5088 1222 4768 941
+C 4531 1165 4166 1427 3840 1626
+C 3974 1728 4096 1837 4211 1952
+z
+M 4454 2963
+C 4141 2400 3501 1760 2560 1325
+C 2656 1254 2797 1094 2861 992
+C 3085 1107 3296 1229 3488 1363
+C 3821 1165 4173 890 4410 659
+C 3846 282 3168 32 2451 -102
+C 2541 -205 2650 -397 2694 -512
+C 4243 -166 5613 621 6157 2246
+L 5850 2381
+L 5760 2362
+L 4576 2362
+C 4717 2534 4832 2707 4934 2880
+L 4454 2963
+z
+M 2310 5286
+C 1837 5069 992 4883 275 4762
+C 333 4659 397 4499 416 4397
+C 717 4435 1037 4493 1357 4557
+L 1357 3571
+L 314 3571
+L 314 3123
+L 1293 3123
+C 1037 2387 595 1555 179 1101
+C 262 986 378 794 429 659
+C 755 1056 1094 1690 1357 2336
+L 1357 -499
+L 1830 -499
+L 1830 2259
+C 2048 1990 2304 1645 2413 1466
+L 2701 1843
+C 2573 1990 2016 2566 1830 2726
+L 1830 3123
+L 2630 3123
+L 2630 3571
+L 1830 3571
+L 1830 4666
+C 2131 4736 2413 4819 2643 4915
+L 2310 5286
+z
+" transform="scale(0.015625)"/>
        <path id="NotoSansCJKjp-Regular-69e1" d="M 1990 1734
 L 1990 1357
 C 1990 877 1882 256 755 -166
@@ -12519,13 +12585,15 @@ L 4026 1734
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#NotoSansCJKjp-Regular-a87e"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-69e1" transform="translate(100 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-59e1" transform="translate(200 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-5c90" transform="translate(300 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(400 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(422.40625 0)"/>
-      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(484.40625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-71ef"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-2cc2" transform="translate(100 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-a87e" transform="translate(200 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-69e1" transform="translate(300 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-59e1" transform="translate(400 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-5c90" transform="translate(500 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-1" transform="translate(600 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(622.40625 0)"/>
+      <use xlink:href="#NotoSansCJKjp-Regular-45" transform="translate(684.40625 0)"/>
      </g>
     </g>
    </g>

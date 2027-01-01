@@ -50,7 +50,7 @@
 
 &list_gwflow
   f_gwvertical = 2          ! Green-Ampt(初期の地表水を最初のステップで地下へ移すだけに使う)
-  f_gwlateral = 1           ! 非線形 Boussinesq 側方流動
+  f_gwlateral = 1           ! 非線形 Boussinesq 側方流
   dt_gwflow = 0             ! 毎ステップ更新
 /
 

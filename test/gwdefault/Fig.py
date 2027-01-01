@@ -21,11 +21,11 @@ from figlib import T  # noqa: E402
 
 TAGS = 'abcd'
 NAME = {'a': T('a バケツ', 'a bucket'),
-        'b': T('b Green-Ampt + 側方流動 + 風化基岩層', 'b Green-Ampt + lateral flow + weathered bedrock'),
+        'b': T('b Green-Ampt + 側方流 + 風化基岩層', 'b Green-Ampt + lateral flow + weathered bedrock'),
         'c': T('c Green-Ampt + 凍土', 'c Green-Ampt + frozen soil'),
         'd': T('d Green-Ampt + 管路連続体層', 'd Green-Ampt + conduit layer')}
 SHORT = {'a': T('a バケツ\n   (既定値 %d 個)', 'a bucket\n   (%d defaults)'),
-         'b': T('b Green-Ampt + 側方流動\n   + 風化基岩層(既定値 %d 個)', 'b Green-Ampt + lateral flow\n   + weathered bedrock (%d defaults)'),
+         'b': T('b Green-Ampt + 側方流\n   + 風化基岩層(既定値 %d 個)', 'b Green-Ampt + lateral flow\n   + weathered bedrock (%d defaults)'),
          'c': T('c Green-Ampt + 凍土\n   (気温 −8.64 ℃。既定値 %d 個)', 'c Green-Ampt + frozen soil\n   (air −8.64 °C; %d defaults)'),
          'd': T('d Green-Ampt + 管路連続体層\n   (相手は土層。既定値 %d 個)', 'd Green-Ampt + conduit layer\n   (exchange with soil; %d defaults)')}
 COL = dict(zip(TAGS, F.SERIES))
@@ -205,7 +205,7 @@ def setup():
            ha='left', va='top', style='italic')
     F.label(c, 0.03, -0.14, T('地なし: 両方の入力に書く与件', 'plain: given in both inputs'), ha='left', va='top', bbox=None)
     F.note(c, 0.03, -0.195,
-           T('矢印: 鉛直の浸透(a〜d)、層 1 の側方流動(b)、層 1 → 層 2 の浸透(b)、枡から管路への流入(d、破線)、管路と土層の交換(d)',
+           T('矢印: 鉛直の浸透(a〜d)、層 1 の側方流(b)、層 1 → 層 2 の浸透(b)、枡から管路への流入(d、破線)、管路と土層の交換(d)',
              'arrows: vertical infiltration (a–d), lateral flow in layer 1 (b), layer 1 → layer 2 (b), inlets into the '
              'conduits (d, dashed), exchange between conduits and soil (d)'),
            ha='left', va='top')

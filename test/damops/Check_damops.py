@@ -38,7 +38,7 @@ TOLH = 1.5e-4
 NVALID = 285                              # 有効セル数(mask.txt)
 AREA = 10.0 * 10.0                        # セル面積 (m2)
 V0 = 1.2e4 + 1.2e4 + 1.6e4 + 1.6e4 + 4.0e3   # 初期貯水量(ダム 1, 2, 3, 4, 6)
-SD, SY0 = 1.0, 0.2                        # gwbal: 土層厚 sd0 と比湧水量 sy0(wrk_param_gw.txt)
+SD, SY0 = 1.0, 0.2                        # gwbal: 土層厚 sd0 と有効間隙率 sy0(wrk_param_gw.txt)
 NLAKE_GW = 2                              # gwbal: dam_gw の湖面セルの数(ダム 1・3)
 
 def mins(series):

@@ -13,12 +13,17 @@ The page explains, in order, which part of the equations each of them
 refers to, in which phenomena each matters, and why ENCflow uses the
 dynamic wave by default. Equations do appear, but the notation is
 explained from the start and no knowledge of fluid mechanics is assumed.
-How the equations are solved on the grid is described in
+Computations divide the land into small pieces. When it is divided like a
+checkerboard, one of the squares is called a **cell**, all of them
+together the **grid**, and the length of the side of a cell the
+**grid spacing**. How the equations are solved on the grid is described in
 [ENC grid and time integration](encgrid.md) and
-[Advection schemes](advection.md).
+[Advection schemes](advection.md). The paths by which rain becomes river
+water are explained in the [primer on rainfall-runoff](runoff_guide.md).
 
 If you are in a hurry, [the figure of section 3](#terms), [the table of
-section 6](#wave-models) and [section 9](#encflow) are enough.
+section 6](#wave-models) and [section 9](#encflow) are enough. Words you
+do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -421,10 +426,10 @@ inundation computations.[^bates10]
 The motive was speed. When the diffusion wave is solved by a method that
 obtains the values at the next time directly from the present ones (an
 explicit method), the time step for which the computation stays stable
-shrinks in proportion to the square of the cell size, and the
+shrinks in proportion to the square of the grid spacing, and the
 computation becomes extremely slow on fine grids. Keeping the local term
-changes the limit on the time step into one proportional to the cell
-size (a Courant-number condition), and fine grids can be computed fast.
+changes the limit on the time step into one proportional to the grid
+spacing (a Courant-number condition), and fine grids can be computed fast.
 
 - Waves on the surface travel in both directions at $`\sqrt{gh}`$.
 - For slow subcritical inundation the result is close to the dynamic
@@ -762,7 +767,7 @@ a submarine landslide, a solitary wave in a reservoir
 - The default is hydrostatic. Rainfall-runoff, river floods and
   inundation, storm surge and ordinary long-wave tsunamis do not need
   it.
-- The cell size has to be half the depth or less, and the run time is
+- The grid spacing has to be half the depth or less, and the run time is
   1.5 to 3 times that of the hydrostatic computation.
 - On a coarse grid a hydrostatic computation also shows fine
   oscillations at a steep front. They are an error of the computation
@@ -951,7 +956,7 @@ waves (力学波 and 動的波; 運動波 for the setting `f_govequation` and
 [^lw55]: Lighthill, M. J. and Whitham, G. B. (1955): On kinematic waves. I. Flood movement in long rivers. *Proceedings of the Royal Society of London, Series A*, 229(1178), 281–316. (The names kinematic wave and dynamic wave.)
 [^wl67]: Woolhiser, D. A. and Liggett, J. A. (1967): Unsteady, one-dimensional flow over a plane — the rising hydrograph. *Water Resources Research*, 3(3), 753–771. (The kinematic flow number of overland flow. The threshold of 20 is taken from later literature citing the paper; the original has not been checked.)
 [^ponce78]: Ponce, V. M., Li, R. M. and Simons, D. B. (1978): Applicability of kinematic and diffusion models. *Journal of the Hydraulics Division*, ASCE, 104(HY3), 353–360. (The 171 of the kinematic wave is the value of the dimensionless period T S0 u0/d0 at which the amplitude of the diffusion wave decays to no less than 0.95 in one period of propagation, so that the non-decaying kinematic wave stays at least 95 % accurate (pp. 355–356, Table 1, Eq. 15). The 30 of the diffusion wave is a value set from a practical standpoint, because the value that keeps the amplitude error within 5 % of the full equations varies with the Froude number: 16 for 0.1 to 0.4 and 45 for 0.01 to 1.0 (p. 357, Eq. 17).)
-[^bates10]: Bates, P. D., Horritt, M. S. and Fewtrell, T. J. (2010): A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling. *Journal of Hydrology*, 387(1–2), 33–45. doi:10.1016/j.jhydrol.2010.03.027. (Local inertia. The explicit time step scales with the square of the cell size for the diffusion wave and with the cell size for local inertia.)
+[^bates10]: Bates, P. D., Horritt, M. S. and Fewtrell, T. J. (2010): A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling. *Journal of Hydrology*, 387(1–2), 33–45. doi:10.1016/j.jhydrol.2010.03.027. (Local inertia. The explicit time step scales with the square of the grid spacing for the diffusion wave and with the grid spacing for local inertia.)
 [^dab13]: de Almeida, G. A. M. and Bates, P. (2013): Applicability of the local inertial approximation of the shallow water equations to flood modeling. *Water Resources Research*, 49(8), 4833–4844. doi:10.1002/wrcr.20366. (Range of applicability of local inertia; good agreement with the dynamic wave for Froude numbers below 0.5.)
 [^bv94]: Bermúdez, A. and Vázquez, M. E. (1994): Upwind methods for hyperbolic conservation laws with source terms. *Computers & Fluids*, 23(8), 1049–1071. (The condition for preserving still water.)
 [^audusse04]: Audusse, E., Bouchut, F., Bristeau, M.-O., Klein, R. and Perthame, B. (2004): A fast and stable well-balanced scheme with hydrostatic reconstruction for shallow water flows. *SIAM Journal on Scientific Computing*, 25(6), 2050–2065. (An example of a well-balanced scheme.)

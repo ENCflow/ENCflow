@@ -20,6 +20,7 @@ selects the features to use for each phenomenon. How the phenomena work and how 
 step in five primers. This page contains hardly any equations.
 
 If you are in a hurry, [the figure of section 1](#journey) and [the tables of section 4](#select) are enough.
+Words you do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -92,8 +93,8 @@ phenomenon you have never met before, thinking through these four in order shows
 
 ![The four questions common to every phenomenon](../../figs/geoguide_questions_en.svg)
 
-1. **What moves it?** Is it the drag of the flow on the bed, gravity, or waves? Once you know what moves it, you know
-   which input is needed (discharge, rain, slope angle, wave height).
+1. **What moves it?** Is it the drag of the flow on the bed (the **bed shear stress**), gravity, or waves? Once you know
+   what moves it, you know which input is needed (discharge, rain, slope angle, wave height).
 2. **When does it start to move?** When the driving force exceeds the holding forces (the weight of the grains,
    friction, the cohesion of clay, the roots of plants). This threshold is why some sediment normally rests and moves
    in large amounts only during a flood or heavy rain.
@@ -103,8 +104,8 @@ phenomenon you have never met before, thinking through these four in order shows
 4. **How does the ground change?** It rises or falls by the difference between the sediment that comes in and the
    sediment that goes out.
 
-Question 4 has a point that is easy to get wrong. **What changes the height of the ground is not the size of the
-transport, but the difference between what comes in and what goes out.**
+Question 4 has a point that is easy to get wrong. **What changes the height of the ground (the ground elevation) is
+not the size of the transport, but the difference between what comes in and what goes out.**
 
 > **An example by hand.** Take a 100 m long reach of a river 30 m wide. Suppose that the sand entering from upstream
 > exceeds the sand leaving downstream by 30 m³ per day (volume of the grains alone). About 40 % of deposited sand is
@@ -115,7 +116,7 @@ For the main phenomena, the answers to the four questions are as follows.
 
 | Phenomenon | 1 What moves it | 2 When it starts | 3 How much is carried | 4 Change of the ground |
 |---|---|---|---|---|
-| Bed load | the drag of the flow on the bed | when the drag exceeds the resistance due to the weight of the grains | the capacity, set by the strength of the flow | rises where the capacity decreases downstream, falls where it increases |
+| Bed load | the bed shear stress | when the bed shear stress exceeds the resistance due to the weight of the grains | the capacity, set by the strength of the flow | rises where the capacity decreases downstream, falls where it increases |
 | Suspended load | the eddies of the flow | when the eddies win against the settling velocity of the grains | approaches the capacity over a distance | rises where more settles than is entrained |
 | Wash load | the eddies of the flow | whenever there is flow | set by the amount that arrives from upstream | the bed does not change; it settles where the flow comes to rest |
 | Slope failure, collapse of banks | gravity | when the weight exceeds the friction and the cohesion of the soil; it fails more easily when the groundwater rises | all of the failed soil | falls where it fails, rises where it stops |
@@ -135,9 +136,11 @@ return (**feedback**) can work in two directions.
   small differences.
 
 In phenomena with growing feedback, **small differences in the initial ground, and the errors of the computation, grow
-along with them**. Details such as where a valley forms, or which bank collapses first, change when the grid or the
-settings are changed. Run several computations with slightly different conditions side by side, and read the
-properties they have in common (the spacing of the valleys, the extent of the deposit, the amount of sediment).
+along with them**. Details such as where a valley forms, or which bank collapses first, change when the **grid**
+(the small squares, laid out like a checkerboard, into which the land is divided; one of the squares is called a
+**cell**) or the settings are changed. Run several computations with slightly different conditions side by side, and
+read the properties they have in common (the spacing of the valleys, the extent of the deposit, the amount of
+sediment).
 
 <a id="scales"></a>
 
@@ -189,9 +192,9 @@ does it move together with the water?** This is the largest divide between the k
 
 ### How long does it take the ground to change?
 
-![The time it takes to change the height of the ground by 1 m](../../figs/geoguide_metre_en.svg)
+![The time it takes to change the ground elevation by 1 m](../../figs/geoguide_metre_en.svg)
 
-The time it takes to change the height of the ground by 1 m differs between the phenomena by as much as 12 orders of
+The time it takes to change the ground elevation by 1 m differs between the phenomena by as much as 12 orders of
 magnitude. When the front of a debris flow stops, 1 m is deposited in a few seconds; the sandy bed of a river in flood
 changes by 1 m in 5 to 10 days. (Both are trial calculations. The value for the river bed is that of a river 4 m deep
 with a slope of 1/3000 and a grain size of 0.5 mm, at a place where the transport rate from the formula of Meyer-Peter
@@ -228,7 +231,7 @@ For the change of a gravel bed, the following input is all you need.
   …                     ! the other settings are those of a flow computation
 /
 &list_geoinfo
-  sd0 = 5.0             ! thickness of the erodible soil (m); always write a value larger than 0
+  sd0 = 5.0             ! soil depth (thickness of the erodible soil, m); always write a value larger than 0
   …
 /
 &list_geomorph
@@ -354,7 +357,7 @@ Besides the input of the flow computation, four things have to be decided.
 | What to decide | Setting | If it is omitted |
 |---|---|---|
 | Grain size | `fluv_d50` for bed load; `susp_d50` for suspended load, or for mud the settling velocity `susp_wf` | gravel of 1 cm for bed load, sand of 0.2 mm for suspended load. Always replace them with the values of the place in question |
-| Thickness of the erodible soil | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution). Where a distribution is 0 nothing can be eroded, as on rock or a revetment | the run stops at the start |
+| Thickness of the erodible soil (**soil depth**), the limit of how deep the ground can be eroded | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution). Where a distribution is 0 nothing can be eroded, as on rock or a revetment | the run stops at the start |
 | Sediment entering from upstream | [sediment feed](geomorph.md#transport-formula-and-bed-update) `fluv_bcfeed`, [sediment of the inflow](boundary.md#segment-inflow-list_bound_inflow) `inflow_qb` and `inflow_cs` | water without sediment enters, and the bed at the inlet is scoured and falls |
 | Length of time | end of the computation `tt`, and the acceleration [`morfac`](geomorph.md#run-control-common-to-all-processes) | no acceleration (`morfac = 1`) |
 
@@ -419,7 +422,8 @@ cause. Proceed in this order.
    likely to matter set to both ends of their plausible range.
 5. **Add one feature and compare with the run before.** If the difference is small, the computation is easier to
    explain and faster without it.
-6. **Change the grid and compare.** Halve the cell size and check that the quantities you want to read do not change.
+6. **Change the grid and compare.** Halve the grid spacing (the length of the side of a cell) and check that the
+   quantities you want to read do not change.
 
 Show the ranges found in 4 and 6 together with the result. If only one computation is shown, a plausible picture looks
 more certain than it is.

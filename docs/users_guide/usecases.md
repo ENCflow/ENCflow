@@ -37,12 +37,12 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
+| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨流出](runoff.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[runoff_contrast](../../examples/runoff_contrast/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
 | [流出寄与域(谷の飽和域)の発達と縮小](#uc-source-area) | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | [source_area](../../examples/source_area/README.md)<br>[test/gwtani](../../test/gwtani/README.md)<br>[test/gwlateral](../../test/gwlateral/README.md) |
 | [山地斜面の降雨流出(鉛直不飽和浸透)](#uc-vz) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[test/vzcol](../../test/vzcol/README.md)<br>[test/vzzone](../../test/vzzone/README.md) |
 | [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
 | [田んぼダムの効果](#uc-paddy) | [水田貯留](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
-| [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
+| [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[runoff_contrast](../../examples/runoff_contrast/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
 | [湖と帯水層の交換・湖岸の地下水位](#uc-lake-aquifer) | [構造物](structure.md#湖水位の地下水頭強制dam_gw)+[地下水](gwflow.md) | [test/lake](../../test/lake/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
@@ -54,7 +54,9 @@
 **要点**
 
 <a id="uc-runoff"></a>**降雨流出(洪水流出解析)**
-- 浸透は Green-Ampt、地下の側方流は f_gwlateral = 1。
+- 地表だけ、浸透を引く、側方流(f_gwlateral = 1)、風化基岩層(f_gwlayer2 = 1)、VZ(fn_vz)、貯留関数法(fn_sfm)のどれで表すかを、
+  [降雨流出の章](runoff.md#組み方を選ぶ)の表で選ぶ。しくみは[入門](runoff_guide.md)。
+- 流量が合うだけでは、どの組み方が正しいかは決まらない。土砂や水質へつなぐときは、水の道も確かめる([入門の 7 節](runoff_guide.md#physical))。
 
 <a id="uc-source-area"></a>**流出寄与域(谷の飽和域)の発達と縮小**
 - Green-Ampt と側方流(f_gwlateral = 1)。流域の出口は水位規定セル。飽和域は、地下貯留 Hg が土層の容量 sd × sy0 に
@@ -71,7 +73,7 @@
 - 有効雨量の分離は降雨遮断で、蒸発散は fn_evap でタンクから引く。地下水とは併用できず、VZ とは区画を分けて併用できる。
 
 <a id="uc-paddy"></a>**田んぼダムの効果**
-- 格子の大きさで表し方を選ぶ。表現 A(20〜200 m)はセルの水田をサブグリッドのタンクにする(fn_pd_frac・pd_adopt・
+- 格子幅で表し方を選ぶ。表現 A(20〜200 m)はセルの水田をサブグリッドのタンクにする(fn_pd_frac・pd_adopt・
   pd_dev_type。浸水や排水路の水も入れるなら f_pd_exchange = 1)。表現 B(5〜10 m)は区画を解像する(fn_pd_plot・
   fn_pd_outlet・fn_pd_class)。
 - 取組率と装置だけを変えた計算を比べる。流域の出口のピーク、浸水が水田に入る流れ、湛水に溶けた物質や土砂の行き先も追える。
@@ -108,7 +110,7 @@
 - 取水はセルの貯留で頭打ちになる(涸れは、終了時に表示される需要と実取水の総括で確かめる)。井戸孔の水理(井戸径・
   スキン)は表さない。井戸のセルの水位は実際の井戸の水位より高く出るので、汲めるかどうかは直した水位で確かめる
   ([解説](gwflow_models.md#7-井戸揚水f_gwpump--1))。
-- 透水係数・比湧水量・土層厚は帯水層の値にする(既定は斜面の土層の目安)。汲み始めの 1〜数日は、低下が小さく出る
+- 透水係数・有効間隙率・土層厚は帯水層の値にする(既定は斜面の土層の目安)。汲み始めの 1〜数日は、低下が小さく出る
   ([pumping_test](../../examples/pumping_test/README.md))。
 
 <a id="uc-qanat"></a>**カナート(横井戸)の集水と湧出、揚水による枯渇**
@@ -382,7 +384,7 @@
 
 <a id="uc-spill"></a>**水質事故などで川に入った物質の到達時刻と濃度(取水口への影響)**
 - 点源の時系列 wq_pt_series で量と時間を与え、取水口のプローブで読む。到達時刻は「区間の水の量 ÷ 流量」で決まるので、先に
-  粗度 n を流量と水深に合わせる。物質は入った岸の側で濃い。川幅の方向の混合は wq_disp_t で与え、格子の幅は水深の 100 n 倍
+  粗度 n を流量と水深に合わせる。物質は入った岸の側で濃い。川幅の方向の混合は wq_disp_t で与え、格子幅は水深の 100 n 倍
   まで(例題 spill_intake)。緩く曲がる川は、まっすぐに伸ばせばセルが減る(例題 missouri_dye)。
 - 濃度は流した量に比例する。量が分からないうちは 1 kg で計算しておき、後で掛ければよい(溶解度 wq_csat を使う計算を除く)。
   流れが変わらない間は、1 時間の流入の結果を 1 時間ずつずらして足すと、長い流入の濃度も求まる。
@@ -461,7 +463,7 @@
 <a id="uc-upconing"></a>**揚水による海水浸入・井戸の塩水化**
 - [帯水層への海水浸入](#uc-intrusion)の構成に、揚水 f_gwpump = 1(沿岸の井戸)を加える。
 - 揚水は淡水を先に汲む(浅井戸のスクリーンの近似)。淡水で足りない分が塩水の混入として現れる。
-  くさびの引き寄せと井戸の周りの界面の上昇は側方流動と塩水層の力学が表すが、井戸の直下に立つ
+  くさびの引き寄せと井戸の周りの界面の上昇は側方流と塩水層の力学が表すが、井戸の直下に立つ
   塩水の円錐(アップコーニング)の形と、井戸水に塩水が混ざり始める時期は表れない
   ([淡塩2層の注意](salt.md#結果の偏りと校正))。
 
@@ -500,10 +502,10 @@
 
 <a id="uc-subsurface-dam"></a>**地下ダム(止水壁)による塩水浸入の阻止と貯留**
 - 水を通さない壁は、壁の列の土層厚 fn_sd を「地表 − 天端」にして表せる。f_salt_sill = 1 で、天端より下の塩水を壁に
-  通さない。壁の厚さはセルの幅になり、計算の途中で壁を造れない。
+  通さない。壁の厚さは格子幅になり、計算の途中で壁を造れない。
 - 漏れのある壁と、セルよりずっと薄い壁は、薄い止水壁(f_gwwall = 1)でセルの境に置く。壁のない計算の保存状態から、壁を
   立てて再開できる。止水壁を挟む潮汐応答は[沿岸帯水層の潮汐応答](#uc-tidal-aquifer)の構成で見る。
-- どちらも、残った塩水は混ざって薄まらず、天端を越える流れの抵抗は格子の大きさで変わる。
+- どちらも、残った塩水は混ざって薄まらず、天端を越える流れの抵抗は格子幅で変わる。
 
 <a id="uc-saltwater-fate"></a>**高潮・津波の遡上した海水の行き先(塩水の面的分布)**
 - 遡上した海水は、自動的に塩水として追跡される(Hss 出力)。地下の塩水(f_salt_gw = 1)も有効にすると、浸透した海水が

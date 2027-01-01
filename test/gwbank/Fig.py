@@ -130,7 +130,7 @@ def setup():
     a.set_ylim(-1.5, dy + 6.5)
     a.set_yticks([])
     a.spines['left'].set_visible(False)
-    a.set_xlabel(T('河道のセルの中心からの距離 x (m)', 'distance from the river-cell centre x (m)'))
+    a.set_xlabel(T('河道のセルの中心からの距離 x (m)', 'distance from the channel-cell centre x (m)'))
     a.set_title(T('(a) 平面(河道に直交する 1 列の帯。河道に沿って一様)',
                   '(a) Plan (one column of cells normal to the river; uniform along the river)'))
 
@@ -150,11 +150,11 @@ def setup():
     F.label(bx, 520, zbot_b - 1.0, T('不透水の基盤', 'impermeable base'), ha='center', va='center', bbox=None)
     F.label(bx, L - 8, 20, T('無流束', 'no flux'), ha='right', va='center')
     F.label(bx, 12, 20, T('河道のセル: 帯水層の底 %g m\n(飽和すると厚さ %g m = b。\n河道が帯水層を貫く)' % (zbot_r, M.SDR),
-                          'river cell: aquifer base %g m\n(saturated thickness %g m = b;\nthe river penetrates the aquifer)'
+                          'channel cell: aquifer base %g m\n(saturated thickness %g m = b;\nthe river penetrates the aquifer)'
                           % (zbot_r, M.SDR)), ha='left', va='center')
     bx.set_xlim(-30, L + 30)
     bx.set_ylim(zbot_r - 2.0, M.ZB + 2.5)
-    bx.set_xlabel(T('河道のセルの中心からの距離 x (m)', 'distance from the river-cell centre x (m)'))
+    bx.set_xlabel(T('河道のセルの中心からの距離 x (m)', 'distance from the channel-cell centre x (m)'))
     bx.set_ylabel(T('標高 (m)', 'elevation (m)'))
     bx.set_title(T('(b) 縦断(縦を誇張。河道の水位の変化 %g m は見えない大きさ。拡大は (c))' % M.H0,
                    '(b) Long section (vertical exaggeration; the stage change of %g m is too small to see; zoom in (c))'
@@ -183,7 +183,7 @@ def setup():
             ha='left', va='bottom', fontsize=7.5)
     F.label(c, 30, wt0 + 0.12, T('初めの地下水位 = 平水の水位 %g m' % wt0, 'initial water table = normal stage %g m' % wt0),
             ha='center', va='bottom', fontsize=7.5)
-    F.note(c, 0.5, M.ZB + 0.62, T('実効の河岸 = 河道のセルの中心 x = 0', 'effective bank = river-cell centre x = 0'),
+    F.note(c, 0.5, M.ZB + 0.62, T('実効の河岸 = 河道のセルの中心 x = 0', 'effective bank = channel-cell centre x = 0'),
            ha='left', va='bottom', color=F.TEXT, fontsize=7.5)
     F.dim(c, (dy / 2, 37.95), (xr, 37.95), T('計算の貯留を数える範囲(x ≥ Δy/2)', 'storage counted (x ≥ Δy/2)'),
           fontsize=7.5)
@@ -212,7 +212,7 @@ def setup():
              'leak: f_gwbed = 2、K_b = %s m/s、λ = %s 1/s\n(M = K_b/λ = %g m、a = K/λ = %g m)'
              % (M.H0, M.TAU / 86400.0, ksv, sci(kb), sci(lam), kb / lam, a_leak),
              's(t) = (h0/2)(1 − cos 2πt/τ) (t ≤ τ)\nh0 = %g m, τ = %g day, 10-min polyline\n\n'
-             'open: f_gwbed = 0 (river-cell K_sv = %g m/s)\n'
+             'open: f_gwbed = 0 (channel-cell K_sv = %g m/s)\n'
              'leak: f_gwbed = 2, K_b = %s m/s, λ = %s 1/s\n(M = K_b/λ = %g m, a = K/λ = %g m)'
              % (M.H0, M.TAU / 86400.0, ksv, sci(kb), sci(lam), kb / lam, a_leak)),
            ha='left', va='center', color=F.TEXT, fontsize=7.5)
@@ -267,7 +267,7 @@ def result():
                label=T('%s(判定)' % case, '%s (judged)' % case))
         b.plot(r['t'] / 3600.0, 100.0 * (r['vn'] - r['vt']) / vmax, color=F.SERIES[m], lw=1.0, ls=(0, (1, 1.5)))
     b.plot([], [], color=F.TEXT2, lw=1.0, ls=(0, (1, 1.5)),
-           label=T('解を河道のセルの中心から\n積分した場合(参考)', 'solution integrated from the\nriver-cell centre (info)'))
+           label=T('解を河道のセルの中心から\n積分した場合(参考)', 'solution integrated from the\nchannel-cell centre (info)'))
     b.axhline(0, color=F.TEXT2, lw=0.6)
     b.set_xlim(0, 120)
     b.set_ylim(-3.5, 1.6)
@@ -310,7 +310,7 @@ def result():
                 label=T('x = 0: 河道の水位の上昇', 'x = 0: river stage rise'))
         ax.set_xlim(-5, 400)
         ax.set_ylim(0, 0.52)
-        ax.set_xlabel(T('河道のセルの中心からの距離 x (m)', 'distance from the river-cell centre x (m)'))
+        ax.set_xlabel(T('河道のセルの中心からの距離 x (m)', 'distance from the channel-cell centre x (m)'))
         ax.set_ylabel(T('地下水位の上昇 (m)', 'water-table rise (m)'))
         ax.set_title('%s %s' % (tag, name(case)))
         ax.legend(loc='upper right', fontsize=7, ncol=2)

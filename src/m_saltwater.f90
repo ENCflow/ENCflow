@@ -174,7 +174,7 @@ module m_saltwater
     real :: eps_h = 1.0e-2           ! sqrt 則の線形化幅 (m 水頭差)
     integer :: nsubmax = 200         ! 地表サブサイクルの上限
     real :: ksh = 0.0                ! 層1の側方飽和透水係数 (m/s。getter)
-    real :: sy = 0.0                 ! 層1の比湧水量
+    real :: sy = 0.0                 ! 層1の有効間隙率
     real :: syinv = 0.0              ! 1 / sy
     real :: rdr(1:8) = 0.0           ! 幾何(gwflow_lateral_geom_get)
     real :: wl(1:8) = 0.0
@@ -2190,7 +2190,7 @@ subroutine gw_sea_exchange(sl, g, s, dts)
   acell = real(g%dx, real64) * real(g%dy, real64)
   ! 湛水の塩水層の重さ(地表と地下の両方の塩水層が有効なとき。§151)
   do_load = allocated(s%hload)
-  ! 薄い止水壁(f_gwwall = 1。§235)。rdn(k) = 界面の法線方向の格子間隔の逆数(gw_salt_zone と同じ)
+  ! 薄い止水壁(f_gwwall = 1。§235)。rdn(k) = 界面の法線方向の格子幅の逆数(gw_salt_zone と同じ)
   do_wall = allocated(s%gwwlk)
   rdn(1:8) = sl%sw%rdr(1:8)
   rdn([1, 3, 6, 8]) = rdn([1, 3, 6, 8]) * sqrt(2.0)

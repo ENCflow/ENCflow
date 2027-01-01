@@ -1,12 +1,12 @@
 module m_gwflow
   ! ================= 地下水プロセスモジュール(切替器) =================
-  ! 鉛直浸透・貯留(vertical)と側方流動(lateral)の2群を持ち、それぞれ
+  ! 鉛直浸透・貯留(vertical)と側方流(lateral)の2群を持ち、それぞれ
   ! 複数のモデルを排他切替で使う(handoff_gwflow_tani.md §2.2)。
   !   - 有効化は fn_gwflow の指定の有無(未指定なら完全に不活性)
   !   - 鉛直モデルは fn_gwflow 内 &list_gwflow の f_gwvertical で選択
   !     (0 なら fn を書いたまま一時無効化できる)
   !   - 側方モデルは同 f_gwlateral で選択(0:なし, 1:非線形Boussinesq)。
-  !     未指定(=0)なら鉛直のみで実行し、側方流動のための資源
+  !     未指定(=0)なら鉛直のみで実行し、側方流のための資源
   !     (配列・ハロ交換)は一切確保しない
   !   - 加算的な層: f_gwlayer2(風化基岩層)と f_gwconduit(管路連続体層。
   !     下水道網・岩盤亀裂網の等価被圧連続体。m_gwflow_conduit)。
@@ -129,7 +129,7 @@ module m_gwflow
     type(t_gwbed) :: bed             ! 河床交換能(静的係数 s%kbed の構築のみ)
     type(t_gwwall) :: wall           ! 薄い止水壁(静的係数 s%gwwlk などの構築のみ)
     logical :: enabled = .false.     ! モジュール有効(鉛直・側方・層2・管路層のいずれか)
-    logical :: lat_enabled = .false. ! 側方流動の有効化(f_gwlateral=1)
+    logical :: lat_enabled = .false. ! 側方流の有効化(f_gwlateral=1)
     logical :: l2_enabled = .false.  ! 風化基岩層の有効化(f_gwlayer2=1)
     logical :: c_enabled = .false.   ! 管路連続体層の有効化(f_gwconduit=1)
     logical :: pump_enabled = .false. ! 井戸揚水の有効化(f_gwpump=1)
@@ -313,7 +313,7 @@ subroutine m_gwflow_init(gw, p, g, s)
   needs_sd = gw%lat_enabled .or. gw%l2_enabled   ! 側方・層2は土層厚を常に要する
   select case (list%f_gwvertical)
     case (0)
-      ! 鉛直なし(側方のみ。初期条件の h_gw を側方流動だけで緩和する用途)
+      ! 鉛直なし(側方のみ。初期条件の h_gw を側方流だけで緩和する用途)
     case (1)
       ! バケツは側方と組めない: 容量が gw_capacity と sd*sy0 で二重定義に
       ! なり、どちらが小さくても意図しない挙動になる(developer.md §16.1)。
@@ -539,7 +539,7 @@ subroutine m_gwflow_calc_lat(gw, p, g, s, it)
   if (.not. gw%enabled) return
   if (mod(it, gw%idt_gwflow) /= 0) return
   if (gw%lat_enabled) call gwflow_lateral_calc(gw%lat, gw%lay1, p, g, s, it, gw%dts)
-  ! 風化基岩層(層1→2 の鉛直浸透と層2内の側方流動。加算的)
+  ! 風化基岩層(層1→2 の鉛直浸透と層2内の側方流。加算的)
   if (gw%l2_enabled) call gwflow_layer2_calc(gw%l2, gw%lat, p, g, s, it, gw%dts)
   ! 管路連続体層(地表交換→側方通水→層間交換。加算的。層2より後 =
   ! 上から下の順。この実行順序が結合仕様)

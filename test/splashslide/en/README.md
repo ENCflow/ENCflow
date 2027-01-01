@@ -119,7 +119,7 @@ C^0 = \{\, i : 0.5\ \mathrm{m} < \bar{z}_i^{0} < 8.5\ \mathrm{m} \,\}
 | $`F_s`$ | safety factor | — |
 | $`c'`$, $`\phi_s`$ | cohesion and angle of shear resistance (`slide_c`, `slide_phi`) | Pa, ° |
 | $`\gamma_t`$, $`\gamma_w`$ | unit weights of soil and water | N/m³ |
-| $`s_d`$, $`h_w`$ | soil thickness and the saturated thickness within it | m |
+| $`s_d`$, $`h_w`$ | soil depth and the saturated thickness within it | m |
 | $`h_g`$, $`s_y`$ | groundwater storage (water thickness) and specific yield | m, — |
 | $`\theta`$ | angle of the steepest slope of the ground | ° |
 | $`R`$, $`\sigma_y`$, $`\bar{z}_i^{0}`$ | relief index, standard deviation over y, initial mean elevation of column $`i`$ | m |
@@ -181,7 +181,7 @@ exported sediment is the report printed to standard error at the end of the run 
   the soil layer to the bedrock (an erosion depth of 1.3 m is the upper limit), and the deepening of the valleys stops
   there. The factor of 1.24 of the index is affected by this limit.
 - Also in configuration c, rain does not infiltrate into cells with exposed bedrock (the storage capacity = soil
-  thickness × specific yield is 0), so it flows to the cells just below them and water appears on the surface (2–4.7 mm
+  depth × specific yield is 0), so it flows to the cells just below them and water appears on the surface (2–4.7 mm
   at the end; h_max in Log.txt peaks at 6.6 mm at 10 min, and S_surf prints as 0.0000).
 - **Configuration l.** The soil layer of the 56° cliff is steeper than $`\phi_s`$ = 35° and fails (the minimum safety
   factor over the run in the report at the end of the run is 0.17); column 12 in all rows, and columns 10, 11
@@ -204,7 +204,7 @@ exported sediment is the report printed to standard error at the end of the run 
   pores) at x = 27–31 m. On the flat below the cliff, 4 cells have also lost their soil layer down to the bedrock (lowest
   elevation −1.30 m). The solid budget closes as bed loss 419.30 m³ = mixture 411.12 m³ + exported 8.18 m³
   (configuration c: bed loss 97.73 m³ = exported).
-- In both configurations, no cell of the final state has a negative soil thickness or groundwater storage, and the
+- In both configurations, no cell of the final state has a negative soil depth or groundwater storage, and the
   bedrock surface z − s_d is unchanged (within 1e-12 m). In a cell whose soil layer a slope failure fluidized in the same
   terrain update, f_splash erodes only the soil that is left (developer.md §48.9).
 - The change in the plateau interior is that of raindrop erosion (8.3e-6 m in double precision =
@@ -226,7 +226,7 @@ exported sediment is the report printed to standard error at the end of the run 
   perturbation and with the tendency of the grid curvature to pin the valley spacing at 2–3Δx (sediment.md §6), and this
   test cannot tell them apart. The selection of the wavelength is in [test/splashlc](../../splashlc/en/README.md), and an
   example of valleys growing from white noise is [examples/badland](../../../examples/badland/en/README.md).
-- In configuration c some cells reach the bedrock within 20 min, and the relief ratio depends on the soil thickness sd₀.
+- In configuration c some cells reach the bedrock within 20 min, and the relief ratio depends on the soil depth sd₀.
 - The run stops at 20 min, so the mixture of configuration l is still below the cliff (V_max in Log.txt is 3.5 m/s at
   the end). The terrain after it settles is not examined.
 - There is only one set of grid, rain and coefficients, and the coefficients are not calibrated. The slope stability

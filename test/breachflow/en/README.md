@@ -39,7 +39,7 @@ moving bed is 0.46 times the reference.
 total head of the river, t the water level on the land side and ΔE their difference, all measured from the breach floor. (c) The
 channel with a moving bed and the fully breached levee across it. (d) The breach of a levee along a river.
 
-The cell size is 10 m. Six geometries are run in twelve configurations.
+The grid spacing is 10 m. Six geometries are run in twelve configurations.
 
 | Geometry | Contents | Grid | Compared with |
 |---|---|---|---|
@@ -131,7 +131,7 @@ laboratory measurements ([example breach_flume](../../../examples/breach_flume/e
 
 `Check_breachflow.py` judges the results of `f_br_flow = 1` by the following items and lists the same quantities for `= 0`.
 
-**1. Falling flow.** Discharge coefficient of the 18 channels. E is obtained from the depth of the river cell next to the breach
+**1. Falling flow.** Discharge coefficient of the 18 channels. E is obtained from the depth of the channel cell next to the breach
 and the given discharge.
 
 ```math

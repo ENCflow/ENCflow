@@ -243,7 +243,7 @@ h_t = h + hs(`save_sh*/state.dat`)を、常微分方程式の解 $`u_{ode}`$・$
   SWE から sd への変換は前処理です。
 - 構成 2〜5 は流れに沿う変化のない一様な斜面だけで、流れの縁の薄い流れが雪を取り込んで横へ広がる性質
   ([混合体流動](../../docs/users_guide/massflow.md) §3)は確かめていません。沢を下る雪崩の走路の雪の量・
-  限界水深・格子への依存は [examples/snow_avalanche](../../examples/snow_avalanche/README.md) にあります。
+  移動限界水深・格子への依存は [examples/snow_avalanche](../../examples/snow_avalanche/README.md) にあります。
 - Voellmy の定常の等流の解析解は [test/volcano](../volcano/README.md) の構成 1、抵抗則を斜面に沿って評価した
   等流は [test/dbslope](../dbslope/README.md) で確かめます。
 

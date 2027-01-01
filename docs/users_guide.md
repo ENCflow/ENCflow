@@ -23,6 +23,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 まとめてあります。検証ケースの内容と実行の手順は [test の一覧](../test/README.md) に、現象ごとの設定例は
 [examples の一覧](../examples/README.md) にあります。各章からも、関係する検証ケースや例題へリンクしています。
 
+分からない言葉は、[用語集](glossary.md)で引けます。分野ごとに、短い説明・英語・くわしいページを並べてあります。
+
 ## 目次
 
 **第I部 全体像**(このページ)
@@ -40,7 +42,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [時間刻みの設計方針](users_guide/timestep_policy.md) — 陽解法主体と固定刻みの理由・可変刻みとサブサイクルとの関係・方程式の精度と現象の再現の区別(中級〜上級)
   </details>
 - [座標系の管理](users_guide/coordinates.md) — 絶対座標とローカル座標・EPSG・経緯度格子
-- [入出力の形式](users_guide/io.md) — 出力先とファイル名・テキスト/bil/GeoTIFF・出力ファイル体系・途中で止めたとき・画面の列
+- [入出力の形式](users_guide/io.md) — 出力先とファイル名・テキスト/bil/GeoTIFF・出力ファイル体系・途中での切り上げ・画面の列
 - [ユーザールーチンの作り方](users_guide/user_routines.md) — 地形・初期条件をコードで与える(手順・添字の契約・落とし穴)
 - [中断と再開](users_guide/restart.md) — 状態保存・時刻継続・初期条件としての利用
 - [ネスティング(多段格子)](users_guide/nest.md)(fn_nest、&list_nest)— 親格子の中の子格子を同時に解く(多段・双方向・Flather 放射・非静水圧の帯) <details><summary>解説(1 件)</summary>
@@ -84,12 +86,19 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [河道](users_guide/channel.md)(&list_channel)— 堤防・河道幅・河道マスクの作り方・断面形・破堤 <details><summary>解説(1 件)</summary>
   - [河道の解説](users_guide/channel_models.md) — 仮想壁面の天端と開口補正・サブグリッド幅の平面積率・断面形 σ の矩形換算水深・破堤の天端
   </details>
+- [降雨流出](users_guide/runoff.md) — 雨の損失・土の中の流れ・地表流の組み方の選び方・最小入力・合わせる順番・一緒に使えない機能 <details><summary>解説(1 件)</summary>
+  - [降雨流出のしくみとモデル](users_guide/runoff_guide.md) — 雨が川に出る道・気候と地質と土地利用による違い・集中型と分布型・「物理的」の意味・モデルの選び方(入門)
+  </details>
 - [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温と標高補正・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
   - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・雨雪の分離と度日法の融雪
   </details>
-- [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換・止水壁 <details><summary>解説(1 件)</summary>
+- [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換・止水壁 <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能・薄い止水壁
   </details>
+- [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)(&list_vz / &list_vz_column / &list_vz_zone)— 山地斜面の降雨流出を共有参照柱の 1 次元 Richards 式で求める(谷 2023)
+- [貯留関数法の区画流出](users_guide/sfm.md)(&list_sfm / &list_sfm_zone)— 区画ごとのタンク S = K·q^P で降雨流出を求める(木村 1961。VZ と併用可)
+- [水田貯留と田んぼダム](users_guide/paddy.md)(&list_paddy)— 水田の貯留と落水口の装置則・面積率のタンクと区画の解像・取組率による流出の違い
+- [土壌雨量指数](users_guide/swi.md)(&list_swi)— 土砂災害警戒の実務指標(気象庁3段タンク。専用ラン)
 - [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・潮汐の伝わり方・止水壁 <details><summary>解説(1 件)</summary>
   - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・潮汐応答・河口の塩水くさび・地下の塩水と浮力・海側境界・地表と地下の交換
   </details>
@@ -123,14 +132,11 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md) — 移流・拡散・分散の違い・川に入った物質の混ざり方・係数の選び方・ピーク濃度の見積もり・数値拡散(入門)
   - [水質モデルの解説](users_guide/wq_models.md) — 一次減衰・沈降と Kd 二相分配・浸透同伴と地下輸送・蓄積と洗い出し・貯水池と下水噴出・混合と分散・蒸発濃縮と析出溶解
   </details>
-- [土壌雨量指数](users_guide/swi.md)(&list_swi)— 土砂災害警戒の実務指標(気象庁3段タンク。専用ラン)
-- [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)(&list_vz / &list_vz_column / &list_vz_zone)— 山地斜面の降雨流出を共有参照柱の 1 次元 Richards 式で求める(谷 2023)
-- [貯留関数法の区画流出](users_guide/sfm.md)(&list_sfm / &list_sfm_zone)— 区画ごとのタンク S = K·q^P で降雨流出を求める(木村 1961。VZ と併用可)
-- [水田貯留と田んぼダム](users_guide/paddy.md)(&list_paddy)— 水田の貯留と落水口の装置則・面積率のタンクと区画の解像・取組率による流出の違い
 - [計測](users_guide/record.md)(&list_record)— プローブ・フラックス測線・集計サマリ・分布データからの事後計測
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
+- [用語集](glossary.md) — 文書の言葉の短い説明・英語との対応・くわしいページ
 - [全パラメータ索引](users_guide/params_index.md) — 全 951 パラメータの名前から章を引く
 - [検証の一覧](validation.md) — 解析解・実験・現地の観測との比較(合う所・合わない所・比べていないもの)
 
@@ -346,9 +352,12 @@ reading list_sysparam in param.txt
 書き出されます。ファイル名の体系と形式は
 [入出力の章](users_guide/io.md) にまとめてあります。
 
-計算を途中でやめるときは、`Ctrl+C`(`Ctrl` キーを押しながら `C`)を押します。
-止める直前までの分布と記録は残りますが、最大値の分布(`H9999.txt` など)は
-計算の終わりにだけ書くので、残りません
+計算を途中で終わらせて、そこまでの結果を使いたいときは、別の端末で
+`touch result/stop.txt` と打ちます。計算は約 1 秒で切り上がり、最大値の分布
+(`H9999.txt` など)まで書いて終わります。打つ文は、計算の始めの画面にも出ます
+([計算を途中で切り上げる](users_guide/io.md#計算を途中で切り上げる))。
+`Ctrl+C`(`Ctrl` キーを押しながら `C`)でも止まりますが、そのときに残るのは、
+止める直前までの分布と記録だけです。最大値の分布は残りません
 ([計算を途中で止めたとき](users_guide/io.md#計算を途中で止めたとき))。
 
 計算が途中で止まるときは、原因を特定したうえで**明示的にエラー停止**
@@ -383,7 +392,7 @@ reading list_sysparam in param.txt
 
 | やりたいこと | 使う章 |
 |---|---|
-| [降雨流出(洪水流出解析)](users_guide/usecases.md#uc-runoff) | [降雨・気象](users_guide/forcing.md)+[地下水](users_guide/gwflow.md) |
+| [降雨流出(洪水流出解析)](users_guide/usecases.md#uc-runoff) | [降雨流出](users_guide/runoff.md)+[降雨・気象](users_guide/forcing.md)+[地下水](users_guide/gwflow.md) |
 | [河川洪水の氾濫(外水)](users_guide/usecases.md#uc-river-flood) | [地理情報](users_guide/geoinfo.md)+[境界条件](users_guide/boundary.md)(+[河道](users_guide/channel.md)・[構造物](users_guide/structure.md)) |
 | [河川堤防の破堤氾濫](users_guide/usecases.md#uc-levee-breach) | [河道](users_guide/channel.md)、または[規定底面運動](users_guide/bedmotion.md) |
 | [下水道の排水・噴出を含む内水氾濫](users_guide/usecases.md#uc-sewer) | [地下水](users_guide/gwflow.md) |

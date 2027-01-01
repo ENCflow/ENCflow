@@ -129,7 +129,7 @@ def setup(mask):
                                          'allocated extent = computed window (columns %d–%d, rows %d–%d) ± halo 2' % (wx + wy)),
             ha='right', va='bottom')
     F.label(ax, 300, 150, T('流域(有効セル)', 'basin (active cells)'), ha='center', va='center')
-    F.label(ax, 210, 262, T('河道のセル', 'river cells'), ha='center', va='center', color=F.WATER_LINE)
+    F.label(ax, 210, 262, T('河道のセル', 'channel cells'), ha='center', va='center', color=F.WATER_LINE)
     ax.set_xlabel(T('列 i(東へ)', 'column i (east)'))
     ax.set_ylabel(T('行 j(南へ)', 'row j (south)'))
     ax.set_title(T('(a) 格子 560 × 300(Δx = 100 m)と遮断率 α の分布', '(a) Grid 560 × 300 (Δx = 100 m) and the map of α'))

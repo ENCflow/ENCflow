@@ -6,7 +6,7 @@
 
 ケース名は <障害物>[_<感度>...]。
   障害物   free = 障害物なし、v90 = 先端が 90° の三角形(辺 4 cm。先端を上流に向ける)、wall = 流れに直交する長さ 8 cm の壁
-  感度     _d025・_d1 = 格子間隔を 0.25・1 cm にする(既定は 0.5 cm)
+  感度     _d025・_d1 = 格子幅を 0.25・1 cm にする(既定は 0.5 cm)
            _r45 = 斜面の向きを格子の軸から 45° 回す
            _diag0 = 流動を 4 近傍にする(lv_diagratio = 0)
            _hor = 斜面に沿った座標でなく、水平の距離と鉛直の厚さで解く(ふつうの地形の与え方)
@@ -22,7 +22,7 @@
   斜面     潤滑近似の式は、斜面に沿った座標では q = −(ρ g cosθ / 3η) d³ ∇(d − X tanθ) になる(d = 斜面に垂直な厚さ)。これは
            ENCflow の式 q = −(ρ g / 3η) h³ ∇(z + h) で、地盤高を z = −X tanθ、密度を ρ cosθ にしたものと同じ。そこで、格子を
            斜面に沿った距離で作り、地盤高に tanθ、密度に cosθ を入れる。溶岩厚 Hl は、斜面に垂直な厚さになる。
-           _hor は、格子の X を水平の距離(セルの幅 Δ cosθ)、地盤高を標高(−X sinθ)、密度を ρ のままにする(Hl は鉛直の厚さ)。
+           _hor は、格子の X を水平の距離(格子幅 Δ cosθ)、地盤高を標高(−X sinθ)、密度を ρ のままにする(Hl は鉛直の厚さ)。
   噴火口   1 × 1 cm(論文のモデルの設定)。中にセルの中心があるセルに、合わせて毎秒 1 mL を入れる。
   障害物   セルの中心が中にあるセルの地盤を 3 cm 高くする(実験の障害物の高さ)。壁の流れの向きの厚さは論文にないので 1 cm とする。
   領域     論文のモデルの 101 × 101 cm のうち、流れが届く範囲(X_UP・X_DOWN・Y_HALF)だけをとる。
@@ -48,7 +48,7 @@ SIDE = 4.0                       # 障害物の辺の長さ(壁は 2 辺で 8 cm
 OBST_HEIGHT = 3.0                # 障害物の高さ
 
 # ---- 計算の設定
-D_BASE = 0.5                     # 格子間隔 (cm。論文のモデルと同じ)
+D_BASE = 0.5                     # 格子幅 (cm。論文のモデルと同じ)
 WALL_T = 1.0                     # 壁の流れの向きの厚さ (cm。仮定)
 VENT = 1.0                       # 噴火口の 1 辺 (cm)
 X_UP, X_DOWN, Y_HALF = 9.0, 84.0, 18.0                   # 領域(噴火口から上流・下流・片側の幅。cm)
@@ -167,9 +167,9 @@ def write_input(name):
 
     dx = 0.01 * g.d * (math.cos(th) if hor else 1.0)
     with open(os.path.join(ddir, "geoinfo.txt"), "w", encoding="utf-8") as f:
-        f.write(f"! make_init.py が書いた格子({TITLE[g.obst]}、格子間隔 {g.d:g} cm)\n&list_geoinfo\n"
+        f.write(f"! make_init.py が書いた格子({TITLE[g.obst]}、格子幅 {g.d:g} cm)\n&list_geoinfo\n"
                 f"  nx = {g.nx}\n  ny = {g.ny}\n"
-                + kv(f"dx = {dx:.10g}", "水平の距離で測ったセルの幅 (m)" if hor else "斜面に沿って測ったセルの幅 (m)")
+                + kv(f"dx = {dx:.10g}", "水平の距離で測った格子幅 (m)" if hor else "斜面に沿って測った格子幅 (m)")
                 + f"  dy = {0.01 * g.d:.10g}\n  f_ztype = 1\n"
                 + kv("fn_z = 'z.txt'", "標高 (m。−X sinθ と障害物)" if hor else "地盤高 (m。−X tanθ と障害物。README)") + "/\n")
     print(f"{os.path.relpath(ddir, HERE)}: dx = {g.d:g} cm, nx = {g.nx}, ny = {g.ny}, vent cells = {int(g.vent.sum())}, "

@@ -119,7 +119,7 @@ def setup():
     a.axis('off')
     a.set_title(T('(a) 平面(北が上。幅 10 m の水路、河床勾配 %.3f で西が高い。斜線は土層厚 0 の列)' % S,
                   '(a) Plan (north up; channel 10 m wide, bed slope %.3f, higher in the west; hatched: columns with '
-                  'soil thickness 0)' % S))
+                  'soil depth 0)' % S))
 
     # (b) 横断(列 IC。北 → 南)。低水(初期)と出水の例(off の 20 分)
     js = np.arange(1, NY + 1)
@@ -177,8 +177,8 @@ def setup():
     d.set_xlim(0, NX * DX)
     d.set_ylim(0, 13)
     d.set_xlabel('x (m)')
-    d.set_ylabel(T('土層厚 (m)', 'soil thickness (m)'))
-    d.set_title(T('(d) 土層厚(全行で同じ)', '(d) Soil thickness (same in all rows)'))
+    d.set_ylabel(T('土層厚 (m)', 'soil depth (m)'))
+    d.set_title(T('(d) 土層厚(全行で同じ)', '(d) Soil depth (same in all rows)'))
     F.grid(d)
     F.save(fig, 'setup.webp')
 

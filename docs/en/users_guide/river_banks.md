@@ -22,7 +22,7 @@ channels](channel_models.md#4-breach).
 
 If you are in a hurry, [the figure of section 1](#forms), the section on the phenomenon you want to see
 ([bars](#bars), [bends](#bend), [banks](#banks), [meanders](#meander), [levee breaches](#breach)) and [section
-9](#encflow) are enough.
+9](#encflow) are enough. Words you do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -46,16 +46,16 @@ If you are in a hurry, [the figure of section 1](#forms), the section on the phe
 Seen from above, rivers take three main forms: **straight rivers**, **meandering rivers** that wind from side to side,
 and **braided rivers**, in which many threads run between bars.
 
-![The three forms of a river, and the three movements: the bed becomes uneven, the bank collapses, the bar becomes land](../../figs/riverbank_forms_en.svg)
+![The three forms of a river, and the three movements: the bed becomes uneven, the bank collapses, the bar is fixed](../../figs/riverbank_forms_en.svg)
 
 Which form a river takes depends on which of the following three movements occur.
 
 1. **The bed becomes uneven.** Where sand piles up there is a **bar**, and where the bed is dug deep there is a
    **pool**.
-2. **The banks are cut and collapse.** The flow digs away the toe of the bank, and the soil that has lost its support
-   falls.
+2. **The banks are cut and collapse.** The flow digs away the foot (**toe**) of the bank, and the soil that
+   has lost its support falls.
 3. **The deposited sand becomes land.** On a bar that dries when the water falls, plants take root and fine soil
-   settles.
+   settles. This is called the **fixation** of the bar.
 
 With movement 1 alone, only the pattern of the bed changes; the river stays where it is. When 1 and 2 occur, the bend
 grows or the river widens. When all three come together, the river moves sideways while it keeps its width (section
@@ -382,24 +382,25 @@ value: **compute several widths and present the result as a range**.
 | Situation | What matters most | Time span | What to look at |
 |---|---|---|---|
 | Wide gravel river at the foot of the mountains | Two or more rows of bars, and the shifting of the threads | One flood | Which bank the flow strikes, the width that is cut away in one flood |
-| Winding river on a plain | Secondary flow, collapse of the banks, bars that become land | Years to decades, a little in every flood | Retreat of the outer bank, narrowness of the neck |
+| Winding river on a plain | Secondary flow, collapse of the banks, fixation of the bars | Years to decades, a little in every flood | Retreat of the outer bank, narrowness of the neck |
 | Reach widened by construction work | Bars that form because the ratio of width to depth has become larger | Several floods | Position of the new bars, the bank along which the water becomes deep |
-| Until a levee breaks | Overtopping water that cuts the back slope and its toe | Tens of minutes to hours | Depth of the water over the crest, and how long it lasts |
+| Until a levee breaks | Overtopping water that cuts the back slope and its lowest part (the **toe**) | Tens of minutes to hours | Depth of the water over the crest, and how long it lasts |
 | Around a breach | Scour by the fast flow, and deposition further on | Hours to days | Outflow, depth of the scour hole, thickness of the sand |
 
 Problems for which one flood is enough can be computed with the movements of the bed and the banks alone. Problems
-longer than a few years also need bars that become land and floods that come again and again.
+longer than a few years also need the fixation of the bars and floods that come again and again.
 
 <a id="numerics"></a>
 
 ## 8. What is difficult on a computer
 
-**1. The bank becomes a staircase of cells.** The line of the bank follows the boundaries of the cells, so an oblique
-bank becomes a staircase, and its retreat, too, goes one cell at a time. At the corners of the stairs the flow is
-disturbed, and holes that do not exist in reality can form. Unless the river is about 10 cells wide, the shape of its
-cross-section cannot be represented (our own guide).
+**1. The bank becomes a staircase of cells.** Computations divide the river and its banks into small pieces. When
+they are divided like a checkerboard, one of the squares is called a **cell** and all of them together the **grid**.
+The line of the bank follows the boundaries of the cells, so an oblique bank becomes a staircase, and its retreat, too,
+goes one cell at a time. At the corners of the stairs the flow is disturbed, and holes that do not exist in reality can
+form. Unless the river is about 10 cells wide, the shape of its cross-section cannot be represented (our own guide).
 
-**2. The cell size fixes the slope of the bank.** When a bank 4 m high stands at 30°, its slope is 7 m long
+**2. The grid spacing fixes the slope of the bank.** When a bank 4 m high stands at 30°, its slope is 7 m long
 horizontally. With cells of 5 m it is represented by one or two cells. If the difference in height between
 neighbouring cells is too large, the bank collapses as soon as the computation starts and fills the river bed.
 
@@ -408,7 +409,7 @@ slope is set by an empirical coefficient. If this correction is made weaker, cha
 deeper; if it is made stronger, the bars vanish. It has been reported that many computations use values larger than
 the strength measured in experiments in order to keep the channels from becoming too deep.[^baar19]
 
-**4. The strength of the bank and the speed at which a bar becomes land are unknown.** Both change by orders of
+**4. The strength of the bank and the speed at which a bar is fixed are unknown.** Both change by orders of
 magnitude with the kind of soil, the vegetation and the groundwater, and the literature has no standard values. They
 are chosen to match the past movement of the banks of the river in question.
 
@@ -439,14 +440,14 @@ and the change of the ground around it are computed.
 | Collapse of a bank of sand or gravel | [`f_repose = 1`](geomorph.md#bank-retreat-and-collapse) | Where the slope to the next cell exceeds the angle of repose `repose_phi`, the excess is moved to the lower cell |
 | Retreat of a bank of cohesive soil | [`f_berode = 1`](geomorph.md#bank-retreat-and-collapse) | The cell of the bank is lowered at a rate that depends on how far the strength of the flow at the toe exceeds a limit, and the eroded soil is placed at the toe |
 | Blocks that fall from the bank | [`f_rockfall = 1`, `rf_bank = 1`](geomorph.md#rockfall-and-talus-f_rockfall), `berode_hcover` | The part above the limiting height falls. While it covers the toe, the erosion of the bank stops |
-| Bars that become land | [`f_fixation = 1`](geomorph.md#fixation-of-inner-bank-bars) | Fixation advances while the bar is dry, and the sand moves less easily in the next flood |
-| Levee | `bank0` or `fn_bank` in [`&list_channel`](channel.md#giving-the-crest) | A wall on the boundary between a river cell and a land-side cell. It also stops the erosion of the bank |
+| Fixation of the bars | [`f_fixation = 1`](geomorph.md#fixation-of-inner-bank-bars) | Fixation advances while the bar is dry, and the sand moves less easily in the next flood |
+| Levee | `bank0` or `fn_bank` in [`&list_channel`](channel.md#giving-the-crest) | A wall on the boundary between a channel cell and a land-side cell. It also stops the erosion of the bank |
 | Levee breach | [`&list_channel_breach`](channel.md#breach-list_channel_breach) or [`fn_bedmotion`](bedmotion.md#5-application-c-breaching-a-resolved-levee) | The height of the wall, or the ground of the levee cells, is lowered with time |
 | Ground around the breach | Breach + `f_fluvial = 1` + `f_suspend = 1` | The floor of the breach is scoured and filled in the same way as the river bed and the land side |
 
 ### Movement of the banks
 
-![Cross-section of a bend, bank erosion, collapse to the angle of repose and fallen blocks in ENCflow](../../figs/geomorph_bank_en.svg)
+![Cross-section of a bend, bank erosion, collapse to the angle of repose and slump blocks in ENCflow](../../figs/geomorph_bank_en.svg)
 
 Within one update the ground is moved in the following order: the sand is carried, the banks are eroded, the slopes
 steeper than the angle of repose collapse, blocks fall, and the suspended load is exchanged. Last, the fixation of the
@@ -471,11 +472,11 @@ load from the next update on.
 | Strength of the pull of gravity | `fluv_mus`, `fluv_muk` | Defaults 1.0 and 0.45 |
 | Angle of repose | `repose_phi` | Default 30° |
 | Rate at which the flow erodes the bank | `berode_kb` (m/s), `berode_tausc` | `berode_kb` must be given (a calibration value) |
-| Height at which blocks fall, $`H_c`$ | `rf_hc` | Must be given. The trial calculation of section 4 is the starting point. Together with `f_repose`, make it smaller than tan(angle of repose) × cell width (2.9 m for 30° and 5 m) |
-| Time until a bar becomes land | `fix_tfix` (hours), `fix_ctau` | Both must be given. The former is a guide to the time from drying to fixation. The latter is not a time: it sets how many times higher the threshold of motion of the sand becomes where the bar is fixed (1 + `fix_ctau` times) |
+| Height at which blocks fall, $`H_c`$ | `rf_hc` | Must be given. The trial calculation of section 4 is the starting point. Together with `f_repose`, make it smaller than tan(angle of repose) × grid spacing (2.9 m for 30° and 5 m) |
+| Time until a bar is fixed | `fix_tfix` (hours), `fix_ctau` | Both must be given. The former is a guide to the time from drying to fixation. The latter is not a time: it sets how many times higher the threshold of motion of the sand becomes where the bar is fixed (1 + `fix_ctau` times) |
 | Width and time of the breach | `br_cell`, `br_series` | Times in minutes; the remaining fraction of the crest goes from 1 to 0 |
 | Change of the bed and the banks | Ground elevation `Z0001…` (`f_out_z = 1`) | `Z0001… − Z0000` |
-| Degree of fixation, thickness of the fallen blocks | `Fx0001…`, `Ht0001…` | Written only when the feature is used |
+| Degree of fixation, thickness of the fallen blocks (**slump blocks**) | `Fx0001…`, `Ht0001…` | Written only when the feature is used |
 | Discharge through the breach | [Flux transects](record.md#flux-transects-time-series-of-crossing-discharge) | Placed along the line of the levee |
 
 ### How the difficulties are dealt with
@@ -485,9 +486,9 @@ load from the next update on.
 | 1, staircase of the bank | Both water and sand are exchanged with the neighbouring cells in 8 directions, along the axes and the diagonals. The deep holes at the corners of the stairs become shallower when `sec_rmax` limits the secondary flow | [Direction of transport](sediment.md#direction-of-transport-bend-correction) |
 | 2, slope of the bank | Nothing. Make the initial bank gentler than the angle of repose | [Bank retreat and collapse](sediment.md#bank-retreat-and-collapse) |
 | 3, strength of the correction | The coefficients of the literature are the defaults. We do not recommend making them stronger to obtain a fit | same as above |
-| 4, strength of the bank, time to become land | Nothing. Calibrate `berode_kb` and `fix_tfix` from the past movement of the banks | [Fixation](sediment.md#fixation-f_fixation) |
+| 4, strength of the bank, speed of fixation | Nothing. Calibrate `berode_kb` and `fix_tfix` from the past movement of the banks | [Fixation](sediment.md#fixation-f_fixation) |
 | 5, small differences | Nothing. Run several computations with a changed grain size or initial bed and compare them | [Tests and examples](geomorph.md#tests-and-examples) |
-| 6, thin levees | Virtual walls. They keep the height of the crest whatever the cell size | [Levees](channel.md#giving-the-crest) |
+| 6, thin levees | Virtual walls. They keep the height of the crest whatever the grid spacing | [Levees](channel.md#giving-the-crest) |
 | 7, just after the breach | Lower the remaining fraction over time | [Limits of breaches](channel.md#limits-of-breaches) |
 
 ### Choosing the settings
@@ -498,7 +499,7 @@ load from the next update on.
 | Pools and bars of a winding river | Add `f_secflow = 1` to the above | The two are used as a pair. With only one of them, the slope of the bed across the river does not come to a balance |
 | Retreat of a bank of sand or gravel | Add `f_repose = 1` to the above | Once the toe is scoured, the collapse alone makes the bank retreat. Do not add `berode_kb`, which would count the same retreat twice |
 | Retreat of a bank of cohesive soil | Add `f_berode = 1` to the above | For a bank that falls in blocks, also `f_rockfall = 1` and `rf_bank = 1`. If `rf_hc` is too large, `f_repose` brings the slope down first and no block falls (table above) |
-| Meandering over many years | Add a discharge that alternates between floods and low water, `f_fixation = 1` and `morfac` to the above | Under a constant discharge the bars do not become land, and the river only widens |
+| Meandering over many years | Add a discharge that alternates between floods and low water, `f_fixation = 1` and `morfac` to the above | Under a constant discharge the bars are not fixed, and the river only widens |
 | Flooding from a levee breach | `&list_channel`, `&list_channel_breach` (write `fn_channel = '-'` in `&list_sysparam` too) | Keep the ground fixed at first, and compare several widths and times |
 | Scour and deposition around a breach | Add `f_fluvial = 1`, `fluv_slope = 1`, `f_suspend = 1` and `f_esform = 4` to the above | Most of the soil that is dug away is sand carried in suspension. The entrainment formula changes the shape of the channel |
 
@@ -516,7 +517,7 @@ For **one flood in a winding river**, start from the following settings.
   …
 /
 &list_geoinfo
-  sd0 = 10.0            ! thickness of the soil that can be eroded (m), bed and banks alike
+  sd0 = 10.0            ! soil depth (thickness of the erodible soil, m), bed and banks alike
   …
 /
 &list_geomorph
@@ -551,12 +552,12 @@ For **a levee breach**, start from the following settings.
   fn_boundary = '-'     ! reads &list_bound_inflow below
   fn_channel  = '-'     ! reads &list_channel and &list_channel_breach below
   fn_geomorph = '-'     ! reads &list_geomorph below
-  f_out_z     = 1       ! writes the height of the ground
+  f_out_z     = 1       ! writes the ground elevation
   …
 /
 &list_geoinfo
   fn_rw = 'rw.txt'      ! 1 for the cells of the river, 0 elsewhere
-  sd0   = 15.0          ! thickness of the erodible soil (m), of the river bed and the land side
+  sd0   = 15.0          ! soil depth (thickness of the erodible soil, m), river bed and land side alike
   …
 /
 &list_bound_inflow
@@ -569,7 +570,7 @@ For **a levee breach**, start from the following settings.
   …
 /
 &list_channel_breach
-  br_cell(:,1)     = 53, 3, 53, 4   ! site 1: river cell (column, row), land-side cell (column, row)
+  br_cell(:,1)     = 53, 3, 53, 4   ! site 1: channel cell (column, row), land-side cell (column, row)
   br_series(:,1,1) = 10.0, 1.0      ! (time in min, remaining fraction of the crest)
   br_series(:,2,1) = 20.0, 0.0      !   breaks within 10 minutes
   …                                 ! list the neighbouring cells, too, for the full width of the breach
@@ -733,12 +734,8 @@ channel chapter](channel.md#breach-list_channel_breach) · [Example meander](../
 
 | Name on this page | Documents and settings of ENCflow |
 |---|---|
-| bend, outer bank, inner bank | the same words |
 | correction by which gravity pulls the sand down the slope | bed-slope correction of the bed-load direction (`fluv_slope`) |
-| toe of the bank | toe, toe cell |
-| fallen block | slump block, talus `Ht` |
-| a bar becomes land | fixation (`f_fixation`) |
-| breach | breach, opening |
+| thickness of the slump blocks | talus `Ht` |
 
 ## References
 

@@ -722,10 +722,12 @@ module m_swflow_enc
     real, allocatable :: zdd(:,:)         ! f_nh_bottom: 底面加速度 z̈_b(担当帯。NH セル以外 0)
     real, allocatable :: zsrc(:,:)        ! f_nh_bottom: 源項 −(h/4)(z̈_b + z̈_s)(担当帯)
     real, allocatable :: rhsb(:,:)        ! f_nh_bottom: 平滑化の解の間、主系の右辺の退避
-    logical :: bot_first = .true.         ! f_nh_bottom: init 後の最初の射影(z̈ = 0)
+    logical :: bot_first = .true.         ! f_nh_bottom: 1 つ前の射影の値がない(次の射影は z̈ = 0)
     ! ネスティングの帯の φ Dirichlet(nesting_plan §16。子格子で nh_import が設定)
     logical :: have_dir = .false.         ! 既知セルがあるか(偽なら以下は未確保・分岐なし)
-    integer :: bcm = 0                    ! 強制境界の静水圧の余白(セル数。nh_init が確定。nest_nh = 0 の帯も同じ余白)
+    integer :: bcm = 0                    ! 強制境界の静水圧の余白(セル数。nh_init が確定。自動の幅は、再開では
+                                          !   nh_restore が読んだ値のまま。nest_nh = 0 の帯も同じ余白)
+    logical :: phi_out = .false.          ! φ を子格子へ渡したか(nh_export が設定。真なら φ も保存する)
     integer, allocatable :: dmask(:,:)    ! 既知セル(帯)(1:nx, jsh:jeh)。候補から外し φ を固定
     real, allocatable :: dval(:,:)        ! 既知セルの φ(親の φ をサブステップ終了時刻で補間)
     real :: wd(1:8) = 0.0                 ! 発散の重み l8(k)/(dx·dy)
@@ -760,7 +762,7 @@ module m_swflow_enc
   logical, parameter :: esync_n(1:4) = [.true.,  .true.,  .true.,  .false.]
 
   !--------------------------------------------------------------------
-  ! 変数群 geo: 8 近傍の幾何重み(init が格子寸法と p_diagratio から前計算。時間ループでは読み取り専用)
+  ! 変数群 geo: 8 近傍の幾何重み(init が格子幅と p_diagratio から前計算。時間ループでは読み取り専用)
   !--------------------------------------------------------------------
   type t_enc_geom
     integer :: din2(1:8)           ! din(:)**2
@@ -909,6 +911,12 @@ module m_swflow_enc
       type(t_enc_status), intent(inout) :: sx
     end subroutine
     module subroutine nh_dispose()
+    end subroutine
+    module subroutine nh_save(un)
+      integer, intent(in) :: un
+    end subroutine
+    module subroutine nh_restore(un)
+      integer, intent(in) :: un
     end subroutine
     module subroutine nh_export(i1, i2, j1, j2, buf)
       integer, intent(in) :: i1, i2, j1, j2
@@ -2605,7 +2613,7 @@ subroutine init_enc_status(p, g, s, sx)
     call disp_alloc(sx%dss, s%hs_dl, s%hs_dt, 0.5, "suspended sediment (susp_disp_l, susp_disp_t)")
   end if
   ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)。流れが運ぶ物質がなければ確保しない。斜めのリンクのある計算で
-  ! 既定から 0 に変えたときは、横の混合が格子の幅で増えることを書く(4 近傍の自動の 0 では書かない。§262)
+  ! 既定から 0 に変えたときは、横の混合が格子幅で増えることを書く(4 近傍の自動の 0 では書かない。§262)
   if (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active .or. s%bd_active .or. s%df_active) then
     if (opt%f_scalar_flux > 0) then
       allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)
@@ -6126,7 +6134,7 @@ end function
 !   wx: そのセルの河道幅、wref: 比べる側のセルの幅(幅情報なしは huge)、face: その道の
 !   面長(軸の面 dy・dx、斜めの面 dx·dy/dr)。wx < p_wclose·min(wref, face) なら真。
 !   幅情報なし(wx <= 0)のセルは解像扱いで閉じない。比べる側と同じ幅のセル(一様な幅の
-!   河道)は閉じないので、セル幅より狭い一様な河道(1 セル幅の線の河道・4 連結の階段)は
+!   河道)は閉じないので、格子幅より狭い一様な河道(1 セル幅の線の河道・4 連結の階段)は
 !   変わらない。占有率で作った河道マスクの角をかすめる細片(幅が数 m)が対象
 !----------------------------------------------------------------------
 pure function width_closed(wx, wref, face) result(res)
@@ -6389,7 +6397,7 @@ end function
 !----------------------------------------------------------------------
 ! セルの単位幅流量の大きさ (m2/s)(掃流砂を辺の水の流量に沿って配る fluv_route = 1 の、割る流量。§152.8)
 !   辺の流量の合成 (m, n) の大きさを、水が通る幅あたりに直したもの: 流速 u, v と同じ方向別の通水率(河道幅。§18・§26。
-!   m, n はセルの幅あたりのまま持っている)と、家屋の空隙率 gv で割る。自帯の有効セルだけに書く(ハロの交換は呼び出し側)。
+!   m, n はセル幅あたりのまま持っている)と、家屋の空隙率 gv で割る。自帯の有効セルだけに書く(ハロの交換は呼び出し側)。
 !   m, n は時間ステップの終わりの値で、再開の直後も restore_uvmn が作り直してある。
 !   rq(k) は、辺 k だけを水が通るときの、セルの単位幅流量の大きさ / 辺の流量 (1/m)(流量 (m, n) の合成の重みから。
 !   正方格子では、軸の辺で 1/(2 Δx)、斜めの辺で 1/(√2 Δx)。通過幅 0 の辺は 0)

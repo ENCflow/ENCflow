@@ -153,7 +153,7 @@ NX_EDGE, NX_FLOW = grid_of(EDGE), grid_of(FLOW)
 
 
 def gap_sites(p):
-    """破堤の区画のサイト。[(サイトの数, [((川のセル), (陸のセル)), …]), …](セルは (a, c))。
+    """破堤の区画のサイト。[(サイトの数, [((河道セル), (陸のセル)), …]), …](セルは (a, c))。
 
     階段の壁の軸の辺を、壁に沿う順に並べて、真ん中の行に近い方から続く n 本を取る。
     """
@@ -247,7 +247,7 @@ def put_flow(p, a, c):
 
 
 def write_motion(d, rw):
-    """restart の規定底面運動: 川のセルの河床を UP_RST だけ上げて、元に戻す。"""
+    """restart の規定底面運動: 河道セルの河床を UP_RST だけ上げて、元に戻す。"""
     write(os.path.join(d, "up0.txt"), [[0.0] * len(r) for r in rw])
     write(os.path.join(d, "up1.txt"), [[UP_RST * v for v in r] for r in rw])
     with open(os.path.join(d, "motion.txt"), "w") as fp:

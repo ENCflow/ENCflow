@@ -78,10 +78,10 @@ square cells and gives every cell a value.
 | Data | Contents |
 |---|---|
 | `Chichibu_200m_filled.*` | Ground elevation (m), processed to remove depressions (depression filling) |
-| `Chichibu_200m_cond.*` | Ground elevation (m), depression-filled and with the height of the river cells conditioned. Used from Step 2 on |
+| `Chichibu_200m_cond.*` | Ground elevation (m), depression-filled and with the height of the channel cells conditioned. Used from Step 2 on |
 | `Chichibu_200m_raw.tif` | Ground elevation (m), the original data without depression filling. Used for comparison |
 | `Chichibu_200m_basin.*` | Catchment mask: 1 for cells inside the catchment, 0 outside |
-| `Chichibu_200m_river_flowline.*` | Channel mask: 1 for river cells |
+| `Chichibu_200m_river_flowline.*` | Channel mask: 1 for channel cells |
 
 The catchment mask and the channel mask show the area to compute and the position of the rivers with 1 and 0.
 All the data sit on the same grid of 280 cells from west to east and 150 cells from south to north, and each cell
@@ -120,6 +120,7 @@ main: number of processes: 1
 main: number of threads: 4
 main: real precision: 64 bit
 main: number of valid cells: 17885
+main: to end this run early and keep the maximum maps: touch result/stop.txt
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    0.0000   0.0%      0    0.0000    0.0000    0.0000
   0:30:00.00   8.3%    0.0487  97.7%      0    0.1910    1.2871    4.0483
@@ -193,7 +194,7 @@ The screen output tells us the following.
 - `rn0 = 0.05` is a value called the Manning roughness coefficient, which expresses how hard it is for water to flow
   over the ground. The default 0.015 is a value for a smooth channel; used for whole mountain slopes it makes the
   flow too fast and can make the computation unstable. Here we give 0.05, a typical value for mountain slopes, and
-  in Step 2 we give the river cells a different value.
+  in Step 2 we give the channel cells a different value.
 - The S column expresses the amount of water in the catchment as the depth it would have if spread evenly over
   the whole catchment. It grows with the rain, reaches **0.1000** m when the rain stops at t = 1:00, which equals
   the 100 mm of rain that fell, and stays there afterwards. By default the edge of the domain is a wall that lets
@@ -331,12 +332,12 @@ bed height.
 ### Conditioning the bed elevation
 
 The values of the Step 1 elevation `Chichibu_200m_filled` are the average height within each cell. Mountain rivers
-flow in valley bottoms much narrower than a 200 m cell, so the elevation of a river cell is higher than the real
+flow in valley bottoms much narrower than a 200 m cell, so the elevation of a channel cell is higher than the real
 bed. In addition, as we saw at the end of Step 1, the traces of depression filling remain as flat stretches and
 steps along the rivers.
 
-`Chichibu_200m_cond` rebuilds the elevation of the river cells only. From much finer elevation data of the same
-area, the height of the valley bottom is read for each cell and used as the height of the river cell, conditioned
+`Chichibu_200m_cond` rebuilds the elevation of the channel cells only. From much finer elevation data of the same
+area, the height of the valley bottom is read for each cell and used as the height of the channel cell, conditioned
 so that it always stays level or descends downstream. The other cells are the same as in `Chichibu_200m_filled`.
 Comparing the two elevations along the main river gives the following.
 
@@ -344,12 +345,12 @@ Comparing the two elevations along the main river gives the following.
 
 - Gray is the depression-filled elevation. Flat stretches at the same height and steps follow one another like a
   staircase.
-- Blue is the conditioned bed. All the river cells become lower, and the flat stretches disappear, except where
+- Blue is the conditioned bed. All the channel cells become lower, and the flat stretches disappear, except where
   they appear to be the water surface of reservoirs and the like.
-- Because the bed is at the height of the valley bottom rather than at the average height of the cell, the river
+- Because the bed is at the height of the valley bottom rather than at the average height of the cell, the channel
   cells are cut deeper than the cells on either side.
 
-When you compute your own catchment, give the river-cell heights in the same way, by reading the height of the
+When you compute your own catchment, give the channel-cell heights in the same way, by reading the height of the
 valley bottom from fine elevation data or by using surveyed bed heights. Details of how it was made are in
 "Elevation with a conditioned channel bed" of the
 [data README](../../../test/chichibu/en/data_chichibu/README.md). How the flood changes before and after the bed
@@ -431,8 +432,8 @@ numbers** and correspond directly to the numbers of `flxy` and `pbxy` above.
 ![Step 3: transects and probes over the channel mask](figs/step3_map.png)
 
 - The transects, the red arrows, **straddle** the main river and are long enough to include the slope cells on
-  both sides of the river cell. The channel mask is one cell wide, but in a flood the water spills into the
-  neighbouring cells, so a transect limited to the river cell would miss part of the discharge. The arrows point
+  both sides of the channel cell. The channel mask is one cell wide, but in a flood the water spills into the
+  neighbouring cells, so a transect limited to the channel cell would miss part of the discharge. The arrows point
   from the right bank to the left bank. The main river flows roughly from west to east, so the right bank is on the
   south side, and all four transects are drawn from south to north.
 - The probes, the circles, are placed in the cells where each transect crosses the channel mask. Check in the
@@ -577,7 +578,7 @@ water collects in Step 3, which has no losses, so the flow at transect 4 is held
 We now remove the water collecting at the outlet, which we have left alone since Step 1. The catchment outlet is not
 on the edge of the domain but inside it. So instead of a boundary condition on the edges of the domain we use
 **stage cells**, which fix the water level of specified cells. `en/param_step5.txt` fixes the water level of the
-river cell at the outlet and of its neighbour at a low value, making them a "drain".
+channel cell at the outlet and of its neighbour at a low value, making them a "drain".
 
 ```
 &list_sysparam
@@ -594,7 +595,7 @@ river cell at the outlet and of its neighbour at a low value, making them a "dra
 ```
 
 The outlet cell numbers were found by overlaying the channel mask and the elevation in GIS, reading the most
-downstream river cell inside the catchment mask, (240, 19), and adding its western neighbour, (239, 19). Cell numbers
+downstream channel cell inside the catchment mask, (240, 19), and adding its western neighbour, (239, 19). Cell numbers
 start from 1, so do not forget to add 1 to the numbers read in GIS. `stage_eta` gives the water level as an
 elevation. Here it is 100 m, lower than the ground heights of the two cells, 103.4 m and 113.1 m, so water that
 arrives is removed from the computation at once. A cell whose water level is set below the ground is always empty
@@ -743,6 +744,9 @@ help.
   condition, the grid resolution and the computational method are changed -- the example
   [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md). Starting from the computations of this
   tutorial, it reads the differences in the results and their reasons.
+- By which paths, over the ground and through the soil, rain becomes river water, and how a computation represents them --
+  the primer [How rain becomes runoff, and how models represent it](../../../docs/en/users_guide/runoff_guide.md) and the
+  [Rainfall-runoff chapter](../../../docs/en/users_guide/runoff.md)
 - Refining the groundwater model, distributed roughness, channels with a width, and more --
   [users guide](../../../docs/en/users_guide.md)
 - How to write the namelists of each feature -- [examples/List_samples/en/](../../../examples/List_samples/en/)

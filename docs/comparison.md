@@ -94,9 +94,9 @@
 | [サブグリッド河道(σ断面・幅)](users_guide/channel.md) | ○ | LISFLOOD-FP, HEC-RAS(1D-2D), SFINCS(サブグリッド地形。河道に限らない) | 1 セル 1 水位+σ(h) は独自色 |
 | [構造物(破堤・ポンプ・カルバート・樋門・分水・ダム操作)](users_guide/structure.md) | ○ | HEC-RAS, TUFLOW, MIKE, SOBEK(SFINCS は薄い壁・堰・排水ポンプ・カルバートまで) | 無償・公開勢では手薄な領域 |
 | [樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林)](users_guide/geoinfo.md#樹木樹林の抵抗) | ○ 層ごとの C_D·a(3 層まで)。水没時は Baptist の式か樹高までの抗力 | Delft3D(trachytope), Nays2DH(樹木の抗力) | Delft3D と同じ水没の式を、家屋群と独立の層で与える。林分の諸元から値を作る手引き付き。[木の流出と倒伏](users_guide/vegloss.md)はセル単位の概算 |
-| [降雨流出・遮断・蒸発散](users_guide/forcing.md) | ○ 樹冠・Hamon/Thornthwaite・減率 | RRI, GSSHA, MIKE SHE, SHETRAN | 水理特化勢は持たない(SFINCS は rain-on-grid+浸透(定数・CN・Green-Ampt・Horton)まで。遮断・蒸発散・地下水はない) |
+| [降雨流出](users_guide/runoff.md)・[遮断・蒸発散](users_guide/forcing.md) | ○ 樹冠・Hamon/Thornthwaite・減率 | RRI, GSSHA, MIKE SHE, SHETRAN | 水理特化勢は持たない(SFINCS は rain-on-grid+浸透(定数・CN・Green-Ampt・Horton)まで。遮断・蒸発散・地下水はない) |
 | [地下水](users_guide/gwflow.md) | ○ 2 層(土層+風化基岩層)+井戸揚水+河床交換能(上限形・漏水係数形)+薄い止水壁 | MIKE SHE, SHETRAN, GSSHA, ParFlow | 平面 2 次元で 2 層は少数派。河川との交換は河道マスクのセルで表す。河岸貯留を Cooper & Rorabaugh・Hall & Moench の解で検定 |
-| [鉛直不飽和浸透(Richards)](users_guide/vz.md) | △ 少数の共有参照柱で 1 次元 Richards(小杉式)を解き、区画の土層厚で読み出す(谷 2023) | HYDRUS-1D(鉛直 1 次元の専用), MIKE SHE, SHETRAN, ParFlow | セルごとの鉛直格子は持たない(状態は柱数×層数)。出口へ直接排水し、側方の遅れは解かない。地下水(2 層)・積雪・地形変化などとは併用不可 |
+| [鉛直不飽和浸透(Richards)](users_guide/vz.md) | △ 少数の共有参照柱で 1 次元 Richards(小杉式)を解き、区画の土層厚で読み出す(谷 2023) | HYDRUS-1D(鉛直 1 次元の専用), MIKE SHE, SHETRAN, ParFlow | 半分布型の物理モデル(物理の形で解くのは鉛直だけ)。出口へ直接排水し、側方の遅れは解かない。地下水(2 層)・積雪・地形変化などとは併用不可 |
 | [集中型の降雨流出(貯留関数法)](users_guide/sfm.md) | △ 区画ごとのタンク S = K·q^P(木村 1961 の基本形)の流出を出口へ直接移す | 貯留関数法の実務の流出計算(河川計画の洪水流出), HEC-HMS(集中型の各種流出モデル) | 2 価の貯留関数は未実装。K・P は流域ごとの校正量。山地を集中型で、河道と氾濫原を 2D 浅水流で、同じ時間発展で解ける |
 | [海水浸入・淡塩2層](users_guide/salt.md) | △ 鋭利界面(SWI2 同型)+地表塩水層+構造物による塩水の転送+塩水の体積の台帳 | MODFLOW+SWI2/SEAWAT, SUTRA, FEFLOW | 変密度輸送は専用領域で、塩水は体積だけを追う。遡上した塩水くさびの帯水層への浸入や津波浸水後の海水の行方を、地表と同じ計算で追う |
 | [都市排水・管路網](users_guide/gwflow.md#管路連続体層f_gwconduit1list_gwflow_conduit) | △ 管路連続体層(等価被圧連続体・8 方向通水・サーチャージ) | SWMM+2D 結合(TUFLOW, InfoWorks ICM, xpswmm) | 世界標準は地表 2D と管路 1D 網の結合。網を連続体化する独自路線で、制御構造物・幹線支配系は網モデルに譲る |
@@ -203,7 +203,7 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
     う。中身は三層で、流れは力学的な部分が明らかに大きく、土砂はほかの物理ベースの 2 次元モデル
     (Delft3D・CAESAR-Lisflood)と同じ階層の経験式、定着は現象論的である。利点は、流れの力学が効く問題(背水・噴流・流量
     の変動との結合・ほかの過程との同居)と、係数をほかの条件へ移しやすいことにある。
-  - 限界: 計算は桁で重い。格子間隔 5 m・地形の時間 4000 h で、4 スレッドで 2.5〜5 時間かかる(examples/delta)。
+  - 限界: 計算は桁で重い。格子幅 5 m・地形の時間 4000 h で、4 スレッドで 2.5〜5 時間かかる(examples/delta)。
     泥の多いデルタで DeltaRCM が出す細長い分流路は、examples/delta では、泥を増やしただけでは現れない(固まった岸が
     ほとんど削られない参考計算で、これに近い形になる)。
 - **OpenLISEM・RSR(降雨流出と土砂流の同居)**: 降雨流出と土砂流を一続きに解くモデルは少なく、ENCflow のほかは

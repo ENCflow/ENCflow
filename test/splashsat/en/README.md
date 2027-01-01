@@ -45,7 +45,7 @@ in a trough that is uniform in x.
 | Erosion | `f_splash = 1`, `spl_kr = 0.004`, `spl_kt = 0` (no rill term), `spl_ca = 10` m, `spl_ksat = 0.1` 1/m, `spl_diagratio` at its default 1/3 (9-point) |
 | Soil | `sd0 = 5` m (much thicker than the erosion depth), `fluv_porosity = 0` (zero porosity) |
 | Time | dt = 1 s, 1 hour. Landform update every 10 s × `morfac = 5` → $`T_{geo}`$ = 18,000 s (360 updates of 50 s) |
-| Output | `result/Sd0000.txt`, `Sd9998.txt` (soil thickness, 4 decimals), `Z*.txt`, `Log.txt` (water ledger) |
+| Output | `result/Sd0000.txt`, `Sd9998.txt` (soil depth, 4 decimals), `Z*.txt`, `Log.txt` (water ledger) |
 
 ## Theory
 
@@ -137,8 +137,8 @@ The 9-point creep reassigns the diagonal shares blocked by a wall to the axis ed
 
    $`\max \lvert (s_d^{0} - s_d^{end}) - \Delta z_{th} \rvert \le 10^{-6}`$ m, $`\Delta z_{th} = P k_r \Phi_A T_{geo}`$ = 0.9e-3 m
 
-   $`s_d^{0}`$ and $`s_d^{end}`$ are the soil thicknesses in `result/Sd0000.txt` and `Sd9998.txt`; erosion lowers $`z`$ and
-   $`s_d`$ by the same amount. The soil thickness is printed with 4 decimals and the analytical value is an integer
+   $`s_d^{0}`$ and $`s_d^{end}`$ are the soil depths in `result/Sd0000.txt` and `Sd9998.txt`; erosion lowers $`z`$ and
+   $`s_d`$ by the same amount. The soil depth is printed with 4 decimals and the analytical value is an integer
    multiple of that digit, so the check confirms that "the printed value equals 0.9 mm" and does not distinguish
    deviations smaller than ±0.05 mm.
 2. **Regression** (./Run.sh): `Compare_ref.sh` compares `result/Log.txt` (water ledger: surface and subsurface storage and
@@ -215,7 +215,7 @@ reference, the comparison with the analytical solution is not run).
 | `Run.sh` / `Run_MPI.sh` | run, regression (ULP = 0, all columns), comparison with the analytical solution |
 | `Check_analytic.py` | compares the erosion depth of the interior rows with the analytical solution |
 | `Fig.py` | draws Figures 1 and 2 |
-| `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil thickness (the difference is the erosion depth) |
+| `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil depth (the difference is the erosion depth) |
 | `result/Z0000.txt`, `Z9998.txt` | initial and final ground elevation |
 | `result/Log.txt` | water ledger (compared in the regression) |
 | `reference/Log.txt` | regression reference |

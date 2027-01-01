@@ -116,7 +116,7 @@ The checks are made by `Check_drifters.py` (theory and ledger), `restart_check.s
 | 1 | cloud, cloudup | Difference between the movement of the centre and speed × time ≤ 0.2 m (over a movement of 80 m) |
 | 2 | cloudup | Rate of the spreading of groups 1 and 3 is 1 ± 10⁻³ times K, along and across the flow; growth of the covariance ≤ 10⁻³ K |
 | 3 | cloud | Growth of the variance ÷ 2Kt of groups 1 and 3 is 1 ± 0.03 (default scheme, including the numerical diffusion) |
-| 4 | cloud | Group 4: the sum is 5 (1 ± 10⁻⁶ times), the centre is within 0.01 m of the given coordinates, and the variance is 1 ± 0.05 times the value given by R²/4 and the size of the cells |
+| 4 | cloud | Group 4: the sum is 5 (1 ± 10⁻⁶ times), the centre is within 0.01 m of the given coordinates, and the variance is 1 ± 0.05 times the value given by R²/4 and the grid spacing |
 | 5 | pool | Change of the distribution of group 1 ≤ 10⁻⁵ of its largest value |
 | 6 | pool | The final distribution is proportional to the depth (1 ± 10⁻³ times), in the west pool for group 2 and in both pools for group 3, and exactly 0 in the other cells. Group 4 does not move |
 | 7 | flat | Times of grounding, of refloating, of the cars on the land starting to float, and of half of the ships near the open side having left: ±60 s of the hand calculation |
@@ -147,7 +147,7 @@ reached the exits and the shares of the discharge.
 | 1 | Difference of the centre of the cloud | 0.11 m | 0.2 m |
 | 2 | Difference of the rate of the spreading (K = 3.347 m²/s and 3 m²/s) | 6.8×10⁻⁸ times | 10⁻³ |
 | 3 | Growth of the variance ÷ 2Kt: group 1 along and across the flow, group 3 likewise | 1.007 and 1.013, 1.012 and 1.015 | 1 ± 0.03 |
-| 4 | Group 4: sum, variances (R²/4 = 400 m²; 407 m² with the size of the cells added) | 5.000000 ships, 410 m² and 407 m² | 10⁻⁶, 5 % |
+| 4 | Group 4: sum, variances (R²/4 = 400 m²; 407 m² with the contribution of the grid spacing added) | 5.000000 ships, 410 m² and 407 m² | 10⁻⁶, 5 % |
 | 5 | Change of group 1 of pool | 1.7×10⁻⁷ times | 10⁻⁵ |
 | 6 | Difference from the distribution in proportion to the depth: group 2, group 3 | 3.6×10⁻⁷ times, 2.2×10⁻⁴ times | 10⁻³ |
 | 7 | Grounding (hand calculation 2189 s), refloating (5011 s) | 2205 s, 4995 s | ±60 s |
@@ -165,7 +165,7 @@ reached the exits and the shares of the discharge.
 
 - Group 3 of check 6 keeps a difference because it takes time for the two pools to mix over the shoal. The difference falls to about 1/18 every
   3000 seconds.
-- The differences of check 9 in the wide channel fall to 0.009 and 0.007 when the time step is halved. The rest comes from the size of the cells (5 m)
+- The differences of check 9 in the wide channel fall to 0.009 and 0.007 when the time step is halved. The rest comes from the grid spacing (5 m)
   and from the width of the column in which the ships are placed.
 - The restart (check 15) and the wrong settings (check 16) are all as expected. The parallel runs (check 17) with 1, 2 and 4 ranks are
   byte-identical to the serial run.

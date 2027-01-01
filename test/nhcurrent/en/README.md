@@ -24,8 +24,8 @@ the flow (the advective part). The dispersion relation on a uniform current is t
 takes the still-water form in the frame moving with the flow, but a relation slightly shifted from it (see Theory). The
 wavenumbers of the two relations differ by 1.3 % on the following current and by 5.2 % on the opposing current in this
 configuration. `f_nh_advection = 1` adds the omitted part to the right-hand side of the pressure equation. The dispersion
-relation then coincides with the one-layer relation in the moving frame, apart from a small difference due to the cell
-width (0.01 % and 0.11 % in the wavenumber).
+relation then coincides with the one-layer relation in the moving frame, apart from a small difference due to the grid
+spacing (0.01 % and 0.11 % in the wavenumber).
 
 The measured wavenumbers differ from the scheme's relation by −0.10 % on the following current (0.8376 /m), +0.02 % in
 still water (1.0050 /m) and −0.71 % on the opposing current (1.2622 /m), and depart from the one-layer relation in the
@@ -362,7 +362,7 @@ end only at 78 s, so the window starts at 92 s and the computation runs to 120 s
 | $`A_{40}(\Delta t)`$, $`A_{40}(0)`$ | factor of the amplitude over 40 m in the direction of travel, measured in the run with the time step $`\Delta t`$, and its value extrapolated to a time step of 0 from the two runs without the time centering | — |
 | $`A_{40}^{\mathrm{tc}}`$ | $`A_{40}`$ of a run with the time centering (`f_time_center = 1`) | — |
 | $`q^{n+1/2}`$ | value extrapolated half a step ahead from the present and the previous step ($`q`$ is $`u`$ or $`\eta`$) | — |
-| $`g`$, $`\Delta x`$, $`\Delta t`$ | gravitational acceleration (9.8), cell width (0.25), time step (0.02) | m/s², m, s |
+| $`g`$, $`\Delta x`$, $`\Delta t`$ | gravitational acceleration (9.8), grid spacing (0.25), time step (0.02) | m/s², m, s |
 
 ## Pass criteria
 

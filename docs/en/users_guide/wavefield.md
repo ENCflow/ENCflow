@@ -252,7 +252,7 @@ sides, θ → 180° − θ on the east and west sides; the method of images. The
 - **Directional bins**: N_θ is a multiple of 8, so mirrored directions are bin centres too. At the
   start the model checks that the decomposition of each bin corresponds to that of its mirrored bin
   (the links with a positive rate correspond) and stops if not (a safeguard against rounding; if it
-  stops, change `wf_ntheta` or the cell size).
+  stops, change `wf_ntheta` or the grid spacing).
 - **The differences for refraction, force and the current acting on the waves** also take the
   values outside a reflecting side from the image (depth, S_xx and S_yy unchanged; S_xy and the
   velocity component normal to the side change sign).

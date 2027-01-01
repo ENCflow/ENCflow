@@ -371,7 +371,7 @@ What this run shows:
   or with the default form at 1/128 s). In the linear analysis, waves going downstream grow faster the shorter they
   are.
 - **Even with the time centering the crests are 1.6–2.2 % lower than the linear theory.** This is the part of the
-  spatial discretization, which remains when the time step is changed. It falls to 0.7 % and 0.9 % when the grid width
+  spatial discretization, which remains when the time step is changed. It falls to 0.7 % and 0.9 % when the grid spacing
   and the time step are halved, and to 0.05 % in a run without the current ($`U_0`$ = 0). It stays the same within
   0.2 % when the initial hump is 1/10 as high, so it is not a finite-amplitude effect (additional runs not included in
   the checks; developer.md §166.8).

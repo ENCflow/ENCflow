@@ -138,7 +138,7 @@ the [explanation of debris flows and slope failures](../../../docs/en/users_guid
 The first-half cases from which a second-half case starts save their final state (`f_state_save = 1`; saved
 in `save_<case>/`, the directory given by `dir_save`). A second-half case reads that save as its initial
 condition (`f_state_restore = 2`) and continues the computation from the time of the save (`t0`). The save
-holds the terrain (ground elevation including deposition and erosion), the thickness of the soil layer, the
+holds the terrain (ground elevation including deposition and erosion), the soil depth, the
 water depth and discharge, the moving sediment, the subsurface storage and the state of the house damage, so
 the second half starts from the last state of the first half as it is. There is no need to place a dam at
 the start: the dam built by the debris flow is overtopped and breached as it is.

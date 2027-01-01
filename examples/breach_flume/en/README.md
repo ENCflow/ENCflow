@@ -98,7 +98,7 @@ compared.
 
 ## How the input is made
 
-`make_init.py` writes the input of all cases. The cell size is 0.2 m (96 × 18 cells); the base of the levee is 6.5 cells wide and the
+`make_init.py` writes the input of all cases. The grid spacing is 0.2 m (96 × 18 cells); the base of the levee is 6.5 cells wide and the
 breach 4–11 cells.
 
 | Item | How it is given |
@@ -117,7 +117,7 @@ The levee is represented in four ways. The cases are named `<representation>_<te
 | wall | virtual wall on the cell edges at the channel-side shoulder of the crest (y = 0.7 m) | measured width; the crest ratio of each cell along the levee is given over time (`&list_channel_breach`) |
 | terr | levee as terrain: the section is given by the bed elevation | measured width; the section is lowered by the same ratios as in wall (prescribed bed motion) |
 | dem | levee as terrain: the measured elevation itself | the measured terrain over time; the sand of the bottom does not move (tests 38 and 53 only) |
-| ero | levee as terrain; the levee is also movable sand. Cell size 0.1 m | only the notch is given, and bed load and the collapse of slopes steeper than 33° erode the levee (tests 38 and 53 only) |
+| ero | levee as terrain; the levee is also movable sand. Grid spacing 0.1 m | only the notch is given, and bed load and the collapse of slopes steeper than 33° erode the levee (tests 38 and 53 only) |
 
 In wall and terr, a measured edge can lie inside a cell. The crest of such a cell is set from its opened share p. Because the overflow
 is proportional to the depth to the power 1.5, a crest at the height $`h(1 - p^{2/3})`$ (h: measured water level) passes the same
@@ -288,7 +288,7 @@ other columns are ratios to the measurements.
   overtopping. In practice, the error of the assumed width is larger than the differences in discharge shown here.
 - **The first tens of seconds of the breach do not agree.** With only the width given, the discharge over 60–100 s is about twice the
   measured one. With the measured terrain it is still 1.2 times, and the cause is not known: halving the time
-  step or the cell size hardly changes it (trials with test 38: 1.25 and 1.22 times).
+  step or the grid spacing hardly changes it (trials with test 38: 1.25 and 1.22 times).
 - **The sand of the collapsing levee is not counted.** In the tests with a sand bottom, the floor of the breach is scoured deeper than
   measured.
 - **Seepage, pore pressure in the levee and the strength of moist sand are not computed.** The measured seepage is subtracted from the

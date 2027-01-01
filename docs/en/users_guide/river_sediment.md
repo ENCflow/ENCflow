@@ -18,6 +18,7 @@ and the equations and the basis of the default values in [Sediment transport, hi
 processes](sediment.md).
 
 If you are in a hurry, [the figure of section 1](#modes), [section 5](#bed) and [section 9](#encflow) are enough.
+Words you do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
@@ -38,7 +39,8 @@ If you are in a hurry, [the figure of section 1](#modes), [section 5](#bed) and 
 
 ## 1. Three ways a river carries sediment
 
-Depending on the size of the grains and the strength of the flow, a river carries sediment in three ways.
+Depending on the size of the grains (the **grain size**) and the strength of the flow, a river carries sediment in
+three ways.
 
 - **Bed load**: gravel and coarse sand move forward by rolling, sliding and hopping along the bed. The bed supports
   the weight of the grains, and they move only in a thin layer just above it.
@@ -87,9 +89,10 @@ map](geomorph_guide.md#scales).
 
 ## 2. When grains start to move: drag on the bed against the weight of the grains
 
-The flow applies a **drag on the bed** that pulls the grains downstream. The grains tend to stay where they are by
-their own weight. As long as the drag is small they do not move; once it exceeds a certain threshold, they start to
-move. The ratio of the two forces is the **Shields number** (dimensionless bed shear stress).
+The flow drags on the bed and pulls the grains downstream. This force is the **bed shear stress**. The grains tend to
+stay where they are by their own weight. As long as the bed shear stress is small they do not move; once it exceeds a
+certain threshold, they start to move. The ratio of the two forces is the **Shields number** (dimensionless bed shear
+stress).
 
 ```math
 \tau_* = \frac{\tau}{(\rho_s - \rho)\,g\,d} = \frac{u_*^2}{s\,g\,d}
@@ -98,18 +101,18 @@ move. The ratio of the two forces is the **Shields number** (dimensionless bed s
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`\tau_*`$ | Shields number | none |
-| $`\tau`$ | force with which the flow drags on 1 m² of the bed (bed shear stress, also called tractive force) | N/m² |
+| $`\tau`$ | bed shear stress: the force with which the flow drags on 1 m² of the bed (also called tractive force) | N/m² |
 | $`u_*`$ | friction velocity (also called shear velocity): $`\tau`$ expressed in the form of a velocity, $`u_* = \sqrt{\tau/\rho}`$ | m/s |
 | $`\rho_s`$, $`\rho`$ | density of the grains (2650 for quartz) and of the water (1000) | kg/m³ |
 | $`s`$ | submerged specific gravity of the grains, $`(\rho_s - \rho)/\rho`$; 1.65 for quartz | none |
 | $`g`$ | acceleration of gravity, 9.81 | m/s² |
-| $`d`$ | size of the grains (grain size) | m |
+| $`d`$ | grain size | m |
 
 **How to read the symbols.** The numerator is the force with which the flow drags on 1 m² of the bed. The denominator
 is the weight, in water, of 1 m² of a layer of grains of thickness $`d`$. Being a ratio of two forces, the number has
 no unit. The friction velocity has the unit of a velocity, but it is not the speed of the water; it is another way of
-expressing the drag. It is about one twentieth to one tenth of the mean velocity (0.08 m/s for a velocity of 1 m/s in
-the example river).
+expressing the bed shear stress. It is about one twentieth to one tenth of the mean velocity (0.08 m/s for a velocity
+of 1 m/s in the example river).
 
 The value at the threshold of motion is called the **critical Shields number**. From coarse sand to gravel it is about
 **0.05**.[^shields36] It is not one fixed value: the values found for gravel-bed rivers range from 0.03 to 0.086,
@@ -117,7 +120,7 @@ depending on how they were measured.[^bm97]
 
 ### Estimating the largest movable grain from depth and slope
 
-In a flow whose depth and velocity do not change from place to place, the drag on the bed balances the component of
+In a flow whose depth and velocity do not change from place to place, the bed shear stress balances the component of
 the weight of the water along the river. With the depth $`h`$ and the slope of the river $`I`$, this gives
 $`\tau = \rho g h I`$. Putting it into the equation above and solving for the grain size at which $`\tau_* = 0.05`$
 gives a very simple guide.
@@ -143,7 +146,7 @@ form.
 \tau_* = \frac{n^2\,V^2}{s\,d\,h^{1/3}}
 ```
 
-$`V`$ is the depth-averaged velocity. The drag on the bed grows with the square of the velocity. The effect of the
+$`V`$ is the depth-averaged velocity. The bed shear stress grows with the square of the velocity. The effect of the
 depth is weak: at the same velocity, shallower water drags somewhat more strongly.
 
 <a id="float"></a>
@@ -422,8 +425,8 @@ of the bed travels downstream can be estimated as $`3\,q_b/\{(1-\lambda)\,h\}`$,
 river in flood. Sped up 100 times it becomes 0.08 m/s, one twentieth of the velocity of 1.6 m/s.
 
 **5. The bed becomes wavy.** If the bed moves too much in one update, it overshoots and swings back again and again,
-and neighbouring squares of the grid (cells) become high and low in turn. The amount moved per update needs an upper
-limit.
+and neighbouring **cells** (the small squares into which the river is divided, like a checkerboard; all of them together
+are called the **grid**) become high and low in turn. The amount moved per update needs an upper limit.
 
 **6. Some places cannot be eroded.** Rock, and the ground under revetments, cannot be eroded. If more is removed than
 the soil that is left, soil that does not exist flows downstream and the total amount of sediment no longer adds up.
@@ -457,8 +460,8 @@ equations](shallow_water.md)).
    diagonals), $`\tau_*`$ is obtained from the velocity and the depth, and the transport formula gives the capacity.
 3. **Exchange the suspended load.** In every cell, the difference between entrainment and settling is moved between
    the water and the bed.
-4. **Move the bed.** At the end of each of steps 2 and 3, the bed `z` and the thickness of the erodible soil `sd` rise
-   or fall by the same amount, the difference between what enters and what leaves.
+4. **Move the bed.** At the end of each of steps 2 and 3, the bed `z` and the thickness of the erodible soil (**soil
+   depth**) `sd` rise or fall by the same amount, the difference between what enters and what leaves.
 
 The next flow is solved on the changed bed. Steps 2 to 4 can be taken at an interval set with `dt_geomorph` instead of
 at every time step of the flow computation.
@@ -476,7 +479,7 @@ at every time step of the flow computation.
 | $`C`$ | thickness of the sediment in the water `Hs0001…` (`f_out_hs = 1`) | the solid volume expressed as a thickness per 1 m² of water surface. Divided by the depth it is the concentration |
 | $`\lambda`$ | `fluv_porosity` | default 0.4 |
 | $`z`$ | ground elevation `Z0001…` (`f_out_z = 1`) | the change of the bed is `Z0001… − Z0000` |
-| thickness of the erodible soil | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | must be written. Places where a distribution is 0 cannot be eroded (rock, revetments) |
+| soil depth (thickness of the erodible soil) | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | must be written. Places where a distribution is 0 cannot be eroded (rock, revetments) |
 | bed load arriving from upstream | `fluv_bcfeed`, `inflow_qb` | 0 if omitted |
 | suspended load and mud arriving from upstream | `inflow_cs`, `inflow_qs`, `inflow_cs_eq` | 0 if omitted (clear water) |
 
@@ -489,7 +492,7 @@ at every time step of the flow computation.
 | 3, inlet and outlet | at the inlet, `fluv_bcfeed = 1` supplies as much sand as the flow there can carry and so keeps the height of the bed at the inlet. If there are measurements, give the amounts with `inflow_qb` and `inflow_cs`. At the outlet, the bed load also leaves if the edge is an [edge boundary](boundary.md#edge-boundaries-list_bound_edge) (free outflow, or long-wave radiation, which lets waves pass out without reflecting them). However, a free outflow does not fix the height at the outlet, so in a gentle river the bed near the outlet is scoured and falls. In a river whose water level is known, choose long-wave radiation and give the level | [Segment inflow](boundary.md#segment-inflow-list_bound_inflow), [bed at open edges](sediment.md#bed-update-exner-equation) |
 | 4, length of time | acceleration factor `morfac`, one value shared by all sediment processes. It also speeds up the changes at the start of the computation, before the flow has settled, so let the flow settle first | [Run control](geomorph.md#run-control-common-to-all-processes) |
 | 5, wavy bed | the amount by which the transport in one direction moves the bed in one update is kept to `fluv_dzmax` (default 5 cm), and the number of times this limit acted is printed at the end. The bed load is distributed over the 8 directions along the discharge of the water (default), so a checkerboard pattern hardly grows even in a steep river | [Bed update](sediment.md#bed-update-exner-equation) |
-| 6, places that cannot be eroded | erosion goes no further than the thickness of the erodible soil. Where that is not enough, the outgoing transport is reduced, so that the total amount is kept | same as above |
+| 6, places that cannot be eroded | erosion goes no further than the soil depth. Where that is not enough, the outgoing transport is reduced, so that the total amount is kept | same as above |
 | 7, narrow channels | numerical errors could smear the suspended load sideways and dig extra sand from the edges of a channel; this is suppressed by default (`f_scalar_flux`). For the entrainment, choose the river transport formula `f_esform = 4`. The collapse of side slopes is covered by `f_repose = 1`, but only for the part steeper than the angle of repose (the steepest angle at which heaped sand stays up) | [Limits given in the chapter](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy) |
 
 ### Representing the wash load
@@ -532,7 +535,7 @@ first [segment inflow](boundary.md#segment-inflow-list_bound_inflow).
   …
 /
 &list_geoinfo
-  sd0 = 5.0             ! thickness of the erodible soil (m)
+  sd0 = 5.0             ! soil depth (thickness of the erodible soil, m)
   …
 /
 &list_bound_inflow
@@ -584,7 +587,7 @@ concentration changes.*
 | Example | When something is changed | What it shows |
 |---|---|---|
 | Twenty years of a reservoir ([reservoir_sediment](../../../examples/reservoir_sediment/en/sedimentation.md#loss-of-capacity-and-the-effect-of-the-operating-level-and-of-fines)) | **A case with a difference.** With the same amount of sediment but a larger share of mud, the remaining capacity falls from 39 % to 33 % | gravel also deposits above the water level of the pool, whereas mud deposits in the deep part that stores the water. Not only the amount but also the shares of the grain sizes matter |
-| Cell size for the same reservoir ([same example](../../../examples/reservoir_sediment/en/sedimentation.md#check-of-the-grid-spacing)) | **A case with no difference.** Between 20 m and 10 m, the amount deposited after 5 years differs by 0.4 % and the position of the shoulder of the delta (the edge between its flat top and its steep front) by 6 m | amounts that follow from the account of what enters and leaves do not depend on the grid. The slope of the front of the delta is set by the grid and by how the front collapses |
+| Grid spacing for the same reservoir ([same example](../../../examples/reservoir_sediment/en/sedimentation.md#check-of-the-grid-spacing)) | **A case with no difference.** Between 20 m and 10 m, the amount deposited after 5 years differs by 0.4 % and the position of the shoulder of the delta (the edge between its flat top and its steep front) by 6 m | amounts that follow from the account of what enters and leaves do not depend on the grid. The slope of the front of the delta is set by the grid and by how the front collapses |
 | A 1/100 model of a river ([joganji_flume](../../../examples/joganji_flume/en/README.md#bed-change)) | **A case with a difference.** With a single grain size, 56 % of the area changes by more than 5 mm. With three sizes it is 40 %, close to the measured 41 % | the change is held down because coarse grains are hard to move |
 | Where the same model changes (same as above) | **A case with no difference.** The correlation with the measurement is 0.19 with three grain sizes, no better than with a single size (0.21) | dividing the grain sizes does not tell where the bed is eroded, because the computed gathering of the flow does not match |
 | Resistance acting on the grains in the same model ([same example](../../../examples/joganji_flume/en/README.md#settings)) | **A case with a difference.** If the part acting on the grains is set to 30 % or 50 %, the estimated transport becomes 1/20 to 1/5 and falls short of the measured outflow of sediment | whether to divide the resistance is decided by comparison with measurements. Dividing it is not always right |
@@ -593,7 +596,7 @@ concentration changes.*
 ### Limits that remain with this computation
 
 - **Bed load is always assumed to move at capacity.** The distance between the place where gravel starts to move and
-  the place where it comes to rest is not counted. In steep torrents where this distance is longer than the cell size,
+  the place where it comes to rest is not counted. In steep torrents where this distance is longer than the grid spacing,
   the transport changes more abruptly than in reality.
 - **Suspended load is carried at the depth-averaged concentration.** The higher concentration near the bed can only be
   put into the coefficient of the settling (`f_suspbeta = 1`) and into the part that drifts to the inside of a bend
@@ -640,7 +643,7 @@ transport comes from empirical formulas.
 - Sediment is carried in three ways: **bed load** rolls along the bed, **suspended load** floats in the water and is
   exchanged with the bed, and **wash load** is carried off with the water. The amounts of the first two are set by the
   grains of the bed and the strength of the flow, that of the last by what arrives from upstream.
-- **Whether a grain moves** depends on whether the ratio of the drag on the bed to the weight of the grain (the
+- **Whether a grain moves** depends on whether the ratio of the bed shear stress to the weight of the grain (the
   Shields number) exceeds 0.05, and **whether it floats** depends on the ratio of the settling velocity to the
   friction velocity. The largest movable grain can be estimated as 12 × depth × slope.
 - The capacity grows **with the cube of the velocity, or faster**. Small errors of the flow become large errors of the
@@ -678,7 +681,7 @@ from one publication to another.
 The sum (total load) is the same either way. On this page, "suspended load" means only the bed-material part of what
 moves in suspension. A "suspended sediment concentration" measured from water samples also contains the wash load.
 
-### A.2 Words for the drag on the bed
+### A.2 Words for the bed shear stress
 
 | Word | Meaning |
 |---|---|
@@ -688,7 +691,7 @@ moves in suspension. A "suspended sediment concentration" measured from water sa
 | critical shear stress | $`\tau`$ when the grains start to move. In dimensionless form it is $`\tau_{*c}`$ |
 | effective shear stress | the part of the resistance of the flow that acts on the surface of the grains, without the resistance of dunes and vegetation |
 
-### A.3 Words for the size of the grains
+### A.3 Words for the grain size
 
 | Word | Meaning |
 |---|---|
@@ -703,8 +706,6 @@ The limits between gravel, sand, silt and clay are given in the [addendum of the
 
 | Word on this page | In the documents and settings of ENCflow |
 |---|---|
-| bed | river bed, ground elevation |
-| thickness of the erodible soil | soil layer thickness (`sd`) |
 | capacity | bed-load capacity, equilibrium concentration |
 | settling velocity $`w_s`$ | settling velocity $`w_f`$ (`susp_wf`) |
 | difference between entrainment and settling | exchange with the bed |

@@ -14,7 +14,8 @@ part of one stream, in which rock turns into soil and the soil is carried downhi
 words such as "weathering", "creep", "rill", "incision" and "balance" refer to, where each of them matters, and how
 each is handled on a computer. At the end we look at how ENCflow computes them.
 
-The conditions under which sand and gravel move on the bed of a river are explained in the [primer on river
+How much of the rain runs over the ground is explained in the [primer on rainfall-runoff](runoff_guide.md), the
+conditions under which sand and gravel move on the bed of a river in the [primer on river
 sediment](river_sediment.md), and wet slopes that collapse as a mass in the [primer on slope failures and debris
 flows](debris_flow.md). How to write the settings is described in the [sediment and landform
 chapter](geomorph.md#hillslope-creep-f_creep), and the equations and the basis of the default values in the
@@ -22,14 +23,14 @@ chapter](geomorph.md#hillslope-creep-f_creep), and the equations and the basis o
 
 If you are in a hurry, [the figure of section 1](#balance), the section on the process you are interested in
 ([rain](#rain), [creep](#creep), [valleys](#valley), [rivers and rock](#bedrock)) and [section 10](#encflow) are
-enough.
+enough. Words you do not know can be looked up in the [glossary](../glossary.md).
 
 **Contents**
 
 1. [Landforms follow the difference between uplift and erosion](#1-landforms-follow-the-difference-between-uplift-and-erosion)
 2. [Rain knocks grains loose, gathers into flow and carries soil away](#2-rain-knocks-grains-loose-gathers-into-flow-and-carries-soil-away)
 3. [Soil moves slowly downhill even without flowing water](#3-soil-moves-slowly-downhill-even-without-flowing-water)
-4. [Rock turns into soil, and a balance sets the soil thickness](#4-rock-turns-into-soil-and-a-balance-sets-the-soil-thickness)
+4. [Rock turns into soil, and a balance sets the soil depth](#4-rock-turns-into-soil-and-a-balance-sets-the-soil-depth)
 5. [Valleys grow where water gathers](#5-valleys-grow-where-water-gathers)
 6. [A river cuts rock with its gravel](#6-a-river-cuts-rock-with-its-gravel)
 7. [Cliffs retreat, limestone dissolves](#7-cliffs-retreat-limestone-dissolves)
@@ -48,13 +49,13 @@ A mountain looks motionless, but its rock keeps rising from below while it is be
 
 ![The eight processes that move the ground, and a comparison of their rates](../../figs/landscape_overview_en.svg)
 
-The height of the ground changes by addition and subtraction.
+The height of the ground (the **ground elevation**) changes by addition and subtraction.
 
 ```math
 \frac{\partial z}{\partial t} = U - E
 ```
 
-$`z`$ is the height of the ground, and $`\partial z/\partial t`$ on the left is the rate at which it changes. $`U`$ is
+$`z`$ is the ground elevation, and $`\partial z/\partial t`$ on the left is the rate at which it changes. $`U`$ is
 the rate at which the ground rises from below (**uplift**), and $`E`$ the rate at which the surface is worn away
 (**erosion**). Where eroded soil settles, the rate of deposition is added.
 
@@ -133,7 +134,8 @@ where the soil is eroded.
 The force of the flow on the ground is $`\tau = \rho g h S`$ ($`\rho`$ is the density of water, $`g`$ the strength of
 gravity, $`h`$ the water depth and $`S`$ the slope). Suppose that 50 mm of rain falls in 1 hour on a bare slope of
 0.2, that 10 mm soaks in, and that the remaining 40 mm runs off. At 50 m from the ridge, this gives the following
-(trial calculation; roughness coefficient $`n`$ = 0.05).
+(trial calculation; the **roughness coefficient** $`n`$, which expresses how strongly the ground resists the flow, is
+0.05).
 
 | How the water flows | Water depth | Force on the ground |
 |---|---|---|
@@ -234,9 +236,9 @@ hill today may therefore keep traces of a climate or a depth of the valley diffe
 
 <a id="soil"></a>
 
-## 4. Rock turns into soil, and a balance sets the soil thickness
+## 4. Rock turns into soil, and a balance sets the soil depth
 
-![Soil thickness and the rate at which soil forms; the thickness in balance](../../figs/landscape_soil_en.svg)
+![Soil depth and the rate at which soil forms; the thickness in balance](../../figs/landscape_soil_en.svg)
 
 Soil forms as water, frost, roots and living things break down the rock below little by little. This is called
 **weathering**. The thicker the soil, the weaker the changes that reach the rock, and the slower new soil
@@ -246,14 +248,14 @@ forms.[^heimsath97]
 P = P_0\,e^{-H/H_*}
 ```
 
-$`P`$ is the rate at which soil forms, $`H`$ the soil thickness, and $`P_0`$ the rate on bare rock. Each time the
+$`P`$ is the rate at which soil forms, $`H`$ the soil depth, and $`P_0`$ the rate on bare rock. Each time the
 thickness grows by $`H_*`$, the rate is divided by 2.7.
 
-Where the soil becomes thinner, new soil forms faster; where it becomes thicker, more slowly. The thickness of the
-soil therefore settles **where soil forms as fast as it is lost**. With $`P_0`$ of 50 mm in 1,000 years and $`H_*`$ of
+Where the soil becomes thinner, new soil forms faster; where it becomes thicker, more slowly. The soil depth
+therefore settles **where soil forms as fast as it is lost**. With $`P_0`$ of 50 mm in 1,000 years and $`H_*`$ of
 0.5 m, the result is as follows.
 
-| Erosion rate (in 1,000 years) | Soil thickness in balance |
+| Erosion rate (in 1,000 years) | Soil depth in balance |
 |---|---|
 | 5 mm | 1.15 m |
 | 20 mm (the example hill) | 0.46 m |
@@ -307,8 +309,9 @@ flows take over the leading part in cutting the valley.[^stock03]
 ![The amount of gravel and how the rock is cut, the rate of cutting, and a step that moves upstream](../../figs/landscape_bedrock_en.svg)
 
 Water alone hardly cuts hard rock. What cuts the rock is the sand and gravel that come down the river. They bounce,
-strike the rock and wear it down. In rock with many cracks, the gravel loosens the cracks and the flow pulls off whole
-blocks.[^whipple00] When a river cuts down into the rock of its bed, this is called **incision**.
+strike the rock and wear it down (**abrasion**). In rock with many cracks, the gravel loosens the cracks and the flow
+pulls off whole blocks (**plucking**).[^whipple00] When a river cuts down into the rock of its bed, this is called
+**incision**.
 
 Gravel has two roles.[^sklar01]
 
@@ -391,7 +394,7 @@ The lengths of time are our own guide values.
 
 | Situation | Leading process | Supporting part that is easily forgotten | Time until the change is visible |
 |---|---|---|---|
-| Heavy rain on bare fields and construction sites | raindrops and rills | plant cover, size of the soil grains | a single rainfall to several decades |
+| Heavy rain on bare fields and construction sites | raindrops and rills | plant cover, size of the soil grains (**grain size**) | a single rainfall to several decades |
 | Slopes with a layer of volcanic ash, slopes after a wildfire | water flowing over the ground; it soaks in more slowly than before | debris flows, in which water and soil move together as a mass | a few months to a few years |
 | Hills of mudstone where no grass grows (**badlands**) | raindrops, rills, dry collapse | creep, cracks in the ground | a few years to tens of thousands of years |
 | Plateaus with a cap of hard rock | collapse of the cliffs | how fast the fallen rock is cleared away | several thousand to several million years |
@@ -414,10 +417,11 @@ landform alone.
 on flood days. If only floods are computed one after another, there is too little uplift and weathering. It has to be
 decided how many days of uplift go with 1 day of flood.
 
-**3. The cell size sets the width of the valleys.** A rill is some tens of centimetres wide, and a small stream a few
-metres. On a coarse grid, the flow becomes wide, shallow water and its power to cut is weakened. On a finer grid, it
-gathers in narrow threads and cuts deep. Sometimes **the answers do not approach a single one even when the grid is
-refined**.
+**3. The grid spacing sets the width of the valleys.** Computations divide the land into small pieces. When it is divided
+like a checkerboard, one of the squares is called a **cell**, all of them together the **grid**, and the length of the
+side of a cell the **grid spacing**. A rill is some tens of centimetres wide, and a small stream a few metres. On a coarse
+grid, the flow becomes wide, shallow water and its power to cut is weakened. On a finer grid, it gathers in narrow
+threads and cuts deep. Sometimes **the answers do not approach a single one even when the grid is refined**.
 
 **4. The coefficients are known only as averages over long times.** The $`D`$ of creep alone has a range of a factor
 of 50. The amount of soil washed away by rain changes by orders of magnitude with the soil grains, the way they clump
@@ -436,18 +440,18 @@ overhangs of cliffs and the cavities underground are replaced by separate rules.
 ## 10. ENCflow adds up the processes and speeds up only the clock of the ground
 
 ENCflow has a feature for each process, and you switch on only the ones you use. Every feature moves the height of the
-ground, the soil thickness, or both, so their effects add up.
+ground, the soil depth, or both, so their effects add up.
 
 ![The clock of the water and the clock of the ground, and the surfaces that each feature moves](../../figs/landscape_step_en.svg)
 
 | Process | Feature | Idea | Flow of water |
 |---|---|---|---|
-| Uplift ([section 1](#balance)) | [`f_uplift`](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | raises the ground and the rock surface by the same amount | not needed |
+| Uplift ([section 1](#balance)) | [`f_uplift`](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | raises the ground and the top of the rock under the soil (the **bedrock surface**) by the same amount | not needed |
 | Erosion by raindrops and rills ([section 2](#rain)) | [`f_wash`](geomorph.md#hillslope-erosion-f_wash) and `f_suspend` | in cells with water, loosens the soil according to the intensity of the rain and the force of the flow. The flow carries the loosened soil and drops it where the flow is slow | needed |
-| Creep ([section 3](#creep)) | [`f_creep`](geomorph.md#hillslope-creep-f_creep) | $`q = D\,S`$ of section 3. The faster increase on steep slopes is not included. It moves only the height of the ground and leaves the soil thickness unchanged; with `creep_hstar`, only soil moves | not needed |
-| Weathering ([section 4](#soil)) | [`f_wthr`](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | with the formula of section 4, lowers only the rock surface and makes the soil thicker | not needed |
-| Valleys in cliffs where no water is seen on the ground ([section 5](#valley)) | [`f_splash`](geomorph.md#dry-slope-erosion-f_splash) | on slopes where all the rain soaks in, erodes according to the rain, the slope and how sharply the ground is hollowed. The eroded soil leaves the computation. **Our own formula** | rain and [infiltration](gwflow.md) |
-| Incision by rivers ([section 6](#bedrock)) | [`f_rockinc`](geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) and `f_fluvial` | adds the pulling off of blocks and the wear by gravel, and takes off the covered share | needed |
+| Creep ([section 3](#creep)) | [`f_creep`](geomorph.md#hillslope-creep-f_creep) | $`q = D\,S`$ of section 3. The faster increase on steep slopes is not included. It changes only the ground elevation and leaves the soil depth unchanged; with `creep_hstar`, only soil moves | not needed |
+| Weathering ([section 4](#soil)) | [`f_wthr`](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | with the formula of section 4, lowers only the bedrock surface and makes the soil thicker | not needed |
+| Valleys in cliffs where no water is seen on the ground ([section 5](#valley)) | [`f_splash`](geomorph.md#dry-slope-erosion-f_splash) | on slopes where all the rain soaks in, erodes according to the rain, the slope and how sharply the ground is hollowed (its curvature). The eroded soil leaves the computation. **Our own formula** | rain and [infiltration](gwflow.md) |
+| Incision by rivers ([section 6](#bedrock)) | [`f_rockinc`](geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) and `f_fluvial` | adds the plucking of blocks and the abrasion by gravel, and takes off the covered share | needed |
 | Retreat of cliffs ([section 7](#cliff)) | [`f_rockfall`](geomorph.md#rockfall-and-talus-f_rockfall) | lets cliffs higher than a limit collapse, and piles the fallen rock at their foot | not needed |
 | Dissolution of limestone ([section 7](#cliff)) | [`f_dissol`](geomorph.md#limestone-dissolution-f_dissol) | lowers the ground in proportion to the amount of water that soaks in | [groundwater](gwflow.md) or rain |
 
@@ -466,12 +470,12 @@ In computations where flowing water carries the soil, keep the height moved in o
 
 | Symbol | Setting | Output |
 |---|---|---|
-| height of the ground $`z`$ | `f_ztype = 1` with `fn_z` | `Z0001…` (`f_out_z = 1`) |
-| soil thickness $`H`$ | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | `Sd0001…`. The rock surface is Z − Sd |
-| uplift rate $`U`$ | `uplift0` (mm per year). The multiplier for each place is `fn_uplift` | included in the height of the ground |
-| creep coefficient $`D`$ | `creep_d` (m²/s). 0.005 m²/yr is 1.6 × 10⁻¹⁰ | included in the height of the ground |
-| rate at which soil forms $`P_0`$, scale of the thickness $`H_*`$ | `wthr_p0` (mm in 1,000 years), `wthr_sdstar` (m) | included in the soil thickness |
-| rate at which a river cuts rock | `rock_kp`, `rock_tauc` (pulling off), `rock_beta` (wearing down), `rock_hstar` (cover) | `Ri0001…` (total thickness of rock cut) |
+| ground elevation $`z`$ | `f_ztype = 1` with `fn_z` | `Z0001…` (`f_out_z = 1`) |
+| soil depth $`H`$ | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | `Sd0001…`. The bedrock surface is Z − Sd |
+| uplift rate $`U`$ | `uplift0` (mm per year). The multiplier for each place is `fn_uplift` | included in the ground elevation |
+| creep coefficient $`D`$ | `creep_d` (m²/s). 0.005 m²/yr is 1.6 × 10⁻¹⁰ | included in the ground elevation |
+| rate at which soil forms $`P_0`$, scale of the thickness $`H_*`$ | `wthr_p0` (mm in 1,000 years), `wthr_sdstar` (m) | included in the soil depth |
+| rate at which a river cuts rock | `rock_kp`, `rock_tauc` (plucking), `rock_beta` (abrasion), `rock_hstar` (cover) | `Ri0001…` (total thickness of rock cut) |
 | soil carried by the flow | `wash_kr`, `wash_kf`, `susp_d50` | `Hs0001…` (`f_out_hs = 1`) |
 | concentration of dissolved rock $`c`$ | `dissol_ceq` (mg/L) | the amount of rock dissolved is printed at the end of the run |
 
@@ -481,7 +485,7 @@ In computations where flowing water carries the soil, keep the height moved in o
 |---|---|---|
 | 1 time scales | `morfac` speeds up the ground alone. If that is not enough, continue from a saved state | [run control](geomorph.md#run-control-common-to-all-processes), [restart](restart.md) |
 | 2 different working days | compute only the floods, and give the coefficients of uplift, weathering and creep converted to flood time (C below) | [mountain_valley](../../../examples/mountain_valley/en/README.md) |
-| 3 width of valleys | give the length over which the effect of a groove spreads (`spl_lc`, `wet_lw`). For rivers, match the cell size to the width of the river | [badland](../../../examples/badland/en/README.md), [badland_storm](../../../examples/badland_storm/en/README.md) |
+| 3 width of valleys | give the length over which the effect of a groove spreads (`spl_lc`, `wet_lw`). For rivers, match the grid spacing to the width of the river | [badland](../../../examples/badland/en/README.md), [badland_storm](../../../examples/badland_storm/en/README.md) |
 | 4 coefficients | the defaults are near the middle of the range in the literature, or provisional values. Adjust them to records | [basis of the defaults](sediment.md#8-parameters-and-the-basis-of-their-defaults) |
 | 5 initial shape | compute several initial surfaces with different random numbers, and compare averages of spacing and depth | [badland](../../../examples/badland/en/README.md) |
 | 6 overhangs | cliffs collapse at a limiting height (`rf_hc`). There is also a rule that counts the length by which the base has been cut back (`rf_uc`) | [rockfall and talus](sediment.md#rockfall-and-talus-f_rockfall) |
@@ -492,9 +496,9 @@ In computations where flowing water carries the soil, keep the height moved in o
 |---|---|---|
 | Soil that leaves a bare slope in one heavy rain | A. `f_wash = 1`, `f_suspend = 1`, rain, [infiltration](gwflow.md) | solved together with the flow of the water. `morfac` stays 1 |
 | A step or a ridge becomes round | B. `f_creep = 1`, `morfac` | no water is needed |
-| Thickness of the soil on a slope | B with `f_wthr = 1` and `creep_hstar` | only soil moves, and it stops where the rock is bare |
+| Soil depth on a slope | B with `f_wthr = 1` and `creep_hstar` | only soil moves, and it stops where the rock is bare |
 | A river cuts into rock, a step moves upstream | `f_fluvial = 1`, `f_rockinc = 1`, water and gravel from upstream | start with a river one cell wide |
-| Mountains and valleys over long times | C. The two rows above (soil thickness, incision by a river) plus `f_uplift = 1`, with the coefficients converted to flood time | the river works only during floods |
+| Mountains and valleys over long times | C. The two rows above (soil depth, incision by a river) plus `f_uplift = 1`, with the coefficients converted to flood time | the river works only during floods |
 | Valleys that grow in a cliff where all the rain soaks in | `f_splash = 1`, `spl_cb` (how much more strongly hollows are eroded), `spl_lc`, rain, [infiltration](gwflow.md) (at a rate larger than the intensity of the rain) | it does not act where water stands deeper than 1 mm. `spl_lc` sets the spacing of the valleys |
 | Plateau with a cap of hard rock | the row above plus `spl_strata`, `f_rockfall`, `f_creep` | how easily the rock is eroded changes with height |
 | Limestone plateau | `f_dissol = 1`, groundwater | dolines also need settings for the holes underground ([karst](../../../examples/karst/en/README.md)) |
@@ -508,12 +512,12 @@ water and soil leave through the eastern side.
   fn_boundary = '-'        ! reads &list_bound_edge below; without it water and soil do not leave
   fn_geomorph = '-'
   fn_precip   = '-'
-  f_out_z     = 1          ! height of the ground
+  f_out_z     = 1          ! ground elevation
   …
 /
 &list_geoinfo
   rn0 = 0.05               ! roughness coefficient n
-  sd0 = 0.5                ! thickness of the soil that can be eroded (m)
+  sd0 = 0.5                ! soil depth (thickness of the erodible soil, m)
   …
 /
 &list_bound_edge
@@ -528,7 +532,7 @@ water and soil leave through the eastern side.
 /
 &list_geomorph
   f_suspend = 1            ! the flow carries the loosened soil
-  susp_d50  = 0.0002       ! size of the soil grains (m)
+  susp_d50  = 0.0002       ! grain size of the soil (m)
   f_wash    = 1            ! erosion by raindrops and thin flow
 /
 ```
@@ -541,7 +545,7 @@ the ridge).
 | What is changed | Lowering of the ground (mm) |
 |---|---|
 | original settings | 1.60 |
-| cell size of 0.5 m / 2 m | 1.60 / 1.60 |
+| grid spacing of 0.5 m / 2 m | 1.60 / 1.60 |
 | slope of 0.1 | 0.98 |
 | slope length of 100 m | 2.44 |
 | the same 50 mm, gently over 2 hours / hard in 30 minutes | 1.04 / 2.47 |
@@ -550,10 +554,10 @@ the ridge).
 | erosion coefficients 1/100, entrainment coefficient halved | 0.18 |
 
 - **The effects of the rain, the slope and its length can be read from the result.** The stronger the rain and the
-  steeper and longer the slope, the more soil is lost. The cell size makes no difference.
-- **The amount cannot be taken as it is.** Halving the size of the soil grains made it 5 times as large. With 0.05 mm,
+  steeper and longer the slope, the more soil is lost. The grid spacing makes no difference.
+- **The amount cannot be taken as it is.** Halving the grain size of the soil made it 5 times as large. With 0.05 mm,
   the soil makes up 40 % of the water, an impossible concentration, and a warning appears. The soil of a field moves
-  in clumps, so choose `wash_kr`, `wash_kf` and `susp_esa` to match recorded amounts, not the size of the grains.
+  in clumps, so choose `wash_kr`, `wash_kf` and `susp_esa` to match recorded amounts, not the grain size.
 - **Grass cannot be represented by the roughness coefficient.** With a coefficient 6 times as large, the water became
   deeper, the force on the ground grew, and the erosion became 3 times as large. In reality, the grass takes up the
   force, which does not reach the soil. Represent the protection by grass with smaller values of `wash_kr`, `wash_kf`
@@ -589,7 +593,7 @@ Computed for 10,000 years with cells of 1 m, a step 5 m high came out nearly the
 | 100,000 years (one update counts as 20 years) | 0.063 / 0.063 | 0.1 mm |
 
 If one update is too long, the run stops at the start and shows the limit. With cells of 1 m and $`D`$ = 0.005 m²/yr,
-the limit is 60 years. Halving the cell size makes it 1/4.
+the limit is 60 years. Halving the grid spacing makes it 1/4.
 
 For **mountains and valleys over long times** (C), first decide how time is counted. Suppose, for example, that a
 flood that cuts the rock occurs on only 1 day a year. Only the floods are computed. The coefficients of uplift,
@@ -621,10 +625,10 @@ along the cliff, and sections along a valley floor and a ridge.*
 | The same cliff ([badland](../../../examples/badland/en/README.md)) | **A case with a difference.** Raising `spl_lc` from 1 m to 2 m widens the spacing of the valleys from 5.4 m to 10.8 m. If it is not given, narrow channels line up at a spacing of 3 cells | the length that is given sets the spacing of the valleys. If none is given, the grid sets it |
 | Adding water that flows over the ground ([badland_storm](../../../examples/badland_storm/en/README.md)) | **A case with a difference.** On a flat plateau, the relief of the cliff face falls from at most 8.0 m to 0.7 m | `f_splash` stops in cells covered with water. Adding a process does not always increase the erosion |
 | Roundness of hills ([badland_round](../../../examples/badland_round/en/README.md)) | **A case with a difference.** When the creep coefficient is raised from 0 in three steps, the steepest slope of a hill 24 m high falls from 4.1 to 1.6, 1.0 and 0.6 | as in section 3, the ratio of erosion to creep decides whether a hill becomes sharp or round |
-| Amount of gravel and the rock ([bedrock_cover](../../../examples/bedrock_cover/en/README.md)) | **A case with a difference.** With the wear alone, the rock is cut fastest when the gravel is 40 to 60 % of the amount that can be carried | agrees with the formula of section 6 within 2.2 % |
+| Amount of gravel and the rock ([bedrock_cover](../../../examples/bedrock_cover/en/README.md)) | **A case with a difference.** With abrasion alone, the rock is cut fastest when the gravel is 40 to 60 % of the amount that can be carried | agrees with the formula of section 6 within 2.2 % |
 | A step in a river ([bedrock_cover](../../../examples/bedrock_cover/en/README.md)) | **A case with no difference.** Even with gravel in the flow, the distance that the step moves upstream changes only from 9.2 m to 8.4 m | above the step the flow is fast, and no gravel settles |
 | A mountain valley ([mountain_valley](../../../examples/mountain_valley/en/README.md)) | **A case with a difference.** When soil arrives from the slopes, the balanced slope of the river steepens from 0.029 to as much as 0.037 downstream | with more gravel, the river has to be steeper to carry it and still cut the rock |
-| The cell size in the same valley | **A case with a difference.** Going from 4 m to 2 m lowers the slope of the river to 0.016–0.023 | the river is one cell wide, so its width is halved as well. Choose the cell size as the width of the river |
+| The grid spacing in the same valley | **A case with a difference.** Going from 4 m to 2 m lowers the slope of the river to 0.016–0.023 | the river is one cell wide, so its width is halved as well. Choose the grid spacing as the width of the river |
 
 ### Limits that remain with this computation
 
@@ -645,7 +649,7 @@ along the cliff, and sections along a valley floor and a ridge.*
 
 ## 11. Limits of this kind of computation
 
-As long as the height of the ground is represented by a single map and the formulas of the processes are added up, the
+As long as the ground elevation is represented by a single map and the formulas of the processes are added up, the
 following cannot be known.
 
 - **Why, and how fast, the mountains rise.** The uplift is not an answer but a value that is given. The rise of the
@@ -671,7 +675,7 @@ following cannot be known.
   thinly.** Grass reduces the loss to about 1/100.
 - Creep carries soil in proportion to the slope and **rounds off corners**. Hills are round and mountains are sharp
   because they are eroded at different rates.
-- The soil thickness is set by **the balance between the rate at which rock turns into soil and the rate at which soil
+- The soil depth is set by **the balance between the rate at which rock turns into soil and the rate at which soil
   is lost**. Where the erosion is fast, the rock is exposed.
 - Valleys grow where water gathers. Creep fills the small hollows.
 - A river cuts rock with its gravel. Gravel is **both a tool and a cover**. A change downstream moves upstream as a
@@ -741,8 +745,8 @@ leaves.
 
 ### A.6 Uplift and the rise of the ground
 
-Uplift is the rise of the rock. The height of the ground increases only by the uplift minus the erosion. Even if a
-survey measures the change of the height of the ground above sea level, this alone does not tell the rate of uplift.
+Uplift is the rise of the rock. The ground elevation increases only by the uplift minus the erosion. Even if a survey
+measures the change of the ground elevation, this alone does not tell the rate of uplift.
 
 The **base level** (base level of erosion) is the height below which a river cannot cut. For a river that flows into
 the sea it is the sea level, and for a tributary the bed of the river it joins.
@@ -758,14 +762,10 @@ the erosion increases on transport-limited slopes, but changes little on weather
 
 | Name on this page | Documents and settings of ENCflow |
 |---|---|
-| height of the ground, soil thickness | ground elevation `z`, soil thickness (thickness of the erodible layer) `sd` |
-| rock surface | bedrock surface, base of the soil layer (`z − sd`) |
 | rate at which soil forms from rock $`P_0`$ | soil production rate on bare bedrock W0 (`wthr_p0`) |
-| roughness coefficient | Manning roughness coefficient `rn` |
 | erosion by raindrops and rills | hillslope erosion `f_wash` |
 | erosion of cliffs where no water is seen on the ground | dry-slope erosion `f_splash` |
-| pulling off, wearing down, cover | plucking, abrasion, cover |
-| how sharply the ground is hollowed | curvature κ, hollow amplification `spl_cb` |
+| how much more strongly hollows are eroded | hollow amplification `spl_cb` |
 | limiting height of a cliff | critical free-face height H_c (`rf_hc`) |
 
 ## References

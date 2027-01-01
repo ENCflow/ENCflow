@@ -6,7 +6,7 @@ Regenerate only these figures with make_guide_figs.py gwflow_models.
 (b) 地下水の 1 回の更新の段(m_gwflow_calc の順。管路層の中は m_gwflow_conduit の (1)〜(4))と、段ごとに
 動く水の向き(貯留の行 × 段の列)。
 図 2(gwflow_models): Green-Ampt の浸透能 f_v(F) と管路層の水頭 H(h_gc)(折れ線)。
-図 3(gwflow_models_dtlimit): 側方流動の 2 つの安定条件。(a) エッジ流量の水頭差を底の勾配の項と厚さの差の
+図 3(gwflow_models_dtlimit): 側方流の 2 つの安定条件。(a) エッジ流量の水頭差を底の勾配の項と厚さの差の
 項に分けた縦断の模式、(b) 上限の時間刻みと勾配(既定の値・正方格子・格子軸の向きの一様な勾配。
 m_gwflow_lateral の初期化の検査と同じ式)。
 図 4(gwflow_models_conduit_law): 管路層の流束則。(a) エッジ流量 q/(C f) と水頭差(√ 則と線形化、線形則。
@@ -257,7 +257,7 @@ def build_order(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 3 側方流動の安定条件
+# ---------------------------------------------------------------- 図 3 側方流の安定条件
 KSH, SY, SD, D13 = 1.0e-4, 0.2, 1.0, 1.0 / 3.0
 SUM_L_DS = 4 - 2 * D13                           # Σ L_k/Δs_k(正方格子、gw_diagratio = d)
 
@@ -518,7 +518,7 @@ TP = {'ja': {
            '線のセルに $c_{nd} = C/(0.414\\Delta)$ を与えれば線は $C$ を運ぶ。',
            '線から外へ出るエッジは、隣のセルとの小さい方の通水能密度になる。管路層には塞がれた斜めの振り替えはなく、'
            '線に沿う流れは線のエッジだけを通る。',
-           '(c) は満管・定常の流れで測った値(developer.md §125)。面に広がる管網では $c_{nd} = C$ × 本数/セル幅 のままでよい。'],
+           '(c) は満管・定常の流れで測った値(developer.md §125)。面に広がる管網では $c_{nd} = C$ × 本数/格子幅 のままでよい。'],
  'foot': '模式図。エッジの線の太さは通水能の大小だけを表す。'},
  'en': {
  'a': '(a) A line along a grid axis', 'b': '(b) A diagonal line', 'c': '(c) Flow the line carries (full, steady)',
@@ -533,7 +533,7 @@ TP = {'ja': {
            'An edge leaving the line takes the smaller conductance density of the two cells. The conduit layer has no '
            'transfer of blocked diagonal shares, so flow along the line passes only through the line\'s own edges.',
            'The values in (c) were measured with full, steady flow (developer.md §125). For a conduit network spread '
-           'over an area, $c_{nd} = C$ × number of pipes / cell width still applies.'],
+           'over an area, $c_{nd} = C$ × number of pipes / grid spacing still applies.'],
  'foot': 'Schematic. The thickness of an edge line shows only whether its conductance is large or small.'}}
 
 PIPE = '#9ec3ea'
@@ -641,7 +641,7 @@ TW = {'ja': {
  'four': '4 方向のリンクだけ(階段の長さ)',
  'na': '点は、帯水層 $K$ = 1e-3 m/s・$s_y$ = 0.09・$b$ = 40 m、壁の厚さ 0.55 m、M2 分潮の例。どこも同じように漏れる壁では、'
        '遅れは周期の 1/8(M2 で 1.55 時間)を超えない。',
- 'nb': 'セルごとに天端の上と下を分ける扱い(色の線)の損失はセルの幅に比例するので、理論と等しくなるのは'
+ 'nb': 'セルごとに天端の上と下を分ける扱い(色の線)の損失は格子幅に比例するので、理論と等しくなるのは'
        ' $\\Delta/T$ が 0.15〜0.45 のとき。',
  'nc': '壁を横切るリンクを数えた倍率。漏れを壁の実際の長さに合わせるには、漏水係数を $c$ で割る。',
  'foot': '式から描いたグラフ(計算結果ではない)。'},
@@ -656,8 +656,8 @@ TW = {'ja': {
  'four': 'links in 4 directions only (staircase length)',
  'na': 'Dots: aquifer with $K$ = 1e-3 m/s, $s_y$ = 0.09 and $b$ = 40 m, wall 0.55 m thick, M2 constituent. For a wall that leaks '
        'uniformly the lag never exceeds 1/8 of the period (1.55 hours for M2).',
- 'nb': 'Splitting the flow above and below the crest cell by cell (coloured lines) gives a loss proportional to the cell '
-       'size; it equals the theory for $\\Delta/T$ of 0.15 to 0.45.',
+ 'nb': 'Splitting the flow above and below the crest cell by cell (coloured lines) gives a loss proportional to the '
+       'grid spacing; it equals the theory for $\\Delta/T$ of 0.15 to 0.45.',
  'nc': 'Factor obtained by counting the links that cross the wall. Divide the leakance by $c$ to match the leakage of '
        'the real wall length.',
  'foot': 'Graphs drawn from the formulas (not computed results).'}}

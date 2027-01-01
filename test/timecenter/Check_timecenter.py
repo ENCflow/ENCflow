@@ -51,7 +51,7 @@ import make_init as mi   # noqa: E402
 CN_WARN = 0.5                      # クーラン数の警告の閾値(src/m_swflow_enc.f90 の tc_cn_warn)
 TOL_VOL = 1e-12                    # 水量の保存(相対)
 N_WET, N_DRY, N_NEVER = 1000, 20, 100
-DD = 1e-3                          # 限界水深 dd (m。既定)
+DD = 1e-3                          # 移動限界水深 dd (m。既定)
 TOL_TC_DT = 0.005
 TOL_TC_A, TOL_X = 0.03, 0.75
 TOL_DF = 0.02

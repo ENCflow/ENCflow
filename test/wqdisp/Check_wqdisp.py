@@ -199,7 +199,7 @@ def check_edge():
 def along(case, cells, k, nx, ny):
     """川に沿った 2 次の中心モーメント (m2)"""
     cc, hh = (grid(case, q, k, nx, ny) for q in "CH")
-    w = [(cc[j - 1][i - 1] * hh[j - 1][i - 1], s) for i, j, s in cells]   # 1 本の川の中では、川幅もセルの幅も同じ
+    w = [(cc[j - 1][i - 1] * hh[j - 1][i - 1], s) for i, j, s in cells]   # 1 本の川の中では、川幅も格子幅も同じ
     m0 = math.fsum(a for a, _s in w)
     mean = math.fsum(a * s for a, s in w) / m0
     return math.fsum(a * (s - mean) ** 2 for a, s in w) / m0

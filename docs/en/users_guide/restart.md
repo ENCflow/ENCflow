@@ -30,7 +30,7 @@ state included in the save**. Mode 2 is not limited to depth and terrain.
 | File | Saved contents |
 |---|---|
 | `state.dat` | Six shared fields: `h, z, hrs, hg, sd, hs` (depth, terrain, storage, sediment, etc.) |
-| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, and the advective terms and depths of the previous step for the time centering (`f_time_center = 1`) |
+| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, the advective terms and depths of the previous step for the time centering (`f_time_center = 1`), and the values that the nonhydrostatic correction (`f_nonhydrostatic = 1`) carries to the next step |
 | Private files for individual features | State saved by groundwater, snow, driftwood, building debris, and other features |
 | `save_info.txt` | Format version, grid counts, real precision, field count, saved time `t`, step `it`, output counter `ifn`, `t0`, and `dt` |
 
@@ -81,6 +81,30 @@ additional duration.
   absolute step number, so after restart the tide is updated at the same
   steps as in an uninterrupted run and the round trip is bitwise identical.
 
+### Continuing a run that was ended early
+
+A run that was [ended early with the signal file](io.md#ending-a-run-early) can be continued if it was started with
+`f_state_save = 1`. Change only the following two lines of the settings file and start again. Leave `tt` as it is.
+
+```
+  f_state_restore = 1       ! continue from the state at the early end
+  dir_result = "result2"    ! keep it apart from the results of the first part
+```
+
+The run goes on from the step after the early end to the original end time `tt`. The continued run can be ended early and
+continued again in the same way (change `dir_result` each time).
+
+The distributions of the maxima (`H9999` etc.) are kept for each part separately. For the maximum of the whole, take the
+larger value in each cell. For text distributions the following command does this (an example that makes `H9999_all.txt` from
+the `H9999.txt` of `result/` and `result2/`; type it on one line).
+
+```bash
+paste result/H9999.txt result2/H9999.txt | awk '{n = NF/2; for (i = 1; i <= n; i++) printf "%s%s", ($i > $(i+n) ? $i : $(i+n)), (i < n ? " " : "\n")}' > H9999_all.txt
+```
+
+For GeoTIFF and bil distributions, the raster calculator of a GIS does the same. For the times of the maxima (`Ht9999` etc.),
+use the value of the part that has the larger maximum. The maxima in `summary.csv` are those of each part as well.
+
 ### Agreement with an uninterrupted run
 
 Mode 1 is designed for bitwise agreement with an uninterrupted run when using
@@ -93,25 +117,37 @@ claim about statistics, entire logs, or every combination of features.
 - Enabling dynamic allocation or dynamic conveyance only at restore time
   rebuilds the tables from the restored depth and may change the last digits
   of derived quantities.
-- The nonhydrostatic bottom-acceleration term, `f_nh_bottom = 1`, does not
-  save its finite-difference history. The first projection after restart
-  uses zero bottom acceleration, so exact agreement with an uninterrupted
-  run is not guaranteed when the bed moves.
-- The nonhydrostatic breaking criterion `f_nh_breaking = 1` (type 1) does not
-  save its breaking-flag history. The first restored step is judged without
-  history, so the run does not agree with an uninterrupted run if any cell was
-  breaking at the saved time ([nonhydrostatic](nonhydrostatic.md)).
-- The advective terms of the nonhydrostatic vertical acceleration,
-  `f_nh_advection = 1`, do not save the terms of the previous step. The first
-  restored step is computed without the extrapolation from the previous step,
-  so the run differs from an uninterrupted run by that much
-  ([nonhydrostatic](nonhydrostatic.md) §7).
-- The nonhydrostatic breaking eddy viscosity, `nh_break_visc > 0`, does not
-  save the eddy viscosity $`\nu_b`$. $`\nu_b`$ is computed after the projection
-  and added to the diffusion term of the next step, so the first restored step
-  runs without $`\nu_b`$, and the run does not agree with an uninterrupted run
-  if any cell carried the eddy viscosity at the saved time
-  ([nonhydrostatic](nonhydrostatic.md) §6).
+- The nonhydrostatic correction (`f_nonhydrostatic = 1`) saves the width of the
+  hydrostatic margin along forced boundaries and the values carried to the next
+  step (listed in the [explanation of the
+  correction](nonhydrostatic.md#restrictions-restart-and-nesting)) and reads
+  them on restart (the run agrees with an uninterrupted run; configuration 4 of
+  [test/nhbottom](../../../test/nhbottom/en/README.md) checks it). With
+  `nh_bc_margin = 0` (the default), which makes the width automatic, the
+  restarted run also uses the width that the first run set from its largest
+  depth at the start. When the run starts from a saved state without these
+  values (saved by a hydrostatic run, or by an earlier version), a message
+  appears on the screen. The width is then set from the largest depth of the
+  saved state, and the other values start as in the first step of a run, so the
+  run does not agree with an uninterrupted run.
+- Two-way nesting (`nest_fb` = 1 to 3) replaces the depth and velocity of the
+  cells of the parent grid by averages of the child grid. The replaced
+  velocities are not saved but rebuilt from the edge velocities at the start of
+  a restart, so the run differs slightly from an uninterrupted run (saving
+  `param_root_r3t3.txt` of
+  [examples/nest_reflect](../../../examples/nest_reflect/en/README.md), in which
+  a Gaussian wave spreads over water 1 m deep, at 4 s and restarting changed the
+  depth of the parent grid at 8 s by up to 0.09 mm). One-way nesting
+  (`nest_fb = 0`) agrees ([nesting](nest.md)).
+- The longshore transport by waves (`f_wave_longshore = 1`, the default of
+  landform change with `fn_wave`) saves the exposure to the waves (how far the
+  offshore waves reach) in `geomorph_wave.dat` and reads it on restart (the run
+  agrees with an uninterrupted run). When the run starts from a saved state
+  without this file (saved by a run without the longshore transport, or by an
+  earlier version), a message appears on the screen and the exposure starts from
+  0. The transport is too small until the exposure has spread to the shore by one
+  cell per landform update ([landform
+  change](geomorph.md#wave-driven-longshore-transport-fn_wave)).
 - The crest of levees, the elevation to which a breach lowers the crest and the
   datum of the depth of the section shape are built again at the start of a
   restart from the input (`fn_z` and the settings of the levee and the
@@ -161,7 +197,7 @@ claim about statistics, entire logs, or every combination of features.
   and the restart, the evapotranspiration of that day differs from an
   uninterrupted run.
 
-The basis is [developer.md](../../developer.md) §7, §69.10 and §166, together with
+The basis is [developer.md](../../developer.md) §7, §69.14 and §166, together with
 `m_state.f90`, `m_swflow_enc.f90`, and `m_swflow_enc_nh.f90`.
 
 ## Using as an initial condition (f_state_restore = 2)
@@ -229,7 +265,8 @@ other scenario.
 `qcum` are not saved.** They are recomputed within the restored run; maxima
 also include its initial restored state. `9999` describes that run, not the
 whole computation from before the save. Post-process outputs from all intervals
-when whole-run statistics are needed.
+when whole-run statistics are needed
+([how to combine the maxima](#continuing-a-run-that-was-ended-early)).
 
 **Use a separate `dir_result` for each interval.** A restart with the same
 `dir_result` empties `FILENUMBER.csv`, `Log.txt` and the record CSV files
@@ -254,6 +291,7 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 
 ## Tests and examples
 
+- [test/stopfile](../../../test/stopfile/en/README.md): a run that was ended early with the signal file and then continued agrees with an uninterrupted run, and the maximum depth and speed are the larger of the two parts (serial and MPI).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `restart` configuration saves and resumes parent/child grids, checking identity after restart and log agreement with an uninterrupted run.
 - [test/driftwood](../../../test/driftwood/en/README.md) and [test/bldgdebris](../../../test/bldgdebris/en/README.md): byte comparison of saved states from a split run (`param_rt1.txt` → `param_rt2.txt`) and an uninterrupted run, including module-private state.
 - [test/drifters](../../../test/drifters/en/README.md): for the probabilities of where drifting objects go, runs saved and restarted while ships are aground and while they are reaching a zone are compared byte for byte with the saved state of the straight runs. A configuration that saves a warm-up of the flow alone and adds the drifting objects at the start of the next run (`param_fork.txt`) is included.
@@ -261,5 +299,6 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 - [test/prmap](../../../test/prmap/en/README.md) and [test/sfzone](../../../test/sfzone/en/README.md): a restart in the middle of a frame of rainfall maps (prtype = 3; also with the fixed interception rate of rainfall interception), restarts of a uniform series (prtype = 1) and of a map × factor (prtype = 2) saved between two updates of `dt_prupdate`, and a restart while the canopy storage of the initial-loss interception is filling, checking that the output after the restart agrees with the uninterrupted run. They also check that a restart stops at its start when the save lacks the canopy storage file (`intercept_initloss.dat`).
 - [test/lake](../../../test/lake/en/README.md): lakes whose surfaces are given by the lake-number raster (`fn_dam_map`) and joined to the lateral groundwater flow by forcing the groundwater head to the lake level (`dam_gw`) are saved and restarted at 6 h, while a lake level is still rising, checking that the lake records, Log.txt and the maps after the restart agree with the uninterrupted run.
 - [test/wallflow](../../../test/wallflow/en/README.md): byte comparison of saved states between an uninterrupted run and a run saved at 30 s, after the ground has moved, and restarted, for a configuration with a breach, prescribed water level cells, bed load and infiltration (`restart_breach`) and for one that raises the bed of a river with a section shape above the levee crest and returns it (`restart_sect`) (serial and MPI).
+- [test/wave_shore](../../../test/wave_shore/en/README.md): the longshore transport by waves is saved and restarted after the direction of the waves has changed, while the shadows of an island and of a submerged bar are moving, and the saved state is compared byte for byte with that of the straight run (serial and MPI). It also checks that a run started from a saved state without the exposure shows the message and runs to its end.
 - [test/glacier](../../../test/glacier/en/README.md): a cone with snow, firnification, avalanches, SIA flow, sliding and erosion on (configuration 8, without the elevation gradient of precipitation) is saved and restarted on the boundary of a glacier update (12 h) and between updates (12.5 h), checking that the saved state at 24 h and Log.txt agree byte for byte with the uninterrupted run (serial and MPI).
 - [examples/teton_dam](../../../examples/teton_dam/en/README.md#stages-of-a-computation): an example that saves the state after a warm-up with the rivers only and reads it at the start of the flood (`f_state_restore = 2`). Two stages with different time steps are then joined through a saved state as well.

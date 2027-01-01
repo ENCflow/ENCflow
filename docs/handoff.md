@@ -150,9 +150,12 @@
 - [00dz](handoff/00dz.md) 漂流の見本 bmi/python/drift_bodies.py・drift_ships.py の残り: 車両への拡張、実験と合わない所(2026-12-27。developer.md §258・§261)
 - [00ee](handoff/00ee.md) 波浪場の土砂(`f_wfsed = 1`)の残り: 行の間の差が育つと、側方 Neumann の辺から水が入り続けて止まる件と、既定の係数では浜が戻らない件(2026-12-27。developer.md §263.5・§265.6)
 - [00eg](handoff/00eg.md) 土砂・地形変化の入門ページ群の参考文献のうち、原典を見ていないもの(2026-12-27。developer.md §263.6)
+- [00eo](handoff/00eo.md) 用語集の言葉に、まだ合わせていない所(2027-01-01。developer.md §280.6)
+- [00em](handoff/00em.md) 降雨流出の入門ページの参考文献のうち、本文を読んでいないもの(2026-12-31。developer.md §278.9)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)
 - [00ej](handoff/00ej.md) 段波の先頭に出る計算上の尖り: 直しかたの案について、利用者の決定を待つ(2026-12-31。例題 examples/estuary_compound の、洪水の川を上る津波で見つけた。developer.md §275.5・§281)
 - [00eh](handoff/00eh.md) 漂流物の行き先の確率(fn_drifters)の残り: 第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §267、docs/drifters_plan.md)
+- [00en](handoff/00en.md) 再開が通しの計算と一致しない場合(双方向のネスティング)と、波の露出度の伝わる遅れ(2027-01-01。developer.md §69.14・§84.27)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り

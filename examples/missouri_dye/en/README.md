@@ -25,7 +25,7 @@ The main results are:
   hardly any dye reaches the right bank.
 - **The shape of the bed changes the result greatly.** With a flat bed the plume stays near the middle of the river, and the concentration at
   the left bank at 10 km drops to about one sixth of the measured one.
-- **The cell size matters little.** Whether the cells across the straightened river are 2 or 8 m wide, or the river is solved on square cells of
+- **The grid spacing matters little.** Whether the cells across the straightened river are 2 or 8 m wide, or the river is solved on square cells of
   8 m without straightening it, the spread is 0.89–1.03 times the measured one. The reason is that the dye is carried by a rearranged discharge that
   does not mix neighbouring rows. When the discharge of the water carries it as it is (`f_scalar_flux = 0`), on the square cells of 8 m the mixing is
   3 to 4 times the given value and the spread 1.50 times the measured one.
@@ -319,7 +319,7 @@ the concentrations at 10 km are divided by the section mean)
   0.30.
 - **The mixing of momentum across the flow changes the result little** (`visc`). The concentration at the left bank at 10 km only changes from
   1.50 to 1.38 times the section mean. The velocity near the left bank also stays higher than measured.
-- **On the straightened river, the cell size does not matter.** Neither longer cells of 32 m along the flow (`long`) nor cells 2 m (`fine`) or 8 m
+- **On the straightened river, the grid spacing does not matter.** Neither longer cells of 32 m along the flow (`long`) nor cells 2 m (`fine`) or 8 m
   (`coarse`) wide across it change the mixing at work, which is nearly the given 0.6 (0.59–0.61), and the spread is 0.89–0.91 times the
   measured one. The flow follows an axis of the grid, so with the rearranged discharge that carries the dye hardly any numerical diffusion
   across the flow remains ([explanation](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
@@ -332,7 +332,7 @@ the concentrations at 10 km are divided by the section mean)
   10 km differ only by a factor of 2.1 (measured: five). The left bank at 5 to 6 km comes closer to the measurement, but the right bank and
   the peak move away from it.
 
-![Spread across the river and mixing at work for different cell sizes](figs/grid.svg)
+![Spread across the river and mixing at work for different grid spacings](figs/grid.svg)
 
 **Aspect ratio of the cells and the water level**: cells that are longer along the flow hardly change the water level.
 
@@ -357,7 +357,7 @@ to the axes of the grid and its banks are stepped.
   can straighten it into coordinates along the river and use cells that are longer along the flow. The number of cells is a fraction of that of
   a square grid. This does not suit rivers divided by islands, floods that spill onto the floodplain, or bends whose radius is only a few
   river widths (the two bends in this reach have radii of 3.2 to 3.6 km, about 17 river widths).
-- **Cell size across the river**: Choose a size at which the numerical diffusion alone does not reach the guide value of the mixing. The guide
+- **Grid spacing across the river**: Choose a size at which the numerical diffusion alone does not reach the guide value of the mixing. The guide
   is up to about 100 n times the depth (n is the Manning roughness; 3 times for n = 0.030 and 1.5 times for 0.015;
   [explanation §7.3](../../../docs/en/users_guide/wq_models.md#73-how-to-use-it)). The square cells of 8 m in this example are 3 times the
   depth, twice the guide. The numerical diffusion added 23 to 57 % to the given value. On a grid that follows the river, the flow

@@ -2,8 +2,8 @@
 
 (a) depth-dependent creep factor 1 - exp(-H/H_c) (creep_hstar);
 (b) soil production W0 exp(-H/H*) (wthr_p0, wthr_sdstar) and the steady soil
-    thickness H_ss = H* ln(W0/U) under uplift U (creep_hstar > 0);
-(c) explicit stability limit of creep: largest dts for a cell size, from the
+    depth H_ss = H* ln(W0/U) under uplift U (creep_hstar > 0);
+(c) explicit stability limit of creep: largest dts for a grid spacing, from the
     positivity bound of m_geomorph_creep (9-point default: dts <= 0.3 dx^2 / D
     on square cells; 5-point: 0.25 dx^2 / D).
 Closed-form curves for illustrative values; not solver output.
@@ -37,7 +37,7 @@ T = {
     'foot': '(a)(b) は creep_hstar > 0 の深さ依存クリープと風化 f_wthr の式、(b) の定常は隆起 U と生成が釣り合う土層厚。(c) の D は creep_d(深さ依存でも実効の係数は D 以下)。',
  },
  'en': {
-    'title': 'Equations of hillslope creep and soil production  |  Depth dependence, steady soil thickness, explicit stability',
+    'title': 'Equations of hillslope creep and soil production  |  Depth dependence, steady soil depth, explicit stability',
     'sub': 'Curves of the equations for illustrative values; not computed results.',
     'a': '(a) Depth-dependent creep factor (creep_hstar)',
     'ax': 'soil depth / H_c', 'ay': 'flux factor 1 − exp(−H/H_c)',
@@ -48,7 +48,7 @@ T = {
     'prod': 'production W0 exp(−H/H*) (W0 = 50 mm/kyr, H* = 0.5 m)', 'U': 'U = {} mm/kyr',
     'ss': 'crossing = steady soil depth\nH_ss = H* ln(W0/U)', 'none': 'no crossing for U ≥ W0\n= no steady soil depth', 'w0': 'W0 (production on bare rock)',
     'c': '(c) Stability limit of explicit creep',
-    'cx': 'cell size Δx (m)', 'cy': 'upper limit of dts per update (yr)',
+    'cx': 'grid spacing Δx (m)', 'cy': 'upper limit of dts per update (yr)',
     'nine': '9-point (default creep_diagratio = 1/3): dts ≤ 0.3 Δx²/D', 'five': '5-point (creep_diagratio = 0): dts ≤ 0.25 Δx²/D',
     'dlab': 'D = {} m²/yr',
     'c_note': 'dts = dtw × morfac, square cells. Settings above the limit stop at start-up; the limit is printed as "creep stability dt limit".',
@@ -113,4 +113,4 @@ def build(lang):
 def draw(lang):
     return run(build, 'geomorph_creep', lang,
                'Curves of the depth-dependent creep factor, soil production and steady soil depth under uplift, '
-               'and the explicit stability limit of creep versus cell size. Closed forms for illustrative values.')
+               'and the explicit stability limit of creep versus grid spacing. Closed forms for illustrative values.')

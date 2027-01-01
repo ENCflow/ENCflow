@@ -550,6 +550,7 @@ preparation is needed. Always use the first three as one set.
 | `make install` | Build (compile) | run in src/ |
 | `./Run.sh` | Run a script | in each test/ case |
 | `./encflow param.txt` | Run ENCflow directly | |
+| `touch result/stop.txt` | End a running computation early, with the distributions of the maxima written | open Ubuntu once more, move to the same place and type it there |
 | `Ctrl+C` | Stop a running computation part-way (hold the `Ctrl` key and press `C`) | the same keys as "copy", so do not press them while a computation is running |
 | `Tab` key | Fill in the rest of a name you began to type | type `cd ~/E` and press it |
 | `↑` key | Bring back an earlier command (`Ctrl+P` does the same) | change it and use it again |
@@ -642,7 +643,9 @@ but this has not been verified yet, so WSL is the recommended path.
 
 ## Appendix: mini glossary
 
-Minimal explanations of the words used in this and later documents.
+Minimal explanations of the computer words used in this and later
+documents. Words about water and computation (cell, roughness
+coefficient and so on) are in the [glossary](glossary.md).
 
 | Term | Meaning |
 |---|---|

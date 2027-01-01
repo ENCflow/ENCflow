@@ -110,10 +110,10 @@ With the argument `en` the figures are drawn with English labels into en/figs/
 
 ## Results
 
-![Joint map and the final surface, bedrock surface and soil thickness](figs/maps.png)
+![Joint map and the final surface, bedrock surface and soil depth](figs/maps.png)
 
 Top left: joint map (input). Top right: hillshade of the final surface. Bottom left: final
-bedrock surface z − sd (pillars and clefts). Bottom right: final soil thickness (in the clefts,
+bedrock surface z − sd (pillars and clefts). Bottom right: final soil depth (in the clefts,
 sunk soil and the residue of the talus; in the middle of the pillars, the initial soil and the
 residue of dissolution).
 

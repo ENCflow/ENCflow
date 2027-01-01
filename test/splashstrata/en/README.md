@@ -43,7 +43,7 @@ weaker than the Green-Ampt infiltration capacity (72 mm/h), so all of it infiltr
 | Erosion | `f_splash = 1`, `spl_kr = 0.004`, `spl_kt = 0.02`, `spl_h = 1`, no amplification (`spl_ca = spl_cb = 0`) |
 | Soil | `sd0 = 5` m (much thicker than the erosion depth), `fluv_porosity = 0` (zero porosity) |
 | Time | dt = 1 s, 1 hour. Landform update every 10 s × `morfac = 5` → $`T_{geo}`$ = 18,000 s (360 updates of 50 s) |
-| Output | `result/Sd0000.txt`, `Sd9998.txt` (soil thickness, 4 decimals), `Z*.txt`, `Log.txt` (water ledger) |
+| Output | `result/Sd0000.txt`, `Sd9998.txt` (soil depth, 4 decimals), `Z*.txt`, `Log.txt` (water ledger) |
 
 | Column class | x (m) | Layer factor f | Slope S | Analytical Δz (mm) |
 |---|---|---:|---:|---:|
@@ -112,9 +112,9 @@ The coefficients are chosen so that the analytical values are integer multiples 
 
    $`\max_i \lvert \overline{\Delta z}_i - f_i\,P\,(k_r + k_t S_i)\,T_{geo} \rvert \le 10^{-6}`$ m
 
-   $`s_d^{0}`$ and $`s_d^{end}`$ are the soil thicknesses in `result/Sd0000.txt` and `Sd9998.txt`; erosion lowers $`z`$ and
+   $`s_d^{0}`$ and $`s_d^{end}`$ are the soil depths in `result/Sd0000.txt` and `Sd9998.txt`; erosion lowers $`z`$ and
    $`s_d`$ by the same amount. $`f_i`$ is the factor of the layer at the initial surface elevation and $`S_i`$ is 0.4
-   (x < 29 m), 0.2 (slope-break column) or 0 (x ≥ 30 m). The soil thickness is printed with 4 decimals and the analytical
+   (x < 29 m), 0.2 (slope-break column) or 0 (x ≥ 30 m). The soil depth is printed with 4 decimals and the analytical
    values are integer multiples of that digit, so the check confirms that "the printed value equals the analytical value"
    and does not distinguish deviations smaller than ±0.05 mm.
 2. **Regression** (./Run.sh): `Compare_ref.sh` compares `result/Log.txt` (water ledger: surface and subsurface storage and
@@ -143,7 +143,7 @@ raindrop and rill parts of the analytical value and the computed mean of each co
 - In all five column classes the printed values equal the analytical solution, and the hard-layer columns do not erode.
   The maximum difference of 3.780e-16 m is the floating-point representation difference between the printed and
   analytical values. The 12 rows have exactly the same values across the slope (difference between rows 0), and the
-  decreases of soil thickness and ground elevation differ by at most 1.8e-15 m.
+  decreases of soil depth and ground elevation differ by at most 1.8e-15 m.
 - The exported sediment (`splash exported sediment volume` on screen at the end) is 0.56879 m³, 1.3e-5 m³ less than the
   sum of the analytical values of the column classes (10 × 0.9 + 14 × 1.8 + 1.2 + 20 × 0.6 = 47.4 mm over 12 rows of 1 m²
   cells), 0.5688 m³. As a check not included in Run.sh, a numpy replica of the same equations gives 0.568787 m³, matching
@@ -188,7 +188,7 @@ because param.txt differs from the reference, the comparison with the analytical
 | `Run.sh` / `Run_MPI.sh` | run, regression (ULP = 0, all columns), comparison with the analytical solution |
 | `Check_analytic.py` | compares the erosion depth of each column with the analytical solution |
 | `Fig.py` | draws Figures 1 and 2 |
-| `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil thickness (the difference is the erosion depth) |
+| `result/Sd0000.txt`, `Sd9998.txt` | initial and final soil depth (the difference is the erosion depth) |
 | `result/Z0000.txt`, `Z9998.txt` | initial and final ground elevation |
 | `result/Log.txt` | water ledger (compared in the regression) |
 | `reference/Log.txt` | regression reference |

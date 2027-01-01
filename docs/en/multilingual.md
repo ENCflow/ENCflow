@@ -162,6 +162,14 @@ establish a successful execution. Before publication, check the working
 directory and execution order. A lesson with source explanations or warnings
 removed is not a mirror.
 
+### Terminology
+
+The glossary ([docs/glossary.md](../glossary.md) and [docs/en/glossary.md](glossary.md)) fixes
+which English term corresponds to which Japanese term. When you translate a term that is not in
+it, add one row to each of the two versions in the same change, in the same order. The glossary
+check of `tools/consistency/check.py` tests in CI that the rows correspond and that the words the
+glossary tells us to avoid do not remain (developer.md §280).
+
 ## 4. Working directories and input equivalence
 
 **For every language, work in the case directory, not in `en/`.** Markdown

@@ -79,7 +79,7 @@ T = {
     'lit': 'literature range of karst chemical denudation 20–100 mm/kyr',
     'd_note': 'w = (dissol_ceq / dissol_rho) × water (the infiltration, recharge or rain selected by dissol_src). dissol_rho = 2500 kg/m³. The default 100 mg/L gives 40 mm/kyr for 1 m/yr of recharge (the dot).',
     'e': '(e) Automatic split of lateral dissolution, dissol_lat = −1',
-    'ex': 'ponded depth / cell size  h / Δx', 'ey': 'share to the walls p',
+    'ex': 'ponded depth / grid spacing  h / Δx', 'ey': 'share to the walls p',
     'w1': 'along a straight wall (walls: 1 axial, 2 diagonal)', 'w2': 'dead end (3 axial, 4 diagonal)', 'w3': 'pit (all 8 neighbours are walls)',
     'ex1': 'h = 5 m, Δx = 10 m',
     'e_note': 'p = h ΣL / (h ΣL + Δx²), where ΣL sums the contact widths of the walls: Δx for an axial and 0.586 Δx for a diagonal neighbour. Deeper ponds and cells enclosed by walls give the walls a larger share.',

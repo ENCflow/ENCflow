@@ -120,7 +120,7 @@ module m_gwflow_conduit
     real, allocatable :: caout(:,:)  ! 吐口のオリフィス係数 Cd·A (m2)。0 = なし
     real(real64), allocatable :: vout_row(:)  ! 累積放流体積の行部分和 (m3)
     real :: syinv1 = 0.0             ! 層1水頭用 1/sy0(leak_layer=1)
-    real :: d2 = 0.0                 ! 層2の層厚・比湧水量・容量(leak_layer=2)
+    real :: d2 = 0.0                 ! 層2の層厚・有効間隙率・容量(leak_layer=2)
     real :: syinv2 = 0.0
     real :: cap2 = 0.0
     logical :: initialized = .false.

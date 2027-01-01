@@ -262,7 +262,8 @@ as long as your own cases are backed up, nothing is lost.
 
 - If the agent seems unsure which features to use, tell it to read the
   [use-case gallery](users_guide/usecases.md).
-- Parameter meanings are in the
+- The words of the documents are explained in the
+  [glossary](glossary.md); parameter meanings are in the
   [full parameter index](users_guide/params_index.md) and the chapters;
   annotated examples are in
   [examples/List_samples](../../examples/List_samples/en/) — a single "refer

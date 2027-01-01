@@ -117,6 +117,7 @@ main: number of processes: 1
 main: number of threads: 4
 main: real precision: 64 bit
 main: number of valid cells: 122500
+main: to end this run early and keep the maximum maps: touch result/stop.txt
 time, progress, S(m), Runge, ex_flux, Cn_max, h_max(m), V_max(m/s)
   0:00:00.00   0.0%    1.0210   0.0%      0    0.1549    1.9996    0.0000
   0:00:01.00  12.5%    1.0210   7.8%      0    0.1618    1.9995    0.8670
@@ -137,6 +138,8 @@ main: program terminated normally
 (macOS では `control` キー)を押しながら `C` を押します。`^C` と出て計算が止まり、
 また打てるようになります。「コピー」と同じキーなので、計算の途中で、画面の文字を
 写すつもりで押さないように気を付けてください。
+表のすぐ上の `to end this run early …` の行は、長い計算を途中で切り上げて、結果を
+残すときに打つコマンドです。この計算はすぐに終わるので、いまは使いません。
 
 表の各列の意味は次のとおりです。
 
@@ -646,7 +649,7 @@ ls                           # param_step4.txt があることを確かめる
 ![格子の細分(静水圧)](figs/supp_grid.png)
 
 前面は細かくなるほど鋭く立ち、頂部の行き過ぎは 1.194 → 1.183 →
-1.181 m と縮みます。振動の幅はいつもセル幅の数倍で、格子と一緒に
+1.181 m と縮みます。振動の幅はいつも格子幅の数倍で、格子と一緒に
 縮んでいく — 数値分散の特徴です。代償は計算量で、格子を倍にすると
 セル数 4 倍 × ステップ数 2 倍 = 8 倍(この例では 18 s → 134 s →
 981 s)。

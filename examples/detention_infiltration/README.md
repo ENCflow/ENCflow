@@ -262,8 +262,10 @@ make figs           # 図と数表
 - [docs/users_guide/structure.md](../../docs/users_guide/structure.md) — ダム・湖沼(オリフィスのモード 3)
 - [docs/users_guide/gwflow.md](../../docs/users_guide/gwflow.md) — Green-Ampt の浸透能のマップと側方流
 - [docs/users_guide/usecases.md](../../docs/users_guide/usecases.md) — 用途集(雨水貯留浸透施設・グリーンインフラ)
+- [docs/users_guide/runoff_guide.md](../../docs/users_guide/runoff_guide.md) — 降雨流出の入門(土地の使い方と、雨の道)
 - [test/gwmound](../../test/gwmound/README.md) — 地下水の盛り上がりの検定
 - [examples/paddy_basin](../paddy_basin/README.md) — 田んぼダム(水田の貯留)の流域のピークカット
+- [examples/runoff_contrast](../runoff_contrast/README.md) — 同じ流域・同じ雨で、土と土地利用だけを変える
 - developer.md §162(この例題の記録)
 
 ## 参考文献

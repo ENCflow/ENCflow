@@ -420,8 +420,8 @@ def tables():
         print("  %s (Δx = %g m): H_ss = %.4f m, D_eff = %.4e m2/s" % (case, g.dx, hss, deff))
         print("    height above the stream (m) " + " ".join("%.3f" % v for v in rel))
         print("    prediction (C2)             " + " ".join("%.3f" % v for v in pred))
-        print("    soil thickness (m)          " + " ".join("%.3f" % v for v in hh))
-        print("    max relative difference: height %.2e, soil thickness %.2e" % (max(abs(a / b - 1) for a, b in zip(rel, pred)),
+        print("    soil depth (m)          " + " ".join("%.3f" % v for v in hh))
+        print("    max relative difference: height %.2e, soil depth %.2e" % (max(abs(a / b - 1) for a, b in zip(rel, pred)),
                                                        max(abs(h / hss - 1) for h in hh)))
     print("=== C3 stream (%g calendar years) and ledgers ===" % T_RUN)
     for case, _, lab, lat in channel_cases():
@@ -446,7 +446,7 @@ def tables():
         print("=== C3 base-level fall (V_c; the outlet row is lowered at U) ===")
         print("  prediction of the new steady state (erosion rate 2U): H_ss = %.3f m, divide height %.2f m" % (hss2, pred2[-1]))
         print("   kyr " + " ".join("bed %3dm" % ((r + 0.5) * g.dx) for r in rows) + " " +
-              " ".join("rel. %3dm" % ((r + 0.5) * g.dx) for r in rows) + "  hillslope soil thickness (centre)")
+              " ".join("rel. %3dm" % ((r + 0.5) * g.dx) for r in rows) + "  hillslope soil depth (centre)")
         for k in range(k0, vk("V_c", T_RUN + T_DROP) + 1, 2):
             z = vbil("V_b" if k == k0 else "V_c", "Z", k)
             sd = vbil("V_b" if k == k0 else "V_c", "Sd", k)

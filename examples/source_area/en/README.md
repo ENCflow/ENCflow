@@ -48,9 +48,10 @@ computational method and more.
   there is no runoff for a little over 3 hours, and then it reaches nine tenths of the rain in
   less than 2 hours. In the second storm, on wet soil, it rises one hour earlier.
 - **Even with surface flow alone, a larger slope roughness (an equivalent roughness) makes the
-  hydrograph nearly coincide**: the run that routes all the rain over the surface coincides with
-  the process run, with a fit of 0.99, when the slope roughness is 2 (7 times the 0.3 of the
-  process run). It cannot represent the difference between dry and wet soil, the steepness of
+  hydrograph nearly coincide**: the run that routes all the rain over the surface nearly
+  coincides with the process run when the slope roughness is 2 (7 times the 0.3 of the process
+  run; NSE 0.99. NSE is a value that expresses how well two discharges agree, and 1 is a
+  perfect match). It cannot represent the difference between dry and wet soil, the steepness of
   the rise, or the extent of the saturated area. With vertical infiltration only, without
   lateral flow in the soil, the water that entered the soil never comes out, and the runoff of
   the first storm is only 20 mm (115 mm in the process run)
@@ -83,13 +84,21 @@ computational method and more.
   4.4 hours, the same order as the slope lag that the process run produces with lateral flow
   in the soil (3.3 hours). From observations on steep hillslopes, Tani et al. (2026) argue that
   it is this vertical unsaturated flow that controls the storm response of wet hillslopes, and
-  that downslope drainage through preferential pathways is fast. The soil of the column is that
+  that downslope drainage through **preferential pathways** (paths that water takes first and
+  fast, such as root holes and cracks in the bedrock) is fast. The soil of the column is that
   of another experimental site, so this is a rough comparison
   ([Relation to vertical unsaturated infiltration (VZ)](#relation-to-vertical-unsaturated-infiltration-vz)).
+- **With no downslope delay at all, vertical unsaturated infiltration alone gives almost the same
+  runoff at the outlet**: when all the slopes of the catchment are solved with VZ runoff, with the
+  same soil depth of 0.5 m and with the soil values left as measured in soil tests, the hydrograph
+  coincides with the process run with an NSE of 0.99. The lateral conductivity of the process run,
+  36000 mm/h, is 180 times the infiltration capacity of its soil (200 mm/h). The same runoff can
+  be explained by entirely different contents. The two separate when the rain is made three times
+  as heavy ([Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment)).
 - **The storage function method, which treats the catchment as a single tank, matches the lag
   but not the rise**: a tank with the same storage as the process run (storage S and runoff q
-  related by S = K·q^0.6) has a lag of 5.3 hours (5.1 hours in the process run) and fits of
-  0.92 and 0.96. Its runoff increases from the start of the rain, so it cannot represent a rise
+  related by S = K·q^0.6) has a lag of 5.3 hours (5.1 hours in the process run) and NSE
+  values of 0.92 and 0.96. Its runoff increases from the start of the rain, so it cannot represent a rise
   that waits until water has been stored. Adding a lag time matches the start of the rise, but
   no longer fits when the rain intensity changes. The exponent sets how much the lag shrinks under
   heavier rain; overland flow corresponds to 0.6 and the VZ soil column to 0.17. This agrees
@@ -99,7 +108,7 @@ computational method and more.
 - **The lateral saturated conductivity of a single layer is an equivalent value of the model,
   determined together with the soil depth and the effective porosity**: a single layer with
   one tenth the lateral saturated conductivity and effective porosity and ten times the soil
-  depth gives almost the same storm runoff as the base run (fit 1.000). What fitting the storm
+  depth gives almost the same storm runoff as the base run (NSE 1.000). What fitting the storm
   runoff determines is not the conductivity itself, and it is not a quantity that can be
   compared with soil measurements. Other distributed models also treat the lateral
   conductivity as a value to be calibrated
@@ -125,6 +134,7 @@ computational method and more.
 - [Supplement: equivalent roughness and the soil conductivity](#supplement-equivalent-roughness-and-the-soil-conductivity)
 - [Supplement 2: what the lateral saturated conductivity of a single layer is equivalent to](#supplement-2-what-the-lateral-saturated-conductivity-of-a-single-layer-is-equivalent-to)
 - [Supplement 3: how can pre-event water (old water) be explained?](#supplement-3-how-can-pre-event-water-old-water-be-explained)
+- [Supplement 4: applying VZ runoff to the catchment](#supplement-4-applying-vz-runoff-to-the-catchment)
 - [What this model does not represent (differences from the real phenomenon)](#what-this-model-does-not-represent-differences-from-the-real-phenomenon)
 - [Notes](#notes)
 - [Starting points for sensitivity experiments](#starting-points-for-sensitivity-experiments)
@@ -296,7 +306,7 @@ cells of the extracted catchment. (c) Rainfall.
 - **Rain**: 10 mm/h × 12 hours = 120 mm, twice, at 0–12 h and 48–60 h (uniform over the
   catchment). The first storm falls on dry soil, the second on soil that still holds water
   from the first.
-- **Computation**: dynamic wave at the surface, dt = 3 s, 96 hours. The limit depth `dd` and
+- **Computation**: dynamic wave at the surface, dt = 3 s, 96 hours. The threshold depth `dd` and
   the lower bound of the depth in the friction term `dv` are 0.1 mm (so that thin flow on the
   slopes is not stopped; the default is 1 mm). Fields are written every hour. The sweep also
   includes runs with the surface flow as a diffusion wave (`f_govequation = 1`, no advection
@@ -311,6 +321,7 @@ cells of the extracted catchment. (c) Rainfall.
 | Sweep (25 cases) | `param_sweep_<case>.txt` (made by `sweep.py` from the three above) | No infiltration with slope roughness 0.6, 1, 2, 3, 5, 10, 30; no infiltration as a diffusion wave with roughness 0.3, 3, 10; vertical infiltration only with roughness 3; the process run with slope roughness 1, as a diffusion wave, with lateral conductivity 3600, 10000 and 100000 mm/h, with soil depth 1 m, with layer 2 (a layer of small specific yield below a soil with lateral conductivity 3600 mm/h), with that layer 2 made 20 m instead of 5 m thick and made 20 m thick with the specific yield lowered from 0.02 to 0.005, and as a single layer with 1/10 the lateral saturated conductivity and effective porosity and 10 times the soil depth; the process run and no infiltration (roughness 0.3, 1, 3) with the rain raised to 30 mm/h (rainfall in `param_rain30.txt`, dt = 2 s) |
 | Soil column of VZ runoff (2 cases) | `param_vz.txt`, `param_vz_r30.txt` | The terrain of the catchment is not used; the same rain (10 mm/h and 30 mm/h) is put on a single reference column of VZ runoff. The soil is the trial default of VZ runoff (the soil of Tatsunokuchi-yama of Tani (2023)). For the comparison in the [supplement](#relation-to-vertical-unsaturated-infiltration-vz) |
 | Tanks of the storage function method (2 cases) | `param_sfm.txt`, `param_sfm_r30.txt` | The terrain of the catchment is not used; the same rain (10 mm/h and 30 mm/h) is put on four tanks of the storage function method. K, P and the lag time are determined from the "relation between storage and runoff" of the process run and of the VZ soil column and from the split of the lag. For the comparison in the [supplement](#relation-to-the-storage-function-method) |
+| VZ runoff applied to the catchment (4 cases) | `param_vzbasin_<case>.txt` (made by `vzbasin.py` from `param.txt`) | All the slopes are zones of VZ runoff, and the water leaving the base of the soil is moved without delay to the channel cell at the end of its flow path. Soil depths of 0.5 m and 0.35 m, with rain of 10 mm/h and 30 mm/h. [Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment) |
 
 ## How to run
 
@@ -321,6 +332,7 @@ make run                  # the three basic cases, one after another
 make sweep                # the 25 sweep cases, one after another
 make vz                   # the 2 soil-column cases of VZ runoff (for the supplement; about 1 minute)
 make sfm                  # the 2 tank cases of the storage function method (for the supplement; a few seconds)
+make vzbasin              # the 4 cases of VZ runoff applied to the catchment (Supplement 4)
 python3 plot_results.py   # figs/*.png and tables (argument en writes English figures to en/figs/)
 ```
 
@@ -339,7 +351,10 @@ made from the cases that are. The figures and tables of the VZ soil column and o
 the storage function method appear after `make vz` and `make sfm` (they do not use the
 catchment inputs, so they can be run before the other cases; the conversion to a roughness
 uses the no-infiltration results of the sweep, and the comparison with the tanks uses the
-results of the process run and of the VZ soil column).
+results of the process run and of the VZ soil column). The four cases of VZ runoff applied to the
+catchment take about 15–40 minutes each with 1 thread and four cases side by side
+(`make -j 4 vzbasin OMP_NUM_THREADS=1`). Their figure and table also use the process run with a
+rain of 30 mm/h (`process_r30` of the sweep).
 
 ## Results
 
@@ -519,12 +534,12 @@ tables). (b) Vertical infiltration only. (c) Runs with the surface flow as a dif
 ![Roughness and indices](figs/roughness.png)
 
 Slope roughness of the no-infiltration runs against the peak runoff (top), the time when the
-runoff exceeds 1 mm/h (middle) and the fit to the process run (bottom: the coefficient of Nash &
+runoff exceeds 1 mm/h (middle) and the NSE against the process run (bottom: the coefficient of Nash &
 Sutcliffe 1970 over the 48 hours of each storm; 1 is a perfect match, 0 is as good as using the
 mean of the process run). The black horizontal line is the process run, green is vertical
 infiltration only.
 
-| Case | Slope roughness | Storm | Time above 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Runoff 12 h after the rain (mm/h) | Runoff in 48 h (mm) | Fit |
+| Case | Slope roughness | Storm | Time above 1 mm/h (h) | Peak (mm/h) | Time of peak (h) | Runoff 12 h after the rain (mm/h) | Runoff in 48 h (mm) | NSE |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | process run | 0.3 | 1 | 3.8 | 9.99 | 12.0 | 0.57 | 114.9 | — |
 | process run | 0.3 | 2 | 2.8 | 9.99 | 12.0 | 0.57 | 119.9 | — |
@@ -601,13 +616,13 @@ the depth on the cells other than channel cells at the end of each storm).
 - **A larger roughness brings it closer to the process run, and roughness 2 nearly coincides
   with it**: the larger the slope roughness, the later the rise and the gentler the recession.
   Of the eight values tried, the closest to the process run is roughness 2 for both storms,
-  with fits of 0.99 and 0.99 (roughness 1 gives 0.92 and 0.97, roughness 3 gives 0.93 and
+  with NSE values of 0.99 and 0.99 (roughness 1 gives 0.92 and 0.97, roughness 3 gives 0.93 and
   0.93). Roughness 5 or more overshoots (with roughness 10 the first peak falls to 7.1 mm/h
   and comes 2 hours after the end of the rain).
 - **The fitting roughness of 2 is several times the equivalent roughness used in practice**:
   roughness 2 is 7 times the slope roughness 0.3 of the process run and 2.5–5 times the
   equivalent roughness used in practice for mountains (about 0.4–0.8). Roughness 0.6, which
-  corresponds to the values used in practice, gives fits of 0.82 and 0.90, and its runoff
+  corresponds to the values used in practice, gives NSE values of 0.82 and 0.90, and its runoff
   comes 1.5–2 hours earlier than in the process run (above 1 mm/h after 2.3 hours and nine
   tenths of the rain after 3.5 hours, against 3.8 and 5.3 hours). With roughness 2 the slope
   cells carry 34 mm of water on average at the end of the rain, about the same as the water
@@ -675,7 +690,7 @@ has not yet balanced the rain at the end of the storm, so the depth is below it.
   the time of exceeding 1 mm/h, the peak and the runoff in 48 hours are the same as, or almost
   the same as, those of the dynamic wave at the precision of the table (the peak for roughness
   10 is 7.12 mm/h in both; in the second storm it exceeds 1 mm/h after 3.8 against 4.0 hours).
-  The fits differ by 0.01 at most. The same holds for the process run (table above). At the
+  The NSE values differ by 0.01 at most. The same holds for the process run (table above). At the
   rain intensity and the discharges of this example, the treatment of the soil and the
   roughness matter far more than whether the advection term is included.
 
@@ -687,7 +702,7 @@ The process run (black) with a lateral saturated conductivity of (a) 3600 mm/h, 
 (c) 36000 (base) and (d) 100000 mm/h, each overlaid with the closest no-infiltration runs
 (orange). Grey is the rain.
 
-| Lateral conductivity (mm/h) | Max. saturated area (%) | Water on the slopes at the end of the rain (mm) | Roughness that stores the same water on the surface | Time when runoff reaches 90 % of the rain (h) | Closest roughness (fit): storm 1 | storm 2 |
+| Lateral conductivity (mm/h) | Max. saturated area (%) | Water on the slopes at the end of the rain (mm) | Roughness that stores the same water on the surface | Time when runoff reaches 90 % of the rain (h) | Closest roughness (NSE): storm 1 | storm 2 |
 |---:|---:|---:|---:|---:|---:|---:|
 | 3600 | 42.7 | 77.2 | 8.2 | — / — | 10 (0.73) | 5 (0.86) |
 | 10000 | 26.8 | 52.7 | 4.3 | 8.8 / 8.8 | 5 (0.95) | 3 (0.98) |
@@ -700,9 +715,9 @@ on the cells other than channel cells at 12 h; the "roughness that stores the sa
 surface" converts it to a roughness with the 0.6-power relation above. The times are for the
 first / second storm, and — means not reached during the rain. The last row is the run with the
 lateral conductivity of the soil lowered to 3600 mm/h and a layer 2 placed below it
-([Supplement](#supplement-equivalent-roughness-and-the-soil-conductivity)). The fit of the
-no-infiltration run of each roughness to each variant of the process run (first / second storm)
-is as follows.
+([Supplement](#supplement-equivalent-roughness-and-the-soil-conductivity)). The NSE of the
+no-infiltration run of each roughness against each variant of the process run (first / second
+storm) is as follows.
 
 | Process-run variant | n = 0.3 | n = 0.6 | n = 1 | n = 2 | n = 3 | n = 5 | n = 10 | n = 30 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -718,7 +733,7 @@ is as follows.
   matches**: a smaller lateral conductivity increases the water stored in the soil and the
   saturated area, and the runoff comes later. The closest roughness rises from 1 and 1 (first
   and second storm) at 100000 mm/h to 2 and 2 at 36000, 5 and 3 at 10000 and 10 and 5 at
-  3600, and the fit falls from 0.99–1.00 (100000 and 36000 mm/h) to 0.73 and 0.86. In
+  3600, and the NSE falls from 0.99–1.00 (100000 and 36000 mm/h) to 0.73 and 0.86. In
   every case the closest roughness is near the "roughness that stores the same water on the
   surface" (0.7, 1.6, 4.3, 8.2). In the process run with 3600 mm/h the saturated area spreads
   over 43 % of the catchment, and the runoff does not balance the rain within the 12 hours of
@@ -732,7 +747,7 @@ is as follows.
   process run is this fast when the lateral conductivity is 36000–100000 mm/h (5.3 and 4.0
   hours); with 10000 mm/h it takes 8.8 hours, and with 3600 mm/h it does not reach 90 % during
   the 12 hours of rain. In terms of the closest roughness, the values used in practice are
-  matched by 100000 mm/h (fits of 0.97 and 0.99 for roughness 0.6 and 0.99 and 1.00 for
+  matched by 100000 mm/h (NSE 0.97 and 0.99 for roughness 0.6 and 0.99 and 1.00 for
   roughness 1), while 36000 mm/h corresponds to roughness 2, several times the values used in
   practice. The base value of 36000 mm/h is the one, within the 36000–100000 mm/h that
   bracket the value of the flood concentration time formula, that gives the wider saturated
@@ -741,7 +756,7 @@ is as follows.
   concentration time is not the same as "the time to reach 90 % of the rain", so this
   correspondence is only a guide.
 - **A thicker soil needs a larger roughness**: the roughness closest to the process run with
-  1 m of soil is 3 (fits 0.97 and 0.99), larger than the 2 of the base run. The additional
+  1 m of soil is 3 (NSE 0.97 and 0.99), larger than the 2 of the base run. The additional
   rain needed to fill the dry soil is what practice handles with the effective rainfall
   (losses); the roughness covers the delay of the water that does become runoff.
 
@@ -762,10 +777,10 @@ Times are measured from the start of each storm (first / second storm). The "slo
 and the "roughness with the same lag" are explained in the
 [Supplement](#supplement-equivalent-roughness-and-the-soil-conductivity) (here the roughness is
 interpolated from the lags for roughness 0.3, 1 and 3, which were computed for both rains). The
-no-infiltration runs are as follows (the fits are for the first / second storm, against the
+no-infiltration runs are as follows (the NSE is for the first / second storm, against the
 process run under the same rain).
 
-| Rain (mm/h) | Slope roughness | Time to reach 50 % of the rain (h) | 90 % (h) | Mean depth on the slopes at 12 h (mm) | Slope-stage lag (h) | Channel-stage lag (h) | Fit |
+| Rain (mm/h) | Slope roughness | Time to reach 50 % of the rain (h) | 90 % (h) | Mean depth on the slopes at 12 h (mm) | Slope-stage lag (h) | Channel-stage lag (h) | NSE |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 10 | 0.3 | 2.5 | 2.8 | 10.6 | 1.1 | 1.5 | 0.71 / 0.81 |
 | 10 | 1 | 3.3 | 4.3 | 22.1 | 2.3 | 1.5 | 0.92 / 0.97 |
@@ -791,7 +806,7 @@ process run under the same rain).
   to 1.5 hours, a factor of 0.63, in agreement with the factor 3^-0.4 = 0.64 of the normal
   depth of Manning flow). The slope-stage lag of the process run changes from 3.3 to 2.0 hours
   (a factor of 0.60), about as much, so the roughness with the same lag hardly changes, from
-  1.7 to 1.6. In terms of the fit, under 10 mm/h the closest is roughness 2 (0.99 and 0.99),
+  1.7 to 1.6. In terms of the NSE, under 10 mm/h the closest is roughness 2 (0.99 and 0.99),
   between roughness 1 (0.92 and 0.97) and roughness 3 (0.93 and 0.93); under 30 mm/h roughness
   1 (0.98 and 0.99) is closer than roughness 3 (0.94 and 0.94), so the fitting roughness
   moves slightly to the smaller side. Under heavy rain the dry soil fills sooner, so the
@@ -1026,7 +1041,7 @@ is extrapolated beyond roughness 3).
   The roughness with the same lag therefore hardly changes in the process run (1.7 → 1.6),
   but becomes smaller for the column as the rain gets heavier (2.7 → 1.4 at 0.5 m). That the
   lag changes strongly with the soil depth agrees with the conclusion of Tani et al. (2026),
-  from analyses with the VZ runoff model, that the soil-layer thickness and the soil physical
+  from analyses with the VZ runoff model, that the soil depth and the soil physical
   properties strongly affect the storm response.
 - **The values are a guide**: the soil of Tatsunokuchi-yama is not the soil of this catchment.
   The column is a deep uniform soil, with no base of the soil (bedrock surface) below 0.5 m.
@@ -1040,8 +1055,8 @@ conductivity of this example, and the "no downslope delay" of VZ runoff assign t
 the water inside the slope to different places, but they have in common that the response
 travels fast in the downslope direction. VZ runoff in ENCflow cannot be combined with
 groundwater (`fn_gwflow`), so no run combines vertical unsaturated infiltration with the
-lateral flow in the soil. Nor is VZ runoff applied to this catchment to compare the
-hydrographs at the outlet.
+lateral flow in the soil. Runs that apply VZ runoff to this catchment and compare the
+hydrographs at the outlet are in [Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment).
 
 ### Relation to the storage function method
 
@@ -1082,7 +1097,7 @@ dotted) over the runoff at the outlet of the process run (black). Bottom: tank 3
 the drainage at 0.5 m of the VZ soil column (red-purple). Left: rain of 10 mm/h; right:
 30 mm/h (with the same K, P and lag time). Grey is the rain.
 
-| Run | K | P | Lag time (h) | Rain 10 mm/h: lag (h) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Fit | Rain 30 mm/h: lag (h) | Fit | Ratio of the lags |
+| Run | K | P | Lag time (h) | Rain 10 mm/h: lag (h) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | NSE | Rain 30 mm/h: lag (h) | NSE | Ratio of the lags |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | tank 1 (same storage as the process run) | 11.3 | 0.6 | 0 | 5.3 | 1.0 | 8.5 | 0.92 / 0.96 | 3.4 | 0.96 / 0.97 | 0.65 |
 | tank 2 (two states of the process run) | 15.6 | 0.46 | 0 | 5.2 | 1.1 | 7.5 | 0.92 / 0.96 | 2.9 | 0.96 / 0.98 | 0.57 |
@@ -1092,15 +1107,15 @@ the drainage at 0.5 m of the VZ soil column (red-purple). Left: rain of 10 mm/h;
 | VZ soil column: drainage at 0.5 m | — | — | — | 4.4 | 3.0 | 3.7 | — | 1.8 | — | 0.40 |
 
 The "lag" is the difference of the centroids of the rain and the runoff over the 48 hours of
-the second storm, and the times are from the start of the second storm. The fits are for the
-first / second storm; for tanks 1, 2 and 4 they are against the runoff at the outlet of the
+the second storm, and the times are from the start of the second storm. The NSE is for the
+first / second storm; for tanks 1, 2 and 4 it is against the runoff at the outlet of the
 process run, for tank 3 against the drainage of the VZ soil column. The "ratio of the lags" is
 the lag under 30 mm/h divided by the lag under 10 mm/h. The initial runoff of the tanks is the
 default, 0.1 mm/h.
 
 - **A tank with the same storage as the process run matches the lag but not the rise**: the
-  lag of tank 1 is 5.3 hours, almost the same as the 5.1 hours of the process run. The fits
-  are 0.92 and 0.96, and with the same K they are 0.96 and 0.97 under 30 mm/h. What does not
+  lag of tank 1 is 5.3 hours, almost the same as the 5.1 hours of the process run. The NSE
+  values are 0.92 and 0.96, and with the same K they are 0.96 and 0.97 under 30 mm/h. What does not
   match is the shape of the rise. The runoff of the tank increases from the start of the rain
   (it exceeds 1 mm/h after 1.0 hours, against 2.8 hours in the process run) and reaches nine
   tenths of the rain late (8.5 hours, against 5.3 hours). Because the runoff of a tank
@@ -1111,10 +1126,10 @@ default, 0.1 mm/h.
   the time the water takes to travel down the slopes and the channels.
 - **Adding a lag time matches the start of the rise, but no longer fits when the rain
   intensity changes**: with tank 4, whose lag time is the channel-stage lag, the runoff
-  exceeds 1 mm/h after 2.5 hours, close to the 2.8 hours of the process run. The fits also
-  rise to 0.94 and 0.97. The time to reach nine tenths of the rain, 7.0 hours, is still late.
+  exceeds 1 mm/h after 2.5 hours, close to the 2.8 hours of the process run. The NSE
+  values also rise to 0.94 and 0.97. The time to reach nine tenths of the rain, 7.0 hours, is still late.
   Under 30 mm/h, with the same lag time, the lag becomes 3.8 hours (3.0 hours in the process
-  run) and the fits fall to 0.92 and 0.91 (0.96 and 0.97 for tank 1, without a lag time). The
+  run) and the NSE falls to 0.92 and 0.91 (0.96 and 0.97 for tank 1, without a lag time). The
   channel-stage lag of the process run shrinks from 1.8 hours to 1.0 hours under the heavier
   rain, whereas the lag time is a constant shift that does not depend on the rain intensity.
 - **The exponent P sets how much the lag shrinks under heavier rain**: in a storage function,
@@ -1135,7 +1150,7 @@ default, 0.1 mm/h.
   exponent is 0.165 and 0.169, and K is nearly proportional to the depth). Tank 3, with this K
   and P, coincides with the recession of the column drainage (both 0.51 mm/h 12 hours after
   the rain) and has a similar lag (4.1 and 4.4 hours for 10 mm/h; 1.8 hours for both under
-  30 mm/h). The fit is 0.96 for 10 mm/h and 0.99 for 30 mm/h. What differs is the rise: the
+  30 mm/h). The NSE is 0.96 for 10 mm/h and 0.99 for 30 mm/h. What differs is the rise: the
   drainage of the column does not increase until the wetting front arrives after 3.0 hours,
   whereas the runoff of the tank exceeds 1 mm/h after 1.1 hours. A storage function represents
   the "relation between storage and runoff" of vertical unsaturated infiltration, but not the
@@ -1146,7 +1161,7 @@ default, 0.1 mm/h.
   vertical unsaturated flow. In the numerical experiments of Tani et al. (2020) introduced
   there, the relation between the flux leaving the bottom of the soil layer by vertical
   unsaturated flow and the storage of the soil layer can be approximated by S = k q^p, and p
-  is not a constant such as 0.6 but is roughly set by the ratio of the soil-layer thickness to
+  is not a constant such as 0.6 but is roughly set by the ratio of the soil depth to
   a parameter of Kosugi's model of the retention curve. The result for the column of this
   example (the item above) agrees with this view. In the column of this example, however, p
   is almost constant (0.165–0.169) for depths of 0.25–1 m, and what changes with depth is K.
@@ -1244,17 +1259,17 @@ saturated conductivity and effective porosity and ten times the soil depth is co
 (`process_thick` of `make sweep`). Conductivity / effective porosity, conductivity × soil
 depth and the water that can be stored (100 mm) are the same as in the base run.
 
-| Run | Lateral saturated conductivity (mm/h) | Effective porosity | Soil depth (m) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Max. saturated area (%) | Fit to the base run |
+| Run | Lateral saturated conductivity (mm/h) | Effective porosity | Soil depth (m) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Max. saturated area (%) | NSE against the base run |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | base | 36000 | 0.2 | 0.5 | 3.8 / 2.8 | 5.3 / 5.3 | 3.3 | 15.3 | — |
 | thick layer with a small porosity | 3600 | 0.02 | 5 | 3.8 / 2.8 | 5.5 / 5.5 | 3.4 | 14.7 | 1.000 / 1.000 |
 
-Times are from the start of each storm (first / second storm), and the fit is against the base
+Times are from the start of each storm (first / second storm), and the NSE is against the base
 run.
 
 - **With a conductivity that differs by a factor of 10, the storm runoff is almost the
   same**: the runoff exceeds 1 mm/h at the same times as in the base run (3.8 and 2.8 hours),
-  and the fit to the base run is 1.000. The runoff differs by 0.72 mm/h at most, the
+  and the NSE against the base run is 1.000. The runoff differs by 0.72 mm/h at most, the
   slope-stage lag is 3.4 hours (3.3 hours in the base run) and the maximum saturated area is
   14.7 % (15.3 % in the base run).
 - **The remaining difference comes from the slope of the water table**: lateral flow follows
@@ -1321,7 +1336,7 @@ calibrated value or make the ratio to a measurable value a separate parameter.
 | Calibration of a dual-permeability model (Hopp et al. 2020) | When a three-dimensional dual-permeability model was calibrated at the catchment scale, the saturated conductivity of the macropore domain became close to that of the matrix, and the model did not outperform a single-domain model |
 
 This table relies on abstracts, model documentation and search excerpts; the full texts were
-not checked.
+not checked (only for the application of RRI were the values checked in the full text).
 
 - **The values of this example are within the range used in practice**: the 36000–
   100000 mm/h (0.01–0.03 m/s) of this example is an order of magnitude below the values of
@@ -1364,7 +1379,7 @@ not checked.
   standing in for (a layer of small specific yield, the unsaturated zone). Tani et al. (2026)
   argue that representing the storm response by vertical unsaturated flow and fast drainage
   through preferential pathways brings models closer to needing no back-calibration, with
-  parameters determined from quantities measurable in the field, such as soil-layer thickness
+  parameters determined from quantities measurable in the field, such as the soil depth
   and soil physical properties.
 
 ## Supplement 3: how can pre-event water (old water) be explained?
@@ -1501,7 +1516,7 @@ dark: 20 m thick with specific yield 0.02, 5 m thick with 0.02 (`process_l2`), a
 with 0.005. (b) Height of the water table of layer 2 above its base (catchment mean of the
 water in layer 2 / specific yield).
 
-| Layer 2 | Capacity (mm) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Single layer with the same lag (mm/h) | Fit to the base run | Water in layer 2 at the end of the second storm (mm) | Water-table height (m) |
+| Layer 2 | Capacity (mm) | Time above 1 mm/h (h) | Time to reach 90 % of the rain (h) | Slope-stage lag (h) | Single layer with the same lag (mm/h) | NSE against the base run | Water in layer 2 at the end of the second storm (mm) | Water-table height (m) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | none (base: single layer 36000 mm/h) | — | 3.8 / 2.8 | 5.3 / 5.3 | 3.3 | 36000 | — | — | — |
 | 20 m, specific yield 0.02 | 400 | 8.3 / 2.7 | 11.3 / 11.2 | 7.0 | 6400 | 0.36 / 0.73 | 70.2 | 3.5 |
@@ -1524,7 +1539,7 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   to 0.005 at 20 m thickness (the capacity is 100 mm, the same as the 5 m run) brings the time
   at which the runoff exceeds 1 mm/h to 3.3 and 2.5 hours and the time to reach 90 % of the
   rain to 4.7 hours, earlier than in the base run. The slope-stage lag is 2.1 hours, the single
-  layer with the same lag has 85000 mm/h, and the fit to the base run is 0.97 and 0.99. The
+  layer with the same lag has 85000 mm/h, and the NSE against the base run is 0.97 and 0.99. The
   lateral conductivity of the soil stays at 3600 mm/h, within the user guide's range for forest
   catchments (1000–10000 mm/h).
 - **A little water raises the water table a lot**: the water in layer 2 at the end of the
@@ -1585,6 +1600,124 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   (`fn_gwflow`), so vertical unsaturated infiltration and the lateral flow of layer 2 cannot be
   linked in one computation.
 
+## Supplement 4: applying VZ runoff to the catchment
+
+[Relation to vertical unsaturated infiltration (VZ)](#relation-to-vertical-unsaturated-infiltration-vz)
+compared the drainage of a single soil column with the output of the slopes in the process run.
+This section solves all the slopes of the catchment with VZ runoff and compares the runoff at the
+outlet (`make vzbasin`). The process run produces the whole slope delay with lateral flow in the
+soil. VZ runoff produces the whole of it with vertical unsaturated infiltration and takes the
+downslope transfer as having no delay. Two runs that produce the delay in opposite ways are thus
+compared on the same terrain, with the same rain and the same channels.
+
+### Settings of VZ runoff
+
+- **Destination**: the flow path is followed down from each slope cell, and the first channel cell
+  it reaches is the destination of the water of that cell. The water of the 13,150 slope cells
+  enters 678 channel cells.
+- **Zones**: the destination channel cells are grouped 90 at a time, starting from the downstream
+  end, into 8 zones (one zone can hand its water to at most 99 cells). Within a zone, the water
+  leaving the base of the soil is shared among the channel cells in proportion to the number of
+  slope cells that drain to each of them.
+- **Soil column**: all the zones share one column, because the soil and the rain are the same
+  everywhere. The soil values are the trial default of VZ runoff (the soil of Tatsunokuchi-yama of
+  Tani (2023); saturated conductivity 180 mm/h) and are not fitted to this catchment.
+- **Soil depth**: 0.5 m, the same as in the process run, and a thinner 0.35 m. Both are uniform
+  over the catchment.
+- **Channels**: the same as in the process run. Rain falling on a channel cell becomes channel
+  water at once.
+
+Groundwater (`fn_gwflow`) is not used, so neither a lateral conductivity nor an effective porosity
+appears.
+
+### Runoff at the outlet
+
+![VZ runoff applied to the catchment, and the runoff of the process run](figs/vz_basin.svg)
+
+Runoff at the outlet in the second storm. Black is the process run, the red-purple lines are VZ
+runoff (from the lighter: soil depths of 0.35 m and 0.5 m), and grey is the rain.
+
+| Rain (mm/h) | Run | Time runoff exceeds 1 mm/h (h) | Time it reaches nine tenths of the rain (h) | Peak (mm/h) | Runoff in 48 hours (mm) | Lag from the rain to the outlet (h) | NSE |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 10 | process run | 3.8 / 2.8 | 5.3 / 5.3 | 9.99 / 9.99 | 114.9 / 119.9 | 5.4 / 5.1 | — |
+| 10 | VZ runoff, soil depth 0.35 m | 2.8 / 2.8 | 3.7 / 3.8 | 9.95 / 9.95 | 119.3 / 119.5 | 4.4 / 4.4 | 0.89 / 0.95 |
+| 10 | VZ runoff, soil depth 0.5 m | 3.7 / 3.7 | 4.7 / 4.7 | 9.95 / 9.95 | 118.4 / 119.5 | 5.6 / 5.5 | 0.99 / 0.99 |
+| 30 | process run | 2.0 / 1.5 | 3.3 / 3.3 | 29.99 / 29.99 | 355.0 / 359.8 | 3.1 / 3.0 | — |
+| 30 | VZ runoff, soil depth 0.35 m | 1.3 / 1.3 | 1.8 / 1.8 | 29.81 / 29.81 | 358.0 / 357.9 | 2.0 / 2.0 | 0.89 / 0.92 |
+| 30 | VZ runoff, soil depth 0.5 m | 1.7 / 1.5 | 2.2 / 2.2 | 29.81 / 29.81 | 357.1 / 357.9 | 2.5 / 2.5 | 0.94 / 0.96 |
+
+Values are first storm / second storm, and times are from the start of the rain. The "lag" is the
+difference of the centroids of the rain and of the runoff at the outlet over the 48 hours of one
+storm. The NSE is against the process run with the same rain.
+
+- **With no downslope delay at all, the runoff at the outlet is almost the same**: with a rain of
+  10 mm/h, VZ runoff with a soil depth of 0.5 m coincides with the process run with an NSE of 0.99.
+  The lateral conductivity of the process run, 36000 mm/h, was chosen so that the speed of the
+  storm runoff comes close to the empirical flood concentration time; on the VZ side no value was
+  fitted. The two coincide because their delays happen to be of similar length for this rain, which
+  is no evidence for which of the two contents is right.
+- **It changes with the soil depth**: with 0.35 m the runoff comes about 1 hour earlier and the NSE
+  falls to 0.89 and 0.95. Without knowing the soil depth one cannot even say whether it agrees.
+- **VZ runoff differs little between dry and wet soil**: the process run rises 1 hour earlier in
+  the second storm, because water of the first storm is still in the valleys and the rain falling
+  there comes out at once. The soil of VZ runoff returns, 36 hours after the rain, to a wetness
+  close to that before the first storm, so the two rises are the same.
+- **They separate under heavy rain**: with 30 mm/h of rain, the lag from the rain to the outlet shrinks from
+  5.4 to 3.1 hours in the process run and from 5.6 to 2.5 hours in the VZ runoff with a soil depth of
+  0.5 m. It shrinks more in the VZ runoff, which reaches 90 % of the rain a little over 1 hour earlier
+  than the process run. The NSE drops to 0.94 and 0.96. In the relation between storage and drainage of
+  the soil column the exponent P is as small as 0.17 (0.6 for the tank of
+  [Relation to the storage function method](#relation-to-the-storage-function-method)), so the lag
+  shrinks more the heavier the rain. If there are records of floods of different sizes, this gives a
+  clue for telling the two apart.
+- **The amount of water in the soil differs**: just before the second storm the soil of the process
+  run holds 4 mm and the soil of VZ runoff (0.5 m deep) 142 mm (of which 115 mm is the residual
+  water content; the value of the process run counts only the water that drains). The water to mix
+  with exceeds the storm runoff (120 mm), so this does not contradict water that was there before
+  the rain being pushed out first ([Supplement 3](#vertical-route-inside-a-wet-soil-layer)).
+
+### What a large lateral conductivity is evidence for
+
+For the speed of storm runoff in the process run to come close to the empirical flood concentration
+time, the lateral conductivity has to be about 36000 mm/h
+([Supplement](#supplement-equivalent-roughness-and-the-soil-conductivity)). In examples where a
+single-layer model was fitted to observed discharge the value also becomes large (180000–720000
+mm/h in a dam catchment in Hokkaido; Yano & Igo 2021). Together with the result of this section, the
+following can be said.
+
+- **It is indirect evidence that the downslope movement is not flow through the soil matrix**: the
+  conductivity of the soil matrix does not give this speed. A single conductivity then stands for
+  water passing through preferential pathways, for a pressure wave travelling through a layer with
+  a small specific yield, or for a downslope delay that is simply small. Tani and co-authors, who take
+  the vertical view, also represent the effect of preferential pathways by a large saturated
+  conductivity in their computations
+  ([Supplement 2](#supplement-2-what-the-lateral-saturated-conductivity-of-a-single-layer-is-equivalent-to)).
+- **For soils that conduct water well the difference is smaller**: the saturated conductivity that
+  Tani (2023) used for the soil of a granite mountain in Shiga Prefecture (Kiryu) is 6840 mm/h. It
+  differs from the value of the process run by a factor of 5, and from those of the dam catchment in
+  Hokkaido by a factor of 26 or more.
+- **The fitted value can be read as a lower bound of the downslope speed** (as long as the length of
+  the slopes and the effective porosity are as in the computation): a single-layer model puts the
+  whole slope delay on lateral flow. If vertical infiltration also delays the water, the
+  share left for the lateral flow is smaller, and the lateral flow has to be faster still. The
+  limit is VZ runoff, with the lateral delay set to zero.
+- **It does not show that the delay arises in the vertical**: a lateral conductivity fitted to
+  discharge does not settle where the rest of the delay arises. What supports the vertical view is
+  observation of the water pressure in the soil and of the age of the water (Tani 2023; Tani et al.
+  2026). A coarse grid, which makes slopes longer, also raises the fitted value.
+
+### Limits of this comparison
+
+- **A catchment with delay in both the vertical and the lateral cannot be represented**: VZ runoff
+  in ENCflow cannot be combined with groundwater.
+- **The lateral speed is not a result of the solution**: no delay is an assumption. The pathways
+  being unable to drain a very heavy rain cannot be represented.
+- **The soil values are those of another mountain**: the agreement is a result for this soil, this
+  soil depth and this rain.
+- **Values within a zone are averages**: the channel cells of one zone receive water at the same
+  time in fixed shares. In these runs, where the soil and its depth are uniform, this is the same as
+  the drainage of the individual cells.
+
 ## What this model does not represent (differences from the real phenomenon)
 
 - **The soil is a uniform schematic layer**: the soil depth of 0.5 m, the effective porosity of
@@ -1604,7 +1737,9 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   by this treatment. The feature that solves vertical unsaturated flow
   ([VZ runoff](../../../docs/en/users_guide/vz.md)) cannot be combined with groundwater
   (`fn_gwflow`); for a comparison with a soil column calculation alone see the
-  [supplement](#relation-to-vertical-unsaturated-infiltration-vz). Tani et al. (2026) argue
+  [supplement](#relation-to-vertical-unsaturated-infiltration-vz), and for runs that solve all the
+  slopes with VZ runoff see
+  [Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment). Tani et al. (2026) argue
   that in wet steep hillslopes this vertical unsaturated flow governs the storm response; the
   process run of this example has the equivalent conductivity of lateral flow stand in for
   that delay as well
@@ -1626,7 +1761,7 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
 - **Slopes are represented on a 50 m grid**: a slope from ridge to valley (a few hundred
   metres) is represented by a few cells. The saturated area is resolved in units of one cell
   (50 m), coarser than the real wet strips along streams (a few metres to a few tens of metres
-  wide) and small hollows. How the saturated fraction changes with the grid size has not been
+  wide) and small hollows. How the saturated fraction changes with the grid spacing has not been
   examined.
 - **Channels are 50 m wide cells, and water ponds on flat reaches**: a channel cell is as wide
   as the grid, 50 m, so the flow is wider and shallower than in real mountain streams (a few
@@ -1707,7 +1842,7 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   the process run. To show it in the figures and tables, add it to `CASES` in
   `plot_results.py` as well.
 - `make_catchment.py --outlet I J` (the outlet cell, numbered on the source grid): cuts out
-  another catchment. Adjust the grid size, the stage cell, the transect and the probe in the
+  another catchment. Adjust the grid spacing, the stage cell, the transect and the probe in the
   parameter files to the `nx`, `ny`, `outlet_ij` and `gauge_ij` it prints. `--outlet 344 302`
   puts the outlet 2.3 km downstream, just upstream of the confluence of the two tributaries
   (38.2 km²; `nx = 192`, stage cell (190, 33), probe (189, 33), transect (189, 34)–(189, 30)).
@@ -1729,6 +1864,11 @@ is the lateral saturated conductivity of a single layer (soil depth 0.5 m, effec
   `vz_sigma`) and the initial condition (`vz_q0_mmh`); without it the trial default is used
   ([VZ runoff](../../../docs/en/users_guide/vz.md)). `param_vz_r30.txt`, for a rain of
   30 mm/h, reads the grid and the VZ runoff settings from `param_vz.txt`.
+- `CASES` in `vzbasin.py` ([Supplement 4](#supplement-4-applying-vz-runoff-to-the-catchment)): one
+  line adds a case with another soil depth or rain. To change the soil values, add
+  `&list_vz_column` to `VZ` in `vzbasin.py`, not to the generated `param_vzbasin_<case>.txt`. For
+  another catchment, the zones and outlets can be made in the same way from the elevations, the
+  mask and the channel mask that `make_catchment.py` writes.
 - `param_sfm.txt` (the tanks of the storage function method;
   [Relation to the storage function method](#relation-to-the-storage-function-method) in the
   supplement): `sfm_k` (the storage coefficient K) and `sfm_p` (the exponent P; 0.6 if not

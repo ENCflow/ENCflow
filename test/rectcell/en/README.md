@@ -294,7 +294,7 @@ python3 Fig.py    # figures (needs matplotlib and numpy); python3 Fig.py en for 
 
 - [Momentum advection schemes](../../../docs/en/users_guide/advection.md): control volumes and faces (§4.2), the rules that compare the
   discharges and widths of links (§4.4), limits (§4.4.5)
-- [Terrain](../../../docs/en/users_guide/geoinfo.md): how to choose the grid sizes dx and dy
+- [Terrain](../../../docs/en/users_guide/geoinfo.md): how to choose the grid spacings dx and dy
 - [test/dambreak](../../dambreak/en/README.md): the plane dam break on square cells (comparison of the advection schemes)
 - [test/rivsect](../../rivsect/en/README.md): the uniform flow of a river with sloping banks represented by a few cells
 - [developer.md §246](../../../docs/developer/246.md): derivation of the formulas for diagonal edges and comparison with other options

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:description>Curves of the depth-dependent creep factor, soil production and steady soil depth under uplift, and the explicit stability limit of creep versus cell size. Closed forms for illustrative values.</dc:description>
+    <dc:description>Curves of the depth-dependent creep factor, soil production and steady soil depth under uplift, and the explicit stability limit of creep versus grid spacing. Closed forms for illustrative values.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>

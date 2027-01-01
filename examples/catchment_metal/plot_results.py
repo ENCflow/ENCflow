@@ -185,7 +185,7 @@ def mechanism():
     ax.text(0.15, 2.05, T("浸透(溶存態は水に同伴。鉱山の排水も\n河床から浸透する。ステップ 1 では\n地下で行き止まり)",
                           "infiltration (dissolved metal goes with the\nwater; mine water also sinks into the\nriver bed; a dead end in step 1)"),
             fontsize=7.8, color="0.15", va="top")
-    # ② 地下水の側方流動と湧出(基底流)
+    # ② 地下水の側方流と湧出(基底流)
     for xa in (4.3, 6.2, 8.1):
         _arrow(ax, xa, wt[int(xa * 100)] - 0.45, xa + 1.0, wt[int((xa + 1.0) * 100)] - 0.45, C_GW, lw=1.8)
     _arrow(ax, 9.55, 0.05, 9.98, 0.42, C_GW, lw=1.8)

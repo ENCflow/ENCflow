@@ -71,6 +71,12 @@ If words such as "8-neighbour", "4-neighbour", "8-connected" and
 (also a primer: what it means that the ENC grid exchanges water with cells
 that touch at a corner as well, and the spurious depressions that many other
 models make in valleys oblique to the grid).
+If words that appear in the examples with rain, such as "runoff",
+"infiltration", "saturated area", "storage function method" and "equivalent
+roughness", puzzle you, read
+[How rain becomes runoff, and how models represent it](users_guide/runoff_guide.md)
+(also a primer: the paths by which rain becomes river water, and how to
+choose a model).
 If words that appear in the water-quality examples, such as "advection",
 "diffusion", "dispersion" and "numerical diffusion", puzzle you, read
 [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md)
@@ -82,6 +88,8 @@ or if you do not know which feature to use, read
 [A guide map to sediment and landform change](users_guide/geomorph_guide.md)
 (also a primer: the phenomena from the mountains to the sea and how to choose
 the features; it leads on to five primers, one per family of phenomena).
+Any other word can be looked up in the [glossary](glossary.md), which lists, field
+by field, a short explanation and a link to the page with the details.
 
 To assemble your own case, follow the procedure of
 [tutorials/new_case](../../tutorials/new_case/en/README.md) and begin by copying
@@ -108,6 +116,7 @@ the basis of the defaults, detailed settings).
 | [Coastal wave field](users_guide/wavefield.md) | [Waves and currents on the coast](users_guide/coastal_waves.md) (primer), [Coastal wave field explained](users_guide/wavefield_models.md) |
 | [Structures](users_guide/structure.md), [Boundary conditions](users_guide/boundary.md), [Channels](users_guide/channel.md) | [Hydraulic laws of structures and boundaries](users_guide/hydraulics.md) |
 | [Channels](users_guide/channel.md) | [Channels explained](users_guide/channel_models.md) |
+| [Rainfall-runoff](users_guide/runoff.md) | [How rain becomes runoff, and how models represent it](users_guide/runoff_guide.md) (primer) |
 | [Rainfall and meteorology](users_guide/forcing.md) | [Rainfall and meteorology models](users_guide/forcing_models.md) |
 | [Groundwater](users_guide/gwflow.md) | [Groundwater models](users_guide/gwflow_models.md) |
 | [Fresh and salt water layers](users_guide/salt.md) | [Fresh and salt water models](users_guide/salt_models.md) |

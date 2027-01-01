@@ -5,6 +5,7 @@ Python 標準ライブラリのみ。
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
                                      [usecases] [validation] [emphasis] [testfigs] [math] [dates] [deps] [omp]
                                      [pagetoc] [anchors] [tables] [footnotes] [ascii] [console] [counts] [nmlfile]
+                                     [glossary]
                                      (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
@@ -220,6 +221,20 @@ nmlfile: 設定ファイル(namelist)を読む Fortran(src/・utils/・bmi/ の 
   こと(前の版の名前 NML_OLD を除く)、表の fn_* が &list_sysparam の変数で、そのグループを読む所が開くファイル
   (`nmlfile_open(un, p%fn_*, …)`)と同じことも調べる(§276)。読みに `iomsg=` がないものも報告する(つづりを間違えた変数の
   名前が、エラーに出ない)。
+glossary: 用語集(docs/glossary.md と英語版)の書き方と、文書の言葉が用語集に合っているかを調べる(言葉は用語集の用語に
+  そろえ、用語を足すときは日英に 1 行ずつ足す規約。developer.md §280)。
+  1. 表は GLOSSARY_HEADER の 5 列で、ほかの言い方のほかに空のセルがない。意味の見える字数が上限 GLOSSARY_LIMITS 以下
+  2. 日英で、節ごとの表の行が同じ数・同じ並びで、日本語版の (用語, 英語) が英語版の (Japanese, Term) と同じ
+  3. 同じ用語(「、」・英語版は ", " で分けた 1 つずつ)が 2 回出ない。使わない言葉が、どの行の用語でもない
+  4. 「使わない:」(英語版は "avoid:")の言葉が、利用者向けのファイル(GLOSSARY_FILES。Markdown・設定例などの *.txt・
+     *.py・SVG の図の文字)と src の Fortran(コメントと表示の文)にない。GLOSSARY_SKIP の内部の作業記録・tools・reference・
+     用語集は見ない。どちらの言葉も、日英の両方のファイルで探し、途中で折り返したものも読む
+     - 括弧にコードを添えた言葉(限界水深(`dd`))は、同じ行に dd があるときだけ数える(限界流の限界水深は正しい言葉)。
+       Fortran は大文字と小文字を区別しないので、DD も dd と同じに読む
+     - 漢字で始まる言葉は、前に漢字が続くとき(移動限界水深・本川のセル)は長い言葉の一部として数えない。英語の言葉も、
+       前後に文字か - が続くとき(main-river cells)は数えない
+     - その行の用語が前後 GLOSSARY_NEAR 字以内にあるとき(「格子幅(格子間隔)」のような言いかえの説明)は数えない
+     - 脚注の定義の行(文献の題名)・URL・リンク先は読まない
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -377,6 +392,22 @@ HTML_ANCHOR = re.compile(r'<a\s+(?:id|name)="([^"]+)"')
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 URL_SCHEME = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
+GLOSSARY = {"ja": "docs/glossary.md", "en": "docs/en/glossary.md"}
+GLOSSARY_HEADER = {"ja": ["用語", "英語", "意味", "くわしいページ", "ほかの言い方"],
+                   "en": ["Term", "Japanese", "Meaning", "Page", "Other names"]}
+GLOSSARY_LIMITS = {"ja": 80, "en": 240}          # 意味の列の見える字数
+GLOSSARY_SEP = {"ja": "、", "en": ", "}           # 1 つのセルに並べた用語・言葉の区切り
+GLOSSARY_AVOID = {"ja": re.compile(r"使わない:\s*(.+)$"), "en": re.compile(r"avoid:\s*(.+)$")}
+GLOSSARY_ALSO = {"ja": re.compile(r"同じ意味:\s*(.+?)(?:。使わない:.*)?$"), "en": re.compile(r"also:\s*(.+?)(?:; avoid:.*)?$")}
+GLOSSARY_NOTE = re.compile(r"^(.+?)\s*[((]`([^`]+)`[))]$")      # 言葉(`コード`): 同じ行にコードがあるときだけ数える
+GLOSSARY_NEAR = 16                                # 用語がこの字数以内にある所は、言いかえの説明とみなす
+GLOSSARY_FILES = ("*.md", "*.txt", "*.py", "*.svg", "src/*.f90")
+GLOSSARY_SKIP = re.compile(
+    r"^(?:.*/)?reference/|^(?:tools/|\.github/|\.claude/|CLAUDE\.md$|LICENSE|TRADEMARKS)"
+    r"|^docs/(?:en/)?(?:glossary\.md$|developer(?:/|\.md$)|handoff|[\w-]+_(?:plan|design)\.md$|csdms_registration\.md$)")
+GLOSSARY_WRAP = r"[ \t]*[\n\v][ \t>!#*]*"        # 折り返し(引用の >、コメントの !・# をまたぐ。\v は文字列の中の \n)
+SVG_TEXT = re.compile(r"<text\b[^>]*>(.*?)</text>|<!--(.*?)-->|<desc\b[^>]*>(.*?)</desc>", re.S)
+KANJI = "\u3005\u4e00-\u9fff"
 
 
 def text(path: Path) -> str:
@@ -3593,6 +3624,182 @@ def nmlfile_table(table: dict[str, tuple[str, int]], groups: dict[str, tuple[str
     return errors
 
 
+def glossary_rows(source: str, lang: str) -> tuple[list[dict], list[str]]:
+    """用語集の表 → ([{no: 行番号, section: ## の見出し, cells: 5 つのセル}], 書き方の誤り)"""
+    rows, issues, section, table = [], [], "", False
+    for no, line in enumerate(source.split("\n"), 1):
+        h = ATX_TEXT.match(line)
+        if h:
+            section, table = h.group(2), False
+            continue
+        if not line.startswith("|"):
+            table = False
+            continue
+        cells = table_cells(line)
+        if not table:                       # 表の最初の行は見出し
+            table = True
+            if cells != GLOSSARY_HEADER[lang]:
+                issues.append(f"{no}: the header row must be | {' | '.join(GLOSSARY_HEADER[lang])} |")
+            continue
+        if table_delimiter(line):
+            continue
+        if len(cells) != 5:
+            issues.append(f"{no}: the row has {len(cells)} cells, not 5")
+            continue
+        blank = [GLOSSARY_HEADER[lang][k] for k in range(4) if not cells[k]]
+        if blank:
+            issues.append(f"{no}: the cell {' and '.join(blank)} is empty")
+        size = len(visible(cells[2]))
+        if size > GLOSSARY_LIMITS[lang]:
+            issues.append(f"{no}: the meaning has {size} characters (limit {GLOSSARY_LIMITS[lang]}); keep one short "
+                          f"paraphrase and leave the rest to the linked page")
+        rows.append({"no": no, "section": section, "cells": cells})
+    return rows, issues
+
+
+def glossary_words(cell: str, pattern: re.Pattern, sep: str) -> list[str]:
+    """ほかの言い方の欄から、pattern の後の言葉を、括弧の外の区切り sep で分けて取り出す"""
+    m = pattern.search(cell)
+    if not m:
+        return []
+    out, depth, cur, s, i = [], 0, "", m.group(1).strip(), 0
+    while i < len(s):
+        if s.startswith(sep, i) and depth == 0:
+            out.append(cur)
+            cur, i = "", i + len(sep)
+            continue
+        depth += (s[i] in "((") - (s[i] in "))")
+        cur += s[i]
+        i += 1
+    return [w.strip() for w in out + [cur] if w.strip()]
+
+
+def glossary_word(word: str, code: str, terms: list[str], lang: str) -> dict:
+    """使わない言葉 1 つ。pattern は折り返しをまたいで探す正規表現(英語は、語の間の - も。river-cell centre)。
+    need は、ファイルになければ読まずに済む断片"""
+    if word.isascii():
+        body = rf"(?:{GLOSSARY_WRAP}|[ \t]+|-)".join(re.escape(w) for w in word.split())
+        pattern, need = re.compile(body + "s?", re.I), word.lower().split()
+    else:
+        pattern, need = re.compile(rf"(?:{GLOSSARY_WRAP})?".join(re.escape(c) for c in word)), sorted(set(word))
+    return {"word": word, "code": code, "terms": terms, "lang": lang, "pattern": pattern,
+            "need": [n.encode("utf-8") for n in need]}
+
+
+def glossary_hits(rel: str, data: bytes, words: list[dict]) -> list[tuple[int, dict]]:
+    """ファイルに残っている使わない言葉 → [(行番号, 言葉)]"""
+    low = data.lower()
+    words = [w for w in words if all(n in low for n in w["need"])]
+    if not words:
+        return []
+    source = data.decode("utf-8").replace("\r\n", "\n")
+    if rel.endswith(".svg"):                # 図の文字だけを読む(字形の図形は読まない)
+        parts = [(source.count("\n", 0, m.start()) + 1, m.group(m.lastindex)) for m in SVG_TEXT.finditer(source)
+                 if m.lastindex]
+    else:
+        if rel.endswith(".md"):             # 脚注の定義(文献の題名)とリンク先は読まない
+            source = "\n".join("" if FOOTNOTE_DEF.match(line) else re.sub(r"(?<=\]\()[^)\s]*", "", line)
+                               for line in source.split("\n"))
+        else:                               # 文字列の中の改行の記号 \n は折り返し(図のラベル。位置は変えない)
+            source = source.replace("\\n", " \v")
+        parts = [(1, re.sub(r"https?://\S+", "", source))]
+    out, case = [], re.I if rel.endswith(".f90") else 0        # Fortran のコード(DD)は大文字と小文字を区別しない
+    for w in words:
+        part_of_word = re.compile(f"[{KANJI}]") if re.match(f"[{KANJI}]", w["word"]) else re.compile(r"(?!)")
+        if w["word"].isascii():
+            part_of_word = re.compile(r"[\w-]")
+        reach = GLOSSARY_NEAR + max(len(term) for term in w["terms"])
+        for first, body in parts:
+            for m in w["pattern"].finditer(body):
+                before, after = body[max(0, m.start() - reach):m.start()], body[m.end():m.end() + reach]
+                if part_of_word.match(before[-1:]) or (w["word"].isascii() and part_of_word.match(after[:1])):
+                    continue
+                if any(term.lower() in side.lower() for term in w["terms"] for side in (before, after)):
+                    continue
+                end = body.find("\n", m.end())
+                line = body[body.rfind("\n", 0, m.start()) + 1:end if end >= 0 else len(body)]
+                if w["code"] and not re.search(rf"(?<![A-Za-z0-9_]){re.escape(w['code'])}(?![A-Za-z0-9_])", line, case):
+                    continue
+                out.append((first + body.count("\n", 0, m.start()), w))
+    return sorted(out, key=lambda hit: hit[0])
+
+
+def glossary_files(root: Path) -> list[str]:
+    """使わない言葉を探す、利用者向けのファイルの相対パス(git の管理下。git がなければ root 以下)"""
+    files: list[str] = []
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", *GLOSSARY_FILES], cwd=root, capture_output=True,
+                             check=True).stdout
+        files = [f for f in out.decode("utf-8").split("\0") if f]
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    if not files:
+        files = [p.relative_to(root).as_posix() for g in GLOSSARY_FILES for p in root.rglob(g) if ".git" not in p.parts]
+    return sorted(f for f in set(files) if not GLOSSARY_SKIP.match(f) and (root / f).is_file())
+
+
+def check_glossary(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    rows: dict[str, list[dict]] = {}
+    for lang, rel in GLOSSARY.items():
+        if not (root / rel).is_file():
+            errors.append(f"{rel}: not found")
+            continue
+        rows[lang], issues = glossary_rows(text(root / rel), lang)
+        errors += [f"{rel}:{i}" for i in issues]
+    if len(rows) < 2:
+        return errors, notes
+    # 日英の行の対応(節ごと)
+    sections = {lang: [(s, [r for r in rows[lang] if r["section"] == s])
+                       for s in dict.fromkeys(r["section"] for r in rows[lang])] for lang in rows}
+    if len(sections["ja"]) != len(sections["en"]):
+        errors.append(f"{GLOSSARY['en']}: {len(sections['en'])} section(s) with a table, but {GLOSSARY['ja']} has "
+                      f"{len(sections['ja'])}")
+    for (sj, rj), (se, re_) in zip(sections["ja"], sections["en"]):
+        for a, b in zip(rj, re_):
+            if (a["cells"][0], a["cells"][1]) != (b["cells"][1], b["cells"][0]):
+                errors.append(f"{GLOSSARY['en']}:{b['no']}: the row | {b['cells'][0]} | {b['cells'][1]} | does not match "
+                              f"| {a['cells'][0]} | {a['cells'][1]} | at {GLOSSARY['ja']}:{a['no']}; the rows of the two "
+                              f"versions are the same words in the same order (developer.md §280)")
+                break                       # 1 行ずれると後も全部ずれるので、節ごとに最初の 1 つだけ
+        else:
+            if len(rj) != len(re_):
+                errors.append(f"{GLOSSARY['en']}: {len(re_)} row(s) in \"{se}\", but \"{sj}\" of {GLOSSARY['ja']} has "
+                              f"{len(rj)}; add a term to both versions (developer.md §280)")
+    # 用語の重複と、使わない言葉
+    words = []
+    for lang, rel in GLOSSARY.items():
+        seen: dict[str, int] = {}
+        for r in rows[lang]:
+            for t in r["cells"][0].split(GLOSSARY_SEP[lang]):
+                if t in seen:
+                    errors.append(f"{rel}:{r['no']}: {t} is already a term in line {seen[t]}")
+                seen.setdefault(t, r["no"])
+        for r in rows[lang]:
+            terms = r["cells"][0].split(GLOSSARY_SEP[lang])
+            also = glossary_words(r["cells"][4], GLOSSARY_ALSO[lang], GLOSSARY_SEP[lang])
+            for w in glossary_words(r["cells"][4], GLOSSARY_AVOID[lang], GLOSSARY_SEP[lang]):
+                m = GLOSSARY_NOTE.match(w)
+                word, code = (m.group(1), m.group(2)) if m else (w, "")
+                if (word in seen and not code) or word in also:
+                    errors.append(f"{rel}:{r['no']}: {word} is listed as a word not to use, but it is also a term or "
+                                  f"a word for the same thing")
+                    continue
+                words.append(glossary_word(word, code, terms, lang))
+    files = glossary_files(root)
+    for rel in files:
+        try:
+            hits = glossary_hits(rel, (root / rel).read_bytes(), words)
+        except UnicodeDecodeError:
+            continue                        # 文字の符号化は、この検査では調べない
+        for no, w in hits:
+            errors.append(f"{rel}:{no}: \"{w['word']}\" is a word not to use; write \"{w['terms'][0]}\" "
+                          f"({GLOSSARY[w['lang']]}; developer.md §280)")
+    notes.append(f"info: {len(rows['ja'])} row(s) in each version; {len(words)} word(s) not to use searched in "
+                 f"{len(files)} file(s)")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Consistency checks of the sample settings, the case and example lists, "
                                  "the documents and the scripts (all checks when none is named).")
@@ -3600,12 +3807,12 @@ def main(argv=None) -> int:
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
                              "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc",
-                             "anchors", "tables", "footnotes", "ascii", "console", "counts", "nmlfile"],
+                             "anchors", "tables", "footnotes", "ascii", "console", "counts", "nmlfile", "glossary"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
                          "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors",
-                         "tables", "footnotes", "ascii", "console", "counts", "nmlfile"]
+                         "tables", "footnotes", "ascii", "console", "counts", "nmlfile", "glossary"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
@@ -3614,7 +3821,8 @@ def main(argv=None) -> int:
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
                      ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),
                      ("ascii", check_ascii),
-                     ("console", check_console), ("counts", check_counts), ("nmlfile", check_nmlfile)):
+                     ("console", check_console), ("counts", check_counts), ("nmlfile", check_nmlfile),
+                     ("glossary", check_glossary)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

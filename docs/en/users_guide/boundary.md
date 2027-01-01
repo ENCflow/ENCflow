@@ -467,7 +467,7 @@ If nothing is specified, the inflow is clear water.
 - With mixed grain sizes (`f_bedmix = 1` on the geomorph side), the equilibrium concentration is also multiplied by the
   class-1 fraction of the exchange layer of the inflow cell (as the entrainment from the bed is;
   [mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).
-- The bed-load feed is a source to the bed of the inflow cells (z and soil thickness rise), and the bed load of the
+- The bed-load feed is a source to the bed of the inflow cells (z and soil depth rise), and the bed load of the
   inflow cells carries it into the domain (nothing flows out through the faces of the segment; it piles up when above
   capacity, like sediment replenishment). Use it when the upstream supply is given. With factor 1 the capacity feed fixes
   the bed of the inlet, and it also acts on the inflow-segment faces.

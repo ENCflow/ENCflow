@@ -43,12 +43,12 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Rainfall-runoff (flood runoff analysis)](#uc-runoff) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[benchmark](../../../examples/benchmark/en/README.md)<br>[source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md)<br>[test/vshaped](../../../test/vshaped/en/README.md)<br>[test/hillslope](../../../test/hillslope/en/README.md) |
+| [Rainfall-runoff (flood runoff analysis)](#uc-runoff) | [Rainfall-runoff](runoff.md) + [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[benchmark](../../../examples/benchmark/en/README.md)<br>[source_area](../../../examples/source_area/en/README.md)<br>[runoff_contrast](../../../examples/runoff_contrast/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md)<br>[test/vshaped](../../../test/vshaped/en/README.md)<br>[test/hillslope](../../../test/hillslope/en/README.md) |
 | [Growth and shrinkage of runoff source areas (saturated valley floors)](#uc-source-area) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/gwtani](../../../test/gwtani/en/README.md)<br>[test/gwlateral](../../../test/gwlateral/en/README.md) |
 | [Hillslope runoff (vertical unsaturated flow)](#uc-vz) | [Vertical unsaturated flow (VZ) runoff](vz.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[vz_tani2023](../../../examples/vz_tani2023/en/README.md)<br>[test/vzcol](../../../test/vzcol/en/README.md)<br>[test/vzzone](../../../test/vzzone/en/README.md) |
 | [Runoff of small catchments (storage function method)](#uc-sfm) | [Storage function runoff of zones](sfm.md) + [Rainfall and weather](forcing.md) | [source_area](../../../examples/source_area/en/README.md)<br>[test/sfzone](../../../test/sfzone/en/README.md) |
 | [Effect of paddy-field dams](#uc-paddy) | [Paddy-field storage](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
-| [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
+| [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[runoff_contrast](../../../examples/runoff_contrast/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
 | [River-aquifer exchange and bank storage during floods](#uc-bank-storage) | [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) (+ [Water quality](wq.md)) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/gwbank](../../../test/gwbank/en/README.md)<br>[test/gwbed](../../../test/gwbed/en/README.md) |
 | [Lake-aquifer exchange and groundwater levels around lakes](#uc-lake-aquifer) | [Structures](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw) + [Groundwater](gwflow.md) | [test/lake](../../../test/lake/en/README.md) |
 | [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md)<br>[test/meteo](../../../test/meteo/en/README.md)<br>[test/petmelt](../../../test/petmelt/en/README.md) |
@@ -60,7 +60,11 @@ in Part I of the user's guide.
 **Key points**
 
 <a id="uc-runoff"></a>**Rainfall-runoff (flood runoff analysis)**
-- Infiltration by Green-Ampt, lateral subsurface flow by f_gwlateral = 1.
+- Choose which of these represents the runoff in the table of the [Rainfall-runoff chapter](runoff.md#choosing-a-combination):
+  the surface only, subtracting infiltration, lateral flow (f_gwlateral = 1), a weathered bedrock layer (f_gwlayer2 = 1),
+  VZ (fn_vz) or the storage function method (fn_sfm). How runoff works is in the [primer](runoff_guide.md).
+- A matching discharge does not settle which combination is right. When you go on to sediment or water quality, check the
+  paths of the water as well ([section 7 of the primer](runoff_guide.md#physical)).
 
 <a id="uc-source-area"></a>**Growth and shrinkage of runoff source areas (saturated valley floors)**
 - Green-Ampt and lateral flow (f_gwlateral = 1). The catchment outlet is a prescribed-level cell. Saturated areas are the
@@ -80,7 +84,7 @@ in Part I of the user's guide.
   combined with groundwater; it can be combined with VZ in separate zones.
 
 <a id="uc-paddy"></a>**Effect of paddy-field dams**
-- Choose the representation by the grid size. Representation A (20-200 m) makes the paddies in a cell a subgrid tank
+- Choose the representation by the grid spacing. Representation A (20-200 m) makes the paddies in a cell a subgrid tank
   (fn_pd_frac, pd_adopt, pd_dev_type; f_pd_exchange = 1 to let inundation and drain water in as well). Representation B
   (5-10 m) resolves the plots (fn_pd_plot, fn_pd_outlet, fn_pd_class).
 - Compare computations that change only the adoption rate and the devices. The outlet peak, inundation entering the
@@ -187,7 +191,7 @@ in Part I of the user's guide.
 - Put fn_precip (uniform or distributed) directly on the terrain.
 - The usual practice is to represent losses by infiltration (Green-Ampt in [Groundwater](gwflow.md)), not by a runoff
   coefficient.
-- To compute the thin flow on a road surface as well (about 1 mm deep), lower the moving-front depth limit dd to 1e-4 m. In a
+- To compute the thin flow on a road surface as well (about 1 mm deep), lower the threshold depth dd to 1e-4 m. In a
   full-scale street experiment, the discharge into the gully pots agrees without fitting the roughness (the street_washoff
   example).
 
@@ -274,7 +278,7 @@ in Part I of the user's guide.
   series of a breach (&list_channel_breach). The growth of the breach is an input as well (widening by erosion is not
   predicted). The time series of the outflow from the dam can also be given as an internal source (&list_bound_source),
   without solving the reservoir.
-- When the reservoir is solved as terrain cells and the water leaves it up over a step higher than the cell width, use
+- When the reservoir is solved as terrain cells and the water leaves it up over a step higher than the grid spacing, use
   f_overfall = 1 of `&list_enc`. With the default the outflow is much too small (15 % of the critical flow in the flume
   example dambreak_bend, whose reservoir bed is lower than the channel bed;
   [Overflow and drops](overflow.md#53-comparison-with-an-experiment-a-step-up-from-a-reservoir-to-a-channel)).
@@ -387,7 +391,7 @@ in Part I of the user's guide.
 
 <a id="uc-storage-tunnel"></a>**Storage of underground tanks and storm-water trunks**
 - Give large capacity (cap) and conveyance to the row of cells concerned (a trunk main can be laid as a one-cell-wide line).
-  Systems dominated by one pipe larger than the cell size are out of scope (the premise of the continuum approximation
+  Systems dominated by one pipe larger than the grid spacing are out of scope (the premise of the continuum approximation
   breaks down; "What it can and cannot do" in [Groundwater](gwflow.md)).
 
 <a id="uc-green-infra"></a>**Storage and infiltration facilities, green infrastructure, permeable pavement**
@@ -612,7 +616,7 @@ in Part I of the user's guide.
   (f_gwwall = 1). A run can be restarted with the wall from the saved state of a run without it. The tidal response across the
   wall is looked at with the setup of [Tidal response of coastal aquifers](#uc-tidal-aquifer).
 - With both, the remaining salt water is not diluted by mixing, and the resistance of the flow over the crest depends on the
-  grid size.
+  grid spacing.
 
 <a id="uc-saltwater-fate"></a>**Where sea water that floods inland goes (areal distribution of salt water)**
 - Inundating sea water is tracked automatically as salt water (Hss output). With subsurface salt water (f_salt_gw = 1) also

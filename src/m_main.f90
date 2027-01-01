@@ -1,4 +1,5 @@
 module m_main
+  use, intrinsic :: iso_fortran_env, only : int64
   use m_sysparam, only : t_sysparam, m_sysparam_init, m_sysparam_dispose
   use m_geoinfo, only : t_geoinfo, m_geoinfo_init, m_geoinfo_dispose, m_geoinfo_scatter_coeffs, m_geoinfo_band_shrink, m_geoinfo_row_ncells
   use m_precip, only : t_precip, m_precip_init, m_precip_dispose, m_precip_makepre
@@ -156,6 +157,12 @@ module m_main
   ! ng = 1(fn_nest なし)なら従来の単一格子の経路と完全に同一
   type(t_nest), save :: nest
 
+  ! 計算を途中で切り上げる合図のファイル(dir_result の中。developer.md §279)。見るのは m_main_all が回す計算だけ
+  ! (BMI では、終わりを呼ぶ側が決める)
+  character(len=*), parameter :: fn_stop = "stop.txt"
+  logical, save :: watch_stop = .false.     ! 合図のファイルを見る計算か
+  integer(int64), save :: stop_clock = 0    ! 最後に見た時刻(system_clock の刻み。rank 0)
+
 contains
 
 !======================================================================
@@ -165,14 +172,17 @@ contains
 !----------------------------------------------------------------------
 ! メインルーチン(従来どおりの一括実行)
 !   initialize → update ループ → finalize の合成。main.f90 からの
-!   呼び出しはこれまでと変わらない
+!   呼び出しはこれまでと変わらない。合図のファイル(stop_requested)で
+!   ループを抜けたときも、最後まで進んだときと同じ finalize を通る
 !----------------------------------------------------------------------
 subroutine m_main_all()
 
+  watch_stop = .true.
   call m_main_initialize()
 
   do while (.not. m_main_finished())
     call m_main_update()
+    if (stop_requested()) exit
   end do
 
   call m_main_finalize()
@@ -496,6 +506,78 @@ end function
 
 
 !----------------------------------------------------------------------
+! 計算を切り上げる合図のファイルが置かれたか(developer.md §279)
+!   ファイルを見るのは rank 0 だけで、1 秒に 1 回(ディスクに負担を掛けない)。時計はランクごとに違うので、
+!   見るかどうかを各ランクに任せず、答えを毎ステップ全ランクに配る(§5)。見つけたら消して、どこで終わるかと、
+!   続きを計算できるかを画面に示す。ネスト系では、ルートの dir_result だけを見る
+!----------------------------------------------------------------------
+logical function stop_requested()
+  integer(int64) :: now, rate
+  integer :: ireq
+  logical :: ex
+
+  stop_requested = .false.
+  if (m_main_finished()) return             ! 最後のステップとエラーの後は、見ずにそのまま終わる
+
+  associate (p => encs(nest%root)%p, s => encs(nest%root)%s)
+    ireq = 0
+    if (is_root) then
+      call system_clock(now, rate)
+      if (now - stop_clock >= rate) then
+        stop_clock = now
+        inquire(file=stopfile(p), exist=ex)
+        if (ex) ireq = 1
+      end if
+    end if
+    call par_allreduce_maxi(ireq)
+    if (ireq == 0) return
+
+    stop_requested = .true.
+    call remove_stopfile(p, stale=.false.)
+    call par_info("main: found "//stopfile(p)//"; ending the run at "//trim(adjustl(s%ctime))// &
+                  " (step "//itoa(s%it)//" of "//itoa(p%nt)//")")
+    if (p%f_state_save > 0) then
+      call par_info("main: saving the state in "//trim(p%dir_save)// &
+                    "/; to continue later, set f_state_restore = 1 and another dir_result")
+    else
+      call par_info("main: the state is not saved (f_state_save = 0), so this run cannot be continued")
+    end if
+  end associate
+end function
+
+
+!----------------------------------------------------------------------
+! 合図のファイルの名前(dir_result から)
+!----------------------------------------------------------------------
+function stopfile(p) result(fn)
+  type(t_sysparam), intent(in) :: p
+  character(:), allocatable :: fn
+  fn = trim(p%dir_result)//"/"//fn_stop
+end function
+
+
+!----------------------------------------------------------------------
+! 合図のファイルを消す(rank 0)
+!   stale = .true.: 計算を始める前。前の計算への合図の残り(空のファイル)だけを消して、知らせる。中身のあるものは、
+!   利用者のファイルかもしれないので消さない(init_resultdir の終わりで止まる)
+!----------------------------------------------------------------------
+subroutine remove_stopfile(p, stale)
+  type(t_sysparam), intent(in) :: p
+  logical, intent(in) :: stale
+  integer :: un, ios, nbyte
+  logical :: ex
+  if (.not. is_root) return
+  if (stale) then
+    inquire(file=stopfile(p), exist=ex, size=nbyte)
+    if (.not. ex .or. nbyte > 0) return
+  end if
+  open(newunit=un, file=stopfile(p), status='old', iostat=ios)
+  if (ios == 0) close(un, status='delete', iostat=ios)
+  if (stale .and. ios == 0) call par_info("main: removed "//stopfile(p)//", left from before this run")
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! インスタンス枠を n 個に広げる(ネスト系: ルートの初期化後に格子数が
 ! 分かるため。ルートの状態は深いコピーで移す = 1 回限り)
 !----------------------------------------------------------------------
@@ -673,7 +755,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! アクセサ: 格子情報
-!   論理全域格子(nx×ny、セル寸法 dx, dy)。x_ll, y_ll は左下隅セルの
+!   論理全域格子(nx×ny、格子幅 dx, dy)。x_ll, y_ll は左下隅セルの
 !   外縁座標(georef 管理時はその値。ネストの子で georef がなければ親の
 !   原点から導く = grid_origin。どちらもなければ 0)。MPI の帯分割・ハロは
 !   内部実装であり、ここには現れない(bmi_plan.md §6)
@@ -1163,6 +1245,8 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, df, ou, i
   call par_info("main: number of threads: "//itoa(p%num_threads))
   call par_info("main: real precision: "//itoa(storage_size(1.0))//" bit")
   call par_info("main: number of valid cells: "//itoa(s%n_valcells))
+  if (watch_stop .and. kcur == nest%root) &    ! 切り上げかた(表のすぐ上。ネスト系ではルートだけ)
+    call par_info("main: to end this run early and keep the maximum maps: touch "//stopfile(p))
 
   ! 諸情報を初期化
   !   時間軸は絶対時刻1本(s%t = t0 + dt*it)。フレッシュランは it=0 から、
@@ -1649,10 +1733,13 @@ end subroutine
 !----------------------------------------------------------------------
 subroutine init_resultdir(p)
   type(t_sysparam), intent(in) :: p
+  integer :: itaken
+  logical :: ex
   ! 設定ファイル一式を結果ディレクトリへ保存する(計算の再現記録)。
   ! t_sysparam に設定ファイルを追加したらここにも追加すること。
   ! "-"(fn_sysparam と同一)は読込前に正規化済みのため全て実在ファイル。
   call sysdep_mkdir(p%dir_result)                       ! 結果を保存するディレクトリを作成
+  call remove_stopfile(p, stale=.true.)                 ! 前の計算への合図が残っていれば消す
   call sysdep_copy_to_dir(p%fn_sysparam, p%dir_result)  ! パラメータファイルを保存
   call sysdep_copy_to_dir(p%fn_geoinfo, p%dir_result)
   call sysdep_copy_to_dir(p%fn_initial, p%dir_result)
@@ -1683,6 +1770,18 @@ subroutine init_resultdir(p)
   call sysdep_copy_to_dir(p%fn_channel, p%dir_result)
   call sysdep_copy_to_dir(p%fn_enc, p%dir_result)
   call sysdep_copy_to_dir(p%fn_nest, p%dir_result)
+
+  ! 合図のファイルの名前がふさがっていると、1 ステップ目で切り上げてしまうので、始める前に止める(写した設定ファイルか
+  ! fn_log の名前が stop.txt のとき、中身のある stop.txt が残っているとき。§279)
+  itaken = 0
+  if (is_root) then
+    inquire(file=stopfile(p), exist=ex)
+    if (ex .or. p%fn_log == fn_stop) itaken = 1
+  end if
+  call par_allreduce_maxi(itaken)
+  if (itaken > 0) &
+    call par_stop("main: the name "//stopfile(p)//" is taken, but a file of this name ends the run; "// &
+                  "delete the file, or rename the input file or the log (fn_log) called "//fn_stop)
 end subroutine
 
 

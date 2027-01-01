@@ -6,7 +6,7 @@
   overview.svg   縦断と、点 2 の水位(入口のページにも載せる)
   profiles.svg   縦断の水面の、時刻ごとの変化
   series.svg     点 1・2 の水位と、点 1 の流速
-  volume.svg     盛り上がりを越えた水の量(格子間隔・数値解法・支配方程式・粗度による違い)
+  volume.svg     盛り上がりを越えた水の量(格子幅・数値解法・支配方程式・粗度による違い)
   sens.svg       感度の計算の、点 1・2 の水位
 """
 import os
@@ -123,7 +123,7 @@ def figures():
     a.set_xticks([0.5, 1, 1.25, 2.5, 5], ["0.5", "1", "", "2.5", "5"])
     a.minorticks_off()
     a.set_ylim(80, 200)
-    ef.tidy(a, L("盛り上がりを越えて奥に残った水 (m³)", "water left beyond the hump (m³)"), L("格子間隔 (m)", "grid spacing (m)"))
+    ef.tidy(a, L("盛り上がりを越えて奥に残った水 (m³)", "water left beyond the hump (m³)"), L("格子幅 (m)", "grid spacing (m)"))
     a.annotate("ENCflow", e[1], xytext=(0, 6), textcoords="offset points", fontsize=8, ha="center", color=ef.C_NOTE)
     a.annotate(L("独立の解", "independent\nsolution"), r[1], xytext=(-6, -4), textcoords="offset points", fontsize=8, ha="right", va="top", color=ef.C_NOTE)
     a.annotate(L("参加モデルの幅(格子 5 m)", "range of the models (5 m grid)"), (0.45, (lo + hi) / 2), fontsize=7.5, va="center", color=ef.C_REF)

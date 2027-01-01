@@ -368,7 +368,7 @@ def fslide():
     im = b.imshow(s2['sd'], origin='upper', extent=ext, cmap=cmap, vmin=1e-6, vmax=0.8, interpolation='nearest')
     cb = fig.colorbar(im, ax=b, shrink=0.85, pad=0.02, extend='min')
     cb.set_label('s_d (m)')
-    plan_frame(b, T('(b) 構成 2: 400 s の土層厚 s_d', '(b) Config. 2: soil thickness s_d at 400 s'))
+    plan_frame(b, T('(b) 構成 2: 400 s の土層厚 s_d', '(b) Config. 2: soil depth s_d at 400 s'))
     b.patches[-1].remove()
 
     xs, vs = F.steps(X, s2['sd'].mean(axis=0))
@@ -376,7 +376,8 @@ def fslide():
     xs, vs = F.steps(X, d9.mean(axis=0))
     c.plot(xs, vs, color=F.SERIES[1], lw=1.4, label=T('最大流動深 D9999', 'maximum flow depth D9999'))
     c.axhline(SD_FS, color=F.TEXT2, lw=0.8, ls=(0, (1, 1.5)))
-    F.note(c, 46.0, SD_FS + 0.02, T('はじめの土層厚 %.1f m' % SD_FS, 'initial thickness %.1f m' % SD_FS), ha='left', va='bottom')
+    F.note(c, T(46.0, 59.4), SD_FS + 0.02, T('はじめの土層厚 %.1f m' % SD_FS, 'initial soil depth %.1f m' % SD_FS),
+           ha=T('left', 'right'), va='bottom')
     c.axvline(C.XB, color=F.TEXT2, lw=0.8, ls=(0, (4, 2)))
     F.note(c, C.XB + 0.8, 0.24, T('遷緩点', 'slope break'), ha='left', va='bottom')
     c.set_xlim(0, NX * DX)
@@ -564,15 +565,15 @@ def selectors():
     d.plot([], [], marker='o', ms=5.5, color=F.SERIES[0], ls='none', label=T('計算(内部のセルの最小〜最大)', 'computed (interior min–max)'))
     d.plot([], [], color=F.BAND, lw=6, label=T('判定の範囲', 'accepted range'))
     d.plot([], [], color=F.THEORY, lw=1.2, label=T('厳密な値', 'exact value'))
-    d.plot([], [], marker='|', ms=9, mew=1.2, color=F.TEXT2, ls='none', label=T('はじめの土層厚', 'initial thickness'))
+    d.plot([], [], marker='|', ms=9, mew=1.2, color=F.TEXT2, ls='none', label=T('はじめの土層厚', 'initial soil depth'))
     for y0 in (yy[0] - 0.5, yy[3] - 0.5):
         d.axhline(y0, color=F.TEXT2, lw=0.6)
     d.set_xlim(-0.1, 2.3)
     d.set_yticks(yy)
     d.set_yticklabels([r[0] for r in rows_d], fontsize=8)
     d.set_ylim(-0.7, len(rows_d) - 0.3)
-    d.set_xlabel(T('内部のセルの土層厚 s_d (m)', 'soil thickness s_d of interior cells (m)'))
-    d.set_title(T('(d) 構成 6〜8: 判定・流動化のあとの土層厚', '(d) Configs 6–8: soil thickness after the updates'))
+    d.set_xlabel(T('内部のセルの土層厚 s_d (m)', 'soil depth s_d of interior cells (m)'))
+    d.set_title(T('(d) 構成 6〜8: 判定・流動化のあとの土層厚', '(d) Configs 6–8: soil depth after the updates'))
     d.legend(loc='upper center', fontsize=7.2, bbox_to_anchor=(0.5, -0.16), ncol=2)
     F.grid(d, axis='x')
     for nm, v in items:

@@ -19,7 +19,7 @@ The equations are in the [sediment transport supplement](../../../docs/en/users_
 On the three judged circles ($`R_b`$ = 14, 14.5 and 15 m), the computed amount is 0.989–0.996 times the theory (with
 the vertical-diffusion coefficient $`c_k`$ = 0.2), 0.993–0.999 times ($`c_k`$ = 0.8) and 1.002–1.051 times (with the
 saturation correction); the control without the secondary-flow transport moves at most 0.2 % of the theoretical amount.
-The 5 % deviation with the saturation correction is an error of the grid: it shrinks to 0.4 % when the grid size is halved.
+The 5 % deviation with the saturation correction is an error of the grid: it shrinks to 0.4 % when the grid spacing is halved.
 With a depth-to-radius ratio of 1/15 to 1/14 this channel is a sharp bend, and the saturation correction reduces the
 amount that crosses the judged circles to 0.44–0.63 times. The run rotating the other way agrees to a relative
 difference of 8e-8, and the residual of the total solids is of order 1e-16 m³. The volume-fraction limit of 0.002 acts
@@ -58,7 +58,7 @@ pale yellow band is $`\beta`$ on the judged circles (with $`\alpha_U`$ = 0; see 
 |---|---|
 | Domain, grid | 37 m × 37 m (74 × 74 cells, Δx = Δy = 0.5 m) |
 | Channel | A ring around the centre of the domain (cell-centre distance $`12 \le R \le 18`$ m; `make_init.py`). Outside is outside the domain mask (a wall) |
-| Bed | Flat (z = 0). Soil-layer thickness 1 m, porosity λ = 0.4, submerged specific gravity 1.65 |
+| Bed | Flat (z = 0). Soil depth 1 m, porosity λ = 0.4, submerged specific gravity 1.65 |
 | Roughness | n = 0.012 |
 | Initial state | A rotating flow of uniform speed $`U_0`$ = 0.5 m/s (user routines `vortex_cw`, `vortex_ccw`). The water surface balances the centrifugal force, $`h = 1 + (U_0^2/g)\ln(R/15\ \mathrm{m})`$ (10 mm higher on the outside). No suspended sediment |
 | Suspended sediment | `f_suspend = 1`; equilibrium concentration from the simple formula (`f_esform = 1`, `susp_esa` = 1e-3, $`\tau_{*c}`$ = 0.05); grain size 0.1 mm; settling velocity $`w_f`$ = 5 mm/s (given directly); near-bed concentration coefficient β = 4 |
@@ -306,10 +306,10 @@ The bold columns are the judged circles, and all of them pass (criteria 1 and 2)
   times that of on, smaller on the inner circles. After 300 s the concentration in the inner ring is 0.39 times that of on
   (3.1 times that of off); the two rings within 1 m of the inner wall gain 4.3 mm and 3.1 mm (19 mm and 6 mm in on), and
   the rings beyond 15.5 m lose 1.3–2.7 mm (Figure 2 (g)).
-- The ratio of sat is 1.051 on the 14.0 m circle, 6 % larger than in on (0.989). It is an error of the grid size. In a run
-  with half the grid size and half the time step (0.25 m, 0.025 s; not included in Run.sh) the ratios on the three circles
+- The ratio of sat is 1.051 on the 14.0 m circle, 6 % larger than in on (0.989). It is an error of the grid spacing. In a run
+  with half the grid spacing and half the time step (0.25 m, 0.025 s; not included in Run.sh) the ratios on the three circles
   approach 1 (1.004, 1.004 and 1.002). In sat0, without the rearrangement, the ratios are 1.039, 1.030 and 1.001, and 1.011,
-  0.998 and 0.998 with half the grid size. That the excess is not an error in implementing the formula or in the time
+  0.998 and 0.998 with half the grid spacing. That the excess is not an error in implementing the formula or in the time
   integration was checked with sat0 (the $`r`$ computed with the model's formula and the $`r`$ of the check agree to within
   0.5 % at the output times, and integrating over outputs every 1 s changes the ratio by less than 0.2 %).
 - Without the rearrangement the ratios of on0 are 1.000, 0.995 and 0.993, within 1.2 % of on. The part carried by the

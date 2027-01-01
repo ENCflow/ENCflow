@@ -1,6 +1,6 @@
 # ENCflow CI: ビルド+回帰テスト(既定のビルド OPT = strict の結果を、コミット済みの reference と完全一致で照合。
 #   許容なし・全列。逐次も MPI np=2 も同じ逐次の reference と比べる。developer.md §9・§169)
-#   毎 push で、reference を持つ 16 ケースと、実行時間の短い検定型の 32 ケースを回す(逐次 48 ケース、うち 47 ケースは
+#   毎 push で、reference を持つ 16 ケースと、実行時間の短い検定型の 33 ケースを回す(逐次 49 ケース、うち 48 ケースは
 #   MPI np=2 でも)。chichibu は実行時間の都合で対象外(ローカルで test/chichibu/Run.sh を実行すること)。test/paddy も
 #   実行時間の都合で、夜間の nightly.yml だけで回す(developer.md §127.16)。実行時間の長い検定型の 5 ケース
 #   (tjunction・stairbank・vchannel・bldgdrag・driftwood。ランナーで 1 本 2〜6 分)は、夜間の nightly.yml の
@@ -12,7 +12,7 @@
 #   ケースを足すときの決まり: ここに足すのは、既定の設定の計算を見張り、MPI np=2 のジョブで 1 本 30 秒以内に終わる
 #   ケースだけ。ほかは nightly.yml に足す(時間の見積りかたと理由は developer.md §10.1)。
 #   prmap・wfswash・gwlateral・gwtani・stg・vshaped・bankcap・brink・bankspill・chutepool・cascade・stageside・openside・bankhalo・
-#   wallpond・wallflow・sliver・crossing・wqwash・scalarflux・saltledger・saltwedge・gwtide・gwbank・gwmound・lake・recordxy・filldep・petmelt・meteo・inputcheck は reference を持たない検定型(Check_*.py・再開と並列のバイト比較。Run.sh の終了コードで判定)。
+#   wallpond・wallflow・sliver・crossing・wqwash・scalarflux・saltledger・saltwedge・gwtide・gwbank・gwmound・lake・recordxy・filldep・petmelt・meteo・inputcheck・stopfile は reference を持たない検定型(Check_*.py・再開と並列のバイト比較。Run.sh の終了コードで判定)。
 #   stg は STG 格子の動作確認で、MPI の 2 ランクでは初期化で止まることを確かめる。
 #   vshaped は V 字流域の降雨流出の運動学的波の理論解との比較。bankcap は、エッジ水深の頭打ち f_dry_head_cap = 2・3 と、
 #   既定の 4 つの値の組み合わせで、河道の水が濡れた河岸へ登らないことの検定で、逐次と MPI の両方で回す(np = 2 では
@@ -119,6 +119,10 @@
 #   大きさの合わない表など 31 通りの間違いを、間違えた所を示して止めること、いまいる場所が起動のたびに最初の行に出ることを
 #   判定する(61 の短い計算。developer.md §274・§276)。逐次と MPI の両方で回す(逐次は数秒。MPI のジョブは 40 の計算で、
 #   1 スレッドで約 30 秒。そのほとんどは mpirun の起動の時間)
+#   stopfile は、合図のファイル(dir_result の stop.txt)で計算を切り上げることの検定。終わりの時刻を初めからそこにした計算と
+#   結果・保存した状態がバイト一致すること、続きが通しの計算と一致すること、親子の格子がそろって終わることなどを判定する
+#   (developer.md §279)。逐次と MPI の両方で回す(10 の短い計算で、逐次 10 秒・np = 2 で 20 秒ほど。合図を見るのは
+#   1 秒に 1 回なので、終わるステップは回すたびに変わる)
 #   timecenter は、時間中心 f_time_center = 1 を有効にした計算の回帰と検定(乾湿のある部分ダム破壊の Log.txt とプローブ 6 点を
 #   reference と照合し、水量の保存・途中で保存して再開した計算との一致と、一様流の上の小さな山の高さが時間刻みに
 #   よらないこと・クーラン数 0.5 超の警告を判定する。developer.md §166.8)。逐次と MPI の両方で回す(1 スレッドで各 1 分
@@ -161,7 +165,7 @@ jobs:
       - name: Regression tests
         run: |
           set -e
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside river_flowline bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside river_flowline bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck stopfile; do
             echo "===== test/$c ====="
             (cd "test/$c" && ./Run.sh)
           done
@@ -186,7 +190,7 @@ jobs:
         run: |
           set -e
           export OMP_NUM_THREADS=1
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqwash scalarflux saltledger saltwedge gwtide gwbed gwbank gwmound lake recordxy filldep petmelt meteo inputcheck stopfile; do
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done

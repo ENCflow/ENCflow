@@ -25,6 +25,8 @@ The equations and the basis of the defaults are on these explanation pages.
 - The meaning of each term of the shallow water equations and the differences between the dynamic wave, local
   inertia, the diffusion wave and the kinematic wave: the primer
   [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md)
+- How to combine a computation that routes rain (rainfall-runoff), and the roughness used on slopes:
+  [Rainfall-runoff chapter](runoff.md)
 
 **Contents**
 
@@ -253,11 +255,8 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
   and seawalls, sub-grid channel width and cross-section, building-occupied cells, breaking cells and their margin,
   the neighbourhood of forced boundaries (nh_bc_margin).
 - **Restrictions**: cannot be combined with debris flow (f_debris), or with the two-way exchange
-  (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). The
-  bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity do not save the
-  values of the previous step, so in a restarted run the first step after the restore differs from an uninterrupted
-  run ([Restart](restart.md)). A nested child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the
-  default).
+  (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). A nested
+  child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the default).
 - **Cost**: solved on the whole domain, 1.3–3 times the hydrostatic run on a flat bed (13–83 CG iterations per step on
   average), and 2–6 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
   waves, steady flow and inundation carry no cost.
@@ -276,7 +275,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_solver | 2 | iterative solver. 2: CG (default), 1: Jacobi (for comparison; slow for Δx ≪ H). → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded) |
 | nh_tol | 1e-6 | relative convergence criterion |
-| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
+| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H; a restart keeps the width of the first run). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
 | f_nh_adaptive | 0 | active set. 1: solve only on the detected cells plus a margin. → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_detector | 1 | detector. 1: dispersion ratio χ (default), 2: absolute form (for comparison). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_chi_on | 0.06 | detection threshold (the level of a 3 % phase-speed difference). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
@@ -307,7 +306,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | Wide-area / long runs (cost first) | p_adprunge_thresh 2-3, f_friction_fastmath 3-5, f_govequation=1 (local inertia) if needed | Cuts the recomputation rate and the friction cost. f_govequation=1 leaves the limit on the time step unchanged, so the saving is small (4 % in Step 1 of tutorials/wave). It cannot represent supercritical flow, hydraulic jumps and bores, so not for inundation fronts or tsunamis ([primer](shallow_water.md#encflow)) |
 | Accuracy checks, numerical experiments | p_adprunge_thresh 1.1, f_friction_fastmath 0, dt such that Cn_max stays below about 0.5 | High-accuracy side; a few tens of percent more cost. Reducing dt is more reliable than lowering the threshold (the threshold cannot close the gap between dt 0.01 and 0.05; Step 2 of tutorials/wave) |
 | Reproducing flume experiments of flows spreading over a dry bed (dam breaks, levee-breach floods) | f_front_velocity=1 (&list_enc), a smaller dt | At laboratory scale the lag of a front advancing by inertia shows in the results. 1 reduces the lag and its dependence on the grid direction, and the remaining lag shrinks as dt is reduced (in a dam break over a dry bed, from −20 % to −3 % when dt is quartered). Floods and inundations at field scale can keep the default ([front lag §5](front_lag.md#5-using-encflow)) |
-| Computations in which water crosses levees, weirs or cliffs made of terrain | f_overfall=1 if the crest is one cell long in the flow direction or the step is higher than the cell width | The discharge is too large over a one-cell crest and too small over a high step ([Overflow and free overfall §3.2](overflow.md#32-the-default-treatment-of-terrain-steps)) |
+| Computations in which water crosses levees, weirs or cliffs made of terrain | f_overfall=1 if the crest is one cell long in the flow direction or the step is higher than the grid spacing | The discharge is too large over a one-cell crest and too small over a high step ([Overflow and free overfall §3.2](overflow.md#32-the-default-treatment-of-terrain-steps)) |
 | Computations of the discharge over levees and embankments with side slopes, and the water level upstream of them, with the crest represented by three cells or more of terrain | f_gravity_correction=3 (experimental) | The default, 2, also corrects the water over the upstream slope, whose surface is almost level. The discharge of deep overflow comes out 2 to 4 % too small and the upstream level too high. With 3, the discharge of deep overflow, too, agrees with an experiment on a road embankment to about 1 % ([Overflow and free overfall §5.4](overflow.md#54-comparison-with-an-experiment-a-road-embankment)) |
 | Bores, hydraulic jumps, tsunami run-up (flows with discontinuities) | default (f_advection_scheme 3) | Momentum-conservative advection: correct bore speed and no oscillations behind the bore ([advection §5](advection.md#5-properties-and-choice)) |
 | Strong bores and hydraulic jumps oblique to the grid axes (depth behind at least twice the depth ahead), when the arrival time or the flow direction matters | f_advection_diagonal 1 (&list_enc) | With the default, a bore lags by a few per cent depending on its direction, and a flow along the front that does not exist in reality appears behind it. 1 greatly reduces both. It makes the results worse in narrow openings of a wall computed with f_opening_dynamic 4, and slightly increases the backwater in one-cell-wide channels with corner cells ([advection §8.1](advection.md#81-values-chosen-for-a-purpose), [test/obliquebore](../../../test/obliquebore/en/README.md)) |
@@ -356,11 +355,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 **Restart**
 
 - Depth and discharge are in the core state save; the ENC edge quantities
-  (velocities, fluxes, dynamic re-assignment of openings) are handled
-  automatically by the private file `swflow_enc.dat`. The private state of the
-  non-hydrostatic correction is not saved (the default configuration keeps no
-  state between steps; for the histories that are not saved, see the notes in
-  [Restart](restart.md)).
+  (velocities, fluxes, dynamic re-assignment of openings) and the values that
+  the non-hydrostatic correction carries to the next step are handled
+  automatically by the private file `swflow_enc.dat`
+  ([Restart](restart.md#agreement-with-an-uninterrupted-run)).
 
 **How to read and check**
 
@@ -407,7 +405,7 @@ concern the whole chapter are the following.
   flow comes out faster in channels only a few times wider than the depth (the example
   [dambreak_bend](../../../examples/dambreak_bend/en/README.md) compares this with a computation that represents the
   side-wall friction by the roughness of the cells).
-- **Thin water does not flow**: edges where the depth on both sides is below the threshold depth for motion `dd`
+- **Thin water does not flow**: edges where the depth on both sides is below the threshold depth `dd`
   (1 mm by default) carry no discharge, so water thinner than that stays where it is until infiltration or
   evapotranspiration reduces it ([ENC grid §8](encgrid.md#8-parameters-and-the-basis-of-their-defaults)).
 - **The time step stays as specified, and the accuracy in time is first order**: `dt` does not change during the run, and

@@ -191,7 +191,7 @@ white cells are 0 and + is the point source.
   compared with an analytical solution; they are only fixed by item 1 (the reference with Kd = 200 L/kg). The results with
   Kd = 2e5 L/kg are not compared with a reference.
 - The 0.613 g that settle cannot be read as a physical amount. Most of it is the substance that the numerical diffusion of the
-  grid spreads to where there is suspended sediment. With one third of the cell size and of the time step it becomes 0.058 g,
+  grid spreads to where there is suspended sediment. With one third of the grid spacing and of the time step it becomes 0.058 g,
   with one fifth 0.025 g (calculations not in Run.sh, with the point source on the same square of 1 m).
 - The Run.sh runs do not output the map of suspended sediment, so the dissolved fraction $`f_d`$ cannot be checked from the
   result files (the values above come from a separate run). At 8 s the substance does not reach the ring of dense suspended

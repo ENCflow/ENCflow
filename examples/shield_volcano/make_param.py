@@ -28,7 +28,7 @@ a = ap.parse_args()
 assert 1 <= a.neru <= 20, "at most 20 vents can be used in one run (lvmax)"
 
 NX = NY = 120          # 格子数(12 km 四方)
-DX = 100.0             # 格子間隔 (m)
+DX = 100.0             # 格子幅 (m)
 IC = JC = (NX + 1) / 2.0
 VMED, VSIG = 3.0e7, 0.7
 QLO, QHI = 20.0, 60.0

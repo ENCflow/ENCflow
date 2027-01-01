@@ -100,7 +100,7 @@ GDAL / QGIS / ArcGIS create when writing bil can be used as they are)
 is read automatically; for GeoTIFF, the georeferencing tags are read.
 The handling by input kind is:
 
-| Input data | Coordinate system | Cell size dx, dy |
+| Input data | Coordinate system | Grid spacing dx, dy |
 |---|---|---|
 | txt / bil without hdr / GeoTIFF without georeferencing tags | Local coordinates | Must be given in the namelist (dx, dy or lx, ly) |
 | bil+hdr / GeoTIFF in a **projected coordinate system** | Absolute coordinates (m) | Not needed (filled in from the data) |
@@ -112,7 +112,7 @@ The handling by input kind is:
   silently preferred).
 - Whether a grid is geographic or projected is determined
   definitively from the CRS tag for GeoTIFF; for hdr (which carries
-  no CRS information) it is inferred from the cell size and the value
+  no CRS information) it is inferred from the grid spacing and the value
   range of the origin.
 
 ### Using a geographic (lat/lon) grid (data in degrees)
@@ -238,7 +238,7 @@ the interior of a cell.
 
 ## Tests and examples
 
-- [test/gtif](../../../test/gtif/en/README.md): unit test of reading GeoTIFFs in projected and geographic coordinates, reading their georeference (origin, cell size, EPSG, nodata) and re-reading written files.
+- [test/gtif](../../../test/gtif/en/README.md): unit test of reading GeoTIFFs in projected and geographic coordinates, reading their georeference (origin, grid spacing, EPSG, nodata) and re-reading written files.
 - [examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md): fault locations specified in longitude/latitude or projected coordinates, with bil/GeoTIFF georeferencing examples.
 
 ## What it cannot do, and the limits of accuracy

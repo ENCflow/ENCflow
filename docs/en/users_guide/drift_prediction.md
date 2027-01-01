@@ -369,7 +369,7 @@ channel)
    with different conditions side by side and compute them in one run. With the sample of 5.3, first see the tendency with 100–200 trials, then add
    trials until the standard error (Table 4) of the share you want to know is small enough for your decision.
 4. **Set the maps for different flows side by side.** Compute the flow with different tsunami sources, tide levels, sizes of the flood, with
-   buildings that remain or are washed away, and with different grid sizes, and make a map for each. Average them into one map only when you can
+   buildings that remain or are washed away, and with different grid spacings, and make a map for each. Average them into one map only when you can
    say how likely each case is. Even then, a flow that is in none of the cases does not appear in the average.
 5. **Sum up by area.** Read the share for places where drifting objects would cause trouble, such as shipping lanes, quays, evacuation routes and
    the surroundings of tanks.

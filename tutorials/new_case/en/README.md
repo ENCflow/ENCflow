@@ -654,7 +654,7 @@ have worked out beforehand the value that it must agree with.
 
 The `Cn_max` column on the screen is 0.53 at its largest and stays below 1. `ex_flux` also stays 0. `Cn_max` grows when you
 make the cells smaller or when the water gets deeper, and the computation stops when it exceeds 1. As a rule of thumb,
-when you halve the cell size, halve the time step `dt` too
+when you halve the grid spacing, halve the time step `dt` too
 ([Courant number and how to choose the time step](../../../docs/en/users_guide/courant.md)).
 
 ## Step 4: When you compute real land
@@ -666,7 +666,7 @@ prepare and the settings it goes with.
 |---|---|---|
 | Elevation | `fn_z` | With GeoTIFF, set `f_input_mode = 4`; `nx` and `ny` are not needed. Fill the depressions first ([Step 1 of chichibu](../../chichibu/en/README.md#why-depression-filling-is-necessary)) |
 | Area to compute | `f_masktype = 1`<br>`fn_mask` | 1 for the cells inside the catchment, 0 outside |
-| Position of the rivers | `fn_rw`<br>`rn0_rw` | 1 for the river cells. Condition the height of the river bed too ([Step 2 of chichibu](../../chichibu/en/README.md#conditioning-the-bed-elevation)) |
+| Position of the rivers | `fn_rw`<br>`rn0_rw` | 1 for the channel cells. Condition the height of the river bed too ([Step 2 of chichibu](../../chichibu/en/README.md#conditioning-the-bed-elevation)) |
 | Outlet of the water | `&list_bound_stage`<br>`&list_bound_edge` | The outlet cells if you cut the area out along the catchment (Chichibu); an edge if you compute a rectangle as it is (the valley) |
 | Rain | `prval` | For observed rain, list the times and the intensities ([the rainfall and meteorology chapter](../../../docs/en/users_guide/forcing.md)) |
 | Roughness of the ground | `rn0`, or `fn_rn` | There are guide values for each land use ([the geographic information chapter](../../../docs/en/users_guide/geoinfo.md#roughness-manning-coefficient)) |
@@ -690,13 +690,14 @@ prepare and the settings it goes with.
 - **Put in the real data one at a time.** First replace only the elevation, then the area and the rivers, the rain and the
   roughness, in this order, and each time run it and check the three things of Step 3. If you replace everything at once
   and something goes wrong, you cannot trace the cause.
-- **Start with a coarse grid.** If you halve the cell size, the number of cells becomes four times as large and the time
+- **Start with a coarse grid.** If you halve the grid spacing, the number of cells becomes four times as large and the time
   step half as long, so the computation takes about eight times as long.
 - **You need not wait for the end of a long run to check it.** While the run is in progress, open another terminal and move
   to the same place, and you can plot the results up to that moment. When you notice a mistake, hold the `Ctrl` key and
-  press `C` to stop the run, correct the mistake and start again. The distributions and the records of the probes and
-  transects up to just before the stop remain in `result/`, but the distributions of the maxima (`H9999.txt`) do not
-  ([When a run is stopped part-way](../../../docs/en/users_guide/io.md#when-a-run-is-stopped-part-way)).
+  press `C` to stop the run, correct the mistake and start again. If the results look right but you cannot wait for the
+  end, type `touch result/stop.txt` in the other terminal. The run ends within about a second, after writing the
+  distributions of the maxima up to that moment (`H9999.txt`). With `Ctrl` + `C` the distributions of the maxima are lost
+  ([Ending a run early](../../../docs/en/users_guide/io.md#ending-a-run-early)).
 - **Agreeing with a hand calculation and agreeing with the real river are two different things.** Until you compare with
   the observed discharge of a real flood or with the height of flood marks, even results that look plausible cannot be
   relied on. In the Chichibu catchment, changing only the way the height of the river bed is given changes the peak

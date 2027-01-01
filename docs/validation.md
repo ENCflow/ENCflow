@@ -231,6 +231,7 @@
 
 - [chichibu_flood](../examples/chichibu_flood/README.md) — 実流域の洪水が、入力と設定でどう変わるか(観測と照合していない)
 - [source_area](../examples/source_area/README.md) — 山地の流域で、流出を生む範囲の広がりと縮み
+- [runoff_contrast](../examples/runoff_contrast/README.md) — 同じ流域・同じ雨で、土と土地利用だけを変えたときの流出の違い
 - [snowmelt_frost](../examples/snowmelt_frost/README.md) — 融雪と凍土による春の洪水の違い
 - [paddy_dam](../examples/paddy_dam/README.md) — 田んぼダムと低平地の内水氾濫
 - [paddy_basin](../examples/paddy_basin/README.md) — 傾いた流域の田んぼダムの効果(手引きの概算式とも並べる)
@@ -642,7 +643,8 @@
 ## 12. 格子の連結・外部連携・入出力
 
 入れ子の格子・外部のプログラムとの連携(BMI)・ファイルの読み書きは、同じ計算が同じ結果になること、
-値が変わらずに受け渡されること、書き間違えた入力で止まることを確かめます。
+値が変わらずに受け渡されること、書き間違えた入力で止まること、途中で切り上げた計算の結果がそこまでの計算と同じになることを
+確かめます。
 
 ### 解析解・理論と比べる
 
@@ -668,6 +670,7 @@
 - [test/river_flowline](../test/river_flowline/README.md) — 河道のマスクを標高の流れの線に移す前処理が、同じマスクを作り直す
 - [test/recordxy](../test/recordxy/README.md) — 記録の見出しの座標が、セルの中心の座標と一致する
 - [test/inputcheck](../test/inputcheck/README.md) — 設定ファイルと表の書き間違いを見つけて止まり、正しい書きかたはどれも同じ結果になる
+- [test/stopfile](../test/stopfile/README.md) — 合図のファイルで切り上げた計算が、終わりの時刻を初めからそこにした計算と同じ結果になり、続きも計算できる
 
 ## 参考文献
 

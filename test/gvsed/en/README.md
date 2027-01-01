@@ -40,7 +40,7 @@ domain. All 4 edges are walls.
 |---|---|
 | Domain | 20 m × 60 m (20 × 60 cells, Δx = 1 m; the cell area is 1 m², so 1 m·cell = 1 m³) |
 | Terrain | transposed slope with a slope break (the same as [test/dbmix](../../dbmix/en/README.md)): tanθ = 0.4 for y < 40 m, flat (z = 0) downstream; the flow runs in the j direction and crosses the interfaces of the MPI bands |
-| Soil | 0.3 m thick (uniform; soil thickness = movable-layer thickness), porosity λ = 0.4, specific yield sy0 = 0.2 |
+| Soil | 0.3 m thick (uniform; soil depth = movable-layer thickness), porosity λ = 0.4, specific yield sy0 = 0.2 |
 | Building porosity | 224 scattered house cells (gv = 0.5; 1 in 5 cells) and a house block of 81 cells on the flat part (9 × 9 cells, gv = 0.3); 305 of the 1200 cells |
 | Boundaries, initial state | closed domain (walls on all 4 edges); dry at the start (h = 0) |
 | Rain | uniform 200 mm/h |
@@ -62,9 +62,9 @@ There are 6 configurations. `db` refers to `param_db.txt`, `result_db/` and `sav
 
 **Void columns and a cell-mean ground.** The surface water depth $`h`$ and the thickness of the sediment in the flow
 $`h_s`$ are columns in the voids between the houses (thickness per unit void area), and their cell volumes are
-$`h\,g_v A`$ and $`h_s\,g_v A`$. The ground elevation $`z`$ and the soil thickness $`s_d`$ are cell means. When an
+$`h\,g_v A`$ and $`h_s\,g_v A`$. The ground elevation $`z`$ and the soil depth $`s_d`$ are cell means. When an
 exchange between the flow and the bed increases the flow column by $`\Delta h_s`$, the moved solids $`\Delta h_s\,g_v A`$
-are spread over the whole cell, including the part under the houses, and the ground and the soil thickness move by the
+are spread over the whole cell, including the part under the houses, and the ground and the soil depth move by the
 same amount (developer.md §148.4; a simplification of ENCflow in which the ground under the houses erodes and deposits
 at the same height; this case uses morfac = 1).
 
@@ -116,7 +116,7 @@ little surface water is printed on the screen at the end.
 |---|---|---|
 | $`h`$, $`h_s`$ | surface water depth, thickness of the sediment in the flow (void columns) | m |
 | $`g_v`$ | building porosity (1 means no houses) | — |
-| $`z`$, $`z_0`$, $`s_d`$ | ground elevation, initial ground elevation, soil thickness (cell means) | m |
+| $`z`$, $`z_0`$, $`s_d`$ | ground elevation, initial ground elevation, soil depth (cell means) | m |
 | $`\lambda`$, $`s_b`$, $`s_{y0}`$, $`w_r`$ | porosity (0.4), bed saturation (1), specific yield (0.2), retained-water ratio (0.2) | — |
 | $`A`$ | cell area (1 m²) | m² |
 | $`h_g`$, $`H_{g0}`$ | subsurface storage (per unit cell area), its initial total | m, m·cell |
@@ -135,7 +135,7 @@ printed for reference.
 \left|\sum h_s\,g_v + (1 - \lambda) \sum (z - z_0)\right| < 10^{-9}
 ```
 
-**2. Ground elevation and soil thickness move together** (the same 5 configurations; also in the collapse zone).
+**2. Ground elevation and soil depth move together** (the same 5 configurations; also in the collapse zone).
 $`s_{d0}`$ = 0.3 m.
 
 ```math
@@ -225,7 +225,7 @@ differs between configurations (mm for su and msu).
 - The largest change of the terrain in su and msu is the deposition just above the slope break (y = 39.5 m), 2.1 and
   1.0 mm. In db, mix and dbgw the whole 0.3 m soil of the collapse zone flows away and deposits of up to 0.63, 0.52 and
   0.64 m form downstream of the slope break (y = 40–43 m).
-- Warnings on the screen: in db and dbgw the bed-load supply limiter (soil thickness) acts in 30,707 and 9,758
+- Warnings on the screen: in db and dbgw the bed-load supply limiter (soil depth) acts in 30,707 and 9,758
   cell-updates; in mix the exchange-layer thickness of 4 mm is thinner than the largest grain size of 8 mm, and the
   exchange-layer supply limiter acts in 437,226 cell-class updates. The limiters reduce the amounts moved, but all the
   budget checks pass.

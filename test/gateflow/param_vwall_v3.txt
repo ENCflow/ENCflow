@@ -48,7 +48,7 @@
   rn0 = 0
   f_masktype = 1
   fn_mask = 'mask.txt'      ! 水路の間の行は領域外
-  fn_rw = 'levee.txt'       ! 北の水路の壁: 川のセル(下の堤防で囲む)
+  fn_rw = 'levee.txt'       ! 北の水路の壁: 河道セル(下の堤防で囲む)
   fn_seaside = 'seawall.txt'    ! 南の水路の壁: 海側のセル(海岸堤防で囲む)
   f_seawall_datum = 1       ! 海岸堤防の天端は、壁に接する陸のセルの地盤から測る
   seawall0 = 5              ! 海岸堤防の高さ (m)

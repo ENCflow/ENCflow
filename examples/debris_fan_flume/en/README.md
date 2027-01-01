@@ -92,7 +92,7 @@ material (the five classes of the runs and the mean grain size used in the singl
   time step 0.004 s. x is the horizontal distance down the flume, and the flume outlet is at x = 8.3 m.
   Lengths along the slope are converted to horizontal distances (times cos 18° in the flume). The flume is
   two cells wide and the cells outside its width are outside the domain (side walls).
-- **Sediment reach**: soil thickness (vertical) 10.5 cm = 10 cm normal to the bed. The rest of the flume bed
+- **Sediment reach**: soil depth (vertical) 10.5 cm = 10 cm normal to the bed. The rest of the flume bed
   and the board are rigid and cannot be eroded (sediment deposited on them can).
 - **Board**: 1.7 m long in the flow direction, 1.4 m wide, free outflow on three sides.
 - **Debris flow**: the stony type of Takahashi and Nakagawa (1991) (`f_dbed = 3`, `f_dbres = 3`). The

@@ -1,0 +1,54 @@
+!======================================================================
+! nhbottom: 構成 4 の子格子(restart_check.sh。親格子は param_rt.txt)
+!   親格子の x = 10〜35 m・y = 1〜7 m を、1/2 の格子幅と時間刻みで解く。段波が、この中を通って抜けていく。
+!   子格子の外側の帯には、親格子の水位・流速と非静水圧の圧力を与える。時間刻みが親格子の 1/2 なので、圧力は親格子の
+!   1 ステップの前と後の値の間を補間する(再開の直後は、保存した「前」の値を使う)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.01
+  t0 = 0
+  tt = 8
+  dt_disp = 1
+  dt_file = 8
+  dt_recrd = 8
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  dir_result = 'result_rt_c'
+  dir_save = 'save_rt_c'
+  f_state_save = 1
+  f_state_restore = 0
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_friction_fastmath = 0
+  f_hcap_upwind = 2
+  f_nonhydrostatic = 1
+  nh_tol = 1.0e-8
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'bm_rt/h_c.txt'
+  f_uvtype = 0
+/
+
+&list_geoinfo
+  dx = 0.25
+  dy = 0.25
+  nx = 100
+  ny = 24
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.02
+/
+
+&list_nest
+  nest_bc = 2
+  nest_fb = 0               ! 親格子から子格子への一方向
+  nest_nh = 1               ! 帯の非静水圧の圧力も親格子から受け取る
+/
