@@ -15,7 +15,7 @@ module list_gwflow
     integer :: f_gwvertical = 0      ! 鉛直モデル(0:なし, 1:バケツ, 2:Green-Ampt)
                                      ! fn_gwflow を書いたまま 0 で一時無効化できる
     integer :: f_gwlateral = 0       ! 側方モデル(0:なし=鉛直のみ, 1:非線形Boussinesq)
-                                     ! 未指定(=0)なら側方流動の資源は一切確保されない
+                                     ! 未指定(=0)なら側方流の資源は一切確保されない
     integer :: f_gwlayer2 = 0        ! 風化基岩層(0:なし, 1:有効。&list_gwflow_layer2)
                                      ! 未指定(=0)なら層2の資源は一切確保されない
     integer :: f_gwconduit = 0       ! 管路連続体層(0:なし, 1:有効。&list_gwflow_conduit)

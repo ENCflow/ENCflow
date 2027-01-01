@@ -49,7 +49,7 @@ module m_geomorph
   use m_state, only : t_state, gw_to_h, sect_cell, sect_vh, sect_add_vh
   use m_boundary, only : t_boundary, &     ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用。書くのは init の
                                            !   平衡濃度式の係数の登録 m_boundary_set_ceq だけ。§167)
-                         e_side_w, e_side_e, e_side_n, e_side_s, e_bc_neumann   ! 辺の型と格子の幅の照合(§210)
+                         e_side_w, e_side_e, e_side_n, e_side_s, e_bc_neumann   ! 辺の型とセルの数の照合(§210)
   use list_geomorph, only : t_list_geomorph, list_geomorph_read, nbmixmax
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
   use m_parallel, only : par_info, par_warn, par_stop, is_root, dcp, par_halo_cell, &
