@@ -380,7 +380,7 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 
 ## 11. For writers of documents
 
-- Documents, examples, the text in figures, and the comments of the sample settings and of the source (`src/`) use the words of these tables.
+- Documents, examples, the text in figures, and the comments of the sample settings and of the Fortran source use the words of these tables.
 - A primer explains a word briefly, in bold, where it first appears, and uses only the word of these tables afterwards.
 - When you start to use a new word, add one row to both the Japanese and the English version in the same piece of work. The rows are in the same
   order in the two versions.

@@ -104,9 +104,9 @@
     {
       "source": "docs/glossary.md",
       "target": "docs/en/glossary.md",
-      "source_sha256": "76ade1eebaaf0b7144be40658248e7d78bcbd7d69444e56fdacfa5d4823ae927",
-      "target_sha256": "4e15e53749110cb3386c0e6c8833bc5c1796b3616688db4e21dab09439c13235",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
+      "source_sha256": "8bd7cdb47f3447d901af673f2a24ddfb873a4c3de1a9165120e1fc6fe55b43f5",
+      "target_sha256": "4993e71ffd269710255c85abd10652f42ccd8d906dcdf8422859b901c85dc6ca",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English texts of the changed parts line by line)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
     },
