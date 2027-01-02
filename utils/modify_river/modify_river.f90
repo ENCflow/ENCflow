@@ -62,7 +62,7 @@ program modify_river
     ix = ixad(i)
     iy = iyad(i)
     if (rw(ix,iy) > 0) then
-      print *, "The cell in river_add.txt is already river cell", i, ix, iy
+      print *, "The cell in river_add.txt is already a channel cell", i, ix, iy
     end if
     rw(ix,iy) = 1                 ! 河道マスクON
     z(ix,iy) = z(ix,iy) - 100.0   ! 掘り込み
@@ -73,7 +73,7 @@ program modify_river
     ix = ixrm(i)
     iy = iyrm(i)
     if (rw(ix,iy) <= 0) then
-      print *, "The cell in river_remove.txt is not river cell", i, ix, iy
+      print *, "The cell in river_remove.txt is not a channel cell", i, ix, iy
     end if
     rw(ix,iy) = 0                 ! 河道マスクOFF
     z(ix,iy) = z(ix,iy) + 100.0   ! 埋める
