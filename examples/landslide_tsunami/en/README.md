@@ -17,6 +17,7 @@ side on the same terrain with the same collapse volume. No code changes
 **Contents**
 
 - [Common geometry](#common-geometry)
+- [Size of the lake](#size-of-the-lake)
 - [The four patterns](#the-four-patterns)
 - [Non-hydrostatic versions (A and C)](#non-hydrostatic-versions-a-and-c)
 - [How to run](#how-to-run)
@@ -28,7 +29,7 @@ side on the same terrain with the same collapse volume. No code changes
 
 ## Common geometry
 
-600 m × 200 m, dx = dy = 5 m. For x < 200 m a slope of gradient 0.4
+700 m × 400 m, dx = dy = 5 m. For x < 200 m a slope of gradient 0.4
 (shoreline at x = 200 m, still-water surface e0 = 0); the same gradient
 continues down underwater, and for x ≥ 300 m a flat lake bottom (z = −40 m).
 The west edge is the mountain side (wall); the east, north and south edges
@@ -36,15 +37,60 @@ are long-wave radiation boundaries. The water body is of the "solved sea"
 type (no sea mask; represented by the initial water level f_htype=2. The sea
 of a sea mask is not solved and so cannot be a tsunami source). The collapse
 is a planar slide of volume 19,110 m³ (slip-surface gradient 0.25,
-daylighting at the ground surface at the lower end; make_init.py).
+daylighting at the ground surface at the lower end; make_init.py), placed in
+the central 60 m of the north–south width.
 
 ![Common geometry](figs/setup.png)
 
 Top: plan (north up; the vertical axis is the distance from the north edge). Contours every 10 m, the thick
 blue line is the shoreline, hatching marks the release blocks (orange = the land block of A and B, green = the
-underwater block of C) and ▲ the probes 1–6. Bottom: profile along the centre row (97.5 m from the north edge)
+underwater block of C) and ▲ the probes 1–6. The dashed blue frame is the area that the non-hydrostatic runs solve
+non-hydrostatically (next section). Bottom: profile along the centre row (197.5 m from the north edge)
 at true scale. The release depth is about 10 m in the uppermost cells. Drawn from the input files z.txt,
 slide.txt and submarine.txt; not a computed result.
+
+## Size of the lake
+
+Even in the non-hydrostatic runs (A_nh0, A_nh, C_nh0 and C_nh below), the
+strip next to an open edge (long-wave radiation boundary) is computed
+hydrostatically, because the flow imposed at the edge and the non-hydrostatic
+correction would interfere and blow up at the boundary. This strip is called
+the **margin** ([how to choose the size](../../../docs/en/users_guide/nonhydrostatic.md#choosing-the-size-of-the-water-body)).
+Its width is automatic (`nh_bc_margin = 0`): twice the largest initial depth
+of 40 m = 16 cells. Including the edge cells, 85 m from the east, north and
+south edges stay hydrostatic.
+
+Waves inside the margin do not separate by wavelength, so they do not lose
+height in that way. The lake is therefore large enough for the release block
+and the probes to lie clear of the margins, with 85 m of water left on both
+sides of the block. The area solved non-hydrostatically is x = 200–615 m and
+85–315 m from the north edge (the dashed blue frame in the figure above),
+48 % of the wet cells. The screen output right after the start shows it:
+
+```text
+  forced-boundary cells kept hydrostatic (stage / open faces + margin 16 cells)
+  wet cells outside this margin, where the correction applies: 48 % (3818 of 8000 cells with h >= nh_hmin)
+```
+
+Whether this is large enough was checked against runs in a lake of
+800 m × 800 m. The table gives the difference in the highest level of the
+first 40 s at four points in the lake (probes 3–6; non-hydrostatic +
+acceleration term).
+
+| Lake | Cells solved non-hydrostatically | A debris avalanche | C submarine landslide |
+|---|---|---|---|
+| 700 m × 400 m (this example) | 48 % | within 1.1 % | within 7.1 % |
+| 600 m × 200 m | 12 % (only the central 30 m) | 28–50 % higher | 11–33 % higher |
+
+In a lake 200 m wide the margins cover most of the water, so the waves do
+not become low enough even with the correction switched on: they come out
+between the hydrostatic run and the run in a large lake (the highest levels
+of the hydrostatic runs agree within 4 % in all sizes).
+
+Even at 700 m × 400 m, the waves on the far-shore side (x = 548 m) after 40 s
+differ from the 800 m × 800 m run by about as much as the waves themselves.
+The effects of the open edges and of the margins are mixed in, so do not read
+waves that arrive late.
 
 ## The four patterns
 
@@ -90,11 +136,11 @@ incompatible with the premise of the projection).
 ```
 cd examples/landslide_tsunami
 make                                   # link to ../../bin/encflow and inputs (z.txt, slide.txt, submarine.txt)
-./encflow param_rockslide.txt          # hydrostatic: 6–10 s each (120 s of simulation; gfortran, 4 threads)
+./encflow param_rockslide.txt          # hydrostatic: 20–40 s each (120 s of simulation; gfortran, 4 threads)
 ./encflow param_debrisflow.txt
 ./encflow param_mixture_only.txt
 ./encflow param_submarine.txt
-./encflow param_rockslide_nh0.txt      # non-hydrostatic: 19–45 s (250–850 CG iterations per step)
+./encflow param_rockslide_nh0.txt      # non-hydrostatic: 100–190 s (630–1,760 CG iterations per step on average)
 ./encflow param_rockslide_nh.txt
 ./encflow param_submarine_nh0.txt
 ./encflow param_submarine_nh.txt
@@ -112,9 +158,9 @@ time series in probes/.
 
 ![Profiles](figs/profiles.png)
 
-Left: evolution of the ground and the free surface z+h+hs along the central
-section (y = 97.5 m). The dashed line is the terrain at t = 120 s. Right:
-enlargement of the lake surface.
+Left: evolution of the ground and the free surface z+h+hs along the centre
+row (197.5 m from the north edge). The dashed line is the terrain at
+t = 120 s. Right: enlargement of the lake surface.
 
 ![Probes](figs/probes.png)
 
@@ -130,22 +176,24 @@ of the flat lake bottom (x ≈ 300 m); in B0 (mixture only) it piles up within
 
 | Case | Deposition in the shoreline zone (x 200–275 m) | Lake bottom (275–350 m) | Runout | Leading wave x=298 m | x=548 m |
 |---|---|---|---|---|---|
-| A debris avalanche | 213 m³ | 18,820 m³ | 332 m | +1.41 m (13 s) | +0.76 m (25 s) |
-| B debris flow → handover | 1,294 m³ | 16,276 m³ | 332 m | +1.02 m (22 s) | +0.48 m (34 s) |
-| B0 mixture only | 8,685 m³ | 0 m³ | 232 m | +0.65 m (23 s) | +0.33 m (35 s) |
-| C submarine landslide | 1 m³ | 17,495 m³ | 348 m | +1.57 m (2 s) / −1.20 m | +0.71 m (15 s) / −0.53 m |
+| A debris avalanche | 216 m³ | 18,818 m³ | 332 m | +1.41 m (13 s) | +0.76 m (25 s) |
+| B debris flow → handover | 1,305 m³ | 16,343 m³ | 332 m | +1.02 m (22 s) | +0.48 m (34 s) |
+| B0 mixture only | 8,734 m³ | 0 m³ | 232 m | +0.65 m (23 s) | +0.33 m (35 s) |
+| C submarine landslide | 1 m³ | 17,502 m³ | 348 m | +1.57 m (2 s) / −1.20 m | +0.71 m (15 s) / −0.40 m |
 
 Interpretation:
 
 - **A and B have almost the same underwater runout** (332 m for both). A moves at the
   terminal velocity from right after release, so it reaches the shoreline
   early (8 s); B flows down the land as a mixture with inertia and hands
-  over after plunging (15 s). B leaves 1,294 m³ in the shoreline zone before
+  over after plunging (15 s). B leaves 1,305 m³ in the shoreline zone before
   the handover, and its leading wave is +1.02 m against +1.41 m for A.
   Most of the shoreline-zone volume is mixture that stopped in the two cells
   next to the shoreline, and it is sensitive to where the handover boundary
   falls (changing numerical options such as those of the advection term moves
-  it within 850–1,400 m³; the leading wave changes by less than 10 %).
+  it within 850–1,400 m³; the leading wave changes by less than 10 %). At
+  120 s, 5,600 m³ of the bed layer of B has not yet met the stopping
+  criterion (680 m³ in A).
 - **B0 does not run underwater.** The mixture loses its driving once the
   water surface becomes flat, so a wave from the increase in column height
   right after plunging (+0.65 m) appears but the sediment stays at the
@@ -166,20 +214,21 @@ Interpretation:
 
 ![Non-hydrostatic](figs/nonhydro.png)
 
-Top: lake surface along the central section (thin lines = hydrostatic, thick
-lines = non-hydrostatic + acceleration term). Middle and bottom:
-water-surface time series at the slope foot (x = 298 m) and the lake center
-(x = 398 m) (grey = hydrostatic, orange = non-hydrostatic without the
+Top: lake surface along the centre row (dashed = hydrostatic, solid =
+non-hydrostatic + acceleration term; the grey band at the right end is the
+margin, which stays hydrostatic in the non-hydrostatic runs too). Middle and
+bottom: water-surface time series at the slope foot (x = 298 m) and the lake
+center (x = 398 m) (grey = hydrostatic, orange = non-hydrostatic without the
 acceleration term, blue/green = non-hydrostatic + acceleration term).
 
 | Case | x=212 m | x=298 m | x=398 m | x=548 m | Underwater bed layer: stopped / moving (m³) |
 |---|---|---|---|---|---|
-| A hydrostatic | +1.55@8s / -1.06 | +1.41@13s / -0.39 | +1.01@18s / -0.27 | +0.76@25s / -0.25 | 18,458 / 652 |
-| A non-hydrostatic (no acceleration term) | +1.60@8s / -1.05 | +1.65@15s / -1.36 | +0.72@20s / -0.65 | +0.40@27s / -0.37 | 18,423 / 687 |
-| A non-hydrostatic + acceleration term | +1.54@8s / -1.04 | +1.07@15s / -0.72 | +0.64@20s / -0.54 | +0.36@27s / -0.30 | 16,859 / 2,251 |
-| C hydrostatic | +1.43@14s / -2.76 | +1.57@2s / -1.20 | +1.15@7s / -0.63 | +0.71@15s / -0.53 | 19,099 / 11 |
-| C non-hydrostatic (no acceleration term) | +1.54@14s / -3.02 | +1.96@2s / -2.07 | +0.65@18s / -0.91 | +0.44@25s / -0.50 | 19,088 / 22 |
-| C non-hydrostatic + acceleration term | +1.41@16s / -2.43 | +1.02@12s / -1.29 | +0.54@17s / -0.78 | +0.36@25s / -0.43 | 16,614 / 2,496 |
+| A hydrostatic | +1.55@8s / -1.06 | +1.41@13s / -0.35 | +1.01@18s / -0.20 | +0.76@25s / -0.20 | 18,430 / 680 |
+| A non-hydrostatic (no acceleration term) | +1.60@8s / -1.00 | +1.71@15s / -1.69 | +0.54@21s / -0.67 | +0.33@43s / -0.44 | 17,846 / 1,264 |
+| A non-hydrostatic + acceleration term | +1.52@8s / -0.97 | +0.83@15s / -0.69 | +0.43@20s / -0.46 | +0.25@29s / -0.34 | 14,036 / 5,074 |
+| C hydrostatic | +1.44@14s / -2.76 | +1.57@2s / -1.20 | +1.15@7s / -0.57 | +0.71@15s / -0.40 | 19,097 / 13 |
+| C non-hydrostatic (no acceleration term) | +1.44@17s / -2.88 | +2.11@3s / -2.26 | +0.56@20s / -0.70 | +0.36@30s / -0.35 | 19,069 / 41 |
+| C non-hydrostatic + acceleration term | +1.51@16s / -2.13 | +0.92@13s / -1.05 | +0.41@29s / -0.53 | +0.28@29s / -0.29 | 18,574 / 536 |
 
 Each entry is maximum@time / minimum (m). The bed-layer column gives the
 stopped and moving volumes at 120 s.
@@ -196,40 +245,49 @@ term. Right: period against wavelength at 40 m depth. The period of short waves 
 falling at π√(H/g) = 6.3 s, where the group velocity becomes 0 (the 6 s period of the self-excited oscillation
 below).
 
-- **Dispersion halves the far-field leading wave.** At the lake center
-  (x = 398) 1.01 → 0.64–0.72 m, on the far-shore side (548) 0.76 →
-  0.36–0.40 m (A). The ratio of the slide length (70 m) to the water depth
-  (40 m) is small (kH ≈ 1–3), in the range where the waves split and decay
-  under the dispersion relation of the one-layer NH,
-  ω² = gHk²/(1 + k²H²/4). The hydrostatic version (no dispersion) is on the
-  side of overestimating the far-field wave height by about a factor of 2.
-- **The acceleration term acts in the near field (directly above the
-  deposition zone).** The leading wave at the slope foot (x = 298) is
-  1.65 / 1.96 m without the acceleration term (higher than hydrostatic: the
-  bottom displacement of the 1–2 cells at the front of the slide is mapped to
-  the surface without attenuation) and 1.07 / 1.02 m with it (the Kajiura
-  filter removes the short waves). The acceleration term lowers the far-field
-  leading wave (lake center and far-shore side) by 10–20 %.
+- **Dispersion lowers the far-field waves to 30–50 % of the hydrostatic height
+  and delays them.** The highest level goes from 1.01 to 0.43–0.54 m in A and
+  from 1.15 to 0.41–0.56 m in C at the lake center (x = 398), and from 0.76 to
+  0.25–0.33 m in A and from 0.71 to 0.28–0.36 m in C on the far-shore side
+  (548); the smaller values are with the acceleration term. The ratio of the
+  slide length (70 m) to the water depth (40 m) is small (kH ≈ 1–3), in the
+  range where the waves split and decay under the dispersion relation of the
+  one-layer NH, ω² = gHk²/(1 + k²H²/4). The hydrostatic version (no
+  dispersion) puts the far-field wave height at 2–3 times this.
+- **The highest crest is not always the leading one.** In the hydrostatic runs
+  the leading crest is the highest at the slope foot, at the lake center and on
+  the far-shore side. In the non-hydrostatic runs the wave splits into a train,
+  and on the far-shore side in C the crests around 30 s and 40 s (0.3–0.4 m)
+  are much higher than the leading one (0.1 m at 15–17 s).
+- **The acceleration term acts strongly in the near field (directly above the
+  deposition zone).** The highest level at the slope foot (x = 298) is
+  1.71 / 2.11 m without the acceleration term (higher than the 1.41 / 1.57 m of
+  the hydrostatic runs: the bottom displacement of the 1–2 cells at the front of
+  the slide is mapped to the surface without attenuation) and 0.83 / 0.92 m with
+  it (the Kajiura filter removes the short waves). The term also lowers the
+  highest far-field levels by 20–30 %.
 - **[Limitation] Self-excited oscillation with the bed layer.** With the
-  acceleration term an oscillation of period 6 s and ±0.3 m (A) to ±0.5 m (C)
-  remains at the slope foot until 120 s (developer.md §69.10). The
-  dispersion relation of the one-layer NH saturates for short waves at
-  ω → √(4g/H) (T = 6.3 s) and the group velocity becomes 0, so the short
+  acceleration term an oscillation of period 6 s remains at the slope foot; its
+  half amplitude after 60 s is 0.19 m in A and 0.35 m in C (developer.md
+  §69.10). The dispersion relation of the one-layer NH saturates for short waves
+  at ω → √(4g/H) (T = 6.3 s) and the group velocity becomes 0, so the short
   waves excited by the front of the slide stay where they were generated and
   shake the driving head Φ = z + r·h of the bed layer, and part of the bed
-  layer (about 2,300 m³ in A and 2,500 m³ in C) never meets the stopping criterion and
-  keeps moving. Without the acceleration term it is about ±0.1 m. **This
-  oscillation is superimposed on the water level directly above the
-  deposition zone and on the stopped volume**, so for the near-field wave
-  height use only the leading wave with the acceleration term (the first
-  20 s) and do not read the subsequent oscillation. The proper remedy is a
-  multi-layer NH or inertia in the bed layer, both outside the current policy
-  (docs/nonhydrostatic_plan.md §16.6).
-- Guide for use: if the far-field wave height (the lake center and beyond)
-  is the goal, non-hydrostatic (either variant); for the near-field waveform
-  directly above the deposition zone, the leading wave with the acceleration
-  term; for the terrain of stopping and deposition, hydrostatic or without
-  the acceleration term. The run time is 2–6 times that of hydrostatic (CG
+  layer (5,100 m³ in A and 540 m³ in C at 120 s) never meets the stopping
+  criterion and keeps moving. Without the acceleration term the half amplitude
+  is 0.07 m (A) and 0.21 m (C). **This oscillation is superimposed on the water
+  level directly above the deposition zone and on the stopped volume**, so for
+  the near-field wave height use only the leading wave with the acceleration
+  term (the first 20 s) and do not read the subsequent oscillation. The proper
+  remedy is a multi-layer NH or inertia in the bed layer, both outside the
+  current policy (docs/nonhydrostatic_plan.md §16.6).
+- Guide for use: for the far-field wave height (the lake center and beyond) and
+  for the near-field leading wave directly above the deposition zone, use the
+  non-hydrostatic version with the acceleration term (in the test of a raised
+  bottom, [test/nhbottom](../../../test/nhbottom/en/README.md), the leading wave
+  height is +4.8 % from the exact solution with the term and +16.7 % without
+  it); for the terrain of stopping and deposition, hydrostatic or without the
+  acceleration term. The run time is 4–8 times that of hydrostatic (CG
   iterations).
 
 ## Properties to be aware of (reasons for the settings)
@@ -281,6 +339,10 @@ schematic for the item below; the curves of (b) and (d) are illustrative (not co
   and without inertia).
 - bs_rho: buoyancy ratio r = ρw/ρs. Sets the underwater driving (1−r)∇z and
   the reduction of the friction at the same time.
+- Size of the lake: change NX, NY and the y values of BLOCKS in make_init.py
+  together with lx, ly, nx, ny and the row numbers of the probes in
+  param_*.txt. When making it smaller, watch the share printed at the start
+  ([Size of the lake](#size-of-the-lake)).
 - Collapse volume and collapse depth (BLOCKS in make_init.py): the wave
   height is roughly proportional to the volume.
 - Gradient of the underwater slope (terrain in make_init.py): with a gentler

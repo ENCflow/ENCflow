@@ -370,23 +370,29 @@ the theory within 0.12%.
 ### Solver and iteration counts
 
 `nh_solver = 2` (CG, default) or 1 (Jacobi). Because of the
-identity term the condition number $`\kappa \approx 1 + \beta\Lambda_{\max} = 1 + (H/\Delta x)^2`$ (on square cells the
+identity term, at uniform depth the condition number
+$`\kappa \approx 1 + \beta\Lambda_{\max} = 1 + (H/\Delta x)^2`$ (on square cells the
 largest eigenvalue of the discrete Laplacian is $`\Lambda_{\max} = 4/\Delta x^2`$) does not depend on the number of
-cells.
+cells. Where the depth varies strongly in space, the coefficient $`1/\beta = 4/h^2`$ of the identity term varies too, and
+the condition number can grow to the order of the square of the ratio of the largest to the smallest depth of the solved
+cells, $`(h_{\max}/h_{\min})^2`$ ($`h_{\min}`$ goes down to `nh_hmin`). This is why runs that solve the shallow water at a
+shoreline together with a deep lake or sea need many iterations.
 
 CG takes, on average per step, 13–83 iterations in the flat-bed verification cases and examples (48 at
 $`\Delta x = H/8`$ in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md)) and 104 for a breaking wave running up a
 slope ([test/nhbreak](../../../test/nhbreak/en/README.md)), and 215 for a fault tsunami in 2000 m of water
 ([examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md), with the acceleration term). The bottom-slope
 terms about double the count (§7); landslide tsunamis
-([examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) take 250–850. Jacobi
+([examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md); depths of 0.1–40 m) take 630–1,760. Jacobi
 converges slowly for $`\Delta x \ll H`$ (416 sweeps on average in test/nhwave_nh, with some steps stopping at the cap
 of 500) and is kept for comparison.
 
-A step that has not converged within `nh_itmax` iterations prints a warning
-(`swflow_enc_nh: CG did not converge in 500 iterations`) and continues with the solution reached so far. The mean and
+A step in which CG has not converged within `nh_itmax` iterations (500 by default) prints a warning
+(`swflow_enc_nh: CG did not converge in 500 iterations`) and continues with the solution reached so far. If the warning
+keeps appearing, raise the cap (the landslide-tsunami example above uses 2000). The mean and
 maximum iteration counts and the number of steps that did not converge are printed at the end of the run
-(`swflow_enc_nh: steps …, iterations avg … max …, … not converged …`).
+(`swflow_enc_nh: steps …, iterations avg … max …, … not converged …`; with settings that solve CG several times in a step,
+the counts are the totals of the step).
 
 Inner products are
 deterministic sums of row partial sums in a fixed order, so **with the same
@@ -414,10 +420,10 @@ simultaneously, so it has to be iterated.
 Solved on the whole domain, the standing-wave test ([test/nhwave_nh](../../../test/nhwave_nh/en/README.md); $`10^4`$ cells,
 48 CG iterations per step on average) takes about 1.3 times the CPU time of
 the hydrostatic run (one thread). The factor grows with the iteration count: 2–3 times on a flat bed in
-[examples/tsunami_meander](../../../examples/tsunami_meander/en/README.md) (75–83 iterations on average) and 2–6 times for
+[examples/tsunami_meander](../../../examples/tsunami_meander/en/README.md) (75–83 iterations on average) and 4–8 times for
 landslide tsunamis with the bottom-slope and acceleration terms
-([examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)). With the active set (§5) the regions of long waves,
-steady flow and inundation carry no cost.
+([examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md); 630–1,760 iterations on average).
+With the active set (§5) the regions of long waves, steady flow and inundation carry no cost.
 
 ## 4. Where the correction degrades to hydrostatic (mask)
 
@@ -443,6 +449,49 @@ edge is as valid as the less valid of its two cells).
 The intended spatial structure is "offshore and in-river = non-hydrostatic
 → shoaling, breaking, very shallow water = hydrostatic → run-up and
 inundation" (figure 4).
+
+### Choosing the size of the water body
+
+The strip next to a forced boundary that stays hydrostatic is called the **margin** of the forced boundary (left end of
+figure 4). With the automatic setting (`nh_bc_margin = 0`, the default) its width is about twice the largest initial depth,
+whatever the size of the water body: for a depth of 40 m, a little over 80 m from an open edge. Walls have no margin.
+
+Inside the margin, waves travel at the hydrostatic speed. They do not separate by wavelength, so they do not lose height in
+that way. In a water body that is narrow for its depth, the waves therefore stay too high even with the correction switched
+on. The table below comes from trial runs of a landslide tsunami in a lake 40 m deep
+([examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md); the east, north and south edges are open)
+with different sizes of the lake. It compares the highest level of the first 40 seconds at four points in the lake with a
+run in a lake of 800 m × 800 m (with the bottom-slope terms and the acceleration term).
+
+| Water body | Cells solved non-hydrostatically (share of the wet cells) | Slope failure (A of the example) | Submarine landslide (C of the example) |
+|---|---|---|---|
+| 600 m × 200 m | 12 % (30 m between the north and south margins) | 28–50 % higher | 11–33 % higher |
+| 700 m × 400 m (the example) | 48 % (230 m) | within 1.1 % | within 7.1 % |
+
+In the 600 m × 200 m lake the waves come out between the hydrostatic run and the run in the large lake.
+
+Choose the size in this order.
+
+1. Estimate the width of the margin (twice the largest depth).
+2. Move the open edges away until both the source of the waves (a moving bottom, the area of a failure, a hump of the
+   initial level, and so on) and the places where you want to read the waveform lie clear of the margins. In the example,
+   85 m of water are left between the margin and each side of the 60 m wide slide.
+3. Check the share of the cells solved non-hydrostatically on the screen right after the start of the run.
+
+```text
+  forced-boundary cells kept hydrostatic (stage / open faces + margin 16 cells)
+  wet cells outside this margin, where the correction applies: 48 % (3818 of 8000 cells with h >= nh_hmin)
+```
+
+When the share is below 25 %, a warning (`swflow_enc_nh: the correction applies to only …`) is printed. The 25 % is a rule
+of thumb of ENCflow's own. The share counts the cells with a depth of at least `nh_hmin` at the start of the run over the
+whole water body. Even above 25 %, the wave source and the places of interest stay hydrostatic if they lie in the margin.
+Runs that start without water print no share.
+
+Narrowing the margin (a smaller `nh_bc_margin`) is no substitute for a larger water body. In the 600 m × 200 m run of the
+table with a margin of 2 cells, the waves later than 45 seconds became about twice as large as in the 800 m × 800 m run at a
+point about 50 m from the east edge. The open edges are made to let long waves through, and they appear to reflect part of
+the short waves, which travel more slowly.
 
 ## 5. Active set: solving only where needed (`f_nh_adaptive = 1`)
 
@@ -737,7 +786,10 @@ Points to note and limitations:
 ### Settings by purpose
 
 The grid needs $`\Delta x \le H/2`$ (the verification used $`H/4`$–$`H/8`$); on coarser grids the correction is buried
-in numerical dispersion (§1). `f_nonhydrostatic = 1` alone solves Version 1 (the flat-bed equations) with CG on the
+in numerical dispersion (§1). A hydrostatic strip (margin) remains next to open edges and boundaries with a prescribed
+level, so make the water body large enough for the wave source and the places of interest to lie clear of it
+([Choosing the size of the water body](#choosing-the-size-of-the-water-body)). `f_nonhydrostatic = 1` alone solves
+Version 1 (the flat-bed equations) with CG on the
 whole domain, without the breaking switch. Add the following settings according to the purpose.
 
 | What you want | Setting | Explained in |
@@ -877,7 +929,9 @@ The limits given in the sections above are gathered here.
 - **Next to a side wall**: in the row next to a wall and the row beside it the wave crests come out lower; the cause has
   not been isolated ([Cells next to a side wall](#cells-next-to-a-side-wall)).
 - **Where the correction stays hydrostatic**: cells with buildings, a sub-grid channel width or a cross-section, the
-  sea mask, water shallower than `nh_hmin` and the margin of forced boundaries are computed hydrostatically (§4).
+  sea mask, water shallower than `nh_hmin` and the margin of forced boundaries are computed hydrostatically (§4). In a
+  water body that is narrow for its depth the margins cover most of it and the waves do not become low enough
+  ([Choosing the size of the water body](#choosing-the-size-of-the-water-body)).
 - **Moving bottom with an inertialess bed layer**: coupled with an inertialess bed layer, a self-excited oscillation
   remains at the foot of the slope; the water level directly above the deposit cannot be used (§7).
 - **What has been verified**: the [verification cases](#verification-cases) compare with the linear dispersion relation,
@@ -904,7 +958,7 @@ defaults is given here.
 |---|---:|---|---|
 | nh_hmin | 0.1 m | cells shallower than this stay hydrostatic | **empirical** wet/dry fronts, very shallow water and bores after breaking are left to the momentum-conservative advection as bores (§4). Must exceed dd |
 | nh_solver | 2 (CG) | iterative solver | **verification case** CG takes 13–83 iterations per step on average on flat beds (§3); Jacobi takes 416 sweeps on average at $`\Delta x = H/8`$ in [test/nhwave_nh](../../../test/nhwave_nh/en/README.md) (some steps stop at the cap of 500) |
-| nh_tol / nh_itmax | 1e-6 / 500 | convergence criterion and iteration cap | **numerical** the condition number does not depend on the number of cells ($`\kappa \approx 1 + (H/\Delta x)^2`$), so the cap is generous; a step that does not converge prints a warning and continues (§3) |
+| nh_tol / nh_itmax | 1e-6 / 500 | convergence criterion and iteration cap | **numerical** at uniform depth the condition number does not depend on the number of cells ($`\kappa \approx 1 + (H/\Delta x)^2`$), so the cap is generous; it can be too small when the shallow water at a shoreline is solved together with deep water. A step that does not converge prints a warning and continues (§3) |
 | nh_bc_margin / nh_margin / nh_break_margin | 0 (automatic $`\max(2, \lceil 2H/\min(\Delta x, \Delta y)\rceil)`$) | margin around forced boundaries, seeds and breaking cells; $`H`$ is the maximum initial depth over valid cells for `nh_bc_margin` (a restart keeps the width set by the first run), and the maximum candidate depth of the step for the other two | **derived** four times the e-folding distance $`H/2`$ of the Green function (§5); in the hump-wave test the margins 4 / 8 / 16 cells differ by 9.4e-4 / 4.0e-4 / 1.0e-4 m |
 | nh_chi_on | 0.06 | detection threshold of the active set (dispersion ratio $`\chi`$) | **derived** from the dispersion relation of §2: the value of $`(kH)^2/4 / (1 + (kH)^2/4)`$ at a 3% phase-speed difference from hydrostatic |
 | nh_amin / nh_arel | 1e-5 m/s² / 1e-3 | absolute and relative floors of the detector | **numerical** keeps the ratio detector from picking up round-off-level short waves (§5) |
@@ -939,8 +993,8 @@ Settings that use the correction on real and idealised terrain.
 
 - [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) -- slope failure (A) and submarine
   landslide (C) with `f_nh_slope = 1` and, in addition, `f_nh_bottom = 1`
-  (param_*_nh0 / param_*_nh); near-field comparison with hydrostatic and
-  indicative run times.
+  (param_*_nh0 / param_*_nh); near-field comparison with hydrostatic, the
+  choice of the size of the lake, and indicative run times.
 - [examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md) -- fault tsunami (prescribed bed motion) with
   the correction and the acceleration term (param_nh.txt). Even for an uplift
   and subsidence 15–30 km wide in 2000 m of water ($`kH`$ ≈ 0.4–0.8) dispersion during
@@ -967,7 +1021,7 @@ first). The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2027-01-01 | A restart (`f_state_restore = 1`) now carries over the margin width along forced boundaries that the first run set automatically (`nh_bc_margin = 0`), the values that the bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity keep for the next step, and the $`\phi`$ passed to nested child grids (§8) | Only restarted runs change; they now agree with an uninterrupted run. The width used to be set again from the largest depth at the time of the restart, and the first step ran without the carried values. In the settings of submarine landslides (configuration 2 of [nhbottom](../../../test/nhbottom/en/README.md) and the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) saved at 17 s and restarted, the depth at 40 s differed by up to 0.3–0.7 m (less than 1 mm for the waves on a current of [nhcurrent](../../../test/nhcurrent/en/README.md)). States saved by earlier versions can still be read, but they lack these values, so the run starts as before (and a message appears on the screen) | §69.14 |
+| 2027-01-01 | A restart (`f_state_restore = 1`) now carries over the margin width along forced boundaries that the first run set automatically (`nh_bc_margin = 0`), the values that the bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity keep for the next step, and the $`\phi`$ passed to nested child grids (§8) | Only restarted runs change; they now agree with an uninterrupted run. The width used to be set again from the largest depth at the time of the restart, and the first step ran without the carried values. In the settings of submarine landslides (configuration 2 of [nhbottom](../../../test/nhbottom/en/README.md) and the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) with a lake of 600 m × 200 m, saved at 17 s and restarted, the depth at 40 s differed by up to 0.3–0.7 m (less than 1 mm for the waves on a current of [nhcurrent](../../../test/nhcurrent/en/README.md)). States saved by earlier versions can still be read, but they lack these values, so the run starts as before (and a message appears on the screen) | §69.14 |
 | 2026-12-19 | A negative width of the active-set margin `nh_margin` or of the breaking margin `nh_break_margin` now stops the run at start-up (`nh_break_margin` used to stop it only for type 2, the Froude number) | Runs given a negative value used to run with the automatic margin; they now stop. Giving 0 (automatic) gives the same results as before | §186.2 |
 | 2026-12-19 | Fixed a bug by which the projection of the non-hydrostatic correction also added discharge on the wall edges of seawalls (`seawall0`, `fn_seawall`) (the edges of channel levees were already left uncorrected) | In runs that use the non-hydrostatic correction together with seawalls, the correction carried water across the closed wall between the sea side and the land side (in the configuration `nh_swet` of the verification case [wallpond](../../../test/wallpond/en/README.md), the pond level moved by 3 mm in 30 s and the strip level departed by 13 mm from the run without a pond). Run them again. Runs without seawalls do not change | §186.1 |
 | 2026-12-04 | Fixed a bug by which a run with the bottom-slope terms (`f_nh_slope = 1`) on several OpenMP threads could mix the coefficients of another cell and direction into the velocity correction (work variables were missing from the private list of a parallel loop) | Such runs on two or more threads gave results that changed from run to run (in the non-hydrostatic configurations of the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md), most output files changed and the stopped and moving volumes of the submerged bottom layer moved by 5 %). Run them again. Runs on one thread and runs with `f_nh_slope = 0` (the default) do not change | §164 |

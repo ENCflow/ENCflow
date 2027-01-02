@@ -15,7 +15,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon, FancyBboxPatch, FancyArrowPatch
+from matplotlib.patches import Polygon, FancyBboxPatch, FancyArrowPatch, Rectangle
 
 EN = "en" in sys.argv[1:]
 
@@ -29,15 +29,17 @@ matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "D
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
 
-DX, NX, NY, J = 5.0, 120, 40, 19        # 格子幅、列数、行数、中央の行(0 始まり。北端から 97.5 m)
+DX, NX, NY, J = 5.0, 140, 80, 39        # 格子幅、列数、行数、中央の行(0 始まり。北端から 197.5 m)
 ST, XSHORE, ZBOT, STF = 0.4, 200.0, -40.0, 0.25
 G, H = 9.8, 40.0                        # 重力、湖の水深
-PROBES = [(1, 187.5, 97.5), (2, 212.5, 97.5), (3, 297.5, 97.5), (4, 397.5, 97.5), (5, 547.5, 97.5),
-          (6, 397.5, 27.5)]             # 番号、x、北端からの距離(param の pbxy)
+MARGIN = (1 + int(np.ceil(2 * H / DX))) * DX   # 非静水圧の計算で、開いた辺に沿って静水圧のまま残る幅(辺のセル + 2H/Δx)
+PROBES = [(1, 187.5, 197.5), (2, 212.5, 197.5), (3, 297.5, 197.5), (4, 397.5, 197.5), (5, 547.5, 197.5),
+          (6, 397.5, 127.5)]            # 番号、x、北端からの距離(param の pbxy)
 X = (np.arange(NX) + 0.5) * DX
 C_SOIL, C_ROCK, C_WATER, C_EDGE = "#dfc58e", "#cfc9bd", "#d7eaf5", "#287ca5"
 C_MOVE, C_DEP, C_MIX, C_SUB = "#da9760", "#b98d5f", "#a9784e", "#7d9a6b"
 C_INK, C_MUTED, C_ORANGE, C_BLUE, C_GREEN = "#1f1f1f", "#6f6f6f", "#eb6834", "#287ca5", "#52744b"
+C_NH = "#0d3f5c"                        # 非静水圧で解く範囲の枠
 
 
 def load(name):
@@ -107,8 +109,8 @@ def note(ax, x, y, s, size=8, color=C_INK, ha="left", va="top", **kw):
 def setup():
     z = load("z.txt")
     d_land, d_sub = load("slide.txt"), load("submarine.txt")
-    fig = plt.figure(figsize=(12.6, 7.6))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.05], hspace=0.32, left=0.07, right=0.97, top=0.93, bottom=0.07)
+    fig = plt.figure(figsize=(12.6, 9.1))
+    gs = fig.add_gridspec(2, 1, height_ratios=[4.9, 2.2], hspace=0.24, left=0.07, right=0.97, top=0.95, bottom=0.06)
     # (a) plan, north up; the vertical axis is the distance from the north edge (row 1 = north).
     ax = fig.add_subplot(gs[0])
     ax.set_anchor("W")
@@ -125,36 +127,44 @@ def setup():
     ax.contourf(X, yy, np.where(d_land > 0.01, 1, np.nan), levels=[0.5, 1.5], colors="none", hatches=["////"])
     ax.contourf(X, yy, np.where(d_sub > 0.01, 1, np.nan), levels=[0.5, 1.5], colors="none", hatches=["\\\\\\\\"])
     ax.axvline(300, color=C_INK, lw=0.8, ls="--")
-    ax.axhline(97.5, color=C_INK, lw=0.8, ls=":")
+    ax.axhline(PROBES[0][2], color=C_INK, lw=0.8, ls=":")
+    nhw, nhh = NX * DX - MARGIN - XSHORE, NY * DX - 2 * MARGIN
+    ax.add_patch(Rectangle((XSHORE, MARGIN), nhw, nhh, fill=False, edgecolor=C_NH, lw=1.8, ls=(0, (6, 3)), zorder=9))
     for n, px, py in PROBES:
         ax.plot(px, py, marker="^", color=C_INK, ms=6, zorder=10)
         ax.text(px + 4, py - 5, str(n), fontsize=8, color=C_INK, zorder=10)
-    note(ax, 75, 62, T("陸上の崩壊体(A・B)", "land block (A, B)"), color=C_ORANGE, ha="center", va="bottom", size=8.5)
-    note(ax, 255, 62, T("水中の崩壊体(C)", "underwater block (C)"), color=C_GREEN, ha="center", va="bottom", size=8.5)
-    note(ax, 203, 192, T("汀線 x = 200 m", "shoreline x = 200 m"), color=C_EDGE, size=8, va="bottom")
-    note(ax, 303, 192, T("湖底の平坦部 x ≥ 300 m(z = −40 m)", "flat lake floor x ≥ 300 m (z = −40 m)"), size=8, va="bottom")
-    note(ax, 470, 94, T("中央の行(縦断の位置)", "centre row (profile below)"), size=8, ha="center", va="bottom")
+    note(ax, 75, 162, T("陸上の崩壊体(A・B)", "land block (A, B)"), color=C_ORANGE, ha="center", va="bottom", size=8.5)
+    note(ax, 255, 162, T("水中の崩壊体(C)", "underwater block (C)"), color=C_GREEN, ha="center", va="bottom", size=8.5)
+    note(ax, 203, 392, T("汀線 x = 200 m", "shoreline x = 200 m"), color=C_EDGE, size=8, va="bottom")
+    note(ax, 303, 392, T("湖底の平坦部 x ≥ 300 m(z = −40 m)", "flat lake floor x ≥ 300 m (z = −40 m)"), size=8, va="bottom")
+    note(ax, 470, 194, T("中央の行(縦断の位置)", "centre row (profile below)"), size=8, ha="center", va="bottom")
+    note(ax, XSHORE + nhw - 6, MARGIN + 8, T("非静水圧で解く範囲(非静水圧の計算)", "solved non-hydrostatically (non-hydrostatic runs)"),
+         size=8.5, color=C_NH, ha="right")
+    note(ax, NX * DX - 6, 44, T("縁: 開いた辺に沿う幅 %.0f m。静水圧のまま" % MARGIN, "margin, %.0f m along the open edges: hydrostatic" % MARGIN),
+         size=8.5, color=C_NH, ha="right", va="center")
     ax.set_xlabel("x (m)", fontsize=9)
     ax.set_ylabel(T("北端からの距離 (m)", "distance from the north edge (m)"), fontsize=9)
     ax.set_title(T("(a) 平面: 地形(10 m ごとの等高線)、崩壊体、プローブ 1〜6(▲)。上が北",
                    "(a) Plan: terrain (10 m contours), release blocks, probes 1–6 (▲); north up"), fontsize=10, loc="left")
     ax.tick_params(labelsize=8)
-    fig.text(0.745, 0.905, T("境界\n西辺: 壁(山側)\n東・北・南辺: 長波放射\n\n"
+    fig.text(0.772, 0.93, T("境界\n西辺: 壁(山側)\n東・北・南辺: 長波放射\n\n"
                              "プローブ(▲)\n1 汀線の手前の陸(x = 187.5 m)\n2 汀線のすぐ沖(212.5 m)\n"
                              "3 斜面の下端(297.5 m)\n4 湖央(397.5 m)\n5 対岸側(547.5 m)\n"
-                             "6 北寄りの湖央(397.5 m、北端から 27.5 m)\n\n"
-                             "崩壊体の斜線: 崩壊深 > 0 の範囲",
+                             "6 北寄りの湖央(397.5 m、中央の\n  行から 70 m 北)\n\n"
+                             "崩壊体の斜線: 崩壊深 > 0 の範囲\n\n"
+                             "青い破線の枠: 非静水圧の計算で、\n非静水圧で解く範囲。東・北・南の\n辺に沿う縁は静水圧のまま(README\nの「水域の広さ」)",
                              "Boundaries\nwest: wall (mountain side)\neast, north, south: long-wave radiation\n\n"
                              "Probes (▲)\n1 land above the shoreline (x = 187.5 m)\n2 just offshore (212.5 m)\n"
                              "3 foot of the slope (297.5 m)\n4 lake centre (397.5 m)\n5 far side (547.5 m)\n"
-                             "6 lake centre near the north edge\n   (397.5 m; 27.5 m from the edge)\n\n"
-                             "hatching: where the release depth > 0"),
+                             "6 north of the lake centre\n   (397.5 m; 70 m off the centre row)\n\n"
+                             "hatching: where the release depth > 0\n\n"
+                             "blue dashed frame: solved\nnon-hydrostatically in the non-\nhydrostatic runs; the margin along\nthe east, north and south edges\nstays hydrostatic (see \"Size of the\nlake\" in the README)"),
              fontsize=8.2, va="top", ha="left", linespacing=1.45)
     # (b) centre-row profile with the two blocks.
     ax = fig.add_subplot(gs[1])
-    profile_axes(ax, zmin=-46, zmax=86)
+    profile_axes(ax, zmin=-46, zmax=86, xmax=NX * DX)
     zc = z[J]
-    xs = np.r_[0.0, X, 600.0]
+    xs = np.r_[0.0, X, NX * DX]
     zs = np.r_[zc[0] + ST * DX / 2, zc, zc[-1]]
     ground(ax, xs, zs)
     lake(ax, xs, zs)
@@ -176,7 +186,7 @@ def setup():
     note(ax, 318, -3, T("静水面 e0 = 0(初期水位 f_htype = 2。海域マスクは使わない)",
                         "still water e0 = 0 (initial level f_htype = 2; no sea mask)"), size=8, color=C_EDGE)
     note(ax, 262, -11, T("水中も同じ勾配", "same slope under water"), size=8)
-    note(ax, 590, -33, T("湖底 z = −40 m", "lake floor z = −40 m"), size=8, ha="right")
+    note(ax, 690, -25, T("湖底 z = −40 m", "lake floor z = −40 m"), size=8, ha="right")
     note(ax, 196, -30, T("崩壊体(C)", "block (C)"), size=8.2, color=C_GREEN)
     ax.set_xlabel("x (m)", fontsize=9)
     ax.set_ylabel(T("標高 (m)", "elevation (m)"), fontsize=9)

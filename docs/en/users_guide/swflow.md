@@ -242,6 +242,10 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 - **Grid spacing at most half the depth** (Δx ≲ H/2; the verification used H/4–H/8). On a coarser grid the correction
   is buried in the numerical dispersion of the grid and meaningless. The cost is set by this resolution requirement
   rather than by the solver.
+- **Make the water body large enough.** The strip within about twice the largest depth of an open edge or of a boundary
+  with a prescribed level or discharge stays hydrostatic (the margin). Choose the size so that the wave source and the
+  places where you read the waveform lie clear of it. The share of the cells solved non-hydrostatically is printed at the
+  start of the run ([Choosing the size of the water body](nonhydrostatic.md#choosing-the-size-of-the-water-body)).
 - **Add options step by step as needed.**
   - To limit the cost: `f_nh_adaptive = 1` (solve only where dispersion matters).
   - Breaking waves (run-up on slopes and the like): `f_nh_breaking = 1` and the `f_hcap_upwind = 2` it requires. For
@@ -258,7 +262,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
   (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). A nested
   child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the default).
 - **Cost**: solved on the whole domain, 1.3–3 times the hydrostatic run on a flat bed (13–83 CG iterations per step on
-  average), and 2–6 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
+  average), and 4–8 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
   waves, steady flow and inundation carry no cost.
 - **Verification cases**: dispersion relation of standing waves
   [test/nhwave_nh](../../../test/nhwave_nh/en/README.md), solitary wave
@@ -273,9 +277,9 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | f_nonhydrostatic | 0 | 0: hydrostatic (default), 1: one-layer non-hydrostatic correction (β = h²/4, projection at the end of the step). → [§2](nonhydrostatic.md#2-equations-of-the-one-layer-non-hydrostatic-model), [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_hmin | 0.1 | cells shallower than this depth (m) stay hydrostatic; must exceed dd. → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
 | nh_solver | 2 | iterative solver. 2: CG (default), 1: Jacobi (for comparison; slow for Δx ≪ H). → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
-| nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded) |
+| nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded). The default can be too small when the shallow water at a shoreline is solved together with deep water. → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_tol | 1e-6 | relative convergence criterion |
-| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H; a restart keeps the width of the first run). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
+| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H; a restart keeps the width of the first run). → [Choosing the size of the water body](nonhydrostatic.md#choosing-the-size-of-the-water-body) |
 | f_nh_adaptive | 0 | active set. 1: solve only on the detected cells plus a margin. → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_detector | 1 | detector. 1: dispersion ratio χ (default), 2: absolute form (for comparison). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_chi_on | 0.06 | detection threshold (the level of a 3 % phase-speed difference). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |

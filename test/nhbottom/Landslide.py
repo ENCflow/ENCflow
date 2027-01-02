@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 
-DX, J = 5.0, 19                          # Δx (m)、中央の行(ファイルの行番号。pbxy の行 20)
+DX, NX, J = 5.0, 140, 39                 # Δx (m)、列数、中央の行(ファイルの行番号。pbxy の行 40)
 G, HFOOT = 9.8, 39.0                     # 斜面下端(P3)の水深 (m)
 CASES = [('result_ls_b', 0, '-', ('NH + 加速度項(param_ls_b.txt)', 'NH + acceleration term (param_ls_b.txt)')),
          ('result_ls_h', 1, '-', ('静水圧(param_ls_h.txt)', 'hydrostatic (param_ls_h.txt)')),
@@ -57,7 +57,7 @@ def amp(t, e, t0, t1):
 
 
 def main():
-    x = (np.arange(120) + 0.5) * DX
+    x = (np.arange(NX) + 0.5) * DX
     fig = F.plt.figure(figsize=(11.0, 8.6))
     gs = fig.add_gridspec(3, 2, height_ratios=[1.0, 1.0, 1.05], hspace=0.55, wspace=0.25)
     axs = [fig.add_subplot(gs[r, c]) for r in range(2) for c in range(2)]
@@ -80,11 +80,11 @@ def main():
         e5.plot(x, s, color=F.SERIES[k], lw=1.0, ls=ls)
     s, z = section('result_ls_b', 20.0)
     e5.plot(x, z / 10.0, color=F.GROUND_LINE, lw=0.9, ls=(0, (4, 2)), label=T('底面 z/10(NH + 加速度項)', 'bottom z/10 (NH + term)'))
-    e5.set_xlim(180, 600)
+    e5.set_xlim(180, NX * DX)
     e5.set_ylim(-4.2, 4.2)
     e5.set_xlabel('x (m)')
     e5.set_ylabel(T('水面 (m)', 'surface (m)'))
-    e5.set_title(T('(e) 中央の行(y = 102.5 m)の水面(t = 20 s)', '(e) Surface along the centre row (y = 102.5 m, t = 20 s)'))
+    e5.set_title(T('(e) 中央の行(y = 202.5 m)の水面(t = 20 s)', '(e) Surface along the centre row (y = 202.5 m, t = 20 s)'))
     e5.legend(loc='upper right', fontsize=7)
     F.grid(e5)
 
@@ -98,10 +98,10 @@ def main():
         f6.plot(t, e, color=F.SERIES[3], lw=1.0, ls=(0, (4, 2)),
                 label=T('NH + 加速度項 + 拡散 ν = 0.3 m²/s', 'NH + term + diffusion ν = 0.3 m²/s'))
     f6.legend(loc='upper left', fontsize=7, ncol=2, columnspacing=1.0)
-    F.note(f6, 61, -0.95, T('1 層 NH の遮断周期 2π/√(4g/H) = %.1f s(H = 39 m)' % tcut,
+    F.note(f6, 61, -0.58, T('1 層 NH の遮断周期 2π/√(4g/H) = %.1f s(H = 39 m)' % tcut,
                             'cut-off period of 1-layer NH 2π/√(4g/H) = %.1f s (H = 39 m)' % tcut), ha='left', va='bottom', color=F.TEXT)
     f6.set_xlim(60, 120)
-    f6.set_ylim(-1.0, 1.5)
+    f6.set_ylim(-0.6, 0.8)
     f6.set_xlabel(T('時刻 t (s)', 'time t (s)'))
     f6.set_ylabel(T('水面 (m)', 'surface (m)'))
     f6.set_title(T('(f) P3 の後半(斜面下端に残る振動)', '(f) P3, second half (oscillation left at the foot)'))
@@ -124,7 +124,7 @@ def main():
             print('| %s | %.4f | %.4f | %.4f |' % (lab[1], np.abs(eb[:m] - eb2[:m]).max(), np.abs(en[:m] - en2[:m]).max(),
                                                    np.abs(eb[:m] - en[:m]).max()))
     print('P3 half amplitude (m) in windows 20-80 / 60-120 / 100-120 s:')
-    for rdir in ('result_ls_b', 'result_ls_n', 'result_ls_h', 'result_ls_bd', 'result_ls_b025'):
+    for rdir in ('result_ls_b', 'result_ls_b025', 'result_ls_bd', 'result_ls_n', 'result_ls_n025', 'result_ls_h'):
         if os.path.isdir(path(rdir)):
             t, e = probe(rdir, 3)
             print('  %-15s %.3f / %.3f / %.3f' % (rdir, amp(t, e, 20, 80), amp(t, e, 60, 120), amp(t, e, 100, 120.01)))
