@@ -1,5 +1,6 @@
 #!/bin/bash
-# nhbottom: 非静水圧の計算を途中で保存して再開した結果が、通しの計算とビット一致することの検定(項目 3〜6。developer.md §69.14)
+# nhbottom: 非静水圧の計算を途中で保存して再開した結果が、通しの計算とビット一致することの検定(項目 3〜6。developer.md §69.14)と、
+# 強制境界の縁の外にあるセルの割合を、起動時に正しく知らせることの検定(項目 7。§69.15)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                              restart_check.sh mpirun -np 2 ./encflow_mpi
 # 段波が進み、底が動く短い水路(param_rt.txt。8 s)を、次の組で回す。入力も作るので、これだけで回せる(1 スレッドで約 25 秒)
@@ -10,6 +11,8 @@
 #   rt_hr: rt_h の続きを、非静水圧で 4 s まで。止まらずに知らせが出て、縁の幅は復元した水深から決まる(5)。この幅が rt と
 #          違うことが、(4) が見分ける力になる
 #   rtn・rtn_s・rtn_r: 1/2 の格子幅の子格子を入れた水路の、通し・保存・再開。親格子と子格子の両方がバイト一致する(6)
+#   rt_m4・rt_m5: 北と南の辺も開き、縁の幅を 4・5 セルに決めて、2 ステップだけ。縁の外の割合が 36 %・24 % になり、
+#          警告は 24 % の方にだけ出る(境目は 25 %)。東の辺だけを開いた rt は 95 %(7)
 sdir=$(dirname "$(readlink -f "$0")")
 [ $# -ge 1 ] || { echo "usage: restart_check.sh <command to run encflow...>" >&2; exit 2; }
 cmd=("$@")
@@ -47,6 +50,11 @@ run_nest() {   # run_nest <組> <保存先> <sed の式…>: 子格子を入れ�
 margin() {   # margin <組>: 画面に出る縁の幅(セルの数)
     sed -n 's/^.*forced-boundary cells kept hydrostatic .* margin \([0-9]*\) cells.*$/\1/p' "Screen_$1.log" | head -1
 }
+share() {   # share <組>: 画面に出る、縁の外のセルの割合 (%)・数・水のあるセルの数と、警告の回数
+    local s
+    s=$(sed -n 's/^.*wet cells outside this margin, .*: \([0-9]*\) % (\([0-9]*\) of \([0-9]*\) cells .*$/\1 % = \2 of \3/p' "Screen_$1.log")
+    echo "$s, $(grep -c 'swflow_enc_nh: the correction applies to only' "Screen_$1.log") warning(s)"
+}
 differs() {   # differs <保存先> <保存先>: 内容が違うファイルの名前
     local f
     for f in state.dat swflow_enc.dat; do cmp -s "save_$1/$f" "save_$2/$f" || printf ' %s' "save_$2/$f"; done
@@ -67,6 +75,10 @@ run rt_hr rt_h "$cont" "s/^  tt = 8$/  tt = 4/"
 run_nest rtn rtn
 run_nest rtn_s rtn_s "$stop"
 run_nest rtn_r rtn_s "$cont"
+for m in 4 5; do
+    run rt_m$m rt_m$m "s/^  tt = 8$/  tt = 0.04/" "s/^  nh_tol = 1.0e-8$/  nh_tol = 1.0e-8, nh_bc_margin = $m/" \
+        "s/^  bc_eta_e = 1.0$/  bc_eta_e = 1.0, f_bc_n = 2, bc_eta_n = 1.0, f_bc_s = 2, bc_eta_s = 1.0/"
+done
 rm -f wrk_rt.txt wrk_rtn.txt wrk_rtn_c.txt
 
 rc=0
@@ -85,4 +97,11 @@ judge "(5) restart from a hydrostatic run: it is announced, and the width follow
 bad="$(differs rtn rtn_s)$(differs rtn_c rtn_s_c)"
 [ -z "$bad" ]
 judge "(6) restart with a nested grid of half the spacing: both states are bit-identical to the straight run${bad:+ (differs:$bad)}" $?
+
+# 160 × 16 セルはどれも水がある。縁は開いた辺のセルから m セルまでなので、外は東の辺だけなら (159 - 7) × 16、
+# 三辺なら (159 - m) × (14 - 2m) セル
+s1=$(share rt) s2=$(share rt_m4) s3=$(share rt_m5)
+[ "$s1" = "95 % = 2432 of 2560, 0 warning(s)" ] && [ "$s2" = "36 % = 930 of 2560, 0 warning(s)" ] && \
+    [ "$s3" = "24 % = 616 of 2560, 1 warning(s)" ]
+judge "(7) share of the wet cells outside the margin, warned of below 25 %: $s1; $s2; $s3" $?
 exit $rc
