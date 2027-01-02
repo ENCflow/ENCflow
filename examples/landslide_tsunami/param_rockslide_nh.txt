@@ -41,9 +41,8 @@
 &list_enc
   f_gravity_correction = 2  ! 急斜面(tanθ=0.4)の重力項の勾配補正(既定の 2。斜面に沿う摩擦と流砂も)
   f_nonhydrostatic = 1      ! 1 層非静水圧補正(developer.md §69)
-  nh_solver = 2             ! CG
+  nh_solver = 3             ! 底面勾配項まで含めた式を BiCGStab 法で解く(既定。developer.md §69.16)
   nh_tol = 1.0e-6
-  nh_itmax = 2000           ! CG の反復の上限。既定の 500 では、汀線の浅い所と深い湖を一緒に解くので足りない
   f_nh_slope = 1            ! 底面勾配項(水中斜面 tanθ = 0.4。§69.5)
   f_nh_bottom = 1           ! 動く底面の加速度項(Kajiura フィルタの 1 層近似。§69.10)
 /

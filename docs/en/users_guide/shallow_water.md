@@ -768,7 +768,7 @@ a submarine landslide, a solitary wave in a reservoir
   inundation, storm surge and ordinary long-wave tsunamis do not need
   it.
 - The grid spacing has to be half the depth or less, and the run time is
-  1.5 to 3 times that of the hydrostatic computation.
+  1.1 to 2.5 times that of the hydrostatic computation on the same grid.
 - On a coarse grid a hydrostatic computation also shows fine
   oscillations at a steep front. They are an error of the computation
   (numerical dispersion), not physical dispersion. They are to be

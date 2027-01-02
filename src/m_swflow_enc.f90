@@ -227,7 +227,7 @@ module m_swflow_enc
   type t_enc_nhopt
     integer :: f_nonhydrostatic = 0           ! 0: 静水圧(既定), 1: 1 層 NH 補正
     real :: nh_hmin = 0.1                     ! NH を適用する最小水深 (m)
-    integer :: nh_solver = 2                  ! 反復ソルバ (1: Jacobi, 2: CG(既定))
+    integer :: nh_solver = 3                  ! 反復ソルバ (1: Jacobi, 2: CG, 3: 対角の前処理つきの CG・BiCGStab(既定))
     integer :: nh_itmax = 500                 ! 反復回数の上限
     real :: nh_tol = 1.0e-6                   ! 相対収束判定
     integer :: f_nh_adaptive = 0              ! 活性集合 (0: マスク内全域, 1: 検出セル+縁)
@@ -708,13 +708,20 @@ module m_swflow_enc
     real, allocatable :: uv0(:,:,:)       ! ステップ頭のエッジ流速 u^n (1:4, 0:nx, jsh-1:jeh)
     real, allocatable :: phi(:,:)         ! NH ポテンシャル φ (1:nx, jsh:jeh)
     real, allocatable :: phi1(:,:)        ! Jacobi の書き込み先 / CG の方向ベクトル p
-    real, allocatable :: rhs(:,:)         ! Jacobi: β D a*、CG: D a*(Version 2 では Picard ごとに更新)
+    real, allocatable :: rhs(:,:)         ! Jacobi: β D a*、CG: D a*(Version 2 の nh_solver = 2 では Picard ごとに更新)
     real, allocatable :: rhs0(:,:)        ! Version 2: Σ_k c_k a*_k(勾配項つきの右辺の a* 部分)
-    real, allocatable :: work2(:,:)       ! Version 2: Picard の前回の φ
+    real, allocatable :: work2(:,:)       ! Version 2 の nh_solver = 2: Picard の前回の φ
     real, allocatable :: beta(:,:)        ! h²/4(NH セル以外 0)
-    real, allocatable :: diag(:,:)        ! Jacobi: 1 + β Σ w、CG: 1/β + Σ w
-    real, allocatable :: rr(:,:)          ! CG 残差
-    real, allocatable :: ap(:,:)          ! CG の M p
+    real, allocatable :: diag(:,:)        ! Jacobi: 1 + β Σ w、CG: 1/β + Σ w、BiCGStab: 1 + Σ c_k (1/d_k − σ_k)
+    real, allocatable :: rr(:,:)          ! CG・BiCGStab の残差
+    real, allocatable :: ap(:,:)          ! CG の M p、BiCGStab の A D⁻¹p
+    real, allocatable :: w8(:,:,:)        ! CG・BiCGStab の行列の非対角: 隣のセルの φ に掛ける重み (1:8, ish:ieh, js:je)。
+                                          !   補正する辺でなければ 0(set_matrix が作る)
+    real, allocatable :: dinv(:,:)        ! nh_solver = 3: 対角の前処理 1/diag (ish:ieh, js:je)。NH セル以外 0
+    real, allocatable :: zz(:,:)          ! BiCGStab: 前処理をかけた方向 D⁻¹p・D⁻¹s
+    real, allocatable :: tt(:,:)          ! BiCGStab: A D⁻¹s
+    real, allocatable :: rh(:,:)          ! BiCGStab: 始めの残差 r̂
+    integer, allocatable :: ia(:), ib(:)  ! 行ごとの、NH セルがある列の範囲 ia..ib (js:je)。なければ ia > ib
     real, allocatable :: dast(:,:)        ! D a*(NH 候補セル。検出と右辺に使う。f_nh_advection = 1 では移流項を足した値)
     real, allocatable :: dun(:,:)         ! f_nh_advection: ステップ頭の流速の発散 D u^n (ish:ieh, jsh:jeh。NH 候補セル以外 0)
     real, allocatable :: adv(:,:)         ! f_nh_advection + f_nh_slope: 移流項 u·∇(D u) − (D u)²(Version 2 の右辺に足す分)

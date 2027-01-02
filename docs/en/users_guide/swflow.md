@@ -237,7 +237,7 @@ roughness).
 - The equations, the projection algorithm, the active set, breaking, the bottom terms, and the models and literature
   the implementation drew on are in [Non-hydrostatic correction](nonhydrostatic.md).
 
-To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-layer model).
+To just try it, one line is enough (the flat-bed one-layer model, solved on the whole domain).
 
 ```
 &list_enc
@@ -269,9 +269,8 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 - **Restrictions**: cannot be combined with debris flow (f_debris), or with the two-way exchange
   (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). A nested
   child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the default).
-- **Cost**: solved on the whole domain, 1.3–3 times the hydrostatic run on a flat bed (13–83 CG iterations per step on
-  average), and 4–8 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
-  waves, steady flow and inundation carry no cost.
+- **Cost**: solved on the whole domain, 1.1 to 2.5 times the hydrostatic run ([details](nonhydrostatic.md#cost)). With
+  the active set the regions of long waves, steady flow and inundation carry no cost.
 - **Verification cases**: dispersion relation of standing waves
   [test/nhwave_nh](../../../test/nhwave_nh/en/README.md), solitary wave
   [test/nhsolitary](../../../test/nhsolitary/en/README.md), undular bore
@@ -284,8 +283,8 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 |---|---|---|
 | f_nonhydrostatic | 0 | 0: hydrostatic (default), 1: one-layer non-hydrostatic correction (β = h²/4, projection at the end of the step). → [§2](nonhydrostatic.md#2-equations-of-the-one-layer-non-hydrostatic-model), [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_hmin | 0.1 | cells shallower than this depth (m) stay hydrostatic; must exceed dd. → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
-| nh_solver | 2 | iterative solver. 2: CG (default), 1: Jacobi (for comparison; slow for Δx ≪ H). → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
-| nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded). The default can be too small when the shallow water at a shoreline is solved together with deep water. → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
+| nh_solver | 3 | iterative method. 3: the conjugate gradient method with diagonal preconditioning (default; the BiCGStab method with the bottom-slope terms), 2: the conjugate gradient method without preconditioning (reproduces the results of earlier versions), 1: the Jacobi method (for comparison; slow for Δx ≪ H). → [Solver and iteration counts](nonhydrostatic.md#solver-and-iteration-counts) |
+| nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded). The default can be too small for nh_solver = 2 when the shallow water at a shoreline is solved together with deep water. → [Solver and iteration counts](nonhydrostatic.md#solver-and-iteration-counts) |
 | nh_tol | 1e-6 | relative convergence criterion |
 | nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H; a restart keeps the width of the first run). → [Choosing the size of the water body](nonhydrostatic.md#choosing-the-size-of-the-water-body) |
 | f_nh_adaptive | 0 | active set. 1: solve only on the detected cells plus a margin. → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
@@ -302,7 +301,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_break_slope | 0.3 | surface-slope threshold of detector 3 |
 | nh_break_margin | 0 | hydrostatic margin around breaking cells (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum depth H of the candidate cells, every step). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
 | nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Requires f_nh_breaking = 1. Dissipates through the [diffusion term](diffusion.md). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
-| f_nh_slope | 0 | bottom-slope terms (Version 2). 1: for waves over slopes, shelves and abrupt bathymetry; about twice the iterations. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
+| f_nh_slope | 0 | bottom-slope terms (Version 2). 1: for waves over slopes, shelves and abrupt bathymetry. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | f_nh_bottom | 0 | moving-bottom acceleration term. 1: for the near field of landslide tsunamis (one-layer approximation of the Kajiura filter); acts on f_bedslide, fn_bedmotion, morphological change and API updates of z. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | f_nh_advection | 0 | advective terms of the vertical acceleration. 1: includes the part of the vertical acceleration carried by the flow (flat-bed form); changes the speed of short waves on a current and of large-amplitude waves. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | nh_adv_gmax | 0.5 | cap on the vertical acceleration made by the advective terms of f_nh_advection = 1 (in multiples of the gravitational acceleration; 0: no cap). → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
