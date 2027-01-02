@@ -745,7 +745,7 @@
   鉛直加速度の移流項 f_nh_advection・砕波スイッチ f_nh_breaking を必要に応じて。格子は水深の 1/4〜1/8、クーラン数 ≲ 0.1 が目安。f_nh_adaptive = 1 で必要な所
   だけ解く。
 - 分散関係は 1 層の理論(kH ≲ 2 で有効)。砕波する遡上は、砕波スイッチと渦粘性 nh_break_visc・摩擦で実験則の +8 %。段波の
-  第 1 波の扱いには限界がある([tsunami_meander](../../examples/tsunami_meander/README.md))。計算時間は静水圧の 2〜10 倍。
+  第 1 波の扱いには限界がある([tsunami_meander](../../examples/tsunami_meander/README.md))。計算時間は静水圧の 1.1〜2.5 倍。
 - エッジ水深は、砕波・段波のない波では両側平均 f_hcap_upwind = 0(既定の 1 と 2 は幅の狭い波を数値拡散で削り、ソリトン分裂の
   先頭の波が育たない。[test/nhshelf](../../test/nhshelf/README.md))、砕波・段波を含むなら 2。
 

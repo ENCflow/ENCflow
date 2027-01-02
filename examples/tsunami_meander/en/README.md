@@ -195,10 +195,10 @@ make sens         # the twelve sensitivity runs ("Sensitivity"; optional)
 make adv          # the five runs with the advective terms ("Runs with the advective terms of the vertical acceleration"; optional)
 ```
 
-On a 4-core machine, with two runs side by side on 2 threads each, `ub_nh` took 6 minutes, `bk_h`, `ub_h` and
-`s125_nh` 3 minutes each, and the two runs of the straight flume and `s125_h` 0.6 to 1.5 minutes each; the sum over
-the seven runs was about 18 minutes. A non-hydrostatic run takes 2 to 3 times as long as the hydrostatic run on the
-same grid (the conjugate gradient solver makes 75 to 83 iterations per step on average).
+On a 4-core machine, with two runs side by side on 2 threads each, `ub_nh` took 6 minutes, `bk_h` and `ub_h`
+4 minutes each, `s125_nh` 3 minutes, and the two runs of the straight flume and `s125_h` 0.8 to 1.3 minutes each; the
+sum over the seven runs was about 20 minutes. A non-hydrostatic run takes 1.4 to 2.5 times as long as the hydrostatic
+run on the same grid (73 to 82 iterations for the pressure per step on average).
 
 The flumes are closed, so the S column of the screen output and the Log (domain-mean storage depth) stays constant to
 the end (0.2023 m for the undular bore in the S = 1.10 flume). The end of the screen output shows the number of
@@ -446,16 +446,19 @@ depth. Together with the advective terms they give a solitary wave the same spee
   Section 1 is 1.67, 1.61 and 1.61 (1.64 with the default), and from Section 3 downstream the values agree within
   0.02.
   When the undular bore in the S = 1.10 flume is computed without the limit (`nh_adv_gmax = 0` added to `&list_enc`
-  of `ub_nha`), the run does not stop, but from 2.5 s on grid-scale spikes of the water level appear and spread near
-  the corners where the flume joins the upstream tank (cells with a depth of 0.001 to 0.02 m where the depth is 0.2
-  to 0.3 m, and a domain-maximum velocity of 1.8 to 3.9 m/s; 0.9 to 1.3 m/s with the limit). The first wave at the
-  measurement sections is the same within 0.04, but this result cannot be used.
-- **Solver iterations and computing time**: the conjugate gradient solver makes on average 71 iterations in `str_nha`
-  (76 in `str_nh`) and 73 in `ub_nha` (83 in `ub_nh`), slightly fewer than without the terms. `str_nhas`, with the
-  bed-slope terms, makes 195 on average.
-  Run side by side with the same run without the terms (2 threads each), the runs with the terms took 0.95 to 0.98
-  times as long: with fewer iterations, the terms do not make a run longer. `str_nhas` took 1.7 times as long as
-  `str_nh`. The sum over the five runs is about the same as that over the seven default runs.
+  of `ub_nha`), the run does not stop, but between 2.5 and 5 s grid-scale spikes of the water level appear near
+  the corners where the flume joins the upstream tank (cells with a depth of 0.01 to 0.06 m where the depth is 0.2
+  to 0.3 m, and a domain-maximum velocity of 1.4 to 2.9 m/s; 1.1 to 1.3 m/s with the limit). The size of the spikes
+  and how long they last change when only the iterative method or `nh_tol` is changed (with `nh_solver = 2` they keep
+  spreading to the end of the run at 6.5 s). The first wave at the measurement sections is the same within 0.04, but
+  this result cannot be used.
+- **Solver iterations and computing time**: the solver for the pressure takes on average 70 iterations in `str_nha`
+  (74 in `str_nh`) and 73 in `ub_nha` (82 in `ub_nh`), slightly fewer than without the terms. `str_nhas`, with the
+  bed-slope terms, takes 49 on average (it uses another solver, with two matrix-vector products per iteration).
+  Run side by side with the same run without the terms (2 threads each) for the first 0.4 to 1 s, the runs with the
+  terms took 0.99 to 1.00 times as long: with fewer iterations, the terms do not make a run longer. `str_nhas` took
+  1.05 times as long as `str_nh`. The sum over the five runs is about 17 minutes, a little shorter than that over the
+  seven default runs (about 20 minutes).
 
 ## Sensitivity
 
@@ -529,8 +532,9 @@ depth. Together with the advective terms they give a solitary wave the same spee
   ("What this model cannot represent, and the limits of accuracy") enters also changes with the grid.
 
 The sum of the computation times of the twelve sensitivity runs, under the same conditions as the default runs
-(2 threads), was about 1.5 hours (`ub_nh_d1` on the 1 cm grid 39 minutes, `bk_h_d1` 14 minutes, and `ub_nh_r30` with
-the flume rotated by 30° 13 minutes).
+(2 threads), is about 1.3 hours (`ub_nh_d1` on the 1 cm grid 35 minutes, `bk_h_d1` about 14 minutes, and
+`ub_nh_r30` with the flume rotated by 30° about 7 minutes; except for `ub_nh_d1`, estimates from the time taken by the
+first part of each run).
 
 ### Starting points for sensitivity experiments
 

@@ -136,11 +136,11 @@ incompatible with the premise of the projection).
 ```
 cd examples/landslide_tsunami
 make                                   # link to ../../bin/encflow and inputs (z.txt, slide.txt, submarine.txt)
-./encflow param_rockslide.txt          # hydrostatic: 20–40 s each (120 s of simulation; gfortran, 4 threads)
+./encflow param_rockslide.txt          # hydrostatic: 16–25 s each (120 s of simulation; gfortran, 4 threads)
 ./encflow param_debrisflow.txt
 ./encflow param_mixture_only.txt
 ./encflow param_submarine.txt
-./encflow param_rockslide_nh0.txt      # non-hydrostatic: 100–190 s (630–1,760 CG iterations per step on average)
+./encflow param_rockslide_nh0.txt      # non-hydrostatic: 24–28 s each (37–83 iterations for the pressure per step on average)
 ./encflow param_rockslide_nh.txt
 ./encflow param_submarine_nh0.txt
 ./encflow param_submarine_nh.txt
@@ -225,7 +225,7 @@ acceleration term, blue/green = non-hydrostatic + acceleration term).
 |---|---|---|---|---|---|
 | A hydrostatic | +1.55@8s / -1.06 | +1.41@13s / -0.35 | +1.01@18s / -0.20 | +0.76@25s / -0.20 | 18,430 / 680 |
 | A non-hydrostatic (no acceleration term) | +1.60@8s / -1.00 | +1.71@15s / -1.69 | +0.54@21s / -0.67 | +0.33@43s / -0.44 | 17,846 / 1,264 |
-| A non-hydrostatic + acceleration term | +1.52@8s / -0.97 | +0.83@15s / -0.69 | +0.43@20s / -0.46 | +0.25@29s / -0.34 | 14,036 / 5,074 |
+| A non-hydrostatic + acceleration term | +1.52@8s / -0.97 | +0.83@15s / -0.69 | +0.43@20s / -0.46 | +0.25@29s / -0.34 | 14,190 / 4,920 |
 | C hydrostatic | +1.44@14s / -2.76 | +1.57@2s / -1.20 | +1.15@7s / -0.57 | +0.71@15s / -0.40 | 19,097 / 13 |
 | C non-hydrostatic (no acceleration term) | +1.44@17s / -2.88 | +2.11@3s / -2.26 | +0.56@20s / -0.70 | +0.36@30s / -0.35 | 19,069 / 41 |
 | C non-hydrostatic + acceleration term | +1.51@16s / -2.13 | +0.92@13s / -1.05 | +0.41@29s / -0.53 | +0.28@29s / -0.29 | 18,574 / 536 |
@@ -273,7 +273,7 @@ below).
   at ω → √(4g/H) (T = 6.3 s) and the group velocity becomes 0, so the short
   waves excited by the front of the slide stay where they were generated and
   shake the driving head Φ = z + r·h of the bed layer, and part of the bed
-  layer (5,100 m³ in A and 540 m³ in C at 120 s) never meets the stopping
+  layer (4,900 m³ in A and 540 m³ in C at 120 s) never meets the stopping
   criterion and keeps moving. Without the acceleration term the half amplitude
   is 0.07 m (A) and 0.21 m (C). **This oscillation is superimposed on the water
   level directly above the deposition zone and on the stopped volume**, so for
@@ -287,8 +287,8 @@ below).
   bottom, [test/nhbottom](../../../test/nhbottom/en/README.md), the leading wave
   height is +4.8 % from the exact solution with the term and +16.7 % without
   it); for the terrain of stopping and deposition, hydrostatic or without the
-  acceleration term. The run time is 4–8 times that of hydrostatic (CG
-  iterations).
+  acceleration term. The run time is 1.1–1.5 times that of
+  hydrostatic ([Cost](../../../docs/en/users_guide/nonhydrostatic.md#cost)).
 
 ## Properties to be aware of (reasons for the settings)
 

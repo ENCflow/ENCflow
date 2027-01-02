@@ -68,7 +68,9 @@ python3 plot_schematic.py   # explanatory figures figs/setup.png, deformation.pn
 python3 plot_results.py     # result figures figs/profiles.png, probes.png and the table
 ```
 
-Computation time: hydrostatic 13 s, non-hydrostatic 48 s (gfortran, 4 threads; dt = 2 s, 40 min).
+Computation time: hydrostatic 25 s, non-hydrostatic 45 s (gfortran, 4 threads; dt = 2 s, 40 min). The non-hydrostatic
+setting solves for the pressure by the iterative method without preconditioning (`nh_solver = 2`); with the default 3 it
+takes 30 s ([Cost](../../../docs/en/users_guide/nonhydrostatic.md#cost)).
 
 With the argument `en`, the figures are drawn with English labels into
 en/figs/ (`python3 plot_schematic.py en`, `python3 plot_results.py en`).

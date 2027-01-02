@@ -10,9 +10,9 @@ uplift of a section[^hammack73]); the leading waves of three runs (hydrostatic, 
 non-hydrostatic with the term) are compared with the linear theory of each model and set beside the exact solution (linear
 potential flow). Runs coupled with a submarine landslide (`f_bedslide`), and runs that give the same uplift through the
 built-in prescribed bed motion (`fn_bedmotion`), are shown as well. A separate short channel, in which a bore advances while
-the bed rises, checks that a non-hydrostatic run saved halfway and restarted is bit-identical to the straight run, and that the
+the bed rises, checks that a non-hydrostatic run saved halfway and restarted is bit-identical to the straight run, that the
 start of a run reports correctly the share of the cells outside the strip along open edges that stays hydrostatic (the
-margin). The method is in §4, §7 and §8 of the
+margin), and that different iterative methods reach the same solution. The method is in §3, §4, §7 and §8 of the
 [non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) chapter.
 
 The maximum level of the leading wave matches the linear theory of its own model in all three runs (ENC/theory = 1.035, 1.013,
@@ -20,8 +20,9 @@ The maximum level of the leading wave matches the linear theory of its own model
 0.08 %. Against the exact solution the leading wave is +4.8 % with the term, +16.7 % without it and +45.6 % hydrostatic. In the
 submarine landslide the term changes the waveforms near the shoreline and at the foot of the slope strongly, but an oscillation
 with a period of 6 s and a half amplitude of 0.3–0.6 m stays at the foot until 120 s. The final state of the restarted run is
-bit-identical to that of the straight run. The pass criteria of `./Run.sh` are a regression of `Log.txt` against the reference
-and the check of the restart and of the report on the margin (`restart_check.sh`); the comparison with the linear theory is
+bit-identical to that of the straight run. The depths computed by the iterative methods 2 and 3 differ by less than
+$`10^{-12}`$ m. The pass criteria of `./Run.sh` are a regression of `Log.txt` against the reference and the check of the
+restart, of the report on the margin and of the iterative methods (`restart_check.sh`); the comparison with the linear theory is
 judged by `./Run_theory.sh` (`Check_nhbottom.py`).
 
 **Contents**
@@ -87,9 +88,9 @@ configuration 4 are judged; the others are runs for comparison.
 | 2 | `param_ls_b025.txt`, `param_ls_n025.txt` | Δt of `_b` and `_n` halved to 0.025 s | none (tables) |
 | 2 | `param_ls_bd.txt` | `_b` + momentum diffusion (ν = 0.3 m²/s) | none (figure and tables) |
 | 2 | `param_ls_bb.txt` | `_b` + prescribed uplift of the lake bed (`fn_bedmotion`; x = 420–480 m, y = 170–230 m raised by 0.3 m over t = 5–7 s) | none (sum of the bed elevation) |
-| 4 | `param_rt.txt`, `nest_rt.txt` and `param_rt_c.txt` | A short channel, saved halfway and restarted: one grid, and with a child grid. Also runs of only 2 steps with other margin widths | `./Run.sh`, `./Run_MPI.sh` (`restart_check.sh`): items 3–7 |
+| 4 | `param_rt.txt`, `nest_rt.txt` and `param_rt_c.txt` | A short channel, saved halfway and restarted: one grid, and with a child grid. Also runs of only 2 steps with other margin widths, and runs with other iterative methods | `./Run.sh`, `./Run_MPI.sh` (`restart_check.sh`): items 3–9 |
 
-**Configuration 4: the check of the restart and of the report on the margin.** A run of 8 s in a flat channel of 80 m × 8 m (160 × 16 cells, Δx = 0.5 m, Manning
+**Configuration 4: the check of the restart, of the report on the margin and of the iterative methods.** A run of 8 s in a flat channel of 80 m × 8 m (160 × 16 cells, Δx = 0.5 m, Manning
 n = 0.02, Δt = 0.02 s) in which a bore advances to the east and the bed ahead of it rises. The functions of the
 non-hydrostatic correction are combined so that every value carried to the next step is in use.
 
@@ -109,6 +110,8 @@ non-hydrostatic correction are combined so that every value carried to the next 
 | `rt_h` → `rt_hr` | Hydrostatic to 3.44 s and saved, restarted non-hydrostatic to 4 s |
 | `rtn`, `rtn_s` → `rtn_r` | The same as `rt` and `rt_s` → `rt_r`, with the child grid |
 | `rt_m4`, `rt_m5` | Long-wave radiation at the northern and southern sides too, with the margin set to 4 and 5 cells; only 0.04 s (2 steps) |
+| `rt_20`, `rt_30`, `rt_21`, `rt_31` | The iterative methods `nh_solver` = 2 and 3 (first digit) with the bottom-slope terms `f_nh_slope` = 0 and 1 (second digit); only 2 s. The convergence criterion is `nh_tol` = 1e-12, and the treatment of breaking (`f_nh_breaking`, `nh_break_visc`) is off |
+| `rtn_1`, `rtn_p` | With the child grid and the bottom-slope terms in both grids, with the default method (`nh_solver = 3`); only 4 s. `rtn_1` runs on 1 rank with 1 thread, `rtn_p` in parallel (3 threads in `./Run.sh`, N ranks in `./Run_MPI.sh N`) |
 
 ## Theory
 
@@ -265,6 +268,27 @@ $`(159 - m) \times 16`$ in `rt`, where only the eastern side is open, and $`(159
 the northern and southern sides are open too. The warning must appear once in `rt_m5`, whose share is below 25 %, and in no
 other.
 
+**Item 8 (independence of the iterative method, `restart_check.sh`).** The depths at 2 s computed by method 2 (the conjugate
+gradient method without preconditioning), $`h_2`$, and by method 3 (the conjugate gradient method with diagonal preconditioning;
+the BiCGStab method with the bottom-slope terms), $`h_3`$, are compared from the saved states (`Statediff.py`). The superscript
+tells whether the bottom-slope terms are off (0) or on (1), and the first condition has to hold for both. The second condition
+confirms that the bottom-slope terms act strongly enough in this run for a method that dropped them to be detected.
+
+```math
+\max_i \bigl|h_{3,i}^{(s)} - h_{2,i}^{(s)}\bigr| \le 10^{-10}\ \mathrm{m} \quad (s = 0, 1),
+\qquad
+\max_i \bigl|h_{3,i}^{(1)} - h_{3,i}^{(0)}\bigr| \ge 10^{-3}\ \mathrm{m}
+```
+
+The convergence criterion is as small as 1e-12 so that no error of an iteration stopped early remains and only the equality of
+the equations is seen. The treatment of breaking is off because the result jumps when a cell crosses its threshold, so that a
+difference of the size of the rounding can look large.
+
+**Item 9 (independence of the degree of parallelism, `restart_check.sh`).** A run with the default method, the bottom-slope
+terms and the child grid is made on 1 rank with 1 thread and in parallel, and the two files of the parent and the two files of
+the child must be bit-identical. `solver=BiCGStab` at the start of the screen output confirms that the equations including the
+bottom-slope terms are solved.
+
 ## Results
 
 ### Configuration 1: uplift of a section
@@ -330,7 +354,7 @@ does not compare, is drawn for that run as an open marker without a band.
   −0.0014 to +0.0018 m, both within the rounding of the printed bed elevation ($`10^{-4}`$ m) over 11,200 cells. The movement of
   the bed layer sums to 0.
 
-### Configuration 4: the check of the restart and of the report on the margin
+### Configuration 4: the check of the restart, of the report on the margin and of the iterative methods
 
 | Item | Run | Result | Verdict |
 |---|---|---|---|
@@ -339,10 +363,16 @@ does not compare, is drawn for that run as an open marker without a band.
 | 5 | Non-hydrostatic restart from the state of a hydrostatic run | Announced on the screen; the margin is 6 cells wide | Pass |
 | 6 | With the child grid, saved at 3.44 s and restarted to 8 s | All four files of parent and child bit-identical to the straight run | Pass |
 | 7 | Share outside the margin: `rt` ($`m = 7`$), `rt_m4`, `rt_m5` | 95 % (2432 / 2560), 36 % (930 / 2560), 24 % (616 / 2560). One warning, in `rt_m5` only | Pass |
+| 8 | Largest difference in depth at 2 s between methods 2 and 3 | 4.4e-13 m without the bottom-slope terms and 2.2e-13 m with them. The terms change the depth by 5.0e-3 m | Pass |
+| 9 | 4 s with the child grid, the default method and the bottom-slope terms | All four files of parent and child bit-identical on 1 rank with 1 thread and in parallel | Pass |
 
 - The width of the margin is decided from the maximum initial depth of 1.62 m: $`\lceil 2H_{\max}/\Delta x \rceil`$ = 7 cells.
   At 3.44 s the initial step has collapsed and the maximum depth is below 1.5 m, from which the width would be 6 cells.
-- With 2 and 4 ranks of `./Run_MPI.sh` the five items also pass, and the saved states are bit-identical to those of the serial
+- The mean number of iterations per step in item 8 is 63 with method 3 and 66 with method 2 without the bottom-slope terms, and
+  51 and 198 with them. The depth of this channel is almost uniform, so without the terms the preconditioning hardly changes the
+  count. With the terms, method 2 moves them to the right-hand side and solves the equations again and again, which takes more
+  iterations (one iteration of the BiCGStab method computes two matrix-vector products).
+- With 2 and 4 ranks of `./Run_MPI.sh` the seven items also pass, and the saved states are bit-identical to those of the serial
   run.
 
 ### Configuration 2: submarine landslide
@@ -445,10 +475,14 @@ current settings.
 - Configuration 4 only confirms that the restarted run equals the straight run and that the share outside the margin is reported
   correctly. Whether the share is enough (whether the wave source and the places of interest lie clear of the margin) cannot be
   told from the number. Its breaking thresholds are lowered, so it does
-  not check the physics of the bore and of breaking. Breaking criterion 2 (`nh_break_type = 2`), the active set
-  (`f_nh_adaptive = 1`) and the bottom-slope terms (`f_nh_slope = 1`) are not included. The child grid is a single one-way
+  not check the physics of the bore and of breaking. Breaking criterion 2 (`nh_break_type = 2`) and the active set
+  (`f_nh_adaptive = 1`) are not included. The bottom-slope terms (`f_nh_slope = 1`) are used in items 8 and 9 only and are not
+  checked at a restart. The child grid is a single one-way
   case; with two-way nesting (`nest_fb` = 1–3) a restarted run differs slightly
   ([restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run)).
+- Item 8 does not compare the Jacobi method (`nh_solver = 1`). When the bottom moves and the bottom-slope terms are used, only
+  the Jacobi method puts these terms into the equation that smooths the acceleration of the bottom ($`\ddot z_s`$ of the theory
+  section), so its solution is 2e-6 m apart. Without the bottom-slope terms it differs from method 3 by 5e-13 m.
 - The one-step lag of $`\ddot z_b`$ is only seen as the difference from halved Δt and is not judged separately. The moving
   bed layer itself is checked by [test/bedslide](../../bedslide/en/README.md) and the dispersion relation by
   [test/nhwave_nh](../../nhwave_nh/en/README.md).
@@ -459,7 +493,7 @@ current settings.
 make                 # uplift (links libencflow.a of src), link to encflow, inputs z.txt and submarine.txt of configuration 2
 ./Run.sh             # param.txt of configuration 1 + regression, check of configuration 4 (about 3 min of CPU with one thread)
 ./Run_MPI.sh 2       # the same with 2 ranks (the regression against the same serial reference)
-./restart_check.sh ./encflow    # only the check of configuration 4 (items 3-7; about 25 s with one thread; also writes bm_rt/)
+./restart_check.sh ./encflow    # only the check of configuration 4 (items 3-9; about 40 s with one thread; also writes bm_rt/)
 ./Run_theory.sh      # the three runs of configuration 1 + Check_nhbottom.py (about 8 min of CPU)
 ./Run_bm.sh          # configuration 3 + regression (about 3 min of CPU; writes bm/ if missing)
 python3 Fig.py       # figures and tables (figs/; python3 Fig.py en writes en/figs/)
@@ -488,7 +522,8 @@ exist.
 | `uplift.f90`, `uplift.txt` | Driver that gives the uplift of configuration 1 (library API) and the uplift constants |
 | `Theory.py`, `Check_nhbottom.py` | Linear theory (Duhamel integrals of 5 models) and the judgement against it |
 | `Run.sh`, `Run_MPI.sh`, `Run_theory.sh`, `Run_bm.sh` | Regression and restart check, judgement against the linear theory, regression of configuration 3 |
-| `restart_check.sh`, `param_rt.txt`, `param_rt_c.txt`, `nest_rt.txt` | The check of the restart and of the report on the margin, and its settings (parent, child, pair) |
+| `restart_check.sh`, `param_rt.txt`, `param_rt_c.txt`, `nest_rt.txt` | The check of the restart, of the report on the margin and of the iterative methods, and its settings (parent, child, pair) |
+| `Statediff.py` | Prints the largest difference in depth between two saved states (item 8) |
 | `Bedmotion_inputs.py` | Inputs of `fn_bedmotion` (`bm/`; with the argument `ls`, `bm_ls/` of `param_ls_bb.txt`; with `rt`, the initial depth and bed motion of configuration 4 in `bm_rt/`) |
 | `Fig.py`, `Landslide.py` | Figures and tables |
 | `reference/` | Regression reference (`Log.txt`, `param.txt`) |
@@ -505,7 +540,7 @@ exist.
 - [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) (to what extent a restarted
   run equals the straight run)
 - developer.md §69.10 (moving-bottom acceleration term), §69.14 (values carried over a restart), §69.15 (the share outside the
-  margin and the size of the lake), §70 (prescribed bed motion)
+  margin and the size of the lake), §69.16 (the iterative methods), §70 (prescribed bed motion)
 - [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) (the example configuration 2 comes from),
   [test/bedslide](../../bedslide/en/README.md) (moving bed layer), [test/nhwave_nh](../../nhwave_nh/en/README.md) (dispersion
   relation), [test/nhshelf](../../nhshelf/en/README.md) (bottom-slope terms)

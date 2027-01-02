@@ -55,7 +55,8 @@ edges whose discharge changed abruptly are re-evaluated in several stages
 (adaptive Runge–Kutta). The friction term is treated semi-implicitly, so
 "every term is solved purely explicitly" is not the claim. With the
 non-hydrostatic correction enabled, the spatially coupled correction is
-obtained by iteration (conjugate gradients).[^encgrid][^nh]
+obtained by iteration (the preconditioned conjugate gradient method and
+the like).[^encgrid][^nh]
 
 In the default time integration the advection term enters with its value at
 the start of the step, so the combination of the advection term with the wave
@@ -330,7 +331,7 @@ and balances.[^time]
 ## References
 
 [^encgrid]: ENCflow, [ENC grid and time integration](encgrid.md) §6–7. Explicit Euler, semi-implicit friction, adaptive Runge–Kutta, first-order time accuracy and the time centering, CFL monitoring.
-[^nh]: ENCflow, [Non-hydrostatic correction](nonhydrostatic.md) §3. End-of-step projection and conjugate gradients.
+[^nh]: ENCflow, [Non-hydrostatic correction](nonhydrostatic.md) §3. End-of-step projection and the iterative methods.
 [^time]: ENCflow, [Time management](time.md). Integer-step time, output decisions, restart constraints.
 [^state]: ENCflow, `src/m_state.f90` (`m_state_calcstat`, `m_state_printstate`).
 [^gwflow]: ENCflow, [Groundwater](gwflow.md), conduit continuum layer. Automatic sub-cycling of lateral conveyance.
