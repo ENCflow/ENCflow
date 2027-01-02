@@ -58,6 +58,10 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 時間刻み | time step | 計算で 1 回に進める時間(s)。`dt` | [クーラン数](users_guide/courant.md#grid-and-time) | 同じ意味: タイムステップ |
 | クーラン数 | Courant number | 1 回の時間刻みの間に、水の流れや波がセル何個分進むかを表す数 | [クーラン数](users_guide/courant.md#courant-number) | 同じ意味: CFL 数 |
 | 陽解法、陰解法 | explicit method, implicit method | 次の時刻の値を、いまの値だけから求める方法と、次の時刻の値どうしの連立方程式を解いて求める方法 | [クーラン数](users_guide/courant.md#explicit-implicit) | |
+| 反復法 | iterative method | 連立方程式を、仮の答えを少しずつ直して解く方法。食い違い(残差)が決めた大きさより小さくなったら、直すのをやめる | [非静水圧補正](users_guide/nonhydrostatic.md#ソルバと反復の回数) | |
+| 共役勾配法、BiCGStab 法 | conjugate gradient method, BiCGStab method | 大きな連立方程式によく使う反復法。共役勾配法は行列が対称のとき、BiCGStab 法は対称でないときに使う | [非静水圧補正](users_guide/nonhydrostatic.md#ソルバと反復の回数) | 同じ意味: CG、CG 法(共役勾配法) |
+| 条件数 | condition number | 連立方程式の解きにくさを表す数。対称な行列では、最大の固有値と最小の固有値の比。大きいほど、反復が多く要る | [非静水圧補正](users_guide/nonhydrostatic.md#ソルバと反復の回数) | |
+| 対角の前処理 | diagonal preconditioning | 連立方程式の行ごとに、対角の係数で割って、反復が早く終わる形に直すこと | [非静水圧補正](users_guide/nonhydrostatic.md#ソルバと反復の回数) | 同じ意味: Jacobi 前処理 |
 | サブサイクル | sub-cycling | 細かい時間刻みが要る処理だけを、1 回の時間刻みの中で何回にも分けて進めること | [クーラン数](users_guide/courant.md#other-limits) | |
 | 適応的ルンゲクッタ | adaptive Runge-Kutta | 流量が急に変わった所だけを、同じ時間刻みの中で多段で計算し直す方法 | [ENC 格子](users_guide/encgrid.md#6-時間積分と適応的ルンゲクッタ) | |
 | 過程 | process | 雨・地下水・地表の流れのように、現象を作る 1 つ 1 つの部分。ENCflow では、使う過程だけを選ぶ | [全体像](users_guide/overview.md#coupling) | 同じ意味: プロセス |

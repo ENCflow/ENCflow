@@ -903,7 +903,7 @@ in Part I of the user's guide.
   and a Courant number ≲ 0.1 are a guide. f_nh_adaptive = 1 solves only where needed.
 - The dispersion relation is that of one-layer theory (valid for kH ≲ 2). Breaking run-up comes out +8 % against the empirical
   law with the breaking switch, the eddy viscosity nh_break_visc and friction. The first wave of bores has limits
-  ([tsunami_meander](../../../examples/tsunami_meander/en/README.md)). Computation takes 2-10 times the hydrostatic time.
+  ([tsunami_meander](../../../examples/tsunami_meander/en/README.md)). Computation takes 1.1 to 2.5 times the hydrostatic time.
 - For the edge depth, use the two-sided mean f_hcap_upwind = 0 for waves without breaking or bores (the default 1 and 2 trim
   narrow waves by numerical diffusion, and the leading wave of soliton fission does not grow;
   [test/nhshelf](../../../test/nhshelf/en/README.md)), and 2 with breaking or bores.

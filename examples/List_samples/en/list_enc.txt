@@ -408,8 +408,12 @@
                             !   for near-field generation of landslide tsunamis.
                             !   Grid guideline dx <~ H/2)
   !nh_hmin = 0.1            ! cells shallower than this stay hydrostatic (m)
-  !nh_solver = 2            ! iterative solver (1: Jacobi, 2: CG (default). Jacobi
-                            !   converges slowly for dx << H; kept for comparison)
+  !nh_solver = 3            ! iterative method (3: the conjugate gradient method with
+                            !   diagonal preconditioning (default; the BiCGStab method
+                            !   with f_nh_slope = 1), 2: the conjugate gradient method
+                            !   without preconditioning (reproduces the results of
+                            !   earlier versions), 1: the Jacobi method (for
+                            !   comparison; converges slowly for dx << H))
   !nh_itmax = 500           ! upper limit of the number of iterations
   !nh_tol = 1.0e-6          ! relative convergence criterion
   !f_nh_adaptive = 0        ! active set (0: solve everywhere inside the NH mask

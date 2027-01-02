@@ -549,7 +549,7 @@ and coefficients, and how to write the settings, are on the pages under "More".
 | Process | Equations solved | In space | In time |
 |---|---|---|---|
 | Surface flow | Two-dimensional shallow water equations | Depth at cell centres, velocity on edges in eight directions | Explicit, with semi-implicit friction. Only edges where the discharge has changed suddenly are solved again with a four-stage Runge–Kutta method |
-| Dispersive waves (optional) | One-layer non-hydrostatic correction | The same grid | Within the flow computation, before the depth is updated, by the conjugate gradient method |
+| Dispersive waves (optional) | One-layer non-hydrostatic correction | The same grid | Within the flow computation, before the depth is updated, by an iterative method (the preconditioned conjugate gradient method, or BiCGStab with the bottom-slope terms) |
 | Infiltration | Green–Ampt equation, or a constant infiltration capacity | Cell by cell | At each update interval |
 | Vertical movement of soil water (optional) | One-dimensional Richards equation | Representative soil columns | Implicit, with a step chosen automatically from the error |
 | Lateral groundwater flow | Nonlinear Boussinesq equation (diffusion, one equation) | Edges in eight directions | Explicit. Only the sewer layer is automatically divided into finer steps |
