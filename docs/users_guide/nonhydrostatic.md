@@ -306,7 +306,7 @@ w_k = \frac{l_k}{A\,L_k}
 ```
 
 $`1/\beta_i`$ を掛けた形 $`\phi_i/\beta_i + \sum_k w_k(\phi_i - \phi_{n_k}) = (Da^{*})_i`$
-は対称正定値なので共役勾配法(CG)が使えます。補正は
+は対称正定値です。補正は
 
 ```math
 u^{n+1}_e = u^{*}_e + \Delta t\,\frac{\phi_n - \phi_c}{L_k},
@@ -321,25 +321,60 @@ $`h_e`$ は運動方程式が面流束に使ったエッジ水深そのもので
 
 ### ソルバと反復の回数
 
-`nh_solver = 2`(CG。既定)と 1(Jacobi)です。恒等項があるため
-条件数は $`\kappa \approx 1 + \beta\Lambda_{\max} = 1 + (H/\Delta x)^2`$(正方形のセルでは離散ラプラシアンの最大固有値が
-$`\Lambda_{\max} = 4/\Delta x^2`$)で、格子数によりません。
+上の式は、解くセルの数だけの連立一次方程式で、ステップごとに反復法で解きます。解きかたは `nh_solver` で選びます。
 
-CG の反復は 1 ステップ平均で、平坦な床の検証ケース・例題で
-13〜83 回([test/nhwave_nh](../../test/nhwave_nh/README.md) の $`\Delta x = H/8`$ で 48 回)、斜面を遡上する砕波
-([test/nhbreak](../../test/nhbreak/README.md))で 104 回、水深 2000 m の断層津波
-([examples/tsunami_fault](../../examples/tsunami_fault/README.md)。加速度項つき)で 215 回です。底面勾配項を入れると約 2 倍に
-なり(§7)、地滑り津波([examples/landslide_tsunami](../../examples/landslide_tsunami/README.md))では 250〜850 回です。Jacobi は $`\Delta x \ll H`$ で
-収束が遅く(test/nhwave_nh で平均 416 掃引、上限 500 で止まるステップもある)比較用です。
+| `nh_solver` | 解きかた | 底面勾配項(`f_nh_slope = 1`。§7)があるとき | 使いどころ |
+|---|---|---|---|
+| 3(既定) | 対角の前処理つきの共役勾配法[^hestenes52] | 勾配項まで含めた式を、同じ前処理つきの BiCGStab 法[^vorst92]で 1 回で解く | ふつうの計算 |
+| 2 | 前処理のない共役勾配法(CG) | 平坦な式を CG で解き、勾配項を右辺に足して解き直すことをくり返す(Picard 反復) | 以前の版の結果の再現 |
+| 1 | Jacobi 法 | 勾配項まで含めた式を解く | 比較 |
 
-上限 `nh_itmax` までに収束しないステップは、警告(`swflow_enc_nh: CG did not converge in 500 iterations`)を出して、
-そこまでの解で続けます。反復の平均・最大と収束しなかったステップの数は、計算の終わりに標準出力に出ます
-(`swflow_enc_nh: steps …, iterations avg … max …, … not converged …`)。
+**前処理**は、解く式を、答えを変えずに反復が早く終わる形に直してから解くことです。反復の回数は行列の**条件数**
+(最大の固有値と最小の固有値の比 $`\kappa`$)で決まり、共役勾配法ではおよそ $`\sqrt{\kappa}`$ に比例します。
+
+- 水深が一様なら、恒等項があるため $`\kappa \approx 1 + \beta\Lambda_{\max} = 1 + (H/\Delta x)^2`$(正方形のセルでは
+  離散ラプラシアンの最大固有値が $`\Lambda_{\max} = 4/\Delta x^2`$)で、格子の数によりません。
+- 水深が場所で大きく違うと、恒等項の係数 $`1/\beta = 4/h^2`$ も場所で違い、前処理のない形の条件数は、解くセルの最大と
+  最小の水深の比の 2 乗 $`(h_{\max}/h_{\min})^2`$ の程度まで大きくなります($`h_{\min}`$ は `nh_hmin` まで小さくなる)。
+  汀線の浅い所と深い湖や海を一緒に解く計算で、`nh_solver = 2` の反復が多いのは、このためです。
+- **対角の前処理**は、残差を、その行の対角の係数で割ってから次の探索の向きを決めます(Jacobi 前処理とも呼ぶ)。係数の
+  ばらつきが消えるので、条件数は最大の水深だけで決まり、$`2 + 1.5\,(h_{\max}/\Delta x)^2`$ を超えません(正方形のセル。
+  重みの和 $`\sum_k w_k \le 3/\Delta x^2`$ から導いた上限)。対角の係数で割ることは、対称正定値の行列では、行と列の倍率を
+  変える直しかたの中で最良に近いことが知られています[^sluis69]。
+
+勾配 0.4 の斜面が水深 40 m まで下る格子($`\Delta x`$ = 5 m)を、いちばん浅いセルの水深を 0.1 m にして組み立てると(試算)、条件数は
+前処理なしで 15 万、対角の前処理つきで 66 です。底面勾配項を入れた行列は対称でなくなり、共役勾配法は使えません。BiCGStab 法は
+対称でない行列にも使えますが、共役勾配法と違って、必ず収束するという保証はありません。ENCflow の係数では、対角の成分が
+必ず正($`\beta_i`$ を掛けた形で 1 以上)で、対角の前処理はいつでも作れます。
+
+1 ステップの反復の回数の平均は、次のとおりです。
+
+| 計算 | 3(既定) | 2 |
+|---|---:|---:|
+| 平坦な床の検証ケース・例題 | 14〜83 | 13〜83 |
+| 斜面を遡上する砕波([test/nhbreak](../../test/nhbreak/README.md)) | 29 | 104 |
+| 水深 2000 m の断層津波([examples/tsunami_fault](../../examples/tsunami_fault/README.md)。加速度項つき) | 14 | 215 |
+| 水深 0.1〜40 m の地滑り津波([examples/landslide_tsunami](../../examples/landslide_tsunami/README.md)。底面勾配項つき) | 37〜83 | 630〜1,760 |
+
+水深がほぼ一様な計算では、2 つの回数はほとんど同じです。そのとき、回数は $`H/\Delta x`$ にほぼ比例して増えます(蛇行水路の
+段波の例題 [tsunami_meander](../../examples/tsunami_meander/README.md) では、格子を 2 cm から 1 cm にすると、平均 82 回から 157 回)。
+BiCGStab 法は、1 回の反復に行列の計算を 2 回します。
+Jacobi 法は $`\Delta x \ll H`$ で収束が遅く(test/nhwave_nh で平均 416 掃引、上限 500 で止まるステップもある)、比較用です。
+
+収束は、残差(解いた $`\phi`$ を式に入れたときの食い違い)の 2 乗和の平方根が、右辺のそれの `nh_tol`(既定 1e-6)倍以下に
+なったかどうかで判定します。3 は、残差を $`\phi`$ と同じ単位($`\beta_i`$ を掛けた上の式の形)で測ります。2 は $`1/\beta_i`$ を
+掛けた形で測るので、浅いセルの残差を重く、深いセルの残差を軽く数えます。
+
+反復が上限 `nh_itmax`(既定 500)までに収束しないステップは、警告
+(`swflow_enc_nh: CG did not converge in 500 iterations`。BiCGStab 法では `BiCGStab did not converge in …`)を出して、
+そこまでの解で続けます。警告が続くときは上限を上げます。既定の 3 で収束しないときは、2 も試せます。反復の平均・最大と
+収束しなかったステップの数は、計算の終わりに標準出力に出ます
+(`swflow_enc_nh: steps …, iterations avg … max …, … not converged …`。1 ステップに何回か解く設定では、その合計)。
 
 内積は行ごとの部分和を決まった順序で足す決定的総和で、**同じ実行ファイルなら、スレッド数と MPI ランク数に
 よらず結果はビット単位で同一**です([並列実行](parallel.md))。
 底面勾配項(`f_nh_slope = 1`)の計算でこれが成り立たなかった以前の版は、§9 の表にあります。
-反復内の通信は CG の行列ベクトル積ごとのハロ交換 1 回と内積の集約です。
+反復内の通信は、行列の計算ごとのハロ交換 1 回と、内積の集約です。
 
 ### なぜステップ末尾に 1 回か
 
@@ -353,11 +388,19 @@ developer.md §69、plan §4)。楕円型の補正は 1 点の変化が近傍に
 
 ### コスト
 
-全域で解く場合、定在波の試験([test/nhwave_nh](../../test/nhwave_nh/README.md)。$`10^4`$ セル、CG 平均 48 反復/
-ステップ)で CPU 時間は静水圧の約 1.3 倍です(1 スレッド)。反復の多い計算ほど増え、平坦な床で 2〜3 倍
-([examples/tsunami_meander](../../examples/tsunami_meander/README.md)。平均 75〜83 回)、底面勾配項・加速度項を入れた
-地滑り津波で 2〜6 倍([examples/landslide_tsunami](../../examples/landslide_tsunami/README.md))です。活性集合(§5)で解く範囲を
-限ると、長波・定常流・氾濫の領域にはコストが乗りません。
+全域で解く場合の計算時間は、静水圧の計算に対して次のとおりです(既定の `nh_solver = 3`)。
+
+| 計算 | 反復(1 ステップの平均) | 静水圧の何倍か |
+|---|---:|---:|
+| 定在波([test/nhwave_nh](../../test/nhwave_nh/README.md)。$`10^4`$ セル、1 スレッド) | 52 | 1.2 |
+| 円形の山の崩壊([チュートリアル wave](../../tutorials/wave/README.md) の補足。水深 1 m、$`\Delta x`$ = 0.29 m・0.14 m) | 29・75 | 1.4・2.5 |
+| 蛇行水路の段波([examples/tsunami_meander](../../examples/tsunami_meander/README.md)) | 73〜82 | 1.4〜2.5 |
+| 断層津波([examples/tsunami_fault](../../examples/tsunami_fault/README.md)。加速度項つき) | 14 | 1.2 |
+| 地滑り津波([examples/landslide_tsunami](../../examples/landslide_tsunami/README.md)。底面勾配項つき。加速度項のない計算とある計算) | 37〜83 | 1.1〜1.5 |
+
+`nh_solver = 2` では、反復の多い断層津波で 1.8 倍、地滑り津波で 2.5〜5.3 倍です。
+活性集合(§5)で解く範囲を限ると、長波・定常流・氾濫の領域にはコストが乗りません。
+メモリは、非静水圧補正を使うときだけ増えます。反復の作業に使う配列は、1 セルに実数 11 個ほど(底面勾配項を使うと 14 個ほど)です。
 
 ## 4. 静水圧に退化させる場所(マスク)
 
@@ -381,6 +424,44 @@ developer.md §69、plan §4)。楕円型の補正は 1 点の変化が近傍に
 
 想定する空間構造は「沖・河川内 = 非静水圧 → 浅水化・砕波・極浅水 =
 静水圧 → 遡上・氾濫」です(図 4)。
+
+### 水域の広さの決めかた
+
+強制境界のそばに、静水圧のまま残す帯を、強制境界の**縁**と呼びます(図 4 の左端)。幅は、自動(`nh_bc_margin = 0`。既定)なら
+初期の最大水深の約 2 倍で、水域の広さにはよりません。水深 40 m なら、開いた辺から 80 m あまりです。壁の辺には付きません。
+
+縁の中では、波が静水圧の速さで進み、波長ごとに分かれて低くなることもありません。そのため、水深の割に狭い水域では、
+非静水圧補正を有効にしても、波が十分に低くなりません。次の表は、水深 40 m の湖の地滑り津波
+([examples/landslide_tsunami](../../examples/landslide_tsunami/README.md)。東・北・南の 3 辺が開いている)を、水域の広さを
+変えて計算した試算です。湖の中の 4 点で、最初の 40 秒の最高水位を、800 m × 800 m の水域の計算と比べています
+(底面勾配項・加速度項つき)。
+
+| 水域 | 非静水圧で解くセル(水のあるセルに対する割合) | 斜面崩壊(例題の A) | 海底地滑り(例題の C) |
+|---|---|---|---|
+| 600 m × 200 m | 12 %(北と南の縁の間は 30 m) | 28〜50 % 高い | 11〜33 % 高い |
+| 700 m × 400 m(例題の設定) | 48 %(同 230 m) | 差は 1.1 % 以内 | 差は 7.1 % 以内 |
+
+600 m × 200 m の水域の波は、静水圧の計算と、広い水域の計算の中間の高さになります。
+
+水域の広さは、次の順に決めます。
+
+1. 縁の幅を見積もります(最大水深の 2 倍)。
+2. 波源(動く底面、崩壊の範囲、初期水位の山など)と、波形を見たい所の両方が縁にかからないように、開いた辺を離します。
+   例題では、幅 60 m の土塊の両側に、縁までの水面が 85 m ずつあります。
+3. 計算を始めた直後の画面で、非静水圧で解くセルの割合を確かめます。
+
+```text
+  forced-boundary cells kept hydrostatic (stage / open faces + margin 16 cells)
+  wet cells outside this margin, where the correction applies: 48 % (3818 of 8000 cells with h >= nh_hmin)
+```
+
+割合が 25 % より小さいと、警告(`swflow_enc_nh: the correction applies to only …`)が出ます。25 % は ENCflow 独自の目安です。
+割合は、計算を始めるときに水深が `nh_hmin` 以上のセルを、水域の全体で数えたものです。25 % 以上でも、波源や見たい所が縁に
+入っていれば、そこは静水圧のままです。始めに水がない計算では、割合は出ません。
+
+縁を狭める(`nh_bc_margin` を小さくする)ことは、水域を広げる代わりになりません。上の表の 600 m × 200 m の計算で縁を 2 セルに
+すると、東の辺から約 50 m の点で、45 秒より後の波が、800 m × 800 m の計算の約 2 倍の大きさになりました。開いた辺は長い波を
+通すように作られていて、遅く進む短い波の一部をはね返すためと見ています。
 
 ## 5. 活性集合 — 必要な場所だけで解く(`f_nh_adaptive = 1`)
 
@@ -504,8 +585,10 @@ a_e = a^{*}_e + \frac{\phi_n - \phi_c}{L_k} + (\phi_c + \phi_n)\,\sigma_e,
 ```
 
 とします(平坦なら $`\beta D a`$ に戻る)。段差の大きい所で係数が大きくなりすぎないよう、$`h_i - \Delta z_k`$ は 0 で
-下を切り、$`\sigma_e`$ は $`\lvert\Delta(h + 2z_b)\rvert \le h_e`$ に抑えます(ENCflow 独自の上限)。作用素が非対称になるため、CG は
-平坦部分を解いて勾配項を Picard 反復で回し、反復回数が約 2 倍になります。
+下を切り、$`\sigma_e`$ は $`\lvert\Delta(h + 2z_b)\rvert \le h_e`$ に抑えます(ENCflow 独自の上限)。勾配項を入れると
+行列が対称でなくなるので、既定の `nh_solver = 3` は、勾配項まで含めた式を BiCGStab 法で解きます。`nh_solver = 2` は、平坦な式を
+共役勾配法で解いて勾配項を右辺に足すことをくり返すので(Picard 反復)、反復が平坦な床で 2 倍ほどになり、水深 0.1〜40 m の
+地滑り津波の例題では、1 ステップに平均 6〜28 回解き直します(§3)。
 1:20 の斜面と棚([test/nhshelf](../../test/nhshelf/README.md))では Version 1 との差が先頭の山で約 6%
 (2 番目の山で 2%)で、既定は 0。急な地形変化(棚の段差、海底地滑り)向けの研究
 オプションです。
@@ -611,7 +694,7 @@ $`\tfrac{3}{2}N^{n} - \tfrac{1}{2}N^{n-1}`$(2 次の Adams–Bashforth)を使い
   (`advective terms limited by nh_adv_gmax in N cell-steps`)。
   [examples/tsunami_meander](../../examples/tsunami_meander/README.md) の直線水路では、上限を 0.25・1・上限なしに
   変えても、第 1 波の波高の差は 0.06 以内です。上流水槽のある蛇行水路では、上限なしにすると、水槽と水路の
-  つなぎ目の角の近くに水位のスパイクが出て広がり(水深 0.2〜0.3 m の所に 0.02 m 以下のセル、流速は最大 3.9 m/s)、結果は
+  つなぎ目の角の近くに水位のスパイクが出て(水深 0.2〜0.3 m の所に 0.01〜0.06 m のセル、流速は最大 2.9 m/s)、結果は
   使えません。上限は物理的な根拠のある値ではなく、壁の角のための数値設定です。
 - **最初のステップと再開。** 計算の最初のステップと、非静水圧で解き始めた直後のセルには前のステップの値がないので、
   $`N^{n}`$ だけを使います。再開では、保存した $`N^{n-1}`$ を読んで続けます([再開](restart.md#中断なしランとの一致))。
@@ -624,14 +707,17 @@ $`\tfrac{3}{2}N^{n} - \tfrac{1}{2}N^{n-1}`$(2 次の Adams–Bashforth)を使い
   [test/nhsolitary](../../test/nhsolitary/README.md) で移流項なしの 1.01〜1.05 倍、
   [test/nhcurrent](../../test/nhcurrent/README.md) の順流で 1.00 倍でした(1 スレッド)。
   [examples/tsunami_meander](../../examples/tsunami_meander/README.md) の 4 つの構成では、ソルバの反復が平均
-  75〜83 回から 66〜73 回に減り、計算時間は 0.95〜0.98 倍でした(2 スレッド)。
+  73〜82 回から 65〜73 回に減り、計算時間はほとんど変わりませんでした(2 スレッドで始めの 0.4〜1 秒分を測って、
+  0.99〜1.00 倍)。
 
 ## 8. 適用範囲と使い方の要点
 
 ### やりたいことと設定
 
 格子は $`\Delta x \le H/2`$ が前提です(検証では $`H/4`$〜$`H/8`$)。粗い格子では補正が数値分散に埋もれます(§1)。
-`f_nonhydrostatic = 1` だけで、Version 1(平坦床の式)・CG・全域、砕波スイッチなしで解きます。目的に応じて、次の
+開いた辺や水位を決めた境界のそばには静水圧のままの帯(縁)が残るので、水域は、波源と波形を見たい所が縁にかからない広さにします
+([水域の広さの決めかた](#水域の広さの決めかた))。
+`f_nonhydrostatic = 1` だけで、Version 1(平坦床の式)を、全域で、砕波スイッチなしで解きます。目的に応じて、次の
 設定を足します。
 
 | やりたいこと | 設定 | 解説 |
@@ -640,7 +726,7 @@ $`\tfrac{3}{2}N^{n} - \tfrac{1}{2}N^{n-1}`$(2 次の Adams–Bashforth)を使い
 | 分散の効く所だけで解き、長波・定常流・氾濫の領域のコストを省く | `f_nh_adaptive = 1` | §5 |
 | 斜面で砕ける波と遡上 | `f_nh_breaking = 1` と、それに必須の `f_hcap_upwind = 2`。遡上高を定量評価するなら `nh_break_visc = 1.44` と摩擦 $`n \approx 0.01`$ を併せ、Cr ≲ 0.1・$`\Delta x \lesssim H/8`$ で収束を確かめる | §6 |
 | 段波(ダム破壊・ゲート急開・河川を遡上する津波の先端) | 砕波スイッチは一度掛かると外れず、静水圧の段波になる。スイッチなしでは第 1 波が実際より高く、遅く出る(`f_nh_advection = 1` でその一部を取り除ける) | [段波](#段波ダム破壊ゲート急開河川を遡上する津波の先端) |
-| 急な地形変化(棚の段差、海底地滑り) | `f_nh_slope = 1`(反復が約 2 倍になる) | §7 |
+| 急な地形変化(棚の段差、海底地滑り) | `f_nh_slope = 1` | §7 |
 | 動く底面(地滑り津波の近地、規定底面運動など) | `f_nh_bottom = 1` | §7 |
 | 流れに逆らって進む短い波と、振幅の大きい波(孤立波、フルード数が 1.2 を超える波状段波の先頭の波)の速さを直す | `f_nh_advection = 1` | §7 |
 | 振幅の大きい波の波高を読む | 時間刻みを半分にした計算と比べるか、時間中心 `f_time_center = 1`(クーラン数 0.5 以下)を使う | [時間刻み](#時間刻み) |
@@ -752,7 +838,8 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 - **側壁のそば**: 壁に接する行とその隣の行で、波の山が低く出ます。原因は切り分けていません
   ([側壁のそばのセル](#側壁のそばのセル))。
 - **静水圧のままの所**: 家屋占有・サブグリッド河道幅・断面形のセル、海域マスク、`nh_hmin` より浅い所、強制境界の縁は
-  静水圧で計算します(§4)。
+  静水圧で計算します(§4)。水深の割に狭い水域では、縁が大半を占めて、波が十分に低くなりません
+  ([水域の広さの決めかた](#水域の広さの決めかた))。
 - **動く底面と慣性のない底層**: 慣性のない底層と結合すると、斜面下端に自励振動が残ります。堆積域直上の水位は使えません
   (§7)。
 - **確かめた範囲**: [検証ケース](#検証ケース)は、線形の分散関係・孤立波・波状段波の漸近値・棚での分裂(KdV の予測)・
@@ -774,8 +861,8 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 | パラメータ | 既定 | 意味 | 根拠 |
 |---|---:|---|---|
 | nh_hmin | 0.1 m | この水深未満は静水圧のまま | **経験値** 乾湿前縁・極浅水・砕波後の段波を運動量保存形移流の段波として扱う(§4)。dd より大きい値 |
-| nh_solver | 2(CG) | 反復ソルバ | **検証ケース** CG の反復は平坦な床で 1 ステップ平均 13〜83 回(§3)。Jacobi は [test/nhwave_nh](../../test/nhwave_nh/README.md) の $`\Delta x = H/8`$ で平均 416 掃引(上限 500 で止まるステップもある) |
-| nh_tol / nh_itmax | 1e-6 / 500 | 収束判定・反復上限 | **数値設定** 条件数が格子数によらない($`\kappa \approx 1 + (H/\Delta x)^2`$)ため余裕のある上限。収束しないステップは警告して続ける(§3) |
+| nh_solver | 3(対角の前処理つきの共役勾配法。底面勾配項があるときは BiCGStab 法) | 反復の解きかた | **検証ケース** 反復は平坦な床で 2(前処理なし)とほぼ同じ、断層津波・地滑り津波の例題で 9〜40 分の 1(§3)。2 と 3 が同じ解に着くことは [test/nhbottom](../../test/nhbottom/README.md) で確かめている |
+| nh_tol / nh_itmax | 1e-6 / 500 | 収束判定・反復上限 | **数値設定** 水深が一様なら条件数が格子数によらない($`\kappa \approx 1 + (H/\Delta x)^2`$)ため余裕のある上限。汀線の浅い所と深い所を一緒に解く計算を `nh_solver = 2` で回すと、足りないことがある。収束しないステップは警告して続ける(§3) |
 | nh_bc_margin / nh_margin / nh_break_margin | 0(自動 $`\max(2, \lceil 2H/\min(\Delta x, \Delta y)\rceil)`$) | 強制境界・種・砕波セルの周りの縁幅。$`H`$ は、`nh_bc_margin` では有効セルの初期の最大水深(再開では、初めの計算が決めた幅を引き継ぐ)、ほかの 2 つではそのステップの候補セルの最大水深 | **導出** Green 関数の e 倍減衰距離 $`H/2`$ の 4 倍(§5)。盛り上がり波の試験で縁 4 / 8 / 16 セルの差 9.4e-4 / 4.0e-4 / 1.0e-4 m |
 | nh_chi_on | 0.06 | 活性集合の検出閾値(分散比 $`\chi`$) | **導出** §2 の分散関係から: 静水圧との位相速度差 3% に相当する $`(kH)^2/4 / (1 + (kH)^2/4)`$ の値 |
 | nh_amin / nh_arel | 1e-5 m/s² / 1e-3 | 検出の絶対・相対下限 | **数値設定** 比の検出量が丸め誤差レベルの短波を拾うのを防ぐ(§5) |
@@ -783,7 +870,7 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 | nh_break_alpha / nh_break_beta | 0.6 / 0.3 | 判定 1(水面上昇速度)の閾値 | **文献値** SWASH の既定[^smit13] |
 | nh_break_fr | 0.6 | 判定 2(フルード数)の閾値 | **経験値** |
 | nh_break_visc | 0(目安 1.44) | 砕波域の渦粘性係数 $`\delta_b^2`$(`f_nh_breaking = 1` のときだけ働く) | **文献値** $`\delta_b = 1.2`$ → 1.44[^kennedy00]。[test/nhbreak](../../test/nhbreak/README.md) の記録の計算で $`R/H`$ = 0.46(実験則 0.42。§6) |
-| f_nh_slope | 0 | 底面勾配項(Version 2) | **検証ケース** [test/nhshelf](../../test/nhshelf/README.md) で Version 1 との差が先頭の山で約 6%。反復が約 2 倍になるため既定は無効(§7) |
+| f_nh_slope | 0 | 底面勾配項(Version 2) | **検証ケース** [test/nhshelf](../../test/nhshelf/README.md) で Version 1 との差が先頭の山で約 6%。急な地形変化でだけ効き、反復の手間が増えるため既定は無効(§7) |
 | f_nh_bottom | 0 | 動く底面の加速度項 | **検証ケース** [test/nhbottom](../../test/nhbottom/README.md) で先頭波高が厳密解より +4.8%(なしでは +17%)。底面が動かなければ効かないため既定は無効(§7) |
 | f_nh_advection | 0 | 鉛直加速度の移流項 | **検証ケース** [test/nhcurrent](../../test/nhcurrent/README.md) で、測った波数が流れに乗った座標の式に順流 −0.06%、逆流 −1.1%(なしでは +1.2%、−5.9%)。[test/nhsolitary](../../test/nhsolitary/README.md) の $`a/H = 0.28`$ の孤立波の速さが $`\sqrt{g(H+a)}`$ より 0.15〜0.42% 遅いだけになる(なしでは 0.9〜1.2%)。振幅の大きい波の時間刻みによる成長が 1.2〜1.5 倍になり、順流の波数が厳密な分散関係から離れるため既定は無効(§7) |
 | nh_adv_gmax | 0.5 | 移流項が作る鉛直加速度の上限(重力加速度の倍数) | **数値設定** 孤立波の中の値($`a/h_0 = 0.75`$ で 0.10)の 5 倍で波には働かず、初期水位の段差と壁の角に出る格子幅のスパイクを抑える値。[examples/tsunami_meander](../../examples/tsunami_meander/README.md) の直線水路で、0.25・0.5・1・上限なしの第 1 波の差が 0.06 以内(§7) |
@@ -800,7 +887,7 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 | [nhshelf](../../test/nhshelf/README.md) | 棚に乗り上げる孤立波 | 棚の上で 3 つの山に分裂(KdV の予測も 3)。エッジ水深が両側平均(`f_hcap_upwind = 0`)で先頭の山は 0.204 m まで育つ(KdV は 0.172 m)。1・2 では減衰する。静水圧は段波 1 山 |
 | [nhcurrent](../../test/nhcurrent/README.md) | 一様流上の線形波 | 測った波数が §2 のスキームの分散関係に順流 −0.1%、逆流 −0.7% で合う(流れに乗った座標の式からは +1.2%、−5.9%)。時間刻みによる振幅の変化が線形解析に 2% 以内で合う。`f_nh_advection = 1` の構成は、流れに乗った座標の式に −0.06%、−1.1%。`f_time_center = 1` の構成は、40 m での振幅の倍率が時間刻みを半分にしても 0.1% 以内で変わらない |
 | [nhbreak](../../test/nhbreak/README.md) | 砕波性孤立波の遡上 | §6 の表 |
-| [nhbottom](../../test/nhbottom/README.md) | 規定隆起と海底地滑り | 先頭波高が厳密解より +4.8%(モデルの線形理論に 1.2%)。地滑りの近地波形で加速度項の効果が大きい。途中で保存して再開した計算は、中断なしの計算とビット一致する |
+| [nhbottom](../../test/nhbottom/README.md) | 規定隆起と海底地滑り | 先頭波高が厳密解より +4.8%(モデルの線形理論に 1.2%)。地滑りの近地波形で加速度項の効果が大きい。途中で保存して再開した計算は、中断なしの計算とビット一致する。反復の解きかたの 2 と 3 は、水深が 1e-12 m 以内で同じ解に着く |
 | [nest_identity](../../test/nest_identity/README.md) | ネストの親子一致 | 非静水圧の子(帯 = 親の $`\phi`$ の既知セル。`nest_nh = 1`)の内部が親と 1e-10 以内で一致 |
 | [wallpond](../../test/wallpond/README.md) | 壁の向こうの池 | 短い波の構成 `nh` で、河道の堤防・海岸堤防の向こうに池があってもなくても帯の水位が一致し、池の水位が動かない(射影が壁の辺に流量を足さない) |
 
@@ -810,7 +897,7 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 
 - [examples/landslide_tsunami](../../examples/landslide_tsunami/README.md) — 斜面崩壊(A)と海底地滑り(C)に
   `f_nh_slope = 1`、さらに `f_nh_bottom = 1` を重ねた param_*_nh0 / param_*_nh。
-  静水圧との近地波形の比較と計算時間の目安。
+  静水圧との近地波形の比較、水域の広さの決めかた、計算時間の目安。
 - [examples/tsunami_fault](../../examples/tsunami_fault/README.md) — 断層津波(規定底面運動)に非静水圧+
   加速度項を重ねた param_nh.txt。水深 2000 m・幅 15〜30 km の隆起と沈降($`kH`$ ≈ 0.4〜0.8)
   でも伝播中の分散で先頭波高が 13〜24% 下がり、加速度項の寄与は震源直上で
@@ -832,7 +919,8 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 
 | 日付 | 変わったこと | 結果への影響 | 開発記録 |
 |---|---|---|---|
-| 2027-01-01 | 再開(`f_state_restore = 1`)で、初めの計算が自動で決めた強制境界の縁の幅(`nh_bc_margin = 0`)と、底面加速度項・砕波判定 1・移流項・砕波域の渦粘性が次のステップへ持ち越す値、ネストの子格子へ渡す $`\phi`$ を引き継ぐようにした(§8) | 再開した計算だけが変わり、中断なしの計算と一致する。以前は、縁の幅を再開の時刻の最大水深から決め直し、持ち越す値なしで最初の 1 ステップを進めていた。海底地滑りの設定([nhbottom](../../test/nhbottom/README.md) の構成 2 と例題 [landslide_tsunami](../../examples/landslide_tsunami/README.md))を 17 s で保存して再開すると、40 s の水深が最大 0.3〜0.7 m 違っていた([nhcurrent](../../test/nhcurrent/README.md) の流れの上の波では 1 mm 未満)。以前の版で保存した状態も読めるが、持ち越す値がないので、以前と同じ扱いで始まる(画面に知らせが出る) | §69.14 |
+| 2027-01-02 | 反復の解きかたの既定 `nh_solver` を、2(前処理のない共役勾配法)から 3(対角の前処理つきの共役勾配法。底面勾配項があるときは BiCGStab 法)に替えた(§3) | `nh_solver` を書いていない計算の結果が、反復を打ち切る精度(`nh_tol`)の分だけ変わる。2 と 3 の差は、例題 [landslide_tsunami](../../examples/landslide_tsunami/README.md) の記録点の水位で 0.2 mm 以下で、例題 [tsunami_meander](../../examples/tsunami_meander/README.md) の README の表は印字の桁まで変わらない。小さな差が育つ計算では、もっと変わる: 長く動き続ける底層では、landslide_tsunami の A で 120 s に動いている体積が 5,070 m³ から 4,920 m³ になり(収束の判定を 1e-11 まで厳しくした計算も 4,920 m³)、格子幅のスパイクが出る不安定な計算では、スパイクの大きさと続く時間が変わる。`nh_solver = 2` と書けば、以前と同じ結果になる | §69.16 |
+| 2027-01-01 | 再開(`f_state_restore = 1`)で、初めの計算が自動で決めた強制境界の縁の幅(`nh_bc_margin = 0`)と、底面加速度項・砕波判定 1・移流項・砕波域の渦粘性が次のステップへ持ち越す値、ネストの子格子へ渡す $`\phi`$ を引き継ぐようにした(§8) | 再開した計算だけが変わり、中断なしの計算と一致する。以前は、縁の幅を再開の時刻の最大水深から決め直し、持ち越す値なしで最初の 1 ステップを進めていた。海底地滑りの設定([nhbottom](../../test/nhbottom/README.md) の構成 2 と例題 [landslide_tsunami](../../examples/landslide_tsunami/README.md))を、湖を 600 m × 200 m にして 17 s で保存して再開すると、40 s の水深が最大 0.3〜0.7 m 違っていた([nhcurrent](../../test/nhcurrent/README.md) の流れの上の波では 1 mm 未満)。以前の版で保存した状態も読めるが、持ち越す値がないので、以前と同じ扱いで始まる(画面に知らせが出る) | §69.14 |
 | 2026-12-19 | 活性集合の縁の幅 `nh_margin` と砕波の縁の幅 `nh_break_margin` に負の値を与えた設定を、起動時に止めるようにした(`nh_break_margin` は型 2(フルード数)だけが止めていた) | 負の値を与えた計算は、以前は自動の縁で回っていたが、止まる。0(自動)を与えれば以前と同じ結果になる | §186.2 |
 | 2026-12-19 | 非静水圧補正の射影が、海岸堤防(`seawall0`・`fn_seawall`)の壁の辺にも流量を足していた不具合を直した(河道の堤防の辺は補正していなかった) | 非静水圧補正と海岸堤防を併せて使う計算で、補正が閉じた壁を越えて海側と陸側の間で水を動かしていた(検証ケース [wallpond](../../test/wallpond/README.md) の構成 `nh_swet` では、30 秒で池の水位が 3 mm 動き、帯の水位が池のない計算から 13 mm ずれた)。その計算は回し直す。海岸堤防を使わない計算は変わらない | §186.1 |
 | 2026-12-04 | 底面勾配項(`f_nh_slope = 1`)を使う計算を OpenMP の複数スレッドで回すと、流速の補正に別のセル・別の方向の係数が混ざることがあった不具合を直した(並列ループの作業変数を private に指定していなかった) | その計算を 2 スレッド以上で回した結果は、実行ごとに変わっていた(例題 [landslide_tsunami](../../examples/landslide_tsunami/README.md) の非静水圧の構成では、出力のほとんどのファイルが変わり、水中の底層の停止・移動中の体積が 5 % 動いた)。回し直す。1 スレッドの計算と `f_nh_slope = 0`(既定)の計算は変わらない | §164 |
@@ -860,9 +948,9 @@ $`a/H = 0.28`$ の孤立波の波頂は、60 s で 10 % 高くなり、時間刻
 | 砕波の渦粘性[^kennedy00][^zelt91] | $`\nu = B\,\delta_b^2\,h\,\partial\eta/\partial t`$ と定数 $`\delta_b = 1.2`$(§6) | 進行波の運動学で $`\partial\eta/\partial t`$ を $`\lvert\nabla\eta\rvert`$ に置き換え、状態を持たない形 |
 | 双曲型緩和[^escalante19][^munoz26] | 楕円型解を避ける代替案として検討 | **不採用**: 人工圧力波速で dt が 3〜10 分の 1 になり、統合モデルでは全プロセスがその dt を払う |
 
-書誌のうち 16 件は設計文書 docs/nonhydrostatic_plan.md §13 の一覧に基づき、残りの 11 件(Casulli の 2 件、
-Kennedy ら、Zelt、Kajiura、Hammack、Synolakis、Gurevich と Pitaevskii、El ら、Serre、Green と Naghdi)は、解説と
-検証ケースの記述のために足したものです(原典との照合は利用時に行ってください)。
+書誌のうち 16 件は設計文書 docs/nonhydrostatic_plan.md §13 の一覧に基づき、残りの 14 件(Casulli の 2 件、
+Kennedy ら、Zelt、Kajiura、Hammack、Synolakis、Gurevich と Pitaevskii、El ら、Serre、Green と Naghdi、Hestenes と Stiefel、
+van der Vorst、van der Sluis)は、解説と検証ケースの記述のために足したものです(原典との照合は利用時に行ってください)。
 
 [^sz03]: Stelling, G. S. and Zijlema, M. (2003): An accurate and efficient finite-difference algorithm for non-hydrostatic free-surface flow with application to wave propagation. *Int. J. Numer. Meth. Fluids*, 43, 1–23.
 [^zijlema11]: Zijlema, M., Stelling, G. and Smit, P. (2011): SWASH: An operational public domain code for simulating wave fields and rapidly varied flows in coastal waters. *Coastal Eng.*, 58, 992–1012.
@@ -890,4 +978,7 @@ Kennedy ら、Zelt、Kajiura、Hammack、Synolakis、Gurevich と Pitaevskii、E
 [^el06]: El, G. A., Grimshaw, R. H. J. and Smyth, N. F. (2006): Unsteady undular bores in fully nonlinear shallow-water theory. *Phys. Fluids*, 18, 027104.
 [^serre53]: Serre, F. (1953): Contribution à l'étude des écoulements permanents et variables dans les canaux. *La Houille Blanche*, (3), 374–388; (6), 830–872.(1 層の完全非線形・弱分散の式と、その孤立波)
 [^gn76]: Green, A. E. and Naghdi, P. M. (1976): A derivation of equations for wave propagation in water of variable depth. *J. Fluid Mech.*, 78, 237–246.
+[^hestenes52]: Hestenes, M. R. and Stiefel, E. (1952): Methods of conjugate gradients for solving linear systems. *J. Res. Natl. Bur. Stand.*, 49, 409–436. doi:10.6028/jres.049.044.
+[^vorst92]: van der Vorst, H. A. (1992): Bi-CGSTAB: a fast and smoothly converging variant of Bi-CG for the solution of nonsymmetric linear systems. *SIAM J. Sci. Stat. Comput.*, 13, 631–644. doi:10.1137/0913035.
+[^sluis69]: van der Sluis, A. (1969): Condition numbers and equilibration of matrices. *Numer. Math.*, 14, 14–23. doi:10.1007/BF02165096.
 [^sd03]: Stelling, G. S. and Duinmeijer, S. P. A. (2003): A staggered conservative scheme for every Froude number in rapidly varied shallow water flows. *Int. J. Numer. Meth. Fluids*, 43, 1329–1354.(運動量保存形移流。[移流項のスキーム](advection.md))

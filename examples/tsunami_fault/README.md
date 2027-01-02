@@ -55,7 +55,9 @@ python3 plot_schematic.py   # 説明図 figs/setup.png・deformation.png・mecha
 python3 plot_results.py     # 結果の図 figs/profiles.png・probes.png と数表
 ```
 
-計算時間は静水圧 13 s、非静水圧 48 s(gfortran、4 スレッド。dt = 2 s、40 分)。
+計算時間は静水圧 25 s、非静水圧 45 s(gfortran、4 スレッド。dt = 2 s、40 分)。非静水圧の設定は、圧力を求める反復に
+前処理のない解きかたを使う(`nh_solver = 2`)。既定の 3 に替えると 30 s になる
+([コスト](../../docs/users_guide/nonhydrostatic.md#コスト))。
 
 引数 `en` を付けると英語ラベルの図を en/figs/ に描く(`python3 plot_schematic.py en`、
 `python3 plot_results.py en`)。図化には Python 3・NumPy・matplotlib が要る。

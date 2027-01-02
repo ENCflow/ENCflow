@@ -1164,8 +1164,9 @@ Handover from the mixture (`bs_hplunge`; [below](#handover-from-the-debris-flow-
 **Run time**: the layer advances in small steps (subcycles) within the
 water time step to satisfy its stability conditions (advection and a
 diffusion-type condition near yield), so while the mass is moving the
-**total run time is about 1.5-2.5 times** (1.5-2.2 times the mixture-only run in
-[examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)). This is not an anomaly. At the end,
+**total run time is about 1.5-2.5 times** (in
+[examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) the run that hands the debris flow over to
+the layer takes 1.5-1.7 times as long as the mixture-only run). This is not an anomaly. At the end,
 "bedslide subcycles total = ... over ... active updates (max ... per update; ...)" on the screen reports the count.
 If the count is extreme or the run stops on exceeding bs_nsubmax, the
 first remedy is a larger bs_eps_s (0.02 → 0.05) (mechanism and order of

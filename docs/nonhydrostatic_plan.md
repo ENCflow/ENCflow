@@ -229,7 +229,7 @@ C 格子の長波展開 ω² = gHk²[1 − (kΔx)²/12 + …] と 1 層 NH の
 ENC の 8 方向重みは Σ_k l8(k) d_k n_k n_kᵀ/(2A) = I を満たすので
 (a·∇z_b)_i = ½ Σ_k wd_k a_k^out (z_n − z_i) と離散化でき、
 φ_i = (h_i/4) Σ_k wd_k (h_i − Δz_k) a_k^out(平坦なら βDa に戻る)。
-作用素は非対称: Jacobi は全項、CG は平坦部分を解いて勾配項を Picard
+作用素は非対称: Jacobi と BiCGStab(既定。§69.16)は全項、前処理のない CG は平坦部分を解いて勾配項を Picard
 (warm start)で回す。|Δ(h+2z)/(2h_e)| ≤ ½ のクランプで対角優位を保つ。
 
 ---
@@ -854,7 +854,7 @@ handoff.md の消し込み。
 | 0 | 合意・§0 改定済み | developer.md §0-5 例外、§69 |
 | 1 | 済(test/nhwave、Dispersion.py) | §69.1 |
 | 2 | 済(calc_kth_flux の he 出力) | コミット 7344fb5 |
-| 3・4 | 済(m_swflow_enc_nh、CG 既定。test/nhwave_nh) | §69.1 |
+| 3・4 | 済(m_swflow_enc_nh。test/nhwave_nh)。既定の解きかたは対角の前処理つきの CG、底面勾配項があるときは、勾配項まで含めた式の BiCGStab(`nh_solver = 3`。前処理のない CG + Picard は 2) | §69.1・§69.16 |
 | 4b | 済(活性集合 f_nh_adaptive。種の下限 nh_amin/nh_arel を追加) | §69.2 |
 | 4c | 未(この規模では通信が律速でない) | §7 |
 | 5 | 孤立波 済(test/nhsolitary)。ソリトン分裂 済(test/nhshelf §69.5、undular bore test/nhbore §69.8)。一様流上の波 済(test/nhcurrent。静水 +1.4%、順流 +2.7% で NH 理論に一致。規定境界の発振は MUSCL の upup の実バグで修正 §69.9。2026-12-04: 比べる式をスキームの分散関係に改めた。今の値は順流 −0.10%、静水 +0.02%、逆流 −0.71%。§165.3) | §69.3・§69.5・§69.8 |

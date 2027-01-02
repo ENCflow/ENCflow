@@ -203,7 +203,7 @@ x 方向の単位幅流量 M は東西面(四角)、y 方向の単位幅流量 N
 - 方程式・射影アルゴリズム・活性集合・砕波・底面項と、参考にした他モデル・文献は
   [非静水圧補正の解説](nonhydrostatic.md)にあります。
 
-まず使ってみるなら、指定は 1 行です(ソルバ CG・全域解・平坦床の 1 層モデル)。
+まず使ってみるなら、指定は 1 行です(全域で解く、平坦床の 1 層モデル)。
 
 ```
 &list_enc
@@ -215,6 +215,9 @@ x 方向の単位幅流量 M は東西面(四角)、y 方向の単位幅流量 N
 
 - **格子は水深の半分以下**(Δx ≲ H/2。検証は H/4〜H/8)。それより粗いと、格子の数値分散に埋もれて補正の意味が
   ありません。コストは、ソルバよりこの解像度の要件で決まります。
+- **水域は広めに取ります。** 開いた辺や水位・流量を決めた境界から、最大水深の約 2 倍までは静水圧のまま残ります(縁)。
+  波源と波形を見たい所がこの帯にかからない広さにします。非静水圧で解くセルの割合は、計算の始めの画面に出ます
+  ([水域の広さの決めかた](nonhydrostatic.md#水域の広さの決めかた))。
 - **必要に応じて段階的に足します。**
   - コストを抑える: `f_nh_adaptive = 1`(分散が効く場所だけで解く)。
   - 砕ける波(斜面の遡上など): `f_nh_breaking = 1` と、それに必須の `f_hcap_upwind = 2`。遡上高の定量評価には
@@ -225,8 +228,8 @@ x 方向の単位幅流量 M は東西面(四角)、y 方向の単位幅流量 N
   断面形、家屋占有セル、砕波セルとその縁、強制境界の近傍(nh_bc_margin)。
 - **制約**: 土石流(f_debris)と、水田貯留の双方向の交換(f_pd_exchange = 1)・区画の解像(fn_pd_plot)とは併用
   できません(起動時に止まります)。ネストの子格子は、帯で親の φ を受け取ります([ネスティング](nest.md) nest_nh。既定)。
-- **コスト**: 全域で解くと、平坦な床で静水圧の 1.3〜3 倍(CG の反復は 1 ステップ平均 13〜83 回)、底面勾配項を
-  入れた地滑り津波で 2〜6 倍です。活性集合で解く範囲を限ると、長波・定常流・氾濫の領域には乗りません。
+- **コスト**: 全域で解くと、静水圧の計算の 1.1〜2.5 倍です([内訳](nonhydrostatic.md#コスト))。活性集合で解く範囲を
+  限ると、長波・定常流・氾濫の領域には乗りません。
 - **検証ケース**: 定在波の分散関係 [test/nhwave_nh](../../test/nhwave_nh/README.md)、
   孤立波 [test/nhsolitary](../../test/nhsolitary/README.md)、undular bore
   [test/nhbore](../../test/nhbore/README.md)、棚のソリトン分裂
@@ -238,10 +241,10 @@ x 方向の単位幅流量 M は東西面(四角)、y 方向の単位幅流量 N
 |---|---|---|
 | f_nonhydrostatic | 0 | 0: 静水圧(既定)、1: 1 層非静水圧補正(β = h²/4、ステップ末尾の射影)。→ [§2](nonhydrostatic.md#2-1-層非静水圧モデルの方程式)・[§3](nonhydrostatic.md#3-アルゴリズム--ステップ末尾の射影fractional-step) |
 | nh_hmin | 0.1 | この水深 (m) 未満のセルは静水圧のまま。dd より大きい値。→ [§4](nonhydrostatic.md#4-静水圧に退化させる場所マスク) |
-| nh_solver | 2 | 反復ソルバ。2: CG(既定)、1: Jacobi(比較用。Δx ≪ H で遅い)。→ [§3](nonhydrostatic.md#3-アルゴリズム--ステップ末尾の射影fractional-step) |
-| nh_itmax | 500 | 反復回数の上限(超えると警告して続行) |
+| nh_solver | 3 | 反復の解きかた。3: 対角の前処理つきの共役勾配法(既定。底面勾配項があるときは BiCGStab 法)、2: 前処理なしの共役勾配法(以前の版の結果の再現)、1: Jacobi 法(比較用。Δx ≪ H で遅い)。→ [ソルバと反復の回数](nonhydrostatic.md#ソルバと反復の回数) |
+| nh_itmax | 500 | 反復回数の上限(超えると警告して続行)。汀線の浅い所と深い所を一緒に解く計算を nh_solver = 2 で回すと、足りないことがある。→ [ソルバと反復の回数](nonhydrostatic.md#ソルバと反復の回数) |
 | nh_tol | 1e-6 | 相対収束判定 |
-| nh_bc_margin | 0 | 強制境界(水位規定・区間流入・自由流出・放射・側方 Neumann の面)から静水圧のままにする縁(セル。0: 初期の最大水深 H から max(2, ⌈2H/min(Δx,Δy)⌉)。再開では初めの計算の幅のまま)。→ [§4](nonhydrostatic.md#4-静水圧に退化させる場所マスク) |
+| nh_bc_margin | 0 | 強制境界(水位規定・区間流入・自由流出・放射・側方 Neumann の面)から静水圧のままにする縁(セル。0: 初期の最大水深 H から max(2, ⌈2H/min(Δx,Δy)⌉)。再開では初めの計算の幅のまま)。→ [水域の広さの決めかた](nonhydrostatic.md#水域の広さの決めかた) |
 | f_nh_adaptive | 0 | 活性集合。1: 検出セル + 縁だけで解く。→ [§5](nonhydrostatic.md#5-活性集合--必要な場所だけで解くf_nh_adaptive--1) |
 | nh_detector | 1 | 検出量。1: 分散比 χ(既定)、2: 絶対型(比較用)。→ [§5](nonhydrostatic.md#5-活性集合--必要な場所だけで解くf_nh_adaptive--1) |
 | nh_chi_on | 0.06 | 検出の閾値(位相速度差 3 % の水準)。→ [§5](nonhydrostatic.md#5-活性集合--必要な場所だけで解くf_nh_adaptive--1) |
@@ -256,7 +259,7 @@ x 方向の単位幅流量 M は東西面(四角)、y 方向の単位幅流量 N
 | nh_break_slope | 0.3 | 判定 3 の水面勾配の閾値 |
 | nh_break_margin | 0 | 砕波セルの周りを静水圧にする縁(セル。0: 候補セルの最大水深 H から毎ステップ max(2, ⌈2H/min(Δx,Δy)⌉))。→ [§6](nonhydrostatic.md#6-砕波の扱いf_nh_breakingnh_break_visc) |
 | nh_break_visc | 0 | 砕波域の渦粘性係数 δ_b²(0: なし。1.44 が文献相当)。f_nh_breaking = 1 が必要。[拡散項](diffusion.md)の経路で散逸させる。→ [§6](nonhydrostatic.md#6-砕波の扱いf_nh_breakingnh_break_visc) |
-| f_nh_slope | 0 | 底面勾配項(Version 2)。1: 斜面・棚・急な地形変化の上の波で使う。反復回数が約 2 倍。→ [§7](nonhydrostatic.md#7-底面勾配項f_nh_slope動く底面f_nh_bottom鉛直加速度の移流項f_nh_advection) |
+| f_nh_slope | 0 | 底面勾配項(Version 2)。1: 斜面・棚・急な地形変化の上の波で使う。→ [§7](nonhydrostatic.md#7-底面勾配項f_nh_slope動く底面f_nh_bottom鉛直加速度の移流項f_nh_advection) |
 | f_nh_bottom | 0 | 動く底面の加速度項。1: 地滑り津波の近地波形で使う(Kajiura フィルタの 1 層近似)。f_bedslide・fn_bedmotion・地形変化・API の z 更新に効く。→ [§7](nonhydrostatic.md#7-底面勾配項f_nh_slope動く底面f_nh_bottom鉛直加速度の移流項f_nh_advection) |
 | f_nh_advection | 0 | 鉛直加速度の移流項。1: 鉛直加速度のうち流れが運ぶ分を入れる(平坦床の形)。流れの上の短い波と、振幅の大きい波の速さが変わる。→ [§7](nonhydrostatic.md#7-底面勾配項f_nh_slope動く底面f_nh_bottom鉛直加速度の移流項f_nh_advection) |
 | nh_adv_gmax | 0.5 | f_nh_advection = 1 の移流項が作る鉛直加速度の上限(重力加速度の倍数。0: 上限なし)。→ [§7](nonhydrostatic.md#7-底面勾配項f_nh_slope動く底面f_nh_bottom鉛直加速度の移流項f_nh_advection) |

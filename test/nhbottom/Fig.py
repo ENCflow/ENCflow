@@ -143,9 +143,12 @@ def setup_landslide():
     p = param(os.path.join(HERE, 'param_ls_b.txt'))
     lx, ly, nx, ny = p['lx'], p['ly'], int(p['nx']), int(p['ny'])
     dx = lx / nx
+    jc = p['probes'][0][1]                            # 中央の行(P1〜P5 の行。北から数える)
     z = np.loadtxt(os.path.join(HERE, 'z.txt'))
     s = np.loadtxt(os.path.join(HERE, 'submarine.txt'))
-    fig, (a, b) = F.figure(1, 2, width=11.0, height=3.7, gridspec_kw=dict(width_ratios=[1.45, 1.0], wspace=0.22))
+    xw = np.argmax(z[jc - 1] < 0) * dx                # 汀線
+    margin = (1 + int(np.ceil(-2 * z.min() / dx))) * dx   # 開いた辺に沿って静水圧のまま残る縁の幅(辺のセル + 2H/Δx)
+    fig, (a, b) = F.figure(1, 2, width=11.0, height=4.0, gridspec_kw=dict(width_ratios=[1.3, 1.0], wspace=0.2))
     xe = np.arange(nx + 1) * dx
     ye = np.arange(ny + 1) * dx
     zz = z[::-1, :]                                   # 行 0 = 南(y の小さい方)
@@ -162,7 +165,10 @@ def setup_landslide():
         a.plot(xs, ysg, color=F.FLOW, lw=1.4, ls=(0, (4, 2)), zorder=4)
     F.label(a, lx - 4, 6, T('東・南・北: 放射境界(破線)', 'east, south, north: radiation (dashed)'), ha='right', va='bottom')
     F.label(a, 6, ly - 6, T('西: 壁', 'west: wall'), ha='left', va='top')
-    F.label(a, 255, 100 + 34, T('土塊 19,110 m³', 'slide mass 19,110 m³'), ha='center', va='bottom')
+    F.label(a, 255, ly / 2 + 34, T('土塊 19,110 m³', 'slide mass 19,110 m³'), ha='center', va='bottom')
+    a.add_patch(F.plt.Rectangle((xw, margin), lx - margin - xw, ly - 2 * margin, fill=False, ec=F.TEXT, lw=1.2,
+                                ls=(0, (5, 3)), zorder=5))
+    F.label(a, lx - margin - 5, ly - margin - 5, T('非静水圧で解く範囲', 'solved non-hydrostatically'), ha='right', va='top')
     for k, (i, j) in enumerate(p['probes'], 1):
         F.probe(a, (i - 0.5) * dx, (ny - j + 0.5) * dx, 'P%d' % k)
     a.set_xlim(0, lx)
@@ -173,7 +179,7 @@ def setup_landslide():
     a.set_title(T('(a) 平面(等高線は地盤高 m、灰は可動化する土塊)', '(a) Plan (contours: bed elevation in m; grey: the slide mass)'))
 
     # (b) 中央の行の縦断
-    jr = ny - 20                                      # param の pbxy の行 20(北から数える)
+    jr = ny - jc
     zr = zz[jr]
     sr = ss[jr]
     xs_, zs_ = F.steps(xc, zr)
@@ -181,7 +187,7 @@ def setup_landslide():
     b.fill_between(F.steps(xc, zr)[0], F.steps(xc, zr)[1], F.steps(xc, zr + sr)[1], where=F.steps(xc, sr)[1] > 0,
                    color=F.HIGH, lw=0, zorder=3.6, label=T('土塊(t = 1 s に可動化)', 'slide mass (mobilised at t = 1 s)'))
     for k, (i, j) in enumerate(p['probes'], 1):
-        if j != 20:
+        if j != jc:
             continue
         xp = (i - 0.5) * dx
         b.plot([xp] * 2, [max(0.0, zr[i - 1]), max(0.0, zr[i - 1]) + 6], color=F.TEXT, lw=0.8, zorder=6)

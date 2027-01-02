@@ -237,9 +237,10 @@ module list_enc
     ! --- 非静水圧(1 層 NH)補正(研究用。docs/nonhydrostatic_plan.md、developer.md §69) ---
     integer :: f_nonhydrostatic = 0           ! 0: 静水圧(既定), 1: 1 層 NH 補正(β = h²/4)
     real :: nh_hmin = 0.1                     ! この水深未満のセルは静水圧に退化 (m)
-    integer :: nh_solver = 2                  ! 反復ソルバ (1: Jacobi, 2: CG(既定))
+    integer :: nh_solver = 3                  ! 反復ソルバ (1: Jacobi, 2: CG, 3: 対角の前処理つき CG。f_nh_slope = 1 では
+                                              !   BiCGStab(既定)。developer.md §69.16)
     integer :: nh_itmax = 500                 ! 反復回数の上限
-    real :: nh_tol = 1.0e-6                   ! 相対収束判定(Jacobi: 残差最大/右辺最大、CG: ||r||/||b||)
+    real :: nh_tol = 1.0e-6                   ! 相対収束判定(1: 残差最大/右辺最大、2: ||r||/||b||、3: 同じ比を φ の単位の残差で)
     integer :: f_nh_adaptive = 0              ! 活性集合 (0: NH マスク内全域で解く, 1: 検出セル+縁だけ)
     integer :: nh_detector = 1                ! 検出量 (1: 分散型 χ = |βDa*|/(|a*|+|βDa*|), 2: 絶対型 |βDa*|/g)
     real :: nh_chi_on = 0.06                  ! 検出の閾値(χ > nh_chi_on のセルが種)
@@ -325,7 +326,7 @@ subroutine list_enc_read(p, list)
   real :: p_bore_visc                   ! その係数 c
   integer :: f_nonhydrostatic           ! 非静水圧補正 (0:静水圧, 1:1 層 NH)
   real :: nh_hmin                       ! NH を適用する最小水深 (m)
-  integer :: nh_solver                  ! NH の反復ソルバ (1:Jacobi, 2:CG)
+  integer :: nh_solver                  ! NH の反復ソルバ (1:Jacobi, 2:CG, 3:対角の前処理つきの CG・BiCGStab)
   integer :: nh_itmax                   ! NH の反復回数上限
   real :: nh_tol                        ! NH の相対収束判定
   integer :: f_nh_adaptive              ! NH の活性集合 (0:全域, 1:検出セル+縁)

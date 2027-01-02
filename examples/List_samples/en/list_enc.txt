@@ -408,8 +408,12 @@
                             !   for near-field generation of landslide tsunamis.
                             !   Grid guideline dx <~ H/2)
   !nh_hmin = 0.1            ! cells shallower than this stay hydrostatic (m)
-  !nh_solver = 2            ! iterative solver (1: Jacobi, 2: CG (default). Jacobi
-                            !   converges slowly for dx << H; kept for comparison)
+  !nh_solver = 3            ! iterative method (3: the conjugate gradient method with
+                            !   diagonal preconditioning (default; the BiCGStab method
+                            !   with f_nh_slope = 1), 2: the conjugate gradient method
+                            !   without preconditioning (reproduces the results of
+                            !   earlier versions), 1: the Jacobi method (for
+                            !   comparison; converges slowly for dx << H))
   !nh_itmax = 500           ! upper limit of the number of iterations
   !nh_tol = 1.0e-6          ! relative convergence criterion
   !f_nh_adaptive = 0        ! active set (0: solve everywhere inside the NH mask
@@ -454,7 +458,10 @@
                             !   nu_w = M*h*(D/rho)^(1/3) (Battjes 1975; D is the roller dissipation)
                             !   to the momentum diffusion term. Requires fn_wavefield
   !nh_bc_margin = 0         ! margin kept hydrostatic next to forcing boundaries (stage,
-                            !   section inflow, outflow, radiation) (cells. 0: 2H/dx)
+                            !   section inflow, outflow, radiation) (cells. 0: 2H/dx).
+                            !   Make the water body large enough for the wave source and
+                            !   the points of interest to lie clear of it (the share is
+                            !   printed at the start)
   !f_nh_slope = 0           ! bottom-slope terms (0: linear NH on a flat bed (Version 1),
                             !   1: Version 2, including the kinematic bottom condition
                             !   w_b = u.grad z_b and the pressure term (phi/h) grad(h+2z_b).

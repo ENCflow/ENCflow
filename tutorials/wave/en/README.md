@@ -783,9 +783,9 @@ crest is higher (1.22 m) and further back (r ≈ 34.7 m), the toe
 reaches further forward (r ≈ 39.3 m): the shape itself differs from
 the hydrostatic bore. The nx = 350 and 700 results coincide, so the
 solution is already converged on this grid (the guide for the
-non-hydrostatic correction is Δx ≲ H/2; the run takes 1.5 to 2 times
-as long as the hydrostatic run on the same grid). Run longer, the front
-splits from its head into a train of waves, an undular bore
+non-hydrostatic correction is Δx ≲ H/2; the run takes 1.4 times as long
+as the hydrostatic run on the same grid for nx = 350, and 2.5 times for
+700). Run longer, the front splits from its head into a train of waves, an undular bore
 (test/nhbore).
 
 ### Summary: converge the numerics first, add physics afterwards
@@ -822,7 +822,7 @@ What this supplement showed, arranged as an order of operations:
 - In the first stage, use the adaptive Runge-Kutta method as a trade-off
   against cost (a tool to suppress oscillation and breakdown on a grid that
   cannot be refined, not a substitute for convergence). In the second stage
-  the non-hydrostatic correction is added, but it too costs 1.5 to 2 times
+  the non-hydrostatic correction is added, but it too costs 1.4 to 2.5 times
   the computing time, so its applicability must be judged. Dispersion
   matters only when the width of the front is comparable to the depth. This
   example, a mound of radius 15 m and height 1 m on 1 m of water, meets that

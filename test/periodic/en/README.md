@@ -141,9 +141,9 @@ next to the sides.
 
 - Only the two shallow-water configurations (chan, wave) are compared with theory. The others check that the seam is treated like any
   other row, not that the equations of the computation are right.
-- The setting that solves the non-hydrostatic pressure with the conjugate gradient method (`nh_solver = 2`) is not in this test. It
-  uses sums over all cells, so a different order of the rows changes the order of the additions, and the results of the row shift
-  differ in the last digits (about 1e-15, relative).
+- The settings that solve the non-hydrostatic pressure with the conjugate gradient method or the BiCGStab method (the default
+  `nh_solver = 3`, and 2) are not in this test. They use sums over all cells, so a different order of the rows changes the order of
+  the additions, and the results of the row shift differ in the last digits (about 1e-15, relative).
 - The effect of the length of the period (the number of computed rows) on results such as the spacing of bars or rip currents is not
   examined.
 - Only cells of 2 to 10 m and small grids of 8 to 40 rows are checked.

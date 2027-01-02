@@ -138,10 +138,10 @@
   nhsolitary・nhbreak・nhshelf・nhbottom・nhbore・nhcurrent)。残り:
   - (b) Phase 4c 通信回避(plan §7。計測後)
   - (d) 静水圧 ENC の段波形成・乾湿前縁の Cr 依存(§69.6。段波の跳躍条件は正しい)と
-    Δx = H/4 での孤立波の数値散逸のスキーム側の調査、砕波判定 (1) の brk の私有 save(関連: 1 層 NH の段波の
-    挙動 handoff 00af、鉛直加速度の移流項 00bk、砕波スイッチの置き換え 00bm)
-  - (f) 動く底面: 1 層 NH の遮断周波数に捕捉される底層との自励振動 ±0.6 m(§69.10。
-    多層化か底層の慣性が本筋)、restart 往復の z̈ 1 ステップ分の差
+    Δx = H/4 での孤立波の数値散逸のスキーム側の調査(関連: 1 層 NH の段波の
+    挙動 handoff 00af、鉛直加速度の移流項 00bk、砕波スイッチの置き換え 00bm、開いた辺の近くの短い波 00er)
+  - (f) 動く底面: 1 層 NH の遮断周波数に捕捉される底層との自励振動(片振幅 0.3〜0.6 m。§69.10・
+    §69.15。多層化か底層の慣性が本筋)
 
 - **断層津波の発生機構**(fn_bedmotion + utils/fault2disp。2026-10-06 実装・検証済み。
   developer.md §70、docs/bedmotion_plan.md、users_guide/bedmotion.md 日英、test/nhbottom

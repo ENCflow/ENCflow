@@ -903,7 +903,7 @@ in Part I of the user's guide.
   and a Courant number ≲ 0.1 are a guide. f_nh_adaptive = 1 solves only where needed.
 - The dispersion relation is that of one-layer theory (valid for kH ≲ 2). Breaking run-up comes out +8 % against the empirical
   law with the breaking switch, the eddy viscosity nh_break_visc and friction. The first wave of bores has limits
-  ([tsunami_meander](../../../examples/tsunami_meander/en/README.md)). Computation takes 2-10 times the hydrostatic time.
+  ([tsunami_meander](../../../examples/tsunami_meander/en/README.md)). Computation takes 1.1 to 2.5 times the hydrostatic time.
 - For the edge depth, use the two-sided mean f_hcap_upwind = 0 for waves without breaking or bores (the default 1 and 2 trim
   narrow waves by numerical diffusion, and the leading wave of soliton fission does not grow;
   [test/nhshelf](../../../test/nhshelf/en/README.md)), and 2 with breaking or bores.
@@ -914,7 +914,8 @@ in Part I of the user's guide.
   bed layer with bs_hplunge. The water body is computed sea with long-wave radiation at the edges.
 - Without inertia (terminal velocity right after release), near-field waveforms and maximum heights are estimates (reservoirs,
   narrow bays and shallow coasts are the right places). Use the non-hydrostatic correction at scales needing dispersion (limits
-  section of the example).
+  section of the example). The strip next to an open edge stays hydrostatic, so make the water body large enough
+  ([Choosing the size of the water body](nonhydrostatic.md#choosing-the-size-of-the-water-body)).
 
 <a id="uc-tsunami-deposit"></a>**Resuspension of seabed mud and sand by tsunamis and deposition in the run-up zone (tsunami deposits)**
 - Suspended sediment f_suspend and bedload f_fluvial. The sea is ordinary cells with the initial level f_htype, not the

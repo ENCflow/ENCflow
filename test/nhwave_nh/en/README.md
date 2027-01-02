@@ -175,7 +175,7 @@ included (in last printed digits). The grey band is the tolerance (a difference 
 - The amplitude at P1 drops to 0.91 times by 40 s, and that at P2 rises to 1.03 times. Neither is a growing
   oscillation; energy moves back and forth between modes (the volume S is 8.00000000000000 m in 39 of the 41 rows; the
   2 rows at 11 s and 22 s differ by 1 unit of the last printed digit, $`10^{-14}`$ m).
-- The CPU time is 46 s, 1.33 times that of the same hydrostatic run (test/nhwave, 35 s).
+- The CPU time is 51 s, 1.2 times that of the same hydrostatic run (test/nhwave, 44 s).
 
 **Periods for other depths and modes (not judged).** These are the periods of runs with the depth `h0`, the mode of the
 initial water level (`wave_standing_x` and `wave_standing_xy` of `f_user_routine`) and the run time `tt` (8 one-layer
@@ -205,16 +205,22 @@ the same quantities of `result/Log.txt` were compared with the reference.
 
 | Configuration | Line changed | Difference of `Log.txt` from the reference | Periods at P2 and P1 | Iterations (mean, max) | CPU |
 |---|---|---|---|---|---|
-| default (`Run.sh`) | — | 0 digits (all columns) | 6.3227 s, 6.3304 s | 48, 51 | 46 s |
-| active set | `f_nh_adaptive = 1` | 0 digits (all columns) | the same | 48, 51 | 45 s |
-| Jacobi | `nh_solver = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 16 lines | the same | 416, 500 (9 steps reach the limit) | 2 min 30 s |
-| bed-slope terms | `f_nh_slope = 1` | S (2 lines) differs by 1 digit; Runge in 12 lines | the same | 60, 66 | about 1 min |
-| Jacobi + bed-slope terms | `nh_solver = 1`, `f_nh_slope = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 9 lines | the same | 416, 500 (9 steps reach the limit) | about 13 min |
+| `param.txt` as it is (`Run.sh`; CG) | — | 0 digits (all columns) | 6.3227 s, 6.3304 s | 48, 51 | 51 s |
+| default solver (CG with preconditioning) | `nh_solver = 3` | S (2 lines) differs by 1 digit; Runge in 9 lines | the same | 52, 54 | 52 s |
+| active set | `f_nh_adaptive = 1` | 0 digits (all columns) | the same | 48, 51 | 52 s |
+| Jacobi | `nh_solver = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 16 lines | the same | 416, 500 (9 steps reach the limit) | about 2 min |
+| bed-slope terms | `f_nh_slope = 1` | S (2 lines) differs by 1 digit; Runge in 12 lines | the same | 60, 66 | 56 s |
+| default solver + bed-slope terms (BiCGStab) | `nh_solver = 3`, `f_nh_slope = 1` | S (3 lines) differs by 1 digit; Runge in 9 lines | the same | 38, 48 | 54 s |
+| Jacobi + bed-slope terms | `nh_solver = 1`, `f_nh_slope = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 9 lines | the same | 416, 500 (9 steps reach the limit) | about 11 min |
 
+- In this tank of uniform depth the default solver (`nh_solver = 3`;
+  [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §3) needs almost the same iterations and
+  CPU time as CG. The probe water levels differ by no more than 1 unit of the last printed digit ($`10^{-5}`$ m), also
+  between the two runs with the bed-slope terms. BiCGStab computes the matrix twice per iteration.
 - With the active set, the wave fills the whole tank, so all cells (10000) are active and the computation is the same
-  as the default. The effect of the margin width cannot be checked in this tank.
+  as that with `param.txt` as it is. The effect of the margin width cannot be checked in this tank.
 - Jacobi converges slowly for this matrix with ε = 64, and 9 of the 2000 steps stop at the iteration limit. Even so,
-  the probe water levels agree with the default within 1 unit of the last printed digit ($`10^{-5}`$ m).
+  the probe water levels agree with CG within 1 unit of the last printed digit ($`10^{-5}`$ m).
 - With the bed-slope terms (`f_nh_slope = 1`), the part of the pressure term due to the surface slope remains even on a
   flat bed (the Results section of [test/nhsolitary](../../nhsolitary/en/README.md)), but it is small for this wave with
   an amplitude of $`10^{-3}`$ of the depth: `Log.txt` differs by 1 unit of the last printed digit, and the periods are
@@ -249,7 +255,7 @@ the same quantities of `result/Log.txt` were compared with the reference.
 
 ```
 make
-./Run.sh            # serial (CPU about 46 s with 1 thread); compares Log.txt with the reference (ULP = 0, all columns)
+./Run.sh            # serial (CPU about 50 s with 1 thread); compares Log.txt with the reference (ULP = 0, all columns)
 ./Run_MPI.sh 2      # MPI (2 ranks)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```

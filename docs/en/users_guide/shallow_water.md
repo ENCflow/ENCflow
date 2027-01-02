@@ -471,8 +471,8 @@ remain ([section 10](#hydrostatic)).
 |---|---|---|---|
 | kinematic wave | flow towards downstream set by gravity and friction | backwater, ponding, flow on flat ground and in depressions, attenuation of waves, phenomena in which inertia matters | rain water on steep hillslopes, runoff routing in mountain rivers (for instance the equivalent-roughness method long used in runoff analysis in Japan) |
 | diffusion wave | in addition, backwater, ponding, attenuation of flood waves | phenomena in which inertia matters (oscillation and reflection of waves, bores, hydraulic jumps, supercritical flow) | rainfall-runoff and inundation of catchments (RRI, GSSHA), inundation of floodplains (one of the options of HEC-RAS 2D) |
-| local inertia | in addition, propagation of surface waves (slow subcritical flow) | phenomena carried by the advection term (supercritical flow, hydraulic jumps, speed of bores, exchange of momentum) | inundation over wide areas of lowland and coast (LISFLOOD-FP, CAESAR-Lisflood, SFINCS) |
-| dynamic wave | in addition, supercritical flow, hydraulic jumps, bores, tsunami run-up, jets and eddies | what lies outside the premises of the shallow water equations ([section 10](#hydrostatic)) | detailed computations of rivers and inundation, tsunami and storm surge (TELEMAC-2D, Delft3D, TUFLOW, Iber, iRIC Nays2DH, one of the options of HEC-RAS 2D, ENCflow) |
+| local inertia | in addition, propagation of surface waves (slow subcritical flow) | phenomena carried by the advection term (supercritical flow, hydraulic jumps, speed of bores, exchange of momentum) | inundation over wide areas of lowland and coast (LISFLOOD-FP, CAESAR-Lisflood, one of the options of SFINCS) |
+| dynamic wave | in addition, supercritical flow, hydraulic jumps, bores, tsunami run-up, jets and eddies | what lies outside the premises of the shallow water equations ([section 10](#hydrostatic)) | detailed computations of rivers and inundation, tsunami and storm surge (TELEMAC-2D, Delft3D, TUFLOW, Iber, iRIC Nays2DH, one of the options of HEC-RAS 2D, the default of SFINCS, ENCflow) |
 
 *The models are representative examples. Later versions may offer more
 equations to choose from, so check the documentation of each model and
@@ -768,7 +768,7 @@ a submarine landslide, a solitary wave in a reservoir
   inundation, storm surge and ordinary long-wave tsunamis do not need
   it.
 - The grid spacing has to be half the depth or less, and the run time is
-  1.5 to 3 times that of the hydrostatic computation.
+  1.1 to 2.5 times that of the hydrostatic computation on the same grid.
 - On a coarse grid a hydrostatic computation also shows fine
   oscillations at a steep front. They are an error of the computation
   (numerical dispersion), not physical dispersion. They are to be

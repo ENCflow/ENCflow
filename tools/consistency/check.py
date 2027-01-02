@@ -227,7 +227,7 @@ glossary: 用語集(docs/glossary.md と英語版)の書き方と、文書の言
   2. 日英で、節ごとの表の行が同じ数・同じ並びで、日本語版の (用語, 英語) が英語版の (Japanese, Term) と同じ
   3. 同じ用語(「、」・英語版は ", " で分けた 1 つずつ)が 2 回出ない。使わない言葉が、どの行の用語でもない
   4. 「使わない:」(英語版は "avoid:")の言葉が、利用者向けのファイル(GLOSSARY_FILES。Markdown・設定例などの *.txt・
-     *.py・SVG の図の文字)と src の Fortran(コメントと表示の文)にない。GLOSSARY_SKIP の内部の作業記録・tools・reference・
+     *.py・SVG の図の文字)と、Fortran のソース(*.f90。コメントと表示の文)にない。GLOSSARY_SKIP の内部の作業記録・tools・reference・
      用語集は見ない。どちらの言葉も、日英の両方のファイルで探し、途中で折り返したものも読む
      - 括弧にコードを添えた言葉(限界水深(`dd`))は、同じ行に dd があるときだけ数える(限界流の限界水深は正しい言葉)。
        Fortran は大文字と小文字を区別しないので、DD も dd と同じに読む
@@ -401,7 +401,7 @@ GLOSSARY_AVOID = {"ja": re.compile(r"使わない:\s*(.+)$"), "en": re.compile(r
 GLOSSARY_ALSO = {"ja": re.compile(r"同じ意味:\s*(.+?)(?:。使わない:.*)?$"), "en": re.compile(r"also:\s*(.+?)(?:; avoid:.*)?$")}
 GLOSSARY_NOTE = re.compile(r"^(.+?)\s*[((]`([^`]+)`[))]$")      # 言葉(`コード`): 同じ行にコードがあるときだけ数える
 GLOSSARY_NEAR = 16                                # 用語がこの字数以内にある所は、言いかえの説明とみなす
-GLOSSARY_FILES = ("*.md", "*.txt", "*.py", "*.svg", "src/*.f90")
+GLOSSARY_FILES = ("*.md", "*.txt", "*.py", "*.svg", "*.f90")
 GLOSSARY_SKIP = re.compile(
     r"^(?:.*/)?reference/|^(?:tools/|\.github/|\.claude/|CLAUDE\.md$|LICENSE|TRADEMARKS)"
     r"|^docs/(?:en/)?(?:glossary\.md$|developer(?:/|\.md$)|handoff|[\w-]+_(?:plan|design)\.md$|csdms_registration\.md$)")

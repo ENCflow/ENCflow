@@ -101,7 +101,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [nhshelf/](nhshelf/) | 斜面から浅い棚へ乗り上げる孤立波のソリトン分裂の計算(底面勾配項あり)を reference と比べること | 非静水圧 f_nh_slope | ref |
 | [nhbore/](nhbore/) | 長波の段差の前面が波列に分裂する undular bore の計算を reference と比べること | 非静水圧 f_nonhydrostatic | ref |
 | [nhbreak/](nhbreak/) | Synolakis (1987) の構成で砕波性の孤立波が浜へ遡上する計算(砕波スイッチあり)を reference と比べること | 非静水圧 f_nh_breaking | ref |
-| [nhbottom/](nhbottom/) | 規定隆起の先頭波を reference と(手で回す確認では線形理論とも)比べ、再開した計算が通しとビット一致すること(動く底面の加速度項) | 非静水圧 f_nh_bottom、fn_bedmotion、再開 | ref・解析 |
+| [nhbottom/](nhbottom/) | 規定隆起の先頭波を reference と(手で回す確認では線形理論とも)比べ、再開の一致と、2 つの解きかたの一致も見る(動く底面の加速度項) | 非静水圧 f_nh_bottom、fn_bedmotion、再開 | ref・解析 |
 | **沿岸・潮位** | | | |
 | [tide/](tide/) | 潮位を上げて陸の排水から浸水へ移る計算が reference と一致し、既定値・時間間隔・分布の与え方で結果が変わらないこと | 潮位 fn_tide、分布 1 枚 × 倍率 titype = 3・分布のリスト titype = 4 | ref |
 | [coastal_drain/](coastal_drain/) | 潮位より低いポルダーに海が満ちる間の負の管底の管路・吐口・機場の計算が reference に一致し、管路が解析の平衡にそろうこと | 管路連続体層 f_gwconduit・潮位 | ref・解析 |

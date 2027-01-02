@@ -62,6 +62,10 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 | time step | 時間刻み | The amount of time by which the computation advances in one step (s); `dt` | [Courant number](users_guide/courant.md#grid-and-time) | |
 | Courant number | クーラン数 | The number of cells that the flow or a wave crosses in one time step | [Courant number](users_guide/courant.md#courant-number) | also: CFL number |
 | explicit method, implicit method | 陽解法、陰解法 | A method that finds the values of the next time from the present values alone, and one that solves simultaneous equations for the values of the next time | [Courant number](users_guide/courant.md#explicit-implicit) | |
+| iterative method | 反復法 | A method that solves simultaneous equations by improving a trial answer little by little, and stops when the mismatch (the residual) is smaller than a chosen size | [Non-hydrostatic correction](users_guide/nonhydrostatic.md#solver-and-iteration-counts) | |
+| conjugate gradient method, BiCGStab method | 共役勾配法、BiCGStab 法 | Iterative methods widely used for large systems of equations: the conjugate gradient method when the matrix is symmetric, BiCGStab when it is not | [Non-hydrostatic correction](users_guide/nonhydrostatic.md#solver-and-iteration-counts) | also: CG (conjugate gradient method) |
+| condition number | 条件数 | A number that tells how hard a system of equations is to solve. For a symmetric matrix it is the ratio of the largest to the smallest eigenvalue; the larger it is, the more iterations are needed | [Non-hydrostatic correction](users_guide/nonhydrostatic.md#solver-and-iteration-counts) | |
+| diagonal preconditioning | 対角の前処理 | Dividing each row of the equations by its diagonal coefficient, so that the iteration ends sooner | [Non-hydrostatic correction](users_guide/nonhydrostatic.md#solver-and-iteration-counts) | also: Jacobi preconditioning |
 | sub-cycling | サブサイクル | Advancing only the processes that need a finer time step in several smaller steps inside one time step | [Courant number](users_guide/courant.md#other-limits) | |
 | adaptive Runge-Kutta | 適応的ルンゲクッタ | A method that recomputes in several stages, within the same time step, only where the discharge has changed abruptly | [ENC grid](users_guide/encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) | |
 | process | 過程 | Each of the parts that make up a phenomenon, such as rain, groundwater and surface flow. In ENCflow you choose only the processes you need | [Overview](users_guide/overview.md#coupling) | |
@@ -117,6 +121,7 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 | overflow, submerged overflow | 越流、潜り越流 | Flow over the top of a levee or a weir, and the case in which a high level downstream holds the overflow back | [Overflow and free overfall](users_guide/overflow.md#13-submerged-overflow) | |
 | hydrostatic approximation | 静水圧近似 | Taking the pressure of the water to be set only by the weight of the water above | [Shallow water equations](users_guide/shallow_water.md#hydrostatic) | |
 | non-hydrostatic correction | 非静水圧補正 | A computation that adds the deviation of the pressure caused by vertical motion, so that shorter waves can be handled | [Non-hydrostatic correction](users_guide/nonhydrostatic.md#1-why-non-hydrostatic-frequency-dispersion) | |
+| margin (of a forced boundary) | 縁(強制境界の縁) | The strip along a boundary with a prescribed level or discharge, or along an open edge, that is computed hydrostatically, without the non-hydrostatic correction | [Non-hydrostatic correction](users_guide/nonhydrostatic.md#choosing-the-size-of-the-water-body) | |
 | wave dispersion | 波の分散 | Waves of different lengths travelling at different speeds, so that the shape of the wave breaks up. Not the dispersion of a substance | [Shallow water equations](users_guide/shallow_water.md#hydrostatic) | also: frequency dispersion |
 | hydrograph | ハイドログラフ | The curve of the discharge or the water level against time | [Rainfall-runoff primer](users_guide/runoff_guide.md#reading-how-a-river-rises) | |
 | flood front | 浸水の前縁 | The leading edge of water spreading over dry ground | [Lag of a flood front](users_guide/front_lag.md#1-the-front-of-flow-spreading-over-a-dry-bed----theory) | |
@@ -379,7 +384,7 @@ The quickest way to find a word is the search of your browser or editor (Ctrl + 
 
 ## 11. For writers of documents
 
-- Documents, examples, the text in figures, and the comments of the sample settings and of the source (`src/`) use the words of these tables.
+- Documents, examples, the text in figures, and the comments of the sample settings and of the Fortran source use the words of these tables.
 - A primer explains a word briefly, in bold, where it first appears, and uses only the word of these tables afterwards.
 - When you start to use a new word, add one row to both the Japanese and the English version in the same piece of work. The rows are in the same
   order in the two versions.

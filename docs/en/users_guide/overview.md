@@ -412,7 +412,7 @@ tsunami into one river mouth, one at a time or together.
 
 - When the flood, the surge and the waves overlap, the water level 1.5 km upstream of the mouth is 2.0 m. This is
   **lower** than the 2.9 m estimated by adding the separate rises.
-- When a tsunami meets a flood and high tide, the highest level 3 km upstream is 3.7 m. This is **higher** than the 3.0
+- When a tsunami meets a flood and high tide, the highest level 3 km upstream is 3.8 m. This is **higher** than the 3.0
   m estimated by adding.
 
 When the sea stands high, the river becomes deeper, so the flood passes more easily and the tsunami runs further up. In
@@ -549,7 +549,7 @@ and coefficients, and how to write the settings, are on the pages under "More".
 | Process | Equations solved | In space | In time |
 |---|---|---|---|
 | Surface flow | Two-dimensional shallow water equations | Depth at cell centres, velocity on edges in eight directions | Explicit, with semi-implicit friction. Only edges where the discharge has changed suddenly are solved again with a four-stage Runge–Kutta method |
-| Dispersive waves (optional) | One-layer non-hydrostatic correction | The same grid | Within the flow computation, before the depth is updated, by the conjugate gradient method |
+| Dispersive waves (optional) | One-layer non-hydrostatic correction | The same grid | Within the flow computation, before the depth is updated, by an iterative method (the preconditioned conjugate gradient method, or BiCGStab with the bottom-slope terms) |
 | Infiltration | Green–Ampt equation, or a constant infiltration capacity | Cell by cell | At each update interval |
 | Vertical movement of soil water (optional) | One-dimensional Richards equation | Representative soil columns | Implicit, with a step chosen automatically from the error |
 | Lateral groundwater flow | Nonlinear Boussinesq equation (diffusion, one equation) | Edges in eight directions | Explicit. Only the sewer layer is automatically divided into finer steps |
@@ -729,18 +729,23 @@ but few of them include snow or groundwater flow. Catchment-hydrology models are
 debris flows and the evolution of landforms each have excellent specialised models, too.
 
 Other models also couple many processes. Some solve everything from rainfall to debris flow in succession; others suit
-floods in which a storm surge and heavy rain overlap. Commercial product families, used in combination, can compute a
-wide range in detail (they have to be paid for, and their source code is not open).
+floods in which a storm surge and heavy rain overlap. The widest range in detail is covered by product suites that combine
+one program per field, such as flow, waves, sediment and water quality. The suites call these programs modules (they are not
+the Fortran modules of [section 8](#program)). Some suites are open (TELEMAC, and the computational part of Delft3D FM);
+others have to be paid for, and their source code is not open (MIKE).
 
 ![Table of how closely each type of model computes each phenomenon](../../figs/overview_position_en.svg)
 
 **Fig. 9:** Types of models and the phenomena they compute. A filled circle marks detailed equations or many options, an
-open circle a simple form, and a dash what is usually not included. Each row groups representative models, and the marks
-are a rough classification seen from ENCflow. For the functions of each model, see
-[Comparison with other models](../comparison.md) and the manuals of the models.
+open circle simple equations or only some of the processes, and a dash what is usually not included (what a model only
+receives as input also gets a dash). Each mark is set by the example model of the row that computes the phenomenon in most
+detail, so a single model does not necessarily have all the marks of its row. Where the equations are about equally
+detailed, ENCflow and the other models get the same mark. Wells and underground cut-off walls count as subsurface water, as
+in [section 5](#process). The marks are a rough classification that the ENCflow side read from public documents. For the
+functions of each model, see [Comparison with other models](../comparison.md) and the manuals of the models.
 
-ENCflow keeps the detail low and computes a wide range with one open program. It does not compete on accuracy with the
-specialised models of each field.
+ENCflow keeps the detail low and computes a wide range with one open program, on one grid and in one time loop. It does not
+compete on accuracy with the specialised models of each field.
 
 | Questions that suit ENCflow | Questions that suit a specialised model |
 |---|---|
