@@ -2798,14 +2798,14 @@ class GlossaryTest(unittest.TestCase):
         for body, n in (("限界水深 `dd` を下げる。", 1), ("dd = 0.001 ! 限界水深 (m)", 1), ("限界水深 add", 0), ("限界水深\n\n`dd`", 0)):
             self.assertEqual(len(self.errors({"docs/a.md": body + "\n"})), n, body)
 
-    def test_comments_of_the_source(self):                              # src の Fortran。コードの DD は dd と同じ
+    def test_fortran_source(self):                                      # コメントと表示の文。コードの DD は dd と同じ
         files = {"src/m_a.f90": "real :: d  ! 格子間隔の\n!   逆数\nIF (D(I,J) .GT. DD) THEN ! 限界水深\nhc = 1.0 ! 堰の限界水深\n",
-                 "docs/a.md": "限界水深 DD\n"}
+                 "utils/b/b.f90": "print *, \"Number of river cells =\", n\n", "docs/a.md": "限界水深 DD\n"}
         self.assertEqual([e.split(" is a word")[0] for e in self.errors(files)],
-                         ['src/m_a.f90:1: "格子間隔"', 'src/m_a.f90:3: "限界水深"'])
+                         ['src/m_a.f90:1: "格子間隔"', 'src/m_a.f90:3: "限界水深"', 'utils/b/b.f90:1: "river cell"'])
 
     def test_files_that_are_not_searched(self):
-        names = ("docs/developer/001.md", "docs/developer.md", "docs/handoff/00a.md", "docs/a_plan.md", "utils/a/a.f90",
+        names = ("docs/developer/001.md", "docs/developer.md", "docs/handoff/00a.md", "docs/a_plan.md", "utils/a/Run.sh",
                  "tools/a/a.py", "test/a/reference/param.txt", "CLAUDE.md")
         self.assertEqual(self.errors({n: "格子間隔\n" for n in names}), [])
 

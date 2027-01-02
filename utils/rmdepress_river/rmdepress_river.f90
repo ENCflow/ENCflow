@@ -336,7 +336,7 @@ subroutine check_rivermouth(p, g, irm)
   integer, intent(inout) :: irm(1:g%nx,1:g%ny)
   integer :: i, j, k, ii, jj
   integer :: nvc   ! number of valid cells
-  integer :: nrc   ! number of river cells
+  integer :: nrc   ! number of channel cells
   integer :: nrm   ! number of river mouth cells
   integer, parameter :: din(1:8) = [ -1,  0,  1, -1,  1, -1,  0,  1]
   integer, parameter :: djn(1:8) = [ -1, -1, -1,  0,  0,  1,  1,  1]
@@ -367,7 +367,7 @@ subroutine check_rivermouth(p, g, irm)
     end do
   end do
   print *, "Number of valid cells =", nvc
-  print *, "Number of river cells =", nrc
+  print *, "Number of channel cells =", nrc
   print *, "Number of river mouth =", nrm
 
 end subroutine
