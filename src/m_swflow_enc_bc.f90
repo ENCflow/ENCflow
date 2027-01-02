@@ -21,6 +21,8 @@ submodule(m_swflow_enc) m_swflow_enc_bc
   ! (§13 の様式。文脈の付け替えの対象。構築は bc_init)
   ! 辺の法線方向の方位(W, E, N, S)
   integer, parameter :: kn_side(1:4) = [4, 5, 2, 7]
+  ! 区間流入の配分に使う深さの上限(セルの水深の倍数。独自の設定値。§283.24)
+  real, parameter :: infl_dcap = 1.5
   ! エッジ格納スロットの k 成分と符号(親の continuous と同じ写像)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
@@ -87,7 +89,8 @@ module subroutine bc_init(p, g, b)
     do ifl = 1, b%ninflow
       m = max(m, b%inflow(ifl)%ncell)
     end do
-    allocate(bcs%infl_hseg(1:m), source = 0.0)
+    allocate(bcs%infl_hseg(1:2*m), source = 0.0)
+    allocate(bcs%infl_dseg(1:m), source = 0.0)
     ! 受け口係数: 各流入セルが流入方向(辺の内向き法線 e)へ水を渡せる
     ! 通過能力 Σ_k l8(k)·max(0, n8(k)·e)(有効な内部近傍 k だけ。確保範囲内・
     ! x > 0。枠外は数えない)を、所有ランクだけが埋めるゼロ初期化ベクトル+
@@ -190,6 +193,7 @@ module subroutine bc_dispose()
   if (allocated(bcs%infl_wseg)) deallocate(bcs%infl_wseg)
   if (allocated(bcs%infl_cfac)) deallocate(bcs%infl_cfac)
   if (allocated(bcs%infl_hseg)) deallocate(bcs%infl_hseg)
+  if (allocated(bcs%infl_dseg)) deallocate(bcs%infl_dseg)
 end subroutine
 
 
@@ -765,7 +769,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
   integer :: i, j
   integer :: ifl, m, k, sd, ie, je, im
   integer :: ncseg
-  real :: qw, qwm, wsum, hmx, frw, alpha, h, hc, he, uve1, mne1
+  real :: qw, qwm, wsum, alpha, h, hc, he, uve1, mne1
   logical :: blend, ini
   ! 各辺を横切る面の方位(1番目が法線、2・3番目が斜め)
   integer, parameter :: kfw(1:3) = [4, 1, 6]   ! 西辺(セル (1,j))
@@ -841,9 +845,12 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
   !   規定流量は区間内で按分して与える。按分は重みの正規化(Σ=Q)で
   !   行うため、どのモードでも総流入量は厳密。
   !     dist=0: 開口幅で均等按分(単位幅流量 qw = Q/W_seg が区間一様)
-  !     dist=1: 水深按分(qw_m = Q·h_m/Σ(h·w)。wet セルで流入流速が一様)
-  !     dist=2: 通水能按分(重み h^{5/3}。マニング則の等勾配断面と同じ
+  !     dist=1: 水深按分(qw_m = Q·d_m/Σ(d·w)。wet セルで流入流速が一様)
+  !     dist=2: 通水能按分(重み d^{5/3}。マニング則の等勾配断面と同じ
   !             配分で、深いセルほど流速も大きい)
+  !   重みの深さ d は、セルの水深 h でなく、区間の平均の水位から測った深さ(inflow_share。§283.24)。
+  !   セルの水深を重みにすると、水面が左右に傾いたとき、水位の高い側に多く入って傾きを強め、
+  !   流入口の水面の横揺れが育つ(§236.6・§283.20)。
   !   dist=1,2 は均等按分と連続ブレンドして適用する:
   !     fr = u_max/sqrt(g·h_max)(最深セルに全面按分したときの流速比)
   !     α  = clamp(2·(1 − fr), 0, 1)(fr<=0.5 で 1、fr>=1 で 0、間は線形)
@@ -861,7 +868,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
   !   面の取り込みは bt_cell(e_bc_inflow)経由で bc_open_face が開く。
   !   MPI: 東西辺のスロット行=セル行なので、共有行 js-1 はハロの h から
   !   冗長計算する(節1と同じ規則)。南北辺は行の所有ランクのみ。
-  !   重みの水深は「所有ランクだけが埋めるゼロ初期化ベクトル+全ランク
+  !   水深と地盤高は「所有ランクだけが埋めるゼロ初期化ベクトル+全ランク
   !   実数和」で全ランクに同値を配る(1要素1寄与なので加算順に依存せず
   !   ビット決定的。par_allreduce_sumr の頭書き参照)。collective なので
   !   実行判定(dist, q)は全ランク同値の量だけで行う(§5)
@@ -873,27 +880,16 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
     alpha = 0.0
     wsum = 0.0
     if (blend) then
-      bcs%infl_hseg(1:ncseg) = 0.0
+      bcs%infl_hseg(1:2*ncseg) = 0.0                ! 前半が水深、後半が地盤高
       do m = 1, ncseg
         j = b%inflow(ifl)%cell(2,m)
         if (j < dcp%js .or. j > dcp%je) cycle       ! 所有ランクだけが埋める
         bcs%infl_hseg(m) = s%h(b%inflow(ifl)%cell(1,m), j)
+        bcs%infl_hseg(ncseg + m) = s%z(b%inflow(ifl)%cell(1,m), j)
       end do
-      call par_allreduce_sumr(bcs%infl_hseg(1:ncseg))
-      do m = 1, ncseg
-        h = bcs%infl_hseg(m)
-        if (h < p%dd) cycle
-        wsum = wsum + wgt_dist(h, b%inflow(ifl)%dist) &
-                      * geo%l8(kn_side(b%inflow(ifl)%side(m))) * bcs%infl_cfac(m,ifl)
-      end do
-      if (wsum > 0.0) then
-        ! 最深セルに全面按分したときの流速比(フルード数)から α を決める
-        m = maxloc(bcs%infl_hseg(1:ncseg), 1)
-        hmx = bcs%infl_hseg(m)
-        frw = b%inflow(ifl)%q * wgt_dist(hmx, b%inflow(ifl)%dist) * bcs%infl_cfac(m,ifl) / wsum &
-              / (hmx * sqrt(p%gg * hmx))
-        alpha = min(1.0, max(0.0, 2.0 * (1.0 - frw)))
-      end if
+      call par_allreduce_sumr(bcs%infl_hseg(1:2*ncseg))
+      call inflow_share(p, b, ifl, bcs%infl_hseg(1:ncseg), bcs%infl_hseg(ncseg+1:2*ncseg), &
+                        bcs%infl_dseg(1:ncseg), wsum, alpha)
     end if
 
     if (b%inflow(ifl)%q <= 0.0) then
@@ -923,11 +919,11 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
         ! でビット同値になる条件。dist=0 は従来どおりハロの s%h)
         if (blend) then
           h = bcs%infl_hseg(m)
-          if (h < p%dd) then
-            qwm = (1.0 - alpha) * qw
-          else
-            qwm = alpha * (b%inflow(ifl)%q * wgt_dist(h, b%inflow(ifl)%dist) / wsum) &
+          if (bcs%infl_dseg(m) > 0.0) then
+            qwm = alpha * (b%inflow(ifl)%q * wgt_dist(bcs%infl_dseg(m), b%inflow(ifl)%dist) / wsum) &
                   + (1.0 - alpha) * qw
+          else
+            qwm = (1.0 - alpha) * qw
           end if
         else
           qwm = qw
@@ -955,6 +951,58 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
     end do
   end do
 
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 区間流入の配分(dist = 1・2)の、重みに使う深さ d・重みの合計・均等按分とのブレンド係数(§283.24)
+!   d_m = min(max(η_s − z_m, 0), infl_dcap·h_m)。η_s は区間の平均の水位 Σ w_m (z_m + h_m) / Σ w_m、
+!   w_m = (h_m か h_m^{5/3})× 開口幅 × 受け口係数。
+!   ・川を横切る断面の水位を一様とみなすので(1 次元の水理と同じ近似)、水面が左右に傾いても配分が
+!     変わらず、流入口の横揺れを育てない。水面が平らなら d = h で、セルの水深を重みにするのと同じ
+!   ・平均を通水能(dist = 1 では水深)の重みで取るのは、川の水位より高い所の水たまりに引かれないため。
+!     上限(infl_dcap)は、川の水位より低い所にある別の浅い水(堤防の裏の低い土地の雨水など)に、
+!     川の水位から測った深さの分の流量を入れないため(どちらも ENCflow 独自)
+!   ・h_m < dd のセルと、面を閉じたセル(受け口係数 0)は d = 0。それ以外で水位の最も低いセルは
+!     η_s − z_m >= h_m なので、開いた濡れたセルが 1 つでもあれば wsum > 0
+!   入力は全ランクで同じ値なので、結果も全ランクで同じ
+!----------------------------------------------------------------------
+subroutine inflow_share(p, b, ifl, h, z, d, wsum, alpha)
+  type(t_sysparam), intent(in) :: p
+  type(t_boundary), intent(in) :: b
+  integer, intent(in) :: ifl          ! 流入区間の番号
+  real, intent(in) :: h(:), z(:)      ! 区間のセルの水深と地盤高
+  real, intent(out) :: d(:)           ! 重みに使う深さ(濡れていないセル・閉じたセルは 0)
+  real, intent(out) :: wsum           ! 重みの合計 Σ w(d_m)·開口幅·受け口係数(開いた濡れたセルがなければ 0)
+  real, intent(out) :: alpha          ! 重み按分の割合(残りは均等按分)
+  integer :: m, mx
+  real :: w, eta, hmx, frw
+
+  d(:) = 0.0
+  wsum = 0.0
+  alpha = 0.0
+  eta = 0.0
+  hmx = 0.0
+  do m = 1, size(h)
+    if (h(m) < p%dd .or. bcs%infl_cfac(m,ifl) <= 0.0) cycle
+    w = wgt_dist(h(m), b%inflow(ifl)%dist) * geo%l8(kn_side(b%inflow(ifl)%side(m))) * bcs%infl_cfac(m,ifl)
+    eta = eta + w * (z(m) + h(m))
+    wsum = wsum + w
+    hmx = max(hmx, h(m))
+  end do
+  if (wsum <= 0.0) return
+  eta = eta / wsum                    ! 区間の平均の水位 η_s
+  wsum = 0.0
+  do m = 1, size(h)
+    if (h(m) < p%dd .or. bcs%infl_cfac(m,ifl) <= 0.0) cycle
+    d(m) = min(max(eta - z(m), 0.0), infl_dcap * h(m))
+    wsum = wsum + wgt_dist(d(m), b%inflow(ifl)%dist) * geo%l8(kn_side(b%inflow(ifl)%side(m))) * bcs%infl_cfac(m,ifl)
+  end do
+  if (wsum <= 0.0) return             ! 単精度で、水深が地盤高の丸めに埋もれるときだけ(均等按分)
+  ! 最深セルに全面按分したときの流速比(フルード数)から α を決める。水深は区間の最大の水深
+  mx = maxloc(d, 1)
+  frw = b%inflow(ifl)%q * wgt_dist(d(mx), b%inflow(ifl)%dist) * bcs%infl_cfac(mx,ifl) / wsum / (hmx * sqrt(p%gg * hmx))
+  alpha = min(1.0, max(0.0, 2.0 * (1.0 - frw)))
 end subroutine
 
 

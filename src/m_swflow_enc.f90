@@ -299,8 +299,9 @@ module m_swflow_enc
                                             !   区間内の最大数で正規化したもの(壁の角・nodata に接する
                                             !   端のセルで < 1。直線区間の内部は厳密に 1.0)。均等按分と
                                             !   重み按分の両方の重みに乗じる。§69.9 対策 (a)
-    real, allocatable :: infl_hseg(:)         ! 区間の面エントリ別水深(重み按分の
+    real, allocatable :: infl_hseg(:)         ! 区間の面エントリ別の水深と、続けて地盤高(重み按分の
                                             !   作業配列。全ランクが同値を共有)
+    real, allocatable :: infl_dseg(:)         ! 同じく、重みに使う深さ(区間の平均の水位から測る。inflow_share)
   end type
   type(t_enc_bcstate), allocatable :: bcs
 
