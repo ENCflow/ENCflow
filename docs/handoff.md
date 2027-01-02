@@ -138,7 +138,6 @@
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush・examples/spill_intake・examples/missouri_dye(developer.md §202・§204・§216・§236・§245)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§242・§254・§255)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
-- [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、速い川で均等な配分に戻る(2027-01-02。検証ケース test/inflowdist で発見。利用者の判断待ち。developer.md §283.29)
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
 - [00do](handoff/00do.md) 例題 delaware_tide の計算の範囲から、潮の入らない低地を外す(2026-12-25。developer.md §249.5)
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)

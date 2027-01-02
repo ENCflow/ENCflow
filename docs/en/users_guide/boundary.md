@@ -420,14 +420,14 @@ over open inflow faces to the total Q(t).
 | 2 | proportional to conveyance (5/3 power of the depth) | same as a uniform-slope Manning cross section. Distribution resembling a river cross section; zero weight where `h < dd` |
 
 Modes 1 and 2 blend the weighted distribution with the uniform-width
-distribution, according to the estimated Froude number at the deepest cell.
+distribution, according to the Froude number of the flow that the weighted
+distribution puts into the deepest cell. The blending starts when the Froude
+number exceeds 0.5, and at 1 or more (supercritical flow) the distribution is
+uniform ([supplement](hydraulics.md#5-edge-boundaries) §5).
 A cell with `h < dd` has zero weighted contribution but can still receive
 the uniform contribution. These modes therefore do not always exclude the
 dry floodplain. Dry or shallow sections move toward uniform distribution
-to reduce concentration of discharge into thin water layers. Fast rivers
-move toward uniform distribution too: on square cells the blending starts
-when the Froude number of the inflow exceeds about 0.2, and at 0.4 the
-distribution is uniform ([supplement](hydraulics.md#5-edge-boundaries) §5).
+to reduce concentration of discharge into thin water layers.
 
 - A corner cell touching two edges receives inflow through the outer faces of both edges.
 - Where a cell at the end of the segment touches a wall corner or nodata and lacks the interior face that passes water on
@@ -656,10 +656,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   default 0).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
-  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Even modes 1
-  and 2, which weight the discharge by the depth, move toward uniform distribution in fast rivers, and in a section with
-  floodplains too much water then enters the floodplains (the fast river of
-  [test/inflowdist](../../../test/inflowdist/en/README.md)).
+  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. In modes 1 and
+  2, which weight the discharge by the depth, the uniform distribution starts to blend in at a Froude number of 0.5, and
+  in a section with floodplains that share sends too much water to the floodplains (the fast river of
+  [test/inflowdist](../../../test/inflowdist/en/README.md)). In supercritical rivers the distribution is uniform. To fit the
+  section there, put each inflow cell in a group of its own and divide the discharge among them (see the item on a
+  channel whose banks are walls below).
   Results near the inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow
   segment
   ([segment inflow](#segment-inflow-list_bound_inflow)).

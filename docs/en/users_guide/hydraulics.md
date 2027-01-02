@@ -576,20 +576,20 @@ weight (see below; the same as the depth $`h_m`$ of the cell when the water surf
 The weight $`d^{5/3}`$ is the conveyance distribution of a uniform-slope
 cross-section under the Manning law[^chow59], a river-like distribution in
 which deeper cells also flow faster (Figure 6 (a)). $`Fr_{\max}`$ is the Froude number of
-the deepest cell under the weighted distribution: weighted for
+the flow that the weighted distribution puts into the deepest cell: weighted for
 $`Fr \le 0.5`$, uniform for $`Fr \ge 1`$, continuous in between (Figure 6 (b); since
-$`\alpha Fr \le 1/2`$ the deepest cell never receives more than half the
+$`\alpha Fr \le 1/2`$ the weighted part never gives the deepest cell more than half the
 critical discharge, which stabilises dry cross-sections). Being a
 continuous function of the depth, the distribution has no switching
 oscillation and no memory, and restarts are exact. Faces of cells that
 touch a wall corner or nodata and lack the interior edge that would pass
 the inflow are closed automatically (developer.md §69.9).
 
-$`Fr_{\max}`$ is computed from the discharge per passage width of the inflow face. The passage width of a square cell is 0.41 of
-the grid width, so in terms of the Froude number of the inflow (per cell width) the uniform distribution starts to blend in at
-about 0.2, and at 0.4 the distribution is uniform. In fast rivers, modes 1 and 2 are therefore close to uniform at the inlet, and
-in a section with floodplains too much water enters the floodplains. Keep the inflow segment several river widths away from
-the reach of interest.
+$`Fr_{\max}`$ is computed from the discharge per cell width (the discharge per passage width $`q_m`$ times the ratio of the passage
+width to the cell width, 0.41 for square cells) and the largest depth in the segment. In fast rivers, modes 1 and 2 start to blend
+in the uniform distribution at a Froude number of 0.5, and in supercritical flow the distribution is uniform, so that in a section
+with floodplains too much water enters the floodplains. Keep the inflow segment several river widths away from the reach of
+interest.
 
 **Depth used for the weight.** With the depth $`h_m`$ of the cell as the weight, a tilt of the water surface across the river would
 feed back into the distribution. Where the tilt raises the surface by $`\eta'`$, the discharge per unit width would increase by
@@ -698,7 +698,7 @@ with `bank_cw` (§1); for seawalls they are fixed.
 | [test/coastal_drain](../../../test/coastal_drain/en/README.md) | pumping station from the conduit layer with a sea outfall | transfer of the pumping station |
 | [test/floors](../../../test/floors/en/README.md) | floors placed side by side on one grid with stair weirs (default coefficient and `culv_cw`) | target discharge of the flow ledger agrees with the weir formula; drainage of a flat pool over a weir agrees with the analytic solution and with the ODE of two weirs |
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | uniform flow and sine wave from prescribed levels | use of prescribed-level boundaries |
-| [test/inflowdist](../../../test/inflowdist/en/README.md) | distribution of the segment inflow (`inflow_dist` = 1, 2) | shares match the formula, no swing of the water surface grows, the water level is level across a slow river with floodplains (difference 5 mm). In a fast river the distribution is uniform |
+| [test/inflowdist](../../../test/inflowdist/en/README.md) | distribution of the segment inflow (`inflow_dist` = 1, 2) | shares match the formula, no swing of the water surface grows, the water level is level across a slow river with floodplains (difference 5 mm). In a fast river a little of the uniform distribution blends in and the difference is 57 mm |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | total segment inflow with sediment | ledger closure of the inflow |
 | [test/nest_identity](../../../test/nest_identity/en/README.md) | Flather versus radiation boundary | both agree for a still parent grid |
 | [test/periodic](../../../test/periodic/en/README.md) | periodic boundary | agrees with theory for a flow slowed by friction and for a standing wave, agrees in every bit with runs whose grid rows are rotated, conserves the volumes of water and sediment |
@@ -715,6 +715,7 @@ table of §7 of [channels explained](channel_models.md), and the change to a sho
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2027-01-02 | The Froude number that sets how much of the uniform distribution is blended into the distribution of a segment inflow (`inflow_dist` = 1, 2) is computed from the discharge per cell width instead of the discharge per passage width of the face (§5) | Runs with `inflow_dist` = 1 or 2 in which the Froude number of the inflow exceeds 0.2. Before, the Froude number was 2.4 times too large (square cells), so the uniform distribution started to blend in at 0.2, and at 0.4 the distribution was uniform (in the river with floodplains and a slope of 1/1000 of [test/inflowdist](../../../test/inflowdist/en/README.md), the difference in water level across the inlet was 373 mm; now it is 57 mm) | §283.29 |
 | 2027-01-02 | The weights of the distribution of a segment inflow (`inflow_dist` = 1, 2) use the depth from the mean water level of the segment down to the ground of the cell (up to 1.5 times the depth of the cell) instead of the depth of the cell (§5) | Runs with `inflow_dist` = 1 or 2 in which the water surface at the inlet is not level across the river (no change where it is level). Before, more water entered on the higher side and strengthened the tilt, and in slow rivers of about 0.5 m/s the water surface at the inlet kept swinging from bank to bank (in the river 16 m wide of [test/inflowdist](../../../test/inflowdist/en/README.md), the standard deviation of the difference in water level between the two sides was 199 mm; now less than 0.1 mm) | §283.24 |
 | 2026-12-27 | Opening the western or eastern edge (types 1 to 3) has no effect when the valid cells do not reach the outermost column on that side (§5) | Runs that open the western or eastern edge of a grid whose three or more outermost columns on that side have no valid cell (for example, a catchment cut out with the domain mask). Before, the velocity of the outflow (or of the other types) was put on faces inside the catchment and disturbed the flow there (in [test/openside](../../../test/openside/en/README.md), water 1 m deep that should stay at rest started to move and its depth was 0.02 to 1.5 m after 20 s; in the Chichibu catchment on a 500 m grid with all four edges as free outflow, the depth after 6 hours changed by more than 1 cm in 111 of the 2,870 cells). It does not happen at the northern and southern edges | §257 |
 | 2026-12-27 | The end cells of a grid of one row or one column can be used for a section inflow. A grid of a single cell stops with a message that gives the reason (§5) | Runs with a section inflow at an end cell of a grid of one row or one column. Before, the program wrote outside the array it had prepared (the results did not change in the runs tried, but other values could have been damaged) | §257 |

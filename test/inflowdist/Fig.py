@@ -98,7 +98,7 @@ def thin(r, keep):
 def fig_setup():
     fig, axs = plt.subplots(2, 3, figsize=(13.0, 6.6))
     plan(axs[0, 0])
-    sect(axs[0, 1], mi.geometry('sh_a_2')[0], 4.2, T('(b) sh_a・cs: 本川と河川敷', '(b) sh_a, cs: main channel and flood plain'),
+    sect(axs[0, 1], mi.geometry('sh_a_2')[0], 4.2, T('(b) sh_a・sh_f・cs: 本川と河川敷', '(b) sh_a, sh_f, cs: main channel, flood plain'),
          T('水面が平らなら、重みの深さは水深と同じ', 'level surface: the weighting depth is the water depth'), ylim=(-0.5, 5.0))
     r = mi.geometry('sh_b_2')[0]
     act = [j for j in range(len(r)) if r[j][2]]
@@ -141,17 +141,19 @@ def fig_result():
     ax.set_title(T('(a) 流入口の水面の横揺れ(モード 2)', '(a) Sway of the surface at the inflow (mode 2)'))
     ax.legend(loc='upper right')
     ax = axs[0, 1]
-    names = {'a': T('河川敷', 'flood plain'), 'b': T('低い土地', 'low land'), 'c': T('水たまり', 'puddle'), 'd': T('右半分', 'right half'), 'e': T('もう 1 本の川', 'second river')}
+    names = {'a': T('河川敷', 'flood plain'), 'b': T('低い土地', 'low land'), 'c': T('水たまり', 'puddle'), 'd': T('右半分', 'right half'), 'e': T('もう 1 本の川', 'second river'),
+             'f': T('河川敷\n(速い流れ)', 'flood plain\n(fast flow)')}
     for m, k in enumerate(mi.SH):
         for o, d in ((-0.19, 2), (0.19, 1)):
             c = 'sh_%s_%d' % (k, d)
             g = C.groups_of(c)[1]
             v = 100 * sum(C.share_run(c)[j] for j in g)
-            f = 100 * sum(C.share_formula(mi.geometry(c)[0], d)[j] for j in g)
+            r, dx, _, _, q, _, _, _, _ = mi.geometry(c)
+            f = 100 * sum(C.share_formula(r, d, q, dx)[0][j] for j in g)
             ax.bar(m + o, v, 0.34, color=COL[d], zorder=3, label=T('計算 ', 'run, mode ') + MODE[d] if not m else None)
-            ax.plot([m + o - 0.19, m + o + 0.19], [f, f], color=F.THEORY, lw=1.6, zorder=5, label=T('重みの式', 'formula') if not m and d == 1 else None)
+            ax.plot([m + o - 0.19, m + o + 0.19], [f, f], color=F.THEORY, lw=1.6, zorder=5, label=T('配分の式', 'formula') if not m and d == 1 else None)
             ax.text(m + o, max(v, f) + 1.5, '%.1f' % v, ha='center', va='bottom', fontsize=8, color=F.TEXT)
-    ax.set_xticks(range(5))
+    ax.set_xticks(range(len(mi.SH)))
     ax.set_xticklabels(['%s\n%s' % ('sh_' + k, names[k]) for k in mi.SH])
     ax.set_ylim(0, 80)
     ax.set_ylabel(T('2 つ目の組に入った割合 (%)', 'share of the second group (%)'))
@@ -176,7 +178,7 @@ def fig_result():
     ax.legend(loc=(0.02, 0.5))
     ax = axs[1, 1]
     x = [(i - 1) * mi.CS_DX for i in mi.CS_COLS]
-    for c, d, ls in (('cs_s_2', 2, '-'), ('cs_s_1', 1, '-'), ('cs_s_0', 0, '-'), ('cs_f_2', 2, (0, (4, 2))), ('cs_f_0', 0, (0, (1, 1.5)))):
+    for c, d, ls in (('cs_s_2', 2, '-'), ('cs_s_1', 1, '-'), ('cs_s_0', 0, '-'), ('cs_f_2', 2, (0, (4, 2))), ('cs_f_1', 1, (0, (4, 2))), ('cs_f_0', 0, (0, (4, 2)))):
         e = C.compound(c)[2]
         ax.plot(x, [100 * a for a in e], color=COL[d], ls=ls, marker='o' if c[3] == 's' else 's', ms=5, mec='white', mew=0.5, lw=1.8,
                 label=(T('遅い川、モード %d', 'slow river, mode %d') if c[3] == 's' else T('速い川、モード %d', 'fast river, mode %d')) % d, zorder=4)

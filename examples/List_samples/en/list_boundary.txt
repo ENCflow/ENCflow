@@ -247,11 +247,11 @@
 !       section along a line of equal water level (across the flow), and
 !       put rivers with different water levels in separate sections
 !       The weighted apportionments 1 and 2 are blended continuously with
-!       the even apportionment according to the Froude number margin of
-!       the assumed velocity at the deepest cell (fully weighted for
-!       Fr <= 0.5, even for Fr >= 1, linear in between; the total inflow
-!       is exact regardless of the blend. Fr is computed from the discharge
-!       per passage width, 2.4 times that per cell width on square cells).
+!       the even apportionment according to the Froude number Fr of the
+!       flow that the weights alone would put into the deepest cell (fully
+!       weighted for Fr <= 0.5, even for Fr >= 1, linear in between; the
+!       total inflow is exact regardless of the blend. Fr is computed from
+!       the discharge per cell width).
 !       Having no threshold switch,
 !       the distribution is continuous in time, and dry cross-sections,
 !       film-only cross-sections and receding stages shift automatically

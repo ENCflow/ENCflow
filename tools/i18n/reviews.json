@@ -239,8 +239,8 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "c7e990b096e9094fd300934cad487b7d4ab5c5ba09590b99f0e9e59d18a1f9c0",
-      "target_sha256": "f58638e9ea3e0d054e4de8a109ae5ae1f4a9c02b5f00173667e781136b4304cb",
+      "source_sha256": "f64c457fc3b60eee16827b2742ba688d9602269bf6af4a78a00dfdf382ef0d07",
+      "target_sha256": "639d7f78d409226be0309a4ea802f7352dae584772cdc06754488cbcfb023172",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -491,8 +491,8 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "94c40d7cf3cc03945a04c2182cd592c6b4bc8100084863112a85873b0a580c7d",
-      "target_sha256": "e014318ed5bc9fc54aad13eaea7d4089f7da3dd9b81ba0eda9947930733f3f4d",
+      "source_sha256": "297650086268641f7827371c6e092841f53de837a4b1025679ae6a313ea45a45",
+      "target_sha256": "4bfaa4a54a701a43561f862f35d8ac1be5972321e39f46732caf9a89dfef5f52",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -887,8 +887,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "34072d3f8afdf7ece09a0a5a460bd636a07693a5856619a199c9a089c2f6444d",
-      "target_sha256": "f37ce11aea0688e593d52fde7289938d8fc3028d790477e8bc646e39e2c4523d",
+      "source_sha256": "0f2f0fad2acff573f7c642ac1ac254a40f91e3418fd43642488389ec5680f0fa",
+      "target_sha256": "c411347457823fa43512a8f8b62937a3e1859fd66124307743fd0f9d3fbcb569",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -923,8 +923,8 @@
     {
       "source": "examples/List_samples/list_boundary.txt",
       "target": "examples/List_samples/en/list_boundary.txt",
-      "source_sha256": "af35bf36977bb7a0dc9182a9ffd9396a117b7526473285d839c3809e7fb36da0",
-      "target_sha256": "50219467e73571db042ea3d835b5121a27e20196005ebaa6ebd8acf81998d00a",
+      "source_sha256": "1c8cbb3ced9423f75067c8dfdf269ce75935dfdd237c999c5c7381f404b3b97f",
+      "target_sha256": "1f3b1836765763e88a562d195d6a8f1598ad2822288016dda836463ef0254559",
       "reviewer": "Claude (Claude Code session; compared comments, values, file references and the active state of every line)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -10571,8 +10571,8 @@
     {
       "source": "test/inflowdist/README.md",
       "target": "test/inflowdist/en/README.md",
-      "source_sha256": "aaa2b6856faa315dd422ecc35f6401ecbbb05d91b4b11fe3bd35c46265515e7e",
-      "target_sha256": "add3db63c7b2c005bc932f710e88a8e4abe7f686de6d222cfef6b22fb1c0126c",
+      "source_sha256": "cb98ddc7e80ca7aeb8e7d21c752133e1d0d6997f0cbaca1f876590821157f530",
+      "target_sha256": "80d17c0a292a97871a6bbc2c58ee7c507f68d370da1d3b970b334df2ce592ea3",
       "reviewer": "Claude (Claude Code session; compared both languages section by section: headings, numbers, table cells, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -10580,8 +10580,8 @@
     {
       "source": "test/inflowdist/figs/result.svg",
       "target": "test/inflowdist/en/figs/result.svg",
-      "source_sha256": "9ea601d91684eef2970d46fdf761937ff6783af8815a2b09951884335dacf267",
-      "target_sha256": "96d6553cdb243d42a7ac4ccd3a45a4fb581d0b3911f7e9ff5e5391b32fd6b939",
+      "source_sha256": "f956f8506f55303f878c13ccc4bc814c57697a253e091ba06215ef3ff8b1685a",
+      "target_sha256": "d4ba649f753793794d4a55001246ed4d3ff05f979cf6744bcd49b2610fd3fea2",
       "reviewer": "Claude (Claude Code session); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -10589,8 +10589,8 @@
     {
       "source": "test/inflowdist/figs/setup.svg",
       "target": "test/inflowdist/en/figs/setup.svg",
-      "source_sha256": "216ada0210d818c09f86490adb8177beac1025316d24a17ddabecf9c97cfff60",
-      "target_sha256": "76d3a58a180bc8c3f2cd1055d7cfc9c000b62a3d9558da5b7d9f8f73f7d88cb7",
+      "source_sha256": "cd00e5dab2cf5c4081a3ae280b311908a60a66b380272122b76f8eea94e07a58",
+      "target_sha256": "e7a6a0eb5a42e2b284e8af8352652b2ef62f14a750b5f1621c7c7325d9fa5b0f",
       "reviewer": "Claude (Claude Code session); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
       "method": "assistant",
       "reviewed_on": "2027-01-02"

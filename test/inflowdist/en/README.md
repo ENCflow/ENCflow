@@ -11,14 +11,14 @@ The segment inflow (`&list_bound_inflow`), which puts a discharge into a section
   enters on both sides, and a sway dies away.
 - **It is not drawn to water at other levels.** Hardly any of the river water enters a puddle on high land, or the shallow water on
   low land behind a levee, when these lie in the same segment.
-- **It suits the section of a slow compound river.** At the inflow of a slow river with a main channel and a flood plain, the surface
-  is level across the river.
+- **It suits the section of a compound river.** At the inflow of a river with a main channel and a flood plain, the main channel takes
+  the share of the water that follows from the depths.
 
 In this run all of checks 1–3 pass. A surface tilted by 10 mm at the start settles to 0.01 mm or less in rivers 4 and 8 cells wide,
-and to 0.55 mm in a river 16 cells wide. The shares agree within 0.001 with the weighting formula evaluated separately. In a compound
-river with a slope of 1/10000, the level differs by 5 mm across the inflow section (118 mm with a uniform distribution). In a fast
-river with a slope of 1/1000, however, the distribution becomes uniform even with `inflow_dist = 2`, and the difference is 373 mm
-([Limitations](#limitations)).
+and to 0.55 mm in a river 16 cells wide. The shares agree within 0.001 with the formula of the distribution evaluated separately. In a
+compound river with a slope of 1/10000, the level differs by 5 mm across the inflow section (118 mm with a uniform distribution). In a
+fast river with a slope of 1/1000, a little of the uniform distribution blends in and a difference of 57 mm remains (373 mm with a
+uniform distribution; [Limitations](#limitations)).
 
 **Contents**
 
@@ -44,9 +44,9 @@ the mean level of the segment, and the orange lines are the depths used for the 
 | Length | 60 cells (24 for the river of 2 cells) | 2 cells | 40 cells |
 | Downstream end | Sea at a given level | Wall | Sea at a given level |
 | Start | Surface tilted by 10 mm across the river | The levels of each layout, at rest | Depth of uniform flow, at rest |
-| Time | 30 min, Δt = 0.25 s (12 hours, 6 s for the river of 2 cells) | 0.05 s, Δt = 0.01 s | 50 min, Δt = 0.5 s |
+| Time | 30 min, Δt = 0.25 s (12 hours, 6 s for the river of 2 cells) | 0.05 s, Δt = 0.01 s (0.005 s, 0.001 s for f) | 50 min, Δt = 0.5 s |
 
-`sh` has five layouts.
+`sh` has six layouts.
 
 | Layout | First group | Second group | What it shows |
 |---|---|---|---|
@@ -55,6 +55,7 @@ the mean level of the segment, and the orange lines are the depths used for the 
 | c | River, 10 cells, 3 m | High land, 90 cells, 5 cm (level 5 m above the river) | Nothing enters the puddle |
 | d | Left half of the river, 4 cells | Right half, 4 cells (surface tilted by ±5 cm across the river) | Same on both sides in spite of the tilt |
 | e | River, 5 cells, 3 m | Another river, 5 cells, 3 m (level 1 m lower) | Record of a use that is not recommended |
+| f | Main channel, 4 cells, 3 m deep | Flood plain, 8 cells, 0.5 m (the same section as a) | 6.4 times the discharge of a. In fast flow, the uniform distribution blends in |
 
 The last digit of the case name is `inflow_dist` (2: by conveyance, 1: by depth, 0: uniform). The inflow segment runs north to south,
 so in parallel runs the band boundaries cut the segment.
@@ -94,12 +95,16 @@ the share is set by the Froude number $`F`$ of the flow that would enter the dee
 ENCflow).
 
 ```math
-\alpha = \min\bigl(1,\ \max(0,\ 2\,(1 - F))\bigr)
+\alpha = \min\bigl(1,\ \max(0,\ 2\,(1 - F))\bigr),
+\qquad
+F = \frac{q_c}{h_{\max}\sqrt{g\,h_{\max}}}
 ```
 
-On the ENC grid, three edges share one side of a cell, so in a square cell the passage width of the inflow face is 0.41 times the
-width of the cell. $`F`$ is evaluated with the discharge per unit of this passage width, and is 2.4 times the Froude number evaluated
-with the discharge per unit width of the cell.
+$`q_c`$ is the discharge into that cell divided by the width of the cell, and $`h_{\max}`$ is the largest water depth in the segment.
+For $`F \le 0.5`$ the water is shared by the weights alone; above that the uniform distribution blends in, and in supercritical flow
+($`F \ge 1`$) the distribution is uniform. On the ENC grid, three edges share one side of a cell, and in a square cell the passage
+width of the inflow face is 0.41 times the width of the cell, so the discharge per unit width of the face $`q_m`$ is 2.4 times
+$`q_c`$.
 
 **Closed faces.** The cell at each end of the segment touches a row outside the computed area on one side, so its inflow face is
 closed. The share of layout a is therefore the ratio of the powers of the depth for 3 cells of the main channel and 7 of the flood
@@ -117,7 +122,7 @@ the inflow, over the last quarter of the run, satisfies
 ```
 
 **2. Shares** (`sh`). For each group of cells $`g`$, the share $`S_g`$ measured from the increase of the water volume agrees with the
-value $`S_g^{\mathrm{f}}`$ of the formula above, evaluated separately with $`\alpha = 1`$.
+value $`S_g^{\mathrm{f}}`$ of the formula above, evaluated separately ($`\alpha`$ is between 0.1 and 0.9 in f and 1 in the others).
 
 ```math
 \max_g \lvert S_g - S_g^{\mathrm{f}}\rvert \le 0.002
@@ -125,8 +130,9 @@ value $`S_g^{\mathrm{f}}`$ of the formula above, evaluated separately with $`\al
 
 In addition, the low land of b takes 0.02 or less (by conveyance), the puddle of c 0.001 or less, and each half of d 0.5 ± 0.001.
 
-**3. Compound river** (`cs_s_2`). In the column of the inflow, the share $`S_{\mathrm{main}}`$ of the flow in the main channel agrees
-with that of the formula, and the level difference across the section is small.
+**3. Compound river** (`cs_s_2`, `cs_f_2`). In the column of the inflow, the share $`S_{\mathrm{main}}`$ of the flow in the main channel
+agrees with that of the formula, evaluated from the depths and bed levels at the end of the run. In the slow river `cs_s_2`, the level
+difference across the section is small as well.
 
 ```math
 \lvert S_{\mathrm{main}} - S_{\mathrm{main}}^{\mathrm{f}}\rvert \le 0.01,
@@ -134,10 +140,10 @@ with that of the formula, and the level difference across the section is small.
 \max_m \eta_m - \min_m \eta_m \le 10\ \mathrm{mm}
 ```
 
-The values of the other four `cs` cases are only listed.
+The values of the other four `cs` cases (modes 1 and 0) are only listed.
 
-`Run_MPI.sh N` makes the same checks on N ranks (2 by default, up to 4; up to 3 for the river of 2 cells), and confirms that the fields of `sw_4_2`, `sh_a_2` and
-`cs_s_2` are byte-identical between N ranks and 1 rank of the same executable.
+`Run_MPI.sh N` makes the same checks on N ranks (2 by default, up to 4; up to 3 for the river of 2 cells), and confirms that the fields of `sw_4_2`, `sh_f_2` and
+`cs_f_2` are byte-identical between N ranks and 1 rank of the same executable.
 
 ## Results
 
@@ -145,7 +151,7 @@ The values of the other four `cs` cases are only listed.
 
 **Figure 2** (a) Largest level difference between the banks at the inflow in each minute. (b) Share that entered the second group.
 (c) Surface in the inflow column of the slow river `cs_s` (difference from the level of uniform flow). (d) Level difference between
-the main channel and the flood plain against the distance from the inflow. For the fast river, the lines of modes 2 and 0 coincide.
+the main channel and the flood plain against the distance from the inflow.
 
 ### Sway
 
@@ -169,6 +175,10 @@ Share that entered the second group (%).
 | c puddle on high land | 0.00 | 0.00 | 0.00 | 0.00 |
 | d right half | 49.97 | 50.00 | 49.97 | 50.00 |
 | e another river | 63.65 | 63.66 | 58.32 | 58.33 |
+| f flood plain (fast flow) | 34.71 | 34.80 | 33.56 | 33.59 |
+
+The section of f is that of a, but the flow is fast, so the uniform distribution blends in ($`F`$ = 0.70 and $`\alpha`$ = 0.59; 0.57 and
+0.87 in the distribution by depth), and the share of the flood plain is larger.
 
 ### Compound river
 
@@ -177,19 +187,22 @@ Share that entered the second group (%).
 | Slow (1/10000) | 2 | 89.8 % (formula 89.5 %) | 5 mm | −4, −4, −4, −4 mm |
 | | 1 | 72.6 % | 25 mm | −21, −14, −6, −4 mm |
 | | 0 | 36.0 % | 118 mm | −99, −65, −15, −4 mm |
-| Fast (1/1000) | 2 | 39.8 % | 373 mm | −326, −228, −86, −38 mm |
+| Fast (1/1000) | 2 | 85.9 % (formula 85.9 %) | 57 mm | −47, −41, −33, −35 mm |
+| | 1 | 73.4 % | 131 mm | −110, −76, −43, −35 mm |
 | | 0 | 39.8 % | 373 mm | −326, −228, −86, −38 mm |
 
 When the distribution does not suit the section, too much water enters the flood plain and its level is high until the water has
 moved to the main channel. In the slow river, the effect of the uniform distribution falls to 15 mm after 100 m (about the width of
-the river) and is gone after 300 m.
+the river) and is gone after 300 m. In the fast river, the effect of the uniform distribution is nearly gone after 300 m, but in every
+mode the level of the flood plain stays about 35 mm above that of the main channel all the way down. At the end of the run
+$`\alpha`$ = 0.945, so 5.5 % of the uniform distribution is blended in at the inflow even in mode 2.
 
 ## Limitations
 
-- **In fast rivers, `inflow_dist = 1` and `2` approach the uniform distribution.** In square cells, the share $`\alpha`$ of the
-  weighted distribution falls from 1 when the Froude number of the inflow (per unit width of the cell) exceeds about 0.21, and reaches
-  0 at about 0.41. In `cs_f` (the Froude number of the main channel is 0.40; the flow at the inflow is faster because the end cells
-  are closed), modes 2 and 0 give the same result. Keep the inflow segment several river widths away from the area of interest.
+- **In fast rivers, the uniform distribution blends into `inflow_dist = 1` and `2`.** It starts when the Froude number of the inflow
+  $`F`$ exceeds 0.5, and in supercritical flow the distribution is uniform. The Froude number of the main channel in `cs_f` is 0.40, but
+  the flow at the inflow is faster because the end cells are closed, and $`F`$ is 0.53. Keep the inflow segment several river widths
+  away from the area of interest.
 - **Do not put two rivers with different levels into one segment.** In e, two rivers of the same shape take 36 % and 64 %, not half
   each. Use one segment per river.
 - Place the segment along a line of equal level (nearly at right angles to the flow). In a segment that is long in the direction of
@@ -202,7 +215,7 @@ the river) and is gone after 300 m.
 ## How to run
 
 ```sh
-./Run.sh              # serial: 21 runs and the checks (about 1 minute)
+./Run.sh              # serial: 24 runs and the checks (about 1 minute)
 ./Run_MPI.sh 4        # 4 ranks
 python3 Fig.py        # figures (after Run.sh; python3 Fig.py en for the English ones)
 ```

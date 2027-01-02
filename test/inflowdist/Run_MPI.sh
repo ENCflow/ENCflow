@@ -27,7 +27,7 @@ done
 python3 "$sdir/Check_inflowdist.py" || exit 1
 
 if [ "$NP" != 1 ]; then
-    for c in sw_4_2 sh_a_2 cs_s_2; do
+    for c in sw_4_2 sh_f_2 cs_f_2; do
         rm -rf result_np1
         sed -e "s/result_$c/result_np1/" "p_$c.txt" > p_np1.txt
         run 1 p_np1.txt
