@@ -412,7 +412,7 @@ tsunami into one river mouth, one at a time or together.
 
 - When the flood, the surge and the waves overlap, the water level 1.5 km upstream of the mouth is 2.0 m. This is
   **lower** than the 2.9 m estimated by adding the separate rises.
-- When a tsunami meets a flood and high tide, the highest level 3 km upstream is 3.7 m. This is **higher** than the 3.0
+- When a tsunami meets a flood and high tide, the highest level 3 km upstream is 3.8 m. This is **higher** than the 3.0
   m estimated by adding.
 
 When the sea stands high, the river becomes deeper, so the flood passes more easily and the tsunami runs further up. In
