@@ -30,7 +30,7 @@ state included in the save**. Mode 2 is not limited to depth and terrain.
 | File | Saved contents |
 |---|---|
 | `state.dat` | Six shared fields: `h, z, hrs, hg, sd, hs` (depth, terrain, storage, sediment, etc.) |
-| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, the advective terms and depths of the previous step for the time centering (`f_time_center = 1`), and the values that the nonhydrostatic correction (`f_nonhydrostatic = 1`) carries to the next step |
+| `swflow_enc.dat` | Edge velocity `uv` and discharge `mn`; when active, the dynamic allocation and conveyance tables, the advective terms and depths of the previous step for the time centering (`f_time_center = 1`), the depths of the previous step for the viscosity at the front of bores (`f_bore_visc = 1`), and the values that the nonhydrostatic correction (`f_nonhydrostatic = 1`) carries to the next step |
 | Private files for individual features | State saved by groundwater, snow, driftwood, building debris, and other features |
 | `save_info.txt` | Format version, grid counts, real precision, field count, saved time `t`, step `it`, output counter `ifn`, `t0`, and `dt` |
 
@@ -164,6 +164,14 @@ claim about statistics, entire logs, or every combination of features.
   saved with `f_time_center = 0` finds no values of the previous step, so the
   first restored step is computed without the extrapolation
   ([ENC grid and time integration](encgrid.md) §6).
+- The viscosity that acts only at the front of bores, `f_bore_visc = 1`, saves
+  the depths of the previous step and reads them on restart (the run agrees
+  with an uninterrupted run; when the time centering is used too, both share
+  the same depths). Restarting with `f_bore_visc = 1` from a state saved with
+  `f_bore_visc = 0` finds no depths of the previous step, so the first
+  restored step is computed without the viscosity and a message says so on the
+  screen (checked in
+  [test/borefront](../../../test/borefront/en/README.md)).
 - In a configuration where the reference level of the long-wave radiation
   boundary (type 2) is derived automatically from the initial level
   (`bc_eta_*` unspecified and f_htype 0, 1 or 3), the restarted run derives
@@ -221,8 +229,9 @@ only if dt_tiupdate ≤ dt) (the sea in the starting-state outputs `H0000` and `
 still carries the tide of the saved time). Mode 2
 provides initial conditions and does not promise exact agreement with an
 uninterrupted run. The values of the previous step for the time centering
-(`f_time_center = 1`) are not read, and the first step is computed without
-the extrapolation.
+(`f_time_center = 1`) and for the viscosity at the front of bores
+(`f_bore_visc = 1`) are not read, and the first step is computed without the
+extrapolation and without the viscosity.
 
 The types of the side boundaries (`f_bc_w`, `f_bc_e`, `f_bc_n`, `f_bc_s`; see
 [boundary conditions](boundary.md)) can also change in the new run. The

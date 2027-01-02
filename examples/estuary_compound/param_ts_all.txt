@@ -11,7 +11,7 @@
   tt = 7200                 ! 120 分。津波は 60 分から
   dt_disp = 600
   dt_file = 600
-  dt_recrd = 1              ! 計測点の記録の間隔 (s)。最大の水位は、この記録の 1 分間の平均から読む(README)
+  dt_recrd = 1              ! 計測点の記録の間隔 (s)
   fn_geoinfo = '-'
   fn_initial = '-'
   fn_enc = '-'
@@ -51,6 +51,8 @@
 &list_enc
   f_diffusion_term = 2
   p_diffusion_nu = 0.05
+  f_bore_visc = 1           ! 切り立った先頭(段波)だけに働く粘性。最大の水位に、計算上の尖りが混ざらない(README)
+  f_adaptive_runge = 0      ! f_bore_visc = 1 と組で使う
 /
 &list_record
   pbxytype = 1

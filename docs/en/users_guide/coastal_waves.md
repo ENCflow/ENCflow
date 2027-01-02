@@ -760,19 +760,23 @@ sea level, mean of the last 20 minutes).
   three coincide, the surge wins: the waves in the river are 1.6 times as high as with high waves alone.
 
 We try a tsunami on the same river. The level at the seaward edge is raised by 2 m and lowered again within 10 minutes, and we
-read how far the river rises above the level just before the tsunami.
+read how far the river rises above the level just before the tsunami. In the river the front of the tsunami turns into a steep
+step (a bore). With the default settings the error of the computation raises a spike in the first few cells of the step, and the
+highest level comes out too high. These runs therefore have a viscosity that acts only at the front (`f_bore_visc = 1`, used
+together with `f_adaptive_runge = 0`;
+[ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there)).
 
 | River before the tsunami | 1 km upstream | 3 km upstream | 5 km upstream |
 |---|---|---|---|
-| no flow, sea at its usual level | 1.7 m | 1.0 m | does not arrive |
-| flood (400 m³/s) | 1.9 m | 1.2 m | 0.5 m |
-| sea 1 m higher (high tide) | 1.9 m | 1.3 m | 0.8 m |
+| no flow, sea at its usual level | 1.8 m | 0.9 m | does not arrive |
+| flood (400 m³/s) | 1.9 m | 1.2 m | 0.4 m |
+| sea 1 m higher (high tide) | 2.0 m | 1.3 m | 0.8 m |
 | flood, and the sea 1 m higher | 2.2 m | 1.7 m | 1.1 m |
 
 - **The deeper the river, the less the tsunami weakens on its way.** When flood and high tide coincide, the rise 3 km upstream is
   1.8 times as large, and even 5 km upstream, where the tsunami does not arrive otherwise, the river rises by 1 m.
-- **Here the result is higher than the sum.** The highest level 3 km upstream is 3.7 m. Adding the rise in the
-  river without flow (1.0 m) to the level on the day of the flood and the high tide (2.0 m) gives only 3.0 m.
+- **Here the result is higher than the sum.** The highest level 3 km upstream is 3.8 m. Adding the rise in the
+  river without flow (0.95 m) to the level on the day of the flood and the high tide (2.05 m) gives only 3.0 m.
 
 A sum can overestimate and it can underestimate. Which way it goes has to be found out by computing the overlap.
 

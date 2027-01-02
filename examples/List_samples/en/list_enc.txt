@@ -339,6 +339,21 @@
                             !   the bed beside or below the inflow moves and
                             !   for narrow inflows (users_guide/advection.md
                             !   section 4.4)
+  !f_bore_visc = 0          ! viscosity that acts only at the front of bores
+                            !   (0: none (default), 1: only in cells whose
+                            !   depth rises while the flow converges).
+                            !   1 lowers the numerical spike that stands in
+                            !   the first one to three cells of a bore. Use it
+                            !   together with f_adaptive_runge = 0 when the
+                            !   maximum depth or the arrival of a bore is read
+                            !   (a tsunami running up a river, the failure of
+                            !   a dam). Needs f_advection_scheme = 2 or 3 and
+                            !   f_govequation = 0 (test/borefront,
+                            !   users_guide/encgrid.md section 6.5)
+  !p_bore_visc = 2.0        ! coefficient of the viscosity of
+                            !   f_bore_visc = 1 (the larger, the lower the
+                            !   spike and the wider the front; normally not
+                            !   changed)
   !f_front_velocity = 0     ! velocity of the edges of a front advancing onto
                             !   a dry bed (only one of the two cells below
                             !   dd) (0: the edge velocity of the previous

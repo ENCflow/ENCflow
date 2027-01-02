@@ -21,6 +21,8 @@ test/nhsolitary の a/H = 0.28、test/nhbore の 90 s)。時間刻み 0 への�
 A(0) = A(Δt/2)²/A(Δt)、ほかは細かい 2 つの時間刻みからの直線(§166.6 の「直線の外挿」)。
 encgrid_tcstab(図 7): 時間中心が安定なクーラン数の上限とフルード数。developer.md §166.3 の線形解析の表(移流は
 MUSCL。1 ステップの増幅率が 1 + 10⁻⁶ 以下に収まる上限)の値。
+encgrid_bore(図 8): 段波の先頭の尖りと、先頭だけに働く粘性。test/borefront の構成 line(Δx = 10 m、u0 = −1.6 m/s)の
+160 s 後の値(BH_*・BNU・BU。値の出どころはその注釈)。(b) の移流項の数値粘性は、1 次風上の上限 |u|Δx/2。
 """
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, FancyBboxPatch
@@ -906,6 +908,73 @@ def build_tcstab(lang):
     return fig
 
 
+# ---------------------------------------------------------------- 図 8: 段波の先頭の尖りと、先頭だけに働く粘性
+
+VIOLET = '#4a3aa7'
+BOR = {
+    'ja': {'a': '(a) 段波の先頭の水深', 'b': '(b) 流れを押さえる粘性の大きさ',
+           'x': '解の段波の位置からの距離 (m)', 'ya': '水深 (m)', 'yb': '粘性係数 (m²/s)', 'sol': '理論の解',
+           'on': '先頭だけに働く粘性(f_bore_visc = 1)', 'no': '粘性なし', 'df': '既定の設定(粘性なし)',
+           'num': '移流項の数値粘性(最大で |u|Δx/2)', 'nu': 'f_bore_visc = 1 の粘性', 'zero': '流速が 0 になる所',
+           'back': 'うしろの流れ\n0.6 m/s →', 'front': '← 川の流れ\n1.6 m/s', 'dir': '段波の進む向き'},
+    'en': {'a': '(a) Depth at the front of a bore', 'b': '(b) Viscosity that holds the flow',
+           'x': 'distance from the bore of the solution (m)', 'ya': 'depth (m)', 'yb': 'viscosity (m²/s)',
+           'sol': 'theoretical solution', 'on': 'viscosity only at the front (f_bore_visc = 1)',
+           'no': 'without the viscosity', 'df': 'default settings (no viscosity)',
+           'num': 'numerical viscosity of the advection term (at most |u|Δx/2)', 'nu': 'viscosity of f_bore_visc = 1',
+           'zero': 'the velocity is zero here', 'back': 'flow behind\n0.6 m/s →', 'front': '← river flow\n1.6 m/s',
+           'dir': 'the bore travels this way'}}
+
+# test/borefront の Run.sh の結果(on_m16・no_m16・df_m16 の H0032。行 5)。BNU は、on_m16 を 0.5 s ごとに書き出した計算の、
+# 160 s の 1 つ前のステップとの水深の差と、セルの流速の差分から求めた ν(m_swflow_enc_diff.f90 の bore_visc の式)
+BX = [-138.2 + 10.0 * i for i in range(22)]
+BH_ON = [4.146, 4.153, 4.144, 4.148, 4.156, 4.137, 4.157, 4.153, 4.129, 4.175, 4.135, 4.126, 4.207, 3.953, 3.435, 3.056, 2.901,
+         2.866, 2.861, 2.860, 2.860, 2.860]
+BH_NO = [4.103, 4.174, 4.172, 4.070, 4.235, 4.126, 4.053, 4.331, 4.005, 4.088, 4.427, 3.781, 4.211, 4.476, 3.308, 2.929, 2.870,
+         2.861, 2.860, 2.860, 2.860, 2.860]
+BH_DF = [4.133, 4.120, 4.101, 4.147, 4.115, 4.084, 4.172, 4.114, 4.061, 4.213, 4.096, 4.019, 4.289, 4.044, 3.996, 4.693, 3.821,
+         3.007, 2.878, 2.862, 2.860, 2.860]
+BU = [0.592, 0.595, 0.588, 0.595, 0.595, 0.585, 0.602, 0.590, 0.585, 0.613, 0.573, 0.596, 0.617, 0.219, -0.560, -1.221, -1.515,
+      -1.586, -1.598, -1.600, -1.600, -1.600]
+BNU = [0.0, 0.108, 0.184, 0.0, 0.472, 0.0, 0.0, 1.101, 0.0, 0.0, 1.928, 0.0, 2.318, 13.718, 14.702, 8.073, 2.207, 0.370, 0.053,
+       0.007, 0.001, 0.0]
+BHM, BHR = 4.148, 2.860                    # 解の、段波の前後の水深 (m)
+
+
+def build_bore(lang):
+    t = BOR[lang]
+    fig, ax = canvas(700)
+    xs = (118, 1000)
+    for x, key in zip(xs, 'ab'):
+        text(ax, x - 70, 26, t[key], 11, weight='bold')
+    pa, pb = (plot_axes(fig, x, 96, 700, 410) for x in xs)
+    pa.plot([BX[0], 0, 0, BX[-1]], [BHM, BHM, BHR, BHR], '--', color=INK, lw=1.3, label=t['sol'], zorder=3)
+    for h, c, m, lab, z in ((BH_ON, BLUE, 'o', 'on', 6), (BH_NO, ORANGE, 's', 'no', 5), (BH_DF, VIOLET, '^', 'df', 4)):
+        pa.plot(BX, h, '-' + m, color=c, lw=1.7, ms=5.5, label=t[lab], zorder=z)
+    pa.annotate('', xy=(-62, 3.35), xytext=(-98, 3.35), arrowprops=dict(arrowstyle='-|>', color=MUTED, lw=1.4))
+    pa.text(-80, 3.41, t['dir'], fontsize=9, color=MUTED, ha='center', va='bottom')
+    pa.set(xlabel=t['x'], ylabel=t['ya'], xlim=(-142, 76), ylim=(2.7, 4.9))
+    i = next(k for k in range(len(BU)) if BU[k] > 0 >= BU[k + 1])
+    x0 = BX[i] + 10.0 * BU[i] / (BU[i] - BU[i + 1])        # 流速が 0 になる所(線形)
+    xu, yu = BX[:i + 1] + [x0] + BX[i + 1:], [abs(u) * 5.0 for u in BU]
+    pb.plot(xu, yu[:i + 1] + [0.0] + yu[i + 1:], '-', color=ORANGE, lw=1.7, zorder=4)
+    pb.plot(BX, yu, 's', color=ORANGE, ms=5.5, zorder=5)
+    pb.plot(BX, BNU, '-o', color=BLUE, lw=1.7, ms=5.5, zorder=6)
+    pb.axvline(x0, color=MUTED, lw=1.0, ls=':', zorder=2)
+    pb.text(x0 - 3, 16.6, t['zero'], fontsize=9, color=MUTED, ha='right', va='center')
+    pb.text(-100, 5.3, t['back'], fontsize=9, color=MUTED, ha='center', va='center')
+    pb.text(50, 10.4, t['front'], fontsize=9, color=MUTED, ha='center', va='center')
+    pb.set(xlabel=t['x'], ylabel=t['yb'], xlim=(-142, 76), ylim=(-0.4, 17.6))
+    for a in (pa, pb):
+        a.grid(color=RULE, lw=.5)
+    ha = [Line2D([], [], color=INK, lw=1.3, ls='--')] + [
+        Line2D([], [], color=c, lw=1.7, marker=m, ms=5.5) for c, m in ((BLUE, 'o'), (ORANGE, 's'), (VIOLET, '^'))]
+    k = dict(loc='upper left', frameon=False, fontsize=9.2, borderaxespad=0.0)
+    fig.legend(ha, [t['sol'], t['on'], t['no'], t['df']], bbox_to_anchor=(0.064, 0.155), ncol=2, **k)
+    fig.legend([ha[2], ha[1]], [t['num'], t['nu']], bbox_to_anchor=(0.554, 0.155), ncol=1, **k)
+    return fig
+
+
 def draw(lang):
     out = []
     with drawing_style():
@@ -916,4 +985,5 @@ def draw(lang):
         out.append(export(build_time(lang), 'encgrid_time', lang))
         out.append(export(build_dtwave(lang), 'encgrid_dtwave', lang))
         out.append(export(build_tcstab(lang), 'encgrid_tcstab', lang))
+        out.append(export(build_bore(lang), 'encgrid_bore', lang))
     return out[-1]

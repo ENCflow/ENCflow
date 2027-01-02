@@ -165,7 +165,11 @@ swapped).
   −0.7 % for `along`, and the velocity along the front for `along` by 3.2 %, almost the same as on cells of 2 m (runs that are not part of
   `Run.sh`). The errors of the default 0 remain in the same way (−1.5 %, −4.7 % and 16 % in the same order).
 - **A bore along a grid axis, too, travels 1.4 % too fast into still water.** This error does not depend on `f_advection_diagonal`, and it is
-  about as large as that of the bore in [test/dambreak](../../dambreak/en/README.md).
+  about as large as that of the bore in [test/dambreak](../../dambreak/en/README.md). It arises because the recomputation of the adaptive
+  Runge-Kutta scheme adds momentum to the bore; with `f_adaptive_runge = 0` in `&list_enc` the difference is within 0.1 % (a run that is not
+  part of `Run.sh`). The reason, and the viscosity to use together with that setting, are in the
+  [ENC grid](../../../docs/en/users_guide/encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) §6.5; the test
+  is [test/borefront](../../borefront/en/README.md).
 - **Only one strength of the bore is tested**: a strong bore, whose depth behind is 4.0 times the depth ahead. The errors of the default become
   smaller for weaker bores (their size at each strength is in
   [Advection schemes](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules) §4.4.5).

@@ -79,7 +79,7 @@ An overview of what has been compared.
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water, salt wedge in a river mouth | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour, through a forest and up a narrow valley, a dune eroded by a tsunami in a large flume, run-up of a tsunami on an island (field) |
-| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, level at a river mouth during a flood with a storm surge, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
+| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, level at a river mouth during a flood, a storm surge and a tsunami, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees, probability of ships adrift, lag, collisions and mooring lines of boxes and ships moved one by one | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami, models of a ship moored in the back-and-forth flow of a tsunami and of ships adrift in a bay |
@@ -109,10 +109,10 @@ real disaster is not known. For practical use, compare the results with records 
 ## 1. Shallow water, channels and inundation
 
 Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front advancing
-onto a dry bed (it lags), strong bores oblique to the grid axes (they lag with the default settings), the discharge over steps higher than the
-grid spacing (throttled too much with the default settings), the discharge of narrow V-shaped valleys (somewhat small), the loss at confluences
-(too small with the default setting), the discharge through narrow openings in a wall (too large with the default setting, the more so for
-narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the benchmark of the UK Environment Agency,
+onto a dry bed (it lags), the depth at the front of bores (too high with the default settings), strong bores oblique to the grid axes (they
+lag with the default settings), the discharge over steps higher than the grid spacing (throttled too much with the default settings), the
+discharge of narrow V-shaped valleys (somewhat small), the loss at confluences (too small with the default setting), the discharge through
+narrow openings in a wall (too large with the default setting, the more so for narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the benchmark of the UK Environment Agency,
 most flood levels lie within the range of the results of other models that solve the same equations.
 Compared with experiments, most depths agree to about 20 %, and the discharge over a road embankment agrees to about 4 % while the
 tailwater has no effect. What does not agree is the discharge over an embankment with a high tailwater (too large), the slow flow at the
@@ -133,6 +133,7 @@ with short periods (4 and 6 hours) that grow in shallow water and the lag of the
 | Dam break on a wet bed (bore) | Stoker's analytical solution | Distance travelled by the bore +1.2 % (−0.3 to +3.4 % depending on the time step), depth behind it −1.5 %, velocity +1.2 %. Not judged | [test/dambreak](../../test/dambreak/en/README.md) |
 | Dam breaks, a river and an oblique uniform flow on cells that are not square | Stoker's analytical solution, the one-dimensional solution with radial symmetry, Manning's formula | Distance of the bore at an aspect ratio of 4: ±1.1 % (plane), −3.2 to +0.3 % (circular; −4.6 to +0.9 % on square cells). River discharge 0.996 times at 8. The uniform flow does not change | [test/rectcell](../../test/rectcell/en/README.md) |
 | Bores oblique to the grid axes, and an oblique hydraulic jump | Stoker's analytical solution with a uniform velocity added | `f_advection_diagonal = 1`: bore speed −0.8 to +1.4 %, velocity along the front at most 3.0 % off (of the velocity behind the bore). Default 0: −5.7 to +1.6 %, up to 17 % | [test/obliquebore](../../test/obliquebore/en/README.md) |
+| Front of bores carried by a uniform flow, and steady flow over a hump | Stoker's analytical solution with a uniform velocity added, runs without the viscosity | `f_bore_visc = 1`: spike 4–14 % of the jump (33–81 % without), front within 2.6 m after 160 s (default: up to 48 m ahead). The steady depth does not change | [test/borefront](../../test/borefront/en/README.md) |
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |
@@ -391,9 +392,9 @@ Examples that have nothing to compare with yet.
 ## 6. Coastal waves, currents and littoral drift
 
 The transformation of waves, and the changes of level and longshore currents they cause, agree with theory or independent computations
-within a few per cent. The river level during a flood with a storm surge agrees with theory too, but there is nothing to compare with
-when high waves or a tsunami are added. For rip currents in an experiment the order of the trials by strength is right and the speed is 60–90 % of the
-measured one. For the longshore current in an experiment, the computation of the whole basin, given the pumped flow, gives
+within a few per cent. The river level during a flood with a storm surge agrees with theory, and the highest level of a tsunami running up
+a river in flood with a trial of another numerical method, but there is nothing to compare with when high waves are added. For rip
+currents in an experiment the order of the trials by strength is right and the speed is 60–90 % of the measured one. For the longshore current in an experiment, the computation of the whole basin, given the pumped flow, gives
 0.82–1.06 times the measured velocity in the surf zone, while the computation as an endless beach spreads the current too far
 offshore. Littoral drift agrees with an empirical relation in order of magnitude only.
 
@@ -408,7 +409,7 @@ offshore. Littoral drift agrees with an empirical relation in order of magnitude
 | Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.2e-7 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
 | Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 6e-7 (turbulence at the bed 9.3e-6) | [test/wfsed](../../test/wfsed/en/README.md) |
 | Sand transport in the swash zone | Formulas of Larson et al. (2004) and others | 4.9e-15 (within 2.6e-7 for a shoreline at 45° to the grid) | [test/wfswash](../../test/wfswash/en/README.md) |
-| River level upstream of the mouth during a flood with a storm surge | One-dimensional equation of gradually varied flow | Within 0.02 m. The results with high waves or a tsunami added have nothing to compare with | [estuary_compound](../../examples/estuary_compound/en/README.md) |
+| River level upstream of the mouth during a flood, a storm surge and a tsunami | One-dimensional equation of gradually varied flow (flood, surge), trial with another numerical method (tsunami) | Within 0.02 m, highest level of the tsunami within 0.05 m. The results with high waves added have nothing to compare with | [estuary_compound](../../examples/estuary_compound/en/README.md) |
 | Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.80 times. Reversing the direction of the sand transport gives the exact mirror image | [test/wave_shore](../../test/wave_shore/en/README.md) |
 
 ### Compared with experiments and field observations

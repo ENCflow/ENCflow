@@ -248,7 +248,9 @@ wavefield_calc                沿岸の波浪場(非定常は毎ステップ、�
                                 速さ s%wvub と u_rms・k_b(wvub0・wvkb)も。f_wfswash = 1 なら毎ステップ
                                 入射波の s%wv_hinc・wv_tinc。swflow_calc より前。
                                 無効なら no-op。§90)
-swflow_calc                   ★浅水流本体(移流 → [time_center: f_time_center = 1 なら、移流項と
+swflow_calc                   ★浅水流本体(移流 → [bore_visc: f_bore_visc = 1 なら、水深が増えていて
+                                流れが集まるセルに、人工粘性の圧力を置く(エッジへの力は運動方程式で
+                                足す)。§283] → [time_center: f_time_center = 1 なら、移流項と
                                 連続式のエッジ水深に使うセルの水深を、1 つ前のステップの値との外挿で
                                 半ステップ先の値にする。§166] → 拡散 → 運動方程式 → 境界強制 →
                                 [nh_project: 1 層 NH 射影で全加速度を補正。NH ON のみ] →

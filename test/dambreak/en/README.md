@@ -192,7 +192,8 @@ script judges the configurations other than `param.txt`.
   water behind it is flat. The spike is not included in the overshoot of `Check_stoker.py` (which stops short of the
   analytical bore). It is a property of the spatial discretisation, caused by using the mean of both sides as the
   edge depth of the continuity equation, and it disappears with `f_hcap_upwind = 2`, which takes the upwind depth
-  itself as the edge depth (developer.md §68.6, §68.7).
+  itself as the edge depth (developer.md §68.6, §68.7). The viscosity that acts only at the front, `f_bore_visc = 1`,
+  lowers it as well (see below).
 - Scheme 1 delays the bore by 15.45 %, and its middle state is 14 % deeper and 11 % slower. A 2Δx oscillation forms
   behind the bore, and the depth reaches 7.17 m (x = 747 m). The non-conservative advection does not satisfy the jump
   conditions of the bore.
@@ -229,6 +230,21 @@ computed depth of the middle state. Cn_max is the value at t = 30 s of the runs 
 - The spike in the leading cell of the bore becomes lower with the time centering (from 0.86 m to 0.31 m at the time
   step of the regression). With finer time steps both come to 0.5–0.7 m.
 
+**The four-stage recomputation and the viscosity that acts only at the front.** Differences from the analytical solution
+at the time step of the regression, with the recomputation of the adaptive Runge-Kutta scheme switched off, and with the
+viscosity that acts only at the front of the bore added to it (not judged; the values are those of the table above).
+
+| Settings of `&list_enc` | Bore position / $`h_m`$ / $`u_m`$ | Spike |
+|---|---|---:|
+| default (`f_adaptive_runge = 1`) | +1.23 % / −1.45 % / +1.17 % | 0.86 m |
+| `f_adaptive_runge = 0` | −0.34 % / −0.15 % / +0.06 % | 0.95 m |
+| `f_adaptive_runge = 0` and `f_bore_visc = 1` | −0.07 % / −0.19 % / +0.09 % | 0.15 m |
+
+- The +1.23 % by which the bore is too fast comes from the part of the time integration that recomputes only the edges
+  whose discharge has changed abruptly. It disappears when that is switched off.
+- The viscosity that acts only at the front brings the spike down to one sixth. The reasons and how to use it are in
+  [The ENC grid](../../../docs/en/users_guide/encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) §6.5, and the test is [test/borefront](../../borefront/en/README.md).
+
 ![Results: the bore in channels one and two cells wide](figs/incised.webp)
 
 **Figure 3** The bore at t = 30 s in channels one and two cells wide. (a) Error of the bore position. (b) Overshoot
@@ -262,7 +278,8 @@ z = 20 m, incised z = 12 m) give the same values to the digits of the table in e
   reference is updated (`./Run.sh -u`) only after a person has checked Figure 2 and the printed values (the absolute
   rules of CLAUDE.md).
 - The +1.23 % lead of the bore and the −1.45 % of $`h_m`$ with scheme 3 come from the time integration at this time
-  step (Cn around 0.4). Halving Δx and dt together (the same Cn) does not shrink them; halving dt alone brings the
+  step (Cn around 0.4), namely from the recomputation of the adaptive Runge-Kutta scheme, and disappear with
+  `f_adaptive_runge = 0` ("The four-stage recomputation and the viscosity that acts only at the front" in Results). Halving Δx and dt together (the same Cn) does not shrink them; halving dt alone brings the
   bore error to −0.1 % (developer.md §68.43). The time centering (`f_time_center = 1`) does not reduce this error
   either; the sign is reversed ("Time step and the bore" in Results).
 - No script judges the channels one and two cells wide or the scheme 1 and reassignment 2 configurations; they are

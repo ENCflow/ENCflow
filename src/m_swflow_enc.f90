@@ -206,6 +206,10 @@ module m_swflow_enc
     real :: p_diffusion_nu != 0.0              ! 拡散項の動粘性係数 (m2/s。モデル2では
                                             !   加算のバックグラウンド粘性)
     real :: p_diffusion_alpha != 0.41/6        ! ゼロ方程式モデルの係数 α (ν=ν0+α·u*·h)
+    integer :: f_bore_visc = 0                ! 段波の先頭だけに働く人工粘性 (0: なし, 1: 水深が増えていて流れが集まって
+                                            !   いるセルだけに、水深の増える割合に比例する粘性を置く。submodule
+                                            !   m_swflow_enc_diff の bore_visc・bore_edge。§283)
+    real :: p_bore_visc = 2.0                 ! その係数 c (ν = c·Δx·Δy·(∂h/∂t)/h)
     integer :: f_bank_opening                 ! 開口補正 (0:なし, 1:振り替え)
     integer :: f_channel_advection            ! 河道セルを含むエッジの移流項 (1:通常, 0:落とす)
     logical :: have_edge_flux = .false.  ! エッジ流量の観測口が使えるか
@@ -616,7 +620,8 @@ module m_swflow_enc
     ! --- 時間中心(f_time_center = 1 のときだけ確保。§166)---
     real, allocatable :: hx(:,:)     ! 半ステップ先のセルの水深(time_center がステップの頭に作る作業配列。
                                      ! 連続式のエッジ水深に使う。保存しない)
-    real, allocatable :: hp(:,:)     ! 1 つ前のステップの頭のセルの水深(履歴。保存する)
+    real, allocatable :: hp(:,:)     ! 1 つ前のステップの頭のセルの水深(履歴。保存する。段波の先頭の人工粘性
+                                     ! (f_bore_visc = 1)も使うので、どちらかが有効なら確保する)
     real, allocatable :: taep(:,:,:) ! 1 つ前のステップの移流項(外挿する前の値。uv と同じ格納規約。履歴。保存する)。
                                      ! 移流項を計算しなかった辺は 0(計算した値が 0 の辺との区別は time_center)
     logical :: tc_hist = .false.     ! hp・taep が 1 つ前のステップの値を持っているか(最初のステップと、履歴のない
@@ -624,6 +629,11 @@ module m_swflow_enc
     integer :: tc_ncn = 0            ! ステップの頭の領域最大クーラン数が tc_cn_warn を超えたステップの数(この実行の
                                      ! 中の数。保存しない。警告用。§166.8)
     real :: tc_cnmax = 0.0           ! そのステップの頭の領域最大クーラン数の最大(同上)
+    ! --- 段波の先頭だけに働く人工粘性(f_bore_visc = 1 のときだけ確保。§283)---
+    real, allocatable :: qbv(:,:)    ! セルの人工粘性の圧力 Q = h ν (−∇·u)(単位質量あたり。m3/s2)。bore_visc がステップの
+                                     ! 頭に作る作業配列。保存しない
+    logical :: hp_ok = .false.       ! hp が 1 つ前のステップの値を持っているか(最初のステップと、水深の履歴のない保存状態
+                                     ! から始めた直後は偽 = そのステップは粘性を置かない)
     logical :: initialized = .false.
   end type
   type(t_enc_status), allocatable :: sx_mod   ! エッジ状態(同上: init が確保、dispose が解放)
@@ -888,6 +898,19 @@ module m_swflow_enc
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
     end subroutine
+    module subroutine bore_visc(p, g, s, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      type(t_enc_status), intent(inout) :: sx
+    end subroutine
+    pure module function bore_edge(p, s, sx, i, j, k, in, jn) result(ab)
+      type(t_sysparam), intent(in) :: p
+      type(t_state), intent(in) :: s
+      type(t_enc_status), intent(in) :: sx
+      integer, intent(in) :: i, j, k, in, jn
+      real :: ab
+    end function
     module function diff_edge(i, j, k, in, jn) result(td_e)
       integer, intent(in) :: i, j, k, in, jn
       real :: td_e
@@ -1567,6 +1590,31 @@ subroutine m_swflow_enc_init(p, g, b, s)
     s%wv_viscm = opt%wf_break_visc
   end if
   opt%have_diff = (opt%f_diffusion_term > 0 .or. nhp%nh_break_visc > 0.0 .or. opt%wf_break_visc > 0.0)
+  ! 段波の先頭だけに働く人工粘性(§283)。流れの集まりを、運動量保存形の移流項と同じく、ハロを幅 2 で交換したエッジの
+  ! 流速から求めるので、スキーム 2・3 が要る。段波は移流項のある基礎式の解なので、f_govequation = 0 でだけ受ける
+  opt%f_bore_visc = list%f_bore_visc
+  opt%p_bore_visc = list%p_bore_visc
+  select case (opt%f_bore_visc)
+    case (0)      ! なし(既定)
+    case (1)
+      if (opt%f_advection_scheme < 2) then
+        call par_stop("list_enc: f_bore_visc = 1 requires f_advection_scheme = 2 or 3")
+      end if
+      if (p%f_govequation /= 0) then
+        call par_stop("list_enc: f_bore_visc = 1 requires the dynamic wave equation (f_govequation = 0)")
+      end if
+      if (opt%p_bore_visc <= 0.0) call par_stop("list_enc: f_bore_visc = 1 requires p_bore_visc > 0")
+      call par_info("swflow_enc: f_bore_visc = 1 (artificial viscosity only where the depth rises and the flow " // &
+                    "converges, to lower the numerical spike at the front of bores; p_bore_visc = " // &
+                    rtoa(opt%p_bore_visc) // "; the choice of the cells is an ENCflow original)")
+      ! 適応的ルンゲクッタは、流量が急に変わったエッジだけを計算し直すので、段波の運動量を余分に増やす(§283.3)
+      if (opt%f_adaptive_runge > 0) then
+        call par_info("swflow_enc: f_bore_visc = 1: f_adaptive_runge = 0 is recommended with it (f_adaptive_runge = 1 " // &
+                      "recalculates only part of the edges, which adds momentum to bores and makes them too fast)")
+      end if
+    case default
+      call par_stop("list_enc: f_bore_visc must be 0(none) or 1(artificial viscosity at the front of bores)")
+  end select
 
   ! 河道条件ファイルから堤防の水理モードを読む(未指定ならデフォルト値)
   if (len_trim(p%fn_channel) > 0) call list_channel_read(p, chlist)
@@ -2147,6 +2195,9 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 側方 Neumann の境界面の移流項を、枠外を鏡像で読む検査体積で求める(put_neumann_face が
   ! 読む。§90.19)
   if (bcs%adv_neumann) call adv_neumann(p, g, s, sx_mod)
+  ! 段波の先頭だけに働く人工粘性(f_bore_visc = 1。§283): セルの Q を、時刻 n の流速と、1 つ前のステップの頭からの水深の
+  ! 増えかたから作る(time_center が sx%hp を今の水深に書き換える前に呼ぶ)
+  if (opt%f_bore_visc > 0) call bore_visc(p, g, s, sx_mod)
   ! 時間中心(f_time_center = 1。§166): 移流項(内部の面と側方 Neumann の境界面)と、連続式のエッジ水深に使う
   ! セルの水深を、1 つ前のステップの値との外挿で半ステップ先の値にする
   if (opt%f_time_center > 0) call time_center(p, g, s, sx_mod, tx_mod)
@@ -2583,8 +2634,12 @@ subroutine init_enc_status(p, g, s, sx)
   ! 時間中心の作業配列と履歴(f_time_center = 1 のときだけ。§166)
   if (opt%f_time_center > 0) then
     allocate(sx%hx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-    allocate(sx%hp(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(sx%taep(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+  end if
+  ! 段波の先頭の人工粘性(f_bore_visc = 1 のときだけ。§283)と、時間中心と共有する 1 つ前のステップの水深
+  if (opt%f_bore_visc > 0) allocate(sx%qbv(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  if (opt%f_time_center > 0 .or. opt%f_bore_visc > 0) then
+    allocate(sx%hp(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
   ! 浮遊砂の書き込みバッファ(sed_active は m_geomorph_init が設定済み。
   ! 初期化順序: geomorph init → swflow init)。正準状態 s%hs の複製で
@@ -3666,6 +3721,8 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
 
   ! セル境界の拡散項を加算する(移流項と独立な重ね合わせ)
   if (opt%have_diff) tae = tae + diff_edge(i, j, k, in, jn)
+  ! 段波の先頭だけに働く人工粘性を加算する(f_bore_visc = 1。§283)
+  if (opt%f_bore_visc > 0) tae = tae + bore_edge(p, s, sx, i, j, k, in, jn)
   ! 水面の勾配の項の重力の補正 −(g′ − g_e) g_v ∂η/∂n を加算する(f_gravity_correction = 3。§100)
   if (opt%have_gp) tae = tae + gp_edge(p, s, sx, i, j, k, in, jn)
 

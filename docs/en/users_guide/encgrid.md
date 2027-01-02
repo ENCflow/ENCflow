@@ -9,13 +9,15 @@ This page explains the parts of the shallow water chapter
 and the non-hydrostatic correction: the geometry of the ENC grid, the
 continuity equation, the reconstruction of the cell velocity, the pressure,
 friction and drag terms of the momentum equation, the time integration
-(adaptive Runge-Kutta and time centering), the Courant number and the
-numerical constants, with equations and the basis of the default values. The
+(adaptive Runge-Kutta and time centering), the viscosity at the front of
+bores, the Courant number and the numerical constants, with equations and the
+basis of the default values. The
 advection term is in [Advection schemes](advection.md), the diffusion term in
 [Diffusion term](diffusion.md) and the non-hydrostatic correction in
 [Non-hydrostatic correction](nonhydrostatic.md). The implementation is in
 `src/m_swflow_enc.f90` (`init_weights`, `calc_kth_momentum`,
-`calc_kth_flux`, `continuous`, `time_center`) and `src/m_ffactor.f90`.
+`calc_kth_flux`, `continuous`, `time_center`), `src/m_swflow_enc_diff.f90`
+(`bore_visc`) and `src/m_ffactor.f90`.
 Figure 1 shows the order of the computation in one step and the section that
 explains each part.
 
@@ -493,7 +495,8 @@ below a drop and the edge depth (side view; schematic; the ratios are from the t
 The default time integration is explicit Euler per edge (semi-implicit for the friction), and only the edges whose
 flux changed abruptly are solved again with a four-stage Runge-Kutta scheme (§6.1). In this form the amplitude of waves
 travelling on a current carries an error proportional to the time step (§6.2). The time centering
-(`f_time_center = 1`) is the option that removes this error (§6.3, §6.4).
+(`f_time_center = 1`) is the option that removes this error (§6.3, §6.4). The computational spike at the front of a bore
+is lowered with a viscosity that acts only there (`f_bore_visc = 1`; §6.5).
 
 ![The three forms of the time integration](../../figs/encgrid_time_en.svg)
 
@@ -693,8 +696,9 @@ Note the following when using the time centering.
   is within ±2 % of the thin-layer formula in every run; developer.md §166.6).
 - <strong>Bores are not improved.</strong> In [test/dambreak](../../../test/dambreak/en/README.md), with the time step
   of the regression, the difference from Stoker's solution changes from +1.23 % to −1.85 % in the position of the bore
-  and from −1.45 % to +1.31 % in the middle depth: the sign reverses and a similar size remains (the spike at the head
-  of the bore falls from 0.86 m to 0.31 m). At a discontinuity the extrapolation does not have second-order accuracy.
+  and from −1.45 % to +1.31 % in the middle depth: the sign reverses and a similar size remains (the spike at the
+  front of the bore falls from 0.86 m to 0.31 m). At a discontinuity the extrapolation does not have second-order
+  accuracy. For the position of bores and the spike, use the viscosity that acts only at their front (§6.5).
 - `f_advection_scheme = 2` or `3` (the momentum-conserving advection term) and the dynamic wave
   (`f_govequation = 0`) are required. Other combinations stop at initialization. The legacy STG grid does not have it.
 - The values of the previous step are saved in the restart files only when the flag is on. A restarted run agrees
@@ -717,6 +721,170 @@ Note the following when using the time centering.
     test/steepwave (the crests become low and flat and their positions are picked wrongly from the rounded output) and
     one configuration of test/taupart (the sand that moved only during the start-up in the default form no longer moves,
     and the line that the check reads from the screen output is not written).
+
+### 6.5 The spike at the front of a bore, and a viscosity that acts only there
+
+**The spike at the front of a bore.** A [bore](coastal_waves.md#a4-bores-and-trains-of-waves) (a step in the depth that
+travels while it stays steep) appears after a dam break, just after a levee breach, and where a tsunami goes up a river.
+On a grid, the step becomes a ramp of 1 to 3 cells. If the ramp stays too steep, the depth in the first 1 to 3 cells
+jumps above the water level behind it (Figure 8 (a)). Here this is called the **spike**. It is not a real wave but an error
+made by the numerical method. The finite-difference method that is standard in tsunami computations shows the same thing:
+where the front of the wave steepens, oscillations of a short period appear and make the tsunami look higher than it
+is[^futagi23].
+
+- **A finer grid does not lower it.** In trial computations of a bore with a jump of 1.3 m on cells of 20, 10 and 5 m, the
+  spike was about 40 % of the jump on every grid. Only its width shrank in proportion to the cell size.
+- **It goes straight into results that use the largest depth or the highest water level.** The water level behind the bore
+  is hardly affected.
+
+![The spike at the front of a bore, and a viscosity that acts only there](../../figs/encgrid_bore_en.svg)
+
+**Figure 8:** The spike at the front of a bore, and a viscosity that acts only there (computed values; the bore that goes
+up against a flow of 1.6 m/s in [test/borefront](../../../test/borefront/en/README.md), cells of 10 m). (a) Depth after
+160 s. The symbols are cells and the dashed line is the Stoker solution. (b) Size of the viscosity that holds the flow.
+The numerical viscosity of the advection term (orange) vanishes where the velocity is zero. Blue is the viscosity of
+`f_bore_visc = 1` described below, which exists only at the front of the bore.
+
+**Why the spike appears.** In a real steep bore, the eddies and the foam at the front take away momentum and energy. In a
+computation on a grid, the viscosity that the error of the method produces (**numerical viscosity**) plays this part. The
+spike rises when there is not enough of it at the front.
+
+- Taking the advection term from the upstream side of the flow adds a numerical viscosity proportional to the speed of the
+  flow ($`|u|\Delta x/2`$ for first-order upwind differences). When the bore goes up against a flow, the flow turns around
+  at the front and the velocity is zero somewhere in between, so there is no viscosity there (Figure 8 (b)). This is common
+  to the methods that take only the advection term from the upstream side[^herbin21].
+- If the amount of water that passes between cells is computed from the mean of the two depths, the outflow from a deep
+  cell to a shallow cell is underestimated, and water piles up just behind the front.
+
+The first is the main cause for a bore that goes up against a flow, and the second for a bore that travels with the flow.
+In trial computations that took the amount of water from the upstream depth, the spike fell from 38 % to 31 % of the jump
+for the bore against a flow of 1.6 m/s, and from 56 % to 7 % for the bore with a flow of 2 m/s.
+
+**Artificial viscosity.** This is a way to add the missing viscosity only where it is needed. It was devised in the 1940s
+for the computation of shock waves and is still in use[^morgan21][^margolin22]. A quantity of the same form as a pressure
+is added only where the flow is being compressed, with a size proportional to the square of the rate of compression. It is
+small in smooth flow and large at the front of the step, so the step always spreads over a ramp of a few cells.
+
+**The viscosity of ENCflow (`f_bore_visc = 1`).** The cells at the front of the bore receive a quantity $`Q`$ (m³/s²) of
+the same form as a pressure, and its difference from the next cell pushes the flow on the edge (the default is 0, none).
+
+```math
+Q = h\,\nu\,(-\nabla\cdot\mathbf{u}),
+\qquad
+\nu = \min\!\left(c\,\Delta x\,\Delta y\,\frac{1}{h}\frac{\partial h}{\partial t},\ \nu_{\max}\right),
+\qquad
+\left.\frac{\partial u_n}{\partial t}\right|_{Q} = -\frac{Q_n - Q_c}{\bar h\,\Delta s_k}
+```
+
+$`c`$ is the coefficient `p_bore_visc`, $`\bar h`$ the mean of the two depths and $`\Delta s_k`$ the distance between the
+cell centres. $`Q`$ is placed only in cells where **the depth is rising** ($`\partial h/\partial t > 0`$) **and the flow
+is converging** ($`\nabla\cdot\mathbf{u} < 0`$). Choosing the cells by the product of the two is our own.
+
+- **Its size is about that of the squared form of the artificial viscosity.** At the front of a bore, the relative rate of
+  rise of the depth $`(\partial h/\partial t)/h`$ is about the same as the rate of convergence of the flow
+  $`-\nabla\cdot\mathbf{u}`$.
+- **It is zero in steady flow.** The product contains the rate of rise, so the viscosity does not act where the flow
+  converges but the depth does not change, as in hydraulic jumps and confluences. The settled depth of a flow over a hump
+  differs by only 0.3 mm with and without the viscosity (test/borefront).
+- **It does not change the total momentum.** The flow is pushed by the difference of $`Q`$ between neighbouring cells, so
+  the push and the push back cancel. The speed of the bore and the depth behind it keep their theoretical values.
+- **Cells without it**: the cells of a front that advances over a dry bed (a cell with a neighbour whose depth is below
+  `dd` and whose ground is lower than the water surface of the cell), the cells of the sea mask, and the cells whose depth
+  is below `dd`. It is also left out in the first step of the computation, because the rate of rise is not known. The rules
+  of §5.3 decide how the front over a dry bed advances.
+- **The upper limit $`\nu_{\max}`$** is half of the viscosity that the explicit method can compute stably (our own). For
+  square cells and the default $`p_d`$ it takes the following form with the Courant number $`C_n`$ (§7). It is lower for a
+  longer time step and for a larger Courant number.
+
+```math
+\nu_{\max} = \frac{(1 - C_n^2)\,\Delta x^2}{4\,\Delta t}
+```
+
+**Turn the four-stage recomputation off with it (`f_adaptive_runge = 0`).** The rule that recomputes only the edges whose
+flux changed abruptly (§6.1) increases the momentum of a bore. Only the recomputed edges take the pressure from the depth
+half a step ahead, so the push on the leading cells and the push back no longer balance. Bores that travel into still
+water or against a flow then run 2 to 4 % faster than the solution (table below). If `f_bore_visc = 1` is used without
+turning it off, a line at the start of the run recommends doing so.
+
+| Flow of the water ahead of the bore | Quantity | Default | Recomputation off | With the viscosity too |
+|---|---|---:|---:|---:|
+| Against it at 1.6 m/s | spike (% of the jump) | 41 | 38 | 4.5 |
+| | error of the front position (m) | +23.2 | +0.3 | +0.6 |
+| Still | spike (% of the jump) | 36 | 44 | 6.1 |
+| | error of the front position (m) | +47.7 | −4.1 | +0.1 |
+| With it at 2 m/s | spike (% of the jump) | 53 | 56 | 9.1 |
+| | error of the front position (m) | 0.0 | −7.4 | −1.1 |
+| With it at 4 m/s | spike (% of the jump) | 71 | 81 | 13.7 |
+| | error of the front position (m) | −0.5 | −13.3 | −2.6 |
+
+These are the values of test/borefront (a jump of 1.29 m, cells of 10 m, a time step of 0.5 s). The error of the position
+is the difference from the solution after 160 s (positive when the bore is ahead). In that time the bore travels 1,129 m
+relative to the water ahead. In a flow in the direction of the bore the default position agrees with the solution only
+because the part that the recomputation speeds up and the part that the spike slows down cancel.
+
+**How to use it.**
+
+```
+&list_enc
+  f_bore_visc      = 1           ! viscosity that acts only at the front of bores
+  f_adaptive_runge = 0           ! turn the four-stage recomputation off (together with the viscosity)
+/
+```
+
+- **Runs that use it**: runs in which a bore travels over water and the largest depth, the highest water level or the
+  arrival of the bore is read, such as a tsunami going up a river, the reach downstream just after a dam break or a levee
+  breach, and the sudden operation of a gate. In the example
+  [estuary_compound](../../../examples/estuary_compound/en/README.md), for the tsunami that goes up a river in flood, the
+  highest water level 2 to 5 km upstream fell by 0.45 to 0.59 m and agreed with another numerical method within 0.05 m.
+- **Runs that do not need it**: runs in which the depth changes smoothly, such as river floods, inundation, overland flow
+  and tides. There is hardly a place where it acts, and without bores there is nothing to gain. In runs where rain water
+  flows down steep slopes, the four-stage recomputation holds down oscillations of the thin flow at a long time step; once it
+  is turned off, such a run may stop on the way (trial computation with the slope of
+  [test/meteo](../../../test/meteo/en/README.md)).
+- **For a bore oblique to the grid**, also use `f_advection_diagonal = 1`
+  ([Advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1). For the strong bores of
+  [test/obliquebore](../../../test/obliquebore/en/README.md), the error in the speed, which depends on the direction, goes
+  from −5.7 to +1.6 % with the defaults to −2.4 to +0.4 % with this viscosity, and to −0.5 to 0.0 % when
+  `f_advection_diagonal = 1` is used as well (trial computations). Turning off the four-stage recomputation without the
+  viscosity increases the lag to −6.6 %.
+- **To lower the spike further**, use a shorter time step (with a flow of 4 m/s in the direction of the bore, half the time
+  step lowers it from 13.7 % to 8.9 %) or, for bores over water, combine it with `f_hcap_upwind = 2` or
+  `f_time_center = 1`. The 6.1 % of the bore into still water becomes 0.9 % (trial computation) and 2.4 %. Use the time
+  centering at a Courant number of 0.5 or less (§6.4).
+- **Leave the coefficient `p_bore_visc` at its default 2.** With 1, about twice the spike remains (10 to 16 %). With 4 it is
+  about half (2 to 5 %), but the front spreads over 3.4 cells and smooth waves are damped more as well (trial computations
+  with flows of −1.6 to +2 m/s).
+- **Conditions**: `f_advection_scheme = 2` or `3`, and the dynamic wave (`f_govequation = 0`). Other combinations stop at
+  the start. The legacy STG grid does not have it. It adds 2 arrays with one value per cell. In the
+  configuration of test/chichibu, the viscosity adds 1 % to the computing time and turning the recomputation off saves 2 %.
+- **Restart**: the depth of the previous step is saved in the restart files, so a restarted run agrees with an
+  uninterrupted one ([Restart](restart.md)). When a run saved without the viscosity is restarted with it, the viscosity is
+  left out of the first step only.
+
+**Limitations.**
+
+- **A spike of 4 to 14 % of the jump remains.** It is higher when the flow is faster in the direction of the bore and when
+  the time step is longer.
+- **The front spreads over 2.4 to 2.9 cells** (between the places where the depth reaches 10 % and 90 % of the jump; 1.1 to
+  1.7 cells without the viscosity).
+- **On a coarse grid, short waves are damped more than they should be.** A standing wave with an amplitude of 5 % of the
+  depth loses 3.6, 1.0 and 0.3 % in 4 periods when one wavelength has 20, 40 and 80 cells (test/borefront, and trial
+  computations that change its grid). The formula of the estimate is in the README of test/borefront. In a flood of a
+  mountain catchment (trial computation with the configuration of test/chichibu), the peak discharge at the four sections
+  fell by 1 to 2 %.
+- **The position of a front that spreads over a dry bed also changes by a few per cent** (a dam break onto a bed without
+  friction; trial computations with the configuration of [test/dryfront](../../../test/dryfront/en/README.md)). With the
+  default `f_front_velocity = 0` the change is −4 to +4 %, and the difference between the direction of a grid axis and the
+  diagonal becomes smaller. With `f_front_velocity = 1` (§5.3) the front lags by 2 to 5 %, and for a front that spreads in a
+  circle the difference in radius between the directions grows from 4.5 to 9.0 % of the distance travelled.
+- **The longest usable time step hardly changes.** In a fast flow that spreads over a dry bed, the advection term in the
+  very thin water behind the front sets the limit of the time step, with or without the viscosity. In trial computations
+  with four configurations of [test/gateflow](../../../test/gateflow/en/README.md), the longest time step that ran without
+  stopping was 0.9 to 1.1 times that of the defaults. If a run that has little margin with the defaults stops once the
+  viscosity is on, use a shorter time step.
+- **The waves that line up at the front of a real weak bore are not represented.** When the Froude number of the bore is
+  below about 1.3, the front of a real bore splits into several waves, and the first one stands above the water level
+  behind. These waves need a computation with dispersion ([Non-hydrostatic correction](nonhydrostatic.md) §2, §8).
 
 ## 7. Courant number and time step
 
@@ -822,9 +990,11 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | f_front_velocity | 0 | velocity of the edges of a front advancing onto a dry bed (§5.3). 1: while the water of the wet cell heads to the dry side, start from the velocity of that cell projected onto the edge direction | **method** a simplification of our own; reduces the lag of the front and its dependence on the grid direction (a lag remains and shrinks in proportion to the time step); needs advection scheme 2 or 3 and the dynamic wave, and cannot be used with `f_dry_head_cap = 2` |
 | f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction. 3: as 1, relaxed on deeply submerged slopes (original to ENCflow; use together with `f_dry_head_cap = 5`; [The cap on the edge depth toward higher ground](dry_head_cap.md) §4.2) |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
-| f_adaptive_runge | 1 | adaptive Runge-Kutta (§6.1) | **method** four-stage RK[^jst81] on the edges with abrupt changes only |
+| f_adaptive_runge | 1 | adaptive Runge-Kutta (§6.1) | **method** four-stage RK[^jst81] on the edges with abrupt changes only. It increases the momentum of bores, so set it to 0 together with `f_bore_visc = 1` in runs whose main subject is a bore (§6.5) |
 | p_adprunge_thresh | 1.5 | threshold $`\theta`$ of the recomputation (§6.1) | **empirical** checked in tutorials/wave Step 2; 1.1 or more |
 | f_time_center | 0 | time centering (§6.3). 1: the advection term and the edge depths of the continuity equation at the half step ahead | **method** the advection term by the second-order Adams–Bashforth method[^durran10], the extrapolation of the depth is our own. Removes the change of the amplitude proportional to the time step of waves on a current and of large waves. Use at a Courant number of 0.5 or less (a warning is given above it). Bores are not improved |
+| f_bore_visc | 0 | viscosity that acts only at the front of bores (§6.5). 1: placed in the cells where the depth is rising and the flow is converging. Needs advection scheme 2 or 3 and the dynamic wave | **method** the idea of the artificial viscosity of shock computations[^margolin22]. The choice of where it acts and the upper limit are our own |
+| p_bore_visc | 2 | its coefficient $`c`$ (a larger value gives a lower spike and a wider front; positive) | **empirical** from trial computations that compared 1 to 4 (§6.5). The same as a coefficient often used for the artificial viscosity |
 | f_check_cfl | 1 | monitoring of the Courant number (§7) | **method** 0: monitoring only; 1: stop at $`C_n > 1`$; 2: the same check with the advective Courant number without the wave speed (the Cn column is also the advective one) |
 | dd, dv, vv, gg, cm, cd, kk | §8 | numerical constants (&list_sysparam) | **numerical** table of §8 |
 
@@ -845,6 +1015,7 @@ non-hydrostatic correction are in the tables of their own pages.
 | [test/nhwave](../../../test/nhwave/en/README.md) | standing waves in a closed tank | numerical dispersion of the hydrostatic ENC below 1% |
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the change of the amplitude proportional to the time step matches the linear analysis, and disappears with the time centering (`f_time_center = 1`) (§6.2, §6.3) |
 | [test/timecenter](../../../test/timecenter/en/README.md) | a dam break with the time centering on, and a small hump on a uniform current | the run with wetting and drying agrees with its reference, with a restarted run and with MPI runs; the crest height does not depend on the time step; a Courant number above 0.5 gives the warning (§6.3, §6.4) |
+| [test/borefront](../../../test/borefront/en/README.md) | bores carried by a uniform flow, a steady flow over a hump, a small standing wave | with `f_bore_visc = 1` the spike is 4 to 14 % of the jump (33 to 81 % without), and the front is within 0.3 cells of the solution after 160 s. The steady depth does not change (§6.5) |
 | [test/tidebasin](../../../test/tidebasin/en/README.md) | rise and fall of the level in a basin next to sea cells or prescribed-level cells | the recomputation stages do not move the level of these cells, and no flow along the coast grows (§6.1) |
 | [test/bldgdrag](../../../test/bldgdrag/en/README.md) | uniform flow in a channel with buildings | depth and velocity of the uniform flow including the building drag match the theoretical values (§5.2) |
 
@@ -880,3 +1051,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^jst81]: Jameson, A., Schmidt, W. and Turkel, E. (1981): Numerical solution of the Euler equations by finite volume methods using Runge–Kutta time stepping schemes. AIAA Paper 81-1259. (four-stage low-storage Runge–Kutta with coefficients 1/4, 1/3, 1/2, 1)
 [^cfl]: Courant, R., Friedrichs, K. and Lewy, H. (1928): Über die partiellen Differenzengleichungen der mathematischen Physik. *Math. Ann.*, 100, 32–74.
 [^durran10]: Durran, D. R. (2010): *Numerical Methods for Fluid Dynamics: With Applications to Geophysics*, 2nd ed. Springer, New York. (the second-order Adams–Bashforth method and its stability)
+[^futagi23]: Futagi, K., Koba, M. and Yuhi, M. (2023): Characteristics and influence of the numerical instability on finite-difference analysis of tsunamis based on nonlinear shallow water theory. *Japanese Journal of JSCE* (in Japanese), 79(18), 23-18012. doi:10.2208/jscejj.23-18012. (the numerical viscosity of the standard finite-difference method is proportional to the speed of the flow, and oscillations of a short period appear when the front of the wave steepens)
+[^herbin21]: Herbin, R., Latché, J.-C., Nasseri, Y. and Therme, N. (2021): A consistent quasi-second order staggered scheme for the two-dimensional shallow water equations. arXiv:2111.09726. (the numerical diffusion is set by the velocity of the water and does not arise where the water is at rest; a term that suppresses the oscillations that appear there)
+[^morgan21]: Morgan, N. R. and Archer, B. J. (2021): On the origins of Lagrangian hydrodynamic methods. arXiv:2103.06249. (the origin of the idea of artificial viscosity and of the form proportional to the square of the rate of compression, and the practice of turning it off where the flow expands. The paper that published it in 1950, von Neumann and Richtmyer, *J. Appl. Phys.*, 21, 232–237, has not been checked)
+[^margolin22]: Margolin, L. G. and Lloyd-Ronning, N. M. (2022): Artificial viscosity — then and now. arXiv:2202.11084. (review of artificial viscosity: coefficients in common use and the width over which a shock spreads)

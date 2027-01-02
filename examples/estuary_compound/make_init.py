@@ -3,7 +3,7 @@
 
     python3 make_init.py          全ケースの地形・境界の入力(data/)と設定(param_<ケース>.txt)を書く
     python3 make_init.py list     本体の 10 ケースの名前を表示する(Makefile の run が使う)
-    python3 make_init.py check    確認の 5 ケースの名前を表示する(Makefile の check が使う)
+    python3 make_init.py check    確認の 6 ケースの名前を表示する(Makefile の check が使う)
 
 地形(西が沖、東が陸。高さは、ふだんの海面から):
   浜    勾配 1/50 で沖へ深くなり、水深 12 m で平らになる。陸は +4 m(津波のケースは +8 m)で平らになる。
@@ -45,16 +45,17 @@ STORM = {
     "all_1way": (1, 1, 1, DX, {"f_wf_current": "0"}),
     "all_dx20": (1, 1, 1, 20.0, {}),
 }
-# 津波のケース: (洪水, 満潮, 格子幅)。ts_all は param_ts_all.txt そのもの
+# 津波のケース: (洪水, 満潮, 格子幅, ほかに差し替える行)。ts_all は param_ts_all.txt そのもの
 TSUNAMI = {
-    "ts": (0, 0, DX),
-    "ts_flood": (1, 0, DX),
-    "ts_tide": (0, 1, DX),
-    "ts_all": (1, 1, DX),
-    "ts_all_dx20": (1, 1, 20.0),
+    "ts": (0, 0, DX, {}),
+    "ts_flood": (1, 0, DX, {}),
+    "ts_tide": (0, 1, DX, {}),
+    "ts_all": (1, 1, DX, {}),
+    "ts_all_novisc": (1, 1, DX, {"f_bore_visc": "0", "f_adaptive_runge": "1"}),
+    "ts_all_dx20": (1, 1, 20.0, {}),
 }
 TEMPLATE = {"all": "param.txt", "ts_all": "param_ts_all.txt"}
-CHECK = ("all_dt300", "all_nomix", "all_1way", "all_dx20", "ts_all_dx20")
+CHECK = ("all_dt300", "all_nomix", "all_1way", "all_dx20", "ts_all_novisc", "ts_all_dx20")
 MAIN = [c for c in list(STORM) + list(TSUNAMI) if c not in CHECK]
 
 NOTE = {                       # 差し替えた行の注釈
@@ -64,6 +65,8 @@ NOTE = {                       # 差し替えた行の注釈
     ("wf_break_visc", "0.0"): "! 砕ける波の乱れによる混合を入れない",
     ("f_wf_current", "0"): "! 流れは波を変えない",
     ("dt_wave", "300"): "! 波を解き直す間隔 (s)。all は 60",
+    ("f_bore_visc", "0"): "! 段波の先頭だけに働く粘性なし(既定)",
+    ("f_adaptive_runge", "1"): "! 既定",
 }
 
 
@@ -72,8 +75,13 @@ def setting(case):
     if case in STORM:
         q, s, w, dx, _ = STORM[case]
         return "storm", Q0 * q, SURGE * s, w, dx
-    q, t, dx = TSUNAMI[case]
+    q, t, dx, _ = TSUNAMI[case]
     return "river", Q0 * q, TIDE * t, 0, dx
+
+
+def origin(case):
+    """津波の確認のケースの、もとのケースの名前(始めの水面と、津波の時系列を共有する)。"""
+    return case.replace("_dx20", "").replace("_novisc", "")
 
 
 def dims(kind, dx):
@@ -145,9 +153,8 @@ def write_inputs(case):
     if kind == "river":
         eta = backwater(q, sea, s[-1] + dx)
         line = " ".join("%.4f" % (sea if v < 0.0 else eta[int(round(v))]) for v in s) + "\n"
-        files["e_%s_%s.txt" % (case.replace("_dx20", ""), tag)] = lambda f: f.writelines(line for _ in range(ny))
-        files["level_%s.txt" % case.replace("_dx20", "")] = \
-            lambda f: f.writelines("%8.3f %8.4f\n" % p for p in tsunami(sea))
+        files["e_%s_%s.txt" % (origin(case), tag)] = lambda f: f.writelines(line for _ in range(ny))
+        files["level_%s.txt" % origin(case)] = lambda f: f.writelines("%8.3f %8.4f\n" % p for p in tsunami(sea))
     for name, put in files.items():
         path = os.path.join("data", name)
         if not os.path.exists(path):
@@ -175,8 +182,9 @@ def write_param(case):
             sub["fn_wavefield"] = "''"
             drop |= {"wf_break_visc"}
     else:
-        name = case.replace("_dx20", "")
+        name = origin(case)
         sub.update({"fn_hinit": "'e_%s_%s.txt'" % (name, tag), "fn_stage_val(1)": "'level_%s.txt'" % name})
+        sub.update(TSUNAMI[case][3])
     out = []
     for k, line in enumerate(open(TEMPLATE[base], encoding="utf-8")):
         if k == 1:
