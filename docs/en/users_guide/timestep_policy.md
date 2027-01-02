@@ -66,7 +66,9 @@ current grows, and a wave travelling against it decays. The time centering
 method), which takes the advection term and the edge depth of the continuity
 equation at half a step ahead, removes this error. Use the time centering with
 a Courant number of 0.5 or less. The spatial error remains, and bores do not
-improve.[^encgrid]
+improve. The numerical spike at the front of a bore remains however fine the
+grid or the time step is made, and is lowered by a viscosity that acts only at
+the front (`f_bore_visc = 1`).[^encgrid]
 
 The main development reason is that **the implementation is comparatively
 easy and the addition and combination of different processes proceeds

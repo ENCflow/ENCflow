@@ -233,7 +233,8 @@
   [越流と段落ち](overflow.md#53-実験との比較-貯水槽から水路へ上がる段))。
 - 広い平野を越えて下る洪水では、下流の流量が大きく、早く出やすい。畑の小さい土手などにたまって動かない水を、格子では
   表せないため(例題 teton_dam の最大流量は記録の 2.0 倍。陸に 0.3 m の水が残ると仮定すると 1.2 倍)。乾いた土地へ広がる
-  先端が遅れる限界は、[河川堤防の破堤氾濫](#uc-levee-breach)の要点にある。
+  先端が遅れる限界は[河川堤防の破堤氾濫](#uc-levee-breach)に、川の水の上を段波になって下る先端の水深の読みかたは
+  [河川津波](#uc-river-tsunami)の要点にある。
 
 <a id="uc-levee-breach"></a>**河川堤防の破堤氾濫**
 - 堤防が仮想壁面なら、&list_channel_breach の天端の時系列。DEM に堤防が標高として入っている(解像堤防)なら、破堤口の
@@ -691,7 +692,7 @@
 | [洪水・高潮・高波が重なる河口](#uc-estuary-compound) | [境界条件](boundary.md)+[沿岸の波浪場](wavefield.md) | [estuary_compound](../../examples/estuary_compound/README.md) |
 | [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |
 | [断層による津波と沿岸の隆起・沈降](#uc-fault-tsunami) | [規定底面運動](bedmotion.md)+[境界条件](boundary.md) | [tsunami_fault](../../examples/tsunami_fault/README.md)<br>[tsunami_coast](../../examples/tsunami_coast/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[test/nhbottom](../../test/nhbottom/README.md) |
-| [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md) |
+| [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[estuary_compound](../../examples/estuary_compound/README.md)<br>[test/borefront](../../test/borefront/README.md) |
 | [川をさかのぼる潮汐(増幅・遅れ・短い周期の成分)](#uc-tidal-river) | [潮位・海面](tide.md)+[境界条件](boundary.md) | [delaware_tide](../../examples/delaware_tide/README.md) |
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
@@ -726,6 +727,8 @@
 
 <a id="uc-river-tsunami"></a>**河川津波(津波の河川遡上)**
 - 河口の海域セルに津波の波形を与える。
+  川を上る津波の先頭は段波になり、既定では、先頭の 1〜3 セルに、段差の 4 割前後の計算上の尖りが立つ。最大の水深・水位や到達を
+  読むなら、`&list_enc` の f_bore_visc = 1 を f_adaptive_runge = 0 と組で使う([ENC 格子](encgrid.md#65-段波の先頭の尖りと先頭だけに働く粘性) §6.5)。
 - 川が深いほど(洪水・満潮)、津波は弱まらずに奥まで上る。川の流量と潮位を変えて比べる([estuary_compound](../../examples/estuary_compound/README.md))。
 - 河道の中は 1 セル 1 水位(断面の中の水位差は表さない)。遡上中のソリトン分裂・波状段波は
   [分散性のある津波・波](#uc-dispersive)。

@@ -864,7 +864,8 @@ same step is then $`2.03a`$ at 90 s and $`2.06a`$ with half the time step, and t
 60 s is 0.944 and 0.947 times its initial value (0.951 times when the default time integration is extrapolated from three
 time steps to a zero time step). With the time centering keep the Courant number at 0.5 or less. The position and height
 of a bore (a discontinuity of the water level) are not improved by the time centering
-([test/dambreak](../../../test/dambreak/en/README.md)).
+([test/dambreak](../../../test/dambreak/en/README.md)). The numerical spike at the front of a hydrostatic bore is lowered by the
+viscosity that acts only at the front (`f_bore_visc = 1`; [ENC grid](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) §6.5).
 
 ### Cells next to a side wall
 
