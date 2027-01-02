@@ -3,7 +3,7 @@
 # examples/landslide_tsunami の図化(result_A/B/B0/C を読んで figs/ に保存)
 #   python3 plot_results.py      figs/*.png(日本語)と数表(標準出力)
 #   python3 plot_results.py en   en/figs/*.png(英語)
-#   profiles.png : 各ケースの中央断面(y=97.5 m)。左 = 地形と陸上の流れの表面、右 = 湖面 z+h+hs の時間発展
+#   profiles.png : 各ケースの中央断面(中央の行)。左 = 地形と陸上の流れの表面、右 = 湖面 z+h+hs の時間発展
 #   probes.png   : 湖内プローブ(x=298, 398, 548 m)の水面時系列の比較
 #   deposit.png  : t=120 s の地形変化 z−z0(中央断面)の比較
 #   nonhydro.png : A・C の静水圧と非静水圧(result_A_nh / result_C_nh)の比較(中央断面とプローブ)
@@ -21,13 +21,14 @@ def T(ja, en):
     return en if EN else ja
 
 
-DX, J = 5.0, 19                         # 格子幅、中央行(0 始まり)
+DX, NX, J = 5.0, 140, 39                # 格子幅、列数、中央行(0 始まり)
+XNH = 615.0                             # 非静水圧で解く範囲の東の端 (m)。その先は東の辺に沿う縁で、静水圧のまま
 # (結果, ラベル, 色, 線種, 線幅)。A と B は湖底の堆積がほぼ重なるので、A を太い実線、B を破線で描く
 CASES = [("result_A",  T("A: 岩屑なだれ(底層だけ)", "A: rockslide (bed layer only)"),            "#2a78d6", "-", 2.6),
          ("result_B",  T("B: 土石流 → 底層へ引き渡し", "B: debris flow -> handover to bed layer"), "#eb6834", "--", 1.5),
          ("result_B0", T("B0: 土石流(混合体のみ)", "B0: debris flow, mixture only"),               "#8a8983", ":", 1.8),
          ("result_C",  T("C: 海底地滑り", "C: submarine slide"),                                   "#2e9e5b", "-.", 1.5)]
-x = (np.arange(120) + 0.5) * DX
+x = (np.arange(NX) + 0.5) * DX
 
 
 def rd(rdir, name, k):
@@ -74,7 +75,7 @@ for (rdir, lab, col, _, _), (ax0, ax1) in zip(CASES, axes):
     ax0.axhline(0.0, color="#2a78d6", lw=0.6, ls=":")
     ax0.set_ylim(-45, 90); ax0.set_ylabel(T("標高 (m)", "elevation (m)")); ax0.grid()
     ax0.set_title(lab + T("(左: 地形と陸上の流れの表面、点線 = 湖の水位)", " (left: terrain and surface of the flow on land; dotted = lake level)"), fontsize=9)
-    ax1.set_ylim(ylo, yhi); ax1.set_xlim(180, 600); ax1.set_ylabel(T("湖面 z + h + hs (m)", "lake surface z + h + hs (m)")); ax1.grid()
+    ax1.set_ylim(ylo, yhi); ax1.set_xlim(180, NX * DX); ax1.set_ylabel(T("湖面 z + h + hs (m)", "lake surface z + h + hs (m)")); ax1.grid()
 axes[0][0].legend(fontsize=7, ncol=3); axes[-1][0].set_xlabel("x (m)"); axes[-1][1].set_xlabel("x (m)")
 plt.tight_layout(); plt.savefig(OUT + "profiles.png", dpi=100); plt.close()
 
@@ -88,7 +89,7 @@ for ax, n in zip(axes, (3, 4, 5)):
         ax.plot(d[:, 0] * 3600, d[:, 2] + d[:, 3] + d[:, 9], color=col, lw=1.2, label=lab)
     ax.set_ylabel(T("水面 (m)\nx = %.0f m", "surface (m)\nx = %.0f m") % xx); ax.grid()
 axes[0].legend(fontsize=8); axes[-1].set_xlabel(T("時刻 t (s)", "t (s)"))
-axes[0].set_title(T("湖内プローブの水面(y = 97.5 m)", "lake free surface at probes (y = 97.5 m)"))
+axes[0].set_title(T("湖内プローブの水面(中央の行)", "lake free surface at probes (centre row)"))
 plt.tight_layout(); plt.savefig(OUT + "probes.png", dpi=100); plt.close()
 
 # --- 3. 地形変化の比較(重なる線が見えるように線種を変え、A を下に太く描く) ---
@@ -135,7 +136,9 @@ if all(os.path.isdir(d) for _, d, _, _ in NH):
                 ax.plot(x, np.where(z0 < 0, s, np.nan), lw=lw, ls=ls, color=cc,
                         label=(T("静水圧 ", "hydrostatic ") if rdir == rh else T("非静水圧 + 底面の加速度 ", "NH + bottom acc. "))
                         + "t = %.0f s" % tm[k])
-        ax.set_xlim(180, 600); ax.set_ylim(-2.5, 2.5); ax.grid()
+        ax.axvspan(XNH, NX * DX, color="#8a8983", alpha=0.18, lw=0)
+        ax.text(0.5 * (XNH + NX * DX), 2.3, T("縁\n(静水圧)", "margin\n(hydro-\nstatic)"), fontsize=7.5, ha="center", va="top")
+        ax.set_xlim(180, NX * DX); ax.set_ylim(-2.5, 2.5); ax.grid()
         ax.set_title(T(*lab) + T(": 湖面(破線 = 静水圧、実線 = 非静水圧)", ": lake surface (dashed = hydrostatic, solid = NH)"), fontsize=10)
         ax.set_ylabel(T("水面 (m)", "surface (m)")); ax.legend(fontsize=7, ncol=2)
         for row, n in ((1, 3), (2, 4)):

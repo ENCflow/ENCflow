@@ -68,7 +68,7 @@
 !======================================================================
 submodule(m_swflow_enc) m_swflow_enc_nh
   use m_state, only : t_state
-  use m_parallel, only : dcp, nproc, par_halo_cell, par_edge_merge, par_allreduce_max, &
+  use m_parallel, only : dcp, nproc, par_copied_row, par_halo_cell, par_edge_merge, par_allreduce_max, &
                          par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop, is_root
   use m_restart, only : restart_write_cell, restart_read_cell, restart_skip
   use m_util, only : itoa
@@ -82,6 +82,7 @@ submodule(m_swflow_enc) m_swflow_enc_nh
   real, parameter :: sgn8(1:8) = [ 1., 1., 1., 1., -1., -1., -1., -1. ]
   real, parameter :: nprv_none = huge(1.0)    ! nprv の無効値(前のステップで NH 候補でなかったセル・最初のステップ)
   integer, parameter :: nkeep = 6             ! 保存する値の種類の数(nh_save)
+  real, parameter :: share_min = 25.0         ! 縁の外にある割合 (%) が、これより少なければ警告する(独自の目安。§69.15)
 
 contains
 
@@ -276,9 +277,7 @@ module subroutine nh_init(p, g, b, s)
       if (forced) nh_mod%fmask(i,j) = 1
     end do
   end do
-  k = count(nh_mod%fmask(:, dcp%js:dcp%je) == 1)
-  if (k > 0) call par_info("  forced-boundary cells kept hydrostatic (stage / open faces + margin " &
-                           //itoa(m)//" cells): "//itoa(k)//" on this rank")
+  call report_margin(g, s, m)
   allocate(nh_mod%dast(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   if (nhp%f_nh_advection == 1) then
     allocate(nh_mod%dun(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
@@ -330,6 +329,43 @@ contains
     write(str, '(es10.3)') x
     str = adjustl(str)
   end function
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 強制境界の縁(幅 m セル)の外にある割合を知らせ、少なければ警告する(表示だけ。§69.15)
+!   縁の幅は既定で最大水深の 2 倍なので、水深の割に狭い水域では、縁がほとんどを占めて、非静水圧で解く所が残らないことがある。
+!   割合は、いまの水深が nh_hmin 以上のセル(縁がなければ非静水圧で解けるセル)の数で測る。全域の数なので、全ランクで同じ
+!----------------------------------------------------------------------
+subroutine report_margin(g, s, m)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: m
+  integer :: i, j
+  integer :: n(3)                      ! 縁のセル、水のあるセル、そのうち縁の外のセル
+  real :: share
+  n(:) = 0
+  do j = dcp%js, dcp%je
+    if (par_copied_row(j)) cycle
+    do i = dcp%ish, dcp%ieh
+      if (nh_mod%fmask(i,j) == 1) n(1) = n(1) + 1
+      if (g%x(i,j) <= 0) cycle
+      if (s%h(i,j) < nhp%nh_hmin) cycle
+      n(2) = n(2) + 1
+      if (nh_mod%fmask(i,j) == 0) n(3) = n(3) + 1
+    end do
+  end do
+  call par_allreduce_sumi(n)
+  if (n(1) == 0) return
+  call par_info("  forced-boundary cells kept hydrostatic (stage / open faces + margin "//itoa(m)//" cells)")
+  if (n(2) == 0) return                ! まだ水がない(乾いた床に流し込む計算)
+  share = 100.0 * real(n(3)) / real(n(2))
+  call par_info("  wet cells outside this margin, where the correction applies: "//itoa(nint(share))//" % (" &
+                //itoa(n(3))//" of "//itoa(n(2))//" cells with h >= nh_hmin)")
+  if (share < share_min .and. is_root) &
+    call par_warn("swflow_enc_nh: the correction applies to only "//itoa(nint(share))//" % of the wet cells, as those within " &
+                  //itoa(m)//" cells of forced boundaries stay hydrostatic; widen the domain so that the wave source and " &
+                  //"the points of interest lie outside this margin (nh_bc_margin)")
 end subroutine
 
 

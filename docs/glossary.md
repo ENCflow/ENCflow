@@ -113,6 +113,7 @@ ENCflow の文書で使う言葉を、分野ごとに並べて短く説明しま
 | 越流、潜り越流 | overflow, submerged overflow | 堤防や堰の上を水が越える流れと、下流の水位が高くて押し返されるときの越流 | [越流と段落ち](users_guide/overflow.md#13-潜り越流) | |
 | 静水圧近似 | hydrostatic approximation | 水の圧力が、その上にある水の重さだけで決まるとみなすこと | [浅水方程式](users_guide/shallow_water.md#hydrostatic) | |
 | 非静水圧補正 | non-hydrostatic correction | 水が上下に動くために生じる圧力のずれを補って、短い波も扱えるようにする計算 | [非静水圧補正](users_guide/nonhydrostatic.md#1-なぜ非静水圧か--周波数分散) | |
+| 縁(強制境界の縁) | margin (of a forced boundary) | 水位や流量を決めた境界や、開いた辺のそばで、非静水圧補正をかけずに静水圧のまま計算する帯 | [非静水圧補正](users_guide/nonhydrostatic.md#水域の広さの決めかた) | |
 | 波の分散 | wave dispersion | 波長によって波の進む速さが違い、波の形が崩れていくこと。物質の分散とは別のもの | [浅水方程式](users_guide/shallow_water.md#hydrostatic) | 同じ意味: 周波数分散 |
 | ハイドログラフ | hydrograph | 流量や水位の、時間による変化を描いた線 | [降雨流出の入門](users_guide/runoff_guide.md#川の水の増え方を読む) | 同じ意味: 流量の時間変化 |
 | 浸水の前縁 | flood front | 乾いた地面へ広がっていく水の先頭 | [浸水の前縁の遅れ](users_guide/front_lag.md#1-乾いた床へ広がる流れの前縁--理論) | |

@@ -955,7 +955,8 @@ rep35・rep60。
 **計算時間**: 底層は水の時間刻みの中で安定条件(移流と、降伏近傍の
 拡散型条件)に合わせた小刻み(サブサイクル)で進むため、有効にすると
 土塊が動いている間は**全体の計算時間が 1.5〜2.5 倍程度**になります
-([examples/landslide_tsunami](../../examples/landslide_tsunami/) では混合体だけの計算の 1.5〜2.2 倍)。異常ではありません。
+([examples/landslide_tsunami](../../examples/landslide_tsunami/) では、土石流を底層へ引き渡す計算が、混合体だけの計算の
+1.5〜1.7 倍)。異常ではありません。
 終了時に画面に「bedslide subcycles total = … over … active updates (max … per update; …)」と回数が
 表示されます。回数が極端に多い・bs_nsubmax 超過で停止する場合は、
 bs_eps_s を大きく(0.02 → 0.05)するのが第一の対処です(仕組みと

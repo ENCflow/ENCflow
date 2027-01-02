@@ -3,7 +3,7 @@
 #   bm/bmlist.txt(時刻 ファイル名。ファイル名は dir_data 相対 = bm/disp_NNNN.txt)と bm/disp_NNNN.txt(累積変位 d(x) の全域行列。z と同じ行順)。
 #   隆起中(0 < t ≤ tc)は毎ステップ(dt = 0.0125 s)のスナップショット = uplift ドライバと同じ時刻歴。
 #   最後のスナップショット以後は末尾の値が保持される。
-#   python3 Bedmotion_inputs.py ls : 海底地滑りの格子(120 × 40、Δx = 5 m)で湖底 |x−450|<30, |y−100|<30 を
+#   python3 Bedmotion_inputs.py ls : 海底地滑りの格子(140 × 80、Δx = 5 m)で湖底 |x−450|<30, |y−200|<30 を
 #   t = 5〜7 s に 0.3 m 持ち上げる bm_ls/(param_ls_bb.txt = bedslide との同居の検定)
 #   python3 Bedmotion_inputs.py rt : 構成 4(再開の検定。param_rt.txt・restart_check.sh)の入力 bm_rt/。水路(160 × 16、
 #   Δx = 0.5 m)の初めの水深 h.txt(水深 1 m。西の端の 5 m だけ 1.6 m で、崩れた水が段波になる)、子格子(x = 10〜35 m・
@@ -33,7 +33,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "rt":
     sys.exit(0)
 if len(sys.argv) > 1 and sys.argv[1] == "ls":
     os.makedirs("bm_ls", exist_ok=True)
-    NX, NY, DX = 120, 40, 5.0
+    NX, NY, DX = 140, 80, 5.0
     with open("bm_ls/bmlist.txt", "w") as lst:
         for k in range(0, 41):
             tt = 5.0 + 0.05 * k
@@ -42,7 +42,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "ls":
             with open(fn, "w") as f:
                 for j in range(1, NY + 1):
                     y = (j - 0.5) * DX
-                    f.write(" ".join("%.6f" % (0.3 * rr if abs((i - 0.5) * DX - 450) < 30 and abs(y - 100) < 30 else 0.0)
+                    f.write(" ".join("%.6f" % (0.3 * rr if abs((i - 0.5) * DX - 450) < 30 and abs(y - 200) < 30 else 0.0)
                                      for i in range(1, NX + 1)) + "\n")
             lst.write("%.3f %s\n" % (tt, fn))
     print("wrote bm_ls/bmlist.txt and 41 snapshots")

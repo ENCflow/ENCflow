@@ -914,7 +914,8 @@ in Part I of the user's guide.
   bed layer with bs_hplunge. The water body is computed sea with long-wave radiation at the edges.
 - Without inertia (terminal velocity right after release), near-field waveforms and maximum heights are estimates (reservoirs,
   narrow bays and shallow coasts are the right places). Use the non-hydrostatic correction at scales needing dispersion (limits
-  section of the example).
+  section of the example). The strip next to an open edge stays hydrostatic, so make the water body large enough
+  ([Choosing the size of the water body](nonhydrostatic.md#choosing-the-size-of-the-water-body)).
 
 <a id="uc-tsunami-deposit"></a>**Resuspension of seabed mud and sand by tsunamis and deposition in the run-up zone (tsunami deposits)**
 - Suspended sediment f_suspend and bedload f_fluvial. The sea is ordinary cells with the initial level f_htype, not the

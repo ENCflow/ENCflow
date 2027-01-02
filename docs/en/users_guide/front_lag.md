@@ -246,7 +246,7 @@ arrival times.
 | [levee_breach](../../../examples/levee_breach/en/README.md) | Flood from a levee that failed by overtopping (8 hours) | 10 m | Arrival times of the flood, number of flooded cells and depths (every 10 minutes), water into the landside, flooded area | Arrival times the same in 99.9 % of the cells (10 minutes apart in the rest); numbers of cells differ by 3 or less, depths by 3 mm or less; the volume of water and the area the same |
 | [tsunami_town](../../../examples/tsunami_town/en/README.md) | Tsunami flooding a town over a seawall (1 hour) | 10 m | Arrival times of the flood (6 places 300 to 1,000 m from the sea at the west edge, every 30 s), maximum flood depth, share of houses destroyed | Arrival times the same; maximum flood depths differ by 4 cm or less; houses destroyed the same at 87.1 % |
 | [tsunami_coast](../../../examples/tsunami_coast/en/README.md) | Tsunami flooding a subsided plain at the head of a bay (1 hour) | 500 m | Start of flooding, maximum flood depth, flooded area | 27.98 → 27.90 min, 2.656 → 2.658 m, the same 288 km² |
-| [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) | A watery debris flow runs down a dry slope into a lake and raises waves (pattern B, 2 minutes) | 5 m | Highest and lowest water levels at 6 places on the slope and in the lake | Differences of 5 mm or less |
+| [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) | A watery debris flow runs down a dry slope into a lake and raises waves (pattern B, 2 minutes) | 5 m | Highest and lowest water levels at 6 places on the slope and in the lake | The highest level just off the shoreline changes from 1.73 to 1.78 m; the other differences are 2 cm or less |
 | [chichibu_flood](../../../examples/chichibu_flood/en/README.md) | Flood in a mountain basin (6 hours) | 200 m and 100 m | Discharge at 4 transects | Peaks differ by 0.02 % or less; up to 1.2 % in the recession |
 | [teton_dam](../../../examples/teton_dam/en/README.md) | Flood from a dam failure running 115 km over a plain and down a river (37 hours) | 200 m | Arrival times (10 places), maximum levels (179 marks), flooded area, peak discharges | Arrival times are the same (records every 1–4 min). Maximum levels differ by at most 3 mm, 462.2 → 461.7 km², peak discharges by at most 0.05 % |
 | [breach_forest](../../../examples/breach_forest/en/README.md) (laboratory) | Flume experiment on a breach flood and a flood-defence forest (1.75 s) | 1 cm | Front position, flooded area | 2.27 → 2.69 m (experiment 2.88 m), 3.44 → 4.03 m² (experiment 4.60 m²) |
@@ -254,7 +254,7 @@ arrival times.
 | [tsunami_debris](../../../examples/tsunami_debris/en/README.md) (laboratory) | Wave-basin experiment of a tsunami bore, broken on a slope, advancing over a dry flat section (40 s) | 10 cm | Arrival times of the front at 5 places on the flat section (over 8 m) | From 0.03 s early to 0.30 s late against the experiment → 0.13 to 0.30 s early (arrivals in the experiment at 33.1 to 36.5 s) |
 
 In the field-scale examples, the speed of the tip is set by friction and the resistance of buildings, so the results
-are the same whatever `f_front_velocity` is.
+are nearly the same whatever `f_front_velocity` is.
 
 The last three rows are at laboratory scale. In the two dam-break flows, the lag of the front becomes a difference in
 the results as it is, and 1 is closer to the experiments. In tsunami_debris, where a broken bore advances over a dry

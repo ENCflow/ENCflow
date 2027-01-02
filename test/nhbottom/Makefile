@@ -44,16 +44,17 @@ inputs: z.txt submarine.txt
 
 inputs_bm: bm/bmlist.txt bm_ls/bmlist.txt
 
-bm/bmlist.txt:
+# 入力を作るスクリプトを変えたら(格子の広さなど)、作り直す
+bm/bmlist.txt: Bedmotion_inputs.py
 	python3 Bedmotion_inputs.py
 
-bm_ls/bmlist.txt:
+bm_ls/bmlist.txt: Bedmotion_inputs.py
 	python3 Bedmotion_inputs.py ls
 
-z.txt:
+z.txt: $(LSDIR)/make_init.py
 	python3 $(LSDIR)/make_init.py z > $@
 
-submarine.txt:
+submarine.txt: $(LSDIR)/make_init.py
 	python3 $(LSDIR)/make_init.py submarine > $@
 
 FORCE:
