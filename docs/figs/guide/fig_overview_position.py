@@ -1,44 +1,49 @@
-"""overview_position: kinds of models x kinds of phenomena.  Marks follow docs/comparison.md (sections 2 and 3)."""
+"""overview_position: kinds of models x kinds of phenomena.
+
+Each mark is set by the most detailed of the example models of the row, modules of the same product family included.  The
+same level of equations gets the same mark for ENCflow and for the others.  The rule, and the basis and the source of every
+mark, are in docs/developer/282.md (282.11, in Japanese): change a mark here and there together.
+"""
 from _overview import *
 
 T = {'ja': {
-    'title': '専用のモデルは狭く詳しく、ENCflow は広く簡潔に',
-    'sub': 'モデルの種類(行)が、どの現象(列)を、どのくらい詳しく計算するか。代表のモデル名は「他モデルとの比較」による。',
+    'title': '専用のモデルは詳しく、ENCflow は 1 本で広く簡潔に',
+    'sub': 'モデルの種類(行)が、どの現象(列)を、どのくらい詳しく計算するか。印は、代表のモデルのうち、いちばん詳しいもので付けた。',
     'cols': ['雨・雪', '地中の水', '川・氾濫', '波・津波', '土砂・\n地形', '溶けた\n物質', '流れる\n物', '人の\n施設'],
     'rows': [
-        ('流域の水文モデル', 'GSSHA、SHETRAN', '22101101'),
-        ('3 次元の統合水文モデル', 'ParFlow', '22100000'),
-        ('川・氾濫の水理モデル', 'TELEMAC、Delft3D FM、HEC-RAS', '10212202'),
-        ('津波・波浪のモデル', 'GeoClaw、SWASH、XBeach', '00121000'),
-        ('地下水のモデル', 'MODFLOW(SEAWAT)、FEFLOW', '02000200'),
-        ('土石流・雪崩のモデル', 'r.avaflow、RAMMS、Kanako-2D', '00002000'),
-        ('地形発達のモデル', 'CAESAR-Lisflood、Landlab', '11102000'),
-        ('降雨から土石流までのモデル', 'OpenLISEM(Hazard)', '11102001'),
-        ('複合洪水のモデル', 'SFINCS', '10110001'),
-        ('商用の製品群', 'MIKE SHE、MIKE 21 ほか(製品を組み合わせる)', '22222202'),
+        ('流域の水文モデル', 'GSSHA、SHETRAN', '22101201'),
+        ('3 次元の統合水文モデル', 'ParFlow', '22100101'),
+        ('川・氾濫の水理モデル', 'HEC-RAS、Iber', '11202222'),
+        ('津波・波浪のモデル', 'GeoClaw、SWASH、XBeach、T-STOC', '01222121'),
+        ('地下水のモデル', 'MODFLOW(SEAWAT)、FEFLOW', '02100200'),
+        ('土石流・雪崩のモデル', 'r.avaflow、RAMMS、Kanako-2D', '00112001'),
+        ('地形発達のモデル', 'CAESAR-Lisflood、Landlab', '11202000'),
+        ('降雨から土石流までのモデル', 'OpenLISEM(Hazard)、RSR', '11212011'),
+        ('複合洪水のモデル', 'SFINCS', '11210001'),
+        ('モジュールを組み合わせる製品群', 'TELEMAC、Delft3D FM、MIKE(公開・商用)', '22222212'),
         ('結合の枠組み', 'CSDMS(BMI、pymt)', 'bar'),
         ('ENCflow', '1 つの格子と 1 つの時間の繰り返しで', '11211111')],
     'bar': 'つなぐモデルによる(格子・時間・量の読み替えは利用者が決める)',
-    'keys': [(2, '詳しい式や多くの選択肢を持つ'), (1, '簡単な式で含む'), (0, 'ふつうは含まない')]},
+    'keys': [(2, '詳しい式や多くの選択肢を持つ'), (1, '簡単な式か、一部の過程だけを含む'), (0, 'ふつうは含まない')]},
   'en': {
-    'title': 'Specialised models go deep in a few fields; ENCflow covers many in a simple form',
-    'sub': 'How closely each type of model (rows) treats each phenomenon (columns). Example models follow the model comparison page.',
+    'title': 'Specialised models go deep; one ENCflow program covers many fields in a simple form',
+    'sub': 'How closely each type of model (rows) treats each phenomenon (columns). The most detailed of the example models sets the mark.',
     'cols': ['rain,\nsnow', 'sub-\nsurface', 'rivers,\nfloods', 'waves,\ntsunami', 'sediment,\nlandform', 'solutes', 'floating\nobjects', 'facilities'],
     'rows': [
-        ('catchment hydrology', 'GSSHA, SHETRAN', '22101101'),
-        ('3-D integrated hydrology', 'ParFlow', '22100000'),
-        ('river and flood hydraulics', 'TELEMAC, Delft3D FM, HEC-RAS', '10212202'),
-        ('tsunami and waves', 'GeoClaw, SWASH, XBeach', '00121000'),
-        ('groundwater', 'MODFLOW (SEAWAT), FEFLOW', '02000200'),
-        ('debris flow, avalanche', 'r.avaflow, RAMMS, Kanako-2D', '00002000'),
-        ('landscape evolution', 'CAESAR-Lisflood, Landlab', '11102000'),
-        ('rainfall to debris flow', 'OpenLISEM (Hazard)', '11102001'),
-        ('compound flooding', 'SFINCS', '10110001'),
-        ('commercial product families', 'MIKE SHE, MIKE 21 and others (combined)', '22222202'),
+        ('catchment hydrology', 'GSSHA, SHETRAN', '22101201'),
+        ('3-D integrated hydrology', 'ParFlow', '22100101'),
+        ('river and flood hydraulics', 'HEC-RAS, Iber', '11202222'),
+        ('tsunami and waves', 'GeoClaw, SWASH, XBeach, T-STOC', '01222121'),
+        ('groundwater', 'MODFLOW (SEAWAT), FEFLOW', '02100200'),
+        ('debris flow, avalanche', 'r.avaflow, RAMMS, Kanako-2D', '00112001'),
+        ('landscape evolution', 'CAESAR-Lisflood, Landlab', '11202000'),
+        ('rainfall to debris flow', 'OpenLISEM (Hazard), RSR', '11212011'),
+        ('compound flooding', 'SFINCS', '11210001'),
+        ('suites that combine modules', 'TELEMAC, Delft3D FM, MIKE (open and commercial)', '22222212'),
         ('coupling frameworks', 'CSDMS (BMI, pymt)', 'bar'),
         ('ENCflow', 'on one grid, in one time loop', '11211111')],
     'bar': 'depends on the models coupled (the user maps grids, times and quantities)',
-    'keys': [(2, 'detailed equations or many options'), (1, 'included in a simple form'), (0, 'usually not included')]}}
+    'keys': [(2, 'detailed equations or many options'), (1, 'simple equations, or only some of the processes'), (0, 'usually not included')]}}
 
 
 def mark(ax, x, y, lv, r=11):
