@@ -635,11 +635,11 @@
     {
       "source": "docs/users_guide/program_structure.md",
       "target": "docs/en/users_guide/program_structure.md",
-      "source_sha256": "ac74494510e12ce019f31c40b6efa3228f8a95fc27c1b2d5ff57828abfea33d0",
-      "target_sha256": "24b0b81abaa7bcdedb4fdafbe78d2797bc7b8883dbe9f837305b8902d42e52c4",
-      "reviewer": "Claude (Claude Code session; wrote both versions; a separate Claude agent compared every section of both languages twice, and each point it raised was checked and corrected)",
+      "source_sha256": "ec7fef99011ef30c00bce882703a59c73917a37c35037080ae842deddc87d9f4",
+      "target_sha256": "8cdd3ea89d2d347ea1f48d5dde91e4458bc0ceb8b3d40967a0c18f3e689809ac",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2027-01-01"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "docs/users_guide/record.md",

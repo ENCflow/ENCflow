@@ -781,9 +781,13 @@ and writing outside arrays, and computations with other versions of the compiler
 - **It does not run on GPUs.** The parallelization uses only MPI and OpenMP threads on CPUs.
 - **The order of the processes cannot be changed in the settings.** It is the order written in `run_step`. To change the
   order and study its effect, you edit the source.
-- **The flow module of the ENC grid keeps variables inside the module**, such as the discharge on the edges. In nesting,
-  these variables are swapped each time the grid is switched. Putting them together in a type would be cleaner, but this
-  is how it is at present.
+- **The variables of the flow module `m_swflow_enc` and the band ranges are outside `t_encflow`.** Both are variables
+  kept inside a module. The variables of the flow module, such as the discharge on the edges, are grouped into several
+  types, but the procedures of the flow module, and the other processes that use values such as the channel area
+  fraction, read them directly by name instead of receiving them as arguments. The same holds for `dcp`, which holds the
+  band ranges and related values. In nesting, both are swapped each time the grid is switched. Making them components of
+  `t_encflow` and passing them as arguments would give them the same form as the other quantities, but this is how it is
+  at present.
 - **There are large files.** The parent of the flow module has about 7,000 lines, and the next largest, the wave module,
   about 4,000.
 - **There are few tests of single parts.** Most of the verification examines the results of a whole computation.
