@@ -563,8 +563,8 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "77d9cd9addfa617a473b9376b68d533a1b2ac06c33f1aae16edbc9f269c1fe0f",
-      "target_sha256": "d2dd64a7cf547ad0b5d2679619a249a1ebe870e5acb0b904e643af4fd430894f",
+      "source_sha256": "daeae99568542f38d85b596feae2a57c83ab5fad732c10df3c957bc80b9d2b52",
+      "target_sha256": "f2ec798965c9ccb1d3b4b7a1382de098de13946197e9e5fa831ab865264b068a",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
       "method": "assistant",
       "reviewed_on": "2027-01-02"
@@ -5171,11 +5171,11 @@
     {
       "source": "examples/monai_valley/README.md",
       "target": "examples/monai_valley/en/README.md",
-      "source_sha256": "23a5d98243eca165792013b0fae62f493109e2a8053593e8f02df477f1f8eb51",
-      "target_sha256": "4b61a34bb98ee48bbc6047e6e6de8de37c3dd8d66eb76e2ea567a96079910178",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "9302e9d87d29c9a1be5cdcfc6eea2d4e2165af5d56ad03eac9154e218fb95e42",
+      "target_sha256": "371d79a02d3a287bd5f2df96263e628b43f06f93c0cf051fc5fe40ea8f4e6a82",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/monai_valley/figs/gauges.svg",
@@ -7772,11 +7772,11 @@
     {
       "source": "examples/tsunami_meander/README.md",
       "target": "examples/tsunami_meander/en/README.md",
-      "source_sha256": "fc4f9848774cd1feba949a6b5736f529e38937400581c68ddacf31370123a73c",
-      "target_sha256": "5785a01b631ad90d4e82c2ebb9cb32ecbf48ffdc86c7ab9325448db1bc20c8e8",
+      "source_sha256": "ffa95a5f1035fc4743cdeba7fafa94006e63e3aeebe66a4b7e1cae50b99c1fc9",
+      "target_sha256": "4341abc05f2778bd94f5469b4f0cd9c5432fb1a20b5e33fb07d7da331f64a5aa",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
       "method": "assistant",
-      "reviewed_on": "2027-01-01"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/tsunami_meander/figs/advection.png",

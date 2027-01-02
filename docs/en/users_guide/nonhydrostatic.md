@@ -410,9 +410,12 @@ The mean number of iterations per step is as follows.
 | a fault tsunami in 2000 m of water ([examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md), with the acceleration term) | 14 | 215 |
 | landslide tsunamis in depths of 0.1–40 m ([examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md), with the bottom-slope terms) | 37–83 | 630–1,760 |
 
-Where the depth is almost uniform the two counts are nearly the same. One iteration of the BiCGStab method computes two
-matrix-vector products. The Jacobi method converges slowly for $`\Delta x \ll H`$ (416 sweeps on average in
-test/nhwave_nh, with some steps stopping at the cap of 500) and is kept for comparison.
+Where the depth is almost uniform the two counts are nearly the same, and they grow roughly in proportion to
+$`H/\Delta x`$ (in the example of bores in a meandering flume,
+[tsunami_meander](../../../examples/tsunami_meander/en/README.md), from 82 to 157 on average when the grid is refined from
+2 cm to 1 cm). One iteration of the BiCGStab method computes two matrix-vector products. The Jacobi method converges
+slowly for $`\Delta x \ll H`$ (416 sweeps on average in test/nhwave_nh, with some steps stopping at the cap of 500) and is
+kept for comparison.
 
 Convergence is judged by the root of the sum of squares of the residual (the mismatch left when the computed $`\phi`$ is put
 into the equations): it has to fall to `nh_tol` (1e-6 by default) times that of the right-hand side. Method 3 measures the
@@ -802,9 +805,9 @@ Points to note and limitations:
   (`advective terms limited by nh_adv_gmax in N cell-steps`).
   In the straight flume of [examples/tsunami_meander](../../../examples/tsunami_meander/en/README.md), changing the
   limit to 0.25, 1 or none changes the first-wave height by no more than 0.06. In the meandering flume with an
-  upstream tank, a run without the limit develops spikes of the water level that spread from the corners where the
-  flume joins the tank (cells with a depth of 0.02 m or less where the depth is 0.2 to 0.3 m, velocities of up to
-  3.9 m/s), and its result cannot be used. The limit is not a value with a physical basis; it is a numerical
+  upstream tank, a run without the limit develops spikes of the water level near the corners where the flume joins
+  the tank (cells with a depth of 0.01 to 0.06 m where the depth is 0.2 to 0.3 m, velocities of up to 2.9 m/s), and
+  its result cannot be used. The limit is not a value with a physical basis; it is a numerical
   setting for the corners of walls.
 - **First step and restart.** The first step of a run and a cell that has just started to be solved non-hydrostatically
   have no value of the previous step and use $`N^{n}`$ alone. A restart reads the saved $`N^{n-1}`$ and continues with it
@@ -1065,7 +1068,7 @@ first). The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2027-01-02 | The default of the iterative method, `nh_solver`, changed from 2 (the conjugate gradient method without preconditioning) to 3 (the conjugate gradient method with diagonal preconditioning; the BiCGStab method with the bottom-slope terms) (§3) | Runs that do not set `nh_solver` change by the accuracy at which the iteration stops (`nh_tol`). Between methods 2 and 3 the water levels at the probes of the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) differ by less than 0.2 mm, and the tables in the README of the example [tsunami_meander](../../../examples/tsunami_meander/en/README.md) do not change to the digits printed. In a bottom layer that keeps moving for a long time a small difference grows: the volume still moving at 120 s in run A of landslide_tsunami goes from 5,070 to 4,920 m³ (also 4,920 m³ with the convergence criterion tightened to 1e-11). With `nh_solver = 2` the results are the same as before | §69.16 |
+| 2027-01-02 | The default of the iterative method, `nh_solver`, changed from 2 (the conjugate gradient method without preconditioning) to 3 (the conjugate gradient method with diagonal preconditioning; the BiCGStab method with the bottom-slope terms) (§3) | Runs that do not set `nh_solver` change by the accuracy at which the iteration stops (`nh_tol`). Between methods 2 and 3 the water levels at the probes of the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) differ by less than 0.2 mm, and the tables in the README of the example [tsunami_meander](../../../examples/tsunami_meander/en/README.md) do not change to the digits printed. Where small differences grow the change is larger: in a bottom layer that keeps moving for a long time, the volume still moving at 120 s in run A of landslide_tsunami goes from 5,070 to 4,920 m³ (also 4,920 m³ with the convergence criterion tightened to 1e-11), and in an unstable run with grid-scale spikes the size of the spikes and how long they last change. With `nh_solver = 2` the results are the same as before | §69.16 |
 | 2027-01-01 | A restart (`f_state_restore = 1`) now carries over the margin width along forced boundaries that the first run set automatically (`nh_bc_margin = 0`), the values that the bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity keep for the next step, and the $`\phi`$ passed to nested child grids (§8) | Only restarted runs change; they now agree with an uninterrupted run. The width used to be set again from the largest depth at the time of the restart, and the first step ran without the carried values. In the settings of submarine landslides (configuration 2 of [nhbottom](../../../test/nhbottom/en/README.md) and the example [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) with a lake of 600 m × 200 m, saved at 17 s and restarted, the depth at 40 s differed by up to 0.3–0.7 m (less than 1 mm for the waves on a current of [nhcurrent](../../../test/nhcurrent/en/README.md)). States saved by earlier versions can still be read, but they lack these values, so the run starts as before (and a message appears on the screen) | §69.14 |
 | 2026-12-19 | A negative width of the active-set margin `nh_margin` or of the breaking margin `nh_break_margin` now stops the run at start-up (`nh_break_margin` used to stop it only for type 2, the Froude number) | Runs given a negative value used to run with the automatic margin; they now stop. Giving 0 (automatic) gives the same results as before | §186.2 |
 | 2026-12-19 | Fixed a bug by which the projection of the non-hydrostatic correction also added discharge on the wall edges of seawalls (`seawall0`, `fn_seawall`) (the edges of channel levees were already left uncorrected) | In runs that use the non-hydrostatic correction together with seawalls, the correction carried water across the closed wall between the sea side and the land side (in the configuration `nh_swet` of the verification case [wallpond](../../../test/wallpond/en/README.md), the pond level moved by 3 mm in 30 s and the strip level departed by 13 mm from the run without a pond). Run them again. Runs without seawalls do not change | §186.1 |
