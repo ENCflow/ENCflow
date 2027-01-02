@@ -27,7 +27,7 @@ site before citing.
 | HEC-RAS 2D | USACE (US Army) | Free | Closed | One of the de facto standards in practice. Catchment hydrology is delegated to HEC-HMS |
 | LISFLOOD-FP 8 | University of Bristol | Free | Open (GPL) | Subgrid channels, GPU |
 | CAESAR-Lisflood | UK universities | Free | Open (GPL) | LISFLOOD-FP hydraulics + landscape evolution (hours to millennia) |
-| SFINCS | Deltares | Free | Open (GPLv3; Fortran) | Reduced-complexity shallow-water model for compound flooding (storm surge, waves, rainfall, rivers). Local inertia equations + subgrid topography + quadtree grid, GPU |
+| SFINCS | Deltares | Free | Open (GPLv3; Fortran) | Reduced-complexity shallow-water model for compound flooding (storm surge, waves, rainfall, rivers). Advection on by default (optional); subgrid topography, quadtree grid, GPU |
 | TELEMAC-2D (+GAIA) | EDF-led | Free | Open (GPLv3) | Unstructured FE/FV. Sediment via GAIA. No catchment hydrology |
 | Delft3D FM | Deltares | Kernel free | Kernel open (GPLv3) | GUI distributed free but under license management. Includes sediment (MOR) and water quality (WAQ) |
 | Delft3D 4 (FLOW, WAVE etc.) | Deltares | Kernel free | Kernel open (since 2011; GPLv3) | The structured (curvilinear orthogonal) line, succeeded by Delft3D FM. The WAVE computation is SWAN. The GUI is obtained separately |
@@ -97,7 +97,7 @@ or secondary information, so confirm them on each official site before citing.
 | [Fault tsunami generation (time history of seabed displacement)](users_guide/bedmotion.md) | Yes: prescribed bed motion (displacement history applied incrementally to z; preprocessing utils/fault2disp) | GeoClaw, COMCOT, JAGURS, TUNAMI | Because the time-dependent deformation is applied incrementally, earthquake-triggered submarine slides can share the run. The Kajiura effect of short deformation via the non-hydrostatic correction |
 | [Non-hydrostatic, dispersive waves (soliton fission, undular bores, solitary waves)](users_guide/nonhydrostatic.md) | Partial: one-layer non-hydrostatic correction (projection; active set, breaking switch) | SWASH, NEOWAVE, FUNWAVE, GeoClaw-Bouss | Does not compete with dedicated models on accuracy; corrects only the reaches where dispersion is essential (zero cost when disabled). Linear and solitary waves within 1% of one-layer theory |
 | [Subgrid channels (sigma cross-section, width)](users_guide/channel.md) | Yes | LISFLOOD-FP, HEC-RAS (1D-2D), SFINCS (subgrid topography; not limited to channels) | One water level per cell + sigma(h) is a distinctive approach |
-| [Structures (breach, pumps, culverts, sluice gates, diversions, dam operation)](users_guide/structure.md) | Yes | HEC-RAS, TUFLOW, MIKE, SOBEK (SFINCS goes as far as thin walls, weirs, drainage pumps and culverts) | An area where the free/open camp is thin |
+| [Structures (breach, pumps, culverts, sluice gates, diversions, dam operation)](users_guide/structure.md) | Yes | HEC-RAS, TUFLOW, MIKE, SOBEK (SFINCS goes as far as thin walls, weirs, pumps, culverts and gates) | An area where the free/open camp is thin |
 | [Drag of trees and forests (flood-defence, riparian and coastal forests)](users_guide/geoinfo.md#drag-of-trees-and-forests) | Yes: C_D·a per layer (up to 3 layers); when submerged, the Baptist formula or the drag up to the vegetation top | Delft3D (trachytopes), Nays2DH (tree drag) | The same submerged formula as Delft3D, given as layers independent of building clusters, with a guide to derive the values from stand data. [Loss of trees](users_guide/vegloss.md) is estimated per cell |
 | [Rainfall runoff](users_guide/runoff.md); [interception, evapotranspiration](users_guide/forcing.md) | Yes: canopy, Hamon/Thornthwaite, lapse rate | RRI, GSSHA, MIKE SHE, SHETRAN | The hydraulics-specialized camp does not have these (SFINCS goes as far as rain-on-grid + infiltration (constant, CN, Green-Ampt, Horton); no interception, evapotranspiration or groundwater) |
 | [Groundwater](users_guide/gwflow.md) | Yes: two layers (soil + weathered bedrock) + well pumping + streambed exchange (a capped form and a leakance form) + thin cutoff walls | MIKE SHE, SHETRAN, GSSHA, ParFlow | Two layers in a plan-view 2-D model is a minority position. River-aquifer exchange is represented on the channel-mask cells themselves. Bank storage during floods is checked against the solutions of Cooper & Rorabaugh and Hall & Moench |
@@ -153,7 +153,8 @@ the table of Sec. 2, and the references in Sec. 4.
     hydrology, structures, sediment, water quality and multi-layer groundwater in a single code are effectively GSSHA
     and SHETRAN. Both, however, lean toward hydrology: their hydraulics are diffusive-wave with simplified channels.
   - Open hydraulic models: conversely, the open models strong in hydraulics (TELEMAC, Delft3D FM, LISFLOOD-FP) are
-    thin on catchment hydrology and structure operation.
+    thin on catchment hydrology. They are thin on structure operation too, except for Delft3D FM, which has a dedicated
+    module (D-Real Time Control).
   - ENCflow: it stacks catchment hydrology, structures, sediment, water quality and groundwater on dynamic-wave 2D
     hydraulics, and adds driftwood and building destruction and debris (Sec. 2) in the same time evolution. No example
     of this combination is found, open or commercial. In damage assessment, post-processing from inundation depth to
@@ -183,11 +184,13 @@ the table of Sec. 2, and the references in Sec. 4.
   and joins the coupling frameworks as a component.
   - Physics-first integrated hydrology (ParFlow): the representative open model that tightly couples 3D variably
     saturated Richards flow with land-surface processes (CLM). It is superior in physical fidelity, but it is premised
-    on HPC and a dependency stack (Hypre, HDF5, ...), and has no structures, sediment, water quality or volcanic
-    processes. ENCflow takes the approximate route with an abstracted vertical (policy 5 in policy.md) and coexists
-    through its laptop-first accessibility and its breadth of processes. The exception is Tani's VZ runoff model,
-    which deals with the response of vertical unsaturated infiltration itself: it solves the Richards equation on a
-    few shared reference columns, with no vertical grid per cell (developer.md Sec. 87).
+    on HPC and a dependency stack (Hypre, HDF5, ...), and has no sediment or volcanic processes. Its structures go as
+    far as reservoirs with a prescribed release, and its water quality as far as the advection of substances (with
+    adsorption and first-order decay, without diffusion). ENCflow takes the approximate route with an abstracted
+    vertical (policy 5 in policy.md) and coexists through its laptop-first accessibility and its breadth of processes.
+    The exception is Tani's VZ runoff model, which deals with the response of vertical unsaturated infiltration itself:
+    it solves the Richards equation on a few shared reference columns, with no vertical grid per cell (developer.md
+    Sec. 87).
   - Coupling frameworks (CSDMS: BMI, pymt, Landlab): the community route of connecting existing specialist models
     through a standard interface. Each field's specialist model can be used as-is, while aligning grids, time steps
     and I/O, and wiring the models together, remain the user's work. ENCflow integrates in a single code and a single
@@ -206,14 +209,15 @@ the table of Sec. 2, and the references in Sec. 4.
   - In common: free, open code, Fortran, a raster grid and simple input and output make its distribution form the
     closest. Both also aim at "compound flooding", handling storm surge, waves, rainfall, rivers and structures in the
     same computation.
-  - SFINCS: by default it solves the local inertia equations without the advection term, and computes coastal lowlands
-    fast with subgrid topography, a quadtree grid and GPUs. It is used for global-scale compound-flood assessment. Its
-    catchment hydrology stops at rain-on-grid and infiltration, and it has no groundwater, sediment, water quality or
-    volcanic processes.
-  - ENCflow: it takes the dynamic wave with the advection term as its default and reaches the steep channels of
-    mountain catchments. It puts everything from catchment hydrology to sediment and landform change in the same
-    computation. On steep real terrain, a computation without the advection term depends strongly on the channel
-    roughness and on resolution, and with some roughness the flood wave turns into a bore (examples/chichibu_flood).
+  - SFINCS: a reduced-complexity model that puts speed first. It computes coastal lowlands fast with subgrid
+    topography, a quadtree grid and GPUs. It began with the local inertia equations without the advection term; since
+    the 2024 release (v2.1.1) the advection term is on by default, and a setting switches it off. It is used for
+    global-scale compound-flood assessment. Its catchment hydrology stops at rain-on-grid and infiltration, and it has
+    no groundwater, sediment, water quality or volcanic processes.
+  - ENCflow: it puts everything from catchment hydrology to sediment and landform change in the same computation, and
+    reaches the steep channels of mountain catchments with the dynamic wave, advection term included. On steep real
+    terrain, a computation without the advection term depends strongly on the channel roughness and on resolution, and
+    with some roughness the flood wave turns into a bore (examples/chichibu_flood).
   - Not in ENCflow: the quadtree grid, subgrid topography and GPUs. Local refinement is done by static nesting
     (Sec. 2), keeping to the orthogonal raster grid of the policy (policy 2 in policy.md).
   - Primer: the basics of how the dynamic wave, local inertia, the diffusion wave and the kinematic wave differ are in
@@ -345,7 +349,9 @@ Sources (confirmed 2026-08-10):
 [Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/) (checked
 2026-08-16; no public source of the solver itself could be confirmed
 = binary distribution via iRIC) /
-[ParFlow](https://github.com/parflow/parflow) (checked 2026-08-26) /
+[ParFlow](https://github.com/parflow/parflow) (checked 2026-08-26; reservoirs and the advection of substances checked
+2027-01-02 in the manual, the [list of settings](https://parflow.readthedocs.io/en/latest/keys.html) and the
+[equations](https://parflow.readthedocs.io/en/latest/models.html)) /
 [r.avaflow v1 paper](https://gmd.copernicus.org/articles/10/553/2017/),
 [v4 paper](https://gmd.copernicus.org/articles/18/9879/2025/)
 (checked 2026-08-26) /
@@ -376,11 +382,18 @@ Sec. 3.2): JAGURS is Baba et al. (2015). NEOWAVE is Yamazaki et al. (2011), with
 non-hydrostatic pressure. GeoClaw-Bouss is Berger & LeVeque (2024), solving the SGN equations under AMR with the
 elliptic equation solved implicitly level by level. FUNWAVE-TVD is Choi et al. (2022), coupled two-way.
 
-SFINCS sources: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/) and
-[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS) (added 2026-10-20.
-Neither site could be reached from the working environment, so the content is
-from knowledge of Leijnse et al. 2021 (Coastal Engineering) and van Ormondt et
-al. 2025 (GMD); confirm before citing).
+SFINCS sources: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/) (the edition of v2.5.0; checked
+2027-01-02). The default of the advection term and the infiltration methods are from the
+[list of settings](https://sfincs.readthedocs.io/en/latest/parameters.html), the structures from the
+[chapter on structures](https://sfincs.readthedocs.io/en/latest/input_structures.html), and the release numbers from the
+[release notes](https://sfincs.readthedocs.io/en/latest/developments.html). The use in global-scale assessment is from
+knowledge of Leijnse et al. 2021 (Coastal Engineering) and van Ormondt et al. 2025 (GMD); confirm before citing. The
+source code is at [GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS) (the code itself was not checked).
+
+Source for structure operation in Delft3D FM (checked 2027-01-02): the product page of
+[D-Real Time Control](https://www.deltares.nl/en/software-and-data/products/delft3d-fm-suite/modules/d-real-time-control).
+The hydrology module [D-Hydrology](https://www.deltares.nl/en/software-and-data/products/delft3d-fm-suite/modules/d-hydrology)
+is not counted, because its product page says that it is not yet available.
 
 Additions of 2026-10-29 (so that every model named in Sec. 2 appears here): the rows of
 Delft3D 4, MOST, XBeach, SWAN, HISWA, SnapWave, CMS, ADCIRC, HYDRUS-1D, DeltaRCM, CEM,

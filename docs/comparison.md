@@ -23,7 +23,7 @@
 | HEC-RAS 2D | 米陸軍 USACE | 無償 | 非公開 | 実務標準の一つ。流域水文は HEC-HMS が分担 |
 | LISFLOOD-FP 8 | Bristol 大 | 無償 | 公開(GPL) | サブグリッド河道・GPU |
 | CAESAR-Lisflood | 英大学系 | 無償 | 公開(GPL) | LISFLOOD-FP 水理+地形進化(時間〜千年) |
-| SFINCS | Deltares | 無償 | 公開(GPLv3。Fortran) | 複合洪水(高潮・波・降雨・河川)向けの簡約浅水モデル。局所慣性方程式+サブグリッド地形+四分木格子、GPU |
+| SFINCS | Deltares | 無償 | 公開(GPLv3。Fortran) | 複合洪水(高潮・波・降雨・河川)向けの簡約浅水モデル。移流項は既定で入る(省ける)。サブグリッド地形+四分木格子、GPU |
 | TELEMAC-2D (+GAIA) | EDF 主導 | 無償 | 公開(GPLv3) | 非構造 FE/FV。土砂は GAIA。流域水文なし |
 | Delft3D FM | Deltares | カーネル無償 | カーネル公開(GPLv3) | GUI は無償配布だがライセンス管理あり。土砂 MOR・水質 WAQ を含む |
 | Delft3D 4(FLOW・WAVE ほか) | Deltares | カーネル無償 | カーネル公開(2011 年から。GPLv3) | 曲線直交の構造格子の系統で、後継が Delft3D FM。WAVE の計算部は SWAN。GUI は別途入手 |
@@ -92,7 +92,7 @@
 | [断層津波の発生(海底変位の時刻歴)](users_guide/bedmotion.md) | ○ 規定底面運動(変位の時刻歴を増分で z へ。前処理 utils/fault2disp) | GeoClaw, COMCOT, JAGURS, TUNAMI | 時間依存の変形を増分で与えるため、地震誘発の海底地滑りと同一ランに置ける。短い変位の Kajiura 効果は非静水圧補正で |
 | [非静水圧・分散波(ソリトン分裂・波状段波・孤立波)](users_guide/nonhydrostatic.md) | △ 1 層非静水圧補正(射影法。活性集合・砕波スイッチ) | SWASH, NEOWAVE, FUNWAVE, GeoClaw-Bouss | 専用モデルの精度は競わず、分散性が本質の区間だけ補正する(無効時はゼロ追加)。線形波・孤立波は 1 層理論に 1% 以内 |
 | [サブグリッド河道(σ断面・幅)](users_guide/channel.md) | ○ | LISFLOOD-FP, HEC-RAS(1D-2D), SFINCS(サブグリッド地形。河道に限らない) | 1 セル 1 水位+σ(h) は独自色 |
-| [構造物(破堤・ポンプ・カルバート・樋門・分水・ダム操作)](users_guide/structure.md) | ○ | HEC-RAS, TUFLOW, MIKE, SOBEK(SFINCS は薄い壁・堰・排水ポンプ・カルバートまで) | 無償・公開勢では手薄な領域 |
+| [構造物(破堤・ポンプ・カルバート・樋門・分水・ダム操作)](users_guide/structure.md) | ○ | HEC-RAS, TUFLOW, MIKE, SOBEK(SFINCS は薄い壁・堰・ポンプ・カルバート・ゲートまで) | 無償・公開勢では手薄な領域 |
 | [樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林)](users_guide/geoinfo.md#樹木樹林の抵抗) | ○ 層ごとの C_D·a(3 層まで)。水没時は Baptist の式か樹高までの抗力 | Delft3D(trachytope), Nays2DH(樹木の抗力) | Delft3D と同じ水没の式を、家屋群と独立の層で与える。林分の諸元から値を作る手引き付き。[木の流出と倒伏](users_guide/vegloss.md)はセル単位の概算 |
 | [降雨流出](users_guide/runoff.md)・[遮断・蒸発散](users_guide/forcing.md) | ○ 樹冠・Hamon/Thornthwaite・減率 | RRI, GSSHA, MIKE SHE, SHETRAN | 水理特化勢は持たない(SFINCS は rain-on-grid+浸透(定数・CN・Green-Ampt・Horton)まで。遮断・蒸発散・地下水はない) |
 | [地下水](users_guide/gwflow.md) | ○ 2 層(土層+風化基岩層)+井戸揚水+河床交換能(上限形・漏水係数形)+薄い止水壁 | MIKE SHE, SHETRAN, GSSHA, ParFlow | 平面 2 次元で 2 層は少数派。河川との交換は河道マスクのセルで表す。河岸貯留を Cooper & Rorabaugh・Hall & Moench の解で検定 |
@@ -144,7 +144,8 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
   - 統合水文の公開モデル: 無償・コード公開で、2 次元の水理・流域水文・構造物・土砂・水質・多層の地下水を
     1 つのコードで持つのは、実質 GSSHA と SHETRAN だけである。ただし両者は水文寄りで、水理は拡散波と簡略化した河道によ
     る。
-  - 水理の公開モデル: 逆に水理の強い TELEMAC・Delft3D FM・LISFLOOD-FP は、流域水文と構造物の運用が薄い。
+  - 水理の公開モデル: 逆に水理の強い TELEMAC・Delft3D FM・LISFLOOD-FP は、流域水文が薄い。構造物の運転も、専用のモジュール
+    (D-Real Time Control)を持つ Delft3D FM のほかは薄い。
   - ENCflow: 力学波の 2 次元の水理の上に流域水文・構造物・土砂・水質・地下水を積み、流木と家屋破壊・瓦礫(§2)
     まで同じ時間発展に載せる。この組み合わせを持つ例は、公開・商用を通じて見当たらない。被害の想定は、浸水深から被害率
     を求める後処理が実務の標準である。
@@ -165,10 +166,11 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
 - **統合のほかの路線(ParFlow・CSDMS)**: 多くのプロセスをまとめて扱う路線には、物理を精緻にする統合水文と、
   既存のモデルをつなぐ結合の枠組みもある。ENCflow はどちらとも棲み分け、結合の枠組みには部品として加わる。
   - 物理を精緻にする統合水文(ParFlow): 3 次元の変飽和の Richards 式と陸面過程(CLM)を密に結合して解く、公開モデルの代表
-    である。物理の忠実さでは上位にあるが、HPC と依存するライブラリ群(Hypre・HDF5 など)を前提にし、構造物・土砂・水質・
-    火山の現象は持たない。ENCflow は鉛直を抽象化した概算の路線(policy.md の方針 5)をとり、ノート PC から使える間口とプ
-    ロセスの幅で棲み分ける。例外は、鉛直の不飽和浸透の応答そのものを扱う谷の VZ 流出モデルで、少数の共有の参照柱で
-    Richards 式を解く。セルごとの鉛直の格子は持たない(developer.md §87)。
+    である。物理の忠実さでは上位にあるが、HPC と依存するライブラリ群(Hypre・HDF5 など)を前提にし、土砂と火山の現象は
+    持たない。構造物は放流の量を与える貯水池まで、水質は物質の移流(吸着と一次の分解つき。拡散はない)までである。
+    ENCflow は鉛直を抽象化した概算の路線(policy.md の方針 5)をとり、ノート PC から使える間口とプロセスの幅で棲み分ける。
+    例外は、鉛直の不飽和浸透の応答そのものを扱う谷の VZ 流出モデルで、少数の共有の参照柱で Richards 式を解く。
+    セルごとの鉛直の格子は持たない(developer.md §87)。
   - 結合の枠組み(CSDMS の BMI・pymt・Landlab): 既存の専用モデルを標準のインターフェースでつなぐ、コミュニティの路線で
     ある。各分野の専用モデルをそのまま使える一方、格子・時間刻み・入出力の整合と、モデルどうしの結び付けは利用者の作業
     になる。ENCflow は 1 つのコードと 1 つの時間発展の中で統合するので、結合の作業なしにプロセスを足せる。その代わり、
@@ -184,11 +186,12 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
   ENCflow とで棲み分ける。
   - 共通点: 無償・コード公開・Fortran・ラスタ格子・単純な入出力という提供形態が最も近い。高潮・波・降雨・河川・構造物
     を同じ計算で扱う「複合洪水」の志向も同じ。
-  - SFINCS: 既定は移流項のない局所慣性方程式で、サブグリッド地形・四分木格子・GPU によって沿岸低平地を速く計算する。
+  - SFINCS: 速さを優先した簡約モデルで、サブグリッド地形・四分木格子・GPU によって沿岸低平地を速く計算する。移流項のない
+    局所慣性方程式から始まり、2024 年の公開版(v2.1.1)からは、移流項を入れるのが既定である(設定で省ける)。
     全球規模の複合洪水の評価に使われている。流域水文は格子に直接降らせる雨(rain-on-grid)と浸透までで、地下水・土砂・水
     質・火山の現象は持たない。
-  - ENCflow: 移流項を含む力学波を既定にして、山地の急な河道まで扱う。流域水文から土砂・地形変化までを同じ計算に載せ
-    る。急な実地形では、移流項を省いた計算は河道の粗度と解像度に強く左右され、粗度によっては洪水波が段波になる
+  - ENCflow: 流域水文から土砂・地形変化までを同じ計算に載せ、移流項を含む力学波で、山地の急な河道まで扱う。
+    急な実地形では、移流項を省いた計算は河道の粗度と解像度に強く左右され、粗度によっては洪水波が段波になる
     (examples/chichibu_flood)。
   - ENCflow にないもの: 四分木格子・サブグリッド地形・GPU。局所の細密化は、直交格子のラスタという方針(policy.md の
     方針 2)のまま、静的ネスト(§2)で行う。
@@ -297,7 +300,9 @@ Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は S
 [CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
 [Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/)(2026-08-16 確認。
 ソルバ本体のソース公開は確認できず = iRIC 経由のバイナリ配布) /
-[ParFlow](https://github.com/parflow/parflow)(2026-08-26 確認) /
+[ParFlow](https://github.com/parflow/parflow)(2026-08-26 確認。貯水池と物質の移流は、マニュアルの
+[設定の一覧](https://parflow.readthedocs.io/en/latest/keys.html)と
+[式](https://parflow.readthedocs.io/en/latest/models.html)で 2027-01-02 に確認) /
 [r.avaflow v1 論文](https://gmd.copernicus.org/articles/10/553/2017/)・
 [v4 論文](https://gmd.copernicus.org/articles/18/9879/2025/)
 (2026-08-26 確認) /
@@ -325,10 +330,17 @@ COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1 にある(C
 Yamazaki ら(2011)で、非静水圧の圧力に Dirichlet 条件を与える。GeoClaw-Bouss は Berger & LeVeque(2024)で、SGN 方程式を
 AMR で解き、楕円型の方程式を段ごとに陰的に解く。FUNWAVE-TVD は Choi ら(2022)で、二方向に接続する。
 
-SFINCS の出典: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/)・
-[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS)(2026-10-20 追加。
-作業環境から両サイトに到達できなかったため、内容は Leijnse ら 2021(Coastal
-Engineering)・van Ormondt ら 2025(GMD)の知識によるもの。引用前に要確認)。
+SFINCS の出典: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/)(v2.5.0 の版。2027-01-02 確認)。移流項の既定と
+浸透の方法は[設定の一覧](https://sfincs.readthedocs.io/en/latest/parameters.html)、構造物は
+[構造物の章](https://sfincs.readthedocs.io/en/latest/input_structures.html)、公開版の番号は
+[公開の記録](https://sfincs.readthedocs.io/en/latest/developments.html)による。全球規模の評価への利用は、Leijnse ら 2021(Coastal
+Engineering)・van Ormondt ら 2025(GMD)の知識によるもの(引用前に要確認)。ソースは
+[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS) にある(中身は確認していない)。
+
+Delft3D FM の構造物の運転の出典(2027-01-02 確認): 製品の
+[D-Real Time Control のページ](https://www.deltares.nl/en/software-and-data/products/delft3d-fm-suite/modules/d-real-time-control)。
+流域水文のモジュール [D-Hydrology](https://www.deltares.nl/en/software-and-data/products/delft3d-fm-suite/modules/d-hydrology) は、
+製品のページに「まだ使えない」と書かれているので、数えていない。
 
 2026-10-29 の追加(§2 で言及するモデルを網羅するため): Delft3D 4・MOST・XBeach・SWAN・
 HISWA・SnapWave・CMS・ADCIRC・HYDRUS-1D・DeltaRCM・CEM・ROMS・WRF の行と、iRIC の行の

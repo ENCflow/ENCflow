@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "57f1d4c4fcee496a39612db904b3d5530e3909205e5cec337ed69f7aa02d94b5",
-      "target_sha256": "d43b16cea0679333ae89f02a96ba46904d37220c53f6f756581deaa5cd7da89f",
-      "reviewer": "Claude (Claude Code session; compared the changed sentences and numbers)",
+      "source_sha256": "94a8822a63f7c3814f1d926b84bc32099df160412025fd7919dd0b4dc6f41d79",
+      "target_sha256": "177a7d47a0ee1b4d876d48cfb21d4634f2da9edc83a16fc2eea8eda1096579e0",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2027-01-01"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "docs/developer.md",
@@ -581,11 +581,11 @@
     {
       "source": "docs/users_guide/overview.md",
       "target": "docs/en/users_guide/overview.md",
-      "source_sha256": "06fd42f59c14ab576445b419226dae0e7e3b87317a553fe7ab994fc2de017427",
-      "target_sha256": "0e7589375e866c94bd30033a97f91cb5f2d495c56d8c3ae1d6a2e8c764f479ff",
+      "source_sha256": "6c4b9c5a736c8659194fdd7ad814bcf6812a5bd2c15e2158e08e80f68632c859",
+      "target_sha256": "820278feba8770505bdbd4872fc7eae7ee1001acd98399f41635860cd86534fa",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2027-01-01"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -734,11 +734,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "28affcee8b6d8105121c20eaa64d0ae8de95b10afaf11e147eb9105eda227b6b",
-      "target_sha256": "05fa0987f4ff5bf7e1f5adf507078f27c64430e1db677672ff4331d8002a7874",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages, and the numbers, code names and links of the whole page)",
+      "source_sha256": "4f3672721db4bc31058bc362951ac4688bd18cd5bb95acc174943a0f3168ebd6",
+      "target_sha256": "218d67982de48b09985b004b3a50a6f61d8404d763bcfa3f939436118e11fc25",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2027-01-01"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
