@@ -153,6 +153,9 @@ module m_swflow_enc
     ! f_dry_head_cap = 4。developer.md §113。2026-11-21 から既定 = §114)は、それぞれ 1 つ前の値の規則に、追加の
     ! 規則を重ねたものである。init が「1 つ前の値 + 下のフラグ」に直すので、上の 4 つの整数は従来の値の範囲の
     ! まま読める
+    logical :: fric_step = .false.            ! f_adaptive_runge = 0: 摩擦を、1 ステップの中の加速も数えた式で解く
+                                            !   (friction_step。§283.25)。1 では、前のステップの速さで摩擦を決める
+                                            !   半陰解法のまま。init が決める
     logical :: adv_stream = .false.           ! f_advection_donor = 4: 3 の規則に加えて、線 k の供給元の流速を、
                                             !   その連結が代表する流れの分だけに掛ける(流れごとの重み。stream_share)
     logical :: adv_energy = .false.           ! f_advection_bend = 2: 1 の規則に加えて、流向面の中立の分に、到着した
@@ -1375,6 +1378,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
                     "2(upwind depth) or 3(1, relaxed on edges running down a submerged slope)")
   end select
   opt%f_adaptive_runge = list%f_adaptive_runge
+  opt%fric_step = opt%f_adaptive_runge <= 0
   opt%f_friction_fastmath = list%f_friction_fastmath
   opt%f_advection_scheme = list%f_advection_scheme
   opt%f_opening_dynamic = list%f_opening_dynamic
@@ -4540,6 +4544,8 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   real :: gve, bbe                ! セル境界での家屋の空隙率、家屋の平均サイズ
   real :: lme                     ! セル境界での付加質量力補正係数
   real :: vue2                    ! セル境界でのuveと直交する方向の流速の二乗
+  real :: kfe                     ! 速さの 2 乗に比例する抵抗の係数 (1/m)(f_adaptive_runge = 0。friction_step)
+  real :: dve                     ! 摩擦以外の力による、このステップの流速の変化(同上)
   real, parameter :: a(1:4) = [ 4., 3., 2., 1. ]
   real :: hc0, hn0
   real :: hc, hn
@@ -4928,6 +4934,10 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     !   min は水柱に入りきらない分が抵抗を増やさないことを表す
     if (s%dw_jam) tfe = tfe - s%dw_jamk * min(0.5 * (s%wj(i,j) + s%wj(in,jn)) / hhe, s%dw_jamphi) * vve
 
+    ! ここまでの抵抗は、どれも速さの 2 乗に比例する(tfe = −K·vve)。その係数 K (1/m)
+    kfe = 0.0
+    if (opt%fric_step) kfe = -tfe / vve
+
     ! 土石流の降伏抵抗(db_res>=1)
     !   速度非依存の降伏減速度 a_y を半陰解法に合成(÷|V| で次元を合わせる)
     if (aye > 0.0) tfe = tfe - aye / max(vve, p%vv)
@@ -4940,7 +4950,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     if (s%wv_flow >= 2 .and. fbe <= 0.0) tfe = tfe - ge * rne**2 * (vvw - vve) * m_ffactor_calc(opt%ff, hhe) * gve
 
     ! セル境界での流速(符合は中心セルから近傍セルに向かい正)を更新
-    !   摩擦項を半陰解法で計算する
+    !   摩擦項を半陰解法で計算する(f_adaptive_runge = 0 では、下の friction_step の値で置き換える)
     !   どちらも中心セルから近傍セルに向かい正
     uve1 = (uve0 + (tae + tge) * dtl) / (1 - tfe * dtl)
     ! 波の外力 F_k/(ρ h) を加速度に加え、摩擦は u^E = uve1 − u^S_k に作用させる
@@ -4952,6 +4962,13 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     if (s%wv_flow > 0) then
       uve1 = (uve0 + (tae + tge + wfe / max((hc + hn) / 2, p%dv)) * dtl - tfe * use_ * dtl) &
              / (1 - tfe * dtl)
+    end if
+    ! 再計算をしない計算(f_adaptive_runge = 0)では、このステップの中で速くなる分の摩擦も数えた式で解く(§283.25)。
+    ! 摩擦が掛かる流速は、波の輸送を除いたオイラー流速 uve − use_(波の結合がなければ use_ = 0)
+    if (opt%fric_step) then
+      dve = (tae + tge) * dtl
+      if (s%wv_flow > 0) dve = dve + wfe / max((hc + hn) / 2, p%dv) * dtl
+      uve1 = friction_step(uve0 - use_, dve, kfe * dtl, -tfe * dtl) + use_
     end if
 
     ! 乾燥セルへ向かうエッジ水深のエネルギー頭による頭打ち(§68.16)
@@ -5162,6 +5179,39 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   hee = he
 
 contains
+  !--------------------------------------------------------------------
+  ! 摩擦を含む 1 ステップの流速の更新(f_adaptive_runge = 0。§283.25)
+  !   摩擦以外の力による加速 G と、速さの 2 乗に比例する抵抗の係数 K を、ステップの間は一定とみなした式
+  !     du/dt = G − K|u|u
+  !   を解く。G が流れと同じ向きのとき、解は、定常の流速 U = √(G/K) と T = tanh(Δt √(GK)) で
+  !     u1 = (u0 + U T)/(1 + u0 T/U)
+  !   となる。tanh x を x/√(1 + x²) で置き換えると
+  !     u1 = (r u0 + G Δt)/(r + K u0 Δt)、 r = √(1 + G Δt · K Δt)
+  !   1 ステップの中で速くなる分の摩擦が入るので、静止からの動き出しでも、流速が U を超えない(エッジごとに
+  !   1 方向の流れとして解くので、流れの向きから角度 θ だけずれたエッジは、静止からの 1 ステップ目だけ、
+  !   つり合いの U cosθ でなく U √cosθ になる)。r = 1 にすると、前のステップの速さで摩擦を決める半陰解法に
+  !   なる(動き出しの摩擦が足りず、急な斜面の薄い流れの 1 ステップ目の流速が、定常の流速の何倍にもなる。
+  !   §283.19)。定常の流れ(G = K u0²)は、どちらの式でも変わらない。
+  !   G が流れと逆向きのとき: このステップの中で向きが変わらなければ、減速だけなので r = 1。向きが変わるときは、
+  !   止まった後の加速の分 |u0 + G Δt| を、静止から動き出すときの G Δt とみなして r を決める。
+  !   分母の K u0 Δt には、前のステップの速さ |V| で決めた抵抗の合計(降伏など、速さの 2 乗に比例しない抵抗も
+  !   含む)を使う。tanh の置き換えと、向きが変わるときの扱いは ENCflow 独自の簡略化
+  !--------------------------------------------------------------------
+  pure real function friction_step(u0, dv, kdt, rdt) result(u1)
+    real, intent(in) :: u0        ! 前のステップの流速
+    real, intent(in) :: dv        ! 摩擦以外の力による流速の変化 G Δt
+    real, intent(in) :: kdt       ! 速さの 2 乗に比例する抵抗の係数 × 時間刻み K Δt (s/m。0 以上)
+    real, intent(in) :: rdt       ! 前のステップの速さで決めた抵抗の合計 × 時間刻み(無次元。0 以上)
+    real :: r
+    if (u0 * dv >= 0.0) then
+      r = sqrt(1.0 + abs(dv) * kdt)
+      u1 = (r * u0 + dv) / (r + rdt)
+    else
+      r = sqrt(1.0 + max(abs(dv) - abs(u0), 0.0) * kdt)
+      u1 = (u0 + dv) / (r + rdt)
+    end if
+  end function
+
   !--------------------------------------------------------------------
   ! 重力加速度を急勾配地形に合わせて調整: g_e = g cos²θ = g / (1 + |∇z|²)
   !   Ni, Y., Cao, Z., & Liu, Q. (2019). 
