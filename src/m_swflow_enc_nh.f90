@@ -309,6 +309,9 @@ module subroutine nh_init(p, g, b, s)
   if (nhp%nh_solver == 2) then
     allocate(nh_mod%rr(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(nh_mod%ap(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    allocate(nh_mod%w8(1:8, dcp%ish:dcp%ieh, dcp%js:dcp%je), source = 0.0)
+    allocate(nh_mod%ia(dcp%js:dcp%je), source = 1)
+    allocate(nh_mod%ib(dcp%js:dcp%je), source = 0)
   end if
   do k = 1, 8
     nh_mod%wd(k) = geo%l8(k) / (g%dx * g%dy)
@@ -676,6 +679,8 @@ module subroutine nh_project(p, g, s, sx)
   end do
   !$omp end parallel do
 
+  if (nhp%nh_solver == 2) call set_matrix()
+
   ! --- 3c. 動く底面の源項(f_nh_bottom=1。底面が動いたステップのみ):
   !   z̈_s = (1 + βL)⁻¹ z̈ を主系と同じ作用素・同じソルバで解き(Jacobi: 右辺 z̈、
   !   CG: 右辺 z̈/β。Version 2 の Jacobi は勾配項込みの作用素で平滑化)、
@@ -700,7 +705,7 @@ module subroutine nh_project(p, g, s, sx)
     if (nhp%nh_solver == 1) then
       call solve_jacobi(g, s, it2, ok2)
     else
-      call solve_cg(g, it2, ok2, .false.)
+      call solve_cg(it2, ok2, .false.)
     end if
     iters = it2
     ! 収束の判定は全ランク同一(allreduce・決定的な内積)なので、警告は rank0 だけが出す
@@ -743,7 +748,7 @@ module subroutine nh_project(p, g, s, sx)
   else if (nhp%f_nh_slope == 0) then
     ! 既知セル(帯)があれば warm start: 初期値 = 内部 0・帯 φ_d、r = b − Mφ(既知値を
     ! 右辺へ移した系と同値。§16)。なければ従来どおり x = 0 から
-    call solve_cg(g, it2, ok, nh_mod%have_dir)
+    call solve_cg(it2, ok, nh_mod%have_dir)
     iters = iters + it2
   else
     ! Picard: 平坦部分 (1/β)φ + Lφ = [rhs0 + R(φ)]/β を CG(warm start)で解き、
@@ -774,7 +779,7 @@ module subroutine nh_project(p, g, s, sx)
         end do
       end do
       !$omp end parallel do
-      call solve_cg(g, it2, ok2, m > 1 .or. nh_mod%have_dir)
+      call solve_cg(it2, ok2, m > 1 .or. nh_mod%have_dir)
       iters = iters + it2
       !$omp parallel do schedule(static) private(i, j) reduction(max:dphimax) &
       !$omp   default(none) shared(dcp, nh_mod)
@@ -1450,92 +1455,135 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! CG: M φ = b、M = diag(1/β) + L(L は NH エッジの重み w の graph Laplacian。
-!   対称正定値)。内積は行部分和 → par_sum_rows(決定的総和)。
-!   収束判定は ||r|| ≤ nh_tol·||b||
+! CG の行列の非対角 w8 と、行ごとの NH セルの列の範囲 ia..ib を作る(担当帯。1 ステップに 1 回)
+!   反復のたびに、辺を補正するかどうかの判定と、隣のセル・辺の番号の計算を繰り返さないため
 !----------------------------------------------------------------------
-subroutine solve_cg(g, iters, ok, warm)
-  type(t_geoinfo), intent(in) :: g
+subroutine set_matrix()
+  integer :: i, j, kk
+  !$omp parallel do schedule(static) private(i, j, kk) &
+  !$omp   default(none) shared(dcp, nh_mod)
+  do j = dcp%js, dcp%je
+    nh_mod%ia(j) = dcp%ieh + 1
+    nh_mod%ib(j) = dcp%ish - 1
+    do i = dcp%ish, dcp%ieh
+      nh_mod%w8(:,i,j) = 0.0
+      if (nh_mod%cmask(i,j) == 0) cycle
+      nh_mod%ia(j) = min(nh_mod%ia(j), i)
+      nh_mod%ib(j) = i
+      do kk = 1, 8
+        if (nh_mod%emask(ke8(kk), i+die(kk), j+dje(kk))) nh_mod%w8(kk,i,j) = nh_mod%wl(kk)
+      end do
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 行列とベクトルの積 q = M a(担当帯の列 ia..ib)と、内積 q·u(同じループで取る)
+!   (M a)_i = diag_i a_i − Σ_k w8_k a_{n_k}。a のハロは、呼ぶ前に交換しておく。内積は行部分和 →
+!   par_sum_rows(決定的総和)。補正しない辺の隣も重み 0 で足すので、a は隣のセルまで有限の値であること
+!   (NH でないセルは 0)。確保範囲の端のセルだけは、範囲の外を読まないように、重みが 0 でない隣だけを足す
+!----------------------------------------------------------------------
+subroutine mat_vec(a, q, u, qu)
+  real, intent(in), contiguous :: a(dcp%ish:, dcp%jsh:), u(dcp%ish:, dcp%jsh:)
+  real, intent(inout), contiguous :: q(dcp%ish:, dcp%jsh:)
+  real(real64), intent(out) :: qu
+  integer :: i, j, kk
+  real :: w
+  real(real64) :: t, row(dcp%js:dcp%je)
+  logical :: rim
+  !$omp parallel do schedule(static) private(i, j, kk, w, t, rim) &
+  !$omp   default(none) shared(dcp, nh_mod, a, q, u, row)
+  do j = dcp%js, dcp%je
+    t = 0.0_real64
+    rim = (j == dcp%jsh .or. j == dcp%jeh)
+    do i = nh_mod%ia(j), nh_mod%ib(j)
+      if (rim .or. i == dcp%ish .or. i == dcp%ieh) then
+        w = 0.0
+        do kk = 1, 8
+          if (nh_mod%w8(kk,i,j) /= 0.0) w = w + nh_mod%w8(kk,i,j) * a(i+din(kk), j+djn(kk))
+        end do
+      else
+        w = nh_mod%w8(1,i,j) * a(i-1,j-1) + nh_mod%w8(2,i,j) * a(i,j-1) + nh_mod%w8(3,i,j) * a(i+1,j-1) &
+          + nh_mod%w8(4,i,j) * a(i-1,j) + nh_mod%w8(5,i,j) * a(i+1,j) &
+          + nh_mod%w8(6,i,j) * a(i-1,j+1) + nh_mod%w8(7,i,j) * a(i,j+1) + nh_mod%w8(8,i,j) * a(i+1,j+1)
+      end if
+      q(i,j) = nh_mod%diag(i,j) * a(i,j) - w
+      t = t + real(q(i,j), real64) * real(u(i,j), real64)
+    end do
+    row(j) = t
+  end do
+  !$omp end parallel do
+  call par_sum_rows(row, qu)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! CG: M φ = b、M = diag(1/β) + L(L は NH エッジの重み w の graph Laplacian。
+!   対称正定値)。収束判定は ||r|| ≤ nh_tol·||b||。1 回の反復は 3 つのループ
+!   (M p と p·Mp、φ と r の更新と r·r、p の更新)で、同じ配列を読み直さない
+!----------------------------------------------------------------------
+subroutine solve_cg(iters, ok, warm)
   integer, intent(out) :: iters
   logical, intent(out) :: ok
   logical, intent(in) :: warm     ! .true.: 現在の φ を初期値にする(r = b − Mφ)
-  integer :: i, j, kk, it
-  real(real64) :: bb, rr0, rr1, pap, alpha, bet
-  real :: lsum
+  integer :: i, j, it
+  real(real64) :: bb, rr0, rr1, pap, alpha, bet, t1, t2
+  real(real64) :: s1(dcp%js:dcp%je), s2(dcp%js:dcp%je)
+  real :: q
 
+  ! r = b − M φ(warm でなければ φ = 0 なので r = b)、p = r。NH でないセル(帯の既知セルを含む)は 0
   if (warm) then
-    ! x = φ(現在値), r = b − M φ, p = r
     call par_halo_cell(nh_mod%phi)
-    !$omp parallel do schedule(static) private(i, j, kk, lsum) &
-    !$omp   default(none) shared(dcp, nh_mod)
-    do j = dcp%jsh, dcp%jeh
-      nh_mod%rr(:,j) = 0.0
-      nh_mod%phi1(:,j) = 0.0
-      nh_mod%ap(:,j) = 0.0
-      if (j < dcp%js .or. j > dcp%je) cycle
-      do i = dcp%ish, dcp%ieh
-        if (nh_mod%cmask(i,j) == 0) cycle
-        lsum = 0.0
-        do kk = 1, 8
-          if (nh_mod%emask(ke8(kk), i+die(kk), j+dje(kk))) then
-            lsum = lsum + nh_mod%wl(kk) * nh_mod%phi(i+din(kk), j+djn(kk))
-          end if
-        end do
-        nh_mod%rr(i,j) = nh_mod%rhs(i,j) - (nh_mod%diag(i,j) * nh_mod%phi(i,j) - lsum)
-        nh_mod%phi1(i,j) = nh_mod%rr(i,j)
-      end do
-    end do
-    !$omp end parallel do
-    bb = dot(nh_mod%rhs, nh_mod%rhs)
-  else
-    ! x = φ = 0, r = b, p = r
-    !$omp parallel do schedule(static) private(j) &
-    !$omp   default(none) shared(dcp, nh_mod)
-    do j = dcp%jsh, dcp%jeh
-      nh_mod%rr(:,j) = nh_mod%rhs(:,j)
-      nh_mod%phi1(:,j) = nh_mod%rhs(:,j)
-      nh_mod%ap(:,j) = 0.0
-    end do
-    !$omp end parallel do
-    bb = dot(nh_mod%rr, nh_mod%rr)
+    call mat_vec(nh_mod%phi, nh_mod%ap, nh_mod%rhs, pap)
   end if
+  !$omp parallel do schedule(static) private(i, j, q, t1, t2) &
+  !$omp   default(none) shared(dcp, nh_mod, warm, s1, s2)
+  do j = dcp%jsh, dcp%jeh
+    nh_mod%rr(:,j) = 0.0
+    nh_mod%phi1(:,j) = 0.0
+    if (j < dcp%js .or. j > dcp%je) cycle
+    t1 = 0.0_real64
+    t2 = 0.0_real64
+    do i = nh_mod%ia(j), nh_mod%ib(j)
+      if (nh_mod%cmask(i,j) == 0) cycle
+      q = nh_mod%rhs(i,j)
+      t1 = t1 + real(q, real64) * real(q, real64)
+      if (warm) q = q - nh_mod%ap(i,j)
+      t2 = t2 + real(q, real64) * real(q, real64)
+      nh_mod%rr(i,j) = q
+      nh_mod%phi1(i,j) = q
+    end do
+    s1(j) = t1
+    s2(j) = t2
+  end do
+  !$omp end parallel do
+  call par_sum_rows(s1, bb)
+  call par_sum_rows(s2, rr0)
   ok = .true.
   iters = 0
-  if (bb <= 0.0_real64) return
-  rr0 = dot(nh_mod%rr, nh_mod%rr)
-  if (rr0 <= 0.0_real64) return
+  if (bb <= 0.0_real64 .or. rr0 <= 0.0_real64) return
 
   do it = 1, nhp%nh_itmax
     call par_halo_cell(nh_mod%phi1)
-    !$omp parallel do schedule(static) private(i, j, kk, lsum) &
-    !$omp   default(none) shared(dcp, nh_mod)
-    do j = dcp%js, dcp%je
-      do i = dcp%ish, dcp%ieh
-        if (nh_mod%cmask(i,j) == 0) cycle
-        lsum = 0.0
-        do kk = 1, 8
-          if (nh_mod%emask(ke8(kk), i+die(kk), j+dje(kk))) then
-            lsum = lsum + nh_mod%wl(kk) * nh_mod%phi1(i+din(kk), j+djn(kk))
-          end if
-        end do
-        nh_mod%ap(i,j) = nh_mod%diag(i,j) * nh_mod%phi1(i,j) - lsum
-      end do
-    end do
-    !$omp end parallel do
-    pap = dot(nh_mod%phi1, nh_mod%ap)
+    call mat_vec(nh_mod%phi1, nh_mod%ap, nh_mod%phi1, pap)
     if (pap <= 0.0_real64) exit
     alpha = rr0 / pap
-    !$omp parallel do schedule(static) private(i, j) &
-    !$omp   default(none) shared(dcp, nh_mod, alpha)
+    !$omp parallel do schedule(static) private(i, j, q, t1) &
+    !$omp   default(none) shared(dcp, nh_mod, alpha, s1)
     do j = dcp%js, dcp%je
-      do i = dcp%ish, dcp%ieh
-        if (nh_mod%cmask(i,j) == 0) cycle
+      t1 = 0.0_real64
+      do i = nh_mod%ia(j), nh_mod%ib(j)
         nh_mod%phi(i,j) = nh_mod%phi(i,j) + real(alpha) * nh_mod%phi1(i,j)
-        nh_mod%rr(i,j) = nh_mod%rr(i,j) - real(alpha) * nh_mod%ap(i,j)
+        q = nh_mod%rr(i,j) - real(alpha) * nh_mod%ap(i,j)
+        nh_mod%rr(i,j) = q
+        t1 = t1 + real(q, real64) * real(q, real64)
       end do
+      s1(j) = t1
     end do
     !$omp end parallel do
-    rr1 = dot(nh_mod%rr, nh_mod%rr)
+    call par_sum_rows(s1, rr1)
     iters = it
     if (sqrt(rr1) <= nhp%nh_tol * sqrt(bb)) return
     bet = rr1 / rr0
@@ -1543,8 +1591,7 @@ subroutine solve_cg(g, iters, ok, warm)
     !$omp parallel do schedule(static) private(i, j) &
     !$omp   default(none) shared(dcp, nh_mod, bet)
     do j = dcp%js, dcp%je
-      do i = dcp%ish, dcp%ieh
-        if (nh_mod%cmask(i,j) == 0) cycle
+      do i = nh_mod%ia(j), nh_mod%ib(j)
         nh_mod%phi1(i,j) = nh_mod%rr(i,j) + real(bet) * nh_mod%phi1(i,j)
       end do
     end do
@@ -1553,25 +1600,6 @@ subroutine solve_cg(g, iters, ok, warm)
   ok = .false.
   ! 収束の判定は全ランク同一(決定的な内積)なので、警告は rank0 だけが出す
   if (is_root) call par_warn("swflow_enc_nh: CG did not converge in "//itoa(nhp%nh_itmax)//" iterations")
-
-contains
-  ! 決定的内積: 行ごとの部分和(行内は逐次)→ par_sum_rows
-  function dot(a, b) result(tot)
-    real, intent(in) :: a(dcp%ish:, dcp%jsh:), b(dcp%ish:, dcp%jsh:)
-    real(real64) :: tot
-    real(real64) :: rowsum(dcp%js:dcp%je)
-    integer :: i, j
-    !$omp parallel do schedule(static) private(i, j) &
-    !$omp   default(none) shared(dcp, rowsum, a, b)
-    do j = dcp%js, dcp%je
-      rowsum(j) = 0.0_real64
-      do i = dcp%ish, dcp%ieh
-        rowsum(j) = rowsum(j) + real(a(i,j), real64) * real(b(i,j), real64)
-      end do
-    end do
-    !$omp end parallel do
-    call par_sum_rows(rowsum, tot)
-  end function
 end subroutine
 
 
@@ -1673,6 +1701,7 @@ module subroutine nh_dispose()
   if (allocated(nh_mod%diag)) deallocate(nh_mod%diag)
   if (allocated(nh_mod%rr)) deallocate(nh_mod%rr)
   if (allocated(nh_mod%ap)) deallocate(nh_mod%ap)
+  if (allocated(nh_mod%w8)) deallocate(nh_mod%w8, nh_mod%ia, nh_mod%ib)
   if (allocated(nh_mod%cmask)) deallocate(nh_mod%cmask)
   if (allocated(nh_mod%fmask)) deallocate(nh_mod%fmask)
   if (allocated(nh_mod%dast)) deallocate(nh_mod%dast)

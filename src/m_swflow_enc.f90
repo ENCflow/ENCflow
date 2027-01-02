@@ -715,6 +715,9 @@ module m_swflow_enc
     real, allocatable :: diag(:,:)        ! Jacobi: 1 + β Σ w、CG: 1/β + Σ w
     real, allocatable :: rr(:,:)          ! CG 残差
     real, allocatable :: ap(:,:)          ! CG の M p
+    real, allocatable :: w8(:,:,:)        ! CG の行列 M の非対角: 隣のセルの φ に掛ける重み (1:8, ish:ieh, js:je)。
+                                          !   補正する辺でなければ 0(set_matrix が 1 ステップに 1 回作る)
+    integer, allocatable :: ia(:), ib(:)  ! 行ごとの、NH セルがある列の範囲 ia..ib (js:je)。なければ ia > ib
     real, allocatable :: dast(:,:)        ! D a*(NH 候補セル。検出と右辺に使う。f_nh_advection = 1 では移流項を足した値)
     real, allocatable :: dun(:,:)         ! f_nh_advection: ステップ頭の流速の発散 D u^n (ish:ieh, jsh:jeh。NH 候補セル以外 0)
     real, allocatable :: adv(:,:)         ! f_nh_advection + f_nh_slope: 移流項 u·∇(D u) − (D u)²(Version 2 の右辺に足す分)
