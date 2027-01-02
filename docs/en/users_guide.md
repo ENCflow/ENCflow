@@ -63,7 +63,7 @@ explanation, the Japanese term and the page with the details.
 - [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run from Python or other models and exchanging state and inputs with it (BMI 2.0; built separately)
 
 **Part III: Feature reference**
-- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (14)</summary>
+- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, time integration, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (14)</summary>
   - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) — terms of the shallow water equations, sub- and supercritical flow, uses of the dynamic, diffusion and kinematic waves, why the dynamic wave is the default, limits of the hydrostatic approximation (primer)
   - [Eight and four neighbours](users_guide/connectivity.md) — the 4- and 8-neighbourhood, the spurious depressions that a 4-neighbour computation makes in oblique valleys and their cause, exchange with cells that touch at a corner and its limits (primer)
   - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, viscosity at the front of bores

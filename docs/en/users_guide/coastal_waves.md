@@ -762,8 +762,7 @@ sea level, mean of the last 20 minutes).
 We try a tsunami on the same river. The level at the seaward edge is raised by 2 m and lowered again within 10 minutes, and we
 read how far the river rises above the level just before the tsunami. In the river the front of the tsunami turns into a steep
 step (a bore). With the default settings the error of the computation raises a spike in the first few cells of the step, and the
-highest level comes out too high. These runs therefore have a viscosity that acts only at the front (`f_bore_visc = 1`, used
-together with `f_adaptive_runge = 0`;
+highest level comes out too high. These runs therefore have a viscosity that acts only at the front (`f_bore_visc = 1`;
 [ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there)).
 
 | River before the tsunami | 1 km upstream | 3 km upstream | 5 km upstream |

@@ -312,14 +312,14 @@ lower bound drops to 1.6–2.1 times the step, and the limit beyond which no sol
 
 As in figure 1 (b), each step has three stages.
 
-1. **Hydrostatic predictor (unchanged).** The momentum equation (adaptive
-   Runge–Kutta, momentum-conservative advection, friction, levees,
-   structures, boundary conditions) is solved as before, giving the edge
+1. **Hydrostatic predictor (unchanged).** The momentum equation
+   (momentum-conservative advection, friction, levees, structures,
+   boundary conditions) is solved as before, giving the edge
    velocities $`u^{*}_e`$ and fluxes.
 2. **Projection (`nh_project`; only when enabled).** From the total
    hydrostatic acceleration of the step
-   $`a^{*}_e = (u^{*}_e - u^{n}_e)/\Delta t`$ (which includes advection,
-   friction and the RK stages), the cell potential $`\phi`$ is solved
+   $`a^{*}_e = (u^{*}_e - u^{n}_e)/\Delta t`$ (which includes advection
+   and friction), the cell potential $`\phi`$ is solved
    iteratively, the edge velocities are corrected and the fluxes rebuilt.
 3. **Continuity (unchanged).** The depth is updated with the corrected
    fluxes. Both cells see the same flux, so mass conservation stays exact.
@@ -538,8 +538,7 @@ the short waves, which travel more slowly.
 
 ## 5. Active set: solving only where needed (`f_nh_adaptive = 1`)
 
-In the spirit of the adaptive Runge–Kutta, the iteration runs only on the
-cells where dispersion matters (figure 1 (c); the blue bar of figure 4). The Green function of the elliptic correction
+The iteration runs only on the cells where dispersion matters (figure 1 (c); the blue bar of figure 4). The Green function of the elliptic correction
 $`(1 - \beta\nabla^2)\phi = s`$ is $`\exp(-r/\sqrt{\beta}) = \exp(-2r/H)`$, so
 **the e-folding distance is $`H/2`$** and cells more than a few depths away
 are effectively unaffected.
@@ -1081,8 +1080,8 @@ The § numbers of the development record are sections of docs/developer.md.
 No conceptual novelty is claimed for this feature. The design follows the
 practical line of existing one-layer non-hydrostatic models and of the prior
 work on local adaptivity. What is specific to ENCflow is the combination
-with the 8-direction ENC grid, the momentum-conservative advection[^sd03] and the
-adaptive Runge–Kutta, the dispersion-based detector $`\chi`$ with a margin set
+with the 8-direction ENC grid and the momentum-conservative
+advection[^sd03], the dispersion-based detector $`\chi`$ with a margin set
 from the decay distance, the solver built on deterministic sums (bitwise
 reproducible across thread and rank counts), and the zero-overhead
 integration when the option is off.

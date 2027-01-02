@@ -233,18 +233,26 @@
 !     inflow_cs_fac(n) = 1.0     : factor of the equilibrium concentration feed
 !       0: even apportionment. By opening-width apportionment the
 !          unit-width discharge (m2/s) is uniform over the section
-!       1: depth apportionment. Weight = depth h. A distribution in which
+!       1: depth apportionment. Weight = depth d. A distribution in which
 !          the inflow velocity (m/s) is uniform over wet cells (intended
 !          for inflow through a channel cross-section; cells without
 !          depth get zero inflow)
-!       2: conveyance apportionment. Weight = h^(5/3). The same
+!       2: conveyance apportionment. Weight = d^(5/3). The same
 !          distribution as a uniform-slope Manning cross-section; deeper
 !          cells also get higher velocity (more channel-like than 1)
+!       The depth d is measured from the mean water level of the section
+!       down to the ground of the cell (up to 1.5 times the depth of the
+!       cell). It equals the depth when the water surface is level, and a
+!       tilt from side to side does not change the distribution. Lay the
+!       section along a line of equal water level (across the flow), and
+!       put rivers with different water levels in separate sections
 !       The weighted apportionments 1 and 2 are blended continuously with
 !       the even apportionment according to the Froude number margin of
 !       the assumed velocity at the deepest cell (fully weighted for
 !       Fr <= 0.5, even for Fr >= 1, linear in between; the total inflow
-!       is exact regardless of the blend). Having no threshold switch,
+!       is exact regardless of the blend. Fr is computed from the discharge
+!       per passage width, 2.4 times that per cell width on square cells).
+!       Having no threshold switch,
 !       the distribution is continuous in time, and dry cross-sections,
 !       film-only cross-sections and receding stages shift automatically
 !       toward the even side. At low water, in a cross-section where only

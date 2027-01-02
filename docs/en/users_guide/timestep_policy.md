@@ -50,9 +50,8 @@ That is the basic stance of this document.
 ## 2. Why the method is mainly explicit
 
 The surface-flow computation of ENCflow is based on explicit time stepping.
-By default each edge is advanced by an explicit Euler step, and only the
-edges whose discharge changed abruptly are re-evaluated in several stages
-(adaptive Runge–Kutta). The friction term is treated semi-implicitly, so
+By default each edge is advanced by an explicit Euler step. The friction
+term is solved with a formula that contains the velocity at the next time, so
 "every term is solved purely explicitly" is not the claim. With the
 non-hydrostatic correction enabled, the spatially coupled correction is
 obtained by iteration (the preconditioned conjugate gradient method and
@@ -129,7 +128,7 @@ advantages and limits.
 |---|---|---|
 | implementation and coupling | one common time sequence makes the order of computation, update periods and exchanged quantities easy to manage | a variable step needs a redesign of time synchronization and of each process's update interval |
 | trials, comparison, restart | cases are easy to compare on the same time sequence; the time management of restarts stays simple | a properly implemented variable step is reproducible too; a fixed step alone does not guarantee reproducibility |
-| cost estimate | the number of base steps follows from the duration and `dt` | with the adaptive Runge–Kutta and inner sub-cycling, the time per step is not constant anyway |
+| cost estimate | the number of base steps follows from the duration and `dt` | with inner sub-cycling and the like, the time per step is not constant anyway |
 | calm periods | the same settings and procedure apply throughout | a small fixed step is kept even where a larger one would be allowed, which can be wasteful |
 | rapidly changing periods | the rise of `Cn_max` shows how the constraint tightens for the same step | it does not follow a sudden rise in velocity or depth; an inadequate step has to be revised by hand |
 
@@ -152,10 +151,10 @@ remains on the table. **A fixed step is not always the fastest.**
 
 ### Difference from the adaptive Runge–Kutta and sub-cycling
 
-The "adaptive Runge–Kutta method" of ENCflow is not a feature that enlarges
-or shrinks the base step `dt` automatically. Within the same base step it
-selects the edges whose discharge changes abruptly and switches them to a
-multi-stage computation. The `Runge` column on the screen is the maximum of
+The optional "adaptive Runge–Kutta method" (`f_adaptive_runge = 1`; the
+default 0 does not use it) is not a feature that enlarges or shrinks the base
+step `dt` automatically. Within the same base step it selects the edges whose
+discharge changes abruptly and switches them to a multi-stage computation. The `Runge` column on the screen is the maximum of
 that recomputation rate over the display interval.[^encgrid]
 
 Also, **a fixed base step and sub-cycling inside a module are compatible.**
@@ -204,10 +203,10 @@ less as a guideline for computations with wet/dry fronts, bores and steep
 slopes.[^encgrid]
 
 `Cn_max` is a useful health check, but not a certificate on its own. Check
-`Runge`, `ex_flux`, the distributions of depth and velocity, the water and
-mass balances, and comparisons with a different time step as well. The
-logged `Runge` and `ex_flux` are also maxima over the display interval
-(`ex_flux` is the maximum per-step count of detections).[^encgrid][^state]
+`ex_flux`, the distributions of depth and velocity, the water and mass
+balances, and comparisons with a different time step as well. The logged
+`ex_flux` is the maximum, over the display interval, of the number of
+detections per step.[^encgrid][^state]
 
 With a fixed step, a rise of `Cn_max` can be read as the flow conditions
 tightening for the same step. With a variable-step scheme the same

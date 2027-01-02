@@ -138,7 +138,7 @@
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush・examples/spill_intake・examples/missouri_dye(developer.md §202・§204・§216・§236・§245)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§242・§254・§255)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
-- [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、水面の横揺れを育てる(2026-12-25。例題 examples/spill_intake で発見。developer.md §236.6)
+- [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、速い川で均等な配分に戻る(2027-01-02。検証ケース test/inflowdist で発見。利用者の判断待ち。developer.md §283.29)
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
 - [00do](handoff/00do.md) 例題 delaware_tide の計算の範囲から、潮の入らない低地を外す(2026-12-25。developer.md §249.5)
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
@@ -154,7 +154,7 @@
 - [00em](handoff/00em.md) 降雨流出の入門ページの参考文献のうち、本文を読んでいないもの(2026-12-31。developer.md §278.9)
 - [00el](handoff/00el.md) 適応的ルンゲクッタの途中の段が、海のセルと水位規定セルの水位を動かす(不具合。2026-12-31。例題 delta で発見。利用者の判断待ち)
 - [00ek](handoff/00ek.md) 沿岸の波と流れの入門ページの参考文献のうち、要旨だけを読んだもの(2026-12-31。developer.md §275.8)
-- [00eq](handoff/00eq.md) 4 段の再計算 `f_adaptive_runge` の既定の見直し(検討は済み。推奨は「既定を 0 にし、摩擦の式と流入の配分も直す」。利用者の判断待ち)と、先頭の粘性 `f_bore_visc` の既定を見直すときの材料(2027-01-02。developer.md §283)
+- [00eq](handoff/00eq.md) 4 段の再計算 `f_adaptive_runge` の既定を 0 に変えた後に残る、計算し直し(reference 18 ケース・検証ケースと教材の値・例題)。利用者の指示で、`f_opening_dynamic = 4` を既定にするかどうかの決定を待って、1 回で行う。先頭の粘性 `f_bore_visc` の既定を見直すときの材料も置く(2027-01-02。developer.md §283)
 - [00eh](handoff/00eh.md) 漂流物の行き先の確率(fn_drifters)の残り: 第 2 段・第 3 段、別の実験での確かめ(2026-12-30。developer.md §267、docs/drifters_plan.md)
 - [00er](handoff/00er.md) 非静水圧の補正の残り: 開いた辺の近くの短い波、割合の知らせの限界、以前の解きかたのままの例題(2027-01-02。developer.md §69.15・§69.16)
 - [00en](handoff/00en.md) 再開が通しの計算と一致しない場合(双方向のネスティング)と、波の露出度の伝わる遅れ(2027-01-01。developer.md §69.14・§84.27)

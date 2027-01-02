@@ -129,10 +129,8 @@ shape.
   spill starts. At 50 m³/s the water surface takes longer to stop oscillating, and the flow settles for 100 minutes.
 - **Upstream end**: 460 m upstream of the factory. Just downstream of a section inflow the velocity distribution follows the rule that
   shares out the discharge, so the end is placed far enough away not to affect the concentration near the banks. The discharge is shared
-  out equally over the width (`inflow_dist = 0`). With the setting that weights it by the depth (2), more water enters on the side
-  where the surface is higher, and this strengthens the tilt. The surface near the inlet keeps swinging from bank to bank with a period
-  of about 24 s, and the flow in front of the factory becomes uneven too
-  ([boundary conditions chapter](../../../docs/en/users_guide/boundary.md#segment-inflow-list_bound_inflow)).
+  out equally over the width (`inflow_dist = 0`;
+  [boundary conditions chapter](../../../docs/en/users_guide/boundary.md#segment-inflow-list_bound_inflow)).
 
 ## How to read the answer from the runs
 

@@ -10,23 +10,29 @@
 !   (even without fn_enc, the core shallow water computation runs with
 !   the defaults. This group is for tuning accuracy and cost).
 !
-!   Everything below states the default values explicitly. In ordinary
-!   runs, about the only one worth considering changing is the adaptive
-!   Runge-Kutta threshold p_adprunge_thresh
-!   (see tutorial Step 2). Many of these switches change the results, so
-!   comparison with the regression-test references is possible only at
-!   the default values.
+!   Everything below states the default values explicitly. Ordinary runs
+!   need no change (a setting that has its use, such as f_bore_visc for
+!   runs in which the maximum depth or the arrival of a bore is read, says
+!   so). Many of these switches change the results, so comparison with the
+!   regression-test references is possible only at the default values.
 !   Explanations in docs/users_guide/swflow.md.
 !
 !======================================================================
 &list_enc
 
-  ! ---- Time integration (adaptive Runge-Kutta) ----
-  !f_adaptive_runge = 1     ! recompute with 4-stage RK only the cells with
-                            !   large velocity variation
-  !p_adprunge_thresh = 1.5  ! velocity variation ratio threshold triggering
-                            !   recomputation (1.1 and up; smaller = more
-                            !   accurate and more costly)
+  ! ---- Time integration ----
+  !f_adaptive_runge = 0     ! recompute in four stages the edges whose
+                            !   discharge changes abruptly (adaptive
+                            !   Runge-Kutta; 0: no (default), 1: yes). 1 is
+                            !   for reproducing the results of earlier
+                            !   versions: bores advancing into still water
+                            !   become 2-4 % faster, and thin flows on steep
+                            !   slopes stall with some time steps
+                            !   (users_guide/encgrid.md section 6.1)
+  !p_adprunge_thresh = 1.5  ! ratio of change of the discharge that triggers
+                            !   the recomputation (1.1 and up; smaller =
+                            !   more edges are recomputed; used only with
+                            !   f_adaptive_runge = 1)
   !f_time_center = 0        ! time centering (0: none (default), 1: take the
                             !   advective terms and the edge depths of the
                             !   continuity equation at the half step, by
@@ -344,10 +350,10 @@
                             !   depth rises while the flow converges).
                             !   1 lowers the numerical spike that stands in
                             !   the first one to three cells of a bore. Use it
-                            !   together with f_adaptive_runge = 0 when the
-                            !   maximum depth or the arrival of a bore is read
-                            !   (a tsunami running up a river, the failure of
-                            !   a dam). Needs f_advection_scheme = 2 or 3 and
+                            !   when the maximum depth or the arrival of a bore
+                            !   is read (a tsunami running up a river, the
+                            !   failure of a dam). Needs
+                            !   f_advection_scheme = 2 or 3 and
                             !   f_govequation = 0 (test/borefront,
                             !   users_guide/encgrid.md section 6.5)
   !p_bore_visc = 2.0        ! coefficient of the viscosity of

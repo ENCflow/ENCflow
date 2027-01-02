@@ -37,7 +37,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨流出](runoff.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[runoff_contrast](../../examples/runoff_contrast/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md) |
+| [降雨流出(洪水流出解析)](#uc-runoff) | [降雨流出](runoff.md)+[降雨・気象](forcing.md)+[地下水](gwflow.md) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[benchmark](../../examples/benchmark/README.md)<br>[source_area](../../examples/source_area/README.md)<br>[runoff_contrast](../../examples/runoff_contrast/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md)<br>[test/vshaped](../../test/vshaped/README.md)<br>[test/hillslope](../../test/hillslope/README.md)<br>[test/fricstep](../../test/fricstep/README.md) |
 | [流出寄与域(谷の飽和域)の発達と縮小](#uc-source-area) | [降雨・気象](forcing.md)+[地下水](gwflow.md)+[境界条件](boundary.md) | [source_area](../../examples/source_area/README.md)<br>[test/gwtani](../../test/gwtani/README.md)<br>[test/gwlateral](../../test/gwlateral/README.md) |
 | [山地斜面の降雨流出(鉛直不飽和浸透)](#uc-vz) | [鉛直不飽和浸透(VZ)流出](vz.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[vz_tani2023](../../examples/vz_tani2023/README.md)<br>[test/vzcol](../../test/vzcol/README.md)<br>[test/vzzone](../../test/vzzone/README.md) |
 | [小流域の降雨流出(貯留関数法)](#uc-sfm) | [貯留関数法の区画流出](sfm.md)+[降雨・気象](forcing.md) | [source_area](../../examples/source_area/README.md)<br>[test/sfzone](../../test/sfzone/README.md) |
@@ -129,7 +129,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[teton_dam](../../examples/teton_dam/README.md)<br>[ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md) |
+| [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[teton_dam](../../examples/teton_dam/README.md)<br>[ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md)<br>[test/inflowdist](../../test/inflowdist/README.md) |
 | [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[street_washoff](../../examples/street_washoff/README.md)<br>[first_flush](../../examples/first_flush/README.md)<br>[ea_2d_benchmark/test8a](../../examples/ea_2d_benchmark/test8a/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
@@ -728,7 +728,7 @@
 <a id="uc-river-tsunami"></a>**河川津波(津波の河川遡上)**
 - 河口の海域セルに津波の波形を与える。
   川を上る津波の先頭は段波になり、既定では、先頭の 1〜3 セルに、段差の 4 割前後の計算上の尖りが立つ。最大の水深・水位や到達を
-  読むなら、`&list_enc` の f_bore_visc = 1 を f_adaptive_runge = 0 と組で使う([ENC 格子](encgrid.md#65-段波の先頭の尖りと先頭だけに働く粘性) §6.5)。
+  読むなら、`&list_enc` の f_bore_visc = 1 を使う([ENC 格子](encgrid.md#65-段波の先頭の尖りと先頭だけに働く粘性) §6.5)。
 - 川が深いほど(洪水・満潮)、津波は弱まらずに奥まで上る。川の流量と潮位を変えて比べる([estuary_compound](../../examples/estuary_compound/README.md))。
 - 河道の中は 1 セル 1 水位(断面の中の水位差は表さない)。遡上中のソリトン分裂・波状段波は
   [分散性のある津波・波](#uc-dispersive)。

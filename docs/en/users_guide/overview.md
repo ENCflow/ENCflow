@@ -548,7 +548,7 @@ and coefficients, and how to write the settings, are on the pages under "More".
 
 | Process | Equations solved | In space | In time |
 |---|---|---|---|
-| Surface flow | Two-dimensional shallow water equations | Depth at cell centres, velocity on edges in eight directions | Explicit, with semi-implicit friction. Only edges where the discharge has changed suddenly are solved again with a four-stage Runge–Kutta method |
+| Surface flow | Two-dimensional shallow water equations | Depth at cell centres, velocity on edges in eight directions | Explicit; only the friction is solved with a formula that contains the velocity at the next time |
 | Dispersive waves (optional) | One-layer non-hydrostatic correction | The same grid | Within the flow computation, before the depth is updated, by an iterative method (the preconditioned conjugate gradient method, or BiCGStab with the bottom-slope terms) |
 | Infiltration | Green–Ampt equation, or a constant infiltration capacity | Cell by cell | At each update interval |
 | Vertical movement of soil water (optional) | One-dimensional Richards equation | Representative soil columns | Implicit, with a step chosen automatically from the error |
@@ -583,9 +583,8 @@ periods would never end. ENCflow uses four ways of advancing, according to speed
 
 The base time step is constant from the start to the end of a computation. This keeps the order of the processes and the
 exchange of water and sediment simple, and makes the results easy to trace. The flow of water is solved explicitly
-([section 2](#flow)); only friction includes the velocity at the next time. Where the discharge has changed suddenly,
-the computation is repeated in four stages without changing the time step (adaptive Runge–Kutta). The reasons for this
-choice, and how it differs from other methods, are in the [design policy of the time step](timestep_policy.md).
+([section 2](#flow)); only friction includes the velocity at the next time. The reasons for this choice, and how it
+differs from other methods, are in the [design policy of the time step](timestep_policy.md).
 
 If the intervals are too long, the splitting error of [section 3](#coupling) becomes visible. In the example of the
 river mouth, when the waves were solved again every 300 seconds, the water level at the mouth swung by 0.09 m with a

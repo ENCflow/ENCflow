@@ -197,9 +197,8 @@ exceeds 1. **But 1 is not a target to run as close to as possible.** Water
 spreading over dry ground and flow on steep slopes need smaller values.[^encgrid]
 
 Besides `Cn_max`, check the distributions of depth and velocity, the time
-series of discharge, and the water balance. `Runge` and `ex_flux` indicate
-how much local recomputation and suppression of excessive outflow were
-needed (the columns are explained in
+series of discharge, and the water balance. `ex_flux` indicates how much
+suppression of excessive outflow was needed (the columns are explained in
 [wave tutorial Step 1](../../../tutorials/wave/en/README.md#running)).
 
 > **A small `Cn_max` is not a guarantee of a correct result.** Turning the
@@ -355,10 +354,10 @@ variable step can enlarge or shrink the step with the conditions and reduce
 the number of steps. **A fixed step is not always the fastest.** Variable
 steps can be used with explicit methods too.[^sundials][^clawpack]
 
-Also, **the adaptive Runge–Kutta method of ENCflow is not a feature that
+Also, **the optional adaptive Runge–Kutta method is not a feature that
 changes `dt`.** Within the same step it recomputes, in several stages, only
-the edges whose discharge changed abruptly
-([wave tutorial Step 2](../../../tutorials/wave/en/README.md#step-2-setting-enc-parameters)).[^encgrid]
+the edges whose discharge changed abruptly (`f_adaptive_runge = 1`; the
+default 0 does not use it. [wave tutorial Step 2](../../../tutorials/wave/en/README.md#step-2-setting-enc-parameters)).[^encgrid]
 
 <a id="other-limits"></a>
 

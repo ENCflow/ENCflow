@@ -14,7 +14,7 @@ t = 1 s の水深(FRONT_H。値の出どころはその注釈)と Ritter の解�
 届かない仕組み(developer.md §194.1。検査体積の形は移流項の解説 §4.2)、(c) は f_front_velocity = 1 の置き換えの条件
 (calc_kth_momentum・flow_target_dry)、(d) はエッジ水深の平均と頭打ち(cap_he_upwind)と、developer.md §191.6 の比。
 encgrid_time(図 5): 時間の段。(a) 既定(陽的オイラー。圧力項・摩擦項は時刻 n の水深、連続式は新しい流速の流量 =
-前進・後退)、(b) 4 段の再計算(calc_kth_flux の a = (4, 3, 2, 1)。段 l は時刻 n の流速から Δt/a_l 進め、圧力項・
+前進・後退。r は friction_step の係数)、(b) f_adaptive_runge = 1 の 4 段の再計算(calc_kth_flux の a = (4, 3, 2, 1)。段 l は時刻 n の流速から Δt/a_l 進め、圧力項・
 摩擦項に 1 つ前の段の仮の水深を使う)、(c) 時間中心(time_center の外挿)。値の位置は模式。
 encgrid_dtwave(図 6): 時間刻みと波の高さ。developer.md §166.6 の表の値(test/nhcurrent の非静水圧の 2 構成、
 test/nhsolitary の a/H = 0.28、test/nhbore の 90 s)。時間刻み 0 への外挿は、nhcurrent が 2 つの時間刻みの比から
@@ -154,13 +154,14 @@ STEP = {
                 'ステップの頭の流れから、エッジごとに求める。時間中心では A と、エッジ水深を作るセルの水深を'
                 '半ステップ先へ外挿する', '移流項・拡散項のページ、§6.3'),
                ('edge', r'運動方程式で流速 $u_n$ を進める',
-                r'圧力項 G(水位の差)と、摩擦・家屋の抗力 F(半陰。分母に置く)で '
-                r'$u_n^{n+1} = (u_n^n + (A + D + G)\,\Delta t)\,/\,(1 - F\,\Delta t)$', '§5.1・§5.2'),
+                r'圧力項 G(水位の差)と、摩擦・家屋の抗力 F(分母に置く)で '
+                r'$u_n^{n+1} = (r\,u_n^n + (A + D + G)\,\Delta t)\,/\,(r - F\,\Delta t)$。'
+                r'r は、1 ステップの中で流速が変わる分の摩擦を数える係数', '§5.1・§5.2・§6.1'),
                ('edge', r'流量 $q = u_n h_e \phi$',
                 r'エッジ水深 $h_e$ は、両側の平均を上流側の水深と高い地盤への頭打ちで抑えた値。通過率 $\phi$ は家屋に'
                 r'塞がれていない割合。送り手が乾いていれば $q = 0$', '§3・§5.3'),
-               ('edge', '適応的ルンゲクッタ',
-                r'$q$ が前のステップから急に変わったエッジだけ、2・3 を 4 段で解き直す', '§6.1(画面の Runge 列)'),
+               ('edge', '適応的ルンゲクッタ(f_adaptive_runge = 1 のときだけ)',
+                r'$q$ が前のステップから急に変わったエッジの 2・3 を、4 段で解き直す', '§6.1(画面の Runge 列)'),
                ('edge', '構造物・過大流出',
                 '堤防・海岸堤防・畦畔のエッジは、越流の式の流量に置き換える。このエッジだけでセルの水を使い切る'
                 '流量は縮める', '河道・構造物のページ、§5.3'),
@@ -185,14 +186,15 @@ STEP = {
                 'advection and diffusion pages, §6.3'),
                ('edge', r'Advance the velocity $u_n$ by the momentum equation',
                 r'with the pressure term G (water-level difference) and the friction and building drag F '
-                r'(semi-implicit, in the denominator): '
-                r'$u_n^{n+1} = (u_n^n + (A + D + G)\,\Delta t)\,/\,(1 - F\,\Delta t)$', '§5.1, §5.2'),
+                r'(in the denominator): '
+                r'$u_n^{n+1} = (r\,u_n^n + (A + D + G)\,\Delta t)\,/\,(r - F\,\Delta t)$, where r counts the friction '
+                r'of the part by which the velocity changes within the step', '§5.1, §5.2, §6.1'),
                ('edge', r'Discharge $q = u_n h_e \phi$',
                 r'the edge depth $h_e$ is the mean of the two cells, capped by the upstream depth and on climbs '
                 r'to higher ground; the passage ratio $\phi$ is the share not blocked by buildings. A dry sender '
                 r'gives $q = 0$', '§3, §5.3'),
-               ('edge', 'Adaptive Runge–Kutta',
-                r'only edges whose $q$ changed abruptly from the previous step redo 2 and 3 in four stages',
+               ('edge', 'Adaptive Runge–Kutta (only with f_adaptive_runge = 1)',
+                r'edges whose $q$ changed abruptly from the previous step redo 2 and 3 in four stages',
                 '§6.1 (Runge column)'),
                ('edge', 'Structures and excess outflow',
                 'levee, seawall and paddy-bund edges take the discharge of the overflow formula. A discharge that '
@@ -663,14 +665,14 @@ def vdim(ax, x, y1, y2, label):
 # ---------------------------------------------------------------- 図 5: 時間の段
 
 TIME = {
-    'ja': {'a': '(a) 既定: 陽的オイラー(摩擦は半陰)と、新しい流速で作る流量(前進・後退)',
-           'b': '(b) 適応的ルンゲクッタ: 流量が急変したエッジだけ、4 段で解き直す',
+    'ja': {'a': '(a) 既定: 陽的オイラーと、新しい流速で作る流量(前進・後退)',
+           'b': '(b) 適応的ルンゲクッタ(f_adaptive_runge = 1): 流量が急変したエッジだけ、4 段で解き直す',
            'c': '(c) 時間中心(f_time_center = 1): 移流項と水深を、半ステップ先へ外挿する',
            'lu': r'エッジの流速 $u_n$', 'lh': r'セルの水深 $h$', 'lA': '移流項 A\n(エッジ)', 'time': '時刻',
            'cont': '連続式', 'useh': r'$h^n$ で G・F', 'useq': r'$q = u^{n+1} h_e \phi$',
            'hcol': 'G・F の水深', 'stage': '段', 'floor': r'下限 $h^n/2$',
-           'ta': r'圧力項 G と摩擦項 F は時刻 n の水深と流速で求め、連続式の流量は新しい流速 $u^{n+1}$ で作る'
-                 r'(前進・後退)。この組は波の振幅を保つ。移流項 A は時刻 n の値なので、A と波の項の組は時間 1 次精度'
+           'ta': r'圧力項 G と摩擦項 F は時刻 n の水深と流速で求める。1 ステップの中で流速が変わる分の摩擦は、'
+                 r'係数 r で数える(§6.1)。連続式の流量は新しい流速 $u^{n+1}$ で作る(前進・後退)。この組は波の振幅を保つ。移流項 A は時刻 n の値なので、A と波の項の組は時間 1 次精度'
                  r'になる(§6.2)。',
            'tb': r'段 $l$ は時刻 n の流速から $\Delta t/a_l$($a$ = 4, 3, 2, 1)だけ進め、圧力項と摩擦項に 1 つ前の段の'
                  r'仮の水深を使う。仮の水深 $h^{(l)}$ は、両側のセルを、このエッジの段 $l$ の流量とほかのエッジの前の'
@@ -678,13 +680,14 @@ TIME = {
            'tc': r'移流項 A と、流量・摩擦項のエッジ水深 $h_e$ を作るセルの水深を、今と 1 つ前のステップの値から外挿した'
                  r'半ステップ先の値にする。A の式は 2 次のアダムス・バッシュフォース法で、水深の外挿と下限は独自。'
                  r'圧力項・拡散項と、4 段の再計算の仮の水深は変えない。'},
-    'en': {'a': '(a) Default: explicit Euler (semi-implicit friction), discharge from the new velocity (forward–backward)',
-           'b': '(b) Adaptive Runge–Kutta: only edges whose discharge changed abruptly are redone in four stages',
+    'en': {'a': '(a) Default: explicit Euler, discharge from the new velocity (forward–backward)',
+           'b': '(b) Adaptive Runge–Kutta (f_adaptive_runge = 1): only edges whose discharge changed abruptly are redone in four stages',
            'c': '(c) Time centering (f_time_center = 1): advection and depth extrapolated half a step ahead',
            'lu': r'edge velocity $u_n$', 'lh': r'cell depth $h$', 'lA': 'advection A\n(edge)', 'time': 'time',
            'cont': 'continuity', 'useh': r'G, F with $h^n$', 'useq': r'$q = u^{n+1} h_e \phi$',
            'hcol': 'depth in G, F', 'stage': 'stage', 'floor': r'floor $h^n/2$',
-           'ta': r'The pressure term G and the friction F use the depth and velocity at time n; the continuity '
+           'ta': r'The pressure term G and the friction F use the depth and velocity at time n; the coefficient r '
+                 r'counts the friction of the part by which the velocity changes within the step (§6.1). The continuity '
                  r'equation takes its discharge from the new velocity $u^{n+1}$ (forward–backward), a pairing that '
                  r'keeps the wave amplitude. The advection A enters at time n, so A combined with the wave terms is '
                  r'first-order in time (§6.2).',
@@ -732,7 +735,7 @@ def build_time(lang):
         pt(ax, x, yy)
         text(ax, x + 14 * side, yy, lab, 10.5, ha='left' if side > 0 else 'right', va='center')
     arrow(ax, [(TX(0) + 12, yu), (TX(1) - 12, yu)], BLUE, 1.8, size=11)
-    text(ax, TX(.5), yu - 38, r'$(u^n + (A^n + D^n + G^n)\,\Delta t)\,/\,(1 - F^n\,\Delta t)$', 10, BLUE, ha='center')
+    text(ax, TX(.5), yu - 38, r'$(r\,u^n + (A^n + D^n + G^n)\,\Delta t)\,/\,(r - F^n\,\Delta t)$', 10, BLUE, ha='center')
     arrow(ax, [(TX(0) + 12, yh), (TX(1) - 12, yh)], ORANGE, 1.8, size=11)
     text(ax, TX(.5), yh + 12, t['cont'], 9.6, ORANGE, ha='center')
     arrow(ax, [(TX(0) + 44, yh - 10), (TX(0) + 44, yu + 10)], MUTED, 1.2, ls='--', size=9)
@@ -914,18 +917,18 @@ VIOLET = '#4a3aa7'
 BOR = {
     'ja': {'a': '(a) 段波の先頭の水深', 'b': '(b) 流れを押さえる粘性の大きさ',
            'x': '解の段波の位置からの距離 (m)', 'ya': '水深 (m)', 'yb': '粘性係数 (m²/s)', 'sol': '理論の解',
-           'on': '先頭だけに働く粘性(f_bore_visc = 1)', 'no': '粘性なし', 'df': '既定の設定(粘性なし)',
+           'on': '先頭だけに働く粘性(f_bore_visc = 1)', 'no': '既定(粘性なし)', 'df': '4 段の再計算(f_adaptive_runge = 1)',
            'num': '移流項の数値粘性(最大で |u|Δx/2)', 'nu': 'f_bore_visc = 1 の粘性', 'zero': '流速が 0 になる所',
            'back': 'うしろの流れ\n0.6 m/s →', 'front': '← 川の流れ\n1.6 m/s', 'dir': '段波の進む向き'},
     'en': {'a': '(a) Depth at the front of a bore', 'b': '(b) Viscosity that holds the flow',
            'x': 'distance from the bore of the solution (m)', 'ya': 'depth (m)', 'yb': 'viscosity (m²/s)',
            'sol': 'theoretical solution', 'on': 'viscosity only at the front (f_bore_visc = 1)',
-           'no': 'without the viscosity', 'df': 'default settings (no viscosity)',
+           'no': 'default (no viscosity)', 'df': 'f_adaptive_runge = 1 (no viscosity)',
            'num': 'numerical viscosity of the advection term (at most |u|Δx/2)', 'nu': 'viscosity of f_bore_visc = 1',
            'zero': 'the velocity is zero here', 'back': 'flow behind\n0.6 m/s →', 'front': '← river flow\n1.6 m/s',
            'dir': 'the bore travels this way'}}
 
-# test/borefront の Run.sh の結果(on_m16・no_m16・df_m16 の H0032。行 5)。BNU は、on_m16 を 0.5 s ごとに書き出した計算の、
+# test/borefront の Run.sh の結果(on_m16・no_m16・rk_m16 の H0032。行 5)。BNU は、on_m16 を 0.5 s ごとに書き出した計算の、
 # 160 s の 1 つ前のステップとの水深の差と、セルの流速の差分から求めた ν(m_swflow_enc_diff.f90 の bore_visc の式)
 BX = [-138.2 + 10.0 * i for i in range(22)]
 BH_ON = [4.146, 4.153, 4.144, 4.148, 4.156, 4.137, 4.157, 4.153, 4.129, 4.175, 4.135, 4.126, 4.207, 3.953, 3.435, 3.056, 2.901,

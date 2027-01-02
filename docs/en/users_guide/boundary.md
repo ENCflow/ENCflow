@@ -416,15 +416,18 @@ over open inflow faces to the total Q(t).
 | Value | Distribution | Characteristics |
 |---|---|---|
 | 0 (default) | equal (proportional to opening width) | unit-width discharge is uniform over the segment |
-| 1 | proportional to depth | depth-weighted component has unit-width discharge proportional to h; zero weight where h < dd |
-| 2 | proportional to conveyance (h^(5/3)) | same as a uniform-slope Manning cross section. Distribution resembling a river cross section |
+| 1 | proportional to depth | depth-weighted component has unit-width discharge proportional to the depth; zero weight where `h < dd` |
+| 2 | proportional to conveyance (5/3 power of the depth) | same as a uniform-slope Manning cross section. Distribution resembling a river cross section; zero weight where `h < dd` |
 
 Modes 1 and 2 blend the weighted distribution with the uniform-width
 distribution, according to the estimated Froude number at the deepest cell.
 A cell with `h < dd` has zero weighted contribution but can still receive
 the uniform contribution. These modes therefore do not always exclude the
 dry floodplain. Dry or shallow sections move toward uniform distribution
-to reduce concentration of discharge into thin water layers.
+to reduce concentration of discharge into thin water layers. Fast rivers
+move toward uniform distribution too: on square cells the blending starts
+when the Froude number of the inflow exceeds about 0.2, and at 0.4 the
+distribution is uniform ([supplement](hydraulics.md#5-edge-boundaries) §5).
 
 - A corner cell touching two edges receives inflow through the outer faces of both edges.
 - Where a cell at the end of the segment touches a wall corner or nodata and lacks the interior face that passes water on
@@ -432,13 +435,12 @@ to reduce concentration of discharge into thin water layers.
   the same unit-width discharge into a corner cell as into the straight part cannot be passed on, and a store-and-release
   oscillation grows (developer.md §69.9, in Japanese). If every cell of the segment is in the same condition, nothing is
   closed.
-- The weights of modes 1 and 2 follow the current depth of the inflow cells. When the water surface tilts across the river,
-  more water enters on the higher side and strengthens the tilt. The water surface near the inlet can then keep swinging
-  from bank to bank, with the period of a wave that crosses the river and returns
-  ([supplement](hydraulics.md#5-edge-boundaries) §5). In the river of the example
-  [spill_intake](../../../examples/spill_intake/en/README.md) (64 m wide, mean depth 3 m), the difference in water level
-  between the two sides kept swinging by about ±30 cm with mode 2, and the swing died out with mode 0. When you use mode
-  1 or 2, place probes on both sides near the inlet, and switch to mode 0 if the surface swings.
+- Modes 1 and 2 measure the depth from the mean water level of the segment down to the ground of each cell (up to 1.5 times
+  the depth of the cell). A tilt of the water surface across the river does not change the distribution, so the inflow does
+  not feed a swing of the surface from bank to bank ([supplement](hydraulics.md#5-edge-boundaries) §5,
+  [test/inflowdist](../../../test/inflowdist/en/README.md)).
+- Lay the segment of modes 1 and 2 along a line of equal water level (usually a section across the flow). Put two rivers
+  with different water levels in separate segments; in one segment, too much water enters the river with the lower level.
 - Discharges are non-negative only (for outflow use prescribed water
   level or extraction).
 - Results near the inlet depend on the treatment of the advection term on the edges touching the segment-inflow cells
@@ -535,6 +537,9 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 ## Tests and examples
 
+- [test/inflowdist](../../../test/inflowdist/en/README.md): check that the shares of a segment inflow (`inflow_dist` = 1, 2)
+  match the formula and that the inflow does not feed a swing of the water surface at the inlet. The modes are compared in a
+  slow and a fast river with floodplains.
 - [test/inflowadv](../../../test/inflowadv/en/README.md): check that, with the rule for the edges touching segment-inflow
   cells (`f_inflow_edge`), the oscillation of the inflow row, the energy gain at the ends of the segment and just
   downstream, and the throttling of a supercritical inflow stay within the tolerances.
@@ -645,13 +650,16 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   example [monai_valley](../../../examples/monai_valley/en/README.md), moving the offshore boundary farther away changes the
   highest run-up by 7 %). The Flather condition, which gives an external level and velocity while letting returning waves
   pass, exists only for the child grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
-- **In the column next to prescribed-level cells, the velocity along that column can become uneven from row to row**: this is the
-  same defect as for sea cells ([tide chapter](tide.md#constraints-and-notes)). In a trial where the level of the last column of a
-  small basin moved up and down by 1 m, the velocity was biased by up to 0.10 m/s (0.001 m/s with `f_adaptive_runge = 0`).
+- **In runs with `f_adaptive_runge = 1`, the velocity along the column next to prescribed-level cells can become uneven from row
+  to row**: this is the same defect as for sea cells ([tide chapter](tide.md#constraints-and-notes)). In a trial where the level
+  of the last column of a small basin moved up and down by 1 m, the velocity was biased by up to 0.10 m/s (0.001 m/s with the
+  default 0).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
-  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Modes 1
-  and 2, which weight the discharge by the depth, can feed a swing of the water surface across the river near the inlet.
+  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Even modes 1
+  and 2, which weight the discharge by the depth, move toward uniform distribution in fast rivers, and in a section with
+  floodplains too much water then enters the floodplains (the fast river of
+  [test/inflowdist](../../../test/inflowdist/en/README.md)).
   Results near the inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow
   segment
   ([segment inflow](#segment-inflow-list_bound_inflow)).
@@ -683,7 +691,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   concentration to an edge (bring in water carrying substances with a segment inflow; prescribed water level cells take a
   boundary concentration for water quality only).
 - **What has been verified**: the tests in [tests and examples](#tests-and-examples) check the distribution, sediment and
-  feed of segment inflow (inflowadv, uniflow, sedinflow, sedfeed), that free outflow passes a uniform flow (uniflow), that
+  feed of segment inflow (inflowdist, inflowadv, uniflow, sedinflow, sedfeed), that free outflow passes a uniform flow (uniflow), that
   an alongshore flow passes lateral Neumann edges (stageside, wfcurrent), that the seam of the periodic boundary is treated
   like any other row (periodic), the exchange of substances at prescribed water level cells (wqbound) and the agreement of a nested boundary with long-wave radiation when the parent is still
   (nest_identity). No test measures how much waves are reflected at long-wave radiation or lateral Neumann edges.

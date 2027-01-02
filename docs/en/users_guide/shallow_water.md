@@ -573,8 +573,8 @@ The difficulties of section 8 are dealt with as follows.
 | Difficulty | What ENCflow does | Explanation |
 |---|---|---|
 | advection term and discontinuities | an advection term in momentum-conserving form (the default `f_advection_scheme = 3`) | [Advection schemes](advection.md) |
-| constraint on the time step | stays explicit and recomputes in several stages only where the discharge changes abruptly (adaptive Runge-Kutta); monitors the Courant number | [ENC grid and time integration](encgrid.md), sections 6-7; [Courant number and how to choose the time step](courant.md) |
-| strong friction of thin water | treats the friction term semi-implicitly | [ENC grid and time integration](encgrid.md), section 5 |
+| constraint on the time step | stays explicit, monitors the Courant number and stops when it exceeds 1 | [ENC grid and time integration](encgrid.md), section 7; [Courant number and how to choose the time step](courant.md) |
+| strong friction of thin water | solves the friction with a formula that contains the velocity at the next time and also counts the change of the velocity within the step | [ENC grid and time integration](encgrid.md), section 6.1 |
 | waterline | limits outflow that would use up the water; caps the edge depth | [ENC grid and time integration](encgrid.md), sections 3 and 5 |
 | computational effort | parallelises a simple explicit method with OpenMP and MPI | [Parallel execution](parallel.md) |
 

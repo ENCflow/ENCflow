@@ -102,8 +102,9 @@ The case with the surge alone is not computed: the water does not move and the l
 
 There are 6 cases for checks, each changing one thing in `all` or `ts_all`: `all_dt300` (the waves are solved again every
 300 s; `dt_wave = 300`), `all_nomix` (no mixing; `wf_break_visc = 0`), `all_1way` (the flow does not change the waves;
-`f_wf_current = 0`), `ts_all_novisc` (no viscosity at the front of the tsunami; `f_bore_visc` and `f_adaptive_runge` go back to
-their defaults), and `all_dx20` and `ts_all_dx20` (20 m grid).
+`f_wf_current = 0`), `ts_all_novisc` (no viscosity at the front of the tsunami: `f_bore_visc = 0`, with
+`f_adaptive_runge = 1`, which recomputes in four stages where the discharge changes abruptly), and `all_dx20` and
+`ts_all_dx20` (20 m grid).
 
 `param.txt` (case `all`) and `param_ts_all.txt` (case `ts_all`) are the annotated templates. The `param_<case>.txt` of the
 other cases are written by `make_init.py`, which replaces lines of them.

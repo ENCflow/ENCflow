@@ -86,8 +86,9 @@
 高潮だけのケースは計算しません。水の動きがなく、水位はどこでも 1.5 m です。
 
 確認のケースは 6 つです。`all_dt300`(波を 300 s ごとに解き直す。`dt_wave = 300`)、`all_nomix`(混合なし。`wf_break_visc = 0`)、
-`all_1way`(流れは波を変えない。`f_wf_current = 0`)、`ts_all_novisc`(津波の先頭の粘性なし。`f_bore_visc` と `f_adaptive_runge` を
-既定に戻す)、`all_dx20` と `ts_all_dx20`(格子 20 m)は、`all` か `ts_all` から、その点だけを変えます。
+`all_1way`(流れは波を変えない。`f_wf_current = 0`)、`ts_all_novisc`(津波の先頭の粘性なし。`f_bore_visc = 0` とし、流量が急に
+変わった所を 4 段で計算し直す `f_adaptive_runge = 1` を使う)、`all_dx20` と `ts_all_dx20`(格子 20 m)は、`all` か `ts_all` から、
+その点だけを変えます。
 
 `param.txt`(ケース `all`)と `param_ts_all.txt`(ケース `ts_all`)が、注釈付きの雛形です。ほかのケースの `param_<ケース>.txt` は、
 `make_init.py` が行を差し替えて書きます。

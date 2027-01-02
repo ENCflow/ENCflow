@@ -86,7 +86,7 @@
 
 | プロセス | ENCflow | 同等以上を持つ代表 | 備考 |
 |---|---|---|---|
-| [2D 浅水(力学波)](users_guide/swflow.md) | ○ 八近傍連結コロケート格子(ENC 格子)・適応 RK・運動量保存形の移流 | TELEMAC, Delft3D, HEC-RAS, TUFLOW, Iber, BASEMENT | ENC 格子は独自(Tada, 2026, doi:10.3178/hrl.25-00052)。移流の[設計・検証](advection_design.md)は未公表 |
+| [2D 浅水(力学波)](users_guide/swflow.md) | ○ 八近傍連結コロケート格子(ENC 格子)・運動量保存形の移流 | TELEMAC, Delft3D, HEC-RAS, TUFLOW, Iber, BASEMENT | ENC 格子は独自(Tada, 2026, doi:10.3178/hrl.25-00052)。移流の[設計・検証](advection_design.md)は未公表 |
 | [高潮・津波の遡上(沿岸氾濫)](users_guide/tide.md) | ○ 海域セル(水位を強制)+潮位・水位の時系列+乾湿処理。沖側は f_htype=2 の「解く海」で解ける | TELEMAC, Delft3D, ANUGA, GeoClaw, SFINCS(複合洪水に特化) | 高潮の発生(気圧・風)は解かず、外部から水位で受ける(津波の発生は断層津波の行)。高潮・河川・豪雨の複合災害を単一モデルで扱える |
 | [地滑り津波(陸上崩壊の水域突入・海底地滑り)](users_guide/geomorph.md#動く底層地滑り津波f_bedslide) | △ 動く底層(慣性なし Voellmy・移動海底方式) | GeoClaw+地滑り源, VolcFlow, NHWAVE, r.avaflow | 発生→流下→造波→伝播→遡上を 1 方程式の底層で単一時間発展に収める。慣性は対象外の概算。近地の分散性は非静水圧補正で |
 | [断層津波の発生(海底変位の時刻歴)](users_guide/bedmotion.md) | ○ 規定底面運動(変位の時刻歴を増分で z へ。前処理 utils/fault2disp) | GeoClaw, COMCOT, JAGURS, TUNAMI | 時間依存の変形を増分で与えるため、地震誘発の海底地滑りと同一ランに置ける。短い変位の Kajiura 効果は非静水圧補正で |

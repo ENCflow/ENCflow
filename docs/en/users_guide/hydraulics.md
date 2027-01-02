@@ -564,35 +564,55 @@ the run stops at start-up ([boundary conditions chapter](boundary.md#periodic-bo
 distributed over the open faces:
 
 ```math
-q_m = \alpha\,\frac{Q\,w(h_m)}{\sum_k w(h_k)L_k} + (1 - \alpha)\frac{Q}{\sum_k L_k},
+q_m = \alpha\,\frac{Q\,w(d_m)}{\sum_k w(d_k)L_k} + (1 - \alpha)\frac{Q}{\sum_k L_k},
 \qquad
-w = 1,\ h,\ h^{5/3}\ (\texttt{inflow\_dist} = 0, 1, 2),
+w = 1,\ d,\ d^{5/3}\ (\texttt{inflow\_dist} = 0, 1, 2),
 \qquad
 \alpha = \mathrm{clamp}\!\left(2(1 - Fr_{\max}),\ 0,\ 1\right)
 ```
 
-The weight $`h^{5/3}`$ is the conveyance distribution of a uniform-slope
+$`L`$ is the passage width of an inflow face, and $`d_m`$ is the depth used for the
+weight (see below; the same as the depth $`h_m`$ of the cell when the water surface is level).
+The weight $`d^{5/3}`$ is the conveyance distribution of a uniform-slope
 cross-section under the Manning law[^chow59], a river-like distribution in
 which deeper cells also flow faster (Figure 6 (a)). $`Fr_{\max}`$ is the Froude number of
 the deepest cell under the weighted distribution: weighted for
 $`Fr \le 0.5`$, uniform for $`Fr \ge 1`$, continuous in between (Figure 6 (b); since
 $`\alpha Fr \le 1/2`$ the deepest cell never receives more than half the
 critical discharge, which stabilises dry cross-sections). Being a
-continuous function of $`h`$, the distribution has no switching
+continuous function of the depth, the distribution has no switching
 oscillation and no memory, and restarts are exact. Faces of cells that
 touch a wall corner or nodata and lack the interior edge that would pass
 the inflow are closed automatically (developer.md §69.9).
 
-Because the weights follow the current depth, a tilt of the water surface across the river feeds back into the
-distribution. Where the tilt raises the surface by $`\eta'`$, the discharge per unit width increases by
-$`q' = p\,q\,\eta'/h`$ ($`p`$ is the exponent of the weight: 5/3 for mode 2, 1 for mode 1 and 0 for mode 0). The energy that this
-inflow gives to a swing of the surface across the river is $`p`$ times the energy that the flow carries away downstream
-(our own estimate for linear waves). With mode 2, $`p > 1`$, so a swing with the period of a wave that crosses the river and
-returns, $`2B/\sqrt{gh}`$ ($`B`$ is the width), grows unless friction and other losses exceed the gain. The default
-`f_inflow_edge = 0` removes the advection terms in the inflow row ([advection terms, §8.1](advection.md#81-values-chosen-for-a-purpose)), so the
-flow carries the swing away less effectively, and even with mode 1 it can grow slowly. In a trial with a straight channel,
-64 m wide and 3 m deep with a velocity of 0.55 m/s (4 m cells, 30 minutes), the standard deviation of the difference in
-water level between the two sides near the inlet was 6 cm with mode 2, 0.8 cm with mode 1 and 0.03 cm with mode 0.
+$`Fr_{\max}`$ is computed from the discharge per passage width of the inflow face. The passage width of a square cell is 0.41 of
+the grid width, so in terms of the Froude number of the inflow (per cell width) the uniform distribution starts to blend in at
+about 0.2, and at 0.4 the distribution is uniform. In fast rivers, modes 1 and 2 are therefore close to uniform at the inlet, and
+in a section with floodplains too much water enters the floodplains. Keep the inflow segment several river widths away from
+the reach of interest.
+
+**Depth used for the weight.** With the depth $`h_m`$ of the cell as the weight, a tilt of the water surface across the river would
+feed back into the distribution. Where the tilt raises the surface by $`\eta'`$, the discharge per unit width would increase by
+$`q' = p\,q\,\eta'/h`$ ($`p`$ is the exponent of the weight, 5/3 for $`h^{5/3}`$). The energy that this inflow gives to a swing of the
+surface across the river is $`p`$ times the energy that the flow carries away downstream (our own estimate for linear waves). In a
+slow river with little friction, the gain exceeds the losses, and a swing grows with the period of a wave that crosses the river
+and returns, $`2B/\sqrt{gh}`$ ($`B`$ is the width). The depth is therefore measured from the mean water level $`\eta_s`$ of the
+segment (our own method):
+
+```math
+\eta_s = \frac{\sum_m w(h_m)\,L_m\,(z_m + h_m)}{\sum_m w(h_m)\,L_m},
+\qquad
+d_m = \min\!\left(\max(\eta_s - z_m,\ 0),\ 1.5\,h_m\right)
+```
+
+$`z_m`$ is the ground elevation of the inflow cell. This treats the water level of a section across the flow as a single value, like
+a one-dimensional river model. The tilt does not feed back into the distribution, so the swing does not grow (in rivers 16–120 m
+wide whose surface starts with a tilt of 1 cm, the standard deviation of the difference in water level between the two sides drops to
+1 mm or less; [test/inflowdist](../../../test/inflowdist/en/README.md)). The mean carries the weight $`w(h_m)`$ so that thin pools
+above the river do not pull it up. The upper limit $`1.5\,h_m`$ keeps the water of the river from entering too much where the depth
+measured from the river level is large, such as low land behind a levee. If two rivers with different water levels are put in one
+segment, the mean level does not fit either of them and too much water enters the river with the lower level (36 % and 64 % for two
+rivers of the same shape whose levels differ by 1 m). Give each river its own segment.
 
 The velocity of an inflow face is the face discharge $`q_m`$ divided by the
 edge depth (the mass is set by $`q_m`$ alone; the velocity is used by the
@@ -648,7 +668,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | dam_tadashigaki | min + 0.9(surcharge − min) | start level of the emergency ramp | **customary value** practical placeholder |
 | f_bc_w/e/n/s | 0 | type of the edge boundary (§5) | **method** 0: wall, 1: free outflow (critical drop), 2: radiation, 3: lateral Neumann, 4: periodic (only the pair of the north and south edges) |
 | bc_eta_* | derived from the initial state | reference level of the radiation | **derived** explicit value > e0 of f_htype=2 > initial level of each boundary cell; the last gives exactly zero radiation flux at t = 0 cell by cell. On restart it is derived again from the restored state ([Suspend and restart](restart.md)) |
-| inflow_dist | 0 | distribution of the segment inflow (§5) | **method** 2 = Manning conveyance[^chow59]; use 2 for river cross-sections, and 0 when the water surface near the inlet swings from bank to bank |
+| inflow_dist | 0 | distribution of the segment inflow (§5) | **method** 2 = Manning conveyance[^chow59]; use 2 for river cross-sections. Measuring the depth from the mean water level of the segment and blending with the uniform distribution are our own methods |
 
 **Where to look when revising the defaults**
 
@@ -678,6 +698,7 @@ with `bank_cw` (§1); for seawalls they are fixed.
 | [test/coastal_drain](../../../test/coastal_drain/en/README.md) | pumping station from the conduit layer with a sea outfall | transfer of the pumping station |
 | [test/floors](../../../test/floors/en/README.md) | floors placed side by side on one grid with stair weirs (default coefficient and `culv_cw`) | target discharge of the flow ledger agrees with the weir formula; drainage of a flat pool over a weir agrees with the analytic solution and with the ODE of two weirs |
 | [test/nhcurrent](../../../test/nhcurrent/en/README.md) | uniform flow and sine wave from prescribed levels | use of prescribed-level boundaries |
+| [test/inflowdist](../../../test/inflowdist/en/README.md) | distribution of the segment inflow (`inflow_dist` = 1, 2) | shares match the formula, no swing of the water surface grows, the water level is level across a slow river with floodplains (difference 5 mm). In a fast river the distribution is uniform |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | total segment inflow with sediment | ledger closure of the inflow |
 | [test/nest_identity](../../../test/nest_identity/en/README.md) | Flather versus radiation boundary | both agree for a still parent grid |
 | [test/periodic](../../../test/periodic/en/README.md) | periodic boundary | agrees with theory for a flow slowed by friction and for a standing wave, agrees in every bit with runs whose grid rows are rotated, conserves the volumes of water and sediment |
@@ -694,6 +715,7 @@ table of §7 of [channels explained](channel_models.md), and the change to a sho
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2027-01-02 | The weights of the distribution of a segment inflow (`inflow_dist` = 1, 2) use the depth from the mean water level of the segment down to the ground of the cell (up to 1.5 times the depth of the cell) instead of the depth of the cell (§5) | Runs with `inflow_dist` = 1 or 2 in which the water surface at the inlet is not level across the river (no change where it is level). Before, more water entered on the higher side and strengthened the tilt, and in slow rivers of about 0.5 m/s the water surface at the inlet kept swinging from bank to bank (in the river 16 m wide of [test/inflowdist](../../../test/inflowdist/en/README.md), the standard deviation of the difference in water level between the two sides was 199 mm; now less than 0.1 mm) | §283.24 |
 | 2026-12-27 | Opening the western or eastern edge (types 1 to 3) has no effect when the valid cells do not reach the outermost column on that side (§5) | Runs that open the western or eastern edge of a grid whose three or more outermost columns on that side have no valid cell (for example, a catchment cut out with the domain mask). Before, the velocity of the outflow (or of the other types) was put on faces inside the catchment and disturbed the flow there (in [test/openside](../../../test/openside/en/README.md), water 1 m deep that should stay at rest started to move and its depth was 0.02 to 1.5 m after 20 s; in the Chichibu catchment on a 500 m grid with all four edges as free outflow, the depth after 6 hours changed by more than 1 cm in 111 of the 2,870 cells). It does not happen at the northern and southern edges | §257 |
 | 2026-12-27 | The end cells of a grid of one row or one column can be used for a section inflow. A grid of a single cell stops with a message that gives the reason (§5) | Runs with a section inflow at an end cell of a grid of one row or one column. Before, the program wrote outside the array it had prepared (the results did not change in the runs tried, but other values could have been damaged) | §257 |
 | 2026-12-25 | The boundary faces of a lateral Neumann edge (type 3) also start with the initial velocity (`u0`, `v0`) (§5) | Runs with an initial velocity across a type 3 edge. Before, the boundary faces started from a velocity of 0, and the initial flow stopped at the edge as if it met a wall (in un4 of [test/stageside](../../../test/stageside/en/README.md), a depth that should stay at 2 m fell to 0.6 m within 10 minutes). Also in runs that start from still water, if the initial water level was not in balance, the rows at a type 3 edge were one time step ahead of the others (at most 1 cm in depth in a trial with a step of 0.3 m in the water level) | §240 |

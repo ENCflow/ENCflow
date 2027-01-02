@@ -9,8 +9,8 @@ This page explains the parts of the shallow water chapter
 and the non-hydrostatic correction: the geometry of the ENC grid, the
 continuity equation, the reconstruction of the cell velocity, the pressure,
 friction and drag terms of the momentum equation, the time integration
-(adaptive Runge-Kutta and time centering), the viscosity at the front of
-bores, the Courant number and the numerical constants, with equations and the
+(how the friction is solved, adaptive Runge-Kutta and time centering), the
+viscosity at the front of bores, the Courant number and the numerical constants, with equations and the
 basis of the default values. The
 advection term is in [Advection schemes](advection.md), the diffusion term in
 [Diffusion term](diffusion.md) and the non-hydrostatic correction in
@@ -24,9 +24,9 @@ explains each part.
 ![Order of the computation in one step and the sections that explain it](../../figs/encgrid_step_en.svg)
 
 **Figure 1:** Order of the computation in one step (shallow-water part; flow chart). The right column gives the section
-of this page, or the related page, that explains each step. Steps 2–5 are done edge by edge, and step 4 solves steps 2
-and 3 again in four stages only on the edges whose flux changed abruptly from the previous step. The Runge column on the
-screen counts step 4, and the ex_flux column counts the outflow reductions of steps 5 and 7. Processes of other
+of this page, or the related page, that explains each step. Steps 2–5 are done edge by edge. Step 4 exists only with
+`f_adaptive_runge = 1` (the default is 0) and solves steps 2 and 3 again in four stages on the edges whose discharge
+changed abruptly from the previous step. The Runge column on the screen counts step 4, and the ex_flux column counts the outflow reductions of steps 5 and 7. Processes of other
 chapters, such as the advection of sediment and water quality, are left out.
 
 **Contents**
@@ -174,9 +174,9 @@ cells for flow in either direction (for the limits, see
 two cells, [The cap on the edge depth toward higher ground](dry_head_cap.md)
 §4.2).
 The upwind side is decided by the direction of the new velocity of the step
-(the denominator of the semi-implicit friction term in §5.2 is at least 1 and
-friction does not change the direction, so the direction is fixed by the sign
-of the numerator before the friction is evaluated; developer.md §95).
+(friction does not change the direction, so the direction is fixed by the sign
+of $`u^n + (A_n + D_n + G)\Delta t'`$ before the friction is evaluated; §5,
+developer.md §95).
 An edge whose two cells are both below the threshold depth $`d_d`$ (`dd`)
 carries no flux. Mass is conserved exactly in this form: each flux
 $`q_k`$ is computed once per edge and used with opposite signs by its two
@@ -262,19 +262,23 @@ the friction and drag terms and by the upwind decisions of the advection.
 
 The normal velocity of edge $`k`$ (joining the centre cell $`c`$ and the
 neighbour $`n`$) is updated with each term evaluated on the edge (the
-advection and diffusion terms are the values computed at the start of the step and do not change
-between the stages; with time centering the advection term is the value extrapolated half a step
+advection and diffusion terms are the values computed at the start of the step;
+with time centering the advection term is the value extrapolated half a step
 ahead, §6.3):
 
 ```math
-u^{\,l} = \frac{u^n + \left(A_n + D_n + G^{\,l}\right)\Delta t_l}
-               {1 - F^{\,l}\,\Delta t_l},
+u^{n+1} = \frac{r\,u^n + \left(A_n + D_n + G\right)\Delta t'}
+               {r - F\,\Delta t'},
 \qquad
-\Delta t_l = \frac{\Delta t}{a_l\,\lambda_m}
+\Delta t' = \frac{\Delta t}{\lambda_m}
 ```
 
-$`l`$ is the Runge-Kutta stage of §6.1 (explicit Euler is the single stage
-$`l = 4`$) and $`\lambda_m = g_v + (1 - g_v)\,c_m`$ the effective inertia
+$`r \ge 1`$ is a coefficient that counts the friction of the part by which the velocity changes
+within the step (§6.1; the formula above is the form for a force in the direction of the flow).
+With $`r = 1`$ it becomes the widely used semi-implicit form, in which the velocity at the start of
+the step sets the friction. `f_adaptive_runge = 1` uses the form with $`r = 1`$ and solves the edges
+whose discharge changed abruptly again in four stages that divide the time step $`\Delta t'`$ (§6.1).
+$`\lambda_m = g_v + (1 - g_v)\,c_m`$ is the effective inertia
 coefficient including the added mass of buildings (1 without buildings). $`c_m`$ is the
 added-mass coefficient $`C_a`$, the coefficient on the left-hand side of the single-porosity
 equation $`(g_v + C_a(1 - g_v))\,D\mathbf U/Dt = \ldots`$. It corresponds to the inertia
@@ -291,7 +295,7 @@ The coefficients of the terms are made edge values from the values of the two ce
 | speed $`\lvert\mathbf V\rvert_e`$ | the larger of the mean of the two cells and the lower bound $`v_v`$ | friction and drag terms |
 | porosity $`g_v`$ | arithmetic mean of the two cells | pressure term $`G`$, friction and drag terms |
 | building size $`B`$ | mean of the two cells ($`10^{10}`$ m when neither cell has buildings) | drag term |
-| effective inertia coefficient $`\lambda_m`$ | mean of the two cells | time step of a stage $`\Delta t_l`$ |
+| effective inertia coefficient $`\lambda_m`$ | mean of the two cells | time step $`\Delta t'`$ |
 | edge depth $`h_e`$ | mean of the two cells, capped by the upstream depth and by the energy head towards high ground (§3, §5.3) | flux $`q`$ |
 | friction depth $`h_f`$ | $`\max(h_e, d_v)`$ (with $`h_e`$ after the upstream cap only) | friction term |
 | passage ratio $`\phi_k`$ | harmonic mean of the porosities of the two cells (§3) | flux $`q`$ |
@@ -351,7 +355,7 @@ steep bed) are in [Steep-slope gravity correction](steep_slope.md); the main poi
 
 ### 5.2 Friction and building drag
 
-**Friction term $`F`$.** The Manning law is treated semi-implicitly (the along-slope form of
+**Friction term $`F`$.** The friction of the Manning law is put in the denominator of the update (the along-slope form of
 `f_gravity_correction = 2` is in §5.1).
 
 ```math
@@ -361,17 +365,17 @@ h_f = \max(h_e,\,d_v),\quad
 |\mathbf{V}|_e = \max\!\left(\tfrac{|\mathbf{V}|_c + |\mathbf{V}|_n}{2},\,v_v\right)
 ```
 
-Putting the friction in the denominator (the semi-implicit treatment of
-the classical flood models[^iwasa80]) keeps the velocity from changing sign
-and oscillating in shallow water with strong friction, whatever the time
-step. $`d_v`$ (`dv`) is the lower bound of the depth used by the friction
-and $`v_v`$ (`vv`) the lower bound of the speed; the latter prevents the
-friction from vanishing, and the flow from over-accelerating, at the
-instant the water starts moving from rest (§8).
+Putting the friction in the denominator, as the classical flood models
+do[^iwasa80], is the standard way to keep the friction from changing the sign
+of the velocity in shallow water with strong friction, whatever the time
+step. $`|\mathbf{V}|_e`$ is the value at the start of the step, so the
+friction of the part by which the velocity changes within the step is counted
+by the coefficient $`r`$ of §6.1. $`d_v`$ (`dv`) is the lower bound of the
+depth used by the friction and $`v_v`$ (`vv`) the lower bound of the speed (§8).
 
 **Drag of buildings.** In cells with a building occupancy $`1 - g_v`$ and a
 mean building size $`B`$ (`gv` and `bb` of the geographic information) a
-drag is added in the same semi-implicit form as the friction.
+drag is added to the denominator of the update in the same way as the friction.
 
 ```math
 F_{\text{bldg}} = -\,\frac{k\,C_D}{2}\,\frac{1 - g_v}{B}\,|\mathbf{V}|_e
@@ -492,9 +496,10 @@ below a drop and the edge depth (side view; schematic; the ratios are from the t
 
 ## 6. Time integration and the adaptive Runge-Kutta scheme
 
-The default time integration is explicit Euler per edge (semi-implicit for the friction), and only the edges whose
-flux changed abruptly are solved again with a four-stage Runge-Kutta scheme (§6.1). In this form the amplitude of waves
-travelling on a current carries an error proportional to the time step (§6.2). The time centering
+The default time integration is explicit Euler per edge, and the friction is solved with a formula that also counts the
+change of the velocity within the step. An option solves only the edges whose discharge changed abruptly again with a
+four-stage Runge-Kutta scheme (`f_adaptive_runge = 1`; §6.1). In either form the amplitude of waves travelling on a
+current carries an error proportional to the time step (§6.2). The time centering
 (`f_time_center = 1`) is the option that removes this error (§6.3, §6.4). The computational spike at the front of a bore
 is lowered with a viscosity that acts only there (`f_bore_visc = 1`; §6.5).
 
@@ -502,20 +507,69 @@ is lowered with a viscosity that acts only there (`f_bore_visc = 1`; §6.5).
 
 **Figure 5:** The three forms of the time integration (schematic; the positions of the values are schematic).
 (a) Default: the pressure term $`G`$ and the friction term $`F`$ use the depth at time $`n`$, and the continuity
-equation takes its flux from the new velocity $`u^{n+1}`$ (forward-backward). (b) Adaptive Runge-Kutta: stage $`l`$
-advances the velocity at time $`n`$ by $`\Delta t/a_l`$ and uses the provisional depths of the previous stage in the
-pressure and friction terms. (c) Time centering: the advection term $`A`$ and the cell depths that form the edge depth
+equation takes its flux from the new velocity $`u^{n+1}`$ (forward-backward). (b) Adaptive Runge-Kutta
+(`f_adaptive_runge = 1`): stage $`l`$ advances the velocity at time $`n`$ by $`\Delta t/a_l`$ and uses the provisional
+depths of the previous stage in the pressure and friction terms. (c) Time centering: the advection term $`A`$ and the cell depths that form the edge depth
 are extrapolated half a step ahead from the present and the previous step.
 
 ### 6.1 Explicit Euler and the adaptive Runge-Kutta scheme
 
-The default time integration is explicit Euler per edge (semi-implicit for
-the friction). Four stages on every edge would cost four times as much,
-so **only the edges whose flux changed abruptly** are recomputed with four
-stages (`f_adaptive_runge = 1`, default). The stages are the low-storage
+**The default form (`f_adaptive_runge = 0`).** It is explicit Euler per edge, with the pressure, advection and
+diffusion terms evaluated at time $`n`$. Friction grows with the square of the velocity, so in a step in which the
+velocity changes much, as when water starts to move, it becomes many times larger on the way. If the velocity at the
+start of the step alone sets the friction ($`r = 1`$ in the formula of §5), water at rest accelerates almost without
+friction, and in the next step the velocity, now too large, slows it down too much. With thin water, a steep slope and a
+long time step this swing goes on for many steps.
+
+ENCflow therefore uses the exact solution of a flow in one direction. With the acceleration due to the forces other than
+friction, $`a = A_n + D_n + G`$, and the coefficient of the resistance proportional to the square of the speed,
+$`K = -F/|\mathbf V|_e`$ (friction, building drag and so on), both taken as constant during the step,
+
+```math
+\frac{du}{dt} = a - K\,\lvert u\rvert\,u,
+\qquad
+U = \sqrt{\frac{|a|}{K}},
+\qquad
+T = \frac{1}{\sqrt{|a|\,K}}
+```
+
+where $`U`$ is the velocity at which force and friction balance and $`T`$ the time scale on which the flow approaches the
+balance. When the force is in the direction of the flow, the solution is a formula with $`\tanh(\Delta t'/T)`$. Replacing
+$`\tanh x`$ with $`x/\sqrt{1 + x^2}`$ gives the following formula, which needs only a square root (the replacement, and
+the treatment of a force against the flow, are our own; developer.md §283.25).
+
+```math
+u^{n+1} =
+\begin{cases}
+\dfrac{r\,u^n + a\,\Delta t'}{r - F\,\Delta t'},
+\quad r = \sqrt{1 + K\Delta t' \cdot |a|\,\Delta t'}
+ & (a\,u^n \ge 0)\\[2ex]
+\dfrac{u^n + a\,\Delta t'}{r - F\,\Delta t'},
+\quad r = \sqrt{1 + K\Delta t' \cdot \max\left(|a|\,\Delta t' - |u^n|,\ 0\right)}
+ & (a\,u^n < 0)
+\end{cases}
+```
+
+The lower formula is for a force against the flow. If the direction does not change within the step, the flow only slows
+down and $`r = 1`$. If it does, $`r`$ counts only the part by which the water accelerates after it has stopped.
+
+- **Steady flow does not depend on the time step.** At the velocity of the balance, $`u^{n+1} = u^n`$ for any $`r`$.
+- **No overshoot remains.** For a flow 4 mm deep on a slope of 0.5, the velocity agrees with uniform flow within 0.2 % from
+  the third step after rest, even with a time step 495 times $`T`$ ([test/fricstep](../../../test/fricstep/en/README.md)).
+  The form with $`r = 1`$ alternates between a velocity many times that of uniform flow and water that hardly moves.
+- Each edge is solved as a flow in one direction, so an edge oblique to the flow exceeds the velocity of the balance in the
+  first step after rest only. The cell velocity, put together from the edges in eight directions, is then 1.06 to 1.10 times
+  that of uniform flow (the same test).
+- Resistance that is not proportional to the square of the velocity (such as the yield stress of a debris flow) is not
+  counted in $`r`$; it is only added to $`F`$ in the denominator. In runs coupled with waves the friction acts on the
+  velocity without the transport of the waves (the Eulerian velocity).
+
+**Adaptive Runge-Kutta (`f_adaptive_runge = 1`).** Four stages on every edge would cost four times as much, so this option
+recomputes **only the edges whose discharge changed abruptly** in four stages, using the depths on the way through the
+step. The friction is semi-implicit, with $`r = 1`$. The stages are the low-storage
 Runge-Kutta scheme of Jameson, Schmidt and Turkel[^jst81]: stage $`l`$
-advances the time-level-$`n`$ velocity by $`\Delta t/a_l`$
-with $`a = (4, 3, 2, 1)`$ (by $`\Delta t_l`$ of §5 when there is added mass of buildings), and at each stage the provisional depths of the
+advances the time-level-$`n`$ velocity by $`\Delta t'/a_l`$
+($`a_l`$ = 4, 3, 2, 1), and at each stage the provisional depths of the
 two cells (the inflow and outflow during $`\Delta t/a_l`$: the new flux on
 the edge itself, the previous-step fluxes on the other edges) and
 $`|\mathbf{V}|`$ are updated and used by the pressure and friction terms (Figure 5 (b)).
@@ -544,22 +598,39 @@ with a velocity, the initialisation builds $`q = u_n h_e`$ together with
 the edge velocity so that the decision of the first step is consistent
 (developer.md §7).
 
-**Basis of the threshold.** The default $`\theta = 1.5`$ is an empirical
+**Basis of the threshold.** $`\theta = 1.5`$ is an empirical
 value from [tutorial Step 2](../../../tutorials/wave/en/README.md#step-2-setting-enc-parameters):
 in the wave tank, $`\theta = 1.1`$ does not bring the wave form closer to
 the result with half the time step, it only raises the recomputation
-rate. Reducing dt is the reliable way to gain accuracy, and a Runge column
-of tens of percent means that dt is too large. Specify 1.1 or more; below
-that the band is so narrow that almost every edge is recomputed.
+rate. Specify 1.1 or more; below
+that the band is so narrow that almost every edge is recomputed. It is not
+used with `f_adaptive_runge = 0` (a settings file that writes only the
+threshold gets a warning at the start of the run).
 
-**Sea cells and prescribed-level cells.** The stages also move the provisional
+**Which to use.** Keep the default 0 in ordinary runs. The recomputation pushes one side of an edge with an abrupt change
+with a different depth, so the total momentum changes. It brings the following errors.
+
+- Bores advancing into still water or against a flow run 2 to 4 % faster than the solution (table of §6.5). This matters
+  for the arrival time of a tsunami going up a river or of the wave of a dam failure.
+- Thin flow on a steep slope can stall at a velocity of 0 with a long time step. In trial computations with weak rain on a
+  slope with cells 100 m wide and n = 0.03, this happened at slopes of 0.2 or more with time steps of 45 to 60 s or more
+  ([test/fricstep](../../../test/fricstep/en/README.md)).
+
+Use 1 to reproduce the results of earlier versions (§12).
+
+**Margin of the time step.** The longest time step that runs without stopping can be shorter with the default than with 1.
+In trial computations with a bore running along a channel one cell wide, it was about 20 % shorter (both limits lie above a
+Courant number of 0.5; for a flood on real terrain they were the same). If a run with a long time step stops, shorten the
+step so that the Courant number is 0.5 or less (§7), or use the viscosity at the front of bores, `f_bore_visc = 1` (§6.5).
+
+**Sea cells and prescribed-level cells (only with `f_adaptive_runge = 1`).** The stages also move the provisional
 depth of cells whose level is given from outside (sea cells and
 prescribed-level cells) with their in- and outflow. These depths should not
 move, so only the recomputed edges feel a force from a level difference that
 does not exist, and the velocity in the column next to these cells can become
-uneven (a defect; for the symptoms and how to avoid them see the
+uneven (a defect; for the symptoms see the
 [tide chapter](tide.md#constraints-and-notes), for the proposed correction
-[handoff 00el](../../handoff/00el.md)).
+[handoff 00el](../../handoff/00el.md)). It does not happen with the default 0.
 
 ### 6.2 First-order accuracy in time (waves on a current)
 
@@ -586,8 +657,8 @@ to the time step falls from 21 % to 11 %).
   compared with a run at half the $`\Delta t`$, or use the time centering (§6.3).
 - The same error acts in the amplifying direction on waves whose own particle velocity is large, such as a solitary
   wave or the leading wave of an undular bore (Figure 6 (b)(c); [Non-hydrostatic correction](nonhydrostatic.md) §8).
-- The four-stage recomputation (§6.1) applies only to edges whose flux changed abruptly and does not update the
-  advection term inside the stages, so it does not change this property.
+- The four-stage recomputation (`f_adaptive_runge = 1`; §6.1) does not change this property either, because it applies
+  only to edges whose discharge changed abruptly and does not update the advection term inside the stages.
 
 ### 6.3 Time centering
 
@@ -800,34 +871,33 @@ is converging** ($`\nabla\cdot\mathbf{u} < 0`$). Choosing the cells by the produ
 \nu_{\max} = \frac{(1 - C_n^2)\,\Delta x^2}{4\,\Delta t}
 ```
 
-**Turn the four-stage recomputation off with it (`f_adaptive_runge = 0`).** The rule that recomputes only the edges whose
-flux changed abruptly (§6.1) increases the momentum of a bore. Only the recomputed edges take the pressure from the depth
+**Do not combine it with the four-stage recomputation.** `f_adaptive_runge = 1`, which recomputes only the edges whose
+discharge changed abruptly (§6.1), increases the momentum of a bore. Only the recomputed edges take the pressure from the depth
 half a step ahead, so the push on the leading cells and the push back no longer balance. Bores that travel into still
-water or against a flow then run 2 to 4 % faster than the solution (table below). If `f_bore_visc = 1` is used without
-turning it off, a line at the start of the run recommends doing so.
+water or against a flow then run 2 to 4 % faster than the solution (table below). If the two are combined, a line at the
+start of the run recommends the default 0.
 
-| Flow of the water ahead of the bore | Quantity | Default | Recomputation off | With the viscosity too |
+| Flow of the water ahead of the bore | Quantity | Default | With the viscosity | Four-stage recomputation |
 |---|---|---:|---:|---:|
-| Against it at 1.6 m/s | spike (% of the jump) | 41 | 38 | 4.5 |
-| | error of the front position (m) | +23.2 | +0.3 | +0.6 |
-| Still | spike (% of the jump) | 36 | 44 | 6.1 |
-| | error of the front position (m) | +47.7 | −4.1 | +0.1 |
-| With it at 2 m/s | spike (% of the jump) | 53 | 56 | 9.1 |
-| | error of the front position (m) | 0.0 | −7.4 | −1.1 |
-| With it at 4 m/s | spike (% of the jump) | 71 | 81 | 13.7 |
-| | error of the front position (m) | −0.5 | −13.3 | −2.6 |
+| Against it at 1.6 m/s | spike (% of the jump) | 38 | 4.5 | 41 |
+| | error of the front position (m) | +0.3 | +0.6 | +23.2 |
+| Still | spike (% of the jump) | 44 | 6.1 | 36 |
+| | error of the front position (m) | −4.1 | +0.1 | +47.7 |
+| With it at 2 m/s | spike (% of the jump) | 56 | 9.1 | 53 |
+| | error of the front position (m) | −7.4 | −1.1 | 0.0 |
+| With it at 4 m/s | spike (% of the jump) | 81 | 13.7 | 71 |
+| | error of the front position (m) | −13.3 | −2.6 | −0.5 |
 
 These are the values of test/borefront (a jump of 1.29 m, cells of 10 m, a time step of 0.5 s). The error of the position
 is the difference from the solution after 160 s (positive when the bore is ahead). In that time the bore travels 1,129 m
-relative to the water ahead. In a flow in the direction of the bore the default position agrees with the solution only
-because the part that the recomputation speeds up and the part that the spike slows down cancel.
+relative to the water ahead. In a flow in the direction of the bore the position with the four-stage recomputation agrees
+with the solution only because the part that the recomputation speeds up and the part that the spike slows down cancel.
 
 **How to use it.**
 
 ```
 &list_enc
-  f_bore_visc      = 1           ! viscosity that acts only at the front of bores
-  f_adaptive_runge = 0           ! turn the four-stage recomputation off (together with the viscosity)
+  f_bore_visc = 1                ! viscosity that acts only at the front of bores (f_adaptive_runge stays at its default 0)
 /
 ```
 
@@ -837,16 +907,12 @@ because the part that the recomputation speeds up and the part that the spike sl
   [estuary_compound](../../../examples/estuary_compound/en/README.md), for the tsunami that goes up a river in flood, the
   highest water level 2 to 5 km upstream fell by 0.45 to 0.59 m and agreed with another numerical method within 0.05 m.
 - **Runs that do not need it**: runs in which the depth changes smoothly, such as river floods, inundation, overland flow
-  and tides. There is hardly a place where it acts, and without bores there is nothing to gain. In runs where rain water
-  flows down steep slopes, the four-stage recomputation holds down oscillations of the thin flow at a long time step; once it
-  is turned off, such a run may stop on the way (trial computation with the slope of
-  [test/meteo](../../../test/meteo/en/README.md)).
+  and tides. There is hardly a place where it acts, and without bores there is nothing to gain.
 - **For a bore oblique to the grid**, also use `f_advection_diagonal = 1`
   ([Advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1). For the strong bores of
   [test/obliquebore](../../../test/obliquebore/en/README.md), the error in the speed, which depends on the direction, goes
-  from −5.7 to +1.6 % with the defaults to −2.4 to +0.4 % with this viscosity, and to −0.5 to 0.0 % when
-  `f_advection_diagonal = 1` is used as well (trial computations). Turning off the four-stage recomputation without the
-  viscosity increases the lag to −6.6 %.
+  from −6.6 to +0.2 % with the defaults to −2.4 to +0.4 % with this viscosity, and to −0.5 to 0.0 % when
+  `f_advection_diagonal = 1` is used as well (trial computations).
 - **To lower the spike further**, use a shorter time step (with a flow of 4 m/s in the direction of the bore, half the time
   step lowers it from 13.7 % to 8.9 %) or, for bores over water, combine it with `f_hcap_upwind = 2` or
   `f_time_center = 1`. The 6.1 % of the bore into still water becomes 0.9 % (trial computation) and 2.4 %. Use the time
@@ -855,8 +921,8 @@ because the part that the recomputation speeds up and the part that the spike sl
   about half (2 to 5 %), but the front spreads over 3.4 cells and smooth waves are damped more as well (trial computations
   with flows of −1.6 to +2 m/s).
 - **Conditions**: `f_advection_scheme = 2` or `3`, and the dynamic wave (`f_govequation = 0`). Other combinations stop at
-  the start. The legacy STG grid does not have it. It adds 2 arrays with one value per cell. In the
-  configuration of test/chichibu, the viscosity adds 1 % to the computing time and turning the recomputation off saves 2 %.
+  the start. The legacy STG grid does not have it. It adds 2 arrays with one value per cell, and 1 %
+  to the computing time in the configuration of test/chichibu.
 - **Restart**: the depth of the previous step is saved in the restart files, so a restarted run agrees with an
   uninterrupted one ([Restart](restart.md)). When a run saved without the viscosity is restarted with it, the viscosity is
   left out of the first step only.
@@ -872,15 +938,14 @@ because the part that the recomputation speeds up and the part that the spike sl
   computations that change its grid). The formula of the estimate is in the README of test/borefront. In a flood of a
   mountain catchment (trial computation with the configuration of test/chichibu), the peak discharge at the four sections
   fell by 1 to 2 %.
-- **The position of a front that spreads over a dry bed also changes by a few per cent** (a dam break onto a bed without
-  friction; trial computations with the configuration of [test/dryfront](../../../test/dryfront/en/README.md)). With the
-  default `f_front_velocity = 0` the change is −4 to +4 %, and the difference between the direction of a grid axis and the
-  diagonal becomes smaller. With `f_front_velocity = 1` (§5.3) the front lags by 2 to 5 %, and for a front that spreads in a
-  circle the difference in radius between the directions grows from 4.5 to 9.0 % of the distance travelled.
+- **The position of a front that spreads over a dry bed can change as well** (a dam break onto a bed without
+  friction; trial computations with the configuration of [test/dryfront](../../../test/dryfront/en/README.md)). With
+  `f_front_velocity = 1` (§5.3), for a front that spreads in a
+  circle the difference in radius between the directions grows from 6.0 to 9.0 % of the distance travelled.
 - **The longest usable time step hardly changes.** In a fast flow that spreads over a dry bed, the advection term in the
   very thin water behind the front sets the limit of the time step, with or without the viscosity. In trial computations
   with four configurations of [test/gateflow](../../../test/gateflow/en/README.md), the longest time step that ran without
-  stopping was 0.9 to 1.1 times that of the defaults. If a run that has little margin with the defaults stops once the
+  stopping was 0.95 to 1.2 times that of the defaults. If a run that has little margin with the defaults stops once the
   viscosity is on, use a shorter time step.
 - **The waves that line up at the front of a real weak bore are not represented.** When the Froude number of the bore is
   below about 1.3, the front of a real bore splits into several waves, and the first one stands above the water level
@@ -920,7 +985,7 @@ diffusion and the non-hydrostatic correction is on the pages [Advection](advecti
 |---|---:|---|---|
 | dd | 0.001 m | threshold depth; an edge with both cells below it carries no flux; depth left by the ex_flux reduction | **numerical** 1 mm is empirical. Larger values stop thin fronts and increase the outflow reduction; smaller values compute more thin tongues, raising the cost and the sensitivity to friction |
 | dv | 0.001 m | lower bound of the depth $`h_f`$ in the friction term | **numerical** bounds the divergence of $`h^{-4/3}`$. Keep it comparable to dd |
-| vv | 0.01 m/s | lower bound of the velocity in the friction term | **numerical** limits the one-step acceleration when the friction vanishes at the start of motion from rest. Being semi-implicit, a smaller value means less friction right after the start |
+| vv | 0.01 m/s | lower bound of the velocity in the friction term | **numerical** a small value that keeps the friction of water at rest from being 0. By default the formula of §6.1 limits the acceleration in the first step of motion (with `f_adaptive_runge = 1`, this lower bound alone does) |
 | gg | 9.8 m/s² | gravitational acceleration | **customary value** rounded standard gravity 9.80665 |
 | cm / cd / kk | 2.0 / 1.0 / 1.0 | added-mass coefficient, drag coefficient of a single building and correction of the drag coefficient of the group (§5.2; kk = 1 is no correction) | **empirical** placeholders within published ranges; calibrate with the roughness for urban inundation |
 
@@ -990,8 +1055,8 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | f_front_velocity | 0 | velocity of the edges of a front advancing onto a dry bed (§5.3). 1: while the water of the wet cell heads to the dry side, start from the velocity of that cell projected onto the edge direction | **method** a simplification of our own; reduces the lag of the front and its dependence on the grid direction (a lag remains and shrinks in proportion to the time step); needs advection scheme 2 or 3 and the dynamic wave, and cannot be used with `f_dry_head_cap = 2` |
 | f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction. 3: as 1, relaxed on deeply submerged slopes (original to ENCflow; use together with `f_dry_head_cap = 5`; [The cap on the edge depth toward higher ground](dry_head_cap.md) §4.2) |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
-| f_adaptive_runge | 1 | adaptive Runge-Kutta (§6.1) | **method** four-stage RK[^jst81] on the edges with abrupt changes only. It increases the momentum of bores, so set it to 0 together with `f_bore_visc = 1` in runs whose main subject is a bore (§6.5) |
-| p_adprunge_thresh | 1.5 | threshold $`\theta`$ of the recomputation (§6.1) | **empirical** checked in tutorials/wave Step 2; 1.1 or more |
+| f_adaptive_runge | 0 | adaptive Runge-Kutta (§6.1). 0: not used (the friction is solved with a formula that also counts the change of the velocity within the step), 1: recompute in four stages only the edges whose discharge changed abruptly (semi-implicit friction) | **method** the friction formula of 0 is our own. 1 is a four-stage RK[^jst81]; it makes bores faster, and thin flow on steep slopes can stall with a long time step, so use it only to reproduce the results of earlier versions |
+| p_adprunge_thresh | 1.5 | threshold $`\theta`$ of the recomputation (§6.1; used only with `f_adaptive_runge = 1`) | **empirical** checked in tutorials/wave Step 2; 1.1 or more |
 | f_time_center | 0 | time centering (§6.3). 1: the advection term and the edge depths of the continuity equation at the half step ahead | **method** the advection term by the second-order Adams–Bashforth method[^durran10], the extrapolation of the depth is our own. Removes the change of the amplitude proportional to the time step of waves on a current and of large waves. Use at a Courant number of 0.5 or less (a warning is given above it). Bores are not improved |
 | f_bore_visc | 0 | viscosity that acts only at the front of bores (§6.5). 1: placed in the cells where the depth is rising and the flow is converging. Needs advection scheme 2 or 3 and the dynamic wave | **method** the idea of the artificial viscosity of shock computations[^margolin22]. The choice of where it acts and the upper limit are our own |
 | p_bore_visc | 2 | its coefficient $`c`$ (a larger value gives a lower spike and a wider front; positive) | **empirical** from trial computations that compared 1 to 4 (§6.5). The same as a coefficient often used for the artificial viscosity |
@@ -1006,6 +1071,7 @@ non-hydrostatic correction are in the tables of their own pages.
 | Case | Content | Point |
 |---|---|---|
 | [tutorials/wave](../../../tutorials/wave/en/README.md) | waves in a tank (Steps 1-2) | effect of dt and of the threshold $`\theta`$; reading the Runge and Cn columns |
+| [test/fricstep](../../../test/fricstep/en/README.md) | start of flow and thin flow on a uniform slope, and rain on a steep slope | the friction formula (§6.1) follows the exact solution from rest, from a flow up the slope and from a flow that is too fast, and does not overshoot with a long time step |
 | [test/wave](../../../test/wave/en/README.md) | basic regression case | bit reproduction of the default settings (np = 1, 2, 4) |
 | [test/dambreak](../../../test/dambreak/en/README.md) | Stoker's dam-break solution | bore position and intermediate depth within 1.5 % of the analytical solution at the time step of the regression (they change with the time step; §6.4) |
 | [test/obliquebore](../../../test/obliquebore/en/README.md) | bores travelling at 0 to 45° to a grid axis, and an oblique hydraulic jump | with the default the speed of the bore varies with the direction (by 2.0 to 7.1 %); with `f_advection_diagonal = 1` of the advection term it varies by 0.3 to 1.5 % ([advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1) |
@@ -1026,6 +1092,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2027-01-02 | the default of `f_adaptive_runge` from 1 to 0 (§6.1). The friction of 0 is solved with a formula that also counts the change of the velocity within the step | almost every run other than steady flow. Floods change little (in trial computations of a flood on real terrain, the peak discharge changed by about 0.1 %). For a bore advancing into still water, the position after 1,129 m of travel changes from 48 m ahead of the solution to 4 m behind it, and the spike at the front becomes higher, from 36 % to 44 % of the jump. Thin flow on steep slopes no longer stalls with a long time step. Writing `f_adaptive_runge = 1` reproduces the earlier results (except runs that use `inflow_dist` = 1 or 2; [Hydraulic structures](hydraulics.md) §8). Runs that already wrote 0 change by the friction formula alone | §283.25 |
 | 2026-11-29 | the default of `kk` of the building drag from 0.5 to 1 (no correction) (§5.2) | the default building drag of runs with `fn_gv` and `fn_bb` doubles in both ENC and STG. Earlier STG results are reproduced with `kk = 0.5` | §148.1 |
 | 2026-11-28 | the edge flux is multiplied by the passage ratio $`\phi_k`$ (the harmonic mean of the porosities on the two sides) (§3; 1 before) | ENC runs with `fn_gv`. A porous cell passed the same amount of water at the same velocity as ground without buildings | §148 |
 | 2026-11-12 | the depth is removed from the coefficient of the building drag term (correction of a dimensional error) (§5.2) | ENC runs with `fn_gv` and `fn_bb`. Before, the drag was multiplied by the depth in metres, so it was weaker below 1 m depth and stronger above (in uniform flow with slope 0.002, porosity 0.7 and building size 10 m, the depth for q = 3 m²/s was 5.01 m; now 2.48 m). In deep, fast flows the velocity and the fluid force came out small (in a trial run of tsunami_town with a building size of 10 m added, the mean of the maximum hV² of building cells was 2.14 m³/s²; now 3.80 m³/s²) | §107 |

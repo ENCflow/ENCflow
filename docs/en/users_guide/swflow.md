@@ -6,8 +6,8 @@
 
 Tuning parameters for the core surface water computation (the shallow water equations on the ENC grid).
 **The defaults are set so that the model runs reasonably as is.** The settings in this chapter are for accuracy/cost
-tuning and numerical experiments; in ordinary computations the only one you may need to touch is the threshold of the
-adaptive Runge-Kutta scheme.
+tuning and numerical experiments; ordinary computations need none of them. The settings to change for a particular type of
+computation are collected in [Recommended values by pattern](#recommended-values-by-pattern).
 
 The equations and the basis of the defaults are on these explanation pages.
 
@@ -58,17 +58,18 @@ channels and levees, internal hydraulic structures, seawalls, ponds and other fe
 ([ENC grid §9](encgrid.md#9-stg-grid-legacy)).
 
 Panels (a)/(b) are square-cell schematics highlighting the connections and quantity locations associated with the
-central cell. **(c) Adaptive Runge-Kutta decision band.** The explicit candidate flux per unit width is compared with
-its previous-step value; edges outside the threshold band are recomputed with four RK stages. The decision rule, the
+central cell. **(c) Adaptive Runge-Kutta decision band** (with `f_adaptive_runge = 1`; the default 0 does not use it). The
+explicit candidate flux per unit width is compared with its previous-step value; edges outside the threshold band are
+recomputed with four RK stages. The decision rule, the
 stages and the Runge statistic are in [ENC grid §6](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme).
 
 ## Just try it (minimal input)
 
 Everything in this chapter **runs with the defaults** - fn_enc need not be
 written. The defaults enable the wet/dry front stabilization
-(f_exflux_reduction), the steep-slope gravity correction
-(f_gravity_correction) and the adaptive Runge-Kutta (threshold 1.5), a
-safe combination for tsunamis, inundation and flood runoff alike.
+(f_exflux_reduction) and the steep-slope gravity correction
+(f_gravity_correction), a safe combination for tsunamis, inundation and
+flood runoff alike.
 
 ## Choice of scheme (&list_sysparam)
 
@@ -105,19 +106,23 @@ defaults). `&list_enc` holds settings of the ENC grid; with the legacy STG grid
 
 ```
 &list_enc
-  p_adprunge_thresh = 1.1        ! threshold of the adaptive Runge-Kutta scheme (1.1 ~)
+  f_bore_visc = 1                ! viscosity that acts only at the front of bores (for runs that read the depth or the
+                                 !   arrival of the bore of a tsunami or a dam failure)
 /
 ```
 
-**Time integration (adaptive Runge-Kutta)** (details in [§6 of the explanation](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme))
+**Time integration** (details in [§6 of the explanation](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme))
 
-- Only the edges whose explicit flux per unit width leaves the band between 1/thr and thr times the previous-step value
-  (reversals included) are recomputed with four Runge-Kutta stages. The mechanism avoids shrinking dt for the whole
-  domain because of a few extreme cells.
-- If the **Runge column** on the screen (share of recomputed edges) reaches tens of percent, reducing dt is the proper
-  remedy. The effect of the threshold is demonstrated in
+- The default time integration is explicit Euler per edge. The friction is solved with a formula that also counts the
+  change of the velocity within the step, so the velocity does not overshoot with a long time step even in thin flow on
+  steep slopes ([test/fricstep](../../../test/fricstep/en/README.md)).
+- `f_adaptive_runge = 1` uses the **adaptive Runge-Kutta scheme**. Only the edges whose explicit flux per unit width
+  leaves the band between 1/thr and thr times the previous-step value (reversals included) are recomputed in four stages.
+  The **Runge column** on the screen is the share of recomputed edges. Bores run faster than the solution, and thin flow
+  on steep slopes can stall with a long time step, so use it only in computations that reproduce the results of earlier
+  versions. The effect of the threshold is demonstrated in
   [tutorial Step 2](../../../tutorials/wave/en/README.md#step-2-setting-enc-parameters).
-- The default time integration takes the advective terms and the edge depths of the continuity equation at the head of
+- The advective terms and the edge depths of the continuity equation are taken at the head of
   the step. As a result, the height of a wave travelling on a current, or of a large-amplitude wave (a solitary wave,
   the leading wave of an undular bore), changes in proportion to the time step. `f_time_center = 1` takes these two at
   the half step and removes that error.
@@ -126,16 +131,15 @@ defaults). `&list_enc` holds settings of the ENC grid; with the legacy STG grid
     standard error output).
   - The position and height of a bore (hydraulic jump) do not improve.
 - At the front of a bore (a step of the depth that travels while staying steep), a numerical **spike**, higher than the
-  level behind, stands in one to three cells. A bore that moves into still water or against a flow also travels faster
-  than the solution, because of the recomputation of the adaptive Runge-Kutta scheme. In computations that read the
+  level behind, stands in one to three cells. In computations that read the
   maximum depth or the arrival of a bore, such as a tsunami running up a river or the failure of a dam, use the viscosity
-  that acts only at the front, `f_bore_visc = 1`, together with `f_adaptive_runge = 0`
+  that acts only at the front, `f_bore_visc = 1`
   ([§6.5 of the explanation](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there)).
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| f_adaptive_runge | 1 | adaptive Runge-Kutta: only the edges whose flux leaves the decision band are recomputed with four RK stages (the advection term stays at time level n). Set 0, together with f_bore_visc = 1, in computations mainly about bores. → [ENC grid §6](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) |
-| p_adprunge_thresh | 1.5 | threshold thr of the recomputation (1.1 or more; smaller values recompute more edges. Accuracy is better gained by reducing dt). → [ENC grid §6](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) |
+| f_adaptive_runge | 0 | adaptive Runge-Kutta. 0: not used (default), 1: only the edges whose flux leaves the decision band are recomputed with four RK stages (the advection term stays at time level n; for computations that reproduce the results of earlier versions). → [ENC grid §6](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) |
+| p_adprunge_thresh | 1.5 | threshold thr of the recomputation of f_adaptive_runge = 1 (1.1 or more; smaller values recompute more edges. Accuracy is better gained by reducing dt). Not used with 0 (writing it gives a warning at the start of the run). → [ENC grid §6](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) |
 | f_time_center | 0 | 1: take the advective terms and the edge depths of the continuity equation at the half step. Needs f_advection_scheme 2 or 3 and f_govequation 0. Keep the Courant number at 0.5 or below. → [ENC grid §6](encgrid.md#6-time-integration-and-the-adaptive-runge-kutta-scheme) |
 
 **Flux and stabilization**
@@ -146,7 +150,7 @@ defaults). `&list_enc` holds settings of the ENC grid; with the legacy STG grid
 | f_overfall | 0 | flow over and down steps of the terrain (crests of levees and weirs, edges of cliffs). 1: put a floor under the force that pushes the water out at the edge of a step, and cap the discharge over a one-cell crest with critical flow (needs f_govequation = 0), 0: none (default). → [Overflow and free overfall §3.3](overflow.md#33-f_overfall--1) |
 | f_wall_length | 1 | matches the discharge over virtual walls (channel levees, seawalls, paddy ridges) to the weir formula per length of the wall. 1: yes (default), 0: adds the passage widths of the edges in eight directions as they are (1.17 to 1.31 times the length of the wall; for reproducing earlier versions; the [passage width of rows next to a wall](passage_width.md#7-limits-and-known-biases-of-the-adjustment) also returns to the earlier treatment). → [Channel models §1](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) |
 | f_exflux_reduction | 1 | suppression of excessive outflow. Prevents negative depths at fronts advancing over dry ground (keep 1 in computations with dry beds). → [ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation) |
-| f_bore_visc | 0 | viscosity that acts only at the front of bores. 1: lowers the numerical spike at the front of a bore (from about 40 % of the jump to 4–14 %). Use it together with f_adaptive_runge = 0 in computations that read the maximum depth or the arrival of a bore (a tsunami running up a river, the failure of a dam). Not needed for floods and inundation. Needs f_advection_scheme 2 or 3 and f_govequation 0. → [ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) |
+| f_bore_visc | 0 | viscosity that acts only at the front of bores. 1: lowers the numerical spike at the front of a bore (from about 40 % of the jump to 4–14 %). Use it in computations that read the maximum depth or the arrival of a bore (a tsunami running up a river, the failure of a dam); f_adaptive_runge stays at its default 0. Not needed for floods and inundation. Needs f_advection_scheme 2 or 3 and f_govequation 0. → [ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) |
 | p_bore_visc | 2 | coefficient of the viscosity of f_bore_visc = 1 (the larger, the lower the spike and the wider the front; normally not changed). → [ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there) |
 | f_front_velocity | 0 | reduces the lag of a front advancing onto a dry bed. 1: use it for laboratory-scale computations such as reproducing hydraulic experiments, and when looking at arrival times very close to where the water comes out. Keep 0 for field-scale computations (the extent and the arrival times of the inundation hardly change). → [front lag §5](front_lag.md#5-using-encflow); definition: [ENC grid §5.3](encgrid.md#53-flux-and-wetdry-rules) |
 | f_hcap_upwind | 1 | edge depth. 1: the mean of both cells capped by the upwind depth (default), 0: the mean of both cells (non-hydrostatic waves without breaking or bores), 2: the upwind depth (required in non-hydrostatic runs with breaking or bores), 3: as 1, with the cap relaxed on deeply submerged slopes (a river with sloping banks represented by a few cells; use together with f_dry_head_cap = 5). → [ENC grid §3](encgrid.md#3-continuity-equation), [edge-depth cap §4.2](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope), [non-hydrostatic §8](nonhydrostatic.md#8-range-of-validity-and-practical-points) |
@@ -310,17 +314,17 @@ To just try it, one line is enough (the flat-bed one-layer model, solved on the 
 
 | Type | Recommended settings | Why |
 |---|---|---|
-| Tsunami / storm-surge run-up | Defaults (p_adprunge_thresh 1.2-1.5); f_check_cfl=1 to watch Cn. The sea: for a tsunami, solve it as ordinary cells (sw=0) with a long-wave radiation boundary on the seaward edge ([boundary conditions](boundary.md)); for a storm surge, force the sea level with a sea mask + tide ([tide](tide.md), [geographic information](geoinfo.md)) | The default stabilization handles both the front over dry ground and the reflected waves |
+| Tsunami / storm-surge run-up | Defaults; f_check_cfl=1 to watch Cn. The sea: for a tsunami, solve it as ordinary cells (sw=0) with a long-wave radiation boundary on the seaward edge ([boundary conditions](boundary.md)); for a storm surge, force the sea level with a sea mask + tide ([tide](tide.md), [geographic information](geoinfo.md)) | The default stabilization handles both the front over dry ground and the reflected waves |
 | Steep mountain floods, debris flows | f_gravity_correction=2 (default); dt such that Cn_max stays below about 0.5 | Corrects the slope-direction gravity term and evaluates friction and sediment shear along the slope. Use 1 with a Manning's n calibrated in a horizontally projected model. Sediment is in [landform change](geomorph.md) |
 | River low flow, velocity distribution of gentle flow | f_diffusion_term=2 (no coefficient needed) | Flow-scaled eddy viscosity smooths the transverse velocity distribution |
 | Urban inundation (building clusters) | Defaults + fn_gv/fn_bb ([geographic information](geoinfo.md)); cm/cd/kk at the defaults | Storage loss and drag are expressed on the geographic side |
-| Wide-area / long runs (cost first) | p_adprunge_thresh 2-3, f_friction_fastmath 3-5, f_govequation=1 (local inertia) if needed | Cuts the recomputation rate and the friction cost. f_govequation=1 leaves the limit on the time step unchanged, so the saving is small (4 % in Step 1 of tutorials/wave). It cannot represent supercritical flow, hydraulic jumps and bores, so not for inundation fronts or tsunamis ([primer](shallow_water.md#encflow)) |
-| Accuracy checks, numerical experiments | p_adprunge_thresh 1.1, f_friction_fastmath 0, dt such that Cn_max stays below about 0.5 | High-accuracy side; a few tens of percent more cost. Reducing dt is more reliable than lowering the threshold (the threshold cannot close the gap between dt 0.01 and 0.05; Step 2 of tutorials/wave) |
+| Wide-area / long runs (cost first) | f_friction_fastmath 3-5, f_govequation=1 (local inertia) if needed | Cuts the friction cost. f_govequation=1 leaves the limit on the time step unchanged, so the saving is small (4 % in Step 1 of tutorials/wave). It cannot represent supercritical flow, hydraulic jumps and bores, so not for inundation fronts or tsunamis ([primer](shallow_water.md#encflow)) |
+| Accuracy checks, numerical experiments | f_friction_fastmath 0 (default), dt such that Cn_max stays below about 0.5 | Reduce the error in time by reducing dt, and check it against a run with half the dt (how to read the effect of dt is in Steps 1 and 2 of tutorials/wave) |
 | Reproducing flume experiments of flows spreading over a dry bed (dam breaks, levee-breach floods) | f_front_velocity=1 (&list_enc), a smaller dt | At laboratory scale the lag of a front advancing by inertia shows in the results. 1 reduces the lag and its dependence on the grid direction, and the remaining lag shrinks as dt is reduced (in a dam break over a dry bed, from −20 % to −3 % when dt is quartered). Floods and inundations at field scale can keep the default ([front lag §5](front_lag.md#5-using-encflow)) |
 | Computations in which water crosses levees, weirs or cliffs made of terrain | f_overfall=1 if the crest is one cell long in the flow direction or the step is higher than the grid spacing | The discharge is too large over a one-cell crest and too small over a high step ([Overflow and free overfall §3.2](overflow.md#32-the-default-treatment-of-terrain-steps)) |
 | Computations of the discharge over levees and embankments with side slopes, and the water level upstream of them, with the crest represented by three cells or more of terrain | f_gravity_correction=3 (experimental) | The default, 2, also corrects the water over the upstream slope, whose surface is almost level. The discharge of deep overflow comes out 2 to 4 % too small and the upstream level too high. With 3, the discharge of deep overflow, too, agrees with an experiment on a road embankment to about 1 % ([Overflow and free overfall §5.4](overflow.md#54-comparison-with-an-experiment-a-road-embankment)) |
 | Bores, hydraulic jumps, tsunami run-up (flows with discontinuities) | default (f_advection_scheme 3) | Momentum-conservative advection loses no momentum across a discontinuity ([advection §5](advection.md#5-properties-and-choice)). When the depth at the front of a bore or its arrival time matters, add the settings of the next row |
-| Bores travelling over water (a tsunami running up a river, the reach just below a failed dam or levee), when the maximum depth or level or the arrival time matters | f_bore_visc 1, f_adaptive_runge 0 (&list_enc; set both) | With the default, a numerical spike of about 40 % of the jump stands in the first one to three cells, and a bore that moves into still water or against a flow is 2–4 % too fast. With this setting the spike is 4–14 % of the jump and the distance travelled differs by at most 0.3 % ([ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there), [test/borefront](../../../test/borefront/en/README.md)) |
+| Bores travelling over water (a tsunami running up a river, the reach just below a failed dam or levee), when the maximum depth or level or the arrival time matters | f_bore_visc 1 (&list_enc) | With the default, a numerical spike of about 40 % of the jump (60–80 % for a bore in the direction of the flow) stands in the first one to three cells. With this setting the spike is 4–14 % of the jump and the distance travelled differs by at most 0.3 % ([ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there), [test/borefront](../../../test/borefront/en/README.md)) |
 | Strong bores and hydraulic jumps oblique to the grid axes (depth behind at least twice the depth ahead), when the arrival time or the flow direction matters | f_advection_diagonal 1 (&list_enc) | With the default, a bore lags by a few per cent depending on its direction, and a flow along the front that does not exist in reality appears behind it. 1 greatly reduces both. It makes the results worse in narrow openings of a wall computed with f_opening_dynamic 4, and slightly increases the backwater in one-cell-wide channels with corner cells ([advection §8.1](advection.md#81-values-chosen-for-a-purpose), [test/obliquebore](../../../test/obliquebore/en/README.md)) |
 | Steep mountain streams and sheet flow on hillslopes (velocity and bed shear stress as in uniform flow) | the default (f_opening_dynamic 3) | The upslope ground of a uniform slope is not counted as a wall, so τ_b of steep, shallow flows agrees with uniform flow within 1 ± 0.5 % (T9 of test/rockinc). Nearly the same as 2 in channels with high banks ([passage-width adjustment §5.3](passage_width.md#53-comparison-of-2-and-3)) |
 | Longshore currents along a beach of uniform slope (wave- or wind-driven) | f_opening_dynamic 2 | For a flow along a slope the open diagonal openings carry a friction bias of first order in Δz/h (the longshore current is 5 % weaker at slope 1/80 with Δx = 10 m; test/wfcurrent). The blocking of the upslope openings by 2 cancels it |
@@ -351,8 +355,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   - `S` is the domain-mean storage depth (m). With the gv conversion, it includes pond/dam storage and the tanks of
     [paddy-field storage](paddy.md), and excludes sea cells (`h_max` likewise). With groundwater, snow or glaciers it
     splits into the three columns S_surf / S_grnd / S_total.
-  - `Runge` is the fraction of edges recomputed by the adaptive Runge-Kutta, `ex_flux` the count of suppressed
-    excessive outflow fluxes, and `Cn_max` the domain maximum Courant number (`f_disp_qq = 1` adds the largest unit
+  - `Runge` is the fraction of edges recomputed by the adaptive Runge-Kutta (`f_adaptive_runge = 1`; always 0 with the
+    default 0), `ex_flux` the count of suppressed excessive outflow fluxes, and `Cn_max` the domain maximum Courant number (`f_disp_qq = 1` adds the largest unit
     discharge `Q_max`).
   - S is the value at the time of the row. The columns from `Runge` on are the largest of the values at each step
     since the previous row (not the value at the time of the row; the maxima go back to 0 each time a row is written).
@@ -376,7 +380,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 - **Time-step health**: reduce dt if any of the following applies ([Courant number and time step](courant.md)).
   - `Cn_max` exceeds 1 (the run stops by default).
-  - `Runge` stays above some tens of percent.
+  - `Runge` stays above some tens of percent (with `f_adaptive_runge = 1`).
   - `ex_flux` keeps appearing (it is normally 0). When it does, also suspect an oscillating flux at a boundary or a
     structure ([ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation)).
 - **Water budget**: in a closed domain without boundary conditions S is
@@ -432,10 +436,9 @@ concern the whole chapter are the following.
   alone change the flood peak by 10 to 20 % in some cases. Check the grid dependence of results against a run on a finer
   grid.
 - **The depth at the front of a bore is too high with the default settings**: a numerical spike, higher than the level
-  behind by about 40 % of the jump (50–70 % on a fast flow), stands in the first one to three cells. It is also in the
-  output of the maximum depth (`H9999`). A bore that moves into still water or against a flow is 2–4 % too fast. A finer
-  grid does not reduce this. With `f_bore_visc = 1` and `f_adaptive_runge = 0`, the spike is 4–14 % of the jump and the
-  speed differs by at most 0.3 % ([ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there)).
+  behind by about 40 % of the jump (60–80 % for a bore in the direction of the flow), stands in the first one to three
+  cells. It is also in the output of the maximum depth (`H9999`). A finer grid does not reduce this. With
+  `f_bore_visc = 1`, the spike is 4–14 % of the jump ([ENC grid §6.5](encgrid.md#65-the-spike-at-the-front-of-a-bore-and-a-viscosity-that-acts-only-there)).
 - **Strong bores oblique to the grid axes lag with the default settings**: when the depth behind the bore is 4 times the
   depth ahead, the bore lags by up to about 3 % depending on its direction (about 7 % when there is a flow along the
   front), and the direction of the flow behind it is off by up to 12°. A finer grid does not reduce this. With
