@@ -63,7 +63,8 @@ plain のほかの水路の形は、口の幅 b を単位にすると同じで�
   置き、流量の決め方は gate と同じです。
 
 時間刻みは 0.02 s(oblique と plain は 0.0125 s)で、gate を 36 s、oblique を 28 s、height と vwall を 32 s、plain を 16 s まで進めます。
-ほかの設定は既定値です。入力(`data_<幾何>/`)は `make_gateflow.py` が作ります。
+height と vwall は、この時間刻みで流れ始めの段波を安定に解くため、4 段の再計算 `f_adaptive_runge = 1` を使います。ほかの設定は
+既定値です。入力(`data_<幾何>/`)は `make_gateflow.py` が作ります。
 
 ## 理論
 

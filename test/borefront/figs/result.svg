@@ -1231,7 +1231,7 @@ L 63.9 216.719063
      </g>
     </g>
     <g id="text_19">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="70.3" y="219.519063" transform="rotate(-0 70.3 219.519063)">既定(粘性なし・再計算あり)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="70.3" y="219.519063" transform="rotate(-0 70.3 219.519063)">4 段の再計算(粘性なし)</text>
     </g>
    </g>
   </g>
@@ -2730,7 +2730,7 @@ L 63.9 321.318203
      </g>
     </g>
     <g id="text_57">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="70.3" y="324.118203" transform="rotate(-0 70.3 324.118203)">既定(粘性なし・再計算あり)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="70.3" y="324.118203" transform="rotate(-0 70.3 324.118203)">4 段の再計算(粘性なし)</text>
     </g>
     <g id="line2d_108">
      <path d="M 47.9 333.318203 
@@ -3088,51 +3088,51 @@ L 822.96 491.56
    </g>
    <g id="legend_3">
     <g id="line2d_145">
-     <path d="M 689.36 297.317891 
-L 697.36 297.317891 
-L 705.36 297.317891 
+     <path d="M 693.36 297.317891 
+L 701.36 297.317891 
+L 709.36 297.317891 
 " style="fill: none; stroke: #257de0; stroke-width: 1.8; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m20f4130649" x="697.36" y="297.317891" style="fill: #257de0; stroke: #257de0"/>
+      <use xlink:href="#m20f4130649" x="701.36" y="297.317891" style="fill: #257de0; stroke: #257de0"/>
      </g>
     </g>
     <g id="text_79">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="711.76" y="300.117891" transform="rotate(-0 711.76 300.117891)">粘性あり(f_bore_visc = 1)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="715.76" y="300.117891" transform="rotate(-0 715.76 300.117891)">粘性あり(f_bore_visc = 1)</text>
     </g>
     <g id="line2d_146">
-     <path d="M 689.36 309.318203 
-L 697.36 309.318203 
-L 705.36 309.318203 
+     <path d="M 693.36 309.318203 
+L 701.36 309.318203 
+L 709.36 309.318203 
 " style="fill: none; stroke: #f47230; stroke-width: 1.8; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m69736c2db6" x="697.36" y="309.318203" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
+      <use xlink:href="#m69736c2db6" x="701.36" y="309.318203" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_80">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="711.76" y="312.118203" transform="rotate(-0 711.76 312.118203)">粘性なし</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="715.76" y="312.118203" transform="rotate(-0 715.76 312.118203)">粘性なし</text>
     </g>
     <g id="line2d_147">
-     <path d="M 689.36 321.318203 
-L 697.36 321.318203 
-L 705.36 321.318203 
+     <path d="M 693.36 321.318203 
+L 701.36 321.318203 
+L 709.36 321.318203 
 " style="fill: none; stroke: #00b894; stroke-width: 1.8; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m10e6f17631" x="697.36" y="321.318203" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+      <use xlink:href="#m10e6f17631" x="701.36" y="321.318203" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_81">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="711.76" y="324.118203" transform="rotate(-0 711.76 324.118203)">既定(粘性なし・再計算あり)</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="715.76" y="324.118203" transform="rotate(-0 715.76 324.118203)">4 段の再計算(粘性なし)</text>
     </g>
     <g id="patch_15">
-     <path d="M 689.36 336.118203 
-L 705.36 336.118203 
-L 705.36 330.518203 
-L 689.36 330.518203 
+     <path d="M 693.36 336.118203 
+L 709.36 336.118203 
+L 709.36 330.518203 
+L 693.36 330.518203 
 z
 " style="fill: #e9e9e9"/>
     </g>
     <g id="text_82">
-     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="711.76" y="336.118203" transform="rotate(-0 711.76 336.118203)">許容の幅</text>
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="715.76" y="336.118203" transform="rotate(-0 715.76 336.118203)">許容の幅</text>
     </g>
    </g>
   </g>

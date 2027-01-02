@@ -24,6 +24,7 @@
 
 &list_enc
   f_opening_dynamic = 2    ! 塞がれた開口の動的振り替え(0: なし、2: 全エッジ)
+  f_adaptive_runge = 1     ! 流れ始めの段波を 4 段で計算し直す(この時間刻みで安定に解くため。既定の 0 では dt を 0.16 s にする)
 /
 
 &list_initial

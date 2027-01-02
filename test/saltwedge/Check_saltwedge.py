@@ -23,7 +23,7 @@
   wide・diag        (1)(2)(4) を、120 m のセル(川幅 1 セル)と 45 度の川で。淡水の厚さは ±2 %
   offshore          (4) を、海域マスクを河口の 480 m 沖に置いて。河口の淡水の厚さは h1c の −8〜0 %(限界の断面が河口の
                     少し沖へ移る)、くさびの長さは、河口のその厚さから積分した理論の ±2Δs
-  sway              (6) 川の水面が横に揺れ続けていても、くさびの長さが q250 の ±5 %
+  sway              (6) 川の水面が横に揺れ続けていても(左右のセルの水深の差が 3 mm 以上)、くさびの長さが q250 の ±5 %
   expel             (7) F0 = q/(H√(g'H)) > 1 の流れが、川を満たした塩水をすべて押し出す(4 時間後に 1 m³ 以下)
   old               (8) 以前の形(f_salt_current = 0)では、同じ q200 の川に塩水が入らない(河口の淡水の厚さ = 水深)
   rt2               (9) 5 時間で保存して再開した計算の最後の分布が、続けて回した q200 とバイト単位で一致
@@ -182,8 +182,8 @@ def river(case):
         n = frames('result_q250')[-1][0]
         L0 = tip(xs, profile(sec, field('result_q250', 'Hss', n, nx, ny)))
         sway = max(abs(H[rows[0][0][0]][rows[0][0][1]] - H[rows[0][-1][0]][rows[0][-1][1]]) for _, rows in sec)
-        check(abs(L / L0 - 1.0) <= 0.05, '(6) length of the wedge %.0f m, q250 %.0f m: %+.1f %% (within 5 %%; the depth of the two rows of cells '
-              'differs by up to %.0f mm)' % (L, L0, 100 * (L / L0 - 1.0), 1000 * sway))
+        check(abs(L / L0 - 1.0) <= 0.05 and sway >= 3e-3, '(6) length of the wedge %.0f m, q250 %.0f m: %+.1f %% (within 5 %%; the depth of '
+              'the two rows of cells differs by up to %.1f mm, >= 3 mm)' % (L, L0, 100 * (L / L0 - 1.0), 1000 * sway))
         return ledger(case)
     h1c, curve = theory(q, ph[0])
     if case == 'offshore':

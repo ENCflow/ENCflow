@@ -49,6 +49,7 @@ channel.
 | Scalar transport | MUSCL (`f_scalar_scheme = 3`, default) | same |
 | morfac | 1 (update every step) | 1e-8 (bed changes do not alter the flow; the exchange with the water column runs in hydraulic time) |
 | Run time | dt = 0.1 s, 8 s; judged on the final state | dt = 0.2 s, 3600 s; output at 1200, 2400 and 3600 s |
+| Time integration of the flow | default | four-stage recomputation, `f_adaptive_runge = 1` (keeps the bore at the start of the flow stable with this time step) |
 
 | Configuration | File | Equilibrium formula `f_esform` | Settling velocity $`w_f`$ | β | Items judged |
 |---|---|---|---|---|---|

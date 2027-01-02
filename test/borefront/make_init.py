@@ -8,7 +8,7 @@
           地盤高 d_tank/z.txt と初期水深 d_tank/h0.txt だけを書く。
   line  : 摩擦のない平らな床の、一様な流れ u0 に乗ったダム破壊(1 次元)。解は、止まった水のダム破壊の解(Stoker)を
           u0 t だけずらしたものなので、段波の形は u0 によらない。流れに沿う 2 辺は側方 Neumann(外にも同じ流れが続く)。
-          粘性あり(on)・粘性なし(no)・既定(df。段波の先頭の流速を 4 段で計算し直す f_adaptive_runge = 1)と、時間中心の
+          粘性あり(on)・粘性なし(no。既定)・段波の先頭の流速を 4 段で計算し直す f_adaptive_runge = 1(rk)と、時間中心の
           併用(tc)・時間刻みの半分(dt)・強い段波(st が粘性あり、sn がなし)・北へ進む段波(ty)。
   steady: 起伏を越える定常の流れ(起伏の下流側に跳水がある)。粘性の有無で、落ち着いた後の流れを比べる。
   wave  : 閉じた水槽の小さな定在波。粘性が波を弱める分を、線形の波の見積りと比べる。
@@ -45,6 +45,7 @@ STRONG = (5.0, 0.5)                    # 強い段波(段差 1.48 m、フルー�
 U0 = (-2.0, -1.6, -0.8, 0.0, 2.0, 4.0)
 ON = "  f_bore_visc = 1\n  f_adaptive_runge = 0\n"
 NO = "  f_adaptive_runge = 0\n"
+RK = "  f_adaptive_runge = 1\n"
 
 
 def tag(u0):
@@ -58,7 +59,7 @@ for _u in U0:
 for _u in U0:
     LINE_CASES["no_" + tag(_u)] = (_u, WEAK, LINE_DT, "x", NO)
 for _u in U0:
-    LINE_CASES["df_" + tag(_u)] = (_u, WEAK, LINE_DT, "x", "")
+    LINE_CASES["rk_" + tag(_u)] = (_u, WEAK, LINE_DT, "x", RK)
 for _u in (-1.6, 0.0, 2.0):
     LINE_CASES["tc_" + tag(_u)] = (_u, WEAK, LINE_DT, "x", ON + "  f_time_center = 1\n")
 LINE_CASES["dt_p40"] = (4.0, WEAK, LINE_DT / 2, "x", ON)

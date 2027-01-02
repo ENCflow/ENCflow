@@ -109,11 +109,11 @@ stop_check "f_bore_visc = 1 requires p_bore_visc > 0" \
 stop_check "f_bore_visc must be 0(none) or 1" \
     "  f_bore_visc = 1" "  f_bore_visc = 2"
 VARIANT_SRC=p_wave_s_on.txt variant wrk_param_bad.txt "dir_result = 'result_wave_s_on'" "dir_result = 'result_bad'" \
-    $'  f_adaptive_runge = 0\n' "" || exit 1
+    "  f_adaptive_runge = 0" "  f_adaptive_runge = 1" || exit 1
 run wrk_param_bad.txt Screen_bad.log
 grep -q "f_adaptive_runge = 0 is recommended with it" Screen_bad.log && ! grep -q "f_adaptive_runge = 0 is recommended" Screen_wave_s_on.log \
     || { echo "ERROR: the advice on f_adaptive_runge is not printed as expected" >&2; exit 1; }
-echo "  ok   advises f_adaptive_runge = 0 when it is not set"
+echo "  ok   advises f_adaptive_runge = 0 when f_adaptive_runge = 1 is set"
 rm -rf result_bad
 
 echo "=== borefront verification PASS ==="

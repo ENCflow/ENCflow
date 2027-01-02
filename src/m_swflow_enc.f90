@@ -106,7 +106,7 @@ module m_swflow_enc
     integer :: f_hcap_upwind != 1              ! セル境界水深 (0:両側平均, 1:上流側水深で頭打ち, 2:上流側水深,
                                             !   3:1 の頭打ちを、深く沈んだ斜面を下る辺でだけ、水面が水平なら
                                             !   両側平均までゆるめる。cap_he_slope。§221)
-    integer :: f_adaptive_runge != 1           ! 適応的ルンゲクッタ
+    integer :: f_adaptive_runge != 0           ! 適応的ルンゲクッタ (0: なし, 1: 流量の急に変わったエッジの再計算)
     integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
                                             !   する。§166)
     integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジの流速 (0: 従来, 1: 濡れた側のセルの水が乾いた
@@ -205,7 +205,7 @@ module m_swflow_enc
                                             !   流入の割合のしきい値と、流入の線の先のセルが同じ水体かの
                                             !   水深の比のしきい値にも使う(§110)。4 つの値の規則の、分ける元・
                                             !   比べる元の流量が取るに足らない大きさかのしきい値にも使う(§113.9)
-    real :: p_adprunge_thresh != 2.0           ! threshold of adaptive Runge-Kutta
+    real :: p_adprunge_thresh != 1.5           ! threshold of adaptive Runge-Kutta
     real :: p_diffusion_nu != 0.0              ! 拡散項の動粘性係数 (m2/s。モデル2では
                                             !   加算のバックグラウンド粘性)
     real :: p_diffusion_alpha != 0.41/6        ! ゼロ方程式モデルの係数 α (ν=ν0+α·u*·h)
@@ -3739,7 +3739,7 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
   call calc_kth_flux(p, g, s, sx, uve, tae, i, j, k, in, jn, 0, uve1, mne1, hee)
 
   ! 適応的ルンゲクッタ
-  !   流速または流量がmaglim倍以上、1/maglim以下、逆方向に変化した場合はルンゲクッタで再計算
+  !   流量が maglim 倍を超える、1/maglim を下回る、逆方向に変わるエッジをルンゲクッタで再計算(f_adaptive_runge = 1)
   !   堤防壁エッジは bank_wall が結果を上書きするため判定しない(前ステップ値
   !   が堰流量なので毎ステップ閾値超になり、RK の再計算が無駄になるうえ
   !   Runge 列が壁エッジ数で埋まる。§68.29 原因 2)

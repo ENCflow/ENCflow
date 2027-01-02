@@ -25,6 +25,7 @@
 /
 &list_enc
   f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+  f_adaptive_runge = 1       ! 流量が急に変わった辺の 4 段の再計算(途中の段が、隣の帯の辺の前のステップの流量を読む)
 /
 &list_initial
   f_htype = 1

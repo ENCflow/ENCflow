@@ -49,14 +49,15 @@ scheme.
 | Time step | dt = 0.05 s (stability limit ν_max = 7.07 m²/s) |
 | Duration | 12.5 s (the time at which σ² + 2νt doubles and the velocity at the centre falls to 1/√2) |
 | Measurement | 4 probes (middle column ix = 100, x = 99.5 m; distances from the centre r = 0, 10, 20, 30 m) record u every 0.25 s. The distribution of u is written every 6.25 s |
-| `&list_enc` | only the two items of the diffusion term; the rest are defaults |
+| `&list_enc` | the two items of the diffusion term, and `f_adaptive_runge = 1` in `param.txt` only; the rest are defaults |
 
 The flow is uniform in x, so on the middle column the pressure and advection terms of the momentum equation vanish
 and only the diffusion term acts. At the walls at both ends in x the flow is blocked and the water level changes
 slightly; the resulting wave travels inwards but does not reach the middle column within 12.5 s (see the results).
-The adaptive Runge–Kutta is left on as by default, which also checks the first step of a run that starts with a
-velocity (the initialisation builds the edge discharges per unit width together with the velocities; developer.md
-§7). U0, σ, ν and yc are kept in pairs in `param*.txt`, `jet_gaussian` in `src/user_initial.f90`, and
+`param.txt` recomputes in four stages the edges whose discharge changes abruptly (`f_adaptive_runge = 1`), which also
+checks the first step of a run that starts with a velocity: the decision to recompute reads the discharge of the
+previous step, so it goes wrong in the first step unless the initialisation builds the edge discharges per unit width
+together with the velocities (developer.md §7). U0, σ, ν and yc are kept in pairs in `param*.txt`, `jet_gaussian` in `src/user_initial.f90`, and
 `Check_analytic.py`.
 
 | Configuration | Difference | How it is run |
@@ -242,7 +243,7 @@ estimate.
   walls (small changes run ahead of the 39 m travelled at the long-wave speed). The depth on the middle column (99.5 m
   from the walls) stays at 1.0000 m, and the velocity varies only by one last printed digit (1e-4 m/s) between
   x = 60 and 140 m.
-- Running with `f_adaptive_runge = 0` gives the same probe velocities in the printed digits.
+- Running `param.txt` with the default `f_adaptive_runge = 0` gives the same probe velocities in the printed digits.
 
 **Configurations with virtual walls.**
 

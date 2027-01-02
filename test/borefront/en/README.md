@@ -6,8 +6,8 @@
 
 At the front of a bore (a travelling step in the depth, such as the head of a tsunami going up a river or a dam-break wave), the
 computation produces a spike 1–3 cells wide that stands above the water level behind it. `f_bore_visc = 1` (`&list_enc`) places a
-viscosity only in the cells at the front of the bore and lowers this spike. Use it together with `f_adaptive_runge = 0`. This case
-checks, with four configurations, that the setting does its work and does not change other flows.
+viscosity only in the cells at the front of the bore and lowers this spike. Use it together with `f_adaptive_runge = 0` (the
+default). This case checks, with four configurations, that the setting does its work and does not change other flows.
 
 - **`line`**: bores carried by a uniform flow (29 cases). The height of the spike, the position of the front and the depth behind it
   are compared with the Stoker solution.
@@ -16,9 +16,10 @@ checks, with four configurations, that the setting does its work and does not ch
 - **`tank`**: a partial dam break in a tank with a dry hill and a dry slope. It checks the match with the reference, between restarted
   and uninterrupted runs, and between serial and parallel runs, and the conservation of the water volume.
 
-**With the viscosity, the spike drops to 4–14 % of the jump.** It is 33–81 % without the viscosity and 35–71 % with the default
-settings. The position of the front after 160 s agrees with the solution within 2.6 m (0.3 cells). With the default settings, bores
-that travel into still water or against a flow run 23–48 m (2–4 %) ahead of the solution.
+**With the viscosity, the spike drops to 4–14 % of the jump.** It is 33–81 % without the viscosity (the default settings). The
+position of the front after 160 s agrees with the solution within 2.6 m (0.3 cells). With `f_adaptive_runge = 1`, which recomputes
+places where the discharge has changed abruptly in four stages (no viscosity), the spike is 35–71 %, and bores that travel into still
+water or against a flow run 23–48 m (2–4 %) ahead of the solution.
 
 The remaining spike is higher when the flow is faster in the direction of the bore, and the front spreads over 2.4–2.9 cells
 ([Limitations](#limitations)).
@@ -65,8 +66,8 @@ bore goes up against the flow.
 | Name | Settings | Bore | u₀ (m/s) |
 |---|---|---|---|
 | `on` | `f_bore_visc = 1`, `f_adaptive_runge = 0` | Weak | −2, −1.6, −0.8, 0, +2, +4 |
-| `no` | Only `f_adaptive_runge = 0` (no viscosity) | Weak | Same |
-| `df` | Default (no viscosity, `f_adaptive_runge = 1`) | Weak | Same |
+| `no` | Default (no viscosity, `f_adaptive_runge = 0`) | Weak | Same |
+| `rk` | Four-stage recomputation, `f_adaptive_runge = 1` (no viscosity) | Weak | Same |
 | `tc` | `on` with the time centering `f_time_center = 1` | Weak | −1.6, 0, +2 |
 | `dt` | `on` with half the time step | Weak | +4 |
 | `st`, `sn` | The settings of `on` and `no` | Strong | −1.6, 0, +2 |
@@ -193,13 +194,13 @@ amplitude of 5 %, the values are only printed).
 ```
 
 **Settings that cannot be used.** `f_advection_scheme = 1`, `f_govequation = 1`, `p_bore_visc = 0` and `f_bore_visc = 2` each stop at
-start-up with their own message. When `f_adaptive_runge = 0` is not set, a line recommends it.
+start-up with their own message. When `f_adaptive_runge = 1` is set with it, a line recommends 0.
 
 `Run_MPI.sh N` applies the same criteria on N ranks (2 by default, up to 4; the unusable settings are left out). It also checks that
 the fields of `tank`, of `ty_m16`, whose bore crosses the band boundaries, and of the strong bore `st_p00` match byte for byte between
 N ranks and one rank of the same executable.
 
-The values of `df`, `st` and `sn` are only listed and, except for (e), not judged. The tolerances were set by adding a margin to the
+The values of `rk`, `st` and `sn` are only listed and, except for (e), not judged. The tolerances were set by adding a margin to the
 values of `on` and `tc`.
 
 ## Results
@@ -215,26 +216,26 @@ from the solution after 160 s; positive values are ahead of the solution.
 | Quantity | Setting | u₀ = −2 | −1.6 | −0.8 | 0 | +2 | +4 m/s |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Height of the spike (% of the jump) | `on` (with the viscosity) | 4.4 | 4.5 | 5.2 | 6.1 | 9.1 | 13.7 |
-| | `no` (without the viscosity) | 32.8 | 38.3 | 42.6 | 44.4 | 56.1 | 80.6 |
-| | `df` (default) | 48.4 | 41.1 | 35.3 | 36.0 | 52.9 | 71.1 |
+| | `no` (without the viscosity; default) | 32.8 | 38.3 | 42.6 | 44.4 | 56.1 | 80.6 |
+| | `rk` (four-stage recomputation) | 48.4 | 41.1 | 35.3 | 36.0 | 52.9 | 71.1 |
 | Difference of the front after 160 s (m) | `on` | +0.8 | +0.6 | +0.8 | +0.1 | −1.1 | −2.6 |
 | | `no` | +1.4 | +0.3 | −0.6 | −4.1 | −7.4 | −13.3 |
-| | `df` | +25.9 | +23.2 | +36.1 | +47.7 | 0.0 | −0.5 |
+| | `rk` | +25.9 | +23.2 | +36.1 | +47.7 | 0.0 | −0.5 |
 | Difference of the depth behind (% of the jump) | `on` | +0.01 | −0.01 | −0.04 | −0.04 | −0.06 | +0.03 |
 | | `no` | +0.14 | +0.26 | +0.04 | −0.04 | −0.09 | +0.05 |
-| | `df` | −2.12 | −1.79 | −2.30 | −2.98 | −0.59 | −0.70 |
+| | `rk` | −2.12 | −1.79 | −2.30 | −2.98 | −0.59 | −0.70 |
 | Width of the front (cells) | `on` | 2.7 | 2.7 | 2.4 | 2.5 | 2.5 | 2.4 |
 | | `no` | 1.7 | 1.5 | 1.3 | 1.3 | 1.4 | 1.2 |
-| | `df` | 1.4 | 1.4 | 1.3 | 1.6 | 1.3 | 1.1 |
+| | `rk` | 1.4 | 1.4 | 1.3 | 1.6 | 1.3 | 1.1 |
 
 - **The spike with the viscosity is 1/6 to 1/8 of that without it.** It is 0.06–0.18 m high and grows with u₀.
 - **Without the viscosity, the depth behind the front keeps going up and down from cell to cell** (Figure 2 (a)). With the viscosity,
   it cannot be told apart from the solution from 2–3 cells behind the front.
-- **With the default settings, bores that travel into still water or against a flow are too fast.** The error is 2.1–4.2 % of the
-  1,129 m that the bore has travelled relative to the water ahead. The mechanism that recomputes only the edges where the discharge has
-  changed abruptly (`f_adaptive_runge = 1`) adds momentum to the bore, and the depth behind also drops by 2–3 % of the jump. This does
-  not happen in the runs without it (`no` and `on`).
-- **For u₀ = +2 and +4 m/s the default front agrees with the solution, but not because the computation is right.** The effect of the
+- **With the four-stage recomputation, `f_adaptive_runge = 1`, bores that travel into still water or against a flow are too fast.**
+  The error is 2.1–4.2 % of the 1,129 m that the bore has travelled relative to the water ahead. Only the edges where the discharge has
+  changed abruptly are recomputed, which adds momentum to the bore, and the depth behind also drops by 2–3 % of the jump. This does
+  not happen in the runs without the recomputation (`no` and `on`).
+- **For u₀ = +2 and +4 m/s the front of `rk` agrees with the solution, but not because the computation is right.** The effect of the
   recomputation (too fast) and that of the spike (too slow, −7.4 and −13.3 m in `no`) cancel out.
 
 ### Bores with other settings and strengths

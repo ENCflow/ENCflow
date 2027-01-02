@@ -53,7 +53,7 @@ There are 12 river cases. The discharges are per 120 m of river width.
 | wide | 200 | cells of 120 m, river 1 cell wide | a coarse grid |
 | diag | 200 | cells of 60 m, river at 45° (3 diagonals) | a river oblique to the axes of the grid |
 | offshore | 200 | 480 m of sea, 600 m wide, computed outside the mouth, with the sea mask beyond it | position of the sea mask |
-| sway | 250 | same as q250 | a flow in which the water surface of the river keeps swaying sideways (inflow distributed by the 5/3 power of the depth, `inflow_dist = 2`) |
+| sway | 250 | same as q250 | a flow in which the water surface of the river keeps swaying sideways (the inflows of the left and right cells rise and fall by 0.3 % in opposite directions with a constant sum; the period is the natural period of the sway across the river, 38 s) |
 | expel | 500 | same as q250, started from a river full of salt water | a fast flow that pushes the salt water out |
 | old | 200 | same as q200 | the diffusive form (`f_salt_current = 0`, `salt_ni` = 0.025) |
 | rt1, rt2 | 200 | same as q200 | saved after 5 hours (rt1), restarted and run to 12 hours (rt2) |
@@ -124,7 +124,7 @@ the river. The computed length of the wedge is the distance from the mouth to wh
 | (3) Shape of the wedge | q150, q200, q250 | where the salt water is 1 m thick or more, within 0.02 m of the theory moved half a cell upstream |
 | (4) At rest | q150, q200, q250, full, wide, diag, offshore | change of the thickness of the salt water in the last hour of 1 mm or less |
 | (5) Independent of the start | full | thickness of the salt water within 1 mm of q200 |
-| (6) Robust against a swaying water surface | sway | length of the wedge within ±5 % of q250 |
+| (6) Robust against a swaying water surface | sway | the depths of the left and right cells differ by 3 mm or more, and the length of the wedge is within ±5 % of q250 |
 | (7) Pushed out | expel | 1 m³ of salt water or less left in the river after 4 hours |
 | (8) Diffusive form | old | no salt water enters the river |
 | (9) Restart | rt2 | H and Hss at 12 hours identical byte by byte to q200, which ran without interruption |
@@ -168,8 +168,8 @@ triangles mark the fronts of the theory without friction.
 - **Position of the sea mask**: moving it 480 m offshore changes the length of the wedge only from 1,140 m to 1,168 m
   (+2.5 %). The limit of the flow at the mouth sets the thickness of the fresh water, so its thickness offshore does not have
   to be given.
-- **Swaying water surface**: in sway the depths of the two cells across the river keep differing by up to 52 mm, but the wedge
-  is 542 m long, only −1.3 % from q250, which does not sway.
+- **Swaying water surface**: in sway the depths of the two cells across the river keep differing by up to 8 mm, but the wedge
+  is 541 m long, only −1.4 % from q250, which does not sway. The difference grows with the sway ([limits](#limits)).
 - **Start**: full, started from a river full of salt water, has the same shape as q200 within 0.06 mm after 12 hours.
 - **Pushed out**: a flow of $`F_0`$ = 1.05 pushes all 780,000 m³ of salt water that filled the river out within 4 hours.
 - **Diffusive form** (old): no salt water enters the river, because no flow along the bottom acts between the river and the
@@ -190,6 +190,9 @@ ledger closes within 7×10⁻⁸ of the largest term in all cases.
   $`n_i`$ (for the conditions of q200, the length of the theory is 304 m with $`n_i`$ = 0.025). Calibrate it on the observed
   position of the tip ([§11 of the explanation](../../../docs/en/users_guide/salt_models.md#11-using-encflow)).
 - For a wedge only a few cells long, the 1.5 cells at the tip are a large relative difference.
+- When the water surface of the river sways strongly from side to side, the wedge gets shorter. In trials with the change of the
+  inflows of sway raised to 1, 2, 5 and 10 %, the depths of the left and right cells differed by up to 24, 48, 118 and 233 mm, and
+  the wedge was 3, 8, 17 and 5 % shorter.
 - Only rivers at 0° and 45° are tested. In rivers at angles in between, the banks form steps that narrow the passage width (at
   15–35°, to 0.84–0.85 of the river width when the river is one cell wide and 0.94–0.96 when it is three; §4 of the
   explanation).

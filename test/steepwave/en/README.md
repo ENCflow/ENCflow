@@ -272,8 +272,8 @@ What this run shows:
   Stoker solution[^stoker57] moved to a frame moving with the layer for a wet slope) are not used. In a computation where the whole
   layer accelerates beyond 40 m/s, the numerical errors around the front and the bore are as large as the difference
   between 2 and 3 (15 % of the wave speed in theory), so they cannot be told apart (developer.md §100).
-- No correction is added on boundary edges (walls, free outflow) or structures (they keep $`g_e`$). The change of depth
-  between the Runge–Kutta stages is multiplied by $`g_e`$ ($`g'`$ is obtained once per edge from the quantities at time
+- No correction is added on boundary edges (walls, free outflow) or structures (they keep $`g_e`$). With
+  `f_adaptive_runge = 1`, the change of depth between the stages is multiplied by $`g_e`$ ($`g'`$ is obtained once per edge from the quantities at time
   $`n`$; a simplification of ENCflow).
 - There is no analytic test in combination with non-hydrostatic pressure (`fn_nh`) or debris flows (the normal stress of
   the yield of mixtures is evaluated with $`g'`$) (steep_slope.md §6.2).

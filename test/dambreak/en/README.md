@@ -236,7 +236,7 @@ viscosity that acts only at the front of the bore added to it (not judged; the v
 
 | Settings of `&list_enc` | Bore position / $`h_m`$ / $`u_m`$ | Spike |
 |---|---|---:|
-| default (`f_adaptive_runge = 1`) | +1.23 % / −1.45 % / +1.17 % | 0.86 m |
+| `f_adaptive_runge = 1` (the regression setting) | +1.23 % / −1.45 % / +1.17 % | 0.86 m |
 | `f_adaptive_runge = 0` | −0.34 % / −0.15 % / +0.06 % | 0.95 m |
 | `f_adaptive_runge = 0` and `f_bore_visc = 1` | −0.07 % / −0.19 % / +0.09 % | 0.15 m |
 

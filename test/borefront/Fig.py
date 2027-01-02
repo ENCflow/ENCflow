@@ -105,7 +105,7 @@ def fig_result():
     k = round(mi.LINE_TT / mi.LINE_DTF)
     series = (('on', T('粘性あり(f_bore_visc = 1)', 'with the viscosity (f_bore_visc = 1)'), S[0], 'o'),
               ('no', T('粘性なし', 'without the viscosity'), S[1], 's'),
-              ('df', T('既定(粘性なし・再計算あり)', 'default (no viscosity, with the recomputation)'), S[2], '^'))
+              ('rk', T('4 段の再計算(粘性なし)', 'four-stage recomputation (no viscosity)'), S[2], '^'))
     for ax, u, name in ((axs[0, 0], -1.6, T('(a) 流れをさかのぼる段波(u₀ = −1.6 m/s)', '(a) A bore against the flow (u₀ = −1.6 m/s)')),
                         (axs[0, 1], 2.0, T('(b) 流れと同じ向きの段波(u₀ = +2 m/s)', '(b) A bore with the flow (u₀ = +2 m/s)'))):
         xb = mi.LINE_XD + (s + u) * mi.LINE_TT
@@ -121,7 +121,7 @@ def fig_result():
         ax.set_title(name)
         F.grid(ax)
     axs[0, 0].legend(loc='lower left')
-    res = {c: C.measure(c) for c in mi.LINE_CASES if c[:2] in ('on', 'no', 'df', 'tc')}
+    res = {c: C.measure(c) for c in mi.LINE_CASES if c[:2] in ('on', 'no', 'rk', 'tc')}
     for c, lab, col, mk in series + (('tc', T('粘性 + 時間中心', 'viscosity + time centering'), S[3], 'D'),):
         u = [mi.LINE_CASES[q][0] for q in res if q.startswith(c)]
         axs[1, 0].plot(u, [100 * res[q][0] for q in res if q.startswith(c)], color=col, lw=1.8, marker=mk, ms=5, label=lab)

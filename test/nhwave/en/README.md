@@ -225,7 +225,7 @@ $`\Lambda`$ (infinite grid; the equation in Theory). The periods and the exact v
 - With the adaptive Runge–Kutta off, the period differs from the plane ENC theory by less than 0.04 % at every depth
   and in both modes. The deviation of the hydrostatic period is almost fully explained by the numerical dispersion of
   the grid (the equation for $`\Lambda`$).
-- With the adaptive Runge–Kutta on (the default, as in `param.txt`), the period gets longer as the depth increases:
+- With the adaptive Runge–Kutta on (as in `param.txt`), the period gets longer as the depth increases:
   +0.13 % (x) and +0.15 % (diagonal) at h0 = 16 m. It disappears when the adaptive Runge–Kutta is turned off, so it
   comes from the time integration, but the mechanism has not been examined.
 - Varying Δt in the x mode at h0 = 8 m, the difference from the plane theory is +0.03 % at Δt = 0.005 s and +0.61 % at

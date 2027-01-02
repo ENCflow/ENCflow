@@ -29,7 +29,8 @@
   f_advection_bend = 1
   f_advection_lateral = 1
   f_dry_head_cap = 3
-  p_adprunge_thresh = 1.1   ! 流量が 1.1 倍を超えて変わる辺を、4 段の時間積分で解き直す(既定は 1.5)
+  f_adaptive_runge = 1      ! 流量が急に変わった辺を、4 段の時間積分で解き直す(既定は 0 = しない)
+  p_adprunge_thresh = 1.1   ! 解き直すのは、流量が 1.1 倍を超えて変わった辺(既定は 1.5)
 /
 
 &list_geoinfo

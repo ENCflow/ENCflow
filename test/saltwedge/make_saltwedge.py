@@ -5,6 +5,7 @@
 
   data_saltwedge/{z,x,sw}_<格子>.txt    地盤高・計算するセル・海域マスク(行列の並びは先頭行が北端)
   data_saltwedge/bound_<構成>.txt        上流端の区間流入(param の fn_boundary が読む)
+  data_saltwedge/sway_{1,2}.txt          構成 sway の、左右のセルの流量の時系列
   data_saltwedge/hss0_lock.txt           構成 lock の初めの塩水(南半分が全層)
   wrk_param_<構成>.txt                   param_river.txt の行を書き換えた設定(構成 q200 と lock は param_*.txt のまま使う)
 """
@@ -18,6 +19,8 @@ H = 4.0          # 水深 (m)
 B = 120.0        # 川幅 (m)(45 度の川は、斜めに 3 セルで 127.3 m。幅あたりの流量をそろえる)
 NSEA = 2         # 海域マスクの行数
 LAND = 3.0       # 計算しないセルの地盤高 (m)
+SWAY = 0.003     # 構成 sway: 左右のセルの流量を、合計を変えずに、逆向きに増減させる割合(三角波の振幅)
+SWAY_T = 2.0 * B / math.sqrt(9.8 * H)     # 同、周期 (s)。川幅いっぱいの水面の横揺れの固有周期(38.3 s)
 
 # 格子: (種類, 格子幅 m, 川の長さ m)。river = 北から南へ流れる川、diag = 北西から南東へ流れる 45 度の川、
 #       sea = river の南に計算する海(幅 600 m、沖へ 480 m)を付け、その南を海域マスクにしたもの
@@ -29,12 +32,12 @@ GRIDS = {
     'diag': ('diag', 60.0, 2400.0),
     'offshore': ('sea', 60.0, 2400.0),
 }
-# 構成: (格子, 流量 m3/s(幅 120 m あたり), 計算時間 h, 書き換える行)。sway だけは流入を水深の 5/3 乗で配る(inflow_dist = 2)
+# 構成: (格子, 流量 m3/s(幅 120 m あたり), 計算時間 h, 書き換える行)
 CASES = {
     'q150': ('q150', 150.0, 24, []),                                        # 流量を変える
     'q200': ('q200', 200.0, 12, []),
     'q250': ('q250', 250.0, 12, []),
-    'sway': ('q250', 250.0, 48, []),                                        # 川の水面が横に揺れ続ける流れ
+    'sway': ('q250', 250.0, 12, []),                                        # 流入を左右で増減させ、川の水面を横に揺らす
     'full': ('q200', 200.0, 12, [('salt_hss0', '4.0')]),                    # 塩水で満ちた川から始める
     'wide': ('wide', 200.0, 12, [('dt', '8.0')]),                           # 120 m のセル(川幅 1 セル)
     'diag': ('diag', 200.0, 12, [('dt', '5.0')]),                           # 45 度の川
@@ -104,13 +107,20 @@ def main():
     g = {name: grid(name) for name in GRIDS}
     for case, (name, q, hours, reps) in CASES.items():
         nx, ny, dx, inflow = g[name]
+        qt = q * width(name) / B
         with open(os.path.join(OUT, 'bound_%s.txt' % case), 'w') as f:
             f.write('&list_bound_edge\n/\n&list_bound_inflow\n')
-            for k, (j, i) in enumerate(inflow):
-                f.write('  inflow_cell(:,%d,1) = %d, %d\n' % (k + 1, i + 1, j + 1))
-            qt = q * width(name) / B
-            f.write('  inflow_val(:,1,1) = 0, %.6f\n  inflow_val(:,2,1) = 99999, %.6f\n' % (qt, qt))
-            f.write('  inflow_dist(1) = %d\n/\n' % (2 if case == 'sway' else 0))      # 0 = 流入のセルへ均等に配る
+            if case == 'sway':                                                # 左右のセルを別の区間にする
+                for k, (j, i) in enumerate(inflow):
+                    f.write("  inflow_cell(:,1,%d) = %d, %d\n  fn_inflow_val(%d) = 'sway_%d.txt'\n" % (k + 1, i + 1, j + 1, k + 1, k + 1))
+                    n = int(hours * 7200 / SWAY_T) + 2                        # 半周期ごとの山と谷(間は線形に内挿される)
+                    out('sway_%d.txt' % (k + 1), [(m * SWAY_T / 120.0, qt / 2 * (1 + SWAY * (-1) ** (m + k))) for m in range(n)], '%.6f')
+            else:
+                for k, (j, i) in enumerate(inflow):
+                    f.write('  inflow_cell(:,%d,1) = %d, %d\n' % (k + 1, i + 1, j + 1))
+                f.write('  inflow_val(:,1,1) = 0, %.6f\n  inflow_val(:,2,1) = 99999, %.6f\n' % (qt, qt))
+                f.write('  inflow_dist(1) = 0\n')                             # 0 = 流入のセルへ均等に配る
+            f.write('/\n')
         write_param(case, [('tt', '%d' % (hours * 3600)), ('fn_boundary', "'data_saltwedge/bound_%s.txt'" % case),
                            ('dir_result', "'result_%s'" % case), ('nx', '%d' % nx), ('ny', '%d' % ny),
                            ('dx', '%.1f' % dx), ('dy', '%.1f' % dx), ('fn_z', "'z_%s.txt'" % name),

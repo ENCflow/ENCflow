@@ -75,7 +75,9 @@ upstream end, flows out of the opening onto a dry bed, and the cells at the down
   sticking out stand on a horizontal bed, and their discharge is set in the same way as in gate.
 
 The time step is 0.02 s (0.0125 s for oblique and plain), and gate runs for 36 s, oblique for 28 s, height and vwall for
-32 s and plain for 16 s. All other settings are defaults. `make_gateflow.py` makes the input (`data_<geometry>/`).
+32 s and plain for 16 s. height and vwall use the four-stage recomputation, `f_adaptive_runge = 1`, to keep the bore at
+the start of the flow stable with this time step. All other settings are defaults. `make_gateflow.py` makes the input
+(`data_<geometry>/`).
 
 ## Theory
 

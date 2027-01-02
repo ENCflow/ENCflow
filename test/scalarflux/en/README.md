@@ -59,7 +59,7 @@ on the banks; orange arrow: a diagonal link that connects the cells of the two b
 | pond, pond4 | `param_pond.txt` | A river with levees crosses an uneven pond diagonally; with a levee breach, buildings and dry ground. The concentration is uniform from the start (100 mg/L). pond4 uses `f_opening_dynamic = 4` | 10 m × 8 m, 44 × 34 | 5 min, Δt = 0.4 s |
 | stream | `param_stream.txt` | A stream one cell wide and 1 m below its banks flows at 45°, and thin water on one bank crosses the stream to the other. The water has 100 mg/L in the stream and 0 mg/L on the bank. streamoff has no rearrangement | squares of 10 m, 16 × 16 | 10 min, Δt = 0.4 s |
 | nest | `param_nest.txt` | The terrain and the initial water of the pond with a different (random) concentration in every cell, and a child grid (22 × 22) of the same grid spacing inside it | 10 m × 8 m, 44 × 34 | 80 s, Δt = 0.4 s |
-| outlet | `param_outlet.txt` | A river with a width leaves through the western edge. The outlet cell lies at the border between the bands of 2 and of 4 ranks. Used only to compare parallel runs | squares of 10 m, 6 × 8 | 1 s, Δt = 0.1 s |
+| outlet | `param_outlet.txt` | A river with a width leaves through the western edge. The outlet cell lies at the border between the bands of 2 and of 4 ranks. It uses the four-stage recomputation (`f_adaptive_runge = 1`), which reads discharges of the neighbouring band. Used only to compare parallel runs | squares of 10 m, 6 × 8 | 1 s, Δt = 0.1 s |
 
 - The cloud is a normal distribution with a standard deviation of 20 m and 100 mg/L at its centre. All four sides are side Neumann edges
   (type 3), so the flow stays uniform to the end, and all the spreading of the cloud is an error of the computed advection (numerical

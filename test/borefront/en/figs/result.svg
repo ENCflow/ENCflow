@@ -1231,7 +1231,7 @@ L 64.713516 215.755078
      </g>
     </g>
     <g id="text_19">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="71.113516" y="218.555078" transform="rotate(-0 71.113516 218.555078)">default (no viscosity, with the recomputation)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="71.113516" y="218.555078" transform="rotate(-0 71.113516 218.555078)">four-stage recomputation (no viscosity)</text>
     </g>
    </g>
   </g>
@@ -2731,7 +2731,7 @@ L 64.713516 319.158437
      </g>
     </g>
     <g id="text_57">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="71.113516" y="321.958437" transform="rotate(-0 71.113516 321.958437)">default (no viscosity, with the recomputation)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="71.113516" y="321.958437" transform="rotate(-0 71.113516 321.958437)">four-stage recomputation (no viscosity)</text>
     </g>
     <g id="line2d_108">
      <path d="M 48.713516 331.159062 
@@ -3089,51 +3089,51 @@ L 822.955781 491.556953
    </g>
    <g id="legend_3">
     <g id="line2d_145">
-     <path d="M 610.332031 295.157188 
-L 618.332031 295.157188 
-L 626.332031 295.157188 
+     <path d="M 635.555781 295.157188 
+L 643.555781 295.157188 
+L 651.555781 295.157188 
 " style="fill: none; stroke: #257de0; stroke-width: 1.8; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m20f4130649" x="618.332031" y="295.157188" style="fill: #257de0; stroke: #257de0"/>
+      <use xlink:href="#m20f4130649" x="643.555781" y="295.157188" style="fill: #257de0; stroke: #257de0"/>
      </g>
     </g>
     <g id="text_79">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="632.732031" y="297.957188" transform="rotate(-0 632.732031 297.957188)">with the viscosity (f_bore_visc = 1)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="657.955781" y="297.957188" transform="rotate(-0 657.955781 297.957188)">with the viscosity (f_bore_visc = 1)</text>
     </g>
     <g id="line2d_146">
-     <path d="M 610.332031 307.157812 
-L 618.332031 307.157812 
-L 626.332031 307.157812 
+     <path d="M 635.555781 307.157812 
+L 643.555781 307.157812 
+L 651.555781 307.157812 
 " style="fill: none; stroke: #f47230; stroke-width: 1.8; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m69736c2db6" x="618.332031" y="307.157812" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
+      <use xlink:href="#m69736c2db6" x="643.555781" y="307.157812" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_80">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="632.732031" y="309.957812" transform="rotate(-0 632.732031 309.957812)">without the viscosity</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="657.955781" y="309.957812" transform="rotate(-0 657.955781 309.957812)">without the viscosity</text>
     </g>
     <g id="line2d_147">
-     <path d="M 610.332031 319.158437 
-L 618.332031 319.158437 
-L 626.332031 319.158437 
+     <path d="M 635.555781 319.158437 
+L 643.555781 319.158437 
+L 651.555781 319.158437 
 " style="fill: none; stroke: #00b894; stroke-width: 1.8; stroke-linecap: square"/>
      <g>
-      <use xlink:href="#m10e6f17631" x="618.332031" y="319.158437" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+      <use xlink:href="#m10e6f17631" x="643.555781" y="319.158437" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="text_81">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="632.732031" y="321.958438" transform="rotate(-0 632.732031 321.958438)">default (no viscosity, with the recomputation)</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="657.955781" y="321.958438" transform="rotate(-0 657.955781 321.958438)">four-stage recomputation (no viscosity)</text>
     </g>
     <g id="patch_15">
-     <path d="M 610.332031 333.959063 
-L 626.332031 333.959063 
-L 626.332031 328.359062 
-L 610.332031 328.359062 
+     <path d="M 635.555781 333.959063 
+L 651.555781 333.959063 
+L 651.555781 328.359062 
+L 635.555781 328.359062 
 z
 " style="fill: #e9e9e9"/>
     </g>
     <g id="text_82">
-     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="632.732031" y="333.959063" transform="rotate(-0 632.732031 333.959063)">tolerance</text>
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="657.955781" y="333.959063" transform="rotate(-0 657.955781 333.959063)">tolerance</text>
     </g>
    </g>
   </g>

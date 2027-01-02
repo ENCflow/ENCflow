@@ -40,6 +40,7 @@
 ! ENC computation conditions
 !======================================================================
 &list_enc
+  f_adaptive_runge = 1           ! adaptive Runge-Kutta method (0: off (default), 1: on)
   p_adprunge_thresh = 1.1        ! threshold of the adaptive Runge-Kutta method (1.1 ~)
 /
 

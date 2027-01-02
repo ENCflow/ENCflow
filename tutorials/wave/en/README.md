@@ -371,9 +371,10 @@ computational grid, and the wave height is overestimated.
 The orthodox ways to reduce this kind of error are to shrink the time
 step or to switch the time integration to a higher-order scheme, but
 either one inevitably increases the computational cost. The ENC
-computation module of ENCflow implements an **adaptive Runge-Kutta
-method** that keeps the loss of accuracy to a minimum at little
-computational cost. Let's try it in the next Step.
+computation module of ENCflow also offers, as an option, an **adaptive
+Runge-Kutta method** that recomputes with a higher-order scheme only
+where the flow changes abruptly (it is not used by default). The next
+Step shows what it does and what is lost in exchange.
 
 > **New to the Courant number?** That it measures "how many cells per
 > step", that for a water surface the wave speed √(gh) is added to the
@@ -389,14 +390,15 @@ computational cost. Let's try it in the next Step.
 
 The adaptive Runge-Kutta method first computes each time step with the
 explicit Euler method, then recomputes with the 4-stage Runge-Kutta
-method only those cells whose velocity variation ratio exceeds a
-threshold. It cuts the amount of computation drastically compared with
+method only those boundaries between cells where the ratio of change of
+the discharge exceeds a threshold. It cuts the amount of computation
+drastically compared with
 applying Runge-Kutta to all cells, though because of the selective
 application its accuracy does not quite reach that of full Runge-Kutta
 -- the approach is to "invest high-order accuracy only where it is
 needed".
 
-To change this threshold, first add a setting that reads the parameter
+To use this method, first add a setting that reads the parameter
 file of the ENC computation module. Where `fn_geoinfo` and `fn_initial`
 are written inside `&list_sysparam`, add the following line.
 
@@ -412,12 +414,15 @@ append the following at the end of the same file.
 ! ENC computation conditions
 !======================================================================
 &list_enc
+  f_adaptive_runge = 1           ! adaptive Runge-Kutta method (0: off (default), 1: on)
   p_adprunge_thresh = 1.1        ! threshold of the adaptive Runge-Kutta method (1.1 ~)
 /
 ```
 
-`p_adprunge_thresh = 1.1` specifies that any cell whose velocity varied
-by a factor of 1.1 or more, or 1/1.1 or less, within one time step is
+`f_adaptive_runge = 1` turns the adaptive Runge-Kutta method on (the
+default 0 does not use it).
+`p_adprunge_thresh = 1.1` specifies that wherever the discharge varied
+by a factor of 1.1 or more, or 1/1.1 or less, within one time step, it is
 recomputed with the Runge-Kutta method. The default when unspecified is
 1.5, so this setting applies the Runge-Kutta method to smaller
 variations as well.
@@ -482,10 +487,14 @@ shrinking the time step for the whole domain just because of a few
 extreme places** (a steep wave front, a wetting front climbing onto
 dry ground, and the like). This example lowers the threshold to an
 extreme value to show the effect, but a recomputation ratio as high as
-41% is really a sign that the time step is too coarse. In practice,
-choose the time step so that the Runge column stays within a few
-percent to about 10%, and let the adaptive Runge-Kutta method take care
-of the local problems that remain.
+41% is really a sign that the time step is too coarse.
+
+The method is not used by default, because something is lost in exchange:
+bores advancing into still water become 2-4 % faster, and thin water
+running down a steep slope can stall on the way
+([ENC grid page](../../../docs/en/users_guide/encgrid.md#61-explicit-euler-and-the-adaptive-runge-kutta-scheme),
+§6.1). In practice, the proper way is to shrink the time step and check
+that the result no longer changes.
 
 ### Extending the computation time
 
@@ -819,10 +828,10 @@ What this supplement showed, arranged as an order of operations:
 - The order is therefore: **first converge the numerics with the grid and
   time step; if a difference still remains and it is missing physics, add
   that physics.**
-- In the first stage, use the adaptive Runge-Kutta method as a trade-off
-  against cost (a tool to suppress oscillation and breakdown on a grid that
-  cannot be refined, not a substitute for convergence). In the second stage
-  the non-hydrostatic correction is added, but it too costs 1.4 to 2.5 times
+- The tools of the first stage are the grid and the time step. The adaptive
+  Runge-Kutta method is no substitute for convergence (it is an option that
+  is not used by default). In the second stage
+  the non-hydrostatic correction is added, but it costs 1.4 to 2.5 times
   the computing time, so its applicability must be judged. Dispersion
   matters only when the width of the front is comparable to the depth. This
   example, a mound of radius 15 m and height 1 m on 1 m of water, meets that
@@ -832,8 +841,8 @@ What this supplement showed, arranged as an order of operations:
   dispersion does not act and the converged hydrostatic solution is the
   right answer. If an oscillation appears at the front there, it is
   numerical dispersion (a discretization error), not physics, and it should
-  be removed with the grid and time step (and the adaptive Runge-Kutta
-  method), not by adding the non-hydrostatic correction. See the
+  be removed with the grid and time step, not by adding the
+  non-hydrostatic correction. See the
   non-hydrostatic section of the
   [user guide](../../../docs/en/users_guide/swflow.md) for the conditions and
   settings.

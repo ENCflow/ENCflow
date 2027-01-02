@@ -1,7 +1,7 @@
 module list_enc
   use m_sysparam, only : t_sysparam
   use m_nmlfile, only : nmlfile_open
-  use m_parallel, only : par_info, par_stop
+  use m_parallel, only : par_info, par_stop, par_warn, is_root
   implicit none
   private
 
@@ -23,7 +23,11 @@ module list_enc
                                               !   岸が斜めの川を数セルで表すと水位が高く出る誤差を小さく
                                               !   する。f_dry_head_cap = 5 と組で使う。f_govequation = 0・1 が
                                               !   必要。ENCflow 独自。developer.md §221)
-    integer :: f_adaptive_runge = 1           ! 適応的ルンゲクッタ
+    integer :: f_adaptive_runge = 0           ! 適応的ルンゲクッタ (0: なし(既定。摩擦は、1 ステップの中で速くなる分も
+                                              !   数えた式で解く。§283.25), 1: 流量が 1 ステップで p_adprunge_thresh 倍を超える・
+                                              !   その逆数を下回る・向きが変わるエッジを、4 段で計算し直す(摩擦は、前のステップの
+                                              !   速さで決める半陰解法)。段波・津波の先頭が速く出る。2027-01-02 に既定を 1 から
+                                              !   0 に変更。developer.md §283)
     integer :: f_time_center = 0              ! 時間中心 (0: なし(既定。移流項と連続式のエッジ水深はステップの頭の値),
                                               !   1: 移流項を 1 つ前のステップの値との外挿(2 次の Adams–Bashforth)で、
                                               !   連続式のエッジ水深をセルの水深の外挿で、半ステップ先の値にする。
@@ -222,7 +226,7 @@ module list_enc
                                               !   分ける元・比べる元の流量が取るに足らない大きさか
                                               !   (相手の流量の ε 倍に満たないか)のしきい値にも
                                               !   使う(§113.9)
-    real :: p_adprunge_thresh = 1.5           ! threshold of adaptive Runge-Kutta (1.1~)
+    real :: p_adprunge_thresh = 1.5           ! threshold of adaptive Runge-Kutta (1.1~。f_adaptive_runge = 1 のとき)
     real :: p_diffusion_nu = 0.0              ! 拡散項の動粘性係数 (m2/s。モデル2では
                                               !   加算のバックグラウンド粘性)
     real :: p_diffusion_alpha = 0.41 / 6      ! ゼロ方程式モデルの係数 α (ν=ν0+α·u*·h。
@@ -288,7 +292,7 @@ subroutine list_enc_read(p, list)
   integer :: f_gravity_correction       ! 重力の補正
   integer :: f_exflux_reduction         ! reduction of excessive flux
   integer :: f_hcap_upwind              ! 上流側水深によるセル境界水深の制限
-  integer :: f_adaptive_runge           ! 適応的簡易ルンゲクッタ
+  integer :: f_adaptive_runge           ! 適応的ルンゲクッタ(0: なし, 1: 流量の急に変わったエッジの再計算)
   integer :: f_time_center              ! 時間中心(移流項と連続式のエッジ水深を半ステップ先の値に)
   integer :: f_front_velocity           ! 乾いた床へ進む前縁のエッジの流速(0: 従来, 1: 濡れた側のセルの流速の射影)
   integer :: f_overfall                 ! 格子の段を越える・落ちる流れの扱い(0: なし, 1: 段の縁の駆動力の下限と、
@@ -349,6 +353,7 @@ subroutine list_enc_read(p, list)
   integer :: f_nh_bottom                ! NH の動く底面の加速度項 (0/1)
   integer :: f_nh_advection             ! NH の鉛直加速度の移流項 (0/1)
   real :: nh_adv_gmax                   ! 移流項が作る鉛直加速度の上限(g の倍数)
+  real, parameter :: unset = -9999.0    ! ファイルに書かれたかを見分ける印(範囲の外の値)
   integer :: un
   integer :: ios
   character(len=1024) :: iom
@@ -393,7 +398,7 @@ subroutine list_enc_read(p, list)
   p_adv_upwind_index = list%p_adv_upwind_index
   p_adv_upwind_index = list%p_adv_upwind_index
   p_adv_donor_eps = list%p_adv_donor_eps
-  p_adprunge_thresh = list%p_adprunge_thresh
+  p_adprunge_thresh = unset
   p_diffusion_nu = list%p_diffusion_nu
   f_bore_visc = list%f_bore_visc
   p_bore_visc = list%p_bore_visc
@@ -455,7 +460,14 @@ subroutine list_enc_read(p, list)
   list%p_diagratio = min(max(p_diagratio, 0.0), 1.0)                ! 値を0.0~1.0に制限
   list%p_adv_upwind_index = min(max(p_adv_upwind_index, 0.0), 1.0)  ! 値を0.0~1.0に制限
   list%p_adv_donor_eps = p_adv_donor_eps                            ! 範囲の検査は m_swflow_enc の init
-  list%p_adprunge_thresh = max(p_adprunge_thresh, 1.1)              ! 値を1.1以上に制限
+  if (p_adprunge_thresh > unset) then
+    list%p_adprunge_thresh = max(p_adprunge_thresh, 1.1)            ! 値を1.1以上に制限
+    ! 既定が 1 だったころの、閾値だけを書いた設定(書いた閾値が使われないことを知らせる。§283.26)
+    if (f_adaptive_runge <= 0 .and. is_root) then
+      call par_warn("list_enc: p_adprunge_thresh is not used with f_adaptive_runge = 0 (the default); " // &
+                    "write f_adaptive_runge = 1 to recompute the edges whose discharge changes abruptly")
+    end if
+  end if
   list%p_diffusion_nu = max(p_diffusion_nu, 0.0)                    ! 値を0.0以上に制限
   list%p_diffusion_alpha = max(p_diffusion_alpha, 0.0)              ! 値を0.0以上に制限
   list%f_bore_visc = f_bore_visc

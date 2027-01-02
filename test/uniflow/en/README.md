@@ -49,7 +49,9 @@ Manning uniform-flow depth $`h_n`$. (c) The 8 edges of one cell. Edges toward dr
 | Run time | 3600 s (1200 s in the supercritical configuration); judged on the last output |
 | Measurement window | x = 400–700 m (avoids most of the drawdown near the outlet) |
 
-There are 7 channel configurations. `f_opening_dynamic` selects how blocked passage widths are reassigned.
+There are 7 channel configurations. `f_opening_dynamic` selects how blocked passage widths are reassigned. The six with
+the slope 0.002 use the four-stage recomputation, `f_adaptive_runge = 1`, to keep the bore at the start of the flow
+stable with the time step of 0.2 s.
 
 | Configuration | Width W | Slope S | `f_opening_dynamic` | Items judged |
 |---|---|---|---|---|
