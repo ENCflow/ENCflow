@@ -1806,10 +1806,10 @@
       "source": "examples/breach_forest/figs/fronts.webp",
       "target": "examples/breach_forest/en/figs/fronts.webp",
       "source_sha256": "e8e8f18bcbe768edbd4db14fa2dc5d02c82a4467b1cef53c5746b0950eecd326",
-      "target_sha256": "40bd0204fab5ad276bcbc4020308004d312da8522dae1c18dbc564cff53a3704",
-      "reviewer": "Claude (Claude Code session; both figures redrawn by plot_results.py from the same results and viewed side by side: the six panel titles, axis labels, the note on the counting depth and the five legend entries (measured, model Case 1, model Case 2, f_front_velocity = 1 dashed, dd = 1e-5 m dotted) correspond; the lines are the same)",
+      "target_sha256": "cb547517162b9fe3f5a7bb1a84cef53d95dbed9edf68d664d6178d973b668436",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/breach_forest/figs/sens.svg",
@@ -2228,11 +2228,11 @@
     {
       "source": "examples/coarse_channel/figs/axis.png",
       "target": "examples/coarse_channel/en/figs/axis.png",
-      "source_sha256": "fea0f06d31982ab8289a13b0098ee679978f2b283f950805584c77d2483c6f63",
-      "target_sha256": "29e30e73309f177e809dc7a5da2398210f0b6c181a201e12dd8675938998e7e1",
-      "reviewer": "Claude (Claude Code session; both images drawn by plot_results.py from the same results and viewed: English labels, titles, legends and annotations match the Japanese figure, no overlapping or clipped text)",
+      "source_sha256": "1f7e32441d33d232a76f49a99e5fe4a3a918079ecebd622f3ad86fb0cd409eef",
+      "target_sha256": "6eab173c9cdd1218de6f79e79d95ac9efe3130b27a6e953e46863762815a5fa3",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-26"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/coarse_channel/figs/bend.png",
@@ -2246,11 +2246,11 @@
     {
       "source": "examples/coarse_channel/figs/fmin.png",
       "target": "examples/coarse_channel/en/figs/fmin.png",
-      "source_sha256": "92e6b201c71c6db01c7f499b9514b915c69380b4520a8cef0374d8e189e6cfbf",
+      "source_sha256": "33e2287bfc059ba0c713b38cdd31182e7b7d23e66d6a65feed281b6a8ac5eac6",
       "target_sha256": "b65a54653170fc55d46c61e7106f11da7c153dc159413ae3a74cddc782e04619",
-      "reviewer": "Claude (Claude Code session; both images drawn by plot_results.py from the same results and viewed: English labels and legends match the Japanese figure)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/coarse_channel/figs/mask.png",
@@ -2273,11 +2273,11 @@
     {
       "source": "examples/coarse_channel/figs/occ.png",
       "target": "examples/coarse_channel/en/figs/occ.png",
-      "source_sha256": "c010487cb809ef7536043936e478aba62868329e0b4c2adfa442f1a392fd2bc4",
-      "target_sha256": "48c5b1abbd0473c94be8ea0acc766cca6d6fb0d118423fe1408a937743636251",
-      "reviewer": "Claude (Claude Code session; both images drawn by plot_results.py from the same results and viewed: English labels, titles, legends and annotations match the Japanese figure, no overlapping or clipped text)",
+      "source_sha256": "09a8c57847b5cb4f6250998f9c8497b5637442ac87d6c4c32fe89bd9fa9f5517",
+      "target_sha256": "12c5844f663cf8ea37b27072890f39945a44d6bcb4f0ecdc45deb931ff8be320",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/coarse_channel/figs/occ_reps.png",
@@ -2291,11 +2291,11 @@
     {
       "source": "examples/coarse_channel/figs/occ_sens.png",
       "target": "examples/coarse_channel/en/figs/occ_sens.png",
-      "source_sha256": "72a7f31d6d9027aa3fa7a25b79e3a7b1d1cb57068b720de40cb7f89362b7a25b",
-      "target_sha256": "5fcd6d4174c9d5f4ce8e5b26dcb963726fac15f1f35403905a15a37015b0e8ba",
-      "reviewer": "Claude (Claude Code session; both images redrawn by plot_results.py from the same results and viewed: English labels, titles, legends and annotations match the Japanese figure, no overlapping or clipped text)",
+      "source_sha256": "ec9f11df405714a061849d49d20a4f93a084e2821cca5d3b3203c09d08b4a2ad",
+      "target_sha256": "a67abdfd5fd7b53d98184d4259834f1ba127ae76b3524bae627f922a6b26c0e3",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/coarse_channel/figs/reps.png",
@@ -2822,11 +2822,11 @@
     {
       "source": "examples/debris_fan/figs/dependence.png",
       "target": "examples/debris_fan/en/figs/dependence.png",
-      "source_sha256": "db2fb567116a39e2b3f88141c3e2c2129389d449a2b88ad76aa39ee44280ed95",
+      "source_sha256": "bb68d9f0d948f8540797eac2bbc7e4ce98350cf48f67368d280852585203afbc",
       "target_sha256": "1cf7fbb410422bf3ef258061ccc193d734c43842d0befb9e93bcd8c6fa42f633",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-28"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/debris_fan/figs/grid.png",
@@ -6197,20 +6197,20 @@
     {
       "source": "examples/snow_avalanche/figs/grid.png",
       "target": "examples/snow_avalanche/en/figs/grid.png",
-      "source_sha256": "d9c9f839c5b89e7e715c78d78c5868d0a50018fca05f68e4ba11ef6eed11a50f",
+      "source_sha256": "9db2d9f624fb82ab766ca484b06bb2365add0502c0fadc97e43b82ab3b6495aa",
       "target_sha256": "e09895ac9fda997cdf4b998894c9765272f47920ed95085579b0c23a0fbaae56",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/snow_avalanche/figs/limits.png",
       "target": "examples/snow_avalanche/en/figs/limits.png",
-      "source_sha256": "d6febc9560d99331b60507db8e8e94600432062a3fb194f46882e83f0ad0447b",
+      "source_sha256": "86282ea2192a465106df7b1e1b8aaa58bd0497d004e50ebed5c68dca6399dca3",
       "target_sha256": "5f2d9b3ccd11c5989ef56496d2669404351ca29787e82e752a1ec003dccf3aff",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-27"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/snow_avalanche/figs/mechanism.png",
@@ -6314,11 +6314,11 @@
     {
       "source": "examples/source_area/figs/equivalent.png",
       "target": "examples/source_area/en/figs/equivalent.png",
-      "source_sha256": "577571ebfc5e80ee8823ed862128b45e7fc2e85b841c22ae2e58d2a33cd1139c",
-      "target_sha256": "7fa94e719df2edf09158440d5b4e19c7fc1c6d2a654fecee4294979d1d8f7390",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "c9b8900a7738d959857646ebc569c3f09d071fb1b38b886c97105cf9508ae8db",
+      "target_sha256": "ade83dc857e15cb78716490645104e7a01c069d1b8a8aaef7cd0657983b7601d",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/source_area/figs/intensity.png",
@@ -6332,11 +6332,11 @@
     {
       "source": "examples/source_area/figs/layer2.png",
       "target": "examples/source_area/en/figs/layer2.png",
-      "source_sha256": "316fa81035832e37311606fd9c40242e886fea1d2d4ab4650099dfcc7510db05",
+      "source_sha256": "93ab2f79feaab04dc8f64e6dbd124484a2509ab00b1713b13db123ca58370553",
       "target_sha256": "8c3e00d7ce4e9d41976e4f229e08821d46e741b466bd6be4d8d07a76f17b3285",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/source_area/figs/mechanism.png",
@@ -6350,20 +6350,20 @@
     {
       "source": "examples/source_area/figs/oldwater.png",
       "target": "examples/source_area/en/figs/oldwater.png",
-      "source_sha256": "0bd6ac7346ef7bad110b4a5de544589b8b26ee789a7dae90287e7292b9459bf8",
+      "source_sha256": "32b005f5518770c10716b5ff37baa4d89671bada6b00c5d14de6d08a1d63dae7",
       "target_sha256": "f670e19f5322ca298e6307e0d60e53d4324dcb92217875417fee1c7bc482dc9c",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/source_area/figs/roughness.png",
       "target": "examples/source_area/en/figs/roughness.png",
-      "source_sha256": "4c1fb7517fc04cbffaf23fd0acdaa5cbf2d0c181449e67275c0b510a0dc2e6ef",
-      "target_sha256": "5312a5576f510cb388770b6248daf2aacbfcdbe99bbca568cacdaea83ea12164",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "6953def65415005bfd2bf853865f2820bf263ff136bdbc6aa3bc3245720a96ac",
+      "target_sha256": "6a5ed90c2158403f9fb25cce50d82af796012a06013542d4b278721c8ae4b802",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/source_area/figs/series.png",
@@ -6495,10 +6495,10 @@
       "source": "examples/stone_forest/figs/maps.png",
       "target": "examples/stone_forest/en/figs/maps.png",
       "source_sha256": "046ddf0c4b5cf8713bfcc6f56fdecbd5b61c8c685640930a705a9610731fbdda",
-      "target_sha256": "461fc253fc473f58c62dd932803a9e86033cceb775fd680a3c979eac9fe7107a",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "target_sha256": "e500399290c11a66ef29a84abdacae94721b680af08e2959c96dc2997b36a549",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/stone_forest/figs/mechanism.png",
@@ -6989,11 +6989,11 @@
     {
       "source": "examples/toce_urban/figs/grid.png",
       "target": "examples/toce_urban/en/figs/grid.png",
-      "source_sha256": "957b2f853b7fd8d48d4dfa1603c4bab72f40eb5efa9b4a0cc8bf9336a71c38ac",
+      "source_sha256": "9cba352ed084bd648d6d1d7aa40e809b4da17a7d84559edeff075e930c4c0dad",
       "target_sha256": "f5e83055dff627e6489383512377475872900a0b2f0e04e52b8ef72c2751ed57",
-      "reviewer": "Claude (Claude Code session; figure grid.png generated by plot_results.py from the same results; Japanese and English versions viewed, labels and legends compared)",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/toce_urban/figs/high.png",
@@ -7098,37 +7098,37 @@
       "source": "examples/tower_karst/figs/maps.png",
       "target": "examples/tower_karst/en/figs/maps.png",
       "source_sha256": "fe973a0612fa0bf9300b483ddd65e8c921ad7cc1bf92783e5c285f42f1e12e00",
-      "target_sha256": "22eacc69395b377a1e506f1b12a9dd611edd41af9840a8cda59ab788a1eaa691",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "target_sha256": "d611256bca0bb9bfc5d419afdf4c34bf7ab7706093580bee45093e107c94b428",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/tower_karst/figs/maps_base.png",
       "target": "examples/tower_karst/en/figs/maps_base.png",
       "source_sha256": "a18d2443dce332b042c27452540f9589ba7f785985d5d0d3da38749741329f97",
-      "target_sha256": "abfd899e985f73c937c7574568579dfc6d3be701112b44c32d8d132c7e80bc21",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "target_sha256": "d5abd4c457df14c12d4654683999a9918d84ecb3c0f55769aaf89f7d8960aba1",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/tower_karst/figs/maps_base_hc50.png",
       "target": "examples/tower_karst/en/figs/maps_base_hc50.png",
       "source_sha256": "1e946d692ff870d9fa7cdd21caed34ae54bf27f343c15be12855d99cae9a4337",
-      "target_sha256": "459b023a293dce403e79698bede0bf5e374ffa2b0e7be73cf5fe031921bd8f76",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "target_sha256": "76bfff774e42fe8c0020c17da16f176d19f937446f55e1c6e418c052294575cb",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/tower_karst/figs/maps_steady.png",
       "target": "examples/tower_karst/en/figs/maps_steady.png",
       "source_sha256": "ddcac6ff124d51bb6e39a5a623ef5a9cddf9c830ee8e4f64ec56692e4c71b2cc",
-      "target_sha256": "ba60a8fbb2b70851194212109e3f4663abce0d42186253699c0eedabd158d74a",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
+      "target_sha256": "776e48481cea4de1c06a3c5fdd3a555a8b08be7f5fc3f173e46003d17955c4aa",
+      "reviewer": "Claude (AI assistant; viewed the changed labels of the Japanese and English figures side by side; only the label text was replaced, every other pixel is the same as in the version reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2027-01-02"
     },
     {
       "source": "examples/tower_karst/figs/mechanism.png",

@@ -1005,7 +1005,7 @@ def fig_roughness(stats):
     fig, axs = plt.subplots(3, 2, figsize=(11.5, 8.6), sharex=True)
     rows = [("peak", T("ピークの流出高 (mm/h)", "peak runoff (mm/h)")),
             ("onset", T("流出高が 1 mm/h を超える時刻 (h)", "time when runoff exceeds 1 mm/h (h)")),
-            ("nse", T("過程計算との NSE(Nash–Sutcliffe)", "fit to the process run (Nash–Sutcliffe)"))]
+            ("nse", T("過程計算との NSE(Nash–Sutcliffe)", "NSE vs. process run (Nash–Sutcliffe)"))]
     sd = [c for c in SDYN if c in stats]
     sf = [c for c in ("surface_dif_n03", "surface_dif_n3", "surface_dif_n10") if c in stats]
     vv = [c for c in ("vertical", "vertical_n3") if c in stats]
@@ -1075,10 +1075,10 @@ def fig_equivalent():
             fits = "・".join(f"{f2:.2f}" for f2, c2 in best if c2 == c) if not EN else ", ".join(f"{f2:.2f}" for f2, c2 in best if c2 == c)
             if len(which) == len(best):
                 lab = T(f"浸透なし n = {nlabel(n)}(どちらの雨にも最も近い。NSE {fits})",
-                        f"no infiltration, n = {nlabel(n)} (closest for both storms; fit {fits})")
+                        f"no infiltration, n = {nlabel(n)} (closest for both storms; NSE {fits})")
             else:
                 lab = T(f"浸透なし n = {nlabel(n)}({which[0]} 回目の雨に最も近い。NSE {fits})",
-                        f"no infiltration, n = {nlabel(n)} (closest for storm {which[0]}; fit {fits})")
+                        f"no infiltration, n = {nlabel(n)} (closest for storm {which[0]}; NSE {fits})")
             t, q = hydro(c)
             ax.plot(t, q, color=S_RAMP[n], lw=1.8, zorder=3, label=lab)
         ax.plot(tr, qr, color=INK, lw=2.2, zorder=4, label=T("過程計算", "process run"))
