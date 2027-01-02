@@ -54,7 +54,7 @@ How valleys form and grow is explained from the beginning in the primer
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.svg)
 
 Schematic. (a) Profile of the plateau and the cliff after a downpour: water remains on a flat
 plateau, which stays wet until the next downpour, and dry-slope erosion stops there. The cliff
@@ -86,7 +86,7 @@ towards cutting the valley floors.
 
 ## Geometry and settings
 
-![Settings](figs/setup.png)
+![Settings](figs/setup.webp)
 
 Left: terrain (plateau falling 2 % towards the cliff; blue = sea mask). Upper middle: profile
 (solid = flat plateau, dashed = plateau tilted 2 %). Lower middle: rainfall series and
@@ -135,14 +135,14 @@ computation and dt = 0.125 s (see the notes).
 cd examples/badland_storm
 make                              # link to the executable and inputs (make_terrain.py writes flat, tilted and Δx 2 m / 0.5 m terrains)
 make run                          # run the 5 cases of results 1 and 2 in turn
-python3 plot_setup.py             # figs/mechanism.png, setup.png (does not use the results)
-python3 plot_storm.py             # result 1: figs/maps.png, series.png, flow.png and the table
-SUF=_tilt python3 plot_storm.py   # result 2: figs/maps_tilt.png, series_tilt.png
+python3 plot_setup.py             # figs/mechanism.svg, setup.webp (does not use the results)
+python3 plot_storm.py             # result 1: figs/maps.webp, series.svg, flow.webp and the table
+SUF=_tilt python3 plot_storm.py   # result 2: figs/maps_tilt.webp, series_tilt.svg
 make wet                          # strong wet erosion of result 3 (param_storm_wet.txt)
-SUF=_wet python3 plot_storm.py    # result 3: figs/maps_wet.png, series_wet.png, flow_wet.png (the control is result_dry_tilt)
+SUF=_wet python3 plot_storm.py    # result 3: figs/maps_wet.webp, series_wet.svg, flow_wet.webp (the control is result_dry_tilt)
 make conv                         # the 5 cases of results 4 and 5 (about an hour for Δx = 0.5 m)
-python3 conv_dx.py                # result 4: figs/conv_dx.png and the table
-SET=lw python3 conv_dx.py         # result 5: figs/conv_dx_lw.png and the table
+python3 conv_dx.py                # result 4: figs/conv_dx.webp and the table
+SET=lw python3 conv_dx.py         # result 5: figs/conv_dx_lw.webp and the table
 ```
 
 With the argument `en` the figures are drawn with English labels into en/figs/
@@ -156,20 +156,20 @@ plot_storm.py and conv_dx.py use the analysis functions of plot_results.py in
 
 ### Result 1: flat plateau
 
-![Evolution of the terrain and difference](figs/maps.png)
+![Evolution of the terrain and difference](figs/maps.webp)
 
 Top row: control (all infiltrates), middle row: with overland flow, bottom row: difference
 z(overland flow) − z(control) (blue = eroded deeper in the control, red = eroded deeper with
 overland flow). From the left: T_geo = 9×10⁵ s (5 cycles), 1.8×10⁶ s (10 cycles) and
 4.5×10⁶ s (25 cycles = final).
 
-![Time series](figs/series.png)
+![Time series](figs/series.svg)
 
 Time series (storm = with overland flow, dry = control). From the left: relief of the cliff-face
 zone, valley spacing and centroid wavelength of Δz, mean lowering of the cliff-face zone and
 maximum incision, position of the valley head.
 
-![Water depth at the end of a downpour and drainage network](figs/flow.png)
+![Water depth at the end of a downpour and drainage network](figs/flow.webp)
 
 Water depth at the final time (end of a downpour) with overland flow (left), D8 drainage area of
 the final terrain (middle) and distribution of the drainage area (right; with overland flow and
@@ -178,7 +178,7 @@ control).
 | Quantity | Control (all infiltrates) | Overland flow during downpours |
 |---|---|---|
 | Relief of the cliff-face zone (m): maximum / final | 7.96 / 5.92 | 0.71 / 0.71 |
-| Valley spacing (m): T_geo 1.8×10⁶ / 4.5×10⁶ s | 12.9 / 11.9 | 13.7 / 9.3 |
+| Valley spacing (m): T_geo 1.8×10⁶ / 4.5×10⁶ s | 12.9 / 11.9 | 13.4 / 9.3 |
 | Number of valleys (final) | 19 | 22 |
 | Mean lowering of the cliff-face zone (m): 1.8×10⁶ / 4.5×10⁶ s | 6.8 / 17.3 | 1.1 / 2.8 |
 | Maximum incision (m) (final) | 29.0 | 11.7 |
@@ -186,7 +186,7 @@ control).
 | Mean lowering of the plateau edge to interior (cells initially at 30 m) (m) | 12.6 (dissected by the retreat of the valley heads) | 0.04 (the shallow undulations at the edge; 0.2 mm in the interior x < 45 m) |
 | 99th percentile of slope, fraction with slope > 1 (final) | 12.2, 0.33 | 4.9, 0.17 |
 | Water depth at the end of a downpour (m): median on land / maximum | – | 0.011 / 0.012 |
-| Sediment that left the domain by dry-slope erosion (m³) | 1.46×10⁵ | 8.40×10³ |
+| Sediment that left the domain by dry-slope erosion (m³) | 1.46×10⁵ | 8.39×10³ |
 
 **With overland flow, valleys hardly form and the plateau is not dissected.** In the control the
 valley heads retreat 42.5 m from the plateau edge in 25 cycles and the plateau is dissected into
@@ -196,13 +196,13 @@ they stay at x = 63.5 m) and the cliff face has only a row of very shallow undul
 2.8 m (control 17.3 m).
 
 The cause is that "dry-slope erosion does not act on cells covered with water". Writing two cycles
-every 5 minutes and following the fraction of wet cells (a run of param_storm.txt with tt = 7200
-and dt_file = 300):
+every 5 minutes and following the fraction of wet cells (deeper than 1 mm; a run of param_storm.txt
+with tt = 7200 and dt_file = 300):
 
 | Time (min) | Fraction of wet cells: all land / plateau / cliff face | Mean depth (mm) |
 |---|---|---|
 | 0 to 50 (first 10 mm/h) | 0 / 0 / 0 | 0 |
-| 55 to 60 (downpour) | 0.87–0.92 / 0.97–0.98 / 0.58–0.73 | 3.2 to 5.9 |
+| 55 to 60 (downpour) | 0.87–0.92 / 0.97–0.98 / 0.57–0.73 | 3.2 to 5.9 |
 | 65 to 110 (10 mm/h of the second cycle) | 0.73–0.81 / 0.96–0.98 / 0.03–0.32 | 5.2 → 2.8 |
 
 When the downpour leaves 8 mm of water on the plateau, the water cannot drain because the plateau
@@ -232,18 +232,18 @@ Water ponding on a flat plateau is partly an artefact of the geometry (real plat
 towards the cliff edge), so the same comparison is also made with the plateau tilted 2 % towards the
 cliff, so that ponded water drains to the valley heads.
 
-![Evolution of the terrain and difference, tilted plateau](figs/maps_tilt.png)
+![Evolution of the terrain and difference, tilted plateau](figs/maps_tilt.webp)
 
 Same layout as the maps of result 1 (tilted plateau; same colour key in the bottom row).
 
-![Time series, tilted plateau](figs/series_tilt.png)
+![Time series, tilted plateau](figs/series_tilt.svg)
 
 Time series (storm = with overland flow, tilted; dry = control, tilted).
 
 | Quantity | Control (all infiltrates) | Overland flow during downpours | Hydraulics of overland flow only (no wet erosion) |
 |---|---|---|---|
 | Relief of the cliff-face zone (m): maximum / final | 8.06 / 6.10 | 5.48 / 5.48 | 5.78 / 5.78 |
-| Valley spacing (m): T_geo 1.8×10⁶ / 4.5×10⁶ s | 13.0 / 11.9 | 13.2 / 11.5 | 14.1 / 11.7 |
+| Valley spacing (m): T_geo 1.8×10⁶ / 4.5×10⁶ s | 13.0 / 11.9 | 13.1 / 11.5 | 14.1 / 11.7 |
 | Mean lowering of the cliff-face zone (m): 1.8×10⁶ / 4.5×10⁶ s | 6.9 / 18.1 | 1.8 / 7.5 | 1.9 / 7.6 |
 | Maximum incision (m) (final) | 29.0 | 26.1 | 26.5 |
 | Position x of the valley head (m) (plateau edge 60 m): 1.8×10⁶ / 4.5×10⁶ s | 53.5 / 17.5 | 60.5 / 54.5 | 60.5 / 54.5 |
@@ -274,7 +274,7 @@ flow is that "dry-slope erosion stops while water covers the surface"**. It work
    (with the same spacing), but they cannot cut into the plateau.
 
 As a result, the landform with overland flow is "a scarp with a row of shallow notches on the
-cliff face", not the control's "plateau dissected into comb-like ridges". It takes about 2.5
+cliff face", not the control's "plateau dissected into comb-like ridges". It takes about 2.7
 times as long as the control to reach the same relative relief (4 m).
 
 The wet erosion is ineffective because the thin flow on the steep cliff lasts only 10 minutes and
@@ -290,30 +290,30 @@ A set-up with the coefficient of the equilibrium concentration of suspended sedi
 default susp_esa = 10⁻⁴ and the sheet-erosion coefficient to wash_kf = 2×10⁻⁹ (100 and 10 times
 those of results 1 and 2) (param_storm_wet.txt; plateau tilted 2 %, morfac 50).
 
-![Evolution of the terrain and difference, strong wet erosion](figs/maps_wet.png)
+![Evolution of the terrain and difference, strong wet erosion](figs/maps_wet.webp)
 
 Same layout as the maps of result 1 (the control in the top row is the tilted plateau with all
 rain infiltrating = result_dry_tilt).
 
-![Time series, strong wet erosion](figs/series_wet.png)
+![Time series, strong wet erosion](figs/series_wet.svg)
 
-![Water depth and drainage network, strong wet erosion](figs/flow_wet.png)
+![Water depth and drainage network, strong wet erosion](figs/flow_wet.webp)
 
 | Quantity (T_geo 4.5×10⁶ s) | Control (all infiltrates) | Overland flow, weak wet erosion (result 2) | Overland flow, strong wet erosion |
 |---|---|---|---|
 | Relief of the cliff-face zone (m): maximum / final | 8.1 / 6.1 | 5.5 / 5.5 | 2.9 / 2.9 |
-| Valley spacing (m) (final) / number | 11.9 / 19 | 11.5 / 19 | **6.6 / 36** |
+| Valley spacing (m) (final) / number | 11.9 / 19 | 11.5 / 19 | **6.5 / 37** |
 | Position x of the valley head (m) (plateau edge 60 m) | 17.5 | 54.5 | **13.5** |
-| Mean lowering of the cliff-face zone (m) | 18.1 | 7.5 | 8.4 |
-| Maximum incision (m) | 29.0 | 26.1 | 24.0 |
-| Slope median / 90th / 99th percentile (final, land) | 0.12 / 6.4 / 12.5 | – / – / 8.9 | 0.60 / 2.9 / 5.4 |
-| Columns at x = 30 / 45 / 60 m: mean elevation (m) | 13.6 / 7.5 / 3.8 | – | 27.8 / 21.3 / 12.8 |
-| Same: y-direction relief (standard deviation) (m) | 10.9 / 6.0 / 3.9 | – | 1.7 / 4.4 / 4.3 |
+| Mean lowering of the cliff-face zone (m) | 18.1 | 7.5 | 8.3 |
+| Maximum incision (m) | 29.0 | 26.1 | 23.9 |
+| Slope median / 90th / 99th percentile (final, land) | 0.12 / 6.4 / 12.5 | – / – / 8.8 | 0.61 / 2.8 / 5.5 |
+| Columns at x = 30 / 45 / 60 m: mean elevation (m) | 13.6 / 7.5 / 3.8 | – | 27.8 / 21.2 / 12.6 |
+| Same: y-direction relief (standard deviation) (m) | 10.9 / 6.0 / 3.9 | – | 1.7 / 4.5 / 4.3 |
 
 **The landform changes completely.** Whereas the control (dry only) is "deep valleys between sharp
 ridges dissecting the plateau like the teeth of a comb", with strong wet erosion:
 
-- The valley spacing is about halved (6.6 m, 36 valleys) into a **dense gully network**, and the
+- The valley spacing is about halved (6.5 m, 37 valleys) into a **dense gully network**, and the
   valley heads cut into the plateau from the first cycle and retreat 46.5 m in 25 cycles (the control
   does not move until the 6th cycle and then retreats faster, to 42.5 m).
 - The valleys are shallow (relief 2.9 m), and the cliff loses its 56° wall and is smoothed into
@@ -321,10 +321,10 @@ ridges dissecting the plateau like the teeth of a comb", with strong wet erosion
   higher than the control = rather than the cliff retreating, the whole slope is lowered from the
   plateau edge).
 - The water of the downpours gathers in the valley floors (water depth at the end of a downpour:
-  median on land 0.5 mm, 99th percentile 7 mm, maximum 1.2 cm; the maximum depth over the run
-  is 5 cm in valley floors), and the D8 network is a
-  dense row of parallel gullies perpendicular to the plateau edge, with less branching than in the
-  control.
+  median on land 0.5 mm, 99th percentile 7 mm, maximum 1.6 cm; the maximum depth over the run is
+  4 cm in valley floors, and 14 cm in a single cell where water ponded in a hollow), and the D8
+  network is a dense row of parallel gullies perpendicular to the plateau edge, with less branching
+  than in the control.
 
 The dry hollow feedback is a mechanism that "cuts deep amphitheatres at the valley heads and leaves
 ridges", whereas sheet erosion by overland flow is a mechanism that "lowers the whole slope while
@@ -333,7 +333,7 @@ landforms: **slopes of dense gullies** and **deep valleys with sharp ridges**. W
 deep valleys with sharp ridges form only when almost no overland flow occurs (the infiltration
 capacity exceeds the downpours).
 
-However, the spacing of 6.6 m is shorter than the selection rule for ℓ = 2 m (≈ 4.4 to 6 ℓ): the
+However, the spacing of 6.5 m is shorter than the selection rule for ℓ = 2 m (≈ 4.4 to 6 ℓ): the
 concentration of overland flow (flow paths one cell wide) sets the spacing. When the grid
 spacing changes, the spacing changes and does not converge (result 4).
 
@@ -345,40 +345,40 @@ perturbation is the same white noise on a 1 m grid mapped onto each grid (make_t
 and the comparison times are the 5th and 10th cycles (T_geo 9×10⁵ and 1.8×10⁶ s). The numbers of
 valleys are per 100 m.
 
-![Grid convergence of the gully spacing](../figs/conv_dx.png)
+![Grid convergence of the gully spacing](../figs/conv_dx.webp)
 
 Terrain at the 5th (top) and 10th (bottom) cycles for Δx = 2 / 1 / 0.5 m (columns; 120 m shown in y).
 
 | Δx (m) | T_geo (s) | Centroid wavelength of Δz (m) | Valley spacing (m) / number (per 100 m) | Spacing / Δx | Relief of the cliff-face zone (m) | Mean lowering / maximum incision (m) | Valley head x (m) | Slope median / 99th percentile |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 9.0×10⁵ | 6.7 | 8.4 / 11.5 | 4.2 | 1.23 | 1.0 / 6.4 | 43.0 | 0.04 / 2.1 |
-| 2 | 1.8×10⁶ | 7.6 | 8.0 / 12.2 | 4.0 | 2.00 | 2.2 / 12.6 | 33.0 | 0.16 / 2.7 |
-| 1 | 9.0×10⁵ | 4.6 | 5.2 / 18.9 | 5.2 | 1.20 | 1.5 / 8.8 | 40.5 | 0.07 / 3.0 |
-| 1 | 1.8×10⁶ | 7.2 | 5.4 / 18.1 | 5.4 | 1.96 | 3.3 / 13.9 | 30.5 | 0.34 / 4.0 |
-| 0.5 | 9.0×10⁵ | 3.4 | 3.7 / 26.5 | 7.4 | 1.26 | 2.0 / 9.1 | 38.2 | 0.18 / 5.0 |
-| 0.5 | 1.8×10⁶ | 5.5 | 4.3 / 22.7 | 8.6 | 1.92 | 4.3 / 13.8 | 28.2 | 0.57 / 5.7 |
+| 2 | 9.0×10⁵ | 6.7 | 8.5 / 11.3 | 4.3 | 1.22 | 1.0 / 6.4 | 43.0 | 0.04 / 2.1 |
+| 2 | 1.8×10⁶ | 7.6 | 8.2 / 11.8 | 4.1 | 1.97 | 2.1 / 12.7 | 33.0 | 0.16 / 2.7 |
+| 1 | 9.0×10⁵ | 4.6 | 5.2 / 18.9 | 5.2 | 1.21 | 1.5 / 9.0 | 40.5 | 0.07 / 2.9 |
+| 1 | 1.8×10⁶ | 7.3 | 5.5 / 17.9 | 5.5 | 1.97 | 3.3 / 14.0 | 30.5 | 0.34 / 4.0 |
+| 0.5 | 9.0×10⁵ | 3.5 | 3.7 / 26.6 | 7.4 | 1.27 | 2.0 / 9.3 | 38.2 | 0.18 / 5.1 |
+| 0.5 | 1.8×10⁶ | 5.8 | 4.3 / 22.6 | 8.6 | 1.94 | 4.3 / 16.1 | 28.2 | 0.57 / 5.7 |
 
 **The gully spacing does not converge with the grid.** The valley spacing at the 10th cycle is
-8.0 → 5.4 → 4.3 m (Δx = 2 → 1 → 0.5 m): making the grid 4 times finer roughly halves it
-(≈ Δx^0.4), and the centroid wavelength of Δz also shortens, 7.6 → 7.2 → 5.5 m. The
+8.2 → 5.5 → 4.3 m (Δx = 2 → 1 → 0.5 m): making the grid 4 times finer roughly halves it
+(≈ Δx^0.5), and the centroid wavelength of Δz also shortens, 7.6 → 7.3 → 5.8 m. The
 shrinkage slows from 30 % (2 → 1 m) to 20 % (1 → 0.5 m), but the spacing has not converged at 0.5 m
-either. Spacing / Δx is 4.0 → 5.4 → 8.6 cells, not constant either, so it lies
+either. Spacing / Δx is 4.1 → 5.5 → 8.6 cells, not constant either, so it lies
 between "stuck to the grid (∝ Δx)" and "converging to a physical spacing".
 
 - **Mechanism**: the first downpour (10 minutes) alone cuts **grooves one cell wide** 1.9 / 2.5 /
-  3.0 m deep (Δx = 2 / 1 / 0.5 m) from the cliff edge into the cliff face. A 4 times finer grid
-  makes them only 1.6 times deeper while the width is one cell, so the groove walls are steeper
+  3.1 m deep (Δx = 2 / 1 / 0.5 m) from the cliff edge into the cliff face. A 4 times finer grid
+  makes them only 1.7 times deeper while the width is one cell, so the groove walls are steeper
   on finer grids (99th percentile of slope at the 10th cycle 2.7 / 4.0 / 5.7). Both sheet erosion and
   entrainment are proportional to the shear stress, and the positive feedback by which flow
   concentrates into the cell width and raises the shear stress has no length scale like the
   smoothing of the curvature in dry erosion (spl_lc), so the minimum width of the gullies is set
   by the grid.
-- The finer the grid, the denser the valleys and the larger the mean lowering of the whole slope
-  (2.2 → 3.3 → 4.3 m). The depth of the valleys hardly changes (relief 2.00 → 1.96 →
-  1.92 m, maximum incision 12.6 → 13.9 → 13.8 m). The valley heads retreat 27 → 30 → 32 m
+- The finer the grid, the denser the valleys, and the larger the mean lowering of the whole slope
+  (2.1 → 3.3 → 4.3 m) and the incision at the deepest point (12.7 → 14.0 → 16.1 m). The relief of
+  the cliff-face zone hardly changes (1.97 → 1.97 → 1.94 m). The valley heads retreat 27 → 30 → 32 m
   from the plateau edge, within 20 % of each other. The qualitative conclusion of result 3 (sheet
   erosion by overland flow "lowers the whole slope while smoothing it") does not change, but the
-  spacing of 6.6 m is a product of the grid.
+  spacing of 6.5 m is a product of the grid.
 - As a remedy, result 5 adds a width scale to the wet erosion, `wet_lw` (lateral spreading of the
   detachment depth).
 
@@ -390,53 +390,52 @@ before it is applied to the terrain = the flow path erodes as a rill about 2 m w
 solid volume is conserved) (param_storm_wet_lw*.txt; otherwise the same). The ledger "solid volume
 lost to bedrock floor" at the end is 0 for all three grids.
 
-![Grid convergence with wet_lw](../figs/conv_dx_lw.png)
+![Grid convergence with wet_lw](../figs/conv_dx_lw.webp)
 
 Same layout as the figure of result 4 (wet_lw = 2 m).
 
 | Δx (m) | T_geo (s) | Centroid wavelength of Δz (m) | Valley spacing in Δz (m) / number (per 100 m) | Valleys in the terrain z (per 100 m) | Relief of the cliff-face zone (m) | Mean lowering / maximum incision (m) | Valley head x (m) | Slope median / 99th percentile |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 9.0×10⁵ | 8.3 | 18.5 / 3.7 | 0.1 | 0.15 | 0.8 / 3.1 | –* | 0.03 / 2.0 |
-| 2 | 1.8×10⁶ | 8.8 | 20.0 / 2.8 | 0.1 | 0.12 | 1.5 / 4.5 | –* | 0.06 / 2.0 |
-| 1 | 9.0×10⁵ | 3.8 | 8.1 / 8.5 | 0.1 | 0.14 | 1.0 / 3.7 | –* | 0.03 / 2.4 |
-| 1 | 1.8×10⁶ | 4.3 | 8.1 / 7.4 | 0.6 | 0.15 | 2.0 / 7.3 | –* | 0.06 / 3.2 |
-| 0.5 | 9.0×10⁵ | 3.7 | 6.7 / 9.5 | 0.7 | 0.18 | 1.1 / 4.4 | –* | 0.03 / 4.2 |
-| 0.5 | 1.8×10⁶ | 6.0 | 6.9 / 8.0 | 0.6 | 0.24 | 2.3 / 10.5† | –* | 0.06 / 7.0 |
+| 2 | 9.0×10⁵ | 8.2 | 18.4 / 3.7 | 0.0 | 0.15 | 0.8 / 3.1 | –* | 0.03 / 2.0 |
+| 2 | 1.8×10⁶ | 8.7 | 19.0 / 2.9 | 0.1 | 0.11 | 1.4 / 4.5 | –* | 0.06 / 2.0 |
+| 1 | 9.0×10⁵ | 3.8 | 8.3 / 8.3 | 0.1 | 0.13 | 0.9 / 3.7 | –* | 0.03 / 2.4 |
+| 1 | 1.8×10⁶ | 4.2 | 7.9 / 7.6 | 0.7 | 0.14 | 1.9 / 7.1 | –* | 0.06 / 3.1 |
+| 0.5 | 9.0×10⁵ | 3.9 | 6.9 / 9.2 | 0.9 | 0.20 | 1.1 / 4.5 | –* | 0.03 / 4.3 |
+| 0.5 | 1.8×10⁶ | 5.5 | 7.1 / 7.8 | 0.8 | 0.25 | 2.3 / 10.1 | –* | 0.06 / 6.8 |
 
 (* The relief of the cliff-face zone is around the threshold for detecting the valley head (standard
-deviation of a column 0.2 m), and no valley head cuts into the plateau; conv_dx.py prints 67.0 to 69.0
-m, the position of the steep band in the lower cliff. † The depth of the pits next to the sea; within
-the cliff it is 9.6 m. Both are explained below.)
+deviation of a column 0.2 m), and no valley head cuts into the plateau; conv_dx.py prints 67.0 to 69.5
+m, the position of the steep band in the lower cliff explained below.)
 
 **The dense gully network disappears and the cliff becomes uniform in y, but a steep band remains
 in the lower cliff.** When the detachment that was concentrated on a flow path one cell wide is
 distributed over a band 2 m wide, the positive feedback of flow concentration does not act at the
 scale of the grid, and the wet erosion works as a sheet-like lowering that smooths the slope. The
-relief of the cliff-face zone is 0.1 to 0.2 m (1/10 of the 1 to 2 m in result 4), and the terrain z
-has hardly any valleys deeper than 1 m (0.1 to 0.7 per 100 m). The "valley spacing" of Δz in the table
+relief of the cliff-face zone is 0.1 to 0.3 m (about 1/10 of the 1 to 2 m in result 4), and the
+terrain z has hardly any valleys deeper than 1 m (at most 0.9 per 100 m). The "valley spacing" of Δz in the table
 counts the traces of the initial perturbation (±0.5 m at the cliff edge) being smoothed away, not
 gullies: counted in the same way, the spacing of the initial perturbation is 20.0 / 7.8 / 7.6 m
 (Δx = 2 / 1 / 0.5 m). In the section averaged in y, on the other hand, the
 lower cliff (x ≈ 65 to 73 m, z ≈ 22 → 4 to 8 m) becomes a steep band with a low apron of gradient
-0.2 to 0.6 below it (10th cycle). The steepness of the foot of the band is set by the grid (maximum
-gradient of the section 2.2 / 3.9 / 9.1 for Δx = 2 / 1 / 0.5 m).
+0.2 to 0.7 below it (10th cycle). The steepness of the foot of the band is set by the grid (maximum
+gradient of the section 2.2 / 3.8 / 10.2 for Δx = 2 / 1 / 0.5 m).
 
 - **The dependence on the grid is only partly reduced**: the gully network whose spacing is set by the
-  grid is gone, and the difference in mean lowering between Δx = 1 m and 0.5 m is 16 % (2.0 / 2.3 m),
-  half of the 31 % in result 4 (3.3 / 4.3 m). On the other hand, the maximum incision within the
-  cliff differs by 30 % (7.3 / 9.6 m), and the foot of the band in the lower cliff is steeper on
-  the finer grid (99th percentile of slope 3.2 / 7.0). Δx = 2 m (ℓ_w/Δx = 1) gives still smaller
-  values (mean lowering 1.5 m, maximum incision 4.5 m), so as with spl_lc, **ℓ_w/Δx ≥ 2** is the
+  grid is gone, and the difference in mean lowering between Δx = 1 m and 0.5 m is 20 % (1.9 / 2.3 m),
+  smaller than the 32 % in result 4 (3.3 / 4.3 m). On the other hand, the maximum incision
+  differs by 40 % (7.1 / 10.1 m), and the foot of the band in the lower cliff is steeper on
+  the finer grid (99th percentile of slope 3.1 / 6.8). Δx = 2 m (ℓ_w/Δx = 1) gives still smaller
+  values (mean lowering 1.4 m, maximum incision 4.5 m), so as with spl_lc, **ℓ_w/Δx ≥ 2** is the
   guide.
 - **Pits next to the sea on the fine grid**: with Δx = 0.5 m, pits one cell wide and lower than the sea
-  form in the one or two columns next to the sea (17 cells at the 10th cycle, the deepest 10 m below
+  form in the one or two columns next to the sea (13 cells at the 10th cycle, the deepest 8 m below
   the sea level). The distributed detachment depth is subtracted whatever the height of the receiving
   cell and even where water has ponded and the flow has stopped. In a cell lower than the sea its own
   detachment is almost 0, but the detachment handed over from the surrounding foot of the cliff keeps
-  lowering it. The pits amount to 0.2 % of the eroded volume and do
+  lowering it. The pits amount to 0.1 % of the eroded volume and do
   not affect the shape of the cliff. They do not form on the same grid without `wet_lw`.
 - **Reinterpreting result 3**: "pushing overland flow towards cutting the valley floors makes a
-  dense gully network" (spacing 6.6 m, 36 valleys) is a product of the grid: concentration on flow
+  dense gully network" (spacing 6.5 m, 37 valleys) is a product of the grid: concentration on flow
   paths one cell wide. Wet erosion with a width scale works **to smooth away** the deep valleys with
   sharp ridges that the dry hollow feedback makes. The conclusion of result 3, that within this
   model deep valleys with sharp ridges form only when almost no overland flow occurs, becomes
@@ -455,7 +454,7 @@ gradient of the section 2.2 / 3.9 / 9.1 for Δx = 2 / 1 / 0.5 m).
   flow on the cliff of slope 1.5 with 48 mm/h of net rain over a slope length of 10 m; an estimate),
   so the fraction of the cliff face that is wet is also sensitive to the treatment of friction on
   steep slopes. Adding `f_gravity_correction = 1` (no friction along the slope) to the two-cycle
-  run of result 1 lowers the wet fraction of the cliff face to 0.26 to 0.35 during the downpour and
+  run of result 1 lowers the wet fraction of the cliff face to 0.26 to 0.36 during the downpour and
   0.01 to 0.10 in the second cycle, less than half of that with the default (2), and the mean
   lowering of the cliff face (cells initially at 0 < z < 30 m) becomes 1.4 times (0.35 → 0.49 m).
 - **The wet-erosion coefficients are not calibrated**: results 1 and 2 use values lowered to an
@@ -481,14 +480,13 @@ gradient of the section 2.2 / 3.9 / 9.1 for Δx = 2 / 1 / 0.5 m).
 - **Upper limit of the wet-erosion coefficients**: with susp_esa = 10⁻³ the run breaks down
   within 5 cycles, and with 10⁻⁴ it is stable.
 - **Time step for finer grids**: Δx = 0.5 m uses dt = 0.125 s. With dt = 0.25 s (the same dt/Δx as
-  Δx = 1 m), the maximum Courant number is 0.56 without landform change, but flow gathering into
-  one-cell grooves exceeds 1 in every downpour (1.5 at the end of the first downpour, at most 1.7 in
-  two cycles). With dt = 0.125 s the Courant number at the end of the downpours is 0.6 to 1.0 (with
-  `wet_lw`, water up to 7 m deep ponds in the pits next to the sea and carries fast waves, so it rises
-  to 2.2 by the 10th cycle, only inside the pits).
-  Wet erosion has no cap on the change per update, so finer grids keep their stability through the
-  time step of the flow.
-- The export by dry-slope erosion is 1.46×10⁵ m³ in the control and 8.40×10³ m³ with overland flow.
+  Δx = 1 m), the maximum Courant number is 0.57 without landform change, but flow gathering into
+  one-cell grooves exceeds 1 in every downpour (at most 1.5 in the first downpour and 1.6 in the
+  second). With dt = 0.125 s the Courant number at the end of the downpours is 0.7 to 1.0 (with
+  `wet_lw`, water up to 5 m deep ponds in the pits next to the sea and carries fast waves, so it rises
+  to 1.8 by the 10th cycle, only inside the pits). Wet erosion has no cap on the change per update, so
+  finer grids keep their stability through the time step of the flow.
+- The export by dry-slope erosion is 1.46×10⁵ m³ in the control and 8.39×10³ m³ with overland flow.
   The difference is mostly not transport by wet erosion but the dry erosion that stopped.
 - **Reproducibility of the numbers**: in the cases with wet erosion, differences of the size of
   rounding errors are amplified by the positive feedback of flow concentration, so the same

@@ -3,8 +3,8 @@
   python3 plot_storm.py
   python3 plot_storm.py en     # 英語ラベル版を en/figs/ に描く
   python3 plot_storm.py all    # README に載せていない図も描く(en と併用可)
-図(figs/): maps.png(両ケースの地形の時間発展と差)、series.png(時系列)、
-          flow.png(豪雨時の最大水深 Hmax と最終地形の D8 網)。環境変数 SUF(_tilt・_wet)で系列を選ぶ。
+図(figs/): maps.webp(両ケースの地形の時間発展と差)、series.svg(時系列)、
+          flow.webp(豪雨の終わりの水深と最終地形の D8 集水面積)。環境変数 SUF(_tilt・_wet)で系列を選ぶ。
 図は README に載せるもの(README_FIGS)だけを書き出し、ほかの図(flow_tilt)は引数 all を付けたときだけ
 書き出す。
 依存: numpy, matplotlib。解析関数は examples/badland/plot_results.py を流用する。
@@ -33,14 +33,36 @@ os.chdir(HERE)
 os.makedirs(FIGDIR, exist_ok=True)
 # README に載せる図。既定ではこれだけを書き出す(引数 all でほかの図も)
 README_FIGS = {"maps", "series", "flow", "maps_tilt", "series_tilt", "maps_wet", "series_wet", "flow_wet"}
+FORMAT = dict(maps="webp", series="svg", flow="webp")     # 図の形式(面を塗る図は webp、線の図は svg)
 WRITTEN = []
 
 
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
 def save(fig, name, **kw):
-    """図 name を、README に載せる図か引数 all のときだけ書き出して閉じる。"""
+    """図 name を、README に載せる図か引数 all のときだけ書き出して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
     if ALL or name in README_FIGS:
-        fig.savefig(f"{FIGDIR}/{name}.png", dpi=110, **kw)
-        WRITTEN.append(name + ".png")
+        file = f"{name}.{FORMAT[name.split('_')[0]] if FIGSAVE is not None else 'png'}"
+        if FIGSAVE is not None:
+            FIGSAVE.save(fig, f"{FIGDIR}/{file}", dpi=110, **kw)
+        else:
+            fig.savefig(f"{FIGDIR}/{file}", dpi=110, **kw)
+        WRITTEN.append(file)
     plt.close(fig)
 
 

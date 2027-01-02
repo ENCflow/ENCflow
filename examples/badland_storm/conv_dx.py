@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """強い湿潤侵食(param_storm_wet*)のガリー間隔の格子収束(Δx = 2 / 1 / 0.5 m)。
-  python3 conv_dx.py          → 数表と figs/conv_dx.png(結果 4: wet_lw なし)
-  SET=lw python3 conv_dx.py   → figs/conv_dx_lw.png(結果 5: wet_lw = 2 m。result_storm_wet_lw*)
+  python3 conv_dx.py          → 数表と figs/conv_dx.webp(結果 4: wet_lw なし)
+  SET=lw python3 conv_dx.py   → figs/conv_dx_lw.webp(結果 5: wet_lw = 2 m。result_storm_wet_lw*)
 result_storm_wet(Δx = 1 m、25 周期)の 5・10 周期目と、result_storm_wet_dx2 /
 _dx05(10 周期。y 方向は半分の 120 m)を比べる。本数は 100 m あたりに換算する。指標は examples/badland/plot_results.py の関数で、
 波長・間隔は地形変化 Δz から取る(prominence ≥ 1 m)。wet_lw を入れると、Δz の間隔は初期の凹凸がならされた跡を数えるので、
@@ -19,14 +19,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(HERE, "..", "badland", "plot_results.py"), encoding="utf-8").read().split("# ---------------------------------------------------------------- 主ケース")[0])
 os.chdir(HERE)
 os.makedirs("figs", exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
 MORFAC, HP = 50.0, 30.0
 SET = os.environ.get("SET", "")          # "" = 結果 4(wet_lw なし)、"lw" = 結果 5(wet_lw = 2 m)
 if SET == "lw":
     cases = [("result_storm_wet_lw_dx2", 2.0), ("result_storm_wet_lw", 1.0), ("result_storm_wet_lw_dx05", 0.5)]
-    FIGNAME = "figs/conv_dx_lw.png"
+    FIGNAME = "figs/conv_dx_lw.webp"
 else:
     cases = [("result_storm_wet_dx2", 2.0), ("result_storm_wet", 1.0), ("result_storm_wet_dx05", 0.5)]
-    FIGNAME = "figs/conv_dx.png"
+    FIGNAME = "figs/conv_dx.webp"
 rows = []
 fig, ax = plt.subplots(2, 3, figsize=(14, 8))
 for k, (res, dx) in enumerate(cases):
@@ -50,7 +67,11 @@ for k, (res, dx) in enumerate(cases):
         ax[r, k].set_xlim(0, 100); ax[r, k].set_ylim(0, 120)
         ax[r, k].set_title("Δx = %g m, T_geo = %.1e s" % (dx, t[n] * MORFAC), fontsize=9)
 fig.colorbar(im, ax=ax.ravel().tolist(), shrink=0.6, label="z (m)")
-fig.savefig(FIGNAME, dpi=110, bbox_inches="tight")
+if FIGSAVE is not None:
+    FIGSAVE.save(fig, FIGNAME, dpi=110, bbox_inches="tight")
+else:
+    FIGNAME = os.path.splitext(FIGNAME)[0] + ".png"      # figsave.py が見つからなければ .png
+    fig.savefig(FIGNAME, dpi=110, bbox_inches="tight")
 lw = SET == "lw"
 print("| Δx (m) | T_geo (s) | Centroid wavelength of Δz (m) | Valley spacing (m) / number (per 100 m) | " + ("Valleys in z (per 100 m)" if lw else "Spacing / Δx") + " | Relief of the cliff-face zone (m) | Mean lowering / maximum incision (m) | Valley head x (m) | Slope median / 99th percentile |")
 print("|---|---|---|---|---|---|---|---|---|")

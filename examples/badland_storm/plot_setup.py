@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """examples/badland_storm の機構の模式図と設定の図(計算結果は使わない)。
 
-  python3 plot_setup.py        # figs/mechanism.png, figs/setup.png
+  python3 plot_setup.py        # figs/mechanism.svg, figs/setup.webp
   python3 plot_setup.py en     # 英語ラベル版を en/figs/ に描く
 
-  figs/mechanism.png  (a) 豪雨のあとの台地と崖の縦断(濡れたセルでは乾式斜面侵食が止まる)、
+  figs/mechanism.svg  (a) 豪雨のあとの台地と崖の縦断(濡れたセルでは乾式斜面侵食が止まる)、
                       (b) 1 時間周期の降雨と浸透能(豪雨の超過分だけが表面流)、
                       (c) 剥離深の横方向の拡散 wet_lw(1 セル幅の流路の侵食を幅 ℓ_w に配る)
-  figs/setup.png      地形(平面)、平坦な台地と 2 % 傾けた台地の縦断、降雨の時系列(2 周期)
+  figs/setup.webp     地形(平面)、平坦な台地と 2 % 傾けた台地の縦断、降雨の時系列(2 周期)
 
 入力は make_terrain.py が書く z_main.txt / sw_main.txt / z_main_tilt.txt(make で作る)。
 依存: numpy, matplotlib
@@ -30,6 +30,36 @@ FIGDIR = "en/figs" if EN else "figs"
 matplotlib.rcParams["font.family"] = ["DejaVu Sans"] if EN else ["IPAGothic", "DejaVu Sans"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
+
+
+def _find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって import する(見つからなければ None)。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        p = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(p, "figsave.py")):
+            sys.path.insert(0, p)
+            import figsave
+            return figsave
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+FIGSAVE = _find_figsave()
+
+
+def save(fig, name, dpi=110):
+    """図を保存して閉じる(.svg か可逆の .webp。figsave.py が見つからなければ .png)。"""
+    path = os.path.join(FIGDIR, name)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi, bbox_inches="tight")
+    else:
+        path = os.path.splitext(path)[0] + ".png"
+        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", os.path.relpath(path))
+
 
 C_GROUND, C_SEA, C_WATER, C_DRY, C_WET = "#c9b48a", "#6fa8dc", "#2c7fb8", "#8c510a", "#1a9850"
 
@@ -132,8 +162,7 @@ def mechanism():
     _lw(ax)
     ax.set_title(T("(c) 流路の幅(剥離深の横方向の拡散 wet_lw)", "(c) Width of the flow path (lateral spreading wet_lw)"),
                  loc="left", fontsize=10)
-    fig.savefig(f"{FIGDIR}/mechanism.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "mechanism.svg")
 
 
 def setup():
@@ -183,11 +212,10 @@ def setup():
         ax.text(0.26, yv, v, fontsize=9, va="top")
         yv -= 0.085 + 0.058 * v.count("\n")
     ax.set_title(T("設定の要約", "Summary of settings"), fontsize=9, loc="left")
-    fig.savefig(f"{FIGDIR}/setup.png", dpi=110, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, "setup.webp")
 
 
 if __name__ == "__main__":
     mechanism()
     setup()
-    print(f"{FIGDIR}/mechanism.png, {FIGDIR}/setup.png written")
+    print(f"{FIGDIR}/mechanism.svg, {FIGDIR}/setup.webp written")

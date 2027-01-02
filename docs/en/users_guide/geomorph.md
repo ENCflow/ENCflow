@@ -782,7 +782,7 @@ solid volume is conserved; the suspended sediment `hs` enters the source cell). 
 kernel needs Δx ≤ ℓ_w/2. The grid dependence is only partly removed: in result 5 of
 [examples/badland_storm](../../../examples/badland_storm/en/README.md) the concentration into
 one-cell channels disappears, the dense gully network vanishes and the difference in mean lowering
-between Δx = 1 m and 0.5 m falls from 31 % to 16 %, but the maximum incision still differs by 30 %. The
+between Δx = 1 m and 0.5 m falls from 32 % to 20 %, but the maximum incision still differs by 40 %. The
 detachment depth is subtracted whatever the height of the receiving cell and even where water has
 ponded, so on a fine grid low cells next to the sea can be cut below the sea level (Δx = 0.5 m in
 the same example; equation in the [supplement](sediment.md#5-hillslope-erosion-f_wash),

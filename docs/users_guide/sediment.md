@@ -1680,7 +1680,7 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | bmix_hiding | 1 | 遮蔽係数(§3) | **文献値** 修正 Egiazaroff 式(Egiazaroff[^egiazaroff65] を芦田・道上[^ashida72]が修正した式 (31)) |
 | inflow_csfrac / fn_inflow_csfrac | なし(併用で土砂を入れるなら必須) | 混合粒径と土石流の併用の、境界から入る土砂の粒径階の組成(§3) | **与件** 流入する土砂の粒度(一定か時系列) |
 | wash_kr / wash_kf | 0.01 / 1e-5 m/s | 雨滴 / 面状侵食係数(§5。既定はどちらも与えないとき) | **経験値** [test/wash](../../test/wash/README.md) の値。校正前提 |
-| wet_lw | 0 m | 剥離深の横方向拡散の相関長 $`\ell_w`$(§5) | **与件** 0 = なし。リル(流路)の幅の目安。Δx ≤ ℓ_w/2 で密なガリー網は消えるが、格子(1 m と 0.5 m)で平均低下は 16 %、最大下刻は 3 割違う([examples/badland_storm](../../examples/badland_storm/README.md) の結果 5。[test/wetlw](../../test/wetlw/README.md) は格子 1 つで、格子規模の凹凸が均されることを確かめる) |
+| wet_lw | 0 m | 剥離深の横方向拡散の相関長 $`\ell_w`$(§5) | **与件** 0 = なし。リル(流路)の幅の目安。Δx ≤ ℓ_w/2 で密なガリー網は消えるが、格子(1 m と 0.5 m)で平均低下は 20 %、最大下刻は 4 割違う([examples/badland_storm](../../examples/badland_storm/README.md) の結果 5。[test/wetlw](../../test/wetlw/README.md) は格子 1 つで、格子規模の凹凸が均されることを確かめる) |
 | spl_kr / spl_kt / spl_h | 5e-4 / 0.05 / 1 | 乾式侵食の係数と勾配指数(§6。kr・kt の既定はどちらも与えないとき) | **経験値** テストの中央値 |
 | spl_ca / spl_cb | 0 / 0 m | 凹地形増幅長 | **与件** 0 = 増幅なし。谷の成長には数 m〜数十 m |
 | spl_dzmax | 0 | 1 更新の侵食上限 | **数値設定** 0 = 無効。暴走の安全弁 |
